@@ -48,7 +48,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws logs create-log-group --log-group-name /mi-app/backend
@@ -160,7 +160,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 aws logs put-metric-filter --log-group-name /mi-app/backend --filter-name ContarErrores --filter-pattern "ERROR" --metric-transformations metricName=Errores,metricNamespace=MiApp,metricValue=1
@@ -232,7 +232,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```bash
 mkdir ejemplo-incidente && cd ejemplo-incidente

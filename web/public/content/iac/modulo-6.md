@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/vpc-topologia.tf.example` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `docs/funciones-hcl.md` · Comando para probarlo: `test -f docs/vpc-topologia.tf.example && echo "Topologia VPC multi-zona lista"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/vpc-topologia.tf.example` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `docs/funciones-hcl.md` · Comando para probarlo: `test -f docs/vpc-topologia.tf.example && echo "Topologia VPC multi-zona lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/vpc-topologia.tf.example`:
 
@@ -122,7 +122,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/security-groups-patron.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `docs/vpc-topologia.tf.example` · Comando para probarlo: `test -f docs/security-groups-patron.md && echo "Patron Security Groups listo"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/security-groups-patron.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `docs/vpc-topologia.tf.example` · Comando para probarlo: `test -f docs/security-groups-patron.md && echo "Patron Security Groups listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/security-groups-patron.md`:
 
@@ -201,7 +201,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/datos-iam-seguros.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `docs/security-groups-patron.md` · Comando para probarlo: `test -f docs/datos-iam-seguros.md && echo "Checklist datos e IAM listo"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/datos-iam-seguros.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `docs/security-groups-patron.md` · Comando para probarlo: `test -f docs/datos-iam-seguros.md && echo "Checklist datos e IAM listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/datos-iam-seguros.md`:
 

@@ -45,7 +45,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoBuilder.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoBuilder.java && java DemoBuilder`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoBuilder.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoBuilder.java && java DemoBuilder`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoBuilder.java` en `~/labs/java/tienda-aurora` implementando un Builder limpio sobre un `record`:
 
@@ -153,7 +153,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `StrategyFactory.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac StrategyFactory.java && java StrategyFactory`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `StrategyFactory.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac StrategyFactory.java && java StrategyFactory`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `StrategyFactory.java` combinando Strategy funcional y Factory basada en `Map`:
 
@@ -255,7 +255,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoDecorator.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoDecorator.java && java DemoDecorator`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoDecorator.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoDecorator.java && java DemoDecorator`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoDecorator.java` envolviendo un cotizador puro con un decorador de auditoría:
 

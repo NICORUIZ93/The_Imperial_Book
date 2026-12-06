@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `app/Dockerfile.buildkit` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/server.mjs`, `app/package.json` · Comando para probarlo: `docker build -f app/Dockerfile.buildkit -t aurora/api:2.1 ./app`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `app/Dockerfile.buildkit` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/server.mjs`, `app/package.json` · Comando para probarlo: `docker build -f app/Dockerfile.buildkit -t aurora/api:2.1 ./app`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `app/Dockerfile.buildkit`:
 
@@ -129,7 +129,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `18_check_buildx.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `bash 18_check_buildx.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `18_check_buildx.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `bash 18_check_buildx.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `18_check_buildx.sh`:
 
@@ -208,7 +208,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `19_build_ci_snippet.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `test -f 19_build_ci_snippet.yaml && echo "Plantilla BuildKit CI lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `19_build_ci_snippet.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `test -f 19_build_ci_snippet.yaml && echo "Plantilla BuildKit CI lista"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `19_build_ci_snippet.yaml`:
 

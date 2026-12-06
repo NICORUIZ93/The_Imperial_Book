@@ -51,6 +51,24 @@ flowchart LR
 > Respuesta: Intentar ejecutar todos tus casos de uso de negocio en tests unitarios **sin levantar base de datos, servidor HTTP ni Docker**; si el núcleo lo permite usando adaptadores en memoria, es Hexagonal real.
 
 > **Consejo de comunidad y producción:** Consejo de **HolaMundo** y referentes de ingeniería como Mark Richards y Neal Ford: toda decisión arquitectónica es un **trade-off**; si alguien te vende una arquitectura sin mencionar sus desventajas, desconfía. Referente en YouTube: [HolaMundo](https://www.youtube.com/@HolaMundoDev).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Node.js 22 LTS (o Python 3), Git y editor Markdown/Mermaid** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id OpenJS.NodeJS.LTS Git.Git` |
+| **macOS** (Terminal + Homebrew) | `brew install node git` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y nodejs npm git` |
+
+**Verificación rápida en tu terminal:**
+```bash
+node -v && git --version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
 </details>
 
 <details>
@@ -145,7 +163,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/02_cohesion_acoplamiento.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/01_reglas_puras.mjs` · Comando para probarlo: `node src/02_cohesion_acoplamiento.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/02_cohesion_acoplamiento.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `src/01_reglas_puras.mjs` · Comando para probarlo: `node src/02_cohesion_acoplamiento.mjs`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/02_cohesion_acoplamiento.mjs`:
 
@@ -228,7 +246,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/principios-arquitectura.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `docs/` · Comando para probarlo: `test -f docs/principios-arquitectura.md && echo "Principios listos"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/principios-arquitectura.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `docs/` · Comando para probarlo: `test -f docs/principios-arquitectura.md && echo "Principios listos"`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/principios-arquitectura.md`:
 

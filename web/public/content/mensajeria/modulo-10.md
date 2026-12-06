@@ -45,7 +45,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/arquitectura-eda-aurora.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/16_traza_async.mjs`, `docs/rendimiento-y-seguridad-msg.md` · Comando para probarlo: `test -f docs/arquitectura-eda-aurora.md && echo "Topologia EDA documentada"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/arquitectura-eda-aurora.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/16_traza_async.mjs`, `docs/rendimiento-y-seguridad-msg.md` · Comando para probarlo: `test -f docs/arquitectura-eda-aurora.md && echo "Topologia EDA documentada"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/arquitectura-eda-aurora.md`:
 
@@ -123,7 +123,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `scripts/verificar_mensajeria_master.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/01_cola_basica.mjs`, `src/02_sobre_mensaje.mjs`, `src/03_amortiguador.mjs`, `src/04_competing_consumers.mjs`, `src/05_pubsub_bus.mjs`, `src/06_rabbitmq_router.mjs`, `src/07_kafka_particiones.mjs`, `src/08_consumidor_idempotente.mjs`, `src/09_orden_versiones.mjs`, `src/10_retry_dlq.mjs`, `src/11_dlq_redrive.mjs`, `src/12_contratos.mjs`, `src/13_outbox.mjs`, `src/14_saga_compensacion.mjs`, `src/15_cqrs_proyeccion.mjs`, `src/16_traza_async.mjs`, `docs/arquitectura-eda-aurora.md` · Comando para probarlo: `bash scripts/verificar_mensajeria_master.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `scripts/verificar_mensajeria_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/01_cola_basica.mjs`, `src/02_sobre_mensaje.mjs`, `src/03_amortiguador.mjs`, `src/04_competing_consumers.mjs`, `src/05_pubsub_bus.mjs`, `src/06_rabbitmq_router.mjs`, `src/07_kafka_particiones.mjs`, `src/08_consumidor_idempotente.mjs`, `src/09_orden_versiones.mjs`, `src/10_retry_dlq.mjs`, `src/11_dlq_redrive.mjs`, `src/12_contratos.mjs`, `src/13_outbox.mjs`, `src/14_saga_compensacion.mjs`, `src/15_cqrs_proyeccion.mjs`, `src/16_traza_async.mjs`, `docs/arquitectura-eda-aurora.md` · Comando para probarlo: `bash scripts/verificar_mensajeria_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `scripts/verificar_mensajeria_master.sh`:
 
@@ -215,7 +215,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `scripts/verificar_mensajeria_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/verificar_mensajeria_master.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `scripts/verificar_mensajeria_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/verificar_mensajeria_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `README.md`:
 
@@ -242,7 +242,7 @@ Completaste el curso de Mensajería y Colas de cero a nivel Master.
 > **Trampa común:** Intentar meter Kafka y Sagas en un proyecto pequeño que se resuelve limpiamente con una sola base de datos PostgreSQL.
 
 > **Si algo falla:**
-> - **Siguientes cursos recomendados:** [Microservicios](/curso/microservicios/0), [Arquitectura](/curso/arquitectura/0) y [Observabilidad](/curso/observabilidad/0).
+> - **Siguientes cursos recomendados:** [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0), [Arquitectura](/curso/arquitectura/0) y [Observabilidad](/curso/observabilidad/0).
 
 > **Dudas frecuentes:**
 > - *¿Cuándo es momento de añadir un broker a un proyecto?* Cuando tienes trabajo pesado en segundo plano, picos de carga impredecibles o varios servicios que deben reaccionar de forma desacoplada a los mismos hechos.

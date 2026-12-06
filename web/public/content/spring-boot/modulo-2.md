@@ -45,7 +45,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/ProductoController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"CAF-001","nombre":"Café Aurora","precioCentavos":1490}'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/ProductoController.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"CAF-001","nombre":"Café Aurora","precioCentavos":1490}'`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -165,7 +165,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/ProductoController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"","nombre":"Café","precioCentavos":-10}'`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/ProductoController.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"","nombre":"Café","precioCentavos":-10}'`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -249,7 +249,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/GlobalExceptionHandler.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/GlobalExceptionHandler.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 

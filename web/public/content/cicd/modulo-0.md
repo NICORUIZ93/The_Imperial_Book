@@ -51,6 +51,24 @@ flowchart LR
 > Respuesta: Porque garantiza que el binario exacto que pasó todas las pruebas en staging es bit-a-bit idéntico al que llega a producción, evitando sorpresas por cambios en dependencias externas.
 
 > **Consejo de comunidad y producción:** Consejo real de equipos de alto rendimiento (métricas DORA): despliegues frecuentes y pequeños con rollback automatizado fallan mucho menos que mega-despliegues trimestrales manuales.
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Git, Docker, Node.js 22 LTS y act (ejecutor local de GitHub Actions opcional)** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id Git.Git Docker.DockerDesktop OpenJS.NodeJS.LTS nektos.act` |
+| **macOS** (Terminal + Homebrew) | `brew install git node act && brew install --cask docker` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y git docker.io nodejs npm` |
+
+**Verificación rápida en tu terminal:**
+```bash
+git --version && docker --version && node -v
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
 </details>
 
 <details>
@@ -145,7 +163,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `app/precio.test.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `app/precio.mjs`, `package.json` · Comando para probarlo: `npm test`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `app/precio.test.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `app/precio.mjs`, `package.json` · Comando para probarlo: `npm test`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `app/precio.test.mjs`:
 
@@ -230,7 +248,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `.github/workflows/ci.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `app/precio.test.mjs`, `.github/workflows/` · Comando para probarlo: `test -f .github/workflows/ci.yml && npm run lint && npm test`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `.github/workflows/ci.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `app/precio.test.mjs`, `.github/workflows/` · Comando para probarlo: `test -f .github/workflows/ci.yml && npm run lint && npm test`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `.github/workflows/ci.yml`:
 

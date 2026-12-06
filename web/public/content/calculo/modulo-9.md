@@ -1,39 +1,54 @@
-# Módulo 9: Proyecto final Master: Motor Científico Verificable de Cálculo Aplicado
+# Módulo 9: Ecuaciones diferenciales de 1.º orden: separables, lineales y circuitos RC/RL
 
-> **De dónde venimos:** En el [Módulo 8: Series, Probabilidad y Fourier](/curso/calculo/8) dejaste listo en `~/labs/calculo/aurora-calc`: *Calculadora ejecutable de probabilidad normal y Transformada Discreta de Fourier en src/19_fourier_prob.mjs*. Seguimos trabajando dentro de **la misma carpeta `~/labs/calculo/aurora-calc`** de **Cálculo Aplicado (aurora-calc)** (sin borrar nada ni empezar de cero) para dar el siguiente paso: **Proyecto final Master: Motor Científico Verificable de Cálculo Aplicado**.
+> **De dónde venimos:** Ya dominas derivadas, todas las técnicas de integración y multivariable. Ahora resuelves analíticamente las ecuaciones diferenciales de primer orden que gobiernan circuitos RC/RL, tanques y enfriamiento.
+
+## Objetivos de aprendizaje
+- Resolver EDOs separables dejando cada variable con su diferencial e integrando.
+- Aplicar el método del factor integrante \(\mu(t) = e^{\int P(t)dt}\) a EDOs lineales de 1.º orden.
+- Deducir analíticamente la carga de un capacitor RC y la descarga de un tanque con condición inicial.
 
 ## Aprende construyendo
 
-### Tema 1: Integración práctica: problema de negocio + ingeniería resuelto de principio a fin · Avanzado · 40 min
+### Tema 1: EDOs separables, factor integrante y deducción exacta de circuitos RC/RL · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### Objetivos
-Al terminar este tema sabrás:
-- documentar el mapa de aplicaciones reales en `docs/mapa-calculo-ingenieria.md`: Puente permanente entre matemáticas e ingeniería de software
-- revisar que cada uno de los 19 scripts es autocontenido y reproducible: Cero cajas negras
-- verificar la existencia de toda la documentación: Cierre ordenado
+> **Problema real:** La fórmula universal de un circuito RC no cayó del cielo: es la solución exacta de una EDO lineal de primer orden. Saber resolverla te permite modelar cualquier sistema con entradas variables.
 
-> **Antes de empezar:** Unimos optimización con derivadas, integración acumulada y simulación dinámica en un resumen práctico para Tienda Aurora.
-
-> **Problema real:** Ver cada tema de Cálculo como un capítulo aislado sin notar cómo se combinan en un proyecto real.
-
-> **Modelo mental:** Con Cálculo modelas demanda y optimizas precios (derivadas), acumulas ingresos o energía (integrales), entrenas predicciones de ventas (Gradient Descent) y simulas inventarios o sistemas físicos (RK4).
+> **Modelo mental:** En una EDO de primer orden, la incógnita no es un número sino una **función completa \(y(t)\)** cuya velocidad de cambio depende de su propio valor actual.
 
 #### Cómo funciona
 
+1) **Separables** \(\frac{dy}{dt} = g(t)h(y)\): agrupa \(\frac{dy}{h(y)} = g(t)\,dt\) e integra ambos lados. 2) **Lineales** \(y' + P(t)y = Q(t)\): multiplica toda la ecuación por el **factor integrante** \(\mu(t) = e^{\int P(t)\,dt}\), convierte la izquierda en \(\frac{d}{dt}[\mu y]\) e integra. Para un RC con escalón \(V_0\): \(RC\,v' + v = V_0 \implies v(t) = V_0(1 - e^{-t/(RC)})\).
+
+\[
+y' + P(t)y = Q(t) \implies \mu(t) = e^{\int P(t)\,dt}, \qquad y(t) = \frac{1}{\mu(t)}\left(\int \mu(t)Q(t)\,dt + C\right)
+\]
+
 ```mermaid
 flowchart LR
-  D["Derivadas -> Optimizar precio"] --> I["Integrales -> Acumular total"] --> ML["Gradiente -> Aprender tendencia"] --> Sim["RK4 -> Simular futuro"]
+  EDO["EDO 1.º orden"] --> Sep{"¿Separable?"}
+  Sep -->|Sí| S1["Separar dy/h(y) = g(t)dt e integrar"]
+  Sep -->|No| Lin["Factor integrante μ(t) = e^(∫P dt)"]
+  S1 & Lin --> PVI["Aplicar y(0) = y0 para hallar C"]
 ```
 
-1. **Documentar el mapa de aplicaciones reales en `docs/mapa-calculo-ingenieria.md`:** Puente permanente entre matemáticas e ingeniería de software.
-2. **Revisar que cada uno de los 19 scripts es autocontenido y reproducible:** Cero cajas negras.
-3. **Verificar la existencia de toda la documentación:** Cierre ordenado.
+> **En 60 segundos:** Separables → agrupa variables e integra; Lineales \(y'+Py=Q\) → multiplica por \(\mu = e^{\int P dt}\); usa \(y(0)\) al final para fijar \(C\).
+
+> **Sí vs No:**
+> - **Sí:** Sustituir tu función solución \(y(t)\) y su derivada \(y'(t)\) de vuelta en la EDO original para comprobarla al 100 %.
+> - **No:** Olvidar la constante \(+C\) antes de dividir por \(\mu(t)\): el término \(C/\mu(t) = C e^{-at}\) ES precisamente la respuesta transitoria.
+
+> **Predice antes de ejecutar:** Resuelve el problema de valor inicial \(y' + 3y = 6\) con \(y(0) = 0\) usando el factor integrante.
+>
+> **Respuesta:** \(\mu(t) = e^{3t}\). Entonces \((e^{3t}y)' = 6e^{3t} \implies e^{3t}y = 2e^{3t} + C \implies y(t) = 2 + Ce^{-3t}\). Con \(y(0)=0\), \(C = -2\), dando **\(y(t) = 2(1 - e^{-3t})\)**.
+
+> **Trampa común:** Evaluar la constante \(C\) antes de despejar \(y(t)\) o asumir siempre que \(C = y(0)\) (en el ejemplo anterior \(y(0) = 0\), pero \(C = -2\)!).
 
 #### Glosario del tema
-- **Cálculo numérico aplicado:** Uso de algoritmos computacionales (diferencias centradas, Newton, Simpson, Gradient Descent, RK4, FFT) para resolver problemas matemáticos reales con precisión controlada.
+- **Factor integrante:** Función \(\mu(t) = e^{\int P(t)dt}\) que convierte el lado izquierdo de una EDO lineal en una derivada exacta de producto.
+- **Problema de Valor Inicial (PVI):** EDO acompañada de la condición \(y(t_0) = y_0\) que fija una única solución física.
 
 </details>
 
@@ -42,76 +57,59 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `docs/mapa-calculo-ingenieria.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `docs/calculo-vectorial.md` · Comando para probarlo: `test -f docs/mapa-calculo-ingenieria.md && echo "Mapa calculo ingenieria listo"`.
+> **Origen del ejemplo:** Proyecto **Aurora Cálculo (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas ahora: `src/17b_edo_orden1.mjs` · Comando de verificación: `node src/17b_edo_orden1.mjs`.
 
-Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `docs/mapa-calculo-ingenieria.md`:
-
-```markdown
-# Mapa de Cálculo en Ingeniería — aurora-calc
-- **M00-M02:** Funciones, crecimiento asintótico, límites y bisección (`src/01..08`).
-- **M03-M04:** Derivadas, cadena, optimización, Newton y Taylor (`src/09..14`).
-- **M05-M06:** Integrales Trapecio/Simpson y Descenso de Gradiente ML (`src/15..17`).
-- **M07-M08:** EDOs (Euler vs RK4), probabilidad normal y Fourier DFT (`src/18..19`).
-```
-
-Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
-
+**Paso 1 — Crea y ejecuta `src/17b_edo_orden1.mjs`:**
 ```bash
-test -f docs/mapa-calculo-ingenieria.md && echo "Mapa calculo ingenieria listo"
+mkdir -p ~/labs/calculo/aurora-calc/src
+cd ~/labs/calculo/aurora-calc
+cat << 'EOF' > src/17b_edo_orden1.mjs
+// Comparación de solución analítica exacta y(t) = 2(1 - e^(-3t)) de y' + 3y = 6, y(0)=0
+for (const t of [0, 0.333, 0.5, 1.0, 2.0]) {
+  const y = 2 * (1 - Math.exp(-3 * t));
+  const dy = 6 * Math.exp(-3 * t);
+  console.log(`t=${t.toFixed(3)} | y=${y.toFixed(4)} | y'+3y=${(dy + 3*y).toFixed(4)} (debe ser 6.0000)`);
+}
+EOF
+node src/17b_edo_orden1.mjs
 ```
-
-Todo el recorrido de Cálculo queda conectado directamente a problemas de ingeniería reales.
-
-> **Salida esperada:**
-> ```text
-> Mapa calculo ingenieria listo
-> ```
-
-> **Trampa común:** Creer que «los programadores nunca usan Cálculo»: cada motor 3D, modelo de IA, compresor de audio, sistema de control, simulación financiera y análisis de rendimiento vive sobre estos cimientos.
-
-> **Si algo falla:**
-> - **Nota:** Mantén esta carpeta `~/labs/calculo/aurora-calc` como caja de herramientas numérica personal.
-
-> **Dudas frecuentes:**
-> - *¿Qué librería usar en Python profesional?* **NumPy**, **SciPy** (integración, optimización, FFT, RK45), **SymPy** (cálculo simbólico exacto) y **PyTorch/JAX** (diferenciación automática).
 
 #### Ejercicio verificable 1
-¿Qué librería de Python realiza diferenciación automática exacta (Autograd) a gran escala para modelos de Inteligencia Artificial?
 
-**Respuesta esperada:** PyTorch o JAX (y TensorFlow)
+Ejecuta `node src/17b_edo_orden1.mjs` y resuelve a mano \(y' + 5y = 15\) con \(y(0) = 1\).
+
+**Respuesta esperada:** \(y(t) = 3 - 2e^{-5t}\) (comprueba: \(y(0) = 3-2 = 1\) y \(y(\infty) = 3\)).
 
 </details>
 
-### Tema 2: Suite científica verificadora de los 19 laboratorios de Cálculo · Avanzado · 40 min
+### Tema 2: Batería de agilidad graduada · Aplicación · 25 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### Objetivos
-Al terminar este tema sabrás:
-- escribir `scripts/verificar_calculo_master.sh`: Validación científica reproducible
-- ejecutar `bash scripts/verificar_calculo_master.sh`: Comprueba los 19 scripts en cadena
-- confirmar código de salida `0`: Proyecto Master de Cálculo aprobado
+> **Problema real:** Integrar o resolver una EDO lentamente en un parcial de ingeniería te deja sin tiempo para analizar el comportamiento físico del sistema.
 
-> **Antes de empezar:** Creamos `scripts/verificar_calculo_master.sh` para comprobar en 1 segundo los resultados numéricos exactos de todos los módulos desde `f(x)=2x+1` hasta RK4, Gradient Descent y Fourier.
-
-> **Problema real:** Dejar resultados matemáticos sin una verificación automatizada contra los valores analíticos exactos.
-
-> **Modelo mental:** Cada script se ejecuta y su salida numérica se contrasta con los valores exactos teóricos (`1.414214`, `12.000000`, `2.718280`, `68.27%`, `Mag 3Hz: 1.00`).
+> **Modelo mental:** Reconocer el patrón en 5 segundos (sustitución, partes, fracciones parciales o EDO separable/lineal) reduce el tiempo de resolución a la mitad.
 
 #### Cómo funciona
 
-```mermaid
-flowchart LR
-  Test["scripts/verificar_calculo_master.sh"] --> Ok["19 laboratorios numéricos verificados en verde"]
-```
+Resuelve primero en papel estos 5 problemas de agilidad y comprueba tus resultados exactos.
 
-1. **Escribir `scripts/verificar_calculo_master.sh`:** Validación científica reproducible.
-2. **Ejecutar `bash scripts/verificar_calculo_master.sh`:** Comprueba los 19 scripts en cadena.
-3. **Confirmar código de salida `0`:** Proyecto Master de Cálculo aprobado.
+| # | Problema | Solución verificada |
+|---|---|---|
+| **1** | \(y' = -2y, y(0) = 5\) | \(y(t) = 5e^{-2t}\) |
+| **2** | Factor integrante de \(y' + 4y = 8\) | \(\mu(t) = e^{4t}\) |
+| **3** | Solución de \(y' + 4y = 8, y(0) = 0\) | \(y(t) = 2(1 - e^{-4t})\) |
+| **4** | Separable \(y' = 2t/y, y(0) = 3\) | \(y^2 = 2t^2 + 9 \implies y = \sqrt{2t^2 + 9}\) |
+| **5** | Constante de tiempo \(\tau\) de \(5\dot{y} + y = 3\) | \(\tau = 5\text{ s}\) |
+
+> **En 60 segundos:** Siempre deriva tu primitiva al terminar una integral (o sustituye tu solución en la EDO): si recuperas la expresión original, tienes certeza del 100 %.
+
+> **Trampa común:** Olvidar la constante \(+C\) en integrales indefinidas o saltarse el factor \(du\) al hacer cambio de variable.
 
 #### Glosario del tema
-- **Verificación numérica:** Comprobación de algoritmos aproximados frente a soluciones analíticas conocidas para garantizar precisión y estabilidad.
+- **Verificación por derivación:** Derivar el resultado de una integral indefinida para confirmar que coincide exactamente con el integrando.
+- **Condición inicial:** Valor conocido en \(t = 0\) que determina de manera única la constante \(C\) de una EDO.
 
 </details>
 
@@ -120,138 +118,25 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `scripts/verificar_calculo_master.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/01_funciones.mjs`, `src/02_dominio_composicion.mjs`, `src/03_tasa_cambio.mjs`, `src/04_familias_funciones.mjs`, `src/05_exp_log.mjs`, `src/06_trigonometria.mjs`, `src/07_limites.mjs`, `src/08_biseccion.mjs`, `src/09_derivada.mjs`, `src/10_reglas_derivacion.mjs`, `src/11_regla_cadena.mjs`, `src/12_optimizacion.mjs`, `src/13_newton.mjs`, `src/14_taylor.mjs`, `src/15_integral.mjs`, `src/16_simpson.mjs`, `src/17_gradient_descent.mjs`, `src/18_edo_rk4.mjs`, `src/19_fourier_prob.mjs`, `docs/mapa-calculo-ingenieria.md` · Comando para probarlo: `bash scripts/verificar_calculo_master.sh`.
+> **Origen del ejemplo:** Proyecto **Aurora Cálculo (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que actualizas ahora: `docs/bitacora-calculo.md` · Comando de verificación: `tail -n 5 docs/bitacora-calculo.md`.
 
-Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `scripts/verificar_calculo_master.sh`:
-
+**Paso 1 — Registra el avance del módulo:**
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-node src/01_funciones.mjs | grep -q "f(x)=9"
-node src/02_dominio_composicion.mjs | grep -q "FUERA_DE_DOMINIO"
-node src/03_tasa_cambio.mjs | grep -q "4.0001"
-node src/04_familias_funciones.mjs | grep -q "1000000"
-node src/05_exp_log.mjs | grep -q "2.71828"
-node src/06_trigonometria.mjs | grep -q "1.000"
-node src/07_limites.mjs | grep -q "1.000000"
-node src/08_biseccion.mjs | grep -q "1.414214"
-node src/09_derivada.mjs | grep -q "12.000000"
-node src/10_reglas_derivacion.mjs | grep -q "8.154845"
-node src/11_regla_cadena.mjs | grep -q "-1.884528"
-node src/12_optimizacion.mjs | grep -q "Ganancia: $1600"
-node src/13_newton.mjs | grep -q "1.414213562373"
-node src/14_taylor.mjs | grep -q "2.7182815"
-node src/15_integral.mjs | grep -q "0.333334"
-node src/16_simpson.mjs | grep -q "0.886227"
-node src/17_gradient_descent.mjs | grep -q "w=2.000"
-node src/18_edo_rk4.mjs | grep -q "RK4: 2.718280"
-node src/19_fourier_prob.mjs | grep -q "Mag 3Hz: 1.00"
-echo "=== PROYECTO MASTER CALCULO AURORA-CALC: 19/19 EN VERDE ==="
+mkdir -p ~/labs/calculo/aurora-calc/docs
+cd ~/labs/calculo/aurora-calc
+printf -- "- [Módulo 9] %s | src/17b_edo_orden1.mjs verificado\n" "$(date -u +%Y-%m-%d)" >> docs/bitacora-calculo.md
+tail -n 5 docs/bitacora-calculo.md
 ```
-
-Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
-
-```bash
-bash scripts/verificar_calculo_master.sh
-```
-
-Los 19 scripts científicos verifican cada teorema del curso en menos de 1 segundo.
-
-> **Salida esperada:**
-> ```text
-> === PROYECTO MASTER CALCULO AURORA-CALC: 19/19 EN VERDE ===
-> ```
-
-> **Trampa común:** Comparar números de punto flotante con igualdad exacta (`a === b`) en vez de una tolerancia (`Math.abs(a - b) < 1e-6`).
-
-> **Si algo falla:**
-> - **Regla de cálculo numérico:** Siempre evalúa precisión con tolerancia relativa/absoluta (`eps`) por la aritmética IEEE-754.
-
-> **Dudas frecuentes:**
-> - *¿Cómo verificas una derivada nueva que escribiste a mano para ML?* Con *Gradient Checking*: comparas tu derivada analítica contra la diferencia centrada `derivarNum(f, x)` y exiges error `< 1e-6`.
 
 #### Ejercicio verificable 2
-¿Qué técnica práctica se usa en Machine Learning para verificar que tu implementación manual de un gradiente no tiene errores de signo o álgebra?
 
-**Respuesta esperada:** Gradient Checking: comparar el gradiente analítico contra la derivada numérica por diferencia centrada exigiendo un error menor a 1e-6
+¿Por qué la solución de \(y' + ay = b\) siempre tiene dos piezas: una constante \(b/a\) más un decaimiento \(C e^{-at}\)?
 
-</details>
-
-### Tema 3: Cierre del curso: README.md y camino hacia Ingeniería de Control y Ciencia de Datos · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- escribir `readme.md` en `~/labs/calculo/aurora-calc`: Portada limpia de tu laboratorio científico
-- ejecutar la verificación final en verde: 19/19 confirmados
-- continuar con ingeniería de control, fundamentos o arquitectura: Formación matemática sólida para toda tu carrera
-
-> **Antes de empezar:** Documenta tu laboratorio completo en `README.md` y ejecuta la verificación final en verde.
-
-> **Problema real:** Dejar el conocimiento matemático sin conectar con los cursos de ingeniería que lo explotan.
-
-> **Modelo mental:** Empezaste entendiendo `f(x) = 2x + 1` como una máquina de jugo y llegaste a programar Newton-Raphson, Series de Taylor, Integración de Simpson, Descenso de Gradiente, Runge-Kutta 4 y Transformada de Fourier.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  M00["M00: ¿Qué es f(x)?"] --> M09["M09: Cálculo Científico Master (ML + RK4 + Fourier)"]
-```
-
-1. **Escribir `README.md` en `~/labs/calculo/aurora-calc`:** Portada limpia de tu laboratorio científico.
-2. **Ejecutar la verificación final en verde:** 19/19 confirmados.
-3. **Continuar con Ingeniería de Control, Fundamentos o Arquitectura:** Formación matemática sólida para toda tu carrera.
-
-#### Glosario del tema
-- **Pensamiento cuantitativo:** Capacidad de modelar problemas reales mediante funciones, tasas de cambio, acumulación y optimización verificable.
+**Respuesta esperada:** Porque \(b/a\) es la solución particular de estado estacionario (cuando \(y'=0\)) y \(Ce^{-at}\) es la solución homogénea transitoria.
 
 </details>
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+## Bibliografía recomendada para profundizar
+- **Ecuaciones Diferenciales con Aplicaciones de Modelado (9ª ed.)** — Dennis G. Zill, Cap. 2.2–2.3 (Separables y lineales).
 
-#### Implementación paso a paso
-
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `scripts/verificar_calculo_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/verificar_calculo_master.sh`.
-
-Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `README.md`:
-
-```markdown
-# Cálculo Aplicado (aurora-calc) — Cero a Master
-- **Suite científica verificable (19 módulos):** `bash scripts/verificar_calculo_master.sh`
-- **Mapa completo:** `docs/mapa-calculo-ingenieria.md`
-- **Temas:** Funciones, Límites, Bisección, Derivadas, Cadena, Optimización, Newton, Taylor, Integrales, Simpson, Gradient Descent, EDOs/RK4, Probabilidad Normal y Fourier DFT.
-```
-
-Ejecuta en tu terminal dentro de `~/labs/calculo/aurora-calc`:
-
-```bash
-test -f README.md && bash scripts/verificar_calculo_master.sh
-```
-
-Completaste el curso de Cálculo de cero absoluto hasta nivel Master aplicado.
-
-> **Salida esperada:**
-> ```text
-> === PROYECTO MASTER CALCULO AURORA-CALC: 19/19 EN VERDE ===
-> ```
-
-> **Trampa común:** Separar «la matemática del papel» del «código de la computadora»: cuando las combinas, entiendes el doble en la mitad de tiempo.
-
-> **Si algo falla:**
-> - **Siguientes cursos recomendados:** [Ingeniería de Control](/curso/control-1/0), [Fundamentos](/curso/foundations/0) y [SQL](/curso/sql/0).
-
-> **Dudas frecuentes:**
-> - *¿Qué rama matemática sigue naturalmente después del Cálculo?* Álgebra Lineal (vectores, matrices y autovalores) y Probabilidad/Estadística.
-
-#### Ejercicio verificable 3
-¿Cuáles son las dos grandes operaciones inversas unidas por el Teorema Fundamental del Cálculo?
-
-**Respuesta esperada:** La derivación (tasa de cambio instantánea) y la integración (acumulación / área bajo la curva)
-
-</details>
-
-> **Hacia dónde vamos:** Completaste el recorrido de cero a master de **Cálculo Aplicado (aurora-calc)** dentro de `~/labs/calculo/aurora-calc` con *Verificador integral scripts/verificar_calculo_master.sh y README.md completo* verificado y listo para portafolio o producción.
+> **Hacia dónde vamos:** Ahora pasas a las ecuaciones de segundo orden y simulación numérica en el [Módulo 10: EDOs de 2.º orden y RK4](/curso/calculo/10).

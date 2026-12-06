@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `04_crear_rama.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `README.md` · Comando para probarlo: `bash 04_crear_rama.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `04_crear_rama.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `README.md` · Comando para probarlo: `bash 04_crear_rama.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `04_crear_rama.sh`:
 
@@ -129,7 +129,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `05_inspeccionar_objetos.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `04_crear_rama.sh` · Comando para probarlo: `bash 05_inspeccionar_objetos.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `05_inspeccionar_objetos.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `04_crear_rama.sh` · Comando para probarlo: `bash 05_inspeccionar_objetos.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `05_inspeccionar_objetos.sh`:
 
@@ -209,7 +209,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `06_listar_ramas.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `04_crear_rama.sh` · Comando para probarlo: `bash 06_listar_ramas.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `06_listar_ramas.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `04_crear_rama.sh` · Comando para probarlo: `bash 06_listar_ramas.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `06_listar_ramas.sh`:
 

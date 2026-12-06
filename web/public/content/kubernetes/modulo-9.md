@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `kustomize/prod/kustomization.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/05-deployment-probes.yaml`, `manifests/03-service.yaml`, `manifests/12-hpa.yaml`, `manifests/13-pdb.yaml` · Comando para probarlo: `test -f kustomize/prod/kustomization.yaml && echo "Overlay Kustomize prod listo"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `kustomize/prod/kustomization.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/05-deployment-probes.yaml`, `manifests/03-service.yaml`, `manifests/12-hpa.yaml`, `manifests/13-pdb.yaml` · Comando para probarlo: `test -f kustomize/prod/kustomization.yaml && echo "Overlay Kustomize prod listo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -136,7 +136,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `helm/aurora-values.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `kustomize/prod/kustomization.yaml` · Comando para probarlo: `test -f helm/aurora-values.yaml && echo "Helm values.yaml listo"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `helm/aurora-values.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `kustomize/prod/kustomization.yaml` · Comando para probarlo: `test -f helm/aurora-values.yaml && echo "Helm values.yaml listo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -228,7 +228,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/ci-k8s-validacion.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `kustomize/prod/kustomization.yaml` · Comando para probarlo: `test -f docs/ci-k8s-validacion.md && echo "Puerta CI K8s lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/ci-k8s-validacion.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `kustomize/prod/kustomization.yaml` · Comando para probarlo: `test -f docs/ci-k8s-validacion.md && echo "Puerta CI K8s lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/ci-k8s-validacion.md`:
 

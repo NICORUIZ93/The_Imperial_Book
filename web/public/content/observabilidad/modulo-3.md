@@ -42,7 +42,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/grafana-dashboard.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `docs/senales-red-use.md` · Comando para probarlo: `test -f docs/grafana-dashboard.md && echo "Estandar Grafana listo"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/grafana-dashboard.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/senales-red-use.md` · Comando para probarlo: `test -f docs/grafana-dashboard.md && echo "Estandar Grafana listo"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/grafana-dashboard.md`:
 
@@ -119,7 +119,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/consultas-loki.logql` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `src/wide-event.mjs` · Comando para probarlo: `test -f docs/consultas-loki.logql && echo "Consultas LogQL listas"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/consultas-loki.logql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `src/wide-event.mjs` · Comando para probarlo: `test -f docs/consultas-loki.logql && echo "Consultas LogQL listas"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/consultas-loki.logql`:
 
@@ -196,7 +196,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/correlacion-3-pilares.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `docs/consultas-loki.logql` · Comando para probarlo: `test -f docs/correlacion-3-pilares.md && echo "Flujo correlacion listo"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/correlacion-3-pilares.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/consultas-loki.logql` · Comando para probarlo: `test -f docs/correlacion-3-pilares.md && echo "Flujo correlacion listo"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/correlacion-3-pilares.md`:
 

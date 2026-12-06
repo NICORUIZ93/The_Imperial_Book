@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/CotizadorParalelo.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `build.gradle.kts`, `src/main/kotlin/aurora/` · Comando para probarlo: `test -f src/main/kotlin/aurora/CotizadorParalelo.kt && echo "CotizadorParalelo.kt listo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/CotizadorParalelo.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `build.gradle.kts`, `src/main/kotlin/aurora/` · Comando para probarlo: `test -f src/main/kotlin/aurora/CotizadorParalelo.kt && echo "CotizadorParalelo.kt listo"`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `src/main/kotlin/aurora/CotizadorParalelo.kt`:
 
@@ -133,7 +133,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/ServicioCatalogoAsync.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/CotizadorParalelo.kt` · Comando para probarlo: `test -f src/main/kotlin/aurora/ServicioCatalogoAsync.kt && echo "ServicioCatalogoAsync.kt listo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/ServicioCatalogoAsync.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/CotizadorParalelo.kt` · Comando para probarlo: `test -f src/main/kotlin/aurora/ServicioCatalogoAsync.kt && echo "ServicioCatalogoAsync.kt listo"`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `src/main/kotlin/aurora/ServicioCatalogoAsync.kt`:
 
@@ -220,7 +220,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/CancelacionSegura.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/ServicioCatalogoAsync.kt` · Comando para probarlo: `test -f src/main/kotlin/aurora/CancelacionSegura.kt && echo "CancelacionSegura.kt listo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/CancelacionSegura.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/ServicioCatalogoAsync.kt` · Comando para probarlo: `test -f src/main/kotlin/aurora/CancelacionSegura.kt && echo "CancelacionSegura.kt listo"`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `src/main/kotlin/aurora/CancelacionSegura.kt`:
 

@@ -45,7 +45,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/traza.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `package.json` · Comando para probarlo: `node src/traza.mjs`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/traza.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `package.json` · Comando para probarlo: `node src/traza.mjs`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `src/traza.mjs`:
 
@@ -135,7 +135,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/propagacion-contexto.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `src/traza.mjs` · Comando para probarlo: `test -f docs/propagacion-contexto.md && echo "Guia propagacion lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/propagacion-contexto.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `src/traza.mjs` · Comando para probarlo: `test -f docs/propagacion-contexto.md && echo "Guia propagacion lista"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/propagacion-contexto.md`:
 
@@ -212,7 +212,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/semantica-otel.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `docs/propagacion-contexto.md` · Comando para probarlo: `test -f docs/semantica-otel.md && echo "Semantica OTel lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/semantica-otel.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/propagacion-contexto.md` · Comando para probarlo: `test -f docs/semantica-otel.md && echo "Semantica OTel lista"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/semantica-otel.md`:
 

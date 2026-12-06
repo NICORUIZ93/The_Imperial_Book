@@ -48,7 +48,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/03-service.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/02-deployment.yaml` · Comando para probarlo: `test -f manifests/03-service.yaml && echo "Service aurora-api listo"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/03-service.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/02-deployment.yaml` · Comando para probarlo: `test -f manifests/03-service.yaml && echo "Service aurora-api listo"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/03-service.yaml`:
 
@@ -137,7 +137,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/tipos-service.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/03-service.yaml` · Comando para probarlo: `test -f docs/tipos-service.md && echo "Guia Services lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/tipos-service.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/03-service.yaml` · Comando para probarlo: `test -f docs/tipos-service.md && echo "Guia Services lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/tipos-service.md`:
 
@@ -216,7 +216,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/dns-y-port-forward.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/03-service.yaml` · Comando para probarlo: `test -f docs/dns-y-port-forward.md && echo "Guia DNS K8s lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/dns-y-port-forward.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/03-service.yaml` · Comando para probarlo: `test -f docs/dns-y-port-forward.md && echo "Guia DNS K8s lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/dns-y-port-forward.md`:
 

@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `19_not_exists.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 19_not_exists.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `19_not_exists.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 19_not_exists.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `19_not_exists.sql`:
 
@@ -123,7 +123,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `20_cte_gasto_clientes.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 20_cte_gasto_clientes.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `20_cte_gasto_clientes.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 20_cte_gasto_clientes.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `20_cte_gasto_clientes.sql`:
 
@@ -213,7 +213,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `21_cte_recursiva_dias.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 21_cte_recursiva_dias.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `21_cte_recursiva_dias.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 21_cte_recursiva_dias.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `21_cte_recursiva_dias.sql`:
 

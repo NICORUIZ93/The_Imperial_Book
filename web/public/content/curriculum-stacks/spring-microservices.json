@@ -1,0 +1,665 @@
+{
+ "schemaVersion": 1,
+ "stackId": "spring-microservices",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Cuándo elegir microservicios frente a un monolito modular",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-cuando-elegir-microservicios-frente-a-un-monolito-modular"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tu primer microservicio vivo: catalogo-service en puerto 8081",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-tu-primer-microservicio-vivo-catalogo-service-en-puerto-8081"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Fronteras limpias de dominio: DTOs de borde y mapa de contexto",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 3,
+      "fragment": "tema-3-fronteras-limpias-de-dominio-dtos-de-borde-y-mapa-de-contexto"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Crear pedidos-service (:8082) con esquema PostgreSQL exclusivo y Flyway",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-crear-pedidos-service-8082-con-esquema-postgresql-exclusivo-y-flyway"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Validación estricta en frontera e idempotencia HTTP con Idempotency-Key",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-validacion-estricta-en-frontera-e-idempotencia-http-con-idempotency-key"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Errores uniformes entre microservicios con ProblemDetail RFC 9457",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-errores-uniformes-entre-microservicios-con-problemdetail-rfc-9457"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Por qué los entornos E2E compartidos fallan y cómo diseñar la pirámide distribuida",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-por-que-los-entornos-e2e-compartidos-fallan-y-como-disenar-la-piramide-distribuida"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Testcontainers contra PostgreSQL y Kafka reales en CI",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-testcontainers-contra-postgresql-y-kafka-reales-en-ci"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Consumer-Driven Contract Testing con Pact / Spring Cloud Contract",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-consumer-driven-contract-testing-con-pact-spring-cloud-contract"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Caché distribuida con Redis en catalogo-service (@Cacheable + JSON + TTL)",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-cache-distribuida-con-redis-en-catalogo-service-cacheable-json-ttl"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Patrones de caché: Cache-Aside, Write-Through y degradación limpia",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-patrones-de-cache-cache-aside-write-through-y-degradacion-limpia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Locks distribuidos con SET NX PX y límites de consistencia (Fencing Tokens)",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-locks-distribuidos-con-set-nx-px-y-limites-de-consistencia-fencing-tokens"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Comunicación síncrona pedidos -> catalogo con RestClient y timeouts estrictos",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-comunicacion-sincrona-pedidos-catalogo-con-restclient-y-timeouts-estrictos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "gRPC y Protocol Buffers para comunicación interna de alta velocidad",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-grpc-y-protocol-buffers-para-comunicacion-interna-de-alta-velocidad"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Desacoplar flujos de negocio con eventos asíncronos (pedidos -> pagos)",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-desacoplar-flujos-de-negocio-con-eventos-asincronos-pedidos-pagos"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Service Discovery: por qué nunca hardcodear IPs (Eureka vs Kubernetes DNS)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-service-discovery-por-que-nunca-hardcodear-ips-eureka-vs-kubernetes-dns"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Configuración centralizada con Spring Cloud Config Server y Git",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-configuracion-centralizada-con-spring-cloud-config-server-y-git"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Refresco controlado de configuración (@RefreshScope vs reinicio inmutable)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-refresco-controlado-de-configuracion-refreshscope-vs-reinicio-inmutable"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-circuit-breaker-con-resilience4j-estados-closed-open-y-half-open"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Presupuesto de timeouts (Timeout Budget) y reintentos sin tormentas",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-presupuesto-de-timeouts-timeout-budget-y-reintentos-sin-tormentas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Aislamiento con Bulkhead y estrategias reales de Fallback",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-aislamiento-con-bulkhead-y-estrategias-reales-de-fallback"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Zero-Trust: cada microservicio valida su propio JWT con JWKS",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-zero-trust-cada-microservicio-valida-su-propio-jwt-con-jwks"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Propagación de identidad y control de propiedad BOLA en consultas distribuidas",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-propagacion-de-identidad-y-control-de-propiedad-bola-en-consultas-distribuidas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cifrado en tránsito y autenticación mutua de servicios (mTLS)",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-cifrado-en-transito-y-autenticacion-mutua-de-servicios-mtls"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Trazas distribuidas con Micrometer Tracing y OpenTelemetry (traceparent W3C)",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-trazas-distribuidas-con-micrometer-tracing-y-opentelemetry-traceparent-w3c"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Métricas RED con Micrometer y Prometheus (/actuator/prometheus)",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-metricas-red-con-micrometer-y-prometheus-actuator-prometheus"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Logs JSON estructurados y alertas basadas en SLO sin fatiga",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 3,
+      "fragment": "tema-3-logs-json-estructurados-y-alertas-basadas-en-slo-sin-fatiga"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Construir gateway-service (:8080) con Spring Cloud Gateway",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-construir-gateway-service-8080-con-spring-cloud-gateway"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Rate Limiting distribuido con Token Bucket en Redis (429 Too Many Requests)",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-rate-limiting-distribuido-con-token-bucket-en-redis-429-too-many-requests"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Patrón BFF (Backend for Frontend) para web y móvil sin inflar servicios internos",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-patron-bff-backend-for-frontend-para-web-y-movil-sin-inflar-servicios-internos"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Transactional Outbox en pedidos-service: atomicidad local sin 2PC",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 1,
+      "fragment": "tema-1-transactional-outbox-en-pedidos-service-atomicidad-local-sin-2pc"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Debezium CDC Outbox Router y protección del disco WAL",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 2,
+      "fragment": "tema-2-debezium-cdc-outbox-router-y-proteccion-del-disco-wal"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El mito del exactly-once e idempotencia real en pagos-service",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 3,
+      "fragment": "tema-3-el-mito-del-exactly-once-e-idempotencia-real-en-pagos-service"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Sagas: orquestación vs coreografía y diseño de compensaciones",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 1,
+      "fragment": "tema-1-sagas-orquestacion-vs-coreografia-y-diseno-de-compensaciones"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Evolución de contratos sin caídas: Expand & Contract en HTTP y eventos",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 2,
+      "fragment": "tema-2-evolucion-de-contratos-sin-caidas-expand-contract-en-http-y-eventos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Reproceso seguro (Replay) desde DLT y prevención de efectos duplicados",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 3,
+      "fragment": "tema-3-reproceso-seguro-replay-desde-dlt-y-prevencion-de-efectos-duplicados"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Manifiesto Kubernetes completo para un microservicio Spring Boot",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 1,
+      "fragment": "tema-1-manifiesto-kubernetes-completo-para-un-microservicio-spring-boot"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Empaquetado repetible con Helm y separación de entornos",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 2,
+      "fragment": "tema-2-empaquetado-repetible-con-helm-y-separacion-de-entornos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Autoescalado HPA y entregas progresivas Canary sin cortes",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 3,
+      "fragment": "tema-3-autoescalado-hpa-y-entregas-progresivas-canary-sin-cortes"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Documentación viva: ADRs inmutables y diagramas C4 en Git",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 1,
+      "fragment": "tema-1-documentacion-viva-adrs-inmutables-y-diagramas-c4-en-git"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Fitness Functions automatizadas en CI con ArchUnit",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 2,
+      "fragment": "tema-2-fitness-functions-automatizadas-en-ci-con-archunit"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "FinOps para microservicios: Right-Sizing y Observability Tax",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 3,
+      "fragment": "tema-3-finops-para-microservicios-right-sizing-y-observability-tax"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Detectar el monolito distribuido, la BD compartida y los nano-servicios",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 1,
+      "fragment": "tema-1-detectar-el-monolito-distribuido-la-bd-compartida-y-los-nano-servicios"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Migración sin riesgo con el patrón Strangler Fig",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 2,
+      "fragment": "tema-2-migracion-sin-riesgo-con-el-patron-strangler-fig"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Coexistencia segura de datos durante una extracción (CDC y sincronización)",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 3,
+      "fragment": "tema-3-coexistencia-segura-de-datos-durante-una-extraccion-cdc-y-sincronizacion"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Orquestación completa de aurora-ms (4 microservicios + PostgreSQL + Redis + Kafka)",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 1,
+      "fragment": "tema-1-orquestacion-completa-de-aurora-ms-4-microservicios-postgresql-redis-kafka"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Prueba de caos controlada: apagar catalogo-service y verificar resiliencia + idempotencia",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 2,
+      "fragment": "tema-2-prueba-de-caos-controlada-apagar-catalogo-service-y-verificar-resiliencia-idempotencia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Auditoría final de la Ruta Spring y cierre de portafolio",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 3,
+      "fragment": "tema-3-auditoria-final-de-la-ruta-spring-y-cierre-de-portafolio"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": []
+}

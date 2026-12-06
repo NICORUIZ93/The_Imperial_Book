@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `25_indices_explain.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 aurora.db < 25_indices_explain.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `25_indices_explain.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 aurora.db < 25_indices_explain.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `25_indices_explain.sql`:
 
@@ -126,7 +126,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `26_indice_compuesto.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 aurora.db < 26_indice_compuesto.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `26_indice_compuesto.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 aurora.db < 26_indice_compuesto.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `26_indice_compuesto.sql`:
 
@@ -206,7 +206,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `27_covering_index.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `26_indice_compuesto.sql` · Comando para probarlo: `sqlite3 aurora.db < 27_covering_index.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `27_covering_index.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `26_indice_compuesto.sql` · Comando para probarlo: `sqlite3 aurora.db < 27_covering_index.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `27_covering_index.sql`:
 

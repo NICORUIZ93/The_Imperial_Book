@@ -58,6 +58,16 @@ flowchart LR
 > Respuesta: Significa que terminó **sin errores** (en Unix/Linux/macOS/Windows, `0` = éxito y cualquier número distinto de `0` = fallo), sin importar cuánto texto imprimió.
 
 > **Consejo de comunidad y producción:** En comunidades como `r/learnprogramming` y canales como **MoureDev** y **HolaMundo**, el consejo #1 para principiantes es salir rápido del *Tutorial Hell*: después de cada lección, cierra la guía y escribe una variación mínima desde cero aunque te equivoques; depurar tus propios errores es donde realmente se fija el aprendizaje. Referentes recomendados en YouTube: [MoureDev](https://www.youtube.com/@mouredev) · [HolaMundo](https://www.youtube.com/@HolaMundoDev).
+
+[Laboratorio visual interactivo: Comparador de Complejidad Big-O en vivo](/visuals/temas/foundations/cpu-memoria-complejidad-lab.html)
+
+[Laboratorio visual interactivo: Maquetación CSS (Box Model, Flexbox y CSS Grid)](/visuals/temas/frontend/maquetacion-css-lab.html)
+
+#### Método de estudio activo y productividad desde el día 1
+- **Método Shadow Study + Bitácora de errores:** estudia en bloques cortos de 45–50 minutos construyendo código real; cuando un comando o prueba falle, anota el error y su causa raíz en tu bitácora y repite el ejercicio en 48 horas.
+- **Atajos esenciales de VS Code:** `Ctrl/Cmd+P` (abrir archivo), `Ctrl/Cmd+Shift+P` (paleta de comandos), `Ctrl/Cmd+` ` (terminal integrada) y `F2` (renombrar símbolo de forma segura).
+- **Práctica abierta complementaria:** refuerza ejercicios cortos en [Exercism](https://exercism.org/), consulta sintaxis rápida en [QuickRef.me](https://quickref.me/) y prueba APIs sin nube usando [Bruno](https://www.usebruno.com/).
+
 </details>
 
 <details>
@@ -153,7 +163,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Crea `Saludo.java`, ejecútalo y luego provoca a propósito un error olvidando cerrar un paréntesis o punto y coma:
 
@@ -229,7 +239,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Prueba cómo cambia el alcance de un archivo relativo al subir y volver a entrar de carpeta:
 
@@ -300,7 +310,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Comprueba la diferencia entre una ejecución exitosa (`0`) y una fallida mirando `$?`:
 
@@ -373,7 +383,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Escribe `Registro.java`, ejecútalo primero con un número válido y luego escribe `"abc"` cuando pida unidades para leer el stack trace real:
 
@@ -449,7 +459,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 Crea una configuración mínima `.vscode/settings.json` para tu carpeta de trabajo y verifícala desde terminal:
 

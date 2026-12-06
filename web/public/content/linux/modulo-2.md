@@ -46,7 +46,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/05_grep_errores.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `logs/aurora.log` · Comando para probarlo: `bash scripts/05_grep_errores.sh`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/05_grep_errores.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `logs/aurora.log` · Comando para probarlo: `bash scripts/05_grep_errores.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/05_grep_errores.sh`:
 
@@ -125,7 +125,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/06_sed_limpieza.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `datos/productos.csv` · Comando para probarlo: `bash scripts/06_sed_limpieza.sh`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/06_sed_limpieza.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/productos.csv` · Comando para probarlo: `bash scripts/06_sed_limpieza.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/06_sed_limpieza.sh`:
 
@@ -202,7 +202,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/07_awk_inventario.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `datos/productos.csv` · Comando para probarlo: `bash scripts/07_awk_inventario.sh`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/07_awk_inventario.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/productos.csv` · Comando para probarlo: `bash scripts/07_awk_inventario.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/07_awk_inventario.sh`:
 

@@ -28,7 +28,7 @@ Al finalizar este tema podrás: crear un servidor SFTP gestionado en AWS Transfe
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Dejar servidores de Transfer Family en estado `ONLINE` tras terminar pruebas en AWS real (AWS factura por hora cada protocolo habilitado aunque no transfiera archivos), o buscar un parámetro `--server-name` en `create-server` que la API no posee.
 ```bash
@@ -80,7 +80,7 @@ Al finalizar este tema podrás: administrar el ciclo de vida de un servidor etiq
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar ejecutar `delete-server` sobre un servidor en estado `ONLINE` o antes de detenerlo (o dejar usuarios huérfanos en flujos estrictos), u olvidar etiquetar el servidor con `--tags Key=Name,Value=demo-transfer` y luego no poder distinguir múltiples `ServerId` generados en pruebas sucesivas.
 ```bash
@@ -141,7 +141,7 @@ Al finalizar este tema podrás: generar un par de claves SSH, importar la clave 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Pasar el archivo de clave **privada** (`/tmp/clave-socio`) en lugar de la clave **pública** (`/tmp/clave-socio.pub`) en `--ssh-public-key-body` (exponiendo el secreto y fallando la validación de formato OpenSSH), o incluir saltos de línea extra que rompan el parsing de la clave pública.
 ```bash
@@ -204,7 +204,7 @@ Al finalizar este tema podrás: comprobar en vivo, mediante un intento de conexi
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Configurar pipelines automatizados esperando que `sftp -i /tmp/clave-socio socio-logistico@localhost` complete una transferencia de archivos contra Floci Fase 1, en lugar de usar Floci para validar IaC/gestión de usuarios y probar la transferencia SFTP real contra un servidor OpenSSH de pruebas o AWS Transfer Family.
 ```bash

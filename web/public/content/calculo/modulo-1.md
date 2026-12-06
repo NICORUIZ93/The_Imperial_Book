@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/04_familias_funciones.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/03_tasa_cambio.mjs` · Comando para probarlo: `node src/04_familias_funciones.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/04_familias_funciones.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/03_tasa_cambio.mjs` · Comando para probarlo: `node src/04_familias_funciones.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/04_familias_funciones.mjs`:
 
@@ -121,7 +121,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/05_exp_log.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/04_familias_funciones.mjs` · Comando para probarlo: `node src/05_exp_log.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/05_exp_log.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/04_familias_funciones.mjs` · Comando para probarlo: `node src/05_exp_log.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/05_exp_log.mjs`:
 
@@ -198,7 +198,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/06_trigonometria.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/05_exp_log.mjs` · Comando para probarlo: `node src/06_trigonometria.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/06_trigonometria.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/05_exp_log.mjs` · Comando para probarlo: `node src/06_trigonometria.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/06_trigonometria.mjs`:
 

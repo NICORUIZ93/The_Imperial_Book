@@ -1388,7 +1388,7 @@ de las …».
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El servidor de desarrollo
 Crea `ServidorHTTP.swift`, `ServidorReparto.swift` y `servidor-reparto/main.swift`. Arráncalo con
@@ -1882,7 +1882,7 @@ marcar EN-4471. Sin conexión con el servidor.». Es lo que fotografía la prueb
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El modelo
 Crea `ModeloRuta.swift` y `ModeloRutaTests.swift`, y ejecuta `swift test --filter ModeloRuta`.
@@ -2787,7 +2787,7 @@ el estado actual.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-14` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-14` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La interfaz
 Crea `RutaApp.swift`, `Composicion.swift`, `Demo/FuenteDemo.swift` y los tres archivos de `UI/`. Copia el núcleo

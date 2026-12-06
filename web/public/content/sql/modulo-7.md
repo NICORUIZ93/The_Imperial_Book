@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `22_ventana_promedio.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 22_ventana_promedio.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `22_ventana_promedio.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 22_ventana_promedio.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `22_ventana_promedio.sql`:
 
@@ -120,7 +120,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `23_top_n_categoria.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 23_top_n_categoria.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `23_top_n_categoria.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 23_top_n_categoria.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `23_top_n_categoria.sql`:
 
@@ -202,7 +202,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `24_acumulado_y_lag.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 24_acumulado_y_lag.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `24_acumulado_y_lag.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `14_datos_pedidos.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 24_acumulado_y_lag.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `24_acumulado_y_lag.sql`:
 

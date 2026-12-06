@@ -45,7 +45,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/12_optimizacion.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/11_regla_cadena.mjs` · Comando para probarlo: `node src/12_optimizacion.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/12_optimizacion.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/11_regla_cadena.mjs` · Comando para probarlo: `node src/12_optimizacion.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/12_optimizacion.mjs`:
 
@@ -127,7 +127,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/13_newton.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/12_optimizacion.mjs` · Comando para probarlo: `node src/13_newton.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/13_newton.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/12_optimizacion.mjs` · Comando para probarlo: `node src/13_newton.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/13_newton.mjs`:
 
@@ -209,7 +209,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/14_taylor.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/13_newton.mjs` · Comando para probarlo: `node src/14_taylor.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/14_taylor.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/13_newton.mjs` · Comando para probarlo: `node src/14_taylor.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/14_taylor.mjs`:
 

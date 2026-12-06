@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/puerta_calidad.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `app/precio.test.mjs`, `scripts/` · Comando para probarlo: `bash scripts/puerta_calidad.sh`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/puerta_calidad.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `app/precio.test.mjs`, `scripts/` · Comando para probarlo: `bash scripts/puerta_calidad.sh`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `scripts/puerta_calidad.sh`:
 
@@ -120,7 +120,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/piramide-ci.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `scripts/puerta_calidad.sh` · Comando para probarlo: `test -f docs/piramide-ci.md && echo "Piramide CI documentada"`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/piramide-ci.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `scripts/puerta_calidad.sh` · Comando para probarlo: `test -f docs/piramide-ci.md && echo "Piramide CI documentada"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/piramide-ci.md`:
 
@@ -197,7 +197,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/cobertura.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `app/precio.test.mjs` · Comando para probarlo: `bash scripts/cobertura.sh`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/cobertura.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `app/precio.test.mjs` · Comando para probarlo: `bash scripts/cobertura.sh`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `scripts/cobertura.sh`:
 

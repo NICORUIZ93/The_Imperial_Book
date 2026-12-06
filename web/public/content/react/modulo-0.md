@@ -67,6 +67,31 @@ graph TD
 > Respuesta: **No.** Es estado derivado: basta una variable normal `const filteredCount = items.filter(...).length;` calculada en el render, evitando un re-render extra y bugs de desincronización.
 
 > **Consejo de comunidad y producción:** El artículo más recomendado en `r/reactjs`, **Josh Comeau** y **Midudev** es *«You Might Not Need an Effect»* de la doc oficial de React: aprender cuándo **NO** usar `useEffect` marca el salto a React profesional. Referentes en YouTube: [Midudev](https://www.youtube.com/@midudev) · [Fernando Herrera](https://www.youtube.com/@fernandoherrera).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Node.js 22 LTS, npm y Vite** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id OpenJS.NodeJS.LTS Git.Git` |
+| **macOS** (Terminal + Homebrew) | `brew install node git` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y nodejs npm git` |
+
+**Verificación rápida en tu terminal:**
+```bash
+node -v && npm -v
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+[Laboratorio visual interactivo: Maquetación CSS (Box Model, Flexbox y CSS Grid)](/visuals/temas/frontend/maquetacion-css-lab.html)
+
+#### Maquetación profesional y buenas prácticas en React
+- **Composición visual limpia:** separa componentes de *layout* (Stack, Grid, Container con `box-sizing: border-box` y `gap`) de los componentes con lógica de estado.
+- **Accesibilidad y semántica:** evita `<div>` clicables (usa `<button type="button">`), vincula mensajes de error con `aria-describedby` y valida navegación completa por teclado.
+
 </details>
 
 <details>
@@ -232,7 +257,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 {tareas.map(tarea => <li key={tarea.id}>{tarea.titulo}</li>)}
@@ -348,7 +373,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 function Tarjeta({ children }) {
@@ -449,7 +474,7 @@ graph TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Portal de clientes Tienda Aurora (aurora-react)** · Carpeta viva `~/labs/react/aurora-react` · Estado previo: continúas sobre tu carpeta viva `~/labs/react/aurora-react` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```jsx
 function Spinner() {

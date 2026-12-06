@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/observabilidad-bd.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `docs/` · Comando para probarlo: `test -f docs/observabilidad-bd.md && echo "Guia observabilidad BD lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/observabilidad-bd.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/` · Comando para probarlo: `test -f docs/observabilidad-bd.md && echo "Guia observabilidad BD lista"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/observabilidad-bd.md`:
 
@@ -121,7 +121,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/observabilidad-colas.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `docs/observabilidad-bd.md` · Comando para probarlo: `test -f docs/observabilidad-colas.md && echo "Guia observabilidad colas lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/observabilidad-colas.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/observabilidad-bd.md` · Comando para probarlo: `test -f docs/observabilidad-colas.md && echo "Guia observabilidad colas lista"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/observabilidad-colas.md`:
 
@@ -200,7 +200,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/rum-y-sintetico.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `docs/observabilidad-colas.md` · Comando para probarlo: `test -f docs/rum-y-sintetico.md && echo "Guia RUM y sinteticos lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/rum-y-sintetico.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/observabilidad-colas.md` · Comando para probarlo: `test -f docs/rum-y-sintetico.md && echo "Guia RUM y sinteticos lista"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/rum-y-sintetico.md`:
 

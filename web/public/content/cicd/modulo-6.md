@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/estrategias-cd.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `.github/workflows/cd.yml` · Comando para probarlo: `test -f docs/estrategias-cd.md && echo "Matriz estrategias CD lista"`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/estrategias-cd.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `.github/workflows/cd.yml` · Comando para probarlo: `test -f docs/estrategias-cd.md && echo "Matriz estrategias CD lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/estrategias-cd.md`:
 
@@ -122,7 +122,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/smoke_deploy.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `app/precio.mjs`, `scripts/` · Comando para probarlo: `bash scripts/smoke_deploy.sh`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/smoke_deploy.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `app/precio.mjs`, `scripts/` · Comando para probarlo: `bash scripts/smoke_deploy.sh`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `scripts/smoke_deploy.sh`:
 
@@ -198,7 +198,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/migraciones-y-flags.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `docs/estrategias-cd.md` · Comando para probarlo: `test -f docs/migraciones-y-flags.md && echo "Guia migraciones CD lista"`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/migraciones-y-flags.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/estrategias-cd.md` · Comando para probarlo: `test -f docs/migraciones-y-flags.md && echo "Guia migraciones CD lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/migraciones-y-flags.md`:
 

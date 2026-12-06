@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `.github/workflows/reusable-node.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `scripts/puerta_calidad.sh`, `.github/workflows/` · Comando para probarlo: `test -f .github/workflows/reusable-node.yml && echo "Workflow reutilizable listo"`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `.github/workflows/reusable-node.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `scripts/puerta_calidad.sh`, `.github/workflows/` · Comando para probarlo: `test -f .github/workflows/reusable-node.yml && echo "Workflow reutilizable listo"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `.github/workflows/reusable-node.yml`:
 
@@ -135,7 +135,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/monorepo-ci.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `docs/cache-ci.md` · Comando para probarlo: `test -f docs/monorepo-ci.md && echo "Guia monorepo CI lista"`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/monorepo-ci.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/cache-ci.md` · Comando para probarlo: `test -f docs/monorepo-ci.md && echo "Guia monorepo CI lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/monorepo-ci.md`:
 
@@ -212,7 +212,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/runners-seguros.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `docs/hardening-workflows.md` · Comando para probarlo: `test -f docs/runners-seguros.md && echo "Guia runners seguros lista"`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/runners-seguros.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/hardening-workflows.md` · Comando para probarlo: `test -f docs/runners-seguros.md && echo "Guia runners seguros lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/runners-seguros.md`:
 

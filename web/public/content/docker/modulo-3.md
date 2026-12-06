@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `06_volumen_persistente.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 06_volumen_persistente.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `06_volumen_persistente.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 06_volumen_persistente.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `06_volumen_persistente.sh`:
 
@@ -121,7 +121,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `07_bind_mount.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/server.mjs` · Comando para probarlo: `bash 07_bind_mount.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `07_bind_mount.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/server.mjs` · Comando para probarlo: `bash 07_bind_mount.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `07_bind_mount.sh`:
 
@@ -200,7 +200,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `08_backup_volumen.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `06_volumen_persistente.sh` · Comando para probarlo: `bash 08_backup_volumen.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `08_backup_volumen.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `06_volumen_persistente.sh` · Comando para probarlo: `bash 08_backup_volumen.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `08_backup_volumen.sh`:
 

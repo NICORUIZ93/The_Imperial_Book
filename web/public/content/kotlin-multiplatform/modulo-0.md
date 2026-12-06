@@ -69,6 +69,30 @@ flowchart TB
 > Respuesta: Porque `commonMain` debe compilar para **todas** las plataformas destino; depender de una API exclusiva de Android rompería de inmediato la compilación de iOS.
 
 > **Consejo de comunidad y producción:** El consejo más repetido por equipos que usan KMP en producción (Netflix, Cash App, Mercado Libre): empieza compartiendo **red + serialización + reglas de negocio** y deja la capa más acoplada al sistema detrás de puertos pequeños.
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **JDK 21+, Android Studio con plugin KMP (y Xcode en macOS para compilar iOS)** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id EclipseAdoptium.Temurin.21.JDK Google.AndroidStudio Git.Git` |
+| **macOS** (Terminal + Homebrew) | `brew install --cask temurin@21 android-studio && brew install git` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y openjdk-21-jdk git` |
+
+**Verificación rápida en tu terminal:**
+```bash
+java -version && git --version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+[Laboratorio visual interactivo: Arquitectura Móvil Compartida (UDF y Offline-First)](/visuals/temas/mobile/ciclo-vida-estado-ui-lab.html)
+
+#### Checklist de Cumplimiento Multiplataforma (App Store + Google Play)
+- Verifica en iOS el `PrivacyInfo.xcprivacy` y en Android la sección *Data Safety* de Play Console: cualquier SDK de red o analítica compartido desde `commonMain` debe reflejarse en ambas tiendas.
+
 </details>
 
 <details>
@@ -183,7 +207,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 // shared/src/commonMain/kotlin/com/academia/kmp/Plataforma.kt
@@ -272,7 +296,7 @@ En `build.gradle.kts`, cada target declarado crea automáticamente sus source se
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 kotlin {
@@ -394,7 +418,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 // jerarquía intermedia: iosMain y macosMain dependen de appleMain, no directamente de commonMain
@@ -530,7 +554,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```toml
 [versions]
@@ -651,7 +675,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido Tienda Aurora (aurora-kmp)** · Carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` · Estado previo: continúas sobre tu carpeta viva `~/labs/kotlin-multiplatform/aurora-kmp` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```kotlin
 pluginManagement { includeBuild("build-logic") }

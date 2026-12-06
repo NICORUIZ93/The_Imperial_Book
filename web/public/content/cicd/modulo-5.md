@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `.github/workflows/cd.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `scripts/puerta_calidad.sh`, `.github/workflows/` · Comando para probarlo: `test -f .github/workflows/cd.yml && echo "Workflow CD con entornos listo"`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `.github/workflows/cd.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `scripts/puerta_calidad.sh`, `.github/workflows/` · Comando para probarlo: `test -f .github/workflows/cd.yml && echo "Workflow CD con entornos listo"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `.github/workflows/cd.yml`:
 
@@ -138,7 +138,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/oidc-cloud.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `.github/workflows/cd.yml` · Comando para probarlo: `test -f docs/oidc-cloud.md && echo "Guia OIDC cloud lista"`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/oidc-cloud.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `.github/workflows/cd.yml` · Comando para probarlo: `test -f docs/oidc-cloud.md && echo "Guia OIDC cloud lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/oidc-cloud.md`:
 
@@ -215,7 +215,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/secretos-cd.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `docs/oidc-cloud.md` · Comando para probarlo: `test -f docs/secretos-cd.md && echo "Guia secretos CD lista"`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/secretos-cd.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `docs/oidc-cloud.md` · Comando para probarlo: `test -f docs/secretos-cd.md && echo "Guia secretos CD lista"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/secretos-cd.md`:
 

@@ -26,6 +26,7 @@ export const OFFICIAL_LEARNING_PATHS: OfficialLearningPath[] = [
   { trackId: 'sql', source: 'Documentación de PostgreSQL', sourceUrl: 'https://www.postgresql.org/docs/current/tutorial.html' },
   { trackId: 'arquitectura', source: 'Microsoft Azure Architecture Center', sourceUrl: 'https://learn.microsoft.com/es-es/azure/architecture/' },
   { trackId: 'seguridad', source: 'OWASP Top 10', sourceUrl: 'https://owasp.org/www-project-top-ten/' },
+  { trackId: 'ciberseguridad', source: 'MITRE ATT&CK y NIST CSF 2.0', sourceUrl: 'https://attack.mitre.org/' },
   { trackId: 'typescript', source: 'Manual de TypeScript', sourceUrl: 'https://www.typescriptlang.org/docs/handbook/intro.html' },
   { trackId: 'kotlin', source: 'Kotlin docs', sourceUrl: 'https://kotlinlang.org/docs/getting-started.html' },
   { trackId: 'docker', source: 'Documentación de Docker', sourceUrl: 'https://docs.docker.com/get-started/' },
@@ -34,9 +35,13 @@ export const OFFICIAL_LEARNING_PATHS: OfficialLearningPath[] = [
   { trackId: 'iac', source: 'Tutoriales de Terraform', sourceUrl: 'https://developer.hashicorp.com/terraform/tutorials' },
   { trackId: 'observabilidad', source: 'Documentación de OpenTelemetry', sourceUrl: 'https://opentelemetry.io/docs/' },
   { trackId: 'mensajeria', source: 'Documentación de Apache Kafka', sourceUrl: 'https://kafka.apache.org/documentation/' },
-  { trackId: 'microservicios', source: 'Spring Cloud y Node.js', sourceUrl: 'https://spring.io/projects/spring-cloud' },
+  { trackId: 'spring-microservices', source: 'Spring Cloud Documentation', sourceUrl: 'https://spring.io/projects/spring-cloud' },
+  { trackId: 'node-microservices', source: 'Node.js Learn & Architecture Guides', sourceUrl: 'https://nodejs.org/en/learn' },
   { trackId: 'cloud', source: 'AWS, Microsoft Learn y Google Cloud Training', sourceUrl: 'https://aws.amazon.com/training/learn-about/' },
+  { trackId: 'matematicas-base', source: 'OpenStax Precalculus & Linear Algebra', sourceUrl: 'https://openstax.org/details/books/precalculus-2e' },
   { trackId: 'calculo', source: 'OpenStax Calculus Volume 1', sourceUrl: 'https://openstax.org/details/books/calculus-volume-1' },
+  { trackId: 'circuitos-electronica', source: 'MIT OpenCourseWare — Circuits and Electronics', sourceUrl: 'https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/' },
+  { trackId: 'senales-sistemas', source: 'MIT OpenCourseWare — Signals and Systems', sourceUrl: 'https://ocw.mit.edu/resources/res-6-007-signals-and-systems-spring-2011/' },
   { trackId: 'control-1', source: 'Control Tutorials (Universidad de Michigan)', sourceUrl: 'https://ctms.engin.umich.edu/CTMS/index.php?aux=Home' },
 ];
 

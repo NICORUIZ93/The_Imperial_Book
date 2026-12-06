@@ -271,7 +271,7 @@ Respuesta: un conjunto. Solo importa la pertenencia (`visitadas.contains(ciudad)
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/estructuras` y entra con `cd ~/labs/estructuras`.
@@ -543,7 +543,7 @@ Respuesta: `deshacer = [A]` y `rehacer = [C, B]`. Sale `B` de la cima de deshace
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/pila-cola` y entra con `cd ~/labs/pila-cola`.
@@ -919,7 +919,7 @@ Respuesta: porque cada comparación descarta la mitad del rango, no un solo elem
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/busqueda` y entra con `cd ~/labs/busqueda`.
@@ -1491,7 +1491,7 @@ Respuesta: 12. Duplicar `n` agrega solo una división a la mitad.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/complejidad` y entra con `cd ~/labs/complejidad`.
@@ -1836,7 +1836,7 @@ Respuesta: raíz `40`; hojas `10` y `60`; altura 3, por el camino `40 → 20 →
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/arboles` y entra con `cd ~/labs/arboles`.
@@ -2188,7 +2188,7 @@ Respuesta: `2.5`. En promedio cada cubeta guarda 2,5 elementos; ya conviene agra
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/hash` y entra con `cd ~/labs/hash`.
@@ -2504,7 +2504,7 @@ Respuesta: `[Deposito, E]`, con un solo tramo. BFS la encuentra en el primer niv
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/grafos` y entra con `cd ~/labs/grafos`.
@@ -2791,7 +2791,7 @@ Respuesta: programación dinámica da 3 (`4 + 4 + 4`); voraz da 4 (`5 + 5 + 1 + 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/dinamica` y entra con `cd ~/labs/dinamica`.

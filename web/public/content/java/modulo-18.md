@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/com.aurora.dominio/module-info.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `mkdir -p src/com.aurora.dominio/com/aurora/dominio/api out && javac -d out --module-source-path src -m com.aurora.dominio && java --module-path out -m com.aurora.dominio/com.aurora.dominio.api.SaludoModulo`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/com.aurora.dominio/module-info.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `mkdir -p src/com.aurora.dominio/com/aurora/dominio/api out && javac -d out --module-source-path src -m com.aurora.dominio && java --module-path out -m com.aurora.dominio/com.aurora.dominio.api.SaludoModulo`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -138,7 +138,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/com.aurora.dominio/module-info.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `java --describe-module -p out com.aurora.dominio`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `src/com.aurora.dominio/module-info.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `java --describe-module -p out com.aurora.dominio`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -226,7 +226,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoSpi.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoSpi.java && java DemoSpi`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoSpi.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoSpi.java && java DemoSpi`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoSpi.java` para comprobar cómo el JDK mismo descubre servicios con `ServiceLoader` (por ejemplo, proveedores de `ToolProvider` como `javac`):
 

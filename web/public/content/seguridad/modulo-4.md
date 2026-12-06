@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/anti-inyeccion.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `docs/` · Comando para probarlo: `test -f docs/anti-inyeccion.md && echo "Reglas anti-inyeccion listas"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/anti-inyeccion.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/` · Comando para probarlo: `test -f docs/anti-inyeccion.md && echo "Reglas anti-inyeccion listas"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/anti-inyeccion.md`:
 
@@ -120,7 +120,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/10_defensas_inyeccion.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/10_defensas_inyeccion.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/10_defensas_inyeccion.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/10_defensas_inyeccion.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/10_defensas_inyeccion.mjs`:
 
@@ -208,7 +208,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/11_anti_ssrf.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/10_defensas_inyeccion.mjs` · Comando para probarlo: `node src/11_anti_ssrf.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/11_anti_ssrf.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/10_defensas_inyeccion.mjs` · Comando para probarlo: `node src/11_anti_ssrf.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/11_anti_ssrf.mjs`:
 

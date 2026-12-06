@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/08_consumidor_idempotente.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/02_sobre_mensaje.mjs` · Comando para probarlo: `node src/08_consumidor_idempotente.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/08_consumidor_idempotente.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/02_sobre_mensaje.mjs` · Comando para probarlo: `node src/08_consumidor_idempotente.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/08_consumidor_idempotente.mjs`:
 
@@ -133,7 +133,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/09_orden_versiones.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/08_consumidor_idempotente.mjs` · Comando para probarlo: `node src/09_orden_versiones.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/09_orden_versiones.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/08_consumidor_idempotente.mjs` · Comando para probarlo: `node src/09_orden_versiones.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/09_orden_versiones.mjs`:
 
@@ -218,7 +218,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/consistencia-eventual.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `docs/` · Comando para probarlo: `test -f docs/consistencia-eventual.md && echo "Guia consistencia eventual lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/consistencia-eventual.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `docs/` · Comando para probarlo: `test -f docs/consistencia-eventual.md && echo "Guia consistencia eventual lista"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/consistencia-eventual.md`:
 

@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/index.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `src/07_clases.ts`, `src/19_validacion_frontera.ts`, `src/20_async_result.ts`, `src/04_uniones.ts`, `src/06_satisfies.ts`, `src/aurora.test.ts` · Comando para probarlo: `npx tsc --noEmit && node src/index.ts && node --test src/aurora.test.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/index.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/07_clases.ts`, `src/19_validacion_frontera.ts`, `src/20_async_result.ts`, `src/04_uniones.ts`, `src/06_satisfies.ts`, `src/aurora.test.ts` · Comando para probarlo: `npx tsc --noEmit && node src/index.ts && node --test src/aurora.test.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/index.ts`:
 
@@ -140,7 +140,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `src/index.ts`, `package.json` · Comando para probarlo: `npm pkg set scripts.typecheck="tsc --noEmit" scripts.test="node --test src/*.test.ts" && npm run typecheck && npm test`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/index.ts`, `package.json` · Comando para probarlo: `npm pkg set scripts.typecheck="tsc --noEmit" scripts.test="node --test src/*.test.ts" && npm run typecheck && npm test`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `README.md`:
 
@@ -218,7 +218,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `scripts_auditoria.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `README.md`, `src/index.ts` · Comando para probarlo: `bash scripts_auditoria.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `scripts_auditoria.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `README.md`, `src/index.ts` · Comando para probarlo: `bash scripts_auditoria.sh`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `scripts_auditoria.sh`:
 

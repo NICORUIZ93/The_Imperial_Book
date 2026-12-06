@@ -12,11 +12,15 @@ import { FLUTTER_MODULES } from './tracks/flutter.track';
 import { FOUNDATIONS_MODULES } from './tracks/foundations.track';
 import { CONTROL_1_MODULES } from './tracks/control-1.track';
 import { CALCULO_MODULES } from './tracks/calculo.track';
+import { MATEMATICAS_BASE_MODULES } from './tracks/matematicas-base.track';
+import { CIRCUITOS_ELECTRONICA_MODULES } from './tracks/circuitos-electronica.track';
+import { SENALES_SISTEMAS_MODULES } from './tracks/senales-sistemas.track';
 import { GIT_MODULES } from './tracks/git.track';
 import { LINUX_MODULES } from './tracks/linux.track';
 import { SQL_MODULES } from './tracks/sql.track';
 import { ARQUITECTURA_MODULES } from './tracks/arquitectura.track';
 import { SEGURIDAD_MODULES } from './tracks/seguridad.track';
+import { CIBERSEGURIDAD_MODULES } from './tracks/ciberseguridad.track';
 import { TYPESCRIPT_MODULES } from './tracks/typescript.track';
 import { KOTLIN_MODULES } from './tracks/kotlin.track';
 import { DOCKER_MODULES } from './tracks/docker.track';
@@ -25,7 +29,8 @@ import { CICD_MODULES } from './tracks/cicd.track';
 import { IAC_MODULES } from './tracks/iac.track';
 import { OBSERVABILIDAD_MODULES } from './tracks/observabilidad.track';
 import { MENSAJERIA_MODULES } from './tracks/mensajeria.track';
-import { MICROSERVICIOS_MODULES } from './tracks/microservicios.track';
+import { SPRING_MICROSERVICES_MODULES } from './tracks/spring-microservices.track';
+import { NODE_MICROSERVICES_MODULES } from './tracks/node-microservices.track';
 import { CLOUD_MODULES } from './tracks/cloud.track';
 
 export type { CourseModule, Track };
@@ -116,41 +121,51 @@ export const GCP_GROUPS: AltCloudGroup[] = [
 // descripción, conceptos clave y entregable previstos.
 
 export const TRACKS: Track[] = [
-  // Paleta editorial "lomos de libro": gama cálida (terracota, ámbar, ocre,
-  // burdeos, verde bosque, azul tinta) para que cada ruta tenga su color
-  // distintivo sin romper la identidad crema+terracota de The Imperial Book.
-  { id: 'foundations', name: 'Fundamentos de Ingeniería de Software', shortName: 'Fundamentos', tagline: 'Punto de entrada: computador, terminal y fundamentos de programación.', color: '#b45309', icon: 'book-open', modules: FOUNDATIONS_MODULES },
-  { id: 'cloud', name: 'Cloud Local — AWS, Azure y GCP', shortName: 'Cloud', tagline: 'Servicios cloud reales en local, sin pagar ni crear cuentas, más los laboratorios de la ruta DevOps.', color: '#3f6212', icon: 'cloud-cog', modules: CLOUD_MODULES },
-  { id: 'javascript', name: 'JavaScript: fundamentos y temas avanzados', shortName: 'JavaScript', tagline: 'El lenguaje base de la web: sintaxis, APIs y conceptos avanzados.', color: '#a16207', icon: 'braces', modules: JAVASCRIPT_MODULES },
-  { id: 'node', name: 'Node.js: fundamentos de backend', shortName: 'Node.js', tagline: 'Backend en JavaScript: APIs, bases de datos y operación de servicios.', color: '#4d7c0f', icon: 'server', modules: NODE_MODULES },
-  { id: 'angular', name: 'Angular — última versión y migraciones', shortName: 'Angular', tagline: 'Componentes, signals y arquitectura moderna sin NgModules.', color: '#be123c', icon: 'shield', modules: ANGULAR_MODULES },
-  { id: 'react', name: 'React: fundamentos y aplicaciones', shortName: 'React', tagline: 'Hooks, estado, datos y frameworks full-stack con React.', color: '#1d6a6a', icon: 'atom', modules: REACT_MODULES },
-  { id: 'java', name: 'Java: fundamentos y temas avanzados', shortName: 'Java', tagline: 'POO, colecciones, concurrencia y JVM moderna hasta Java 25 LTS.', color: '#92400e', icon: 'coffee', modules: JAVA_MODULES },
-  { id: 'spring-boot', name: 'Spring Boot', shortName: 'Spring Boot', tagline: 'APIs, datos, seguridad, mensajería y microservicios con Spring Boot 4.', color: '#4d7c0f', icon: 'leaf', modules: SPRING_BOOT_MODULES },
-  { id: 'kotlin-multiplatform', name: 'Kotlin Multiplatform', shortName: 'Kotlin MP', tagline: 'Lógica compartida entre Android e iOS con Kotlin.', color: '#7c3aed', icon: 'layers', modules: KOTLIN_MULTIPLATFORM_MODULES },
-  { id: 'android', name: 'Android con Jetpack Compose', shortName: 'Android', tagline: 'Apps Android nativas modernas con Compose y Kotlin.', color: '#15803d', icon: 'smartphone', modules: ANDROID_MODULES },
-  { id: 'ios', name: 'iOS con SwiftUI', shortName: 'iOS', tagline: 'Apps iOS nativas con Swift, SwiftUI y concurrencia moderna.', color: '#334155', icon: 'apple', modules: IOS_MODULES },
-  { id: 'flutter', name: 'Flutter', shortName: 'Flutter', tagline: 'Una base de código para Android, iOS y web con Dart.', color: '#1e40af', icon: 'wind', modules: FLUTTER_MODULES },
+  // Orden académico limpio por etapas (01 Bases → 07 Ingeniería)
+  // 01 · Bases
+  { id: 'foundations', name: 'Fundamentos de Ingeniería de Software', shortName: 'Fundamentos', tagline: 'Punto de entrada: computador, terminal, programación y bases web desde cero.', color: '#b45309', icon: 'book-open', modules: FOUNDATIONS_MODULES },
   { id: 'git', name: 'Git y control de versiones', shortName: 'Git', tagline: 'Historial, ramas, colaboración y recuperación de errores con Git.', color: '#c2410c', icon: 'git-branch', modules: GIT_MODULES },
   { id: 'linux', name: 'Linux y terminal', shortName: 'Linux', tagline: 'Shell, procesos, permisos, scripts y un servidor propio endurecido.', color: '#44403c', icon: 'terminal', modules: LINUX_MODULES },
   { id: 'sql', name: 'Bases de datos y SQL', shortName: 'SQL', tagline: 'Modelado, consultas, índices, transacciones y persistencia con PostgreSQL.', color: '#0e7490', icon: 'database', modules: SQL_MODULES },
-  { id: 'arquitectura', name: 'Arquitectura y diseño de sistemas', shortName: 'Arquitectura', tagline: 'Límites, DDD, consistencia, resiliencia y diseño de sistemas distribuidos.', color: '#6d28d9', icon: 'network', modules: ARQUITECTURA_MODULES },
-  { id: 'seguridad', name: 'Seguridad de aplicaciones', shortName: 'Seguridad', tagline: 'Modelado de amenazas, OWASP, identidad, secretos y DevSecOps.', color: '#b91c1c', icon: 'shield-check', modules: SEGURIDAD_MODULES },
+  // 02 · Lenguajes
+  { id: 'java', name: 'Java: fundamentos y temas avanzados', shortName: 'Java', tagline: 'POO, colecciones, concurrencia y JVM moderna hasta Java 25 LTS.', color: '#92400e', icon: 'coffee', modules: JAVA_MODULES },
+  { id: 'javascript', name: 'JavaScript: fundamentos y temas avanzados', shortName: 'JavaScript', tagline: 'El lenguaje base de la web: sintaxis, maquetación, DOM, APIs y asincronía.', color: '#a16207', icon: 'braces', modules: JAVASCRIPT_MODULES },
   { id: 'typescript', name: 'TypeScript', shortName: 'TypeScript', tagline: 'Tipos estáticos para JavaScript: contratos, genéricos y configuración del compilador.', color: '#1d4ed8', icon: 'braces', modules: TYPESCRIPT_MODULES },
   { id: 'kotlin', name: 'Kotlin', shortName: 'Kotlin', tagline: 'El lenguaje de Android y KMP: null safety, funciones, colecciones y coroutines.', color: '#7c3aed', icon: 'layers', modules: KOTLIN_MODULES },
-  { id: 'docker', name: 'Docker y contenedores', shortName: 'Docker', tagline: 'Imágenes, redes, volúmenes, Compose y seguridad de contenedores.', color: '#0369a1', icon: 'container', modules: DOCKER_MODULES },
-  { id: 'kubernetes', name: 'Kubernetes', shortName: 'Kubernetes', tagline: 'Pods, servicios, despliegues, Helm, Ingress y operación del clúster.', color: '#1e3a8a', icon: 'ship', modules: KUBERNETES_MODULES },
+  // 03 · Aplicaciones (Backend, Web y Móvil)
+  { id: 'spring-boot', name: 'Spring Boot', shortName: 'Spring Boot', tagline: 'APIs, datos, seguridad, mensajería y arquitectura limpia con Spring Boot 4.', color: '#4d7c0f', icon: 'leaf', modules: SPRING_BOOT_MODULES },
+  { id: 'node', name: 'Node.js: fundamentos de backend', shortName: 'Node.js', tagline: 'Backend en JavaScript: APIs, bases de datos y operación de servicios.', color: '#4d7c0f', icon: 'server', modules: NODE_MODULES },
+  { id: 'angular', name: 'Angular — última versión y migraciones', shortName: 'Angular', tagline: 'Componentes standalone, maquetación moderna, signals y arquitectura sin NgModules.', color: '#be123c', icon: 'shield', modules: ANGULAR_MODULES },
+  { id: 'react', name: 'React: fundamentos y aplicaciones', shortName: 'React', tagline: 'Hooks, maquetación accesible, estado, datos y frameworks full-stack con React.', color: '#1d6a6a', icon: 'atom', modules: REACT_MODULES },
+  { id: 'android', name: 'Android con Jetpack Compose', shortName: 'Android', tagline: 'Apps Android nativas modernas con Compose y Kotlin.', color: '#15803d', icon: 'smartphone', modules: ANDROID_MODULES },
+  { id: 'ios', name: 'iOS con SwiftUI', shortName: 'iOS', tagline: 'Apps iOS nativas con Swift, SwiftUI y concurrencia moderna.', color: '#334155', icon: 'apple', modules: IOS_MODULES },
+  { id: 'flutter', name: 'Flutter', shortName: 'Flutter', tagline: 'Una base de código para Android, iOS y web con Dart.', color: '#1e40af', icon: 'wind', modules: FLUTTER_MODULES },
+  { id: 'kotlin-multiplatform', name: 'Kotlin Multiplatform', shortName: 'Kotlin MP', tagline: 'Lógica compartida entre Android e iOS con Kotlin.', color: '#7c3aed', icon: 'layers', modules: KOTLIN_MULTIPLATFORM_MODULES },
+  // 04 · Arquitectura y Microservicios
+  { id: 'arquitectura', name: 'Arquitectura y diseño de sistemas', shortName: 'Arquitectura', tagline: 'Límites, DDD, consistencia, resiliencia y diseño de sistemas distribuidos.', color: '#6d28d9', icon: 'network', modules: ARQUITECTURA_MODULES },
+  { id: 'mensajeria', name: 'Mensajería y eventos', shortName: 'Mensajería', tagline: 'Eventos de dominio, colas, Kafka, outbox, idempotencia y sagas.', color: '#be185d', icon: 'messages', modules: MENSAJERIA_MODULES },
+  { id: 'spring-microservices', name: 'Microservicios con Spring Boot — de cero a profesional', shortName: 'Microservicios Spring', tagline: 'De tu primer servicio Spring Boot a Outbox, Sagas, Gateway, Resilience4j y Kubernetes.', color: '#15803d', icon: 'leaf', modules: SPRING_MICROSERVICES_MODULES },
+  { id: 'node-microservices', name: 'Microservicios con Node.js — de cero a profesional', shortName: 'Microservicios Node', tagline: 'De tu primer servidor Node HTTP a Redis, gRPC, Outbox, BFF, Event Loop y Kubernetes.', color: '#3c873a', icon: 'server', modules: NODE_MICROSERVICES_MODULES },
+  // 05 · Infraestructura y Cloud
+  { id: 'docker', name: 'Docker y contenedores', shortName: 'Docker', tagline: 'Imágenes, BuildKit, redes, volúmenes, Compose y seguridad de contenedores.', color: '#0369a1', icon: 'container', modules: DOCKER_MODULES },
+  { id: 'kubernetes', name: 'Kubernetes', shortName: 'Kubernetes', tagline: 'Pods, servicios, estrategias de despliegue, Helm, Ingress y operación del clúster.', color: '#1e3a8a', icon: 'ship', modules: KUBERNETES_MODULES },
   { id: 'cicd', name: 'CI/CD y entrega continua', shortName: 'CI/CD', tagline: 'Pipelines, estrategias de despliegue, rollback y automatización de pruebas.', color: '#15803d', icon: 'workflow', modules: CICD_MODULES },
   { id: 'iac', name: 'Infraestructura como código', shortName: 'IaC', tagline: 'Terraform y OpenTofu: infraestructura versionada, revisable y reproducible.', color: '#7e22ce', icon: 'file-code', modules: IAC_MODULES },
   { id: 'observabilidad', name: 'Observabilidad y SRE', shortName: 'Observabilidad', tagline: 'Métricas, logs, trazas, SLO e incidentes con Prometheus, Grafana y OpenTelemetry.', color: '#b45309', icon: 'gauge', modules: OBSERVABILIDAD_MODULES },
-  { id: 'mensajeria', name: 'Mensajería y eventos', shortName: 'Mensajería', tagline: 'Eventos de dominio, colas, Kafka, outbox, idempotencia y sagas.', color: '#be185d', icon: 'messages', modules: MENSAJERIA_MODULES },
-  { id: 'microservicios', name: 'Microservicios con Spring y Node', shortName: 'Microservicios', tagline: 'Una arquitectura, dos implementaciones: elige la ruta Spring Boot o la ruta Node.js.', color: '#4d7c0f', icon: 'server', modules: MICROSERVICIOS_MODULES },
+  { id: 'cloud', name: 'Cloud Local — AWS, Azure y GCP', shortName: 'Cloud', tagline: 'Servicios cloud reales en local con Floci, sin pagar ni crear cuentas, más laboratorios DevOps.', color: '#3f6212', icon: 'cloud-cog', modules: CLOUD_MODULES },
+  // 06 · Seguridad y Ciberseguridad
+  { id: 'seguridad', name: 'Seguridad de aplicaciones (AppSec)', shortName: 'AppSec', tagline: 'Modelado de amenazas, OWASP, identidad, secretos y DevSecOps para desarrolladores.', color: '#b91c1c', icon: 'shield-check', modules: SEGURIDAD_MODULES },
+  { id: 'ciberseguridad', name: 'Ciberseguridad — Red Team y Blue Team desde cero', shortName: 'Ciberseguridad', tagline: 'Redes, laboratorio aislado, pentesting ético, Nmap, logs SOC, SIEM, MITRE ATT&CK, hardening y forense.', color: '#0f766e', icon: 'shield', modules: CIBERSEGURIDAD_MODULES },
+  // 07 · Ingeniería: De cero a Ogata
+  { id: 'matematicas-base', name: 'Matemáticas Base para Ingeniería', shortName: 'Matemáticas Base', tagline: 'Desde aritmética de signos, fracciones y despejes hasta complejos, matrices, autovalores y residuos.', color: '#0284c7', icon: 'activity', modules: MATEMATICAS_BASE_MODULES },
+  { id: 'calculo', name: 'Cálculo — de cero a experto', shortName: 'Cálculo', tagline: 'Límites, derivadas, técnicas completas de integración, EDOs de 1.º/2.º orden, multivariable y Fourier.', color: '#2563eb', icon: 'activity', modules: CALCULO_MODULES },
+  { id: 'circuitos-electronica', name: 'Circuitos Eléctricos y Electrónica', shortName: 'Circuitos y Electrónica', tagline: 'DC, Kirchhoff, Thévenin, transitorios RC/RL/RLC, AC, fasores, diodos, BJT, MOSFET, Op-Amps y digital.', color: '#0f766e', icon: 'gauge', modules: CIRCUITOS_ELECTRONICA_MODULES },
+  { id: 'senales-sistemas', name: 'Señales, Sistemas y Automatización', shortName: 'Señales y PLC', tagline: 'Sistemas LTI, Laplace, Fourier, muestreo, Transformada Z, modelado físico, GRAFCET, PLC y SCADA/DCS.', color: '#4f46e5', icon: 'workflow', modules: SENALES_SISTEMAS_MODULES },
   { id: 'control-1', name: 'Control 1 — Sistemas de control desde cero', shortName: 'Control 1', tagline: 'Laplace, funciones de transferencia, respuesta temporal, estabilidad, PID y diseño, con cada fórmula demostrada.', color: '#1d4ed8', icon: 'activity', modules: CONTROL_1_MODULES },
-  { id: 'calculo', name: 'Cálculo — de cero a experto', shortName: 'Cálculo', tagline: 'Límites, derivadas, integrales y multivariable, con cada idea verificada en Python.', color: '#2563eb', icon: 'activity', modules: CALCULO_MODULES },
 ];
 
 export const findTrack = (trackId: string): Track | undefined => TRACKS.find(t => t.id === trackId);
 
-/** Todos los 28 cursos cuentan con logotipo SVG propio en public/brands/. */
+/** Todos los cursos cuentan con logotipo SVG propio en public/brands/. */
 export const TRACKS_WITHOUT_LOGO = new Set<string>();
 export const trackLogo = (trackId: string): string | null => TRACKS_WITHOUT_LOGO.has(trackId) ? null : `brands/${trackId}.svg`;

@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/14_anti_mass_assignment.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/14_anti_mass_assignment.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/14_anti_mass_assignment.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/14_anti_mass_assignment.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/14_anti_mass_assignment.mjs`:
 
@@ -121,7 +121,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/gestion-secretos.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `docs/` · Comando para probarlo: `test -f docs/gestion-secretos.md && echo "Ciclo secretos listo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/gestion-secretos.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/` · Comando para probarlo: `test -f docs/gestion-secretos.md && echo "Ciclo secretos listo"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/gestion-secretos.md`:
 
@@ -198,7 +198,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/supply-chain.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `docs/gestion-secretos.md` · Comando para probarlo: `test -f docs/supply-chain.md && echo "Guia supply chain lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/supply-chain.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/gestion-secretos.md` · Comando para probarlo: `test -f docs/supply-chain.md && echo "Guia supply chain lista"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/supply-chain.md`:
 

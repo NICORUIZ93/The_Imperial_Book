@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `20_tag_inmutable.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `bash 20_tag_inmutable.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `20_tag_inmutable.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `bash 20_tag_inmutable.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `20_tag_inmutable.sh`:
 
@@ -120,7 +120,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `21_smoke_test_imagen.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `bash 21_smoke_test_imagen.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `21_smoke_test_imagen.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `bash 21_smoke_test_imagen.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `21_smoke_test_imagen.sh`:
 
@@ -199,7 +199,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `.github/workflows/docker-ci.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `21_smoke_test_imagen.sh` · Comando para probarlo: `test -f .github/workflows/docker-ci.yml && echo "Workflow Docker CI listo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `.github/workflows/docker-ci.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `21_smoke_test_imagen.sh` · Comando para probarlo: `test -f .github/workflows/docker-ci.yml && echo "Workflow Docker CI listo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 

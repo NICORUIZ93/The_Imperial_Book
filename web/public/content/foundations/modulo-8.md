@@ -342,7 +342,7 @@ un límite de memoria (lo verás en el Tema 4).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Ejecuta `mkdir -p ~/labs/m8 && cd ~/labs/m8`. Crea `Ruta.java` y `Lento.java` con el código del Problema resuelto 1.1.
@@ -888,7 +888,7 @@ pausas ocurren a la vez fuera de la sección crítica. Con `10` ms, el equipo de
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Comparte y separa memoria
 En `~/labs/m8`, crea `Memoria.java` y ejecútalo. Comprueba que el hilo informa el mismo PID que el principal.
@@ -1215,7 +1215,7 @@ Respuesta: puede leerlo, porque el grupo tiene `r--`. No puede modificarlo: el g
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta del servicio
 Ejecuta `mkdir -p ~/labs/m8/servicio && cd ~/labs/m8/servicio`. Crea `estado.sh` y un `secreto.env` con una línea
@@ -1623,7 +1623,7 @@ Cada contenedor nuevo parte de la imagen, donde `/data` está vacía.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Ejecuta `mkdir -p ~/labs/m8/contenedor && cd ~/labs/m8/contenedor`. Copia `Ruta.java` del Tema 1 y crea `App.java`.
@@ -2088,7 +2088,7 @@ retener la radio 4 y esperar la 0, así que la espera circular no puede cerrarse
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI (aurora-base)** · Carpeta viva `~/labs/foundations/aurora-base` · Estado previo: continúas sobre tu carpeta viva `~/labs/foundations/aurora-base` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Prepara la carpeta
 Ejecuta `mkdir -p ~/labs/m8/concurrencia && cd ~/labs/m8/concurrencia`.

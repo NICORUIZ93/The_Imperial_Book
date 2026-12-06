@@ -48,6 +48,27 @@ flowchart LR
 > Respuesta: `nombre?.length ?: 0` devuelve de forma segura `0`, mientras que `nombre!!.length` lanza inmediatamente un `NullPointerException` y tumba la aplicación.
 
 > **Consejo de comunidad y producción:** Los desarrolladores senior en **MoureDev** y `r/Kotlin` coinciden: el día que sustituyes `if/else` de banderas booleanas por `sealed class`/`sealed interface` + `when` exhaustivo, una clase entera de bugs desaparece en compilación.
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **JDK 21/25 LTS y compilador Kotlin (kotlinc) o IntelliJ IDEA Community** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id EclipseAdoptium.Temurin.21.JDK JetBrains.IntelliJIDEA.Community` |
+| **macOS** (Terminal + Homebrew) | `brew install kotlin && brew install --cask temurin@21` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y openjdk-21-jdk zip curl && curl -s "https://get.sdkman.io" | bash` |
+
+**Verificación rápida en tu terminal:**
+```bash
+java -version && kotlinc -version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+[Laboratorio visual interactivo: Ciclo de Vida, Estado Inmutable UDF y Concurrencia Móvil](/visuals/temas/mobile/ciclo-vida-estado-ui-lab.html)
+
 </details>
 
 <details>
@@ -139,7 +160,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Variables.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Hola.kt` · Comando para probarlo: `kotlinc Variables.kt -include-runtime -d variables.jar && java -jar variables.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Variables.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Hola.kt` · Comando para probarlo: `kotlinc Variables.kt -include-runtime -d variables.jar && java -jar variables.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Variables.kt`:
 
@@ -224,7 +245,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Descuentos.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Variables.kt` · Comando para probarlo: `kotlinc Descuentos.kt -include-runtime -d descuentos.jar && java -jar descuentos.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Descuentos.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Variables.kt` · Comando para probarlo: `kotlinc Descuentos.kt -include-runtime -d descuentos.jar && java -jar descuentos.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Descuentos.kt`:
 

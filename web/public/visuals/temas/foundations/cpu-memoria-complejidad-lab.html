@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Laboratorio Interactivo · Fundamentos: Pila (Stack), Heap y Complejidad Big-O</title>
+<style>
+:root { --bg:#0c0f1a; --surface:#131827; --card:#182034; --text:#f1f5f9; --muted:#94a3b8; --accent:#f59e0b; --ok:#34d399; --err:#fb7185; --border:rgba(148,163,184,0.22); }
+:root[data-theme="light"] { --bg:#f8fafc; --surface:#ffffff; --card:#f1f5f9; --text:#0f172a; --muted:#475569; --accent:#b45309; --ok:#059669; --err:#dc2626; --border:#cbd5e1; }
+:root[data-theme="sepia"] { --bg:#f5eedf; --surface:#fcf7ec; --card:#efe5cf; --text:#271b0e; --muted:#6b5439; --accent:#b45309; --ok:#15803d; --err:#b91c1c; --border:#d4c4a2; }
+* { box-sizing:border-box; }
+body { margin:0; padding:14px 16px; background:var(--bg); color:var(--text); font:400 13.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.head h1 { margin:0; font-size:15.5px; } .head p { margin:2px 0 10px; font-size:12px; color:var(--muted); }
+.panel { border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:12px 14px; }
+.ctrl { margin-bottom:10px; } .ctrl label { display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px; }
+.ctrl input { width:100%; accent-color:var(--accent); }
+.rowbar { margin:8px 0; } .rowbar .lbl { display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px; }
+.track { height:12px; border-radius:99px; background:var(--card); overflow:hidden; border:1px solid var(--border); }
+.fill { height:100%; border-radius:99px; transition:width .2s; }
+.note { font-size:12px; color:var(--muted); margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>Fundamentos de Software · Comparador de Complejidad Big-O en Vivo</h1>
+  <p>Aumenta el número de elementos <strong>n</strong> y observa cómo explota O(n²) frente a O(log n) y O(n log n)</p>
+</div>
+<div class="panel">
+  <div class="ctrl">
+    <label>Tamaño de entrada <strong>n</strong> <strong id="nVal">100 elementos</strong></label>
+    <input id="nRange" type="range" min="10" max="1000" step="10" value="100">
+  </div>
+  <div id="bars"></div>
+  <p class="note">Con <strong>n = 1000</strong>: una búsqueda binaria <code>O(log₂ n)</code> hace apenas <strong>10 pasos</strong>, mientras un doble bucle <code>O(n²)</code> dispara <strong>1,000,000 operaciones</strong>.</p>
+</div>
+<script>
+(function(){
+  const t = new URLSearchParams(location.search).get('theme');
+  if (t === 'light' || t === 'sepia' || t === 'dark') document.documentElement.dataset.theme = t;
+  function render() {
+    const n = +nRange.value;
+    nVal.textContent = n + ' elementos';
+    const items = [
+      { name: 'O(1) — Acceso directo Hash/Índice', ops: 1, col: 'var(--ok)' },
+      { name: 'O(log₂ n) — Búsqueda binaria', ops: Math.ceil(Math.log2(n)), col: 'var(--ok)' },
+      { name: 'O(n) — Recorrido lineal', ops: n, col: '#38bdf8' },
+      { name: 'O(n log₂ n) — Ordenamiento rápido (Merge/TimSort)', ops: Math.round(n * Math.log2(n)), col: 'var(--accent)' },
+      { name: 'O(n²) — Doble bucle anidado', ops: n * n, col: 'var(--err)' },
+    ];
+    const maxLog = Math.log10(n * n + 1);
+    bars.innerHTML = items.map(it => {
+      const pct = Math.max(4, (Math.log10(it.ops + 1) / maxLog) * 100);
+      return `<div class="rowbar">
+        <div class="lbl"><span>${it.name}</span><strong>${it.ops.toLocaleString('es-ES')} ops</strong></div>
+        <div class="track"><div class="fill" style="width:${pct.toFixed(1)}%;background:${it.col}"></div></div>
+      </div>`;
+    }).join('');
+  }
+  nRange.addEventListener('input', render);
+  render();
+})();
+</script>
+</body>
+</html>

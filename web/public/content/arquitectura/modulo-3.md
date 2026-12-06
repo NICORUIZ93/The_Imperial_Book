@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/06_ddd_agregado.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/05_hexagonal.mjs` · Comando para probarlo: `node src/06_ddd_agregado.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/06_ddd_agregado.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `src/05_hexagonal.mjs` · Comando para probarlo: `node src/06_ddd_agregado.mjs`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/06_ddd_agregado.mjs`:
 
@@ -151,7 +151,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/reglas-agregados.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/06_ddd_agregado.mjs` · Comando para probarlo: `test -f docs/reglas-agregados.md && echo "Reglas agregados DDD listas"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/reglas-agregados.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `src/06_ddd_agregado.mjs` · Comando para probarlo: `test -f docs/reglas-agregados.md && echo "Reglas agregados DDD listas"`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/reglas-agregados.md`:
 
@@ -229,7 +229,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/servicios-dominio-vs-app.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `docs/reglas-agregados.md` · Comando para probarlo: `test -f docs/servicios-dominio-vs-app.md && echo "Guia servicios DDD lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/servicios-dominio-vs-app.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `docs/reglas-agregados.md` · Comando para probarlo: `test -f docs/servicios-dominio-vs-app.md && echo "Guia servicios DDD lista"`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/servicios-dominio-vs-app.md`:
 

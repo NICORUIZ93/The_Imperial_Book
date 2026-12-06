@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/PedidoDsl.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/Carrito.kt` · Comando para probarlo: `kotlinc src/main/kotlin/aurora/Carrito.kt src/main/kotlin/aurora/PedidoDsl.kt -d /tmp/dsl_check.jar && echo "PedidoDsl compilado OK"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/PedidoDsl.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/Carrito.kt` · Comando para probarlo: `kotlinc src/main/kotlin/aurora/Carrito.kt src/main/kotlin/aurora/PedidoDsl.kt -d /tmp/dsl_check.jar && echo "PedidoDsl compilado OK"`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `src/main/kotlin/aurora/PedidoDsl.kt`:
 
@@ -129,7 +129,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `docs/guia-interop-java.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/PedidoDsl.kt` · Comando para probarlo: `test -f docs/guia-interop-java.md && echo "Guia interop Java lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `docs/guia-interop-java.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/PedidoDsl.kt` · Comando para probarlo: `test -f docs/guia-interop-java.md && echo "Guia interop Java lista"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -213,7 +213,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/Main.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/Carrito.kt`, `src/main/kotlin/aurora/PedidoDsl.kt` · Comando para probarlo: `kotlinc src/main/kotlin/aurora/Carrito.kt src/main/kotlin/aurora/PedidoDsl.kt src/main/kotlin/aurora/Main.kt -include-runtime -d aurora-kt.jar && java -jar aurora-kt.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `src/main/kotlin/aurora/Main.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `src/main/kotlin/aurora/Carrito.kt`, `src/main/kotlin/aurora/PedidoDsl.kt` · Comando para probarlo: `kotlinc src/main/kotlin/aurora/Carrito.kt src/main/kotlin/aurora/PedidoDsl.kt src/main/kotlin/aurora/Main.kt -include-runtime -d aurora-kt.jar && java -jar aurora-kt.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `src/main/kotlin/aurora/Main.kt`:
 

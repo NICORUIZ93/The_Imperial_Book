@@ -178,6 +178,10 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
       errors.push(`Plantilla conceptual genérica prohibida en ${entry.name}/${file}`);
     }
 
+    if (/\b(?:ya creados en|ya preparada desde|la carpeta principal del proyecto|Compose del proyecto ya|ya existen en tu carpeta|ya existentes en el repositorio)\b/i.test(proseNoInlineCode)) {
+      errors.push(`Suposición de archivo fantasma prohibida en ${entry.name}/${file}`);
+    }
+
     if (/sin volver a explicarlo|vuelve a su cap[ií]tulo/i.test(raw)) {
       errors.push(`Mensaje disuasorio de prerrequisito externo prohibido en ${entry.name}/${file}`);
     }
@@ -336,6 +340,33 @@ for (const { courseId, ids } of trackEntries) {
 console.log(
   `Calidad pedagógica (${totalModules} módulos): Capas 1/2=${withLayers}, CapasVacias=${emptyLayers}, Glosario=${withGlossary}, Ejercicios=${withExercises}, ProblemaReal=${withProblem}, ModeloMental=${withMental}, Trampa=${withTrap}, VideoApoyo=${withVideo}, Cortos(<120L)=${shortModules}.`
 );
+
+// 6. Garantía Cero Suposiciones (M00 con Windows/macOS/Linux + 100% cursos con laboratorio visual interactivo)
+let coursesWithOsGuide = 0;
+let coursesWithVisualLab = 0;
+for (const { courseId, ids } of trackEntries) {
+  const m0Path = path.join(contentDir, courseId, 'modulo-0.md');
+  if (fs.existsSync(m0Path)) {
+    const m0Raw = fs.readFileSync(m0Path, 'utf8');
+    if (/\bWindows\b/i.test(m0Raw) && /\bmacOS\b/i.test(m0Raw) && /\bLinux\b/i.test(m0Raw)) {
+      coursesWithOsGuide += 1;
+    } else {
+      errors.push(`Falta guía de instalación desde cero (Windows/macOS/Linux) en ${courseId}/modulo-0.md`);
+    }
+  }
+  const hasLab = ids.some(id => {
+    const mp = path.join(contentDir, courseId, `modulo-${id}.md`);
+    if (!fs.existsSync(mp)) return false;
+    const raw = fs.readFileSync(mp, 'utf8');
+    return /\/visuals\/temas\/[a-z0-9-]+\/[a-z0-9-]+\.html/i.test(raw) || /```anatomy\b/i.test(raw);
+  });
+  if (hasLab) {
+    coursesWithVisualLab += 1;
+  } else {
+    errors.push(`Falta laboratorio visual interactivo en el curso "${courseId}"`);
+  }
+}
+console.log(`Cobertura Cero Suposiciones (${trackEntries.length} cursos): M00_SO=${coursesWithOsGuide}/${trackEntries.length}, VisualesInteractivos=${coursesWithVisualLab}/${trackEntries.length}.`);
 if (warnings.length) {
   console.log(`Advertencias (primeras 10):`);
   for (const w of warnings.slice(0, 10)) console.log(`  [WARN] ${w}`);

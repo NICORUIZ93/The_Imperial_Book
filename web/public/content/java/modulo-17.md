@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ContratoApi.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac ContratoApi.java && java ContratoApi`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ContratoApi.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac ContratoApi.java && java ContratoApi`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ContratoApi.java` en `~/labs/java/tienda-aurora` separando interfaz pública estable de una implementación oculta:
 
@@ -143,7 +143,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `EvolucionBinaria.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac EvolucionBinaria.java && java EvolucionBinaria`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `EvolucionBinaria.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac EvolucionBinaria.java && java EvolucionBinaria`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `EvolucionBinaria.java` mostrando cómo añadir un método nuevo sin romper el método v1 existente:
 
@@ -236,7 +236,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `EvolucionInterfaz.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac EvolucionInterfaz.java && java EvolucionInterfaz`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `EvolucionInterfaz.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac EvolucionInterfaz.java && java EvolucionInterfaz`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `EvolucionInterfaz.java` evolucionando una interfaz con un `default method` y `@Deprecated`:
 

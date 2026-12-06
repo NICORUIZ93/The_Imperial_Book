@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `10_rebase_lineal.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `ofertas.txt` · Comando para probarlo: `bash 10_rebase_lineal.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `10_rebase_lineal.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `ofertas.txt` · Comando para probarlo: `bash 10_rebase_lineal.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `10_rebase_lineal.sh`:
 
@@ -129,7 +129,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `11_guia_rebase_i.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `10_rebase_lineal.sh` · Comando para probarlo: `git add 11_guia_rebase_i.md && git commit -m "docs: guia de comandos de rebase interactivo"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `11_guia_rebase_i.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `10_rebase_lineal.sh` · Comando para probarlo: `git add 11_guia_rebase_i.md && git commit -m "docs: guia de comandos de rebase interactivo"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `11_guia_rebase_i.md`:
 
@@ -209,7 +209,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `12_pull_rebase.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 12_pull_rebase.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `12_pull_rebase.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 12_pull_rebase.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `12_pull_rebase.sh`:
 

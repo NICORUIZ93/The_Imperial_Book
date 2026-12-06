@@ -1073,7 +1073,7 @@ Respuesta: 12 (3 × 4) y 3: `zip` se detiene en la colección más corta (las 3 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La guía y su tabla
 Crea `Guia.swift` y `ParametrizadasTests.swift` y ejecuta `swift test --filter Parametrizadas`.
@@ -1711,7 +1711,7 @@ Respuesta: un stub que falle con `.sinConexion` y un fake vacío; la prueba comp
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Protocolos y cargador
 Crea `CargadorRuta.swift` con los dos protocolos y el cargador, y `Dobles.swift` en las pruebas.
@@ -2821,7 +2821,7 @@ texto visible podría repetirse (en el título del detalle, por ejemplo) o cambi
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-9` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-9` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El comparador
 Crea `ComparadorPixeles.swift` y `ComparadorTests.swift` en el núcleo y ejecuta `swift test --filter Comparador`.

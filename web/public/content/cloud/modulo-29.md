@@ -28,7 +28,7 @@ Al finalizar este tema podrás: portar la foto de prueba de entrega desde el buc
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar `az storage container create` sin haber evaluado `eval "$(floci az env)"` en la terminal actual; sin `AZURE_STORAGE_CONNECTION_STRING` apuntando al puerto `4577`, el CLI intenta autenticarse contra Azure real o falla pidiendo `--account-name` y sesión activa de `az login`.
 
@@ -86,7 +86,7 @@ Al finalizar este tema podrás: modelar el mismo comando "confirmar entrega" de 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Publicar el mensaje con `gcloud pubsub topics publish` antes de ejecutar `gcloud pubsub subscriptions create`, u olvidar `export PUBSUB_EMULATOR_HOST=localhost:4588`: en el primer caso el mensaje se descarta porque no había suscriptores registrados; en el segundo, `gcloud` intenta conectarse a los servidores reales de Google Cloud y falla por falta de credenciales o proyecto.
 
@@ -147,7 +147,7 @@ No asumas que un servicio "equivalente" en otra nube se comporta igual: S3/Blob 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar `--ordering-key` al publicar en una suscripción creada sin ordenamiento habilitado (`--enable-message-ordering`), o asumir que `ordering-key` ordena globalmente todo el topic: el orden se garantiza únicamente por clave y requiere que la suscripción esté configurada explícitamente para respetarlo.
 

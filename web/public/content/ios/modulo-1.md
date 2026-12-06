@@ -1017,7 +1017,7 @@ pones un fondo entre ellos, como en C, sí se distinguen.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea el medidor
 Crea `Medidor.swift`. `medir(_:)` es un modificador propio: una extensión de `View` que aplica `onGeometryChange`.
@@ -1464,7 +1464,7 @@ largo la fila se vería desigual con las demás, pero nada se saldría de la pan
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Maqueta la fila
 Crea `T3Stacks.swift`. Abre las vistas previas «Paradas» y «Paradas con texto AX3».
@@ -2196,7 +2196,7 @@ pruebas del núcleo).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-1` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-1` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el núcleo del tablero
 Crea `Cuadricula.swift`, `Metrica.swift` y `Formato.swift` y sus pruebas; ejecuta `swift test` en `nucleo/`.

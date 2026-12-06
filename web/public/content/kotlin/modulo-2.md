@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Producto.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Precondiciones.kt` · Comando para probarlo: `kotlinc Producto.kt -include-runtime -d producto.jar && java -jar producto.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Producto.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Precondiciones.kt` · Comando para probarlo: `kotlinc Producto.kt -include-runtime -d producto.jar && java -jar producto.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Producto.kt`:
 
@@ -131,7 +131,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `TiposDominio.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Producto.kt` · Comando para probarlo: `kotlinc TiposDominio.kt -include-runtime -d tipos.jar && java -jar tipos.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `TiposDominio.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Producto.kt` · Comando para probarlo: `kotlinc TiposDominio.kt -include-runtime -d tipos.jar && java -jar tipos.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `TiposDominio.kt`:
 
@@ -219,7 +219,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `LineaPedido.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `TiposDominio.kt` · Comando para probarlo: `kotlinc LineaPedido.kt -include-runtime -d linea.jar && java -jar linea.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `LineaPedido.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `TiposDominio.kt` · Comando para probarlo: `kotlinc LineaPedido.kt -include-runtime -d linea.jar && java -jar linea.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `LineaPedido.kt`:
 

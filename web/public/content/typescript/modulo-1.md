@@ -45,7 +45,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/04_uniones.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/04_uniones.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/04_uniones.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/04_uniones.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/04_uniones.ts`:
 
@@ -137,7 +137,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/05_type_guards.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/05_type_guards.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/05_type_guards.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/05_type_guards.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/05_type_guards.ts`:
 
@@ -223,7 +223,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/06_satisfies.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/06_satisfies.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/06_satisfies.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/06_satisfies.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/06_satisfies.ts`:
 

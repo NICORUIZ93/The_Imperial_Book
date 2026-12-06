@@ -1092,7 +1092,7 @@ pantalla, pero no dice dónde van las reglas compartidas; para eso se agregó la
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Extrae la regla
 Crea `MarcarEntregado.swift` en `Dominio` y cambia `marcar` del view model para usarlo.
@@ -1771,7 +1771,7 @@ ejecute en Linux, donde ese código ni siquiera compilaría, y revisa las vistas
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe la prueba
 Crea `ArquitecturaTests.swift` y ejecuta `swift test --filter ArquitecturaTests`.
@@ -2328,7 +2328,7 @@ cambian, y la prueba de arquitectura vigila que el cambio no se filtre a otra ca
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-8` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-8` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea la app
 En Xcode, `EnviosApp` (iOS 18, SwiftUI, Swift Testing). Agrega las carpetas `Dominio`, `Datos` y `Presentacion`

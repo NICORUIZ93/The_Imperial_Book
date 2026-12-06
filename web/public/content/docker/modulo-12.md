@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `23_salud_docker.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 23_salud_docker.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `23_salud_docker.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 23_salud_docker.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `23_salud_docker.sh`:
 
@@ -119,7 +119,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `24_monitoreo_contenedores.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `23_salud_docker.sh` · Comando para probarlo: `test -f 24_monitoreo_contenedores.md && echo "Guia monitoreo lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `24_monitoreo_contenedores.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `23_salud_docker.sh` · Comando para probarlo: `test -f 24_monitoreo_contenedores.md && echo "Guia monitoreo lista"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `24_monitoreo_contenedores.md`:
 
@@ -198,7 +198,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `25_decision_orquestacion.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `24_monitoreo_contenedores.md` · Comando para probarlo: `test -f 25_decision_orquestacion.md && echo "Matriz de decision lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `25_decision_orquestacion.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `24_monitoreo_contenedores.md` · Comando para probarlo: `test -f 25_decision_orquestacion.md && echo "Matriz de decision lista"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `25_decision_orquestacion.md`:
 

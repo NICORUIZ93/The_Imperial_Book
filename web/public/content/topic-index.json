@@ -908,6 +908,26 @@
     ],
     "6": [
       {
+        "title": "Sustitución, integración por partes (ILATE / tabular) e integrales trigonométricas",
+        "fragment": "tema-1-sustitucion-integracion-por-partes-ilate-tabular-e-integrales-trigonometricas"
+      },
+      {
+        "title": "Batería de agilidad graduada",
+        "fragment": "tema-2-bateria-de-agilidad-graduada"
+      }
+    ],
+    "7": [
+      {
+        "title": "Fracciones parciales, integrales impropias ∫₀^∞ y valor RMS exacto",
+        "fragment": "tema-1-fracciones-parciales-integrales-impropias-y-valor-rms-exacto"
+      },
+      {
+        "title": "Batería de agilidad graduada",
+        "fragment": "tema-2-bateria-de-agilidad-graduada"
+      }
+    ],
+    "8": [
+      {
         "title": "Funciones de varias variables y Derivadas Parciales (∂f/∂x)",
         "fragment": "tema-1-funciones-de-varias-variables-y-derivadas-parciales-f-x"
       },
@@ -920,7 +940,17 @@
         "fragment": "tema-3-integrales-multiples-y-multiplicadores-de-lagrange-optimizacion-con-restricciones"
       }
     ],
-    "7": [
+    "9": [
+      {
+        "title": "EDOs separables, factor integrante y deducción exacta de circuitos RC/RL",
+        "fragment": "tema-1-edos-separables-factor-integrante-y-deduccion-exacta-de-circuitos-rc-rl"
+      },
+      {
+        "title": "Batería de agilidad graduada",
+        "fragment": "tema-2-bateria-de-agilidad-graduada"
+      }
+    ],
+    "10": [
       {
         "title": "Qué es una Ecuación Diferencial (EDO): las leyes de la naturaleza escritas en código",
         "fragment": "tema-1-que-es-una-ecuacion-diferencial-edo-las-leyes-de-la-naturaleza-escritas-en-codigo"
@@ -934,7 +964,7 @@
         "fragment": "tema-3-estabilidad-de-equilibrios-y-sistemas-dinamicos-del-calculo-al-control"
       }
     ],
-    "8": [
+    "11": [
       {
         "title": "Series infinitas y criterio práctico de convergencia (¿cuándo suma algo finito?)",
         "fragment": "tema-1-series-infinitas-y-criterio-practico-de-convergencia-cuando-suma-algo-finito"
@@ -948,7 +978,17 @@
         "fragment": "tema-3-calculo-vectorial-panoramico-gradiente-divergencia-rotacional-y-donde-seguir"
       }
     ],
-    "9": [
+    "12": [
+      {
+        "title": "Diagnóstico rápido de Cálculo aplicado a Circuitos, Señales y Ogata",
+        "fragment": "tema-1-diagnostico-rapido-de-calculo-aplicado-a-circuitos-senales-y-ogata"
+      },
+      {
+        "title": "Batería de agilidad graduada",
+        "fragment": "tema-2-bateria-de-agilidad-graduada"
+      }
+    ],
+    "13": [
       {
         "title": "Integración práctica: problema de negocio + ingeniería resuelto de principio a fin",
         "fragment": "tema-1-integracion-practica-problema-de-negocio-ingenieria-resuelto-de-principio-a-fin"
@@ -960,6 +1000,172 @@
       {
         "title": "Cierre del curso: README.md y camino hacia Ingeniería de Control y Ciencia de Datos",
         "fragment": "tema-3-cierre-del-curso-readme-md-y-camino-hacia-ingenieria-de-control-y-ciencia-de-datos"
+      }
+    ]
+  },
+  "ciberseguridad": {
+    "0": [
+      {
+        "title": "Instalación del ambiente desde cero (Windows, macOS y Linux) y carpeta viva",
+        "fragment": "tema-1-instalacion-del-ambiente-desde-cero-windows-macos-y-linux-y-carpeta-viva"
+      },
+      {
+        "title": "Bits, bytes, binario, hexadecimal, procesos y permisos Linux",
+        "fragment": "tema-2-bits-bytes-binario-hexadecimal-procesos-y-permisos-linux"
+      },
+      {
+        "title": "Ética profesional, marco legal (Ley 1273 de 2009) y reglas de laboratorio",
+        "fragment": "tema-3-etica-profesional-marco-legal-ley-1273-de-2009-y-reglas-de-laboratorio"
+      }
+    ],
+    "1": [
+      {
+        "title": "IP, MAC y DNS: del nombre legible a la dirección física",
+        "fragment": "tema-1-ip-mac-y-dns-del-nombre-legible-a-la-direccion-fisica"
+      },
+      {
+        "title": "Puertos TCP/UDP, 3-way handshake y el laboratorio visual de red",
+        "fragment": "tema-2-puertos-tcp-udp-3-way-handshake-y-el-laboratorio-visual-de-red"
+      }
+    ],
+    "2": [
+      {
+        "title": "Anatomía de HTTP, cabeceras de seguridad y frontera de confianza",
+        "fragment": "tema-1-anatomia-de-http-cabeceras-de-seguridad-y-frontera-de-confianza"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "3": [
+      {
+        "title": "Automatizar auditorías: comprobador TCP y auditor de cabeceras HTTP",
+        "fragment": "tema-1-automatizar-auditorias-comprobador-tcp-y-auditor-de-cabeceras-http"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "4": [
+      {
+        "title": "SHA-256, Base64 (falsa seguridad), HMAC y clave simétrica vs asimétrica",
+        "fragment": "tema-1-sha-256-base64-falsa-seguridad-hmac-y-clave-simetrica-vs-asimetrica"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "5": [
+      {
+        "title": "Metodología de 5 fases, bitácora y entorno víctima en Docker Compose",
+        "fragment": "tema-1-metodologia-de-5-fases-bitacora-y-entorno-victima-en-docker-compose"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "6": [
+      {
+        "title": "OSINT pasivo vs reconocimiento activo y huella tecnológica",
+        "fragment": "tema-1-osint-pasivo-vs-reconocimiento-activo-y-huella-tecnologica"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "7": [
+      {
+        "title": "Las 4 preguntas del escaneo, flags de Nmap y lectura de resultados",
+        "fragment": "tema-1-las-4-preguntas-del-escaneo-flags-de-nmap-y-lectura-de-resultados"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "8": [
+      {
+        "title": "De la versión al CVE, escala CVSS y priorización por riesgo real",
+        "fragment": "tema-1-de-la-version-al-cve-escala-cvss-y-priorizacion-por-riesgo-real"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "9": [
+      {
+        "title": "Command Injection reproducible, corrección segura y anatomía de shells",
+        "fragment": "tema-1-command-injection-reproducible-correccion-segura-y-anatomia-de-shells"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "10": [
+      {
+        "title": "Enumeración local y auditoría de vectores SUID, sudoers y cron",
+        "fragment": "tema-1-enumeracion-local-y-auditoria-de-vectores-suid-sudoers-y-cron"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "11": [
+      {
+        "title": "Estructura del informe, anatomía de un hallazgo y retest",
+        "fragment": "tema-1-estructura-del-informe-anatomia-de-un-hallazgo-y-retest"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "12": [
+      {
+        "title": "Dónde viven los logs, Event IDs clave y caza de ataques con tuberías",
+        "fragment": "tema-1-donde-viven-los-logs-event-ids-clave-y-caza-de-ataques-con-tuberias"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "13": [
+      {
+        "title": "IDS vs IPS vs SIEM, reglas Sigma y lenguaje común MITRE ATT&CK",
+        "fragment": "tema-1-ids-vs-ips-vs-siem-reglas-sigma-y-lenguaje-comun-mitre-att-ck"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "14": [
+      {
+        "title": "Superficie mínima, hardening SSH/UFW, Lynis, Zero Trust y NIST CSF 2.0",
+        "fragment": "tema-1-superficie-minima-hardening-ssh-ufw-lynis-zero-trust-y-nist-csf-2-0"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+      }
+    ],
+    "15": [
+      {
+        "title": "Respuesta a incidentes (PICERL), preservación forense y Capstone Purple Team",
+        "fragment": "tema-1-respuesta-a-incidentes-picerl-preservacion-forense-y-capstone-purple-team"
+      },
+      {
+        "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+        "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
       }
     ]
   },
@@ -1102,6 +1308,188 @@
       {
         "title": "Cierre y prueba mental de incidente en producción (Rollback + Postmortem)",
         "fragment": "tema-3-cierre-y-prueba-mental-de-incidente-en-produccion-rollback-postmortem"
+      }
+    ]
+  },
+  "circuitos-electronica": {
+    "0": [
+      {
+        "title": "Voltaje, corriente, potencia, Ley de Ohm y simulador en vivo",
+        "fragment": "tema-1-voltaje-corriente-potencia-ley-de-ohm-y-simulador-en-vivo"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "1": [
+      {
+        "title": "Mallas serie, divisor de voltaje y efecto de carga",
+        "fragment": "tema-1-mallas-serie-divisor-de-voltaje-y-efecto-de-carga"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "2": [
+      {
+        "title": "Ramas paralelas, divisor de corriente y reducción mixta",
+        "fragment": "tema-1-ramas-paralelas-divisor-de-corriente-y-reduccion-mixta"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "3": [
+      {
+        "title": "LKC, LKV, análisis nodal y análisis de mallas",
+        "fragment": "tema-1-lkc-lkv-analisis-nodal-y-analisis-de-mallas"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "4": [
+      {
+        "title": "Superposición, Thévenin/Norton y máxima transferencia de potencia",
+        "fragment": "tema-1-superposicion-thevenin-norton-y-maxima-transferencia-de-potencia"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "5": [
+      {
+        "title": "Capacitor, constante de tiempo τ = RC y fórmula universal",
+        "fragment": "tema-1-capacitor-constante-de-tiempo-rc-y-formula-universal"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "6": [
+      {
+        "title": "Inductores, transitorio RL real y clasificación RLC",
+        "fragment": "tema-1-inductores-transitorio-rl-real-y-clasificacion-rlc"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "7": [
+      {
+        "title": "Senoidales, valor eficaz RMS y campo magnético (Biot-Savart)",
+        "fragment": "tema-1-senoidales-valor-eficaz-rms-y-campo-magnetico-biot-savart"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "8": [
+      {
+        "title": "Fasores, impedancias R / jωL / 1/(jωC) y Ohm complejo",
+        "fragment": "tema-1-fasores-impedancias-r-j-l-1-j-c-y-ohm-complejo"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "9": [
+      {
+        "title": "Potencia compleja S = P + jQ, factor de potencia y trifásica",
+        "fragment": "tema-1-potencia-compleja-s-p-jq-factor-de-potencia-y-trifasica"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "10": [
+      {
+        "title": "H(s), filtros RC pasa-bajos y resonancia RLC",
+        "fragment": "tema-1-h-s-filtros-rc-pasa-bajos-y-resonancia-rlc"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "11": [
+      {
+        "title": "Diodo silicio (0.7 V), puente rectificador y regulador Zener",
+        "fragment": "tema-1-diodo-silicio-0-7-v-puente-rectificador-y-regulador-zener"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "12": [
+      {
+        "title": "Análisis DC del BJT, recta de carga y los 4 ejercicios reales",
+        "fragment": "tema-1-analisis-dc-del-bjt-recta-de-carga-y-los-4-ejercicios-reales"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "13": [
+      {
+        "title": "Amplificador emisor común y MOSFET de conmutación",
+        "fragment": "tema-1-amplificador-emisor-comun-y-mosfet-de-conmutacion"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "14": [
+      {
+        "title": "Las 2 reglas de oro, Op-Amp inversor con carga y bloques PID",
+        "fragment": "tema-1-las-2-reglas-de-oro-op-amp-inversor-con-carga-y-bloques-pid"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "15": [
+      {
+        "title": "Fuentes reguladas Zener + Op-Amp y acondicionamiento Arduino",
+        "fragment": "tema-1-fuentes-reguladas-zener-op-amp-y-acondicionamiento-arduino"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "16": [
+      {
+        "title": "Álgebra de Boole, De Morgan y simplificación con Karnaugh",
+        "fragment": "tema-1-algebra-de-boole-de-morgan-y-simplificacion-con-karnaugh"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
+      }
+    ],
+    "17": [
+      {
+        "title": "Flip-Flops, máquinas de estado (FSM) y Capstone integrador",
+        "fragment": "tema-1-flip-flops-maquinas-de-estado-fsm-y-capstone-integrador"
+      },
+      {
+        "title": "Batería de agilidad y verificación de ingeniería",
+        "fragment": "tema-2-bateria-de-agilidad-y-verificacion-de-ingenieria"
       }
     ]
   },
@@ -5165,6 +5553,168 @@
       }
     ]
   },
+  "matematicas-base": {
+    "0": [
+      {
+        "title": "Entorno por SO, reglas de signos, fracciones exactas y exponentes negativos",
+        "fragment": "tema-1-entorno-por-so-reglas-de-signos-fracciones-exactas-y-exponentes-negativos"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "1": [
+      {
+        "title": "Polinomios, productos notables y división polinómica",
+        "fragment": "tema-1-polinomios-productos-notables-y-division-polinomica"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "2": [
+      {
+        "title": "Los 6 patrones de factorización y fracciones algebraicas",
+        "fragment": "tema-1-los-6-patrones-de-factorizacion-y-fracciones-algebraicas"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "3": [
+      {
+        "title": "Despejes de ingeniería y ecuaciones con exponentes fraccionarios",
+        "fragment": "tema-1-despejes-de-ingenieria-y-ecuaciones-con-exponentes-fraccionarios"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "4": [
+      {
+        "title": "Discriminante, completar el cuadrado y polos complejos",
+        "fragment": "tema-1-discriminante-completar-el-cuadrado-y-polos-complejos"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "5": [
+      {
+        "title": "Rectas, pendientes, perpendicularidad y parábolas",
+        "fragment": "tema-1-rectas-pendientes-perpendicularidad-y-parabolas"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "6": [
+      {
+        "title": "Dominio, composición en cascada e inversas",
+        "fragment": "tema-1-dominio-composicion-en-cascada-e-inversas"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "7": [
+      {
+        "title": "Decaimiento e^(-t/τ), leyes de logaritmos y decibelios (dB)",
+        "fragment": "tema-1-decaimiento-e-t-leyes-de-logaritmos-y-decibelios-db"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "8": [
+      {
+        "title": "Radianes, SOH-CAH-TOA y triángulos de impedancia/potencia",
+        "fragment": "tema-1-radianes-soh-cah-toa-y-triangulos-de-impedancia-potencia"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "9": [
+      {
+        "title": "Ondas A·sin(ωt + φ), desfase e identidades esenciales",
+        "fragment": "tema-1-ondas-asin-t-desfase-e-identidades-esenciales"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "10": [
+      {
+        "title": "Rectangular, polar, fórmula de Euler y evaluación de G(jω)",
+        "fragment": "tema-1-rectangular-polar-formula-de-euler-y-evaluacion-de-g-j"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "11": [
+      {
+        "title": "Vectores, producto punto y eliminación de Gauss-Jordan",
+        "fragment": "tema-1-vectores-producto-punto-y-eliminacion-de-gauss-jordan"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "12": [
+      {
+        "title": "Producto matricial, determinantes e inversa A⁻¹",
+        "fragment": "tema-1-producto-matricial-determinantes-e-inversa-a"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "13": [
+      {
+        "title": "Polinomio característico, autovalores λ y estabilidad de sistemas",
+        "fragment": "tema-1-polinomio-caracteristico-autovalores-y-estabilidad-de-sistemas"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "14": [
+      {
+        "title": "Polos, ceros y método del tapado (residuos de Heaviside)",
+        "fragment": "tema-1-polos-ceros-y-metodo-del-tapado-residuos-de-heaviside"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ],
+    "15": [
+      {
+        "title": "Protocolo de diagnóstico rápido y suite verificadora Capstone",
+        "fragment": "tema-1-protocolo-de-diagnostico-rapido-y-suite-verificadora-capstone"
+      },
+      {
+        "title": "Batería de agilidad graduada (5 problemas con solución paso a paso)",
+        "fragment": "tema-2-bateria-de-agilidad-graduada-5-problemas-con-solucion-paso-a-paso"
+      }
+    ]
+  },
   "mensajeria": {
     "0": [
       {
@@ -5318,442 +5868,6 @@
       {
         "title": "Cierre del curso: README.md y próximos pasos hacia sistemas distribuidos",
         "fragment": "tema-3-cierre-del-curso-readme-md-y-proximos-pasos-hacia-sistemas-distribuidos"
-      }
-    ]
-  },
-  "microservicios": {
-    "0": [
-      {
-        "title": "Cuándo elegir microservicios frente a un monolito modular",
-        "fragment": "tema-1-cuando-elegir-microservicios-frente-a-un-monolito-modular"
-      },
-      {
-        "title": "Tu primer microservicio vivo: catalogo-service en puerto 8081",
-        "fragment": "tema-2-tu-primer-microservicio-vivo-catalogo-service-en-puerto-8081"
-      },
-      {
-        "title": "Fronteras limpias de dominio: DTOs de borde y mapa de contexto",
-        "fragment": "tema-3-fronteras-limpias-de-dominio-dtos-de-borde-y-mapa-de-contexto"
-      }
-    ],
-    "1": [
-      {
-        "title": "Qué hace un servidor Node.js y tus primeras 15 líneas HTTP",
-        "fragment": "tema-1-que-hace-un-servidor-node-js-y-tus-primeras-15-lineas-http"
-      },
-      {
-        "title": "Contratos limpios JSON, códigos HTTP y separación de rutas",
-        "fragment": "tema-2-contratos-limpios-json-codigos-http-y-separacion-de-rutas"
-      },
-      {
-        "title": "Apagado ordenado (Graceful Shutdown) y variables de entorno",
-        "fragment": "tema-3-apagado-ordenado-graceful-shutdown-y-variables-de-entorno"
-      }
-    ],
-    "2": [
-      {
-        "title": "Crear pedidos-service (:8082) con esquema PostgreSQL exclusivo y Flyway",
-        "fragment": "tema-1-crear-pedidos-service-8082-con-esquema-postgresql-exclusivo-y-flyway"
-      },
-      {
-        "title": "Validación estricta en frontera e idempotencia HTTP con Idempotency-Key",
-        "fragment": "tema-2-validacion-estricta-en-frontera-e-idempotencia-http-con-idempotency-key"
-      },
-      {
-        "title": "Errores uniformes entre microservicios con ProblemDetail RFC 9457",
-        "fragment": "tema-3-errores-uniformes-entre-microservicios-con-problemdetail-rfc-9457"
-      }
-    ],
-    "3": [
-      {
-        "title": "Estructura por capas y validación estricta de entrada (DTOs)",
-        "fragment": "tema-1-estructura-por-capas-y-validacion-estricta-de-entrada-dtos"
-      },
-      {
-        "title": "Middleware de errores uniforme (RFC 9457) y correlación de peticiones",
-        "fragment": "tema-2-middleware-de-errores-uniforme-rfc-9457-y-correlacion-de-peticiones"
-      },
-      {
-        "title": "Documentar el contrato antes de integrar con OpenAPI 3.1",
-        "fragment": "tema-3-documentar-el-contrato-antes-de-integrar-con-openapi-3-1"
-      }
-    ],
-    "4": [
-      {
-        "title": "Database per Service y esquema SQL exclusivo de node-pedidos",
-        "fragment": "tema-1-database-per-service-y-esquema-sql-exclusivo-de-node-pedidos"
-      },
-      {
-        "title": "Connection pooling y consultas parametrizadas en Node.js",
-        "fragment": "tema-2-connection-pooling-y-consultas-parametrizadas-en-node-js"
-      },
-      {
-        "title": "Transacciones atómicas (BEGIN / COMMIT / ROLLBACK) sin fugas",
-        "fragment": "tema-3-transacciones-atomicas-begin-commit-rollback-sin-fugas"
-      }
-    ],
-    "5": [
-      {
-        "title": "Configuración fail-fast al arrancar (nunca fallar media hora después)",
-        "fragment": "tema-1-configuracion-fail-fast-al-arrancar-nunca-fallar-media-hora-despues"
-      },
-      {
-        "title": "Service Discovery sin IPs fijas: DNS de Docker/Kubernetes vs Consul",
-        "fragment": "tema-2-service-discovery-sin-ips-fijas-dns-de-docker-kubernetes-vs-consul"
-      },
-      {
-        "title": "Gestión segura de secretos en producción (Vault, Secrets Manager y rotación)",
-        "fragment": "tema-3-gestion-segura-de-secretos-en-produccion-vault-secrets-manager-y-rotacion"
-      }
-    ],
-    "6": [
-      {
-        "title": "Por qué los entornos E2E compartidos fallan y cómo diseñar la pirámide distribuida",
-        "fragment": "tema-1-por-que-los-entornos-e2e-compartidos-fallan-y-como-disenar-la-piramide-distribuida"
-      },
-      {
-        "title": "Testcontainers contra PostgreSQL y Kafka reales en CI",
-        "fragment": "tema-2-testcontainers-contra-postgresql-y-kafka-reales-en-ci"
-      },
-      {
-        "title": "Consumer-Driven Contract Testing con Pact / Spring Cloud Contract",
-        "fragment": "tema-3-consumer-driven-contract-testing-con-pact-spring-cloud-contract"
-      }
-    ],
-    "7": [
-      {
-        "title": "Pruebas unitarias rápidas sin dependencias externas con node:test",
-        "fragment": "tema-1-pruebas-unitarias-rapidas-sin-dependencias-externas-con-node-test"
-      },
-      {
-        "title": "Pruebas de integración HTTP y Testcontainers para PostgreSQL real",
-        "fragment": "tema-2-pruebas-de-integracion-http-y-testcontainers-para-postgresql-real"
-      },
-      {
-        "title": "Contract Testing (Pact) entre node-pedidos y node-catalogo",
-        "fragment": "tema-3-contract-testing-pact-entre-node-pedidos-y-node-catalogo"
-      }
-    ],
-    "8": [
-      {
-        "title": "Caché distribuida con Redis en catalogo-service (@Cacheable + JSON + TTL)",
-        "fragment": "tema-1-cache-distribuida-con-redis-en-catalogo-service-cacheable-json-ttl"
-      },
-      {
-        "title": "Patrones de caché: Cache-Aside, Write-Through y degradación limpia",
-        "fragment": "tema-2-patrones-de-cache-cache-aside-write-through-y-degradacion-limpia"
-      },
-      {
-        "title": "Locks distribuidos con SET NX PX y límites de consistencia (Fencing Tokens)",
-        "fragment": "tema-3-locks-distribuidos-con-set-nx-px-y-limites-de-consistencia-fencing-tokens"
-      }
-    ],
-    "9": [
-      {
-        "title": "Comunicación síncrona pedidos -> catalogo con RestClient y timeouts estrictos",
-        "fragment": "tema-1-comunicacion-sincrona-pedidos-catalogo-con-restclient-y-timeouts-estrictos"
-      },
-      {
-        "title": "gRPC y Protocol Buffers para comunicación interna de alta velocidad",
-        "fragment": "tema-2-grpc-y-protocol-buffers-para-comunicacion-interna-de-alta-velocidad"
-      },
-      {
-        "title": "Desacoplar flujos de negocio con eventos asíncronos (pedidos -> pagos)",
-        "fragment": "tema-3-desacoplar-flujos-de-negocio-con-eventos-asincronos-pedidos-pagos"
-      }
-    ],
-    "10": [
-      {
-        "title": "Cliente HTTP resiliente con fetch nativo y AbortSignal.timeout",
-        "fragment": "tema-1-cliente-http-resiliente-con-fetch-nativo-y-abortsignal-timeout"
-      },
-      {
-        "title": "Cuándo elegir gRPC/Protobuf frente a REST en servicios Node",
-        "fragment": "tema-2-cuando-elegir-grpc-protobuf-frente-a-rest-en-servicios-node"
-      },
-      {
-        "title": "Comunicación asíncrona por eventos (KafkaJS / RabbitMQ / NATS)",
-        "fragment": "tema-3-comunicacion-asincrona-por-eventos-kafkajs-rabbitmq-nats"
-      }
-    ],
-    "11": [
-      {
-        "title": "Service Discovery: por qué nunca hardcodear IPs (Eureka vs Kubernetes DNS)",
-        "fragment": "tema-1-service-discovery-por-que-nunca-hardcodear-ips-eureka-vs-kubernetes-dns"
-      },
-      {
-        "title": "Configuración centralizada con Spring Cloud Config Server y Git",
-        "fragment": "tema-2-configuracion-centralizada-con-spring-cloud-config-server-y-git"
-      },
-      {
-        "title": "Refresco controlado de configuración (@RefreshScope vs reinicio inmutable)",
-        "fragment": "tema-3-refresco-controlado-de-configuracion-refreshscope-vs-reinicio-inmutable"
-      }
-    ],
-    "12": [
-      {
-        "title": "Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN",
-        "fragment": "tema-1-circuit-breaker-con-resilience4j-estados-closed-open-y-half-open"
-      },
-      {
-        "title": "Presupuesto de timeouts (Timeout Budget) y reintentos sin tormentas",
-        "fragment": "tema-2-presupuesto-de-timeouts-timeout-budget-y-reintentos-sin-tormentas"
-      },
-      {
-        "title": "Aislamiento con Bulkhead y estrategias reales de Fallback",
-        "fragment": "tema-3-aislamiento-con-bulkhead-y-estrategias-reales-de-fallback"
-      }
-    ],
-    "13": [
-      {
-        "title": "Reintentos seguros con backoff exponencial y jitter (sin tormentas)",
-        "fragment": "tema-1-reintentos-seguros-con-backoff-exponencial-y-jitter-sin-tormentas"
-      },
-      {
-        "title": "Circuit Breaker (CLOSED, OPEN, HALF_OPEN) para evitar fallos en cascada",
-        "fragment": "tema-2-circuit-breaker-closed-open-half-open-para-evitar-fallos-en-cascada"
-      },
-      {
-        "title": "Rate Limiting (Token Bucket) y protección con 429 Too Many Requests",
-        "fragment": "tema-3-rate-limiting-token-bucket-y-proteccion-con-429-too-many-requests"
-      }
-    ],
-    "14": [
-      {
-        "title": "Zero-Trust: cada microservicio valida su propio JWT con JWKS",
-        "fragment": "tema-1-zero-trust-cada-microservicio-valida-su-propio-jwt-con-jwks"
-      },
-      {
-        "title": "Propagación de identidad y control de propiedad BOLA en consultas distribuidas",
-        "fragment": "tema-2-propagacion-de-identidad-y-control-de-propiedad-bola-en-consultas-distribuidas"
-      },
-      {
-        "title": "Cifrado en tránsito y autenticación mutua de servicios (mTLS)",
-        "fragment": "tema-3-cifrado-en-transito-y-autenticacion-mutua-de-servicios-mtls"
-      }
-    ],
-    "15": [
-      {
-        "title": "Verificación estricta de JWT y prevención de algoritmos inseguros",
-        "fragment": "tema-1-verificacion-estricta-de-jwt-y-prevencion-de-algoritmos-inseguros"
-      },
-      {
-        "title": "Control de propiedad (prevenir BOLA/IDOR) en cada consulta",
-        "fragment": "tema-2-control-de-propiedad-prevenir-bola-idor-en-cada-consulta"
-      },
-      {
-        "title": "Cabeceras de seguridad (estilo Helmet) y política CORS estricta",
-        "fragment": "tema-3-cabeceras-de-seguridad-estilo-helmet-y-politica-cors-estricta"
-      }
-    ],
-    "16": [
-      {
-        "title": "Trazas distribuidas con Micrometer Tracing y OpenTelemetry (traceparent W3C)",
-        "fragment": "tema-1-trazas-distribuidas-con-micrometer-tracing-y-opentelemetry-traceparent-w3c"
-      },
-      {
-        "title": "Métricas RED con Micrometer y Prometheus (/actuator/prometheus)",
-        "fragment": "tema-2-metricas-red-con-micrometer-y-prometheus-actuator-prometheus"
-      },
-      {
-        "title": "Logs JSON estructurados y alertas basadas en SLO sin fatiga",
-        "fragment": "tema-3-logs-json-estructurados-y-alertas-basadas-en-slo-sin-fatiga"
-      }
-    ],
-    "17": [
-      {
-        "title": "Logs estructurados JSON con correlación (estilo Pino)",
-        "fragment": "tema-1-logs-estructurados-json-con-correlacion-estilo-pino"
-      },
-      {
-        "title": "Propagación de trazas OpenTelemetry (traceparent W3C) en HTTP y eventos",
-        "fragment": "tema-2-propagacion-de-trazas-opentelemetry-traceparent-w3c-en-http-y-eventos"
-      },
-      {
-        "title": "Métricas RED (Rate, Errors, Duration) y endpoint /metrics para Prometheus",
-        "fragment": "tema-3-metricas-red-rate-errors-duration-y-endpoint-metrics-para-prometheus"
-      }
-    ],
-    "18": [
-      {
-        "title": "Construir gateway-service (:8080) con Spring Cloud Gateway",
-        "fragment": "tema-1-construir-gateway-service-8080-con-spring-cloud-gateway"
-      },
-      {
-        "title": "Rate Limiting distribuido con Token Bucket en Redis (429 Too Many Requests)",
-        "fragment": "tema-2-rate-limiting-distribuido-con-token-bucket-en-redis-429-too-many-requests"
-      },
-      {
-        "title": "Patrón BFF (Backend for Frontend) para web y móvil sin inflar servicios internos",
-        "fragment": "tema-3-patron-bff-backend-for-frontend-para-web-y-movil-sin-inflar-servicios-internos"
-      }
-    ],
-    "19": [
-      {
-        "title": "Qué pertenece al API Gateway y qué pertenece a un BFF",
-        "fragment": "tema-1-que-pertenece-al-api-gateway-y-que-pertenece-a-un-bff"
-      },
-      {
-        "title": "Enrutamiento por versión y límites de payload en el borde",
-        "fragment": "tema-2-enrutamiento-por-version-y-limites-de-payload-en-el-borde"
-      },
-      {
-        "title": "Frontera de confianza (Trust Boundary) y propagación de identidad",
-        "fragment": "tema-3-frontera-de-confianza-trust-boundary-y-propagacion-de-identidad"
-      }
-    ],
-    "20": [
-      {
-        "title": "Transactional Outbox en Node: eliminar el problema de escritura dual",
-        "fragment": "tema-1-transactional-outbox-en-node-eliminar-el-problema-de-escritura-dual"
-      },
-      {
-        "title": "Consumidores idempotentes y Dead Letter Queues (DLQ)",
-        "fragment": "tema-2-consumidores-idempotentes-y-dead-letter-queues-dlq"
-      },
-      {
-        "title": "Sagas con compensaciones y cuándo aplicar CQRS",
-        "fragment": "tema-3-sagas-con-compensaciones-y-cuando-aplicar-cqrs"
-      }
-    ],
-    "21": [
-      {
-        "title": "Transactional Outbox en pedidos-service: atomicidad local sin 2PC",
-        "fragment": "tema-1-transactional-outbox-en-pedidos-service-atomicidad-local-sin-2pc"
-      },
-      {
-        "title": "Debezium CDC Outbox Router y protección del disco WAL",
-        "fragment": "tema-2-debezium-cdc-outbox-router-y-proteccion-del-disco-wal"
-      },
-      {
-        "title": "El mito del exactly-once e idempotencia real en pagos-service",
-        "fragment": "tema-3-el-mito-del-exactly-once-e-idempotencia-real-en-pagos-service"
-      }
-    ],
-    "22": [
-      {
-        "title": "Sagas: orquestación vs coreografía y diseño de compensaciones",
-        "fragment": "tema-1-sagas-orquestacion-vs-coreografia-y-diseno-de-compensaciones"
-      },
-      {
-        "title": "Evolución de contratos sin caídas: Expand & Contract en HTTP y eventos",
-        "fragment": "tema-2-evolucion-de-contratos-sin-caidas-expand-contract-en-http-y-eventos"
-      },
-      {
-        "title": "Reproceso seguro (Replay) desde DLT y prevención de efectos duplicados",
-        "fragment": "tema-3-reproceso-seguro-replay-desde-dlt-y-prevencion-de-efectos-duplicados"
-      }
-    ],
-    "23": [
-      {
-        "title": "Manifiesto Kubernetes completo para un microservicio Spring Boot",
-        "fragment": "tema-1-manifiesto-kubernetes-completo-para-un-microservicio-spring-boot"
-      },
-      {
-        "title": "Empaquetado repetible con Helm y separación de entornos",
-        "fragment": "tema-2-empaquetado-repetible-con-helm-y-separacion-de-entornos"
-      },
-      {
-        "title": "Autoescalado HPA y entregas progresivas Canary sin cortes",
-        "fragment": "tema-3-autoescalado-hpa-y-entregas-progresivas-canary-sin-cortes"
-      }
-    ],
-    "24": [
-      {
-        "title": "Dockerfile multi-stage ligero y seguro (usuario non-root) para Node",
-        "fragment": "tema-1-dockerfile-multi-stage-ligero-y-seguro-usuario-non-root-para-node"
-      },
-      {
-        "title": "Despliegue en Kubernetes: probes, requests/limits y HPA",
-        "fragment": "tema-2-despliegue-en-kubernetes-probes-requests-limits-y-hpa"
-      },
-      {
-        "title": "CI/CD y GitOps con despliegues seguros (Blue-Green / Canary)",
-        "fragment": "tema-3-ci-cd-y-gitops-con-despliegues-seguros-blue-green-canary"
-      }
-    ],
-    "25": [
-      {
-        "title": "Medir el Event Loop Delay con perf_hooks antes de optimizar",
-        "fragment": "tema-1-medir-el-event-loop-delay-con-perf-hooks-antes-de-optimizar"
-      },
-      {
-        "title": "Detectar fugas de memoria (Memory Leaks) y límites de caché local",
-        "fragment": "tema-2-detectar-fugas-de-memoria-memory-leaks-y-limites-de-cache-local"
-      },
-      {
-        "title": "Escalado horizontal stateless, backpressure y load leveling",
-        "fragment": "tema-3-escalado-horizontal-stateless-backpressure-y-load-leveling"
-      }
-    ],
-    "26": [
-      {
-        "title": "Documentación viva: ADRs inmutables y diagramas C4 en Git",
-        "fragment": "tema-1-documentacion-viva-adrs-inmutables-y-diagramas-c4-en-git"
-      },
-      {
-        "title": "Fitness Functions automatizadas en CI con ArchUnit",
-        "fragment": "tema-2-fitness-functions-automatizadas-en-ci-con-archunit"
-      },
-      {
-        "title": "FinOps para microservicios: Right-Sizing y Observability Tax",
-        "fragment": "tema-3-finops-para-microservicios-right-sizing-y-observability-tax"
-      }
-    ],
-    "27": [
-      {
-        "title": "SLIs, SLOs, Error Budgets y alertas que sí merecen despertar a alguien",
-        "fragment": "tema-1-slis-slos-error-budgets-y-alertas-que-si-merecen-despertar-a-alguien"
-      },
-      {
-        "title": "DDD, Bounded Contexts y migración segura con Strangler Fig",
-        "fragment": "tema-2-ddd-bounded-contexts-y-migracion-segura-con-strangler-fig"
-      },
-      {
-        "title": "Seguridad de cadena de suministro (SBOM, npm audit) y FinOps",
-        "fragment": "tema-3-seguridad-de-cadena-de-suministro-sbom-npm-audit-y-finops"
-      }
-    ],
-    "28": [
-      {
-        "title": "Detectar el monolito distribuido, la BD compartida y los nano-servicios",
-        "fragment": "tema-1-detectar-el-monolito-distribuido-la-bd-compartida-y-los-nano-servicios"
-      },
-      {
-        "title": "Migración sin riesgo con el patrón Strangler Fig",
-        "fragment": "tema-2-migracion-sin-riesgo-con-el-patron-strangler-fig"
-      },
-      {
-        "title": "Coexistencia segura de datos durante una extracción (CDC y sincronización)",
-        "fragment": "tema-3-coexistencia-segura-de-datos-durante-una-extraccion-cdc-y-sincronizacion"
-      }
-    ],
-    "29": [
-      {
-        "title": "Orquestación completa de aurora-ms (4 microservicios + PostgreSQL + Redis + Kafka)",
-        "fragment": "tema-1-orquestacion-completa-de-aurora-ms-4-microservicios-postgresql-redis-kafka"
-      },
-      {
-        "title": "Prueba de caos controlada: apagar catalogo-service y verificar resiliencia + idempotencia",
-        "fragment": "tema-2-prueba-de-caos-controlada-apagar-catalogo-service-y-verificar-resiliencia-idempotencia"
-      },
-      {
-        "title": "Auditoría final de la Ruta Spring y cierre de portafolio",
-        "fragment": "tema-3-auditoria-final-de-la-ruta-spring-y-cierre-de-portafolio"
-      }
-    ],
-    "30": [
-      {
-        "title": "Orquestación completa de la Ruta Node con Docker Compose",
-        "fragment": "tema-1-orquestacion-completa-de-la-ruta-node-con-docker-compose"
-      },
-      {
-        "title": "Prueba integral de resiliencia: caída controlada y degradación limpia",
-        "fragment": "tema-2-prueba-integral-de-resiliencia-caida-controlada-y-degradacion-limpia"
-      },
-      {
-        "title": "Defensa arquitectónica ante comité (ARB) y cierre de portafolio",
-        "fragment": "tema-3-defensa-arquitectonica-ante-comite-arb-y-cierre-de-portafolio"
       }
     ]
   },
@@ -6074,6 +6188,232 @@
       {
         "title": "Próximos pasos — microservicios, colas de mensajes y TypeScript",
         "fragment": "tema-6-proximos-pasos-microservicios-colas-de-mensajes-y-typescript"
+      }
+    ]
+  },
+  "node-microservices": {
+    "0": [
+      {
+        "title": "Qué hace un servidor Node.js y tus primeras 15 líneas HTTP",
+        "fragment": "tema-1-que-hace-un-servidor-node-js-y-tus-primeras-15-lineas-http"
+      },
+      {
+        "title": "Contratos limpios JSON, códigos HTTP y separación de rutas",
+        "fragment": "tema-2-contratos-limpios-json-codigos-http-y-separacion-de-rutas"
+      },
+      {
+        "title": "Apagado ordenado (Graceful Shutdown) y variables de entorno",
+        "fragment": "tema-3-apagado-ordenado-graceful-shutdown-y-variables-de-entorno"
+      }
+    ],
+    "1": [
+      {
+        "title": "Estructura por capas y validación estricta de entrada (DTOs)",
+        "fragment": "tema-1-estructura-por-capas-y-validacion-estricta-de-entrada-dtos"
+      },
+      {
+        "title": "Middleware de errores uniforme (RFC 9457) y correlación de peticiones",
+        "fragment": "tema-2-middleware-de-errores-uniforme-rfc-9457-y-correlacion-de-peticiones"
+      },
+      {
+        "title": "Documentar el contrato antes de integrar con OpenAPI 3.1",
+        "fragment": "tema-3-documentar-el-contrato-antes-de-integrar-con-openapi-3-1"
+      }
+    ],
+    "2": [
+      {
+        "title": "Database per Service y esquema SQL exclusivo de node-pedidos",
+        "fragment": "tema-1-database-per-service-y-esquema-sql-exclusivo-de-node-pedidos"
+      },
+      {
+        "title": "Connection pooling y consultas parametrizadas en Node.js",
+        "fragment": "tema-2-connection-pooling-y-consultas-parametrizadas-en-node-js"
+      },
+      {
+        "title": "Transacciones atómicas (BEGIN / COMMIT / ROLLBACK) sin fugas",
+        "fragment": "tema-3-transacciones-atomicas-begin-commit-rollback-sin-fugas"
+      }
+    ],
+    "3": [
+      {
+        "title": "Configuración fail-fast al arrancar (nunca fallar media hora después)",
+        "fragment": "tema-1-configuracion-fail-fast-al-arrancar-nunca-fallar-media-hora-despues"
+      },
+      {
+        "title": "Service Discovery sin IPs fijas: DNS de Docker/Kubernetes vs Consul",
+        "fragment": "tema-2-service-discovery-sin-ips-fijas-dns-de-docker-kubernetes-vs-consul"
+      },
+      {
+        "title": "Gestión segura de secretos en producción (Vault, Secrets Manager y rotación)",
+        "fragment": "tema-3-gestion-segura-de-secretos-en-produccion-vault-secrets-manager-y-rotacion"
+      }
+    ],
+    "4": [
+      {
+        "title": "Pruebas unitarias rápidas sin dependencias externas con node:test",
+        "fragment": "tema-1-pruebas-unitarias-rapidas-sin-dependencias-externas-con-node-test"
+      },
+      {
+        "title": "Pruebas de integración HTTP y Testcontainers para PostgreSQL real",
+        "fragment": "tema-2-pruebas-de-integracion-http-y-testcontainers-para-postgresql-real"
+      },
+      {
+        "title": "Contract Testing (Pact) entre node-pedidos y node-catalogo",
+        "fragment": "tema-3-contract-testing-pact-entre-node-pedidos-y-node-catalogo"
+      }
+    ],
+    "5": [
+      {
+        "title": "Patrón Cache-Aside con Redis, TTL y jitter en Node.js",
+        "fragment": "tema-1-patron-cache-aside-con-redis-ttl-y-jitter-en-node-js"
+      },
+      {
+        "title": "Locks distribuidos seguros (SET NX PX + token de propiedad)",
+        "fragment": "tema-2-locks-distribuidos-seguros-set-nx-px-token-de-propiedad"
+      },
+      {
+        "title": "Escalado horizontal stateless e invalidación segura",
+        "fragment": "tema-3-escalado-horizontal-stateless-e-invalidacion-segura"
+      }
+    ],
+    "6": [
+      {
+        "title": "Cliente HTTP resiliente con fetch nativo y AbortSignal.timeout",
+        "fragment": "tema-1-cliente-http-resiliente-con-fetch-nativo-y-abortsignal-timeout"
+      },
+      {
+        "title": "Cuándo elegir gRPC/Protobuf frente a REST en servicios Node",
+        "fragment": "tema-2-cuando-elegir-grpc-protobuf-frente-a-rest-en-servicios-node"
+      },
+      {
+        "title": "Comunicación asíncrona por eventos (KafkaJS / RabbitMQ / NATS)",
+        "fragment": "tema-3-comunicacion-asincrona-por-eventos-kafkajs-rabbitmq-nats"
+      }
+    ],
+    "7": [
+      {
+        "title": "Reintentos seguros con backoff exponencial y jitter (sin tormentas)",
+        "fragment": "tema-1-reintentos-seguros-con-backoff-exponencial-y-jitter-sin-tormentas"
+      },
+      {
+        "title": "Circuit Breaker (CLOSED, OPEN, HALF_OPEN) para evitar fallos en cascada",
+        "fragment": "tema-2-circuit-breaker-closed-open-half-open-para-evitar-fallos-en-cascada"
+      },
+      {
+        "title": "Rate Limiting (Token Bucket) y protección con 429 Too Many Requests",
+        "fragment": "tema-3-rate-limiting-token-bucket-y-proteccion-con-429-too-many-requests"
+      }
+    ],
+    "8": [
+      {
+        "title": "Verificación estricta de JWT y prevención de algoritmos inseguros",
+        "fragment": "tema-1-verificacion-estricta-de-jwt-y-prevencion-de-algoritmos-inseguros"
+      },
+      {
+        "title": "Control de propiedad (prevenir BOLA/IDOR) en cada consulta",
+        "fragment": "tema-2-control-de-propiedad-prevenir-bola-idor-en-cada-consulta"
+      },
+      {
+        "title": "Cabeceras de seguridad (estilo Helmet) y política CORS estricta",
+        "fragment": "tema-3-cabeceras-de-seguridad-estilo-helmet-y-politica-cors-estricta"
+      }
+    ],
+    "9": [
+      {
+        "title": "Logs estructurados JSON con correlación (estilo Pino)",
+        "fragment": "tema-1-logs-estructurados-json-con-correlacion-estilo-pino"
+      },
+      {
+        "title": "Propagación de trazas OpenTelemetry (traceparent W3C) en HTTP y eventos",
+        "fragment": "tema-2-propagacion-de-trazas-opentelemetry-traceparent-w3c-en-http-y-eventos"
+      },
+      {
+        "title": "Métricas RED (Rate, Errors, Duration) y endpoint /metrics para Prometheus",
+        "fragment": "tema-3-metricas-red-rate-errors-duration-y-endpoint-metrics-para-prometheus"
+      }
+    ],
+    "10": [
+      {
+        "title": "Qué pertenece al API Gateway y qué pertenece a un BFF",
+        "fragment": "tema-1-que-pertenece-al-api-gateway-y-que-pertenece-a-un-bff"
+      },
+      {
+        "title": "Enrutamiento por versión y límites de payload en el borde",
+        "fragment": "tema-2-enrutamiento-por-version-y-limites-de-payload-en-el-borde"
+      },
+      {
+        "title": "Frontera de confianza (Trust Boundary) y propagación de identidad",
+        "fragment": "tema-3-frontera-de-confianza-trust-boundary-y-propagacion-de-identidad"
+      }
+    ],
+    "11": [
+      {
+        "title": "Transactional Outbox en Node: eliminar el problema de escritura dual",
+        "fragment": "tema-1-transactional-outbox-en-node-eliminar-el-problema-de-escritura-dual"
+      },
+      {
+        "title": "Consumidores idempotentes y Dead Letter Queues (DLQ)",
+        "fragment": "tema-2-consumidores-idempotentes-y-dead-letter-queues-dlq"
+      },
+      {
+        "title": "Sagas con compensaciones y cuándo aplicar CQRS",
+        "fragment": "tema-3-sagas-con-compensaciones-y-cuando-aplicar-cqrs"
+      }
+    ],
+    "12": [
+      {
+        "title": "Dockerfile multi-stage ligero y seguro (usuario non-root) para Node",
+        "fragment": "tema-1-dockerfile-multi-stage-ligero-y-seguro-usuario-non-root-para-node"
+      },
+      {
+        "title": "Despliegue en Kubernetes: probes, requests/limits y HPA",
+        "fragment": "tema-2-despliegue-en-kubernetes-probes-requests-limits-y-hpa"
+      },
+      {
+        "title": "CI/CD y GitOps con despliegues seguros (Blue-Green / Canary)",
+        "fragment": "tema-3-ci-cd-y-gitops-con-despliegues-seguros-blue-green-canary"
+      }
+    ],
+    "13": [
+      {
+        "title": "Medir el Event Loop Delay con perf_hooks antes de optimizar",
+        "fragment": "tema-1-medir-el-event-loop-delay-con-perf-hooks-antes-de-optimizar"
+      },
+      {
+        "title": "Detectar fugas de memoria (Memory Leaks) y límites de caché local",
+        "fragment": "tema-2-detectar-fugas-de-memoria-memory-leaks-y-limites-de-cache-local"
+      },
+      {
+        "title": "Escalado horizontal stateless, backpressure y load leveling",
+        "fragment": "tema-3-escalado-horizontal-stateless-backpressure-y-load-leveling"
+      }
+    ],
+    "14": [
+      {
+        "title": "SLIs, SLOs, Error Budgets y alertas que sí merecen despertar a alguien",
+        "fragment": "tema-1-slis-slos-error-budgets-y-alertas-que-si-merecen-despertar-a-alguien"
+      },
+      {
+        "title": "DDD, Bounded Contexts y migración segura con Strangler Fig",
+        "fragment": "tema-2-ddd-bounded-contexts-y-migracion-segura-con-strangler-fig"
+      },
+      {
+        "title": "Seguridad de cadena de suministro (SBOM, npm audit) y FinOps",
+        "fragment": "tema-3-seguridad-de-cadena-de-suministro-sbom-npm-audit-y-finops"
+      }
+    ],
+    "15": [
+      {
+        "title": "Orquestación completa de la Ruta Node con Docker Compose",
+        "fragment": "tema-1-orquestacion-completa-de-la-ruta-node-con-docker-compose"
+      },
+      {
+        "title": "Prueba integral de resiliencia: caída controlada y degradación limpia",
+        "fragment": "tema-2-prueba-integral-de-resiliencia-caida-controlada-y-degradacion-limpia"
+      },
+      {
+        "title": "Defensa arquitectónica ante comité (ARB) y cierre de portafolio",
+        "fragment": "tema-3-defensa-arquitectonica-ante-comite-arb-y-cierre-de-portafolio"
       }
     ]
   },
@@ -6649,6 +6989,128 @@
       }
     ]
   },
+  "senales-sistemas": {
+    "0": [
+      {
+        "title": "Señales elementales u(t), δ(t), r(t) y desplazamientos temporales",
+        "fragment": "tema-1-senales-elementales-u-t-t-r-t-y-desplazamientos-temporales"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ],
+    "1": [
+      {
+        "title": "Propiedades LTI, respuesta al impulso h(t) y convolución",
+        "fragment": "tema-1-propiedades-lti-respuesta-al-impulso-h-t-y-convolucion"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ],
+    "2": [
+      {
+        "title": "Definición integral, tabla demostrada y Teorema del Valor Final",
+        "fragment": "tema-1-definicion-integral-tabla-demostrada-y-teorema-del-valor-final"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ],
+    "3": [
+      {
+        "title": "Los 3 casos de transformada inversa y modelado de circuitos en s",
+        "fragment": "tema-1-los-3-casos-de-transformada-inversa-y-modelado-de-circuitos-en-s"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ],
+    "4": [
+      {
+        "title": "Armónicos de Fourier, espectro X(jω) y filtrado de frecuencias",
+        "fragment": "tema-1-armonicos-de-fourier-espectro-x-j-y-filtrado-de-frecuencias"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ],
+    "5": [
+      {
+        "title": "Nyquist-Shannon, filtro antialiasing y resolución ADC",
+        "fragment": "tema-1-nyquist-shannon-filtro-antialiasing-y-resolucion-adc"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ],
+    "6": [
+      {
+        "title": "Operador retardo z⁻¹, círculo unitario |z| < 1 y filtro exponencial",
+        "fragment": "tema-1-operador-retardo-z-circulo-unitario-z-1-y-filtro-exponencial"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ],
+    "7": [
+      {
+        "title": "Masa-resorte-amortiguador, tanques y analogías entre dominios",
+        "fragment": "tema-1-masa-resorte-amortiguador-tanques-y-analogias-entre-dominios"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ],
+    "8": [
+      {
+        "title": "Lazo 4–20 mA (cero vivo) y control seguro de motores trifásicos",
+        "fragment": "tema-1-lazo-4-20-ma-cero-vivo-y-control-seguro-de-motores-trifasicos"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ],
+    "9": [
+      {
+        "title": "Etapas, transiciones, divergencias O/Y y reglas de evolución",
+        "fragment": "tema-1-etapas-transiciones-divergencias-o-y-y-reglas-de-evolucion"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ],
+    "10": [
+      {
+        "title": "Ciclo de barrido (Scan Cycle), Ladder, Structured Text y bloques FB/DB",
+        "fragment": "tema-1-ciclo-de-barrido-scan-cycle-ladder-structured-text-y-bloques-fb-db"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ],
+    "11": [
+      {
+        "title": "Pirámide ISA-95, Modbus/OPC UA, SCADA vs DCS e ISA-88",
+        "fragment": "tema-1-piramide-isa-95-modbus-opc-ua-scada-vs-dcs-e-isa-88"
+      },
+      {
+        "title": "Batería de agilidad y aplicación a Control / Planta",
+        "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+      }
+    ]
+  },
   "spring-boot": {
     "0": [
       {
@@ -6914,6 +7376,232 @@
       {
         "title": "Evaluación final y transición natural a Microservicios con Spring Boot",
         "fragment": "tema-3-evaluacion-final-y-transicion-natural-a-microservicios-con-spring-boot"
+      }
+    ]
+  },
+  "spring-microservices": {
+    "0": [
+      {
+        "title": "Cuándo elegir microservicios frente a un monolito modular",
+        "fragment": "tema-1-cuando-elegir-microservicios-frente-a-un-monolito-modular"
+      },
+      {
+        "title": "Tu primer microservicio vivo: catalogo-service en puerto 8081",
+        "fragment": "tema-2-tu-primer-microservicio-vivo-catalogo-service-en-puerto-8081"
+      },
+      {
+        "title": "Fronteras limpias de dominio: DTOs de borde y mapa de contexto",
+        "fragment": "tema-3-fronteras-limpias-de-dominio-dtos-de-borde-y-mapa-de-contexto"
+      }
+    ],
+    "1": [
+      {
+        "title": "Crear pedidos-service (:8082) con esquema PostgreSQL exclusivo y Flyway",
+        "fragment": "tema-1-crear-pedidos-service-8082-con-esquema-postgresql-exclusivo-y-flyway"
+      },
+      {
+        "title": "Validación estricta en frontera e idempotencia HTTP con Idempotency-Key",
+        "fragment": "tema-2-validacion-estricta-en-frontera-e-idempotencia-http-con-idempotency-key"
+      },
+      {
+        "title": "Errores uniformes entre microservicios con ProblemDetail RFC 9457",
+        "fragment": "tema-3-errores-uniformes-entre-microservicios-con-problemdetail-rfc-9457"
+      }
+    ],
+    "2": [
+      {
+        "title": "Por qué los entornos E2E compartidos fallan y cómo diseñar la pirámide distribuida",
+        "fragment": "tema-1-por-que-los-entornos-e2e-compartidos-fallan-y-como-disenar-la-piramide-distribuida"
+      },
+      {
+        "title": "Testcontainers contra PostgreSQL y Kafka reales en CI",
+        "fragment": "tema-2-testcontainers-contra-postgresql-y-kafka-reales-en-ci"
+      },
+      {
+        "title": "Consumer-Driven Contract Testing con Pact / Spring Cloud Contract",
+        "fragment": "tema-3-consumer-driven-contract-testing-con-pact-spring-cloud-contract"
+      }
+    ],
+    "3": [
+      {
+        "title": "Caché distribuida con Redis en catalogo-service (@Cacheable + JSON + TTL)",
+        "fragment": "tema-1-cache-distribuida-con-redis-en-catalogo-service-cacheable-json-ttl"
+      },
+      {
+        "title": "Patrones de caché: Cache-Aside, Write-Through y degradación limpia",
+        "fragment": "tema-2-patrones-de-cache-cache-aside-write-through-y-degradacion-limpia"
+      },
+      {
+        "title": "Locks distribuidos con SET NX PX y límites de consistencia (Fencing Tokens)",
+        "fragment": "tema-3-locks-distribuidos-con-set-nx-px-y-limites-de-consistencia-fencing-tokens"
+      }
+    ],
+    "4": [
+      {
+        "title": "Comunicación síncrona pedidos -> catalogo con RestClient y timeouts estrictos",
+        "fragment": "tema-1-comunicacion-sincrona-pedidos-catalogo-con-restclient-y-timeouts-estrictos"
+      },
+      {
+        "title": "gRPC y Protocol Buffers para comunicación interna de alta velocidad",
+        "fragment": "tema-2-grpc-y-protocol-buffers-para-comunicacion-interna-de-alta-velocidad"
+      },
+      {
+        "title": "Desacoplar flujos de negocio con eventos asíncronos (pedidos -> pagos)",
+        "fragment": "tema-3-desacoplar-flujos-de-negocio-con-eventos-asincronos-pedidos-pagos"
+      }
+    ],
+    "5": [
+      {
+        "title": "Service Discovery: por qué nunca hardcodear IPs (Eureka vs Kubernetes DNS)",
+        "fragment": "tema-1-service-discovery-por-que-nunca-hardcodear-ips-eureka-vs-kubernetes-dns"
+      },
+      {
+        "title": "Configuración centralizada con Spring Cloud Config Server y Git",
+        "fragment": "tema-2-configuracion-centralizada-con-spring-cloud-config-server-y-git"
+      },
+      {
+        "title": "Refresco controlado de configuración (@RefreshScope vs reinicio inmutable)",
+        "fragment": "tema-3-refresco-controlado-de-configuracion-refreshscope-vs-reinicio-inmutable"
+      }
+    ],
+    "6": [
+      {
+        "title": "Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN",
+        "fragment": "tema-1-circuit-breaker-con-resilience4j-estados-closed-open-y-half-open"
+      },
+      {
+        "title": "Presupuesto de timeouts (Timeout Budget) y reintentos sin tormentas",
+        "fragment": "tema-2-presupuesto-de-timeouts-timeout-budget-y-reintentos-sin-tormentas"
+      },
+      {
+        "title": "Aislamiento con Bulkhead y estrategias reales de Fallback",
+        "fragment": "tema-3-aislamiento-con-bulkhead-y-estrategias-reales-de-fallback"
+      }
+    ],
+    "7": [
+      {
+        "title": "Zero-Trust: cada microservicio valida su propio JWT con JWKS",
+        "fragment": "tema-1-zero-trust-cada-microservicio-valida-su-propio-jwt-con-jwks"
+      },
+      {
+        "title": "Propagación de identidad y control de propiedad BOLA en consultas distribuidas",
+        "fragment": "tema-2-propagacion-de-identidad-y-control-de-propiedad-bola-en-consultas-distribuidas"
+      },
+      {
+        "title": "Cifrado en tránsito y autenticación mutua de servicios (mTLS)",
+        "fragment": "tema-3-cifrado-en-transito-y-autenticacion-mutua-de-servicios-mtls"
+      }
+    ],
+    "8": [
+      {
+        "title": "Trazas distribuidas con Micrometer Tracing y OpenTelemetry (traceparent W3C)",
+        "fragment": "tema-1-trazas-distribuidas-con-micrometer-tracing-y-opentelemetry-traceparent-w3c"
+      },
+      {
+        "title": "Métricas RED con Micrometer y Prometheus (/actuator/prometheus)",
+        "fragment": "tema-2-metricas-red-con-micrometer-y-prometheus-actuator-prometheus"
+      },
+      {
+        "title": "Logs JSON estructurados y alertas basadas en SLO sin fatiga",
+        "fragment": "tema-3-logs-json-estructurados-y-alertas-basadas-en-slo-sin-fatiga"
+      }
+    ],
+    "9": [
+      {
+        "title": "Construir gateway-service (:8080) con Spring Cloud Gateway",
+        "fragment": "tema-1-construir-gateway-service-8080-con-spring-cloud-gateway"
+      },
+      {
+        "title": "Rate Limiting distribuido con Token Bucket en Redis (429 Too Many Requests)",
+        "fragment": "tema-2-rate-limiting-distribuido-con-token-bucket-en-redis-429-too-many-requests"
+      },
+      {
+        "title": "Patrón BFF (Backend for Frontend) para web y móvil sin inflar servicios internos",
+        "fragment": "tema-3-patron-bff-backend-for-frontend-para-web-y-movil-sin-inflar-servicios-internos"
+      }
+    ],
+    "10": [
+      {
+        "title": "Transactional Outbox en pedidos-service: atomicidad local sin 2PC",
+        "fragment": "tema-1-transactional-outbox-en-pedidos-service-atomicidad-local-sin-2pc"
+      },
+      {
+        "title": "Debezium CDC Outbox Router y protección del disco WAL",
+        "fragment": "tema-2-debezium-cdc-outbox-router-y-proteccion-del-disco-wal"
+      },
+      {
+        "title": "El mito del exactly-once e idempotencia real en pagos-service",
+        "fragment": "tema-3-el-mito-del-exactly-once-e-idempotencia-real-en-pagos-service"
+      }
+    ],
+    "11": [
+      {
+        "title": "Sagas: orquestación vs coreografía y diseño de compensaciones",
+        "fragment": "tema-1-sagas-orquestacion-vs-coreografia-y-diseno-de-compensaciones"
+      },
+      {
+        "title": "Evolución de contratos sin caídas: Expand & Contract en HTTP y eventos",
+        "fragment": "tema-2-evolucion-de-contratos-sin-caidas-expand-contract-en-http-y-eventos"
+      },
+      {
+        "title": "Reproceso seguro (Replay) desde DLT y prevención de efectos duplicados",
+        "fragment": "tema-3-reproceso-seguro-replay-desde-dlt-y-prevencion-de-efectos-duplicados"
+      }
+    ],
+    "12": [
+      {
+        "title": "Manifiesto Kubernetes completo para un microservicio Spring Boot",
+        "fragment": "tema-1-manifiesto-kubernetes-completo-para-un-microservicio-spring-boot"
+      },
+      {
+        "title": "Empaquetado repetible con Helm y separación de entornos",
+        "fragment": "tema-2-empaquetado-repetible-con-helm-y-separacion-de-entornos"
+      },
+      {
+        "title": "Autoescalado HPA y entregas progresivas Canary sin cortes",
+        "fragment": "tema-3-autoescalado-hpa-y-entregas-progresivas-canary-sin-cortes"
+      }
+    ],
+    "13": [
+      {
+        "title": "Documentación viva: ADRs inmutables y diagramas C4 en Git",
+        "fragment": "tema-1-documentacion-viva-adrs-inmutables-y-diagramas-c4-en-git"
+      },
+      {
+        "title": "Fitness Functions automatizadas en CI con ArchUnit",
+        "fragment": "tema-2-fitness-functions-automatizadas-en-ci-con-archunit"
+      },
+      {
+        "title": "FinOps para microservicios: Right-Sizing y Observability Tax",
+        "fragment": "tema-3-finops-para-microservicios-right-sizing-y-observability-tax"
+      }
+    ],
+    "14": [
+      {
+        "title": "Detectar el monolito distribuido, la BD compartida y los nano-servicios",
+        "fragment": "tema-1-detectar-el-monolito-distribuido-la-bd-compartida-y-los-nano-servicios"
+      },
+      {
+        "title": "Migración sin riesgo con el patrón Strangler Fig",
+        "fragment": "tema-2-migracion-sin-riesgo-con-el-patron-strangler-fig"
+      },
+      {
+        "title": "Coexistencia segura de datos durante una extracción (CDC y sincronización)",
+        "fragment": "tema-3-coexistencia-segura-de-datos-durante-una-extraccion-cdc-y-sincronizacion"
+      }
+    ],
+    "15": [
+      {
+        "title": "Orquestación completa de aurora-ms (4 microservicios + PostgreSQL + Redis + Kafka)",
+        "fragment": "tema-1-orquestacion-completa-de-aurora-ms-4-microservicios-postgresql-redis-kafka"
+      },
+      {
+        "title": "Prueba de caos controlada: apagar catalogo-service y verificar resiliencia + idempotencia",
+        "fragment": "tema-2-prueba-de-caos-controlada-apagar-catalogo-service-y-verificar-resiliencia-idempotencia"
+      },
+      {
+        "title": "Auditoría final de la Ruta Spring y cierre de portafolio",
+        "fragment": "tema-3-auditoria-final-de-la-ruta-spring-y-cierre-de-portafolio"
       }
     ]
   },

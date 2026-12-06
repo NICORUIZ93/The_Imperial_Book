@@ -42,7 +42,7 @@ Si solo un consumidor debe procesar cada mensaje y luego puede descartarse, usa 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar una `partition-key` constante o de muy baja cardinalidad (como `"todos"` o `"ruta-unica"`) cuando el stream tiene varios shards: todo el tráfico caerá en un único shard causando *hot partition* y errores `ProvisionedThroughputExceededException`, mientras los demás shards quedan ociosos. Además, usar `LATEST` al iniciar una prueba CLI después de haber ejecutado `put-record` devolverá cero registros; para leer eventos ya escritos, debes usar `TRIM_HORIZON`.
 
@@ -109,7 +109,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear un topic con 1 sola partición (`--partitions 1`, el valor por defecto en muchos setups) y luego desplegar 4 réplicas del microservicio en el mismo consumer group esperando multiplicar por 4 el rendimiento: 3 de las 4 instancias permanecerán completamente inactivas porque una partición solo puede asignarse a un único consumidor dentro del mismo grupo. Otra trampa en AWS MSK real es olvidar configurar subredes privadas y Security Groups para el puerto `9092`/`9094` (TLS), dejando a los productores sin conectividad al bootstrap broker.
 
@@ -171,7 +171,7 @@ Si solo necesitas entregar los datos a un destino fijo (S3, un warehouse) sin pr
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Esperar visibilidad instantánea en S3 tras ejecutar `aws firehose put-record` y asumir que falló cuando el bucket aparece vacío a los 5 segundos: Firehose retiene los datos en memoria hasta alcanzar el umbral de buffer configurado (por defecto 5 MB o 300 segundos, mínimo 60 s en AWS real). Otra trampa frecuente es olvidar el rol IAM con permisos `s3:PutObject` y `s3:AbortMultipartUpload` sobre el bucket destino, haciendo que los registros queden atascados en el buffer y reintenten indefinidamente.
 

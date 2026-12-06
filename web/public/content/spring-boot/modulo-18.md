@@ -47,7 +47,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/pedidos/PedidoIntegradorController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew clean check`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/pedidos/PedidoIntegradorController.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew clean check`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -101,7 +101,7 @@ El controlador se mantiene limpio y declarativo: valida en frontera, genera un i
 > - **El build pasa en local pero falla en CI:** Verifica `toolchain` Java 21, que no hay secretos faltantes en `application-test.yml` y que Testcontainers tiene Docker activo.
 
 > **Dudas frecuentes:**
-> - *¿Qué sigue después de terminar `aurora-api`?* El curso de [Microservicios con Spring Boot](/curso/microservicios/0), donde dividirás Tienda Aurora en servicios independientes con resiliencia, Gateway y Kubernetes.
+> - *¿Qué sigue después de terminar `aurora-api`?* El curso de [Microservicios con Spring Boot](/curso/spring-microservices/0), donde dividirás Tienda Aurora en servicios independientes con resiliencia, Gateway y Kubernetes.
 
 #### Ejercicio verificable 1
 ¿Qué comando de Gradle limpia compilaciones previas, compila y ejecuta toda la suite de verificaciones del proyecto?
@@ -151,7 +151,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `verificar-produccion.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -sf http://localhost:8080/api/health && curl -sf http://localhost:8080/actuator/health/readiness`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `verificar-produccion.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `curl -sf http://localhost:8080/api/health && curl -sf http://localhost:8080/actuator/health/readiness`.
 
 Asegúrate de estar dentro de `~/labs/spring-boot/aurora-api` y Ejecuta esta verificación rápida sobre `aurora-api` levantado localmente en `:8080`:
 
@@ -217,7 +217,7 @@ flowchart LR
 
 1. **Documentar en `README.md`:** Comandos de arranque (`docker compose up -d`, `./gradlew clean check`, `./gradlew bootRun`) y arquitectura.
 2. **Evaluar si realmente necesitas dividir:** Si un solo equipo mantiene todo y escala bien vertical/horizontalmente, quédate en monolito modular.
-3. **Dar el paso a Microservicios cuando aplica:** Continúa en [Microservicios con Spring Boot](/curso/microservicios/0) para diseñar `aurora-ms` con resiliencia y trazas distribuidas.
+3. **Dar el paso a Microservicios cuando aplica:** Continúa en [Microservicios con Spring Boot](/curso/spring-microservices/0) para diseñar `aurora-ms` con resiliencia y trazas distribuidas.
 
 #### Glosario del tema
 - **ADR (Architecture Decision Record):** Documento breve que registra el contexto, la decisión técnica tomada y sus compromisos (*trade-offs*).
@@ -230,7 +230,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew clean check`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew clean check`.
 
 Asegúrate de estar dentro de `~/labs/spring-boot/aurora-api` y Estructura mínima recomendada para `README.md` en `~/labs/spring-boot/aurora-api`:
 
@@ -266,7 +266,7 @@ Un `README.md` reproducible con exactamente 2 comandos demuestra madurez de inge
 > - **Un tercero no logra levantar el proyecto:** Prueba clonarlo en una carpeta temporal nueva y seguir únicamente tus propios pasos del `README.md`.
 
 > **Dudas frecuentes:**
-> - *¿Qué sigue ahora?* Puedes continuar con [Microservicios con Spring Boot](/curso/microservicios/0) o profundizar en [Docker](/curso/docker/0) y [Kubernetes](/curso/kubernetes/0).
+> - *¿Qué sigue ahora?* Puedes continuar con [Microservicios con Spring Boot](/curso/spring-microservices/0) o profundizar en [Docker](/curso/docker/0) y [Kubernetes](/curso/kubernetes/0).
 
 #### Ejercicio verificable 3
 ¿Qué documento corto registra el contexto, la decisión arquitectónica y sus compromisos (*trade-offs*) dentro del repositorio?

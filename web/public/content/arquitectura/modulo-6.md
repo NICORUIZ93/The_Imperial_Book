@@ -47,7 +47,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/escalabilidad-stateless.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `docs/estilos-hibridos.md` · Comando para probarlo: `test -f docs/escalabilidad-stateless.md && echo "Checklist stateless listo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/escalabilidad-stateless.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `docs/estilos-hibridos.md` · Comando para probarlo: `test -f docs/escalabilidad-stateless.md && echo "Checklist stateless listo"`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/escalabilidad-stateless.md`:
 
@@ -127,7 +127,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/09_cache_aside.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `docs/escalabilidad-stateless.md` · Comando para probarlo: `node src/09_cache_aside.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/09_cache_aside.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `docs/escalabilidad-stateless.md` · Comando para probarlo: `node src/09_cache_aside.mjs`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/09_cache_aside.mjs`:
 
@@ -221,7 +221,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/10_circuit_breaker.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/09_cache_aside.mjs` · Comando para probarlo: `node src/10_circuit_breaker.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `src/10_circuit_breaker.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `src/09_cache_aside.mjs` · Comando para probarlo: `node src/10_circuit_breaker.mjs`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `src/10_circuit_breaker.mjs`:
 

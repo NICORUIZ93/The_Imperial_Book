@@ -51,6 +51,30 @@ flowchart LR
 > Respuesta: Fuerza la reconstrucción innecesaria de todo el subárbol descendiente. La regla profesional es **bajar el estado** lo más cerca posible del widget que realmente cambia y marcar los demás como `const`.
 
 > **Consejo de comunidad y producción:** En comunidades de Flutter y los cursos de **Fernando Herrera** y **MoureDev**, el salto de principiante a profesional ocurre cuando dejas de pelear con `setState` global, dominas `const` + composición de widgets pequeños y entiendes el ciclo de vida del `BuildContext`. Referente en YouTube: [Fernando Herrera](https://www.youtube.com/@fernandoherrera).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Flutter SDK (incluye Dart), Git y editor VS Code/Android Studio** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id Git.Git Microsoft.VisualStudioCode   # + Flutter SDK desde docs.flutter.dev` |
+| **macOS** (Terminal + Homebrew) | `brew install --cask flutter && brew install git` |
+| **Linux** (Ubuntu / Debian) | `sudo snap install flutter --classic && sudo apt install -y git curl unzip` |
+
+**Verificación rápida en tu terminal:**
+```bash
+flutter --version && flutter doctor
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+[Laboratorio visual interactivo: Arquitectura Móvil (UDF, Ciclo de Vida y Offline-First)](/visuals/temas/mobile/ciclo-vida-estado-ui-lab.html)
+
+#### Checklist de Cumplimiento para Tiendas (App Store & Google Play Compliance)
+- Revisa los más de 125 patrones clásicos de rechazo antes de subir tu release: `PrivacyInfo.xcprivacy` en iOS, declaración *Data Safety* en Play Console, eliminación de cuenta in-app, permisos justificados y cumplimiento normativo para funciones de IA.
+
 </details>
 
 <details>

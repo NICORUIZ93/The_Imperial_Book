@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `16_remoto_real.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `15_ver_reflog.sh` · Comando para probarlo: `bash 16_remoto_real.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `16_remoto_real.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `15_ver_reflog.sh` · Comando para probarlo: `bash 16_remoto_real.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `16_remoto_real.sh`:
 
@@ -126,7 +126,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `17_fetch_y_estado.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `remote:origin` · Comando para probarlo: `bash 17_fetch_y_estado.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `17_fetch_y_estado.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `remote:origin` · Comando para probarlo: `bash 17_fetch_y_estado.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `17_fetch_y_estado.sh`:
 
@@ -204,7 +204,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `18_guia_ssh.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `remote:origin` · Comando para probarlo: `git add 18_guia_ssh.md && git commit -m "docs: agregar checklist de llaves SSH Ed25519" && git push`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `18_guia_ssh.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `remote:origin` · Comando para probarlo: `git add 18_guia_ssh.md && git commit -m "docs: agregar checklist de llaves SSH Ed25519" && git push`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `18_guia_ssh.md`:
 

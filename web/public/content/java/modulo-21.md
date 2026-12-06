@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `crear-runtime.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `rm -rf runtime-min && jlink --add-modules java.base --strip-debug --no-man-pages --no-header-files --output runtime-min && ./runtime-min/bin/java -version && du -sh runtime-min`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `crear-runtime.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `rm -rf runtime-min && jlink --add-modules java.base --strip-debug --no-man-pages --no-header-files --output runtime-min && ./runtime-min/bin/java -version && du -sh runtime-min`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y En `~/labs/java/tienda-aurora`, genera un runtime mínimo funcional solo con `java.base` usando `jlink` y mide su tamaño:
 
@@ -124,7 +124,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoCds.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoCds.java && jar cfe demo-cds.jar DemoCds DemoCds.class && java -XX:ArchiveClassesAtExit=demo.jsa -jar demo-cds.jar && java -XX:SharedArchiveFile=demo.jsa -jar demo-cds.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `DemoCds.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac DemoCds.java && jar cfe demo-cds.jar DemoCds DemoCds.class && java -XX:ArchiveClassesAtExit=demo.jsa -jar demo-cds.jar && java -XX:SharedArchiveFile=demo.jsa -jar demo-cds.jar`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoCds.java`, empaquétalo en `demo-cds.jar` y genera su archivo AppCDS `demo.jsa`:
 
@@ -206,7 +206,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ApagadoOrdenado.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac ApagadoOrdenado.java && java ApagadoOrdenado`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `ApagadoOrdenado.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac ApagadoOrdenado.java && java ApagadoOrdenado`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ApagadoOrdenado.java` demostrando cómo capturar un cierre limpio con `ShutdownHook`:
 

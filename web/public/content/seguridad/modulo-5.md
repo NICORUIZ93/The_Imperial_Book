@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/12_seguridad_web.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/12_seguridad_web.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/12_seguridad_web.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `package.json` · Comando para probarlo: `node src/12_seguridad_web.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/12_seguridad_web.mjs`:
 
@@ -121,7 +121,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/csrf-cors.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/12_seguridad_web.mjs` · Comando para probarlo: `test -f docs/csrf-cors.md && echo "Guia CSRF y CORS lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/csrf-cors.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/12_seguridad_web.mjs` · Comando para probarlo: `test -f docs/csrf-cors.md && echo "Guia CSRF y CORS lista"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/csrf-cors.md`:
 
@@ -197,7 +197,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/13_cabeceras_http.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/12_seguridad_web.mjs` · Comando para probarlo: `node src/13_cabeceras_http.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/13_cabeceras_http.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/12_seguridad_web.mjs` · Comando para probarlo: `node src/13_cabeceras_http.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/13_cabeceras_http.mjs`:
 

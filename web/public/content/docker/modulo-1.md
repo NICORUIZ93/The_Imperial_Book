@@ -130,7 +130,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `app/Dockerfile` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/package.json`, `app/server.mjs` · Comando para probarlo: `docker build -t aurora/api:1.0 ./app`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `app/Dockerfile` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/package.json`, `app/server.mjs` · Comando para probarlo: `docker build -t aurora/api:1.0 ./app`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `app/Dockerfile`:
 
@@ -209,7 +209,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `app/.dockerignore` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile` · Comando para probarlo: `docker build -t aurora/api:1.0 ./app && docker run --rm aurora/api:1.0 node -e "console.log('Imagen lista')"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `app/.dockerignore` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile` · Comando para probarlo: `docker build -t aurora/api:1.0 ./app && docker run --rm aurora/api:1.0 node -e "console.log('Imagen lista')"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `app/.dockerignore`:
 

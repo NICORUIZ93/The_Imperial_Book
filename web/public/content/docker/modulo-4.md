@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `09_red_dns.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile.multistage` · Comando para probarlo: `bash 09_red_dns.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `09_red_dns.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.multistage` · Comando para probarlo: `bash 09_red_dns.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `09_red_dns.sh`:
 
@@ -123,7 +123,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `10_red_interna.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `09_red_dns.sh` · Comando para probarlo: `bash 10_red_interna.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `10_red_interna.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `09_red_dns.sh` · Comando para probarlo: `bash 10_red_interna.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `10_red_interna.sh`:
 
@@ -200,7 +200,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `11_diagnostico_red.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `09_red_dns.sh` · Comando para probarlo: `bash 11_diagnostico_red.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `11_diagnostico_red.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `09_red_dns.sh` · Comando para probarlo: `bash 11_diagnostico_red.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `11_diagnostico_red.sh`:
 

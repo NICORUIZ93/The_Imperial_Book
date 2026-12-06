@@ -45,7 +45,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.githooks/pre-commit` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `chmod +x .githooks/pre-commit && git config core.hooksPath .githooks && git add .githooks/pre-commit && git commit -m "chore: agregar hook pre-commit anti-secretos"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.githooks/pre-commit` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `chmod +x .githooks/pre-commit && git config core.hooksPath .githooks && git add .githooks/pre-commit && git commit -m "chore: agregar hook pre-commit anti-secretos"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -132,7 +132,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `24_practica_worktree.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 24_practica_worktree.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `24_practica_worktree.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 24_practica_worktree.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `24_practica_worktree.sh`:
 
@@ -213,7 +213,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.gitattributes` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add .gitattributes && git commit -m "chore: normalizar saltos de linea LF en .gitattributes"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.gitattributes` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add .gitattributes && git commit -m "chore: normalizar saltos de linea LF en .gitattributes"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `.gitattributes`:
 

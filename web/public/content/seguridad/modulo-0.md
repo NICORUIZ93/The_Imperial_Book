@@ -53,6 +53,29 @@ flowchart LR
 > Respuesta: Falló la **Autorización** (vulnerabilidad **BOLA/IDOR**, #1 del OWASP API Top 10): el servidor comprobó quién era, pero olvidó comprobar si esa factura le pertenece.
 
 > **Consejo de comunidad y producción:** Consejo clave de OWASP y especialistas AppSec: escribe **pruebas negativas** en CI (un usuario ajeno intentando leer/borrar un recurso que no es suyo debe recibir `403`/`404`). Eso blinda tu API frente a futuros refactors.
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Node.js 22 LTS (incluye node:crypto), curl y Git** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id OpenJS.NodeJS.LTS Git.Git` |
+| **macOS** (Terminal + Homebrew) | `brew install node curl git` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y nodejs npm curl git` |
+
+**Verificación rápida en tu terminal:**
+```bash
+node -v && curl --version | head -n 1
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+#### Caso práctico de protección de datos: Tokenización de tarjetas (PCI-DSS)
+- **Por qué no basta cifrar una tarjeta en tu propia tabla:** si guardas números de tarjeta (PAN de 16 dígitos), toda tu base de datos y aplicación caen bajo auditoría completa **PCI-DSS**.
+- **Cómo funciona la tokenización:** al capturar la tarjeta en un iframe seguro del proveedor de pagos, una **bóveda aislada** reemplaza el PAN por un **token no reversible** (ej. `tok_live_9f3a...`) que solo tiene valor dentro de tu comercio. Así tu backend cobra recurrencias sin jamás almacenar el número real de la tarjeta.
+
 </details>
 
 <details>
@@ -146,7 +169,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/02_fail_closed.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/01_tokens_seguros.mjs` · Comando para probarlo: `node src/02_fail_closed.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/02_fail_closed.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/01_tokens_seguros.mjs` · Comando para probarlo: `node src/02_fail_closed.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/02_fail_closed.mjs`:
 
@@ -224,7 +247,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/03_timing_safe.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/01_tokens_seguros.mjs` · Comando para probarlo: `node src/03_timing_safe.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `src/03_timing_safe.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/01_tokens_seguros.mjs` · Comando para probarlo: `node src/03_timing_safe.mjs`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `src/03_timing_safe.mjs`:
 

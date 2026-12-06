@@ -1,0 +1,665 @@
+{
+ "schemaVersion": 1,
+ "stackId": "node-microservices",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Qué hace un servidor Node.js y tus primeras 15 líneas HTTP",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-que-hace-un-servidor-node-js-y-tus-primeras-15-lineas-http"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Contratos limpios JSON, códigos HTTP y separación de rutas",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-contratos-limpios-json-codigos-http-y-separacion-de-rutas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Apagado ordenado (Graceful Shutdown) y variables de entorno",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 3,
+      "fragment": "tema-3-apagado-ordenado-graceful-shutdown-y-variables-de-entorno"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Estructura por capas y validación estricta de entrada (DTOs)",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-estructura-por-capas-y-validacion-estricta-de-entrada-dtos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Middleware de errores uniforme (RFC 9457) y correlación de peticiones",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-middleware-de-errores-uniforme-rfc-9457-y-correlacion-de-peticiones"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Documentar el contrato antes de integrar con OpenAPI 3.1",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-documentar-el-contrato-antes-de-integrar-con-openapi-3-1"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Database per Service y esquema SQL exclusivo de node-pedidos",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-database-per-service-y-esquema-sql-exclusivo-de-node-pedidos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Connection pooling y consultas parametrizadas en Node.js",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-connection-pooling-y-consultas-parametrizadas-en-node-js"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Transacciones atómicas (BEGIN / COMMIT / ROLLBACK) sin fugas",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-transacciones-atomicas-begin-commit-rollback-sin-fugas"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Configuración fail-fast al arrancar (nunca fallar media hora después)",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-configuracion-fail-fast-al-arrancar-nunca-fallar-media-hora-despues"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Service Discovery sin IPs fijas: DNS de Docker/Kubernetes vs Consul",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-service-discovery-sin-ips-fijas-dns-de-docker-kubernetes-vs-consul"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Gestión segura de secretos en producción (Vault, Secrets Manager y rotación)",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-gestion-segura-de-secretos-en-produccion-vault-secrets-manager-y-rotacion"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Pruebas unitarias rápidas sin dependencias externas con node:test",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-pruebas-unitarias-rapidas-sin-dependencias-externas-con-node-test"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas de integración HTTP y Testcontainers para PostgreSQL real",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-pruebas-de-integracion-http-y-testcontainers-para-postgresql-real"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Contract Testing (Pact) entre node-pedidos y node-catalogo",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-contract-testing-pact-entre-node-pedidos-y-node-catalogo"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Patrón Cache-Aside con Redis, TTL y jitter en Node.js",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-patron-cache-aside-con-redis-ttl-y-jitter-en-node-js"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Locks distribuidos seguros (SET NX PX + token de propiedad)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-locks-distribuidos-seguros-set-nx-px-token-de-propiedad"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Escalado horizontal stateless e invalidación segura",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-escalado-horizontal-stateless-e-invalidacion-segura"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Cliente HTTP resiliente con fetch nativo y AbortSignal.timeout",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-cliente-http-resiliente-con-fetch-nativo-y-abortsignal-timeout"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cuándo elegir gRPC/Protobuf frente a REST en servicios Node",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-cuando-elegir-grpc-protobuf-frente-a-rest-en-servicios-node"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Comunicación asíncrona por eventos (KafkaJS / RabbitMQ / NATS)",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-comunicacion-asincrona-por-eventos-kafkajs-rabbitmq-nats"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Reintentos seguros con backoff exponencial y jitter (sin tormentas)",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-reintentos-seguros-con-backoff-exponencial-y-jitter-sin-tormentas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Circuit Breaker (CLOSED, OPEN, HALF_OPEN) para evitar fallos en cascada",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-circuit-breaker-closed-open-half-open-para-evitar-fallos-en-cascada"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Rate Limiting (Token Bucket) y protección con 429 Too Many Requests",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-rate-limiting-token-bucket-y-proteccion-con-429-too-many-requests"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Verificación estricta de JWT y prevención de algoritmos inseguros",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-verificacion-estricta-de-jwt-y-prevencion-de-algoritmos-inseguros"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Control de propiedad (prevenir BOLA/IDOR) en cada consulta",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-control-de-propiedad-prevenir-bola-idor-en-cada-consulta"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cabeceras de seguridad (estilo Helmet) y política CORS estricta",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 3,
+      "fragment": "tema-3-cabeceras-de-seguridad-estilo-helmet-y-politica-cors-estricta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Logs estructurados JSON con correlación (estilo Pino)",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-logs-estructurados-json-con-correlacion-estilo-pino"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Propagación de trazas OpenTelemetry (traceparent W3C) en HTTP y eventos",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-propagacion-de-trazas-opentelemetry-traceparent-w3c-en-http-y-eventos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Métricas RED (Rate, Errors, Duration) y endpoint /metrics para Prometheus",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-metricas-red-rate-errors-duration-y-endpoint-metrics-para-prometheus"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Qué pertenece al API Gateway y qué pertenece a un BFF",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 1,
+      "fragment": "tema-1-que-pertenece-al-api-gateway-y-que-pertenece-a-un-bff"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Enrutamiento por versión y límites de payload en el borde",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 2,
+      "fragment": "tema-2-enrutamiento-por-version-y-limites-de-payload-en-el-borde"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Frontera de confianza (Trust Boundary) y propagación de identidad",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 3,
+      "fragment": "tema-3-frontera-de-confianza-trust-boundary-y-propagacion-de-identidad"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Transactional Outbox en Node: eliminar el problema de escritura dual",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 1,
+      "fragment": "tema-1-transactional-outbox-en-node-eliminar-el-problema-de-escritura-dual"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Consumidores idempotentes y Dead Letter Queues (DLQ)",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 2,
+      "fragment": "tema-2-consumidores-idempotentes-y-dead-letter-queues-dlq"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Sagas con compensaciones y cuándo aplicar CQRS",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 3,
+      "fragment": "tema-3-sagas-con-compensaciones-y-cuando-aplicar-cqrs"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Dockerfile multi-stage ligero y seguro (usuario non-root) para Node",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 1,
+      "fragment": "tema-1-dockerfile-multi-stage-ligero-y-seguro-usuario-non-root-para-node"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Despliegue en Kubernetes: probes, requests/limits y HPA",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 2,
+      "fragment": "tema-2-despliegue-en-kubernetes-probes-requests-limits-y-hpa"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "CI/CD y GitOps con despliegues seguros (Blue-Green / Canary)",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 3,
+      "fragment": "tema-3-ci-cd-y-gitops-con-despliegues-seguros-blue-green-canary"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Medir el Event Loop Delay con perf_hooks antes de optimizar",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 1,
+      "fragment": "tema-1-medir-el-event-loop-delay-con-perf-hooks-antes-de-optimizar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Detectar fugas de memoria (Memory Leaks) y límites de caché local",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 2,
+      "fragment": "tema-2-detectar-fugas-de-memoria-memory-leaks-y-limites-de-cache-local"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Escalado horizontal stateless, backpressure y load leveling",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 3,
+      "fragment": "tema-3-escalado-horizontal-stateless-backpressure-y-load-leveling"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "SLIs, SLOs, Error Budgets y alertas que sí merecen despertar a alguien",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 1,
+      "fragment": "tema-1-slis-slos-error-budgets-y-alertas-que-si-merecen-despertar-a-alguien"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "DDD, Bounded Contexts y migración segura con Strangler Fig",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 2,
+      "fragment": "tema-2-ddd-bounded-contexts-y-migracion-segura-con-strangler-fig"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Seguridad de cadena de suministro (SBOM, npm audit) y FinOps",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 3,
+      "fragment": "tema-3-seguridad-de-cadena-de-suministro-sbom-npm-audit-y-finops"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Orquestación completa de la Ruta Node con Docker Compose",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 1,
+      "fragment": "tema-1-orquestacion-completa-de-la-ruta-node-con-docker-compose"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Prueba integral de resiliencia: caída controlada y degradación limpia",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 2,
+      "fragment": "tema-2-prueba-integral-de-resiliencia-caida-controlada-y-degradacion-limpia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Defensa arquitectónica ante comité (ARB) y cierre de portafolio",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 3,
+      "fragment": "tema-3-defensa-arquitectonica-ante-comite-arb-y-cierre-de-portafolio"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": []
+}

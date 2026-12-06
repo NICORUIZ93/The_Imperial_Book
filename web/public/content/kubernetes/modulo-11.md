@@ -45,7 +45,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `scripts/auditar_plataforma_k8s.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `kustomize/prod/kustomization.yaml`, `manifests/10-ingress.yaml`, `manifests/11-rbac.yaml`, `manifests/14-networkpolicy.yaml`, `gitops/argo-application.yaml` · Comando para probarlo: `bash scripts/auditar_plataforma_k8s.sh`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `scripts/auditar_plataforma_k8s.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `kustomize/prod/kustomization.yaml`, `manifests/10-ingress.yaml`, `manifests/11-rbac.yaml`, `manifests/14-networkpolicy.yaml`, `gitops/argo-application.yaml` · Comando para probarlo: `bash scripts/auditar_plataforma_k8s.sh`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `scripts/auditar_plataforma_k8s.sh`:
 
@@ -124,7 +124,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `scripts/auditar_plataforma_k8s.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_plataforma_k8s.sh`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `scripts/auditar_plataforma_k8s.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_plataforma_k8s.sh`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `README.md`:
 
@@ -201,7 +201,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/runbook-k8s.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `README.md` · Comando para probarlo: `test -f docs/runbook-k8s.md && echo "Curso Kubernetes Master completado"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/runbook-k8s.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `README.md` · Comando para probarlo: `test -f docs/runbook-k8s.md && echo "Curso Kubernetes Master completado"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/runbook-k8s.md`:
 

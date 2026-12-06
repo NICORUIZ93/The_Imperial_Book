@@ -99,6 +99,33 @@ Respuesta: En `src/app/app.config.ts`, dentro del arreglo `providers` de `appCon
 > Respuesta: **No.** Los componentes son `standalone` por defecto y el arranque global vive limpio en `bootstrapApplication` + `src/app/app.config.ts`.
 
 > **Consejo de comunidad y producción:** **Fernando Herrera** y la comunidad de Angular en español insisten en adoptar Signals + control flow nativo (`@if`, `@for` con `track`) desde el primer proyecto: simplifican radicalmente la curva de aprendizaje. Referente en YouTube: [Fernando Herrera](https://www.youtube.com/@fernandoherrera).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Node.js 22 LTS, npm y Angular CLI (@angular/cli)** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id OpenJS.NodeJS.LTS Git.Git && npm install -g @angular/cli` |
+| **macOS** (Terminal + Homebrew) | `brew install node git && npm install -g @angular/cli` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y nodejs npm git && npm install -g @angular/cli` |
+
+**Verificación rápida en tu terminal:**
+```bash
+node -v && npx ng version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+[Laboratorio visual interactivo: Angular Signals y Change Detection Granular](/visuals/temas/angular/signals-change-detection-lab.html)
+
+[Laboratorio visual interactivo: Maquetación CSS (Box Model, Flexbox y CSS Grid)](/visuals/temas/frontend/maquetacion-css-lab.html)
+
+#### Maquetación moderna y buenas prácticas en Angular
+- **Componentes standalone y encapsulación limpia:** define estilos con `:host`, variables CSS de diseño (*design tokens*), `display: grid`/`flex` responsive y evita selectores profundos que acoplen componentes hijos.
+- **Accesibilidad desde la plantilla:** usa etiquetas `<label for>`, atributos ARIA solo cuando el HTML nativo no baste y gestión explícita de foco al abrir diálogos o cambiar de ruta.
+
 </details>
 
 <details>
@@ -216,7 +243,7 @@ Respuesta: Porque la interpolación siempre produce un `string`; en HTML, la pre
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Enlaza propiedad, texto y evento en una plantilla
 Prueba esta plantilla mínima en un componente standalone:
@@ -316,7 +343,7 @@ Respuesta: TypeScript falla en la asignación `const exhaustivo: never = estado;
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea un modelo derivado con Utility Types
 ```ts
@@ -393,7 +420,7 @@ Respuesta: El navegador descarga código ya compilado y optimizado sin incluir e
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Centro de control logístico Tienda Aurora (aurora-angular)** · Carpeta viva `~/labs/angular/aurora-angular` · Estado previo: continúas sobre tu carpeta viva `~/labs/angular/aurora-angular` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Comprueba el bundle AOT generado
 Ejecuta `npm run build` en la carpeta `web/` del proyecto y observa los chunks iniciales y perezosos (`lazy chunks`) generados en `dist/`.

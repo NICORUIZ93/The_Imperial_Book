@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/13_backup_checksum.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `datos/productos.csv`, `logs/aurora.log` · Comando para probarlo: `bash scripts/13_backup_checksum.sh`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/13_backup_checksum.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/productos.csv`, `logs/aurora.log` · Comando para probarlo: `bash scripts/13_backup_checksum.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/13_backup_checksum.sh`:
 
@@ -128,7 +128,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/gestion-paquetes.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `docs/chuleta-procesos.md` · Comando para probarlo: `test -f docs/gestion-paquetes.md && echo "Guia paquetes lista"`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/gestion-paquetes.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/chuleta-procesos.md` · Comando para probarlo: `test -f docs/gestion-paquetes.md && echo "Guia paquetes lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/gestion-paquetes.md`:
 
@@ -206,7 +206,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/discos-fstab.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `docs/gestion-paquetes.md` · Comando para probarlo: `test -f docs/discos-fstab.md && echo "Guia discos lista"`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/discos-fstab.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/gestion-paquetes.md` · Comando para probarlo: `test -f docs/discos-fstab.md && echo "Guia discos lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/discos-fstab.md`:
 

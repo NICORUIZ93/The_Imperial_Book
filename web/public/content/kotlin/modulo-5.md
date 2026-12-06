@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Extensiones.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Secuencias.kt` · Comando para probarlo: `kotlinc Extensiones.kt -include-runtime -d extensiones.jar && java -jar extensiones.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Extensiones.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Secuencias.kt` · Comando para probarlo: `kotlinc Extensiones.kt -include-runtime -d extensiones.jar && java -jar extensiones.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Extensiones.kt`:
 
@@ -125,7 +125,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `ScopeFunctions.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `Extensiones.kt` · Comando para probarlo: `kotlinc ScopeFunctions.kt -include-runtime -d scope.jar && java -jar scope.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `ScopeFunctions.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `Extensiones.kt` · Comando para probarlo: `kotlinc ScopeFunctions.kt -include-runtime -d scope.jar && java -jar scope.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `ScopeFunctions.kt`:
 
@@ -216,7 +216,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Delegados.kt` · Qué tienes listo antes de este paso: ya creados en `~/labs/kotlin/aurora-kt`: `ScopeFunctions.kt` · Comando para probarlo: `kotlinc Delegados.kt -include-runtime -d delegados.jar && java -jar delegados.jar`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Kotlin (aurora-kt)** · Carpeta única `~/labs/kotlin/aurora-kt` · Archivo que creas o editas ahora: `Delegados.kt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kotlin/aurora-kt`: `ScopeFunctions.kt` · Comando para probarlo: `kotlinc Delegados.kt -include-runtime -d delegados.jar && java -jar delegados.jar`.
 
 Asegúrate de estar dentro de `~/labs/kotlin/aurora-kt` y crea o actualiza `Delegados.kt`:
 

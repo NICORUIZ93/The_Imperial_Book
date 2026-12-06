@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `servicios.tf` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `locals.tf` · Comando para probarlo: `test -f servicios.tf && echo "servicios.tf con for_each listo"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `servicios.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `locals.tf` · Comando para probarlo: `test -f servicios.tf && echo "servicios.tf con for_each listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `servicios.tf`:
 
@@ -134,7 +134,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `outputs_servicios.tf` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `servicios.tf` · Comando para probarlo: `test -f outputs_servicios.tf && echo "Expresion for en output lista"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `outputs_servicios.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `servicios.tf` · Comando para probarlo: `test -f outputs_servicios.tf && echo "Expresion for en output lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `outputs_servicios.tf`:
 
@@ -215,7 +215,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/funciones-hcl.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `outputs_servicios.tf` · Comando para probarlo: `test -f docs/funciones-hcl.md && echo "Funciones HCL documentadas"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/funciones-hcl.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `outputs_servicios.tf` · Comando para probarlo: `test -f docs/funciones-hcl.md && echo "Funciones HCL documentadas"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/funciones-hcl.md`:
 

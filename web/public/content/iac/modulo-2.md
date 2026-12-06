@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/estado-y-dag.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f docs/estado-y-dag.md && echo "Guia estado y DAG lista"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/estado-y-dag.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f docs/estado-y-dag.md && echo "Guia estado y DAG lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/estado-y-dag.md`:
 
@@ -120,7 +120,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `data_sources.tf` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f data_sources.tf && echo "Data source listo"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `data_sources.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f data_sources.tf && echo "Data source listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `data_sources.tf`:
 
@@ -203,7 +203,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/lifecycle-seguro.tf.example` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f docs/lifecycle-seguro.tf.example && echo "Patrones lifecycle listos"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/lifecycle-seguro.tf.example` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f docs/lifecycle-seguro.tf.example && echo "Patrones lifecycle listos"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/lifecycle-seguro.tf.example`:
 

@@ -28,7 +28,7 @@ Al finalizar este tema podrás: declarar como una state machine de Step Function
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Olvidar el sufijo `.$` en las claves de `Parameters` cuando el valor debe evaluarse dinámicamente desde el JSON de entrada (por ejemplo escribir `"S": "$.shipmentId"` en vez de `"S.$": "$.shipmentId"`): Step Functions guardará literalmente la cadena `"$.shipmentId"` en DynamoDB en lugar del ID real del envío. También es típico que el rol IAM pasado en `--role-arn` carezca de permisos `dynamodb:PutItem` o `sns:Publish`, provocando fallos en tiempo de ejecución aunque la máquina se cree sin errores.
 
@@ -109,7 +109,7 @@ Al finalizar vas a agregarle a `ConfirmarEntregaFlow` (Tema 1) manejo explícito
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Omitir `"ResultPath": "$.errorInfo"` dentro de un bloque `Catch`: por defecto (`ResultPath` = `$`), Step Functions reemplaza todo el payload de entrada con el error, borrando `$.shipmentId` y dejando al estado de compensación o fallo sin saber qué envío falló. Otra trampa frecuente es colocar `States.ALL` al principio de la lista `Retry` o `Catch` antes de errores específicos, impidiendo que reglas especializadas se evalúen alguna vez.
 
@@ -221,7 +221,7 @@ Al finalizar vas a decidir, con números reales, si `ConfirmarEntregaFlow` deber
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Seleccionar Express Workflows para flujos que ejecutan mutaciones no idempotentes (como cobrar una tarjeta o emitir un reembolso sin clave de idempotencia): al tener garantía *at-least-once* en modo asíncrono, un reintento interno puede duplicar la operación. Igualmente erróneo es usar Step Functions para coordinar un único proceso largo monolítico como el planificador de rutas (que corre como un solo Job en ECS/Batch): ahí Step Functions no aporta ramificación y solo añade latencia o complejidad innecesaria.
 
@@ -284,7 +284,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Implementar la comprobación de idempotencia únicamente en memoria dentro del proceso (`Set<String> yaProcesados`) en lugar de persistir el estado en disco, S3 o DynamoDB: cuando un contenedor muere o Step Functions lanza un reintento en otro worker, la memoria se pierde y los elementos ya completados vuelven a procesarse de forma duplicada. Otro error clásico es fijar reintentos infinitos sin umbral de salida, convirtiendo un dato malformado ("poison pill") en un bucle eterno que consume cómputo y cuota.
 

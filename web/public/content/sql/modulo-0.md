@@ -52,6 +52,24 @@ flowchart LR
 > Respuesta: **0 filas.** En SQL, `NULL` representa «valor desconocido» y `NULL = NULL` evalúa a `UNKNOWN`, nunca a verdadero. Siempre debes escribir `WHERE telefono IS NULL`.
 
 > **Consejo de comunidad y producción:** Consejo clásico de entrevistas y producción (destacado por **Fazt**, **Fireship** y DBAs en Stack Overflow): el 80 % de problemas de lentitud en apps backend no es culpa del lenguaje, sino de consultas sin índice o del patrón `N+1`. Aprende a leer `EXPLAIN ANALYZE` y evitarás el mayor cuello de botella en backend. Referentes en YouTube: [Fireship (SQL in 100 Seconds)](https://www.youtube.com/@Fireship) · [Fazt](https://www.youtube.com/@FaztTech).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **SQLite 3 (cero servidores para arrancar) y Docker para PostgreSQL** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id SQLite.SQLite Docker.DockerDesktop` |
+| **macOS** (Terminal + Homebrew) | `brew install sqlite && brew install --cask docker` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y sqlite3 docker.io` |
+
+**Verificación rápida en tu terminal:**
+```bash
+sqlite3 --version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
 </details>
 
 <details>
@@ -148,7 +166,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `02_insertar_y_leer.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 02_insertar_y_leer.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `02_insertar_y_leer.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db` · Comando para probarlo: `sqlite3 -header -column aurora.db < 02_insertar_y_leer.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `02_insertar_y_leer.sql`:
 
@@ -231,7 +249,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `03_actualizar_stock.sql` · Qué tienes listo antes de este paso: ya creados en `~/labs/sql/tienda-aurora`: `aurora.db`, `02_insertar_y_leer.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 03_actualizar_stock.sql`.
+> **Origen del ejemplo:** Proyecto **Base de datos Tienda Aurora (aurora.db)** · Carpeta única `~/labs/sql/tienda-aurora` · Archivo que creas o editas ahora: `03_actualizar_stock.sql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/sql/tienda-aurora`: `aurora.db`, `02_insertar_y_leer.sql` · Comando para probarlo: `sqlite3 -header -column aurora.db < 03_actualizar_stock.sql`.
 
 Asegúrate de estar dentro de `~/labs/sql/tienda-aurora` y crea o actualiza `03_actualizar_stock.sql`:
 

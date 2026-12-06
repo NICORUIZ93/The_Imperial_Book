@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/14-networkpolicy.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/08-statefulset.yaml` · Comando para probarlo: `test -f manifests/14-networkpolicy.yaml && echo "NetworkPolicy Zero-Trust lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/14-networkpolicy.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/08-statefulset.yaml` · Comando para probarlo: `test -f manifests/14-networkpolicy.yaml && echo "NetworkPolicy Zero-Trust lista"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/14-networkpolicy.yaml`:
 
@@ -135,7 +135,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `gitops/argo-application.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `kustomize/prod/kustomization.yaml` · Comando para probarlo: `test -f gitops/argo-application.yaml && echo "Argo CD Application lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `gitops/argo-application.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `kustomize/prod/kustomization.yaml` · Comando para probarlo: `test -f gitops/argo-application.yaml && echo "Argo CD Application lista"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -233,7 +233,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/observabilidad-k8s.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `gitops/argo-application.yaml` · Comando para probarlo: `test -f docs/observabilidad-k8s.md && echo "Checklist observabilidad K8s listo"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/observabilidad-k8s.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `gitops/argo-application.yaml` · Comando para probarlo: `test -f docs/observabilidad-k8s.md && echo "Checklist observabilidad K8s listo"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `docs/observabilidad-k8s.md`:
 

@@ -28,7 +28,7 @@ Al finalizar este tema podrás: escribir la política real de mínimo privilegio
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar `"Action": "sqs:*"` o `"Resource": "*"` "para que funcione rápido" o olvidar incluir `sqs:DeleteMessage` junto a `sqs:ReceiveMessage` (lo que provoca que el mensaje vuelva a aparecer tras el `VisibilityTimeout` y se procese en bucle infinito).
 
@@ -91,7 +91,7 @@ Al finalizar este tema podrás: comprobar, mediante un error real provocado a pr
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Confiar en que un entorno administrado impedirá `DeleteTable` o la exposición pública de datos por defecto; si la política IAM del cliente autoriza `dynamodb:*` sobre `*`, la API aceptará la destrucción inmediata de la tabla sin confirmación adicional.
 
@@ -153,7 +153,7 @@ Al finalizar este tema podrás: crear el rol IAM real que `confirmar-entrega` de
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Confundir la política de confianza (`--assume-role-policy-document`) con la política de permisos: si intentas poner acciones de DynamoDB dentro de `trust-lambda.json`, `create-role` falla o el servicio Lambda no podrá asumir el rol porque falta `"Principal": {"Service": "lambda.amazonaws.com"}` con `"Action": "sts:AssumeRole"`.
 
@@ -211,7 +211,7 @@ Al finalizar este tema podrás: leer, interpretar y evaluar desde cero la estruc
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Olvidar el sufijo `/*` al escribir el ARN de objetos S3 (`arn:aws:s3:::mi-bucket` en lugar de `arn:aws:s3:::mi-bucket/*`): el ARN sin barra apunta al bucket en sí (operaciones como `s3:ListBucket`), mientras que las operaciones sobre objetos como `s3:GetObject` requieren `/*` para coincidir con las claves internas.
 
@@ -291,7 +291,7 @@ Al finalizar este tema podrás: rotar de forma controlada las credenciales de ac
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar crear una tercera Access Key sin haber eliminado una de las dos existentes: IAM impone un límite estricto de 2 Access Keys por usuario y rechazará la solicitud con `LimitExceeded`. Además, dejar claves en estado `Inactive` sin limpiarlas luego impide futuras rotaciones automáticas.
 

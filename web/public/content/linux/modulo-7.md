@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/ssh_config.example` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `docs/chuleta-procesos.md` · Comando para probarlo: `test -f docs/ssh_config.example && echo "Plantilla SSH lista"`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/ssh_config.example` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/chuleta-procesos.md` · Comando para probarlo: `test -f docs/ssh_config.example && echo "Plantilla SSH lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/ssh_config.example`:
 
@@ -123,7 +123,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/16_rsync_incremental.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `datos/productos.csv`, `datos/secreto.env` · Comando para probarlo: `bash scripts/16_rsync_incremental.sh`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/16_rsync_incremental.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/productos.csv`, `datos/secreto.env` · Comando para probarlo: `bash scripts/16_rsync_incremental.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/16_rsync_incremental.sh`:
 
@@ -202,7 +202,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/tunel-ssh.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `docs/ssh_config.example` · Comando para probarlo: `test -f docs/tunel-ssh.md && echo "Guia tunel SSH lista"`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/tunel-ssh.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/ssh_config.example` · Comando para probarlo: `test -f docs/tunel-ssh.md && echo "Guia tunel SSH lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/tunel-ssh.md`:
 

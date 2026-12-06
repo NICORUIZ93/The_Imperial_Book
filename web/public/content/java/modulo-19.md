@@ -45,7 +45,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `InspeccionMemoria.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac InspeccionMemoria.java && java -Xms32m -Xmx64m InspeccionMemoria`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `InspeccionMemoria.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac InspeccionMemoria.java && java -Xms32m -Xmx64m InspeccionMemoria`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `InspeccionMemoria.java` en `~/labs/java/tienda-aurora` para inspeccionar el Heap configurado con `-Xmx64m`:
 
@@ -134,7 +134,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CargaGc.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac CargaGc.java && java -Xmx64m -Xlog:gc CargaGc`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CargaGc.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac CargaGc.java && java -Xmx64m -Xlog:gc CargaGc`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `CargaGc.java` y observa las pausas de G1GC con `-Xlog:gc`:
 
@@ -224,7 +224,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CargaGc.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `java -Xmx64m -XX:StartFlightRecording=filename=perfil.jfr,dumponexit=true CargaGc && jfr summary perfil.jfr | head -n 15`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `CargaGc.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `java -Xmx64m -XX:StartFlightRecording=filename=perfil.jfr,dumponexit=true CargaGc && jfr summary perfil.jfr | head -n 15`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Reutiliza `CargaGc` del Tema 2 dentro de `~/labs/java/tienda-aurora` grabando un perfil JFR real e inspeccionándolo con `jfr summary`:
 

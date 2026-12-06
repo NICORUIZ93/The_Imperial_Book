@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `15_contenedor_endurecido.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile.multistage` · Comando para probarlo: `bash 15_contenedor_endurecido.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `15_contenedor_endurecido.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.multistage` · Comando para probarlo: `bash 15_contenedor_endurecido.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `15_contenedor_endurecido.sh`:
 
@@ -121,7 +121,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `16_checklist_seguridad.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `15_contenedor_endurecido.sh` · Comando para probarlo: `test -f 16_checklist_seguridad.md && echo "Puerta de seguridad documentada"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `16_checklist_seguridad.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `15_contenedor_endurecido.sh` · Comando para probarlo: `test -f 16_checklist_seguridad.md && echo "Puerta de seguridad documentada"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `16_checklist_seguridad.md`:
 
@@ -202,7 +202,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `17_inspeccion_runtime.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 17_inspeccion_runtime.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `17_inspeccion_runtime.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 17_inspeccion_runtime.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `17_inspeccion_runtime.sh`:
 

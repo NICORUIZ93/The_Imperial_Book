@@ -443,6 +443,32 @@ vale `nil`, porque el teléfono está vacío; por eso la demostración usa `?? 0
 > Respuesta: Una `struct` es **tipo por valor** (cada variable conserva su copia independiente, evitando mutaciones accidentales compartidas), mientras una `class` es **tipo por referencia**.
 
 > **Consejo de comunidad y producción:** **MoureDev** y la comunidad Swift insisten en aprender bien los fundamentos de Swift puro (opcionales, enums con valores asociados y protocolos) antes de obsesionarse con pantallas SwiftUI. Referente en YouTube: [MoureDev](https://www.youtube.com/@mouredev).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Swift Toolchain (Windows/Linux/macOS para Swift puro) y Xcode en macOS para SwiftUI** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id Swift.Toolchain Git.Git` |
+| **macOS** (Terminal + Homebrew) | `xcode-select --install   # Instala Xcode completo desde la App Store para simulador iOS` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y curl git clang   # + Swiftly desde swift.org/install` |
+
+**Verificación rápida en tu terminal:**
+```bash
+swift --version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+[Laboratorio visual interactivo: Arquitectura Móvil (UDF, Ciclo de Vida y Offline-First)](/visuals/temas/mobile/ciclo-vida-estado-ui-lab.html)
+
+#### Checklist de Cumplimiento App Store (Apple Review & Privacy Manifest)
+- **Privacy Manifest (`PrivacyInfo.xcprivacy`):** declara las *Required Reason APIs* (UserDefaults, file timestamps, disk space) y SDKs de terceros para evitar rechazos automáticos de App Store Connect.
+- **Sign in with Apple & borrado de cuenta:** obligatorio si ofreces login social de terceros; toda app con creación de cuentas debe incluir flujo real de eliminación.
+- **Revisión sin fricción:** entrega cuenta demo funcional, evita contenido *placeholder* y cumple guías de transparencia si integras modelos de IA.
+
 </details>
 
 <details>
@@ -923,7 +949,7 @@ Respuesta: no compilaría: `cargar` tendría que ser `mutating`, y `mismaMoto` e
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe los tipos
 Crea `Valores.swift` con `Paquete`, `Vehiculo` y `direccion`.
@@ -1382,7 +1408,7 @@ porque no analiza las condiciones de `where`. Por eso la prueba `describeCadaEst
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el `enum`
 Crea `Estados.swift` con `MotivoFallo`, `EstadoEnvio` y `describir`.
@@ -1848,7 +1874,7 @@ les pasa a la función `clave` y se copian al arreglo resultado: no se comparan,
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe las funciones de colección
 Crea `Colecciones.swift` con `pendientesPorBarrio`, `kilos`, `guiasValidas`, `losMayores`, `Pagina` y `paginar`.
@@ -2356,7 +2382,7 @@ reintentar, `canjear` podría devolver el código cuando falla (por ejemplo, un 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-0` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-0` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el tipo
 Crea `Firma.swift` con `CodigoEntrega`, `Comprobante`, `Registro` y las dos funciones libres.

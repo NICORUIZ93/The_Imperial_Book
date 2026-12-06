@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/aurora.test.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `src/19_validacion_frontera.ts`, `src/20_async_result.ts` · Comando para probarlo: `npx tsc --noEmit && node --test src/aurora.test.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/aurora.test.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/19_validacion_frontera.ts`, `src/20_async_result.ts` · Comando para probarlo: `npx tsc --noEmit && node --test src/aurora.test.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/aurora.test.ts`:
 
@@ -134,7 +134,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/23_contratos_api.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/23_contratos_api.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/23_contratos_api.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `src/03_modelos.ts` · Comando para probarlo: `npx tsc --noEmit && node src/23_contratos_api.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/23_contratos_api.ts`:
 
@@ -220,7 +220,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `docs/ci-typescript.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `docs/tsconfig-guia.md` · Comando para probarlo: `test -f docs/ci-typescript.md && npx tsc --noEmit && echo "Calidad CI verificada"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `docs/ci-typescript.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `docs/tsconfig-guia.md` · Comando para probarlo: `test -f docs/ci-typescript.md && npx tsc --noEmit && echo "Calidad CI verificada"`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `docs/ci-typescript.md`:
 

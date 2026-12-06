@@ -252,37 +252,26 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Funciones de varias variables y Derivadas Parciales (∂f/∂x)",
+     "title": "Sustitución, integración por partes (ILATE / tabular) e integrales trigonométricas",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-funciones-de-varias-variables-y-derivadas-parciales-f-x"
+      "fragment": "tema-1-sustitucion-integracion-por-partes-ilate-tabular-e-integrales-trigonometricas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Descenso de Gradiente (Gradient Descent): bajar la montaña del error paso a paso",
+     "title": "Batería de agilidad graduada",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-descenso-de-gradiente-gradient-descent-bajar-la-montana-del-error-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Integrales múltiples y multiplicadores de Lagrange (optimización con restricciones)",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 3,
-      "fragment": "tema-3-integrales-multiples-y-multiplicadores-de-lagrange-optimizacion-con-restricciones"
+      "fragment": "tema-2-bateria-de-agilidad-graduada"
      },
      "sources": [],
      "courseSources": []
@@ -293,37 +282,26 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Qué es una Ecuación Diferencial (EDO): las leyes de la naturaleza escritas en código",
+     "title": "Fracciones parciales, integrales impropias ∫₀^∞ y valor RMS exacto",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-que-es-una-ecuacion-diferencial-edo-las-leyes-de-la-naturaleza-escritas-en-codigo"
+      "fragment": "tema-1-fracciones-parciales-integrales-impropias-y-valor-rms-exacto"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Simulación numérica de EDOs: Método de Euler vs Runge-Kutta de orden 4 (RK4)",
+     "title": "Batería de agilidad graduada",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-simulacion-numerica-de-edos-metodo-de-euler-vs-runge-kutta-de-orden-4-rk4"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Estabilidad de equilibrios y sistemas dinámicos (del Cálculo al Control)",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 3,
-      "fragment": "tema-3-estabilidad-de-equilibrios-y-sistemas-dinamicos-del-calculo-al-control"
+      "fragment": "tema-2-bateria-de-agilidad-graduada"
      },
      "sources": [],
      "courseSources": []
@@ -337,34 +315,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Series infinitas y criterio práctico de convergencia (¿cuándo suma algo finito?)",
+     "title": "Funciones de varias variables y Derivadas Parciales (∂f/∂x)",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-series-infinitas-y-criterio-practico-de-convergencia-cuando-suma-algo-finito"
+      "fragment": "tema-1-funciones-de-varias-variables-y-derivadas-parciales-f-x"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Probabilidad continua (PDF y CDF) + Transformada de Fourier (DFT) con código real",
+     "title": "Descenso de Gradiente (Gradient Descent): bajar la montaña del error paso a paso",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-probabilidad-continua-pdf-y-cdf-transformada-de-fourier-dft-con-codigo-real"
+      "fragment": "tema-2-descenso-de-gradiente-gradient-descent-bajar-la-montana-del-error-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cálculo Vectorial panorámico: Gradiente, Divergencia, Rotacional y dónde seguir",
+     "title": "Integrales múltiples y multiplicadores de Lagrange (optimización con restricciones)",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-calculo-vectorial-panoramico-gradiente-divergencia-rotacional-y-donde-seguir"
+      "fragment": "tema-3-integrales-multiples-y-multiplicadores-de-lagrange-optimizacion-con-restricciones"
      },
      "sources": [],
      "courseSources": []
@@ -375,13 +353,155 @@
    "id": "9",
    "kind": "current",
    "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "EDOs separables, factor integrante y deducción exacta de circuitos RC/RL",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-edos-separables-factor-integrante-y-deduccion-exacta-de-circuitos-rc-rl"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad graduada",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-graduada"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Qué es una Ecuación Diferencial (EDO): las leyes de la naturaleza escritas en código",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 1,
+      "fragment": "tema-1-que-es-una-ecuacion-diferencial-edo-las-leyes-de-la-naturaleza-escritas-en-codigo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Simulación numérica de EDOs: Método de Euler vs Runge-Kutta de orden 4 (RK4)",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 2,
+      "fragment": "tema-2-simulacion-numerica-de-edos-metodo-de-euler-vs-runge-kutta-de-orden-4-rk4"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Estabilidad de equilibrios y sistemas dinámicos (del Cálculo al Control)",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 3,
+      "fragment": "tema-3-estabilidad-de-equilibrios-y-sistemas-dinamicos-del-calculo-al-control"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Series infinitas y criterio práctico de convergencia (¿cuándo suma algo finito?)",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 1,
+      "fragment": "tema-1-series-infinitas-y-criterio-practico-de-convergencia-cuando-suma-algo-finito"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Probabilidad continua (PDF y CDF) + Transformada de Fourier (DFT) con código real",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 2,
+      "fragment": "tema-2-probabilidad-continua-pdf-y-cdf-transformada-de-fourier-dft-con-codigo-real"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cálculo Vectorial panorámico: Gradiente, Divergencia, Rotacional y dónde seguir",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 3,
+      "fragment": "tema-3-calculo-vectorial-panoramico-gradiente-divergencia-rotacional-y-donde-seguir"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Diagnóstico rápido de Cálculo aplicado a Circuitos, Señales y Ogata",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 1,
+      "fragment": "tema-1-diagnostico-rapido-de-calculo-aplicado-a-circuitos-senales-y-ogata"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad graduada",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-graduada"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "kind": "current",
+   "title": null,
    "topicCount": 3,
    "topics": [
     {
      "title": "Integración práctica: problema de negocio + ingeniería resuelto de principio a fin",
      "status": "actual",
      "current": {
-      "module": "9",
+      "module": "13",
       "order": 1,
       "fragment": "tema-1-integracion-practica-problema-de-negocio-ingenieria-resuelto-de-principio-a-fin"
      },
@@ -392,7 +512,7 @@
      "title": "Suite científica verificadora de los 19 laboratorios de Cálculo",
      "status": "actual",
      "current": {
-      "module": "9",
+      "module": "13",
       "order": 2,
       "fragment": "tema-2-suite-cientifica-verificadora-de-los-19-laboratorios-de-calculo"
      },
@@ -403,7 +523,7 @@
      "title": "Cierre del curso: README.md y camino hacia Ingeniería de Control y Ciencia de Datos",
      "status": "actual",
      "current": {
-      "module": "9",
+      "module": "13",
       "order": 3,
       "fragment": "tema-3-cierre-del-curso-readme-md-y-camino-hacia-ingenieria-de-control-y-ciencia-de-datos"
      },

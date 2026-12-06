@@ -41,7 +41,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear un `UserPoolClient` con secreto habilitado (el valor por defecto en consola si no pasas `--no-generate-secret`) para una app móvil o SPA de navegador: un cliente público no puede proteger el `ClientSecret`, y todas las llamadas `sign-up` o `initiate-auth` fallarán si no envían el `SECRET_HASH` calculado. Asimismo, intentar iniciar sesión inmediatamente tras `sign-up` sin confirmar al usuario (`confirm-sign-up` o `admin-confirm-sign-up`) falla con `UserNotConfirmedException`.
 
@@ -105,7 +105,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Olvidar habilitar `ALLOW_USER_PASSWORD_AUTH` en `--explicit-auth-flows` al crear el `UserPoolClient` en AWS real: `initiate-auth` con `--auth-flow USER_PASSWORD_AUTH` fallará con `InvalidParameterException: Auth flow not enabled for this client`. Igualmente peligroso es confiar en el payload de un JWT decodificándolo solo con Base64 en el backend sin verificar criptográficamente su firma (`kid` contra el endpoint JWKS del User Pool), `iss`, `exp` y `token_use`.
 
@@ -174,7 +174,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Usar `base64` estándar en lugar de **Base64URL sin relleno (`=`)** al derivar `code_verifier` y `code_challenge`: caracteres como `+`, `/` o `=` rompen la validación `S256` en `/oauth2/token` con error `invalid_grant` (por eso el script transforma `+/` en `-_` y elimina `=`). Otra trampa frecuente en Cognito es olvidar registrar exactamente la URL de retorno (`rutaflow://callback`) en `CallbackURLs` y habilitar `code` en `AllowedOAuthFlows` del `UserPoolClient`, lo que provoca `redirect_mismatch` en el navegador.
 

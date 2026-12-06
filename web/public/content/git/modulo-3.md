@@ -46,7 +46,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `07_merge_ff.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `04_crear_rama.sh` · Comando para probarlo: `bash 07_merge_ff.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `07_merge_ff.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `04_crear_rama.sh` · Comando para probarlo: `bash 07_merge_ff.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `07_merge_ff.sh`:
 
@@ -128,7 +128,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `08_resolver_conflicto.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `ofertas.txt` · Comando para probarlo: `bash 08_resolver_conflicto.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `08_resolver_conflicto.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `ofertas.txt` · Comando para probarlo: `bash 08_resolver_conflicto.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `08_resolver_conflicto.sh`:
 
@@ -215,7 +215,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `09_config_pro.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 09_config_pro.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `09_config_pro.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 09_config_pro.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `09_config_pro.sh`:
 

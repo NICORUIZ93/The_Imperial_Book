@@ -45,7 +45,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `variables.tf` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f variables.tf && echo "variables.tf con validacion listo"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `variables.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f variables.tf && echo "variables.tf con validacion listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `variables.tf`:
 
@@ -133,7 +133,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `locals.tf` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `variables.tf` · Comando para probarlo: `test -f locals.tf && echo "locals.tf listo"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `locals.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `variables.tf` · Comando para probarlo: `test -f locals.tf && echo "locals.tf listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `locals.tf`:
 
@@ -214,7 +214,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `outputs.tf` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `locals.tf`, `main.tf` · Comando para probarlo: `test -f outputs.tf && echo "outputs.tf listo"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `outputs.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `locals.tf`, `main.tf` · Comando para probarlo: `test -f outputs.tf && echo "outputs.tf listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `outputs.tf`:
 

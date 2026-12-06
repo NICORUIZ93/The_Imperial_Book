@@ -46,7 +46,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/main.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `lib/main.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -161,7 +161,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `test/aurora_app_smoke_test.dart` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter test test/aurora_app_smoke_test.dart`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `test/aurora_app_smoke_test.dart` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter test test/aurora_app_smoke_test.dart`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -270,7 +270,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `.github/workflows/flutter_ci.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze && flutter test`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora App (aurora-app)** · Carpeta única `~/labs/flutter/aurora-app` · Archivo que creas o editas ahora: `.github/workflows/flutter_ci.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/flutter/aurora-app`: `pubspec.yaml` · Comando para probarlo: `flutter analyze && flutter test`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -317,7 +317,7 @@ Este workflow ejecuta exactamente las mismas verificaciones que corres en local:
 > - **El paso `dart format` falla en CI pero no en local:** Asegúrate de usar la misma versión del SDK de Flutter en local y en `flutter-action`.
 
 > **Dudas frecuentes:**
-> - *¿Qué curso complementa directamente a `aurora-app`?* Puedes construir el backend real en [Spring Boot](/curso/spring-boot/0) o escalarlo a servicios distribuidos en [Microservicios con Spring Boot](/curso/microservicios/0).
+> - *¿Qué curso complementa directamente a `aurora-app`?* Puedes construir el backend real en [Spring Boot](/curso/spring-boot/0) o escalarlo a servicios distribuidos en [Microservicios con Spring Boot](/curso/spring-microservices/0).
 
 #### Ejercicio verificable 3
 ¿Qué tres pasos mínimos debe ejecutar tu pipeline de CI en Flutter antes de aprobar un Pull Request?

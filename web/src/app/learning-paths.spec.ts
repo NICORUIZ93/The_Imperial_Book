@@ -18,7 +18,8 @@ describe('academy learning sequence', () => {
 
   it('keeps frameworks and distributed systems in explicit stages', () => {
     expect(stageForTrack('angular')?.id).toBe('applications');
-    expect(stageForTrack('microservicios')?.id).toBe('systems');
+    expect(stageForTrack('spring-microservices')?.id).toBe('systems');
+    expect(stageForTrack('node-microservices')?.id).toBe('systems');
     expect(stageForTrack('kubernetes')?.id).toBe('platform');
     expect(stageForTrack('devops')).toBeUndefined();
   });

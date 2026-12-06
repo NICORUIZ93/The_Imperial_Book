@@ -48,6 +48,27 @@ flowchart LR
 > Respuesta: **Lo deja pasar.** Los tipos de TypeScript solo existen en compilación; en runtime necesitas un validador real (como Zod o comprobaciones explícitas) sobre `unknown`.
 
 > **Consejo de comunidad y producción:** **Midudev** y **Matt Pocock** repiten esta regla de oro: deja que TypeScript **infiera** los tipos locales simples y escribe tipos explícitos en las fronteras (parámetros de función, retornos públicos y contratos API). Referente en YouTube: [Midudev](https://www.youtube.com/@midudev).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Node.js 22 LTS, npm y TypeScript (via npx tsc)** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id OpenJS.NodeJS.LTS Git.Git` |
+| **macOS** (Terminal + Homebrew) | `brew install node git` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y nodejs npm git` |
+
+**Verificación rápida en tu terminal:**
+```bash
+node -v && npx --yes typescript --version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+[Laboratorio visual interactivo: TypeScript Estricto, Type Narrowing y Exhaustividad (never)](/visuals/temas/typescript/tipos-narrowing-lab.html)
+
 </details>
 
 <details>
@@ -141,7 +162,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/02_funciones.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/02_funciones.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/02_funciones.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/02_funciones.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/02_funciones.ts`:
 
@@ -226,7 +247,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/03_modelos.ts` · Qué tienes listo antes de este paso: ya creados en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/03_modelos.ts`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora TypeScript (aurora-ts)** · Carpeta única `~/labs/typescript/aurora-ts` · Archivo que creas o editas ahora: `src/03_modelos.ts` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/typescript/aurora-ts`: `tsconfig.json`, `src/` · Comando para probarlo: `npx tsc --noEmit && node src/03_modelos.ts`.
 
 Asegúrate de estar dentro de `~/labs/typescript/aurora-ts` y crea o actualiza `src/03_modelos.ts`:
 

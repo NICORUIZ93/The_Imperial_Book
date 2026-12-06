@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `VisibilidadVolatile.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac VisibilidadVolatile.java && java VisibilidadVolatile`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `VisibilidadVolatile.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac VisibilidadVolatile.java && java VisibilidadVolatile`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `VisibilidadVolatile.java` en `~/labs/java/tienda-aurora` comprobando parada limpia entre hilos con `volatile`:
 
@@ -139,7 +139,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `StockConcurrente.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac StockConcurrente.java && java StockConcurrente`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `StockConcurrente.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac StockConcurrente.java && java StockConcurrente`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `StockConcurrente.java` probando 100 compras concurrentes sobre 10 unidades reales de stock sin sobreventa:
 
@@ -239,7 +239,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `BenchmarkGuiaJmh.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac BenchmarkGuiaJmh.java && java BenchmarkGuiaJmh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Java (tienda-aurora)** · Carpeta única `~/labs/java/tienda-aurora` · Archivo que creas o editas ahora: `BenchmarkGuiaJmh.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/java/tienda-aurora`: `build.gradle.kts` · Comando para probarlo: `javac BenchmarkGuiaJmh.java && java BenchmarkGuiaJmh`.
 
 Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `BenchmarkGuiaJmh.java` demostrando la diferencia medible entre ejecución en frío (intérprete) y tras warmup JIT (paso conceptual previo a usar JMH en Gradle):
 

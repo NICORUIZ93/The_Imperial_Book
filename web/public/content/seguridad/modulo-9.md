@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/stride-aurora.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `docs/playbook-incidentes.md` · Comando para probarlo: `test -f docs/stride-aurora.md && echo "Modelo STRIDE listo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `docs/stride-aurora.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `docs/playbook-incidentes.md` · Comando para probarlo: `test -f docs/stride-aurora.md && echo "Modelo STRIDE listo"`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `docs/stride-aurora.md`:
 
@@ -122,7 +122,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `scripts/auditar_sec_master.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `src/01_tokens_seguros.mjs`, `src/02_fail_closed.mjs`, `src/03_timing_safe.mjs`, `src/04_hmac_webhook.mjs`, `src/05_aes_gcm.mjs`, `src/06_passwords.mjs`, `src/07_cookie_segura.mjs`, `src/08_pkce.mjs`, `src/09_bola_rbac.mjs`, `src/10_defensas_inyeccion.mjs`, `src/11_anti_ssrf.mjs`, `src/12_seguridad_web.mjs`, `src/13_cabeceras_http.mjs`, `src/14_anti_mass_assignment.mjs`, `src/15_audit_log.mjs`, `docs/stride-aurora.md` · Comando para probarlo: `bash scripts/auditar_sec_master.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `scripts/auditar_sec_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `src/01_tokens_seguros.mjs`, `src/02_fail_closed.mjs`, `src/03_timing_safe.mjs`, `src/04_hmac_webhook.mjs`, `src/05_aes_gcm.mjs`, `src/06_passwords.mjs`, `src/07_cookie_segura.mjs`, `src/08_pkce.mjs`, `src/09_bola_rbac.mjs`, `src/10_defensas_inyeccion.mjs`, `src/11_anti_ssrf.mjs`, `src/12_seguridad_web.mjs`, `src/13_cabeceras_http.mjs`, `src/14_anti_mass_assignment.mjs`, `src/15_audit_log.mjs`, `docs/stride-aurora.md` · Comando para probarlo: `bash scripts/auditar_sec_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `scripts/auditar_sec_master.sh`:
 
@@ -213,7 +213,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/seguridad/aurora-sec`: `scripts/auditar_sec_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_sec_master.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Seguridad (aurora-sec)** · Carpeta única `~/labs/seguridad/aurora-sec` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/seguridad/aurora-sec`: `scripts/auditar_sec_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_sec_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/seguridad/aurora-sec` y crea o actualiza `README.md`:
 
@@ -240,7 +240,7 @@ Completaste Seguridad Aplicada de cero absoluto hasta ingeniería AppSec Master.
 > **Trampa común:** Creer que «mi app es pequeña y nadie la va a atacar»: los bots escanean automáticamente toda IP y dominio nuevo en internet a los pocos minutos de publicarse.
 
 > **Si algo falla:**
-> - **Siguientes cursos recomendados:** [CI/CD](/curso/cicd/0), [Kubernetes](/curso/kubernetes/0) y [Microservicios](/curso/microservicios/0).
+> - **Siguientes cursos recomendados:** [CI/CD](/curso/cicd/0), [Kubernetes](/curso/kubernetes/0) y [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0).
 
 > **Dudas frecuentes:**
 > - *¿Qué referencia oficial consultar siempre?* Las **OWASP Cheat Sheet Series** (gratuitas, actualizadas y prácticas).

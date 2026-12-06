@@ -53,6 +53,24 @@ flowchart LR
 > Respuesta: El **`p99` (4 000 ms)**. El promedio (~219 ms) maquilla la tragedia y te hace creer que todo está bien mientras 1 de cada 20 clientes abandona la compra.
 
 > **Consejo de comunidad y producción:** Los equipos SRE coinciden en que un buen `traceId` compartido entre logs, métricas y trazas reduce el tiempo medio de diagnóstico (MTTR) de horas a minutos.
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Docker + Docker Compose, curl y Node.js 22 LTS** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id Docker.DockerDesktop OpenJS.NodeJS.LTS` |
+| **macOS** (Terminal + Homebrew) | `brew install node curl && brew install --cask docker` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y docker.io docker-compose-v2 curl nodejs` |
+
+**Verificación rápida en tu terminal:**
+```bash
+docker compose version && curl --version | head -n 1
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
 </details>
 
 <details>
@@ -143,7 +161,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/wide-event.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `src/logger.mjs` · Comando para probarlo: `node src/wide-event.mjs`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/wide-event.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `src/logger.mjs` · Comando para probarlo: `node src/wide-event.mjs`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `src/wide-event.mjs`:
 
@@ -222,7 +240,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/redactar.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `src/logger.mjs` · Comando para probarlo: `node src/redactar.mjs`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `src/redactar.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `src/logger.mjs` · Comando para probarlo: `node src/redactar.mjs`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `src/redactar.mjs`:
 

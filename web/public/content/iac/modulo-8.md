@@ -45,7 +45,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `scripts/auditar_iac.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `main.tf`, `variables.tf`, `locals.tf`, `outputs.tf`, `servicios.tf`, `uso_modulo.tf`, `tests/aurora.tftest.hcl`, `.github/workflows/iac-ci.yml` · Comando para probarlo: `bash scripts/auditar_iac.sh`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `scripts/auditar_iac.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf`, `variables.tf`, `locals.tf`, `outputs.tf`, `servicios.tf`, `uso_modulo.tf`, `tests/aurora.tftest.hcl`, `.github/workflows/iac-ci.yml` · Comando para probarlo: `bash scripts/auditar_iac.sh`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -130,7 +130,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `scripts/auditar_iac.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_iac.sh`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `scripts/auditar_iac.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_iac.sh`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `README.md`:
 
@@ -207,7 +207,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/checklist-master-iac.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `README.md` · Comando para probarlo: `test -f docs/checklist-master-iac.md && echo "Curso IaC Master completado"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/checklist-master-iac.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `README.md` · Comando para probarlo: `test -f docs/checklist-master-iac.md && echo "Curso IaC Master completado"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/checklist-master-iac.md`:
 

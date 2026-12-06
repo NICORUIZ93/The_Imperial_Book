@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/backend-s3.tf.example` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f docs/backend-s3.tf.example && echo "Backend remoto cifrado documentado"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/backend-s3.tf.example` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f docs/backend-s3.tf.example && echo "Backend remoto cifrado documentado"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/backend-s3.tf.example`:
 
@@ -128,7 +128,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `envs/prod/prod.tfvars` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `variables.tf` · Comando para probarlo: `test -f envs/prod/prod.tfvars && echo "Variables de entorno prod listas"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `envs/prod/prod.tfvars` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `variables.tf` · Comando para probarlo: `test -f envs/prod/prod.tfvars && echo "Variables de entorno prod listas"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -209,7 +209,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `.github/workflows/iac-ci.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f .github/workflows/iac-ci.yml && echo "Workflow IaC CI listo"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `.github/workflows/iac-ci.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f .github/workflows/iac-ci.yml && echo "Workflow IaC CI listo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 

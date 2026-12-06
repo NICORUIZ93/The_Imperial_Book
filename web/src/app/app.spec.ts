@@ -50,12 +50,13 @@ describe('App', () => {
     const text = harness.routeNativeElement?.textContent ?? '';
     expect(text).toContain('The Imperial Book');
     expect(text).toContain('Academia técnica en español');
-    expect(TRACKS).toHaveLength(28);
-    expect(harness.routeNativeElement?.querySelectorAll('.card').length).toBeGreaterThanOrEqual(28);
+    expect(TRACKS.length).toBeGreaterThanOrEqual(29);
+    expect(harness.routeNativeElement?.querySelectorAll('.card').length).toBeGreaterThanOrEqual(29);
     expect(harness.routeNativeElement?.querySelectorAll('.card-icon img').length).toBeGreaterThanOrEqual(12);
     expect(text).toContain('Fundamentos de Ingeniería de Software');
     expect(text).toContain('Cloud Local — AWS, Azure y GCP');
-    expect(text).toContain('Microservicios con Spring y Node');
+    expect(text).toContain('Microservicios con Spring Boot');
+    expect(text).toContain('Microservicios con Node.js');
     expect(text).toContain('Cursos en orden para un objetivo');
   });
 

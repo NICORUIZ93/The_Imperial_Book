@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `nginx/default.conf` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `test -f nginx/default.conf && echo "Config Nginx lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `nginx/default.conf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit` · Comando para probarlo: `test -f nginx/default.conf && echo "Config Nginx lista"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -132,7 +132,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `compose.proxy.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `nginx/default.conf`, `app/Dockerfile.buildkit` · Comando para probarlo: `docker compose -f compose.proxy.yaml config --quiet && echo "Stack proxy listo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `compose.proxy.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `nginx/default.conf`, `app/Dockerfile.buildkit` · Comando para probarlo: `docker compose -f compose.proxy.yaml config --quiet && echo "Stack proxy listo"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `compose.proxy.yaml`:
 
@@ -215,7 +215,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `22_tls_checklist.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `compose.proxy.yaml` · Comando para probarlo: `test -f 22_tls_checklist.md && echo "Checklist TLS listo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `22_tls_checklist.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `compose.proxy.yaml` · Comando para probarlo: `test -f 22_tls_checklist.md && echo "Checklist TLS listo"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `22_tls_checklist.md`:
 

@@ -46,7 +46,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/15_integral.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/14_taylor.mjs` · Comando para probarlo: `node src/15_integral.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/15_integral.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/14_taylor.mjs` · Comando para probarlo: `node src/15_integral.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/15_integral.mjs`:
 
@@ -128,7 +128,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `docs/teorema-fundamental.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/15_integral.mjs` · Comando para probarlo: `test -f docs/teorema-fundamental.md && echo "TFC documentado"`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `docs/teorema-fundamental.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/15_integral.mjs` · Comando para probarlo: `test -f docs/teorema-fundamental.md && echo "TFC documentado"`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `docs/teorema-fundamental.md`:
 
@@ -205,7 +205,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/16_simpson.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `docs/teorema-fundamental.md` · Comando para probarlo: `node src/16_simpson.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/16_simpson.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `docs/teorema-fundamental.md` · Comando para probarlo: `node src/16_simpson.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/16_simpson.mjs`:
 
@@ -247,5 +247,8 @@ Simpson calcula la famosa integral gaussiana (imposible de expresar con funcione
 **Respuesta esperada:** De la Regla del Producto para derivadas: (u·v)' = u'v + uv'
 
 </details>
+
+
+> **Problema real de agilidad (Granville pág. 239 #59):** Calcula \(\int \left(\sqrt{5x} + \frac{5}{\sqrt{5x}}\right)\,dx\). Reescribe con potencias fraccionarias: \(\sqrt{5}\,x^{1/2} + \sqrt{5}\,x^{-1/2}\). Integrando término a término obtienes \(\frac{2\sqrt{5}}{3}x^{3/2} + 2\sqrt{5}\,x^{1/2} + C\).
 
 > **Hacia dónde vamos:** Ya tienes listo *Integrador numérico (Trapecio y Simpson) comparado con primitiva exacta en src/15_integral.mjs* dentro de `~/labs/calculo/aurora-calc`. En el [Módulo 6: Multivariable y Gradiente](/curso/calculo/6) continuaremos sobre estos mismos archivos para avanzar a **Cálculo Multivariable: derivadas parciales, Gradiente y Descenso de Gradiente en IA**.

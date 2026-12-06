@@ -51,6 +51,24 @@ flowchart LR
 > Respuesta: Significa **destruir y volver a crear desde cero (*replace*)** —lo cual borraría los datos si no tienes protección `prevent_destroy` y snapshot previo!
 
 > **Consejo de comunidad y producción:** Regla de supervivencia en DevOps y **TechWorld with Nana**: separa el estado por entorno (`dev`, `staging`, `prod`) y mantén módulos pequeños; un solo `state` gigante para toda la empresa se vuelve lento y peligroso.
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **OpenTofu o Terraform, Docker (para Floci local) y Git** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id OpenTofu.Tofu Hashicorp.Terraform Docker.DockerDesktop` |
+| **macOS** (Terminal + Homebrew) | `brew install opentofu terraform && brew install --cask docker` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y curl gnupg docker.io   # + OpenTofu/Terraform desde repositorio oficial` |
+
+**Verificación rápida en tu terminal:**
+```bash
+terraform -version || tofu -version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
 </details>
 
 <details>
@@ -152,7 +170,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/ciclo-iac.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f docs/ciclo-iac.md && echo "Ciclo seguro IaC documentado"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/ciclo-iac.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f docs/ciclo-iac.md && echo "Ciclo seguro IaC documentado"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -238,7 +256,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `.gitignore` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f .gitignore && echo ".gitignore IaC listo"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `.gitignore` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `main.tf` · Comando para probarlo: `test -f .gitignore && echo ".gitignore IaC listo"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `.gitignore`:
 

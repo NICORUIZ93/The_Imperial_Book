@@ -52,6 +52,30 @@ flowchart LR
 > Respuesta: Se invalida la caché de `RUN npm ci` y Docker vuelve a descargar e instalar todas las dependencias desde cero en cada build, multiplicando el tiempo por 10×.
 
 > **Consejo de comunidad y producción:** **TechWorld with Nana** y ingenieros DevOps en Reddit destacan siempre las mismas 3 reglas de oro: usa imágenes `slim`/`alpine`, añade siempre `.dockerignore` y ejecuta `docker stats` + escaneo Trivy antes de subir a producción. Referente en YouTube: [TechWorld with Nana](https://www.youtube.com/@TechWorldwithNana).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Docker Desktop (Windows/macOS) o Docker Engine + Compose v2 (Linux)** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id Docker.DockerDesktop   # Requiere WSL2 habilitado` |
+| **macOS** (Terminal + Homebrew) | `brew install --cask docker   # Abre Docker Desktop una vez para iniciar el daemon` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y docker.io docker-compose-v2 && sudo usermod -aG docker "$USER"` |
+
+**Verificación rápida en tu terminal:**
+```bash
+docker --version && docker compose version && docker run --rm hello-world
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+#### Mapa técnico completo de Docker en producción (cero brechas)
+- **Construcción moderna:** activa **BuildKit** (`DOCKER_BUILDKIT=1`) para cachés de montaje (`--mount=type=cache`) y **`docker buildx`** para imágenes multi-arquitectura (`linux/amd64,linux/arm64`).
+- **Internals y operación:** conoce los *storage drivers* (`overlay2` por capas *copy-on-write*), redes `bridge` locales frente a redes **`overlay`** multi-host, y despliegue de un **registry privado** seguro con TLS.
+- **Seguridad de cadena y runtime:** analiza vulnerabilidades y SBOM de tus imágenes con **Docker Scout** / Trivy en CI, y detecta comportamientos anómalos en tiempo de ejecución (como una shell inesperada dentro de un contenedor) con **Falco**.
+
 </details>
 
 <details>
@@ -144,7 +168,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `02_ciclo_vida.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 02_ciclo_vida.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `02_ciclo_vida.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 02_ciclo_vida.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `02_ciclo_vida.sh`:
 
@@ -225,7 +249,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `03_imagenes_tags.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 03_imagenes_tags.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `03_imagenes_tags.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `01_verificar.sh` · Comando para probarlo: `bash 03_imagenes_tags.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `03_imagenes_tags.sh`:
 

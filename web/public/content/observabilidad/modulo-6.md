@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/slo-aurora.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `docs/` · Comando para probarlo: `test -f docs/slo-aurora.md && echo "SLO formal documentado"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/slo-aurora.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `docs/` · Comando para probarlo: `test -f docs/slo-aurora.md && echo "SLO formal documentado"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/slo-aurora.md`:
 
@@ -121,7 +121,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/alertas-slo.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `prom/prometheus.yml` · Comando para probarlo: `test -f prom/alertas-slo.yaml && echo "Alertas Multi-Window Burn Rate listas"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/alertas-slo.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `prom/prometheus.yml` · Comando para probarlo: `test -f prom/alertas-slo.yaml && echo "Alertas Multi-Window Burn Rate listas"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/alertas-slo.yaml`:
 
@@ -207,7 +207,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/alertmanager.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `prom/alertas-slo.yaml` · Comando para probarlo: `test -f prom/alertmanager.yaml && echo "Alertmanager configurado"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/alertmanager.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `prom/alertas-slo.yaml` · Comando para probarlo: `test -f prom/alertmanager.yaml && echo "Alertmanager configurado"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/alertmanager.yaml`:
 

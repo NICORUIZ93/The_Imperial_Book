@@ -47,7 +47,7 @@ outbox-transaccional
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/12_contratos.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/02_sobre_mensaje.mjs` · Comando para probarlo: `node src/12_contratos.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/12_contratos.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/02_sobre_mensaje.mjs` · Comando para probarlo: `node src/12_contratos.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/12_contratos.mjs`:
 
@@ -129,7 +129,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/evolucion-esquemas.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/12_contratos.mjs` · Comando para probarlo: `test -f docs/evolucion-esquemas.md && echo "Reglas evolucion esquemas listas"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/evolucion-esquemas.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/12_contratos.mjs` · Comando para probarlo: `test -f docs/evolucion-esquemas.md && echo "Reglas evolucion esquemas listas"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/evolucion-esquemas.md`:
 
@@ -207,7 +207,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/thin-vs-ecst.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `docs/evolucion-esquemas.md` · Comando para probarlo: `test -f docs/thin-vs-ecst.md && echo "Guia Thin vs ECST lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/thin-vs-ecst.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `docs/evolucion-esquemas.md` · Comando para probarlo: `test -f docs/thin-vs-ecst.md && echo "Guia Thin vs ECST lista"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/thin-vs-ecst.md`:
 

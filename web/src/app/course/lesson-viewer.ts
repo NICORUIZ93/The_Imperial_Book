@@ -39,6 +39,7 @@ const TRACK_OFFICIAL_SOURCES: Record<string, { label: string; url: string }> = {
   sql: { label: 'Documentación de PostgreSQL', url: 'https://www.postgresql.org/docs/current/tutorial.html' },
   arquitectura: { label: 'Microsoft Azure Architecture Center', url: 'https://learn.microsoft.com/es-es/azure/architecture/' },
   seguridad: { label: 'OWASP Top 10', url: 'https://owasp.org/www-project-top-ten/' },
+  ciberseguridad: { label: 'MITRE ATT&CK y NIST CSF 2.0', url: 'https://attack.mitre.org/' },
   typescript: { label: 'Manual de TypeScript', url: 'https://www.typescriptlang.org/docs/handbook/intro.html' },
   kotlin: { label: 'Kotlin docs', url: 'https://kotlinlang.org/docs/getting-started.html' },
   docker: { label: 'Documentación de Docker', url: 'https://docs.docker.com/get-started/' },
@@ -47,9 +48,13 @@ const TRACK_OFFICIAL_SOURCES: Record<string, { label: string; url: string }> = {
   iac: { label: 'Tutoriales de Terraform', url: 'https://developer.hashicorp.com/terraform/tutorials' },
   observabilidad: { label: 'Documentación de OpenTelemetry', url: 'https://opentelemetry.io/docs/' },
   mensajeria: { label: 'Documentación de Apache Kafka', url: 'https://kafka.apache.org/documentation/' },
-  microservicios: { label: 'Spring Cloud y Node.js', url: 'https://spring.io/projects/spring-cloud' },
+  'spring-microservices': { label: 'Spring Cloud', url: 'https://spring.io/projects/spring-cloud' },
+  'node-microservices': { label: 'Documentación de Node.js', url: 'https://nodejs.org/en/learn' },
   cloud: { label: 'Documentación oficial de AWS', url: 'https://docs.aws.amazon.com/' },
+  'matematicas-base': { label: 'OpenStax Precalculus 2e', url: 'https://openstax.org/details/books/precalculus-2e' },
   calculo: { label: 'OpenStax Calculus Volume 1', url: 'https://openstax.org/details/books/calculus-volume-1' },
+  'circuitos-electronica': { label: 'MIT OCW — Circuits & Electronics', url: 'https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/' },
+  'senales-sistemas': { label: 'MIT OCW — Signals & Systems', url: 'https://ocw.mit.edu/resources/res-6-007-signals-and-systems-spring-2011/' },
   'control-1': { label: 'Control Tutorials (Universidad de Michigan)', url: 'https://ctms.engin.umich.edu/CTMS/index.php?aux=Home' },
 };
 

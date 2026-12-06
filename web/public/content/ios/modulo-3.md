@@ -1180,7 +1180,7 @@ Respuesta: la cierra (`hoja = nil`) antes de cambiar la pila. Es una decisión d
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El formulario
 Crea `Presentaciones.swift` y prueba la hoja en la app con `-escena hoja`. Arrástrala a pantalla completa.
@@ -1542,7 +1542,7 @@ Respuesta: la firma de EN-4472: la pila de Ruta (`rutaEnvios`) no cambió al cam
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Las pestañas
 Crea `Raiz.swift` y abre la app sin escena: tres pestañas, insignia 3.
@@ -2087,7 +2087,7 @@ Respuesta: la rechaza con «El enlace tiene partes de más: firma/extra.»: desp
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-3` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-3` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El intérprete
 Crea `EnlaceProfundo.swift`, `Enlaces/main.swift` y las pruebas; ejecuta `.build/debug/Enlaces` y `swift test`.

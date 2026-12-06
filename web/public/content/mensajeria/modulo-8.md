@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/14_saga_compensacion.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/13_outbox.mjs` · Comando para probarlo: `node src/14_saga_compensacion.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/14_saga_compensacion.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/13_outbox.mjs` · Comando para probarlo: `node src/14_saga_compensacion.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/14_saga_compensacion.mjs`:
 
@@ -130,7 +130,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/coreografia-vs-orquestacion.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/14_saga_compensacion.mjs` · Comando para probarlo: `test -f docs/coreografia-vs-orquestacion.md && echo "Guia Coreografia vs Orquestacion lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/coreografia-vs-orquestacion.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/14_saga_compensacion.mjs` · Comando para probarlo: `test -f docs/coreografia-vs-orquestacion.md && echo "Guia Coreografia vs Orquestacion lista"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/coreografia-vs-orquestacion.md`:
 
@@ -207,7 +207,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/15_cqrs_proyeccion.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `docs/coreografia-vs-orquestacion.md` · Comando para probarlo: `node src/15_cqrs_proyeccion.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/15_cqrs_proyeccion.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `docs/coreografia-vs-orquestacion.md` · Comando para probarlo: `node src/15_cqrs_proyeccion.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/15_cqrs_proyeccion.mjs`:
 

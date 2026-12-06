@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `scripts/auditar_obs_master.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `src/logger.mjs`, `src/wide-event.mjs`, `src/redactar.mjs`, `src/metricas.mjs`, `src/normalizar-ruta.mjs`, `src/traza.mjs`, `prom/prometheus.yml`, `prom/red.promql`, `prom/alertas-slo.yaml`, `prom/alertmanager.yaml`, `otel/collector-config.yaml` · Comando para probarlo: `bash scripts/auditar_obs_master.sh`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `scripts/auditar_obs_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `src/logger.mjs`, `src/wide-event.mjs`, `src/redactar.mjs`, `src/metricas.mjs`, `src/normalizar-ruta.mjs`, `src/traza.mjs`, `prom/prometheus.yml`, `prom/red.promql`, `prom/alertas-slo.yaml`, `prom/alertmanager.yaml`, `otel/collector-config.yaml` · Comando para probarlo: `bash scripts/auditar_obs_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `scripts/auditar_obs_master.sh`:
 
@@ -127,7 +127,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `scripts/auditar_obs_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_obs_master.sh`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `scripts/auditar_obs_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_obs_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `README.md`:
 
@@ -154,7 +154,7 @@ Todo tu proyecto final de observabilidad está verificado y documentado.
 > **Trampa común:** Mantener runbooks desactualizados cuyos enlaces de alerta dan `404`.
 
 > **Si algo falla:**
-> - **Siguientes cursos recomendados:** [Kubernetes](/curso/kubernetes/0), [Microservicios](/curso/microservicios/0) y [Seguridad](/curso/seguridad/0).
+> - **Siguientes cursos recomendados:** [Kubernetes](/curso/kubernetes/0), [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0) y [Seguridad](/curso/seguridad/0).
 
 > **Dudas frecuentes:**
 > - *¿Ya puedes diseñar el stack de observabilidad de una empresa real?* Sí: dominas los 3 pilares, PromQL, Loki, Grafana, OpenTelemetry, Tail Sampling, SLOs, Burn Rate, Flamegraphs e Incidentes.
@@ -204,7 +204,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/checklist-master-obs.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `README.md` · Comando para probarlo: `test -f docs/checklist-master-obs.md && echo "Curso Observabilidad Master completado"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `docs/checklist-master-obs.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `README.md` · Comando para probarlo: `test -f docs/checklist-master-obs.md && echo "Curso Observabilidad Master completado"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `docs/checklist-master-obs.md`:
 

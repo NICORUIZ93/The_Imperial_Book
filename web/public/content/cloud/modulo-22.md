@@ -28,7 +28,7 @@ Al finalizar este tema podrás: definir, publicar y verificar por introspección
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar comandos de creación de resolvers inmediatamente después de `start-schema-creation` sin validar que `get-schema-creation-status` haya alcanzado `SUCCESS`, o usar `file://` en lugar de `fileb://` en `--definition`, lo que falla al enviar el esquema como bytes en AWS CLI.
 ```bash
@@ -97,7 +97,7 @@ Al finalizar este tema podrás: conectar el campo `estadoEntrega` de `demo-api` 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear el resolver con un `--type-name` o `--field-name` que no respeta exactamente la capitalización del esquema SDL (`Query` / `estadoEntrega`), o reutilizar una API Key vencida (en AWS real caducan a los 7 días por defecto), provocando errores `401 Unauthorized`.
 ```bash
@@ -192,7 +192,7 @@ aws ses send-templated-email --source notificaciones@demo.example.com \
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar enviar un correo desde una dirección `--source` que no ha sido verificada previamente con `verify-email-identity` (rechazado con `MessageRejected`), u omitir alguna clave referenciada como `{{variable}}` dentro de `--template-data`, lo que en AWS SES genera un fallo silencioso de renderizado (`Rendering Failure`) sin entregar el mensaje.
 ```bash
@@ -251,7 +251,7 @@ Al finalizar este tema podrás: provocar a propósito un rebote de correo contro
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Probar alertas de rebote con direcciones reales inexistentes en lugar de `bounce@simulator.amazonses.com` (poniendo en riesgo la cuota y reputación de producción), o consultar `http://localhost:4566/_aws/ses` esperando ver correos enviados sin haber verificado antes el remitente `--from`.
 ```bash

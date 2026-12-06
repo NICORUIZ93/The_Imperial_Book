@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/hardening-firewall.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `docs/ssh_config.example` · Comando para probarlo: `test -f docs/hardening-firewall.md && echo "Guia firewall lista"`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/hardening-firewall.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/ssh_config.example` · Comando para probarlo: `test -f docs/hardening-firewall.md && echo "Guia firewall lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/hardening-firewall.md`:
 
@@ -125,7 +125,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/22_auditoria_permisos.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `datos/secreto.env` · Comando para probarlo: `bash scripts/22_auditoria_permisos.sh`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/22_auditoria_permisos.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/secreto.env` · Comando para probarlo: `bash scripts/22_auditoria_permisos.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/22_auditoria_permisos.sh`:
 
@@ -208,7 +208,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/diagnostico-kernel.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `docs/hardening-firewall.md` · Comando para probarlo: `test -f docs/diagnostico-kernel.md && echo "Guia diagnostico kernel lista"`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/diagnostico-kernel.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/hardening-firewall.md` · Comando para probarlo: `test -f docs/diagnostico-kernel.md && echo "Guia diagnostico kernel lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/diagnostico-kernel.md`:
 

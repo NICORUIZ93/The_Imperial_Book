@@ -1,0 +1,500 @@
+{
+ "schemaVersion": 1,
+ "stackId": "ciberseguridad",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Instalación del ambiente desde cero (Windows, macOS y Linux) y carpeta viva",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-instalacion-del-ambiente-desde-cero-windows-macos-y-linux-y-carpeta-viva"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Bits, bytes, binario, hexadecimal, procesos y permisos Linux",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-bits-bytes-binario-hexadecimal-procesos-y-permisos-linux"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ética profesional, marco legal (Ley 1273 de 2009) y reglas de laboratorio",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 3,
+      "fragment": "tema-3-etica-profesional-marco-legal-ley-1273-de-2009-y-reglas-de-laboratorio"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "IP, MAC y DNS: del nombre legible a la dirección física",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-ip-mac-y-dns-del-nombre-legible-a-la-direccion-fisica"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Puertos TCP/UDP, 3-way handshake y el laboratorio visual de red",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-puertos-tcp-udp-3-way-handshake-y-el-laboratorio-visual-de-red"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Anatomía de HTTP, cabeceras de seguridad y frontera de confianza",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-anatomia-de-http-cabeceras-de-seguridad-y-frontera-de-confianza"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Automatizar auditorías: comprobador TCP y auditor de cabeceras HTTP",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-automatizar-auditorias-comprobador-tcp-y-auditor-de-cabeceras-http"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "SHA-256, Base64 (falsa seguridad), HMAC y clave simétrica vs asimétrica",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-sha-256-base64-falsa-seguridad-hmac-y-clave-simetrica-vs-asimetrica"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Metodología de 5 fases, bitácora y entorno víctima en Docker Compose",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-metodologia-de-5-fases-bitacora-y-entorno-victima-en-docker-compose"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "OSINT pasivo vs reconocimiento activo y huella tecnológica",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-osint-pasivo-vs-reconocimiento-activo-y-huella-tecnologica"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Las 4 preguntas del escaneo, flags de Nmap y lectura de resultados",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-las-4-preguntas-del-escaneo-flags-de-nmap-y-lectura-de-resultados"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "De la versión al CVE, escala CVSS y priorización por riesgo real",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-de-la-version-al-cve-escala-cvss-y-priorizacion-por-riesgo-real"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Command Injection reproducible, corrección segura y anatomía de shells",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-command-injection-reproducible-correccion-segura-y-anatomia-de-shells"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Enumeración local y auditoría de vectores SUID, sudoers y cron",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 1,
+      "fragment": "tema-1-enumeracion-local-y-auditoria-de-vectores-suid-sudoers-y-cron"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Estructura del informe, anatomía de un hallazgo y retest",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 1,
+      "fragment": "tema-1-estructura-del-informe-anatomia-de-un-hallazgo-y-retest"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Dónde viven los logs, Event IDs clave y caza de ataques con tuberías",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 1,
+      "fragment": "tema-1-donde-viven-los-logs-event-ids-clave-y-caza-de-ataques-con-tuberias"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "IDS vs IPS vs SIEM, reglas Sigma y lenguaje común MITRE ATT&CK",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 1,
+      "fragment": "tema-1-ids-vs-ips-vs-siem-reglas-sigma-y-lenguaje-comun-mitre-att-ck"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Superficie mínima, hardening SSH/UFW, Lynis, Zero Trust y NIST CSF 2.0",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 1,
+      "fragment": "tema-1-superficie-minima-hardening-ssh-ufw-lynis-zero-trust-y-nist-csf-2-0"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Respuesta a incidentes (PICERL), preservación forense y Capstone Purple Team",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 1,
+      "fragment": "tema-1-respuesta-a-incidentes-picerl-preservacion-forense-y-capstone-purple-team"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Taller guiado Red Team vs Blue Team y verificación rápida",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 2,
+      "fragment": "tema-2-taller-guiado-red-team-vs-blue-team-y-verificacion-rapida"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": []
+}

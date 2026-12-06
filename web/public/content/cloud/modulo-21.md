@@ -28,7 +28,7 @@ Al finalizar este tema podrás: acumular eventos reales de `"entregado"` en un s
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Esperar que cada `put-record` aparezca al instante como un objeto en S3 en producción sin considerar el intervalo de búfer (por defecto 60–300 s en AWS real), o configurar un rol IAM sin permisos `s3:PutObject`, `s3:GetBucketLocation` y `s3:AbortMultipartUpload` sobre el bucket destino.
 ```bash
@@ -123,7 +123,7 @@ aws kinesis describe-stream --stream-name demo-stream --query 'StreamDescription
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar llamar operaciones de Kinesis (`get-shard-iterator` o `get-records`) sobre un delivery stream de Firehose, o crear un stream Kinesis con un único shard y superar su cuota de escritura de 1 MB/s o 1 000 registros/s provocando errores `ProvisionedThroughputExceededException`.
 ```bash
@@ -176,7 +176,7 @@ Al finalizar este tema podrás: conectar una cola SQS de notificaciones directam
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Configurar un `--role-arn` en el pipe sin permisos duales (`sqs:ReceiveMessage`/`sqs:DeleteMessage`/`sqs:GetQueueAttributes` en el origen y `lambda:InvokeFunction` en el destino), o definir el patrón de `FilterCriteria` buscando campos en la raíz del evento cuando en mensajes SQS el JSON del usuario llega encapsulado dentro de la propiedad `"body"`.
 ```bash
@@ -240,7 +240,7 @@ Al finalizar este tema podrás: confirmar, consultando las tres APIs reales, cu�
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Omitir `--event-bus-name` al ejecutar `aws events list-rules` (consultando por defecto el bus `default` en lugar del bus personalizado `rutaflow-eventos` y asumiendo por error que no existen reglas), o asumir que una regla de EventBridge Event Bus puede hacer polling nativo de una cola SQS sin un Pipe intermedio.
 ```bash

@@ -51,6 +51,24 @@ flowchart LR
 > Respuesta: **No.** Mientras no pase la recolección de basura de Git (semanas), `git reflog` conserva el hash exacto de tus commits anteriores y puedes restaurarlos en 1 comando.
 
 > **Consejo de comunidad y producción:** En `r/learnprogramming` y los talleres de **Midudev** y **MoureDev**, aprender `git status`, `git diff`, `git switch` y `git reflog` quita el 100 % del miedo a Git. Nunca entres en pánico: en Git casi todo lo que ya fue commiteado es recuperable. Referente en YouTube: [MoureDev (Git y GitHub)](https://www.youtube.com/@mouredev).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Git y editor de texto (VS Code)** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id Git.Git Microsoft.VisualStudioCode` |
+| **macOS** (Terminal + Homebrew) | `brew install git && brew install --cask visual-studio-code` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y git` |
+
+**Verificación rápida en tu terminal:**
+```bash
+git --version && git config --global user.name "Tu Nombre"
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
 </details>
 
 <details>
@@ -145,7 +163,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `catalogo.txt` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add catalogo.txt && git commit -m "feat: agregar catalogo inicial de Tienda Aurora"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `catalogo.txt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add catalogo.txt && git commit -m "feat: agregar catalogo inicial de Tienda Aurora"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `catalogo.txt`:
 
@@ -221,7 +239,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.gitignore` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add .gitignore && git commit -m "chore: agregar reglas iniciales en .gitignore"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.gitignore` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add .gitignore && git commit -m "chore: agregar reglas iniciales en .gitignore"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `.gitignore`:
 

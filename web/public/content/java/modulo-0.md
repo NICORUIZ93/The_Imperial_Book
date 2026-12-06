@@ -52,6 +52,29 @@ flowchart LR
 > Respuesta: `false`. Porque `==` compara si apuntan a la **misma dirección de memoria**, no si tienen el mismo texto. Para contenido usa siempre `a.equals(b)`.
 
 > **Consejo de comunidad y producción:** Creadores como **Amigoscode** y seniors de Java en Reddit insisten en dos hábitos de oro desde el día 1: escribe pruebas pequeñas con JUnit apenas aprendas métodos, y domina colecciones (`List`, `Map`, `Set`) + `Optional` antes de saltar a Spring Boot. Referentes en YouTube: [Amigoscode](https://www.youtube.com/@amigoscode) · [MoureDev](https://www.youtube.com/@mouredev).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **JDK 25 LTS (Eclipse Temurin), Git y Gradle/VS Code** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id EclipseAdoptium.Temurin.25.JDK Git.Git` |
+| **macOS** (Terminal + Homebrew) | `brew install --cask temurin@25 && brew install git` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y curl zip git && curl -s "https://get.sdkman.io" | bash` |
+
+**Verificación rápida en tu terminal:**
+```bash
+java --version && javac --version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+#### Evolución moderna (Java 1.0 → Java 25 LTS) y Patrón Observer
+- **Hoja de ruta de versiones:** de las clases básicas y colecciones (Java 1.0–5) a Lambdas/Streams (Java 8), `var` y HTTP Client (Java 11), `record`/`sealed` (Java 17), **Virtual Threads** y Pattern Matching (Java 21) hasta las mejoras de productividad, rendimiento y concurrencia estructurada de **Java 25 LTS**.
+- **Patrón Observer en arquitectura Java:** desacopla un emisor de eventos (*Subject*) de múltiples suscriptores (*Listeners*) mediante una interfaz funcional (`Consumer<Evento>`), evitando dependencias circulares antes de saltar a eventos de Spring o Kafka.
+
 </details>
 
 <details>

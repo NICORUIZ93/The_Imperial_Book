@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `compose.master.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit`, `nginx/default.conf`, `secrets/db_password.txt` · Comando para probarlo: `docker compose -f compose.master.yaml config --quiet && echo "compose.master.yaml 100% valido"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `compose.master.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `app/Dockerfile.buildkit`, `nginx/default.conf`, `secrets/db_password.txt` · Comando para probarlo: `docker compose -f compose.master.yaml config --quiet && echo "compose.master.yaml 100% valido"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `compose.master.yaml`:
 
@@ -161,7 +161,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `26_verificar_master.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `compose.master.yaml` · Comando para probarlo: `bash 26_verificar_master.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `26_verificar_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `compose.master.yaml` · Comando para probarlo: `bash 26_verificar_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `26_verificar_master.sh`:
 
@@ -240,7 +240,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/docker/aurora-ops`: `26_verificar_master.sh`, `.github/workflows/docker-ci.yml` · Comando para probarlo: `test -f README.md && echo "Proyecto final Docker completo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Ops (aurora-ops)** · Carpeta única `~/labs/docker/aurora-ops` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/docker/aurora-ops`: `26_verificar_master.sh`, `.github/workflows/docker-ci.yml` · Comando para probarlo: `test -f README.md && echo "Proyecto final Docker completo"`.
 
 Asegúrate de estar dentro de `~/labs/docker/aurora-ops` y crea o actualiza `README.md`:
 

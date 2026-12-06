@@ -39,7 +39,7 @@ flowchart BT
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Apuntar el campo `Location` de una tabla Glue a un archivo individual (`s3://bucket/datos/archivo.json`) en vez de a un **prefijo/carpeta** (`s3://rutaflow-ubicaciones-historico/`): Athena/Hive espera un directorio S3 y falla o lee cero filas si apuntas a un objeto único. También es un error habitual olvidar configurar el `SerDe` correcto (por ejemplo `org.openx.data.jsonserde.JsonSerDe` para líneas JSON) o poner la carpeta `resultados/` de salida de Athena dentro del mismo prefijo escaneado por la tabla, provocando que Athena lea sus propios CSV de resultados como si fueran datos nuevos.
 
@@ -105,7 +105,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar `aws glue get-table` o una consulta `SELECT` en Athena inmediatamente después de `aws glue start-crawler` sin esperar a que el estado regrese a `READY`: fallará con `EntityNotFoundException` o leerá el esquema antiguo. Además, en AWS real los Glue Crawlers se facturan por DPU-hora (mínimo de 10 minutos por ejecución si no vigilas su frecuencia): ejecutar un crawler cada minuto sobre millones de archivos pequeños dispara la factura innecesariamente frente a particionar o añadir particiones con `ALTER TABLE ADD PARTITION`.
 
@@ -183,7 +183,7 @@ Si tus consultas casi siempre filtran por una misma columna (como la fecha), par
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Guardar los archivos en S3 bajo carpetas particionadas (`anio=2026/mes=10/dia=05/`), pero olvidar registrar las nuevas particiones en el Glue Catalog (mediante `MSCK REPAIR TABLE`, `ALTER TABLE ADD PARTITION` o Partition Projection): Athena devolverá **cero filas** aunque los archivos estén físicamente en S3. También es un error frecuente particionar con demasiada granularidad (por `conductorId` o por segundo), creando millones de archivos minúsculos de pocos KB donde la latencia de listar y abrir archivos en S3 destruye la ganancia del *pruning*.
 

@@ -28,7 +28,7 @@ Al finalizar este tema podrás: reconocer, mediante el caso real de sugerir repa
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar modelar recorridos de 3 o más saltos en DynamoDB mediante `Scan` encadenados o múltiples GSIs buscando latencia constante, o caer en el error inverso de usar un grafo costoso para simples búsquedas puntuales por ID de guía.
 ```bash
@@ -78,7 +78,7 @@ Al finalizar este tema podrás: crear el clúster real de Amazon Neptune en Floc
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Intentar abrir una sesión Gremlin contra el puerto devuelto inmediatamente después de `create-db-cluster` sin esperar a que el clúster alcance estado `available` y el contenedor Docker termine de iniciar, o intentar enviar consultas Gremlin directamente al endpoint de control de AWS CLI (`4566`) en lugar del puerto específico de Neptune.
 ```bash
@@ -132,7 +132,7 @@ Al finalizar este tema podrás: crear un dominio OpenSearch, indexar la descripc
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Esperar en AWS real que `create-domain` esté listo en segundos (un dominio real tarda 10–15 minutos en pasar de `Processing=true` a disponible), o asumir que el modo simulado soporta todas las consultas DSL avanzadas (fuzziness, pipelines de ingesta o agregaciones complejas) igual que un nodo OpenSearch real.
 ```bash
@@ -194,7 +194,7 @@ Al finalizar este tema podrás: mapear las tres preguntas operativas reales de R
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Escribir en DynamoDB, OpenSearch y Neptune de forma síncrona dentro del mismo endpoint HTTP sin compensación: si falla el tercer motor, los datos quedan desincronizados; en su lugar, escribe en la fuente de verdad y propaga cambios vía DynamoDB Streams o EventBridge.
 ```bash
@@ -269,7 +269,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Reducir resolución guardando únicamente el promedio (`avg`) y descartando `min`/`max`, lo que oculta picos peligrosos de corta duración (como una puerta abierta a `9.5 °C` dentro de una hora con promedio `5.1 °C`), o indexar solo por `instante` sin incluir la entidad (`camion`) al inicio del índice.
 

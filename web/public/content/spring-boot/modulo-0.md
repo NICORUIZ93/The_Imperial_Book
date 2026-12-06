@@ -52,6 +52,30 @@ flowchart LR
 > Respuesta: **No.** Spring aplica `@Transactional` mediante un proxy externo; una autollamada `this.metodo()` esquiva el proxy y la transacción se ignora silenciosamente.
 
 > **Consejo de comunidad y producción:** Es una de las preguntas #1 de entrevistas Java/Spring y uno de los bugs más frecuentes en foros: inyección por constructor + pruebas con Testcontainers + desactivar `OSIV` te colocan inmediatamente por encima del promedio junior. Referente en YouTube: [Amigoscode (Spring Boot)](https://www.youtube.com/@amigoscode).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **JDK 25 LTS, curl, Docker Desktop y Spring Boot CLI opcional** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id EclipseAdoptium.Temurin.25.JDK Docker.DockerDesktop Git.Git` |
+| **macOS** (Terminal + Homebrew) | `brew install --cask temurin@25 docker && brew install curl spring-io/tap/spring-boot` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y curl unzip git docker.io` |
+
+**Verificación rápida en tu terminal:**
+```bash
+java --version && docker --version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+#### Novedades clave de Spring Boot 4.2.0, CLI y Kafka Retry/DLT
+- **Spring Boot 4.2.0:** adopta **`RestClient`** y **`RestTestClient`** (reemplazando definitivamente los obsoletos `RestTemplate` y `TestRestTemplate`), soporte moderno **AMQP 1.0** con RabbitMQ, convenciones semánticas **OpenTelemetry**, **Cloud Native Buildpacks** sobre Ubuntu 26.04 con caché compartida y arranque JAR más rápido.
+- **Spring Boot CLI:** permite inicializar o prototipar proyectos desde la terminal sin salir al navegador (`spring init --dependencies=web,actuator demo-app`).
+- **Resiliencia en Kafka:** usa `@RetryableTopic` con reintentos exponenciales no bloqueantes y `@DltHandler` (Dead Letter Topic) para aislar mensajes venenosos sin detener la partición.
+
 </details>
 
 <details>
@@ -149,7 +173,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/HolaController.java` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/java/com/aurora/api/web/HolaController.java` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts` · Comando para probarlo: `./gradlew compileJava`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -244,7 +268,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/resources/application.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts`, `src/main/java/com/aurora/api/web/HolaController.java` · Comando para probarlo: `./gradlew test`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta única `~/labs/spring-boot/aurora-api` · Archivo que creas o editas ahora: `src/main/resources/application.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/spring-boot/aurora-api`: `gradlew`, `build.gradle.kts`, `src/main/java/com/aurora/api/web/HolaController.java` · Comando para probarlo: `./gradlew test`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 

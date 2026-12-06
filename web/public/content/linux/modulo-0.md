@@ -51,6 +51,24 @@ flowchart TD
 > Respuesta: Porque se expande a `rm -rf /*` (la raíz del sistema). Por eso todo script profesional arranca con `set -euo pipefail` (falla si una variable no existe) y usa siempre comillas `"${TEMP_DIR:?}"`.
 
 > **Consejo de comunidad y producción:** Consejo de oro de sysadmins y DevOps en foros: dominar apenas 15 comandos bien combinados (`ls`, `find`, `grep`, `awk`, `sed`, `ps`, `ss`, `curl`, `systemctl`, `journalctl`, `chmod`, `ssh`) resuelve el 90 % de incidentes reales en servidores.
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Terminal UNIX (WSL2 Ubuntu en Windows, Terminal en macOS o terminal nativa en Linux)** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `wsl --install -d Ubuntu   # Reinicia Windows y abre Ubuntu desde el menú Inicio` |
+| **macOS** (Terminal + Homebrew) | `brew install coreutils grep gawk tree   # macOS ya incluye zsh/bash nativo` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y curl tree htop net-tools` |
+
+**Verificación rápida en tu terminal:**
+```bash
+uname -a && bash --version | head -n 1
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
 </details>
 
 <details>
@@ -143,7 +161,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `datos/productos.csv` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `datos/` · Comando para probarlo: `cp datos/productos.csv datos/copia.csv && mv datos/copia.csv datos/respaldo.csv && rm datos/respaldo.csv && ls -1 datos/`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `datos/productos.csv` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `datos/` · Comando para probarlo: `cp datos/productos.csv datos/copia.csv && mv datos/copia.csv datos/respaldo.csv && rm datos/respaldo.csv && ls -1 datos/`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `datos/productos.csv`:
 
@@ -224,7 +242,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `logs/aurora.log` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `logs/` · Comando para probarlo: `head -n 2 logs/aurora.log && echo "---" && tail -n 2 logs/aurora.log && wc -l logs/aurora.log`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `logs/aurora.log` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `logs/` · Comando para probarlo: `head -n 2 logs/aurora.log && echo "---" && tail -n 2 logs/aurora.log && wc -l logs/aurora.log`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `logs/aurora.log`:
 

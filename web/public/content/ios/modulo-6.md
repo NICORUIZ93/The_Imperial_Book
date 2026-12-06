@@ -1657,7 +1657,7 @@ cuando cambian el interruptor o la búsqueda, y con ella la consulta.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Predicados en Linux
 Crea `Tema2PredicadosTests.swift` y ejecútalo con `swift test --filter Tema2PredicadosTests`.
@@ -1988,7 +1988,7 @@ módulo se mantiene `.cascade` y la regla de negocio iría en la acción de borr
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Declara las relaciones
 En `EsquemaV2`, agrega `Conductor` y las relaciones con sus reglas.
@@ -2634,7 +2634,7 @@ orden: no hace falta (ni conviene) escribir una etapa directa de la 1 a la 3.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-6` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-6` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Versiona el JSON
 Crea `VersionesJSON.swift` y `Tema4VersionesTests.swift` y ejecútalos con `swift test --filter Tema4VersionesTests`.

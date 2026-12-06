@@ -909,7 +909,7 @@ puede durar más de 100.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Simula el tecleo
 `tecleo` ya está en `Publicadores.swift` (Tema 1), junto con `consultasConRebote` y `servidor`.
@@ -1490,7 +1490,7 @@ retendría a sí mismo.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el *view model*
 Crea `BuscadorCombine.swift` en la app y `VistasBuscador.swift` con `VistaBuscadorCombine`.
@@ -2092,7 +2092,7 @@ espera y entrega. Entregar en el ciclo sería no tener rebote.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-7` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-7` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe los operadores
 Crea `Rebote.swift` en `nucleo/` con `conRebote`, `sinRepetidos` y `teclear`.

@@ -45,7 +45,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/06_rabbitmq_router.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `src/05_pubsub_bus.mjs` · Comando para probarlo: `node src/06_rabbitmq_router.mjs`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `src/06_rabbitmq_router.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `src/05_pubsub_bus.mjs` · Comando para probarlo: `node src/06_rabbitmq_router.mjs`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `src/06_rabbitmq_router.mjs`:
 
@@ -130,7 +130,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docker-compose.rabbitmq.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `package.json` · Comando para probarlo: `test -f docker-compose.rabbitmq.yml && grep -q "rabbitmq-diagnostics" docker-compose.rabbitmq.yml && echo "Compose RabbitMQ listo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docker-compose.rabbitmq.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `package.json` · Comando para probarlo: `test -f docker-compose.rabbitmq.yml && grep -q "rabbitmq-diagnostics" docker-compose.rabbitmq.yml && echo "Compose RabbitMQ listo"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docker-compose.rabbitmq.yml`:
 
@@ -219,7 +219,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/rabbitmq-ack-qos.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/mensajeria/aurora-msg`: `docker-compose.rabbitmq.yml` · Comando para probarlo: `test -f docs/rabbitmq-ack-qos.md && echo "Politica AMQP lista"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Mensajería (aurora-msg)** · Carpeta única `~/labs/mensajeria/aurora-msg` · Archivo que creas o editas ahora: `docs/rabbitmq-ack-qos.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/mensajeria/aurora-msg`: `docker-compose.rabbitmq.yml` · Comando para probarlo: `test -f docs/rabbitmq-ack-qos.md && echo "Politica AMQP lista"`.
 
 Asegúrate de estar dentro de `~/labs/mensajeria/aurora-msg` y crea o actualiza `docs/rabbitmq-ack-qos.md`:
 

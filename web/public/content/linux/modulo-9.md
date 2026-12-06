@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `systemd/aurora-api.service` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `scripts/` · Comando para probarlo: `test -f systemd/aurora-api.service && echo "Unidad systemd endurecida lista"`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `systemd/aurora-api.service` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/` · Comando para probarlo: `test -f systemd/aurora-api.service && echo "Unidad systemd endurecida lista"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -142,7 +142,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/chuleta-journalctl.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `systemd/aurora-api.service` · Comando para probarlo: `test -f docs/chuleta-journalctl.md && echo "Chuleta journalctl lista"`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/chuleta-journalctl.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `systemd/aurora-api.service` · Comando para probarlo: `test -f docs/chuleta-journalctl.md && echo "Chuleta journalctl lista"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/chuleta-journalctl.md`:
 
@@ -221,7 +221,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/20_limites_shell.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `systemd/aurora-api.service` · Comando para probarlo: `bash scripts/20_limites_shell.sh`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/20_limites_shell.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `systemd/aurora-api.service` · Comando para probarlo: `bash scripts/20_limites_shell.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/20_limites_shell.sh`:
 

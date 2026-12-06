@@ -954,7 +954,7 @@ inmediato y la función devuelve ya.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el grupo
 Crea `Estructurada.swift` con `detallesDeRuta`.
@@ -1427,7 +1427,7 @@ comprobación y la reserva quedan juntas por fuerza; el actor permite el `await`
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe los contadores
 Crea `Bodega.swift` con `ContadorInseguro`, `ContadorSeguro` y `contarEnParalelo`, y ejecuta
@@ -2299,7 +2299,7 @@ el `await` de una función que corre en otro lado (`@concurrent`).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el cálculo y el latido
 Crea `Calculo.swift` y `Demo4Congela.swift`, y ejecuta `swift run -q Demos congela`.
@@ -2870,7 +2870,7 @@ asignó el closure, que no imprimió nada. La limpieza del productor se perderí
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-4` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-4` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe la fuente
 Crea `Posiciones.swift` con `Posicion`, `Bitacora` y `posicionesDeLaMoto`.

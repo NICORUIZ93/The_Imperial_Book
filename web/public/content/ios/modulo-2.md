@@ -915,7 +915,7 @@ campo `paquetes`.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe la entrega
 Crea `Entrega.swift` y sus pruebas en el núcleo; ejecuta `swift test`.
@@ -1699,7 +1699,7 @@ almacenada aparte.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El modelo y el rastreo
 Crea `RutaDelDia.swift` y `Rastreo/main.swift`; ejecuta `swift build` y `.build/debug/Rastreo`.
@@ -2306,7 +2306,7 @@ más cerca que `PantallaEntorno`.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-2` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-2` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La unidad en el núcleo
 Crea `UnidadPeso.swift` y su prueba; ejecuta `swift test`.

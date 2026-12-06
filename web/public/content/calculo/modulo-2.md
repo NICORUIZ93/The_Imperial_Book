@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/07_limites.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/06_trigonometria.mjs` · Comando para probarlo: `node src/07_limites.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/07_limites.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/06_trigonometria.mjs` · Comando para probarlo: `node src/07_limites.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/07_limites.mjs`:
 
@@ -124,7 +124,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/08_biseccion.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/07_limites.mjs` · Comando para probarlo: `node src/08_biseccion.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/08_biseccion.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/07_limites.mjs` · Comando para probarlo: `node src/08_biseccion.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/08_biseccion.mjs`:
 
@@ -206,7 +206,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `docs/limites-clave.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `docs/` · Comando para probarlo: `test -f docs/limites-clave.md && echo "Limites fundamentales listos"`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `docs/limites-clave.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `docs/` · Comando para probarlo: `test -f docs/limites-clave.md && echo "Limites fundamentales listos"`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `docs/limites-clave.md`:
 
@@ -244,5 +244,8 @@ Si \(\lim_{n \to \infty} \frac{f(n)}{g(n)} = 0\), ¿qué nos dice eso sobre la v
 **Respuesta esperada:** Que g(n) crece estrictamente más rápido que f(n) a medida que n tiende a infinito
 
 </details>
+
+
+> **Problema real de agilidad:** Calcula \(\lim_{x\to 1}\frac{\sin(x - 1)}{2x^2 - 7x + 5}\). Al evaluar en \(x=1\) da \(0/0\). Factoriza el denominador: \(2x^2 - 7x + 5 = (2x - 5)(x - 1)\). Separa \(\frac{\sin(x-1)}{x-1} \cdot \frac{1}{2x-5}\): cuando \(x\to 1\), el primer factor tiende a \(1\) y el segundo a \(\frac{1}{-3}\), dando exactamente **\(-\frac{1}{3}\)**.
 
 > **Hacia dónde vamos:** Ya tienes listo *Evaluador numérico de límites bilaterales e indeterminaciones en src/07_limites.mjs* dentro de `~/labs/calculo/aurora-calc`. En el [Módulo 3: La Derivada](/curso/calculo/3) continuaremos sobre estos mismos archivos para avanzar a **La Derivada: velocidad instantánea, pendiente tangente y reglas básicas**.

@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `13_practica_restore.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `catalogo.txt` · Comando para probarlo: `bash 13_practica_restore.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `13_practica_restore.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `catalogo.txt` · Comando para probarlo: `bash 13_practica_restore.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `13_practica_restore.sh`:
 
@@ -123,7 +123,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `14_practica_revert.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `envios.txt` · Comando para probarlo: `bash 14_practica_revert.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `14_practica_revert.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `envios.txt` · Comando para probarlo: `bash 14_practica_revert.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `14_practica_revert.sh`:
 
@@ -204,7 +204,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `15_ver_reflog.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `14_practica_revert.sh` · Comando para probarlo: `bash 15_ver_reflog.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `15_ver_reflog.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `14_practica_revert.sh` · Comando para probarlo: `bash 15_ver_reflog.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `15_ver_reflog.sh`:
 

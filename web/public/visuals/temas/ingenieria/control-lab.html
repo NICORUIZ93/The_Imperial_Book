@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Simulador Interactivo · Control Moderno (Plano s, 2.º Orden, PID y Lugar de las Raíces)</title>
+<style>
+:root {
+  --bg: #0c0f1a; --surface: #131827; --card: #182034; --text: #f1f5f9; --muted: #94a3b8;
+  --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --err: #fb7185; --border: rgba(148,163,184,0.22);
+}
+:root[data-theme="light"] {
+  --bg: #f8fafc; --surface: #ffffff; --card: #f1f5f9; --text: #0f172a; --muted: #475569;
+  --accent: #1d4ed8; --ok: #059669; --warn: #b45309; --err: #dc2626; --border: #cbd5e1;
+}
+:root[data-theme="sepia"] {
+  --bg: #f5eedf; --surface: #fcf7ec; --card: #efe5cf; --text: #271b0e; --muted: #6b5439;
+  --accent: #b45309; --ok: #15803d; --warn: #a16207; --err: #b91c1c; --border: #d4c4a2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px 16px; background: var(--bg); color: var(--text); font: 400 13.5px/1.5 -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", sans-serif; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; margin-bottom: 10px; }
+.head h1 { margin: 0; font-size: 15.5px; font-weight: 700; }
+.head p { margin: 0; font-size: 12px; color: var(--muted); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+button { cursor: pointer; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 600 12px/1.2 inherit; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+:root:not([data-theme="light"]):not([data-theme="sepia"]) button.active { color: #04131c; }
+.panel { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px 14px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 12px; }
+.card { border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 10px 12px; }
+.ctrl { margin: 8px 0; }
+.ctrl label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 3px; }
+.ctrl input[type="range"] { width: 100%; accent-color: var(--accent); }
+.kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin-top: 10px; }
+.kpi div { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+.kpi small { display: block; color: var(--muted); font-size: 10.5px; text-transform: uppercase; }
+.kpi strong { font-size: 13.5px; color: var(--accent); font-family: ui-monospace, monospace; }
+.view { display: none; }
+.view.active { display: block; }
+svg { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>Simulador de Control (Ogata) · Plano s, 2.º Orden, PID y Lugar de las Raíces</h1>
+  <p>Mueve los polos y las ganancias para ver al instante estabilidad, sobreimpulso M<sub>p</sub>, error estacionario y trayectorias</p>
+</div>
+<div class="tabs">
+  <button class="active" data-tab="splane">1. Plano s y Estabilidad</button>
+  <button data-tab="step2">2. Escalón 2.º Orden (ζ, ωₙ)</button>
+  <button data-tab="pid">3. Controlador PID en Vivo</button>
+  <button data-tab="rlocus">4. Lugar de las Raíces (K)</button>
+</div>
+
+<section class="view active panel" id="tab-splane">
+  <div class="grid2">
+    <div class="card">
+      <div class="ctrl"><label>Parte real σ <strong id="spSigV">-1.5</strong></label><input id="spSig" type="range" min="-4" max="2" step="0.1" value="-1.5"></div>
+      <div class="ctrl"><label>Parte imaginaria ±ω<sub>d</sub> <strong id="spWdV">3.0</strong></label><input id="spWd" type="range" min="0" max="6" step="0.2" value="3.0"></div>
+      <div class="kpi">
+        <div><small>Polos</small><strong id="spPoles">-1.5 ± 3.0j</strong></div>
+        <div><small>Estabilidad</small><strong id="spStab">ESTABLE</strong></div>
+        <div><small>Envolvente</small><strong id="spEnv">e⁻¹·⁵ᵗ</strong></div>
+      </div>
+      <p class="note">Semiplano izquierdo (σ &lt; 0): decae y es estable. Eje jω (σ = 0): oscila sin morir. Semiplano derecho (σ &gt; 0): diverge e inestable.</p>
+    </div>
+    <div><svg id="svgSplane" viewBox="0 0 390 210"></svg></div>
+  </div>
+</section>
+
+<section class="view panel" id="tab-step2">
+  <div class="grid2">
+    <div class="card">
+      <div class="ctrl"><label>Amortiguamiento ζ <strong id="s2ZetaV">0.40</strong></label><input id="s2Zeta" type="range" min="0.05" max="1.6" step="0.05" value="0.40"></div>
+      <div class="ctrl"><label>Frecuencia natural ω<sub>n</sub> <strong id="s2WnV">4.0 rad/s</strong></label><input id="s2Wn" type="range" min="1" max="10" step="0.5" value="4.0"></div>
+      <div class="kpi">
+        <div><small>Sobreimpulso M<sub>p</sub></small><strong id="s2Mp">25.4 %</strong></div>
+        <div><small>Establec. t<sub>s</sub> (2%)</small><strong id="s2Ts">2.50 s</strong></div>
+        <div><small>Régimen</small><strong id="s2Type">Subamort.</strong></div>
+      </div>
+      <p class="note">G(s) = ω<sub>n</sub>² / (s² + 2ζω<sub>n</sub>s + ω<sub>n</sub>²). M<sub>p</sub> solo depende de ζ; t<sub>s</sub> ≈ 4/(ζω<sub>n</sub>).</p>
+    </div>
+    <div><svg id="svgStep2" viewBox="0 0 390 210"></svg></div>
+  </div>
+</section>
+
+<section class="view panel" id="tab-pid">
+  <div class="grid2">
+    <div class="card">
+      <div class="ctrl"><label>Proporcional K<sub>p</sub> <strong id="pKpV">4.0</strong></label><input id="pKp" type="range" min="0.5" max="15" step="0.5" value="4"></div>
+      <div class="ctrl"><label>Integral K<sub>i</sub> <strong id="pKiV">2.0</strong></label><input id="pKi" type="range" min="0" max="12" step="0.5" value="2"></div>
+      <div class="ctrl"><label>Derivativo K<sub>d</sub> <strong id="pKdV">1.0</strong></label><input id="pKd" type="range" min="0" max="6" step="0.2" value="1"></div>
+      <div class="kpi">
+        <div><small>Referencia</small><strong>1.00</strong></div>
+        <div><small>Valor final</small><strong id="pFinal">1.00</strong></div>
+        <div><small>Pico máximo</small><strong id="pPeak">1.08</strong></div>
+      </div>
+      <p class="note">Planta simulada: G(s) = 1/(s² + 2s + 1). Prueba poner K<sub>i</sub>=0 para ver aparecer el error estacionario, y luego sube K<sub>i</sub> y K<sub>d</sub>.</p>
+    </div>
+    <div><svg id="svgPid" viewBox="0 0 390 210"></svg></div>
+  </div>
+</section>
+
+<section class="view panel" id="tab-rlocus">
+  <div class="grid2">
+    <div class="card">
+      <div class="ctrl"><label>Ganancia K <strong id="rlKV">5.0</strong></label><input id="rlK" type="range" min="0" max="30" step="0.5" value="5"></div>
+      <div class="kpi">
+        <div><small>Polo 1</small><strong id="rlP1">-2.0 + 1.0j</strong></div>
+        <div><small>Polo 2</small><strong id="rlP2">-2.0 - 1.0j</strong></div>
+        <div><small>Ruptura (K=4)</small><strong>s = -2</strong></div>
+      </div>
+      <p class="note">Sistema G(s) = K / (s(s+4)) → Ecuación característica s² + 4s + K = 0. Para K &lt; 4 polos reales; en K = 4 chocan en s = −2; para K &gt; 4 suben verticalmente.</p>
+    </div>
+    <div><svg id="svgRl" viewBox="0 0 390 210"></svg></div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const t = new URLSearchParams(location.search).get('theme');
+  if (t === 'light' || t === 'sepia' || t === 'dark') document.documentElement.dataset.theme = t;
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('tab-' + b.dataset.tab).classList.add('active');
+  }));
+
+  function updSplane() {
+    const s = +spSig.value, w = +spWd.value;
+    spSigV.textContent = s.toFixed(1); spWdV.textContent = w.toFixed(1);
+    spPoles.textContent = w > 0 ? `${s.toFixed(1)} ± ${w.toFixed(1)}j` : s.toFixed(1);
+    spEnv.textContent = `e^(${s.toFixed(1)}t)`;
+    if (s < -0.05) { spStab.textContent = 'ESTABLE'; spStab.style.color = 'var(--ok)'; }
+    else if (s <= 0.05) { spStab.textContent = 'MARGINAL'; spStab.style.color = 'var(--warn)'; }
+    else { spStab.textContent = 'INESTABLE'; spStab.style.color = 'var(--err)'; }
+    let pts = '';
+    for (let i = 0; i <= 90; i++) {
+      const tt = (i / 90) * 4;
+      const val = Math.max(-2.2, Math.min(2.2, Math.exp(s * tt) * Math.cos(w * tt)));
+      const x = 195 + (i / 90) * 180;
+      const y = 108 - val * 38;
+      pts += `${x.toFixed(1)},${y.toFixed(1)} `;
+    }
+    const px = 115 + (s / 4) * 75, py1 = 108 - (w / 6) * 75, py2 = 108 + (w / 6) * 75;
+    svgSplane.innerHTML = `
+      <rect x="20" y="25" width="95" height="165" fill="rgba(52,211,153,0.08)"/>
+      <rect x="115" y="25" width="60" height="165" fill="rgba(251,113,133,0.08)"/>
+      <line x1="115" y1="25" x2="115" y2="190" stroke="var(--muted)"/>
+      <line x1="20" y1="108" x2="175" y2="108" stroke="var(--muted)"/>
+      <text x="65" y="18" fill="var(--ok)" font-size="10" text-anchor="middle">Estable (σ&lt;0)</text>
+      <text x="148" y="18" fill="var(--err)" font-size="10" text-anchor="middle">Inest.</text>
+      <text x="${px.toFixed(1)}" y="${(py1+4).toFixed(1)}" fill="var(--accent)" font-size="14" font-weight="800" text-anchor="middle">×</text>
+      ${w > 0 ? `<text x="${px.toFixed(1)}" y="${(py2+4).toFixed(1)}" fill="var(--accent)" font-size="14" font-weight="800" text-anchor="middle">×</text>` : ''}
+      <line x1="195" y1="108" x2="378" y2="108" stroke="var(--muted)"/>
+      <text x="285" y="18" fill="currentColor" font-size="10.5" font-weight="700" text-anchor="middle">Respuesta temporal y(t)</text>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="${pts}"/>
+    `;
+  }
+  [spSig, spWd].forEach(e => e.addEventListener('input', updSplane));
+  updSplane();
+
+  function updStep2() {
+    const z = +s2Zeta.value, wn = +s2Wn.value;
+    s2ZetaV.textContent = z.toFixed(2); s2WnV.textContent = wn.toFixed(1) + ' rad/s';
+    const mp = z < 1 ? Math.exp(-Math.PI * z / Math.sqrt(1 - z * z)) * 100 : 0;
+    const ts = 4 / (Math.min(z, 1) * wn);
+    s2Mp.textContent = mp.toFixed(1) + ' %';
+    s2Ts.textContent = ts.toFixed(2) + ' s';
+    s2Type.textContent = z < 0.99 ? 'Subamort.' : (z <= 1.02 ? 'Crítico' : 'Sobreamort.');
+    let pts = '';
+    const tMax = Math.max(6, ts * 1.4);
+    for (let i = 0; i <= 100; i++) {
+      const tt = (i / 100) * tMax;
+      let yv = 1;
+      if (z < 1) {
+        const wd = wn * Math.sqrt(1 - z * z);
+        const phi = Math.acos(z);
+        yv = 1 - (Math.exp(-z * wn * tt) / Math.sqrt(1 - z * z)) * Math.sin(wd * tt + phi);
+      } else if (Math.abs(z - 1) < 1e-3) {
+        yv = 1 - Math.exp(-wn * tt) * (1 + wn * tt);
+      } else {
+        const sq = Math.sqrt(z * z - 1);
+        const r1 = wn * (z - sq), r2 = wn * (z + sq);
+        yv = 1 - (r2 * Math.exp(-r1 * tt) - r1 * Math.exp(-r2 * tt)) / (r2 - r1);
+      }
+      const x = 35 + (i / 100) * 340;
+      const y = 175 - Math.max(0, Math.min(2.0, yv)) * 75;
+      pts += `${x.toFixed(1)},${y.toFixed(1)} `;
+    }
+    svgStep2.innerHTML = `
+      <line x1="35" y1="100" x2="375" y2="100" stroke="var(--ok)" stroke-dasharray="4 4"/>
+      <text x="372" y="95" fill="var(--ok)" font-size="10" text-anchor="end">Referencia = 1.0</text>
+      <line x1="35" y1="22" x2="35" y2="175" stroke="var(--muted)"/>
+      <line x1="35" y1="175" x2="375" y2="175" stroke="var(--muted)"/>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${pts}"/>
+      <text x="205" y="198" fill="var(--muted)" font-size="10.5" text-anchor="middle">Tiempo t (0 → ${tMax.toFixed(1)} s)</text>
+    `;
+  }
+  [s2Zeta, s2Wn].forEach(e => e.addEventListener('input', updStep2));
+  updStep2();
+
+  function updPid() {
+    const kp = +pKp.value, ki = +pKi.value, kd = +pKd.value;
+    pKpV.textContent = kp.toFixed(1); pKiV.textContent = ki.toFixed(1); pKdV.textContent = kd.toFixed(1);
+    const dt = 0.02, steps = 400;
+    let y = 0, dy = 0, integ = 0, prevE = 1, peak = 0;
+    const ys = [];
+    for (let i = 0; i <= steps; i++) {
+      const e = 1 - y;
+      integ += e * dt;
+      const de = (e - prevE) / dt;
+      prevE = e;
+      const u = kp * e + ki * integ + kd * de;
+      const ddy = u - 2 * dy - y;
+      dy += ddy * dt;
+      y += dy * dt;
+      if (y > peak) peak = y;
+      ys.push(y);
+    }
+    pFinal.textContent = ys[ys.length - 1].toFixed(2);
+    pPeak.textContent = peak.toFixed(2);
+    let pts = '';
+    for (let i = 0; i <= steps; i += 4) {
+      const x = 35 + (i / steps) * 340;
+      const yy = 175 - Math.max(0, Math.min(2.0, ys[i])) * 75;
+      pts += `${x.toFixed(1)},${yy.toFixed(1)} `;
+    }
+    svgPid.innerHTML = `
+      <line x1="35" y1="100" x2="375" y2="100" stroke="var(--ok)" stroke-dasharray="4 4"/>
+      <line x1="35" y1="22" x2="35" y2="175" stroke="var(--muted)"/>
+      <line x1="35" y1="175" x2="375" y2="175" stroke="var(--muted)"/>
+      <polyline fill="none" stroke="var(--warn)" stroke-width="2.5" points="${pts}"/>
+      <text x="205" y="18" fill="currentColor" font-size="11" font-weight="700" text-anchor="middle">Respuesta PID en lazo cerrado (0 → 8 s)</text>
+    `;
+  }
+  [pKp, pKi, pKd].forEach(e => e.addEventListener('input', updPid));
+  updPid();
+
+  function updRl() {
+    const K = +rlK.value;
+    rlKV.textContent = K.toFixed(1);
+    const disc = 16 - 4 * K;
+    let p1, p2, x1, y1, x2, y2;
+    const mapX = re => 310 + re * 55;
+    const mapY = im => 105 - im * 16;
+    if (disc >= 0) {
+      const r1 = (-4 + Math.sqrt(disc)) / 2, r2 = (-4 - Math.sqrt(disc)) / 2;
+      p1 = r1.toFixed(2); p2 = r2.toFixed(2);
+      x1 = mapX(r1); y1 = mapY(0); x2 = mapX(r2); y2 = mapY(0);
+    } else {
+      const im = Math.sqrt(-disc) / 2;
+      p1 = `-2.00 + ${im.toFixed(2)}j`; p2 = `-2.00 - ${im.toFixed(2)}j`;
+      x1 = mapX(-2); y1 = mapY(im); x2 = mapX(-2); y2 = mapY(-im);
+    }
+    rlP1.textContent = p1; rlP2.textContent = p2;
+    svgRl.innerHTML = `
+      <line x1="310" y1="20" x2="310" y2="190" stroke="var(--muted)"/>
+      <line x1="30" y1="105" x2="360" y2="105" stroke="var(--muted)"/>
+      <line x1="${mapX(-4)}" y1="105" x2="${mapX(0)}" y2="105" stroke="var(--accent)" stroke-width="3"/>
+      <line x1="${mapX(-2)}" y1="22" x2="${mapX(-2)}" y2="188" stroke="var(--accent)" stroke-width="3"/>
+      <text x="${mapX(0)}" y="110" fill="var(--muted)" font-size="14" text-anchor="middle">×</text>
+      <text x="${mapX(-4)}" y="110" fill="var(--muted)" font-size="14" text-anchor="middle">×</text>
+      <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="5.5" fill="var(--warn)"/>
+      <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="5.5" fill="var(--warn)"/>
+      <text x="195" y="18" fill="currentColor" font-size="11" font-weight="700" text-anchor="middle">Lugar de las raíces: s² + 4s + K = 0</text>
+      <text x="${mapX(-4)}" y="125" fill="var(--muted)" font-size="10" text-anchor="middle">-4</text>
+      <text x="${mapX(-2)+14}" y="120" fill="var(--muted)" font-size="10">-2</text>
+      <text x="318" y="120" fill="var(--muted)" font-size="10">0</text>
+    `;
+  }
+  rlK.addEventListener('input', updRl);
+  updRl();
+})();
+</script>
+</body>
+</html>

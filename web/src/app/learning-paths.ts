@@ -13,7 +13,7 @@ export interface AcademyStage {
 export const ACADEMY_STAGES: AcademyStage[] = [
   {
     id: 'start', number: '01', title: 'Bases',
-    description: 'Entorno, programación, Git, terminal, datos, arquitectura y seguridad: lo que todo ingeniero usa sin importar el lenguaje.',
+    description: 'Entorno, programación, Git, terminal y datos: lo que todo ingeniero usa sin importar el lenguaje.',
     trackIds: ['foundations', 'git', 'linux', 'sql'],
   },
   {
@@ -23,23 +23,28 @@ export const ACADEMY_STAGES: AcademyStage[] = [
   },
   {
     id: 'applications', number: '03', title: 'Construcción de aplicaciones',
-    description: 'Elige una ruta web, backend o móvil y completa al menos un producto ejecutable.',
-    trackIds: ['spring-boot', 'node', 'angular', 'react', 'flutter', 'android', 'ios', 'kotlin-multiplatform'],
+    description: 'Elige una ruta backend, web (con maquetación profesional) o móvil y completa al menos un producto ejecutable.',
+    trackIds: ['spring-boot', 'node', 'angular', 'react', 'android', 'ios', 'flutter', 'kotlin-multiplatform'],
   },
   {
-    id: 'systems', number: '04', title: 'Arquitectura y sistemas distribuidos',
-    description: 'Cómo se diseñan, protegen y comunican los sistemas cuando dejan de caber en un solo proceso.',
-    trackIds: ['arquitectura', 'seguridad', 'mensajeria', 'microservicios'],
+    id: 'systems', number: '04', title: 'Arquitectura y microservicios',
+    description: 'Cómo diseñar, desacoplar y escalar sistemas distribuidos, con rutas independientes de cero a profesional en Spring Boot y Node.js.',
+    trackIds: ['arquitectura', 'mensajeria', 'spring-microservices', 'node-microservices'],
   },
   {
-    id: 'platform', number: '05', title: 'Infraestructura y operación',
-    description: 'Contenedores, orquestación, entrega continua, infraestructura como código, observabilidad y nube.',
+    id: 'platform', number: '05', title: 'Infraestructura, DevOps y Cloud',
+    description: 'Contenedores, orquestación, entrega continua, infraestructura como código, observabilidad y nube local.',
     trackIds: ['docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'cloud'],
   },
   {
-    id: 'engineering', number: '06', title: 'Ingeniería especializada',
-    description: 'Itinerarios independientes con sus propios prerrequisitos matemáticos y técnicos.',
-    trackIds: ['calculo', 'control-1'],
+    id: 'security', number: '06', title: 'Seguridad y ciberseguridad',
+    description: 'Protección de aplicaciones (AppSec/OWASP) y ciberseguridad ofensiva y defensiva (Red Team + Blue Team).',
+    trackIds: ['seguridad', 'ciberseguridad'],
+  },
+  {
+    id: 'engineering', number: '07', title: 'Ingeniería: De cero a Ogata',
+    description: '90 módulos estrictamente lineales sin conocimientos previos: desde aritmética y circuitos hasta señales, automatización industrial y control moderno.',
+    trackIds: ['matematicas-base', 'calculo', 'circuitos-electronica', 'senales-sistemas', 'control-1'],
   },
 ];
 
@@ -53,25 +58,30 @@ export const TRACK_PREREQUISITES: Record<string, string[]> = {
   typescript: ['javascript'],
   kotlin: ['foundations'],
   'spring-boot': ['java', 'sql'],
-  node: ['javascript'],
+  node: ['javascript', 'sql'],
   angular: ['typescript'],
   react: ['javascript', 'typescript'],
-  flutter: ['foundations'],
   android: ['kotlin'],
   ios: ['foundations'],
-  'kotlin-multiplatform': ['android'],
-  arquitectura: ['java', 'sql'],
-  seguridad: ['foundations'],
+  flutter: ['foundations'],
+  'kotlin-multiplatform': ['kotlin', 'android'],
+  arquitectura: ['foundations', 'sql'],
   mensajeria: ['arquitectura'],
-  microservicios: ['arquitectura'],
+  'spring-microservices': ['spring-boot', 'arquitectura'],
+  'node-microservices': ['node', 'typescript', 'arquitectura'],
   docker: ['linux'],
   kubernetes: ['docker'],
   cicd: ['git', 'docker'],
-  iac: ['linux'],
+  iac: ['linux', 'docker'],
   observabilidad: ['docker'],
-  cloud: ['docker'],
-  'control-1': ['calculo'],
-  calculo: [],
+  cloud: ['linux', 'docker'],
+  seguridad: ['foundations', 'linux'],
+  ciberseguridad: ['linux'],
+  'matematicas-base': [],
+  calculo: ['matematicas-base'],
+  'circuitos-electronica': ['matematicas-base', 'calculo'],
+  'senales-sistemas': ['calculo', 'circuitos-electronica'],
+  'control-1': ['senales-sistemas'],
 };
 
 /** Rutas: recorridos que encadenan cursos en orden. No tienen contenido propio. */
@@ -83,12 +93,14 @@ export interface LearningRoute {
 }
 
 export const LEARNING_ROUTES: LearningRoute[] = [
-  { id: 'devops', title: 'DevOps', description: 'De la terminal a un servicio desplegado, observado y recuperable (complementado por Cloud Local).', trackIds: ['linux', 'git', 'docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'cloud'] },
-  { id: 'backend-java', title: 'Backend Java', description: 'De Java y SQL a microservicios Spring Boot en producción.', trackIds: ['foundations', 'git', 'sql', 'java', 'spring-boot', 'arquitectura', 'mensajeria', 'microservicios', 'docker', 'kubernetes'] },
-  { id: 'backend-node', title: 'Backend Node', description: 'De JavaScript y TypeScript a microservicios Node.js en producción.', trackIds: ['foundations', 'git', 'javascript', 'typescript', 'sql', 'node', 'arquitectura', 'mensajeria', 'microservicios', 'docker'] },
-  { id: 'frontend', title: 'Frontend', description: 'Bases compartidas (JS + TS) antes de elegir especialización en Angular o React.', trackIds: ['javascript', 'typescript', 'angular', 'react'] },
-  { id: 'movil', title: 'Móvil', description: 'Elige ruta nativa (Kotlin/Android o Swift/iOS) o multiplataforma (KMP o Flutter).', trackIds: ['kotlin', 'android', 'kotlin-multiplatform', 'flutter', 'ios'] },
-  { id: 'control', title: 'Ingeniería y control', description: 'Del cálculo diferencial y transformada de Laplace al modelado y diseño PID.', trackIds: ['calculo', 'control-1'] },
+  { id: 'backend-java', title: 'Backend Java y Microservicios Spring', description: 'De fundamentos, Java y SQL a microservicios Spring Boot en producción.', trackIds: ['foundations', 'git', 'linux', 'sql', 'java', 'spring-boot', 'arquitectura', 'mensajeria', 'spring-microservices', 'docker', 'kubernetes'] },
+  { id: 'backend-node', title: 'Backend Node.js y Microservicios', description: 'De JavaScript y TypeScript a microservicios Node.js escalables.', trackIds: ['foundations', 'git', 'linux', 'javascript', 'typescript', 'sql', 'node', 'arquitectura', 'mensajeria', 'node-microservices', 'docker', 'kubernetes'] },
+  { id: 'frontend', title: 'Frontend Moderno', description: 'Maquetación profesional, JavaScript y TypeScript antes de Angular o React.', trackIds: ['foundations', 'git', 'javascript', 'typescript', 'angular', 'react'] },
+  { id: 'fullstack-js', title: 'Full-Stack Web (JS/TS)', description: 'De cero a aplicaciones completas con React, Node.js, SQL y contenedores.', trackIds: ['foundations', 'git', 'javascript', 'typescript', 'sql', 'node', 'react', 'docker'] },
+  { id: 'movil', title: 'Desarrollo Móvil', description: 'Elige ruta nativa (Kotlin/Android o Swift/iOS) o multiplataforma (KMP o Flutter).', trackIds: ['foundations', 'git', 'kotlin', 'android', 'kotlin-multiplatform', 'flutter', 'ios'] },
+  { id: 'devops', title: 'DevOps, Plataforma y Cloud', description: 'De la terminal a servicios desplegados, observados y recuperables con Cloud Local.', trackIds: ['foundations', 'linux', 'git', 'docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'cloud'] },
+  { id: 'seguridad-ruta', title: 'Seguridad y Ciberseguridad', description: 'De fundamentos y Linux a AppSec (OWASP), Red Team, Blue Team (SOC) y respuesta a incidentes.', trackIds: ['foundations', 'linux', 'git', 'seguridad', 'ciberseguridad', 'docker', 'observabilidad'] },
+  { id: 'control', title: 'Ingeniería: De cero a Ogata', description: '90 módulos lineales desde cero absoluto: matemáticas base, cálculo, circuitos/electrónica, señales/PLC y Control Ogata.', trackIds: ['matematicas-base', 'calculo', 'circuitos-electronica', 'senales-sistemas', 'control-1'] },
 ];
 
 const ORDER = ACADEMY_STAGES.flatMap(stage => stage.trackIds);

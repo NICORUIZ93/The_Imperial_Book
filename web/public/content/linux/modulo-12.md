@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/23_ops_master.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `scripts/07_awk_inventario.sh`, `scripts/13_backup_checksum.sh`, `scripts/22_auditoria_permisos.sh` · Comando para probarlo: `bash scripts/23_ops_master.sh`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/23_ops_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/07_awk_inventario.sh`, `scripts/13_backup_checksum.sh`, `scripts/22_auditoria_permisos.sh` · Comando para probarlo: `bash scripts/23_ops_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/23_ops_master.sh`:
 
@@ -130,7 +130,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `scripts/23_ops_master.sh`, `systemd/aurora-backup.timer` · Comando para probarlo: `test -f README.md && bash scripts/23_ops_master.sh`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/23_ops_master.sh`, `systemd/aurora-backup.timer` · Comando para probarlo: `test -f README.md && bash scripts/23_ops_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `README.md`:
 
@@ -208,7 +208,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/24_triaje_rapido.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `scripts/23_ops_master.sh` · Comando para probarlo: `bash scripts/24_triaje_rapido.sh`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/24_triaje_rapido.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/23_ops_master.sh` · Comando para probarlo: `bash scripts/24_triaje_rapido.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/24_triaje_rapido.sh`:
 

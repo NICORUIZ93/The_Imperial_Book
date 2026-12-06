@@ -1053,7 +1053,7 @@ lista, así que la tarea termina en `URLError.cancelled` (−999).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El servidor con certificado propio
 Crea `tls_local.sh` y `probar-tls`, y ejecuta el script. Guarda la huella que imprime.
@@ -1581,7 +1581,7 @@ aunque el sistema lo llame desde otro hilo.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Los registradores
 Crea `Registro.swift` y reemplaza en tu app cada `print` por un `Logger` con categoría y nivel.
@@ -2479,7 +2479,7 @@ Respuesta: el retroceso es 1·2² = 4 s, y con azar 0 se espera la mitad fija: 2
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-12` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-12` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Cola y política
 Crea `EnvioPendiente.swift` y `Reintentos.swift`, y las pruebas de `SincronizacionTests.swift` que no usan el

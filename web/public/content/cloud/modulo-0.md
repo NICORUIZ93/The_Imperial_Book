@@ -44,6 +44,48 @@ Al finalizar este tema podrás: navegar entre directorios desde la línea de com
 > Respuesta: **Siempre gana el `Deny` explícito.** En IAM el orden es: Deny explícito > Allow explícito > Deny implícito por defecto.
 
 > **Consejo de comunidad y producción:** **TechWorld with Nana** y arquitectos cloud en Reddit recalcan que probar en local (Floci/LocalStack) acelera 5× tu aprendizaje de IAM, S3, SQS y Lambda antes de tocar cuentas reales. Referente en YouTube: [TechWorld with Nana](https://www.youtube.com/@TechWorldwithNana).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Docker + Compose (para correr Floci local), AWS CLI v2, jq y curl** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id Docker.DockerDesktop Amazon.AWSCLI jqlang.jq` |
+| **macOS** (Terminal + Homebrew) | `brew install awscli jq curl && brew install --cask docker` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y docker.io docker-compose-v2 awscli jq curl` |
+
+**Verificación rápida en tu terminal:**
+```bash
+docker --version && aws --version && jq --version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+**Crea desde cero tu `docker-compose.yml` local para levantar Floci (cero archivos previos asumidos):**
+```bash
+mkdir -p ~/labs/cloud/aurora-cloud && cd ~/labs/cloud/aurora-cloud
+cat << 'EOF' > docker-compose.yml
+services:
+  floci:
+    image: hectorvent/floci:latest
+    container_name: floci-local
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      - FLOCI_STORAGE_MODE=memory
+    restart: unless-stopped
+EOF
+docker compose up -d && curl -s http://localhost:4566/_floci/health
+```
+
+
+[Laboratorio visual interactivo: Flujo Event-Driven en Floci Local (S3 → SQS → Lambda → DynamoDB)](/visuals/temas/cloud/floci-flujo-aws-lab.html)
+
+#### Floci vs `aws/aws-emulator` y Mapa AWS 2026
+- **Emulación local sin costos:** **Floci** te ofrece emulación multi-nube local (AWS, Azure y GCP en un solo contenedor Docker); como complemento emergente, AWS publicó el emulador open-source **`aws/aws-emulator`** (escrito en Rust, licencia CC0) enfocado en fidelidad de contratos para servicios puntuales como SQS, S3 y Secrets Manager. Practicar con ambos fortalece tu criterio sin gastar un centavo.
+- **Mapa AWS 2026 (14 estaciones y 6 rutas):** organiza tu carrera por bloques (Identidad IAM/Cognito → Red VPC/Route53 → Cómputo EC2/ECS/EKS/Lambda → Datos S3/RDS/DynamoDB → Mensajería SQS/SNS/EventBridge → Observabilidad CloudWatch/IaC) evitando los 3 errores más costosos en cuenta real: dejar la cuenta *root* sin MFA, olvidar un NAT Gateway encendido 24/7 y no configurar *AWS Budgets* con alertas desde el día 1.
+
 </details>
 
 <details>
@@ -122,7 +164,7 @@ Al finalizar este tema podrás: distinguir entre un servidor apagado (conexión 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Dejar el servidor escuchando únicamente en `127.0.0.1` dentro de un contenedor Docker o confundir `curl` de PowerShell (que es un alias de `Invoke-WebRequest`) con `curl.exe`, lo que cambia las banderas y el formato de salida al inspeccionar cabeceras `-i`.
 
@@ -198,7 +240,7 @@ Al finalizar este tema podrás: organizar tu aprendizaje cloud en una bitácora 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Guardar comandos sueltos sin anotar las variables de entorno activas ni el error exacto que se corrigió; cuando repites el ejercicio días después en otra terminal sin esas variables, el comando falla y no sabes por qué antes funcionaba.
 
@@ -236,7 +278,7 @@ Agrega una nueva entrada al final de `mi-ruta/bitacora.md` registrando el puerto
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: explicar el propósito de Floci como emulador cloud local frente a LocalStack, iniciar su contenedor y comprobar su endpoint de salud vía HTTP y JavaScript. Necesitas Docker Desktop abierto y una terminal. En la carpeta principal del proyecto ejecuta `docker --version`.
+Al finalizar este tema podrás: explicar el propósito de Floci como emulador cloud local frente a LocalStack, iniciar su contenedor y comprobar su endpoint de salud vía HTTP y JavaScript. Necesitas Docker Desktop abierto y una terminal. En tu carpeta de laboratorio ejecuta `docker --version`.
 
 > **Problema real:** Desarrollar y probar integraciones contra AWS real implica latencia de red, riesgo de facturación accidental por recursos olvidados y bloqueo entre desarrolladores que comparten una misma cuenta sandbox.
 
@@ -254,7 +296,7 @@ Al finalizar este tema podrás: explicar el propósito de Floci como emulador cl
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Lanzar comandos `aws` o scripts Node.js inmediatamente después de `docker compose up -d` antes de que el contenedor termine de inicializar su servidor HTTP, o olvidar que Docker Desktop debe estar ejecutándose en segundo plano.
 
@@ -288,7 +330,7 @@ Vuelve a iniciar `aws-local` con `docker compose up -d aws-local`, consulta `htt
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: identificar los servicios multi-nube emulados por Floci (AWS, Azure y GCP) y mapear qué proveedor y puerto atiende cada servicio en el Compose del proyecto. No necesitas instalar tres herramientas: el Compose del proyecto ya describe los tres servicios.
+Al finalizar este tema podrás: identificar los servicios multi-nube emulados por Floci (AWS, Azure y GCP) y mapear qué proveedor y puerto atiende cada servicio en el Compose del proyecto. No necesitas instalar tres herramientas: el archivo `docker-compose.yml` que creas en el Módulo 0 describe los tres servicios.
 
 > **Problema real:** En arquitecturas multi-nube o equipos con múltiples emuladores levantados simultáneamente, enviar peticiones de Azure Blob o Cloud Storage al puerto de AWS S3 (`4566`) produce errores de firma o formato difíciles de diagnosticar si no tienes claro el mapa de puertos.
 
@@ -306,7 +348,7 @@ Al finalizar este tema podrás: identificar los servicios multi-nube emulados po
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Asumir que el puerto `4566` responde automáticamente con la API de Azure Blob Storage o Google Cloud Storage; cada cliente o CLI debe apuntar al puerto específico asignado a su proveedor en el archivo Compose.
 
@@ -333,7 +375,7 @@ Ejecuta `docker compose config --services` y verifica también los puertos publi
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: distinguir qué comportamientos valida fielmente un emulador local (contratos de API, rutas, serialización) y qué aspectos requieren validación en la nube real (IAM estricto, latencia de red, límites y facturación). Necesitas la carpeta principal del proyecto y puedes hacer el ejercicio aunque Docker no esté instalado.
+Al finalizar este tema podrás: distinguir qué comportamientos valida fielmente un emulador local (contratos de API, rutas, serialización) y qué aspectos requieren validación en la nube real (IAM estricto, latencia de red, límites y facturación). Necesitas tu carpeta de laboratorio y puedes hacer el ejercicio aunque Docker no esté instalado.
 
 > **Problema real:** Confiar ciegamente en que "funcionó en local" lleva a fallos en producción cuando una política IAM deniega un `PutObject`, un cold start supera el timeout del cliente o un volumen de datos real dispara costos inesperados de transferencia.
 
@@ -351,7 +393,7 @@ Al finalizar este tema podrás: distinguir qué comportamientos valida fielmente
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Dar por probada la seguridad IAM o los tiempos de respuesta bajo carga porque el flujo pasó contra `localhost:4566`; en local muchas validaciones de permisos o cuotas son permisivas por defecto.
 
@@ -402,7 +444,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Ejecutar comandos `aws` sin pasar `--endpoint-url http://localhost:4566` (ni tener `AWS_ENDPOINT_URL` exportado), lo que intenta conectarse a AWS real y falla con `InvalidClientTokenId` o toca recursos equivocados si hay un perfil real configurado.
 
@@ -431,14 +473,14 @@ Actualiza `src/study-log.md` marcando `- Laboratorio: completado`, haz un segund
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: distinguir los modelos de servicio IaaS, PaaS y SaaS y consultar regiones y zonas de disponibilidad para fundamentar decisiones de latencia, costo y residencia de datos. Prerrequisitos: ten a mano la AWS CLI configurada contra el emulador local del curso (levántalo con `docker compose up -d aws-local` desde la carpeta principal del proyecto y exporta `AWS_ENDPOINT_URL=http://localhost:4566` junto con las credenciales `test` del laboratorio de este módulo) o una cuenta real en modo solo lectura.
+Al finalizar este tema podrás: distinguir los modelos de servicio IaaS, PaaS y SaaS y consultar regiones y zonas de disponibilidad para fundamentar decisiones de latencia, costo y residencia de datos. Prerrequisitos: ten a mano la AWS CLI configurada contra el emulador local del curso (levántalo con `docker compose up -d aws-local` desde tu carpeta de laboratorio y exporta `AWS_ENDPOINT_URL=http://localhost:4566` junto con las credenciales `test` del laboratorio de este módulo) o una cuenta real en modo solo lectura.
 
 > **Problema real:** Desplegar una aplicación en una sola Zona de Disponibilidad o elegir `us-east-1` por costumbre cuando tus usuarios y regulaciones exigen `sa-east-1` provoca caídas totales ante el fallo de un centro de datos o multas por residencia de datos.
 
 > **Modelo mental:** IaaS, PaaS y SaaS mueven la frontera de responsabilidad entre tú y el proveedor (desde administrar el sistema operativo hasta solo consumir el software), mientras que una Región agrupa geográficamente múltiples Zonas de Disponibilidad aisladas físicamente entre sí para tolerar fallos.
 
 #### LA IDEA EN UNA FRASE
-**Ten a mano la AWS CLI configurada contra el emulador local del curso (levántalo con docker compose up -d aws-local desde la carpeta principal del proyecto y exporta AWS_ENDPOINT_URL=http://localhost:4566 junto con las credenciales test del laboratorio de este módulo) o una cuenta real en modo solo lectura.**
+**Ten a mano la AWS CLI configurada contra el emulador local del curso (levántalo con docker compose up -d aws-local desde tu carpeta de laboratorio y exporta AWS_ENDPOINT_URL=http://localhost:4566 junto con las credenciales test del laboratorio de este módulo) o una cuenta real en modo solo lectura.**
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -465,7 +507,7 @@ flowchart TB
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube con Floci (aurora-cloud)** · Carpeta viva `~/labs/cloud/aurora-cloud` · Estado previo: continúas sobre tu carpeta viva `~/labs/cloud/aurora-cloud` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 > **Trampa común:** Crear recursos en una región distinta a la configurada en `AWS_DEFAULT_REGION` y luego creer que "desaparecieron" porque las consultas posteriores apuntan a otra región, o no considerar que los precios y servicios disponibles varían de una región a otra.
 

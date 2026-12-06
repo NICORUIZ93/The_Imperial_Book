@@ -44,7 +44,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/drift-e-import.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `.github/workflows/iac-ci.yml` · Comando para probarlo: `test -f docs/drift-e-import.md && echo "Guia drift e import lista"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/drift-e-import.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `.github/workflows/iac-ci.yml` · Comando para probarlo: `test -f docs/drift-e-import.md && echo "Guia drift e import lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/drift-e-import.md`:
 
@@ -126,7 +126,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/refactor-moved.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `docs/drift-e-import.md` · Comando para probarlo: `test -f docs/refactor-moved.md && echo "Guia moved lista"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `docs/refactor-moved.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `docs/drift-e-import.md` · Comando para probarlo: `test -f docs/refactor-moved.md && echo "Guia moved lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `docs/refactor-moved.md`:
 
@@ -208,7 +208,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `tests/aurora.tftest.hcl` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `variables.tf`, `outputs.tf` · Comando para probarlo: `test -f tests/aurora.tftest.hcl && echo "Pruebas nativas IaC listas"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `tests/aurora.tftest.hcl` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `variables.tf`, `outputs.tf` · Comando para probarlo: `test -f tests/aurora.tftest.hcl && echo "Pruebas nativas IaC listas"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 

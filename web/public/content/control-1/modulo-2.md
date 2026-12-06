@@ -191,7 +191,7 @@ Respuesta: \(\mathcal{L}\{3e^{-2t}\}=3/(s+2)\), por linealidad. El polo sigue en
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Transformar una constante y una rampa
 Para \(f(t)=1\), la integral es \(\int_0^\infty e^{-st}dt=1/s\). Para \(f(t)=t\), se integra por partes y se obtiene \(1/s^2\). Ambos resultados valen para \(\operatorname{Re}(s)>0\).
@@ -443,7 +443,7 @@ Respuesta: \(\mathcal{L}\{e^{-4t}\}=1/(s+4)\), con un polo simple en \(-4\). La 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Leer la tabla por familias
 Agrupa las entradas en tres familias: potencias y escalones (\(1/s^n\)), exponenciales (\(1/(s+a)^n\)) y oscilaciones (\(\omega/(s^2+\omega^2)\) y \(s/(s^2+\omega^2)\)). Cada familia tiene una firma de polos distinta.
@@ -710,7 +710,7 @@ Respuesta: agrega \(5/(s+4)\) a la respuesta. Al transformar, \(\mathcal{L}\{\do
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Ordenar la transformación
 Para transformar una ecuación, sigue siempre el mismo orden: linealidad, derivadas, agrupar \(Y(s)\), despejar y descomponer. Ese orden evita saltarse condiciones iniciales.
@@ -964,7 +964,7 @@ Respuesta: porque \(sY(s)=s/(s^2+1)\) tiene polos en \(s=\pm j\), sobre el eje i
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Comprobar la condición antes del límite
 Escribe \(sY(s)\), factoriza el denominador y mira la parte real de cada polo. Solo si todos están a la izquierda, o hay un polo simple en el origen, el valor final es válido.

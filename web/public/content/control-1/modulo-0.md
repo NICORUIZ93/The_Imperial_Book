@@ -64,6 +64,27 @@ Respuesta: El Módulo 20 (Respuesta en frecuencia y diagramas de Bode).
 > Respuesta: **Inestable.** Su respuesta temporal incluye un término exponencial creciente \(e^{+2t}\) que diverge hacia infinito ante cualquier perturbación.
 
 > **Consejo de comunidad y producción:** El consejo #1 de estudiantes y profesores de Control: dibuja siempre primero la ubicación de los polos en el plano `s` (izquierda = amortiguado/estable, eje imaginario = oscila, derecha = explota) y comprueba tus ejercicios con `python-control`. Referente visual recomendado: [3Blue1Brown (Differential Equations)](https://www.youtube.com/@3blue1brown).
+
+[Simulador Interactivo de Control (Ogata): Plano s, 2.º Orden, PID y Lugar de las Raíces](/visuals/temas/ingenieria/control-lab.html)
+
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Python 3 con entorno virtual (.venv), SymPy, SciPy y Matplotlib** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id Python.Python.3.12 Git.Git` |
+| **macOS** (Terminal + Homebrew) | `brew install python git` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y python3 python3-venv python3-pip git` |
+
+**Verificación rápida en tu terminal:**
+```bash
+python3 --version && python3 -m pip --version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
 </details>
 
 <details>

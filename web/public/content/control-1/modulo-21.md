@@ -206,7 +206,7 @@ Respuesta: queda \(G(0)=-R_2/R_1=-10\). El condensador abierto elimina el camino
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Resolver el primer orden con retardo
 Con \(G(s)=2e^{-0{,}5s}/(3s+1)\), la salida ante un escalón unitario es cero hasta \(0{,}5\) s y después \(2(1-e^{-(t-0{,}5)/3})\). A los \(3\) s del retardo, alcanza el \(63\) %; a los \(9\) s, el \(95\) %.
@@ -505,7 +505,7 @@ Respuesta: porque el criterio simple supone un solo cruce de magnitud. Con vario
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Sintonizar el PID
 Con \(K_u=8\) y \(T_u=2\) s, aplica la tabla: \(K_p=4{,}8\), \(T_i=1\), \(T_d=0{,}25\). Convierte a la forma paralela para implementar: \(K_i=4{,}8\) y \(K_d=1{,}2\).

@@ -31,6 +31,16 @@ export const routes: Routes = [
     loadComponent: () => import('./catalog/curriculum-library').then(m => m.CurriculumStackComponent),
   },
   {
+    path: 'curso/microservicios',
+    redirectTo: 'curso/spring-microservices/overview',
+    pathMatch: 'full',
+  },
+  {
+    path: 'curso/microservicios/:moduleId',
+    redirectTo: 'curso/spring-microservices/overview',
+    pathMatch: 'full',
+  },
+  {
     path: 'curso/:trackId',
     loadComponent: () => import('./course/course-shell').then(m => m.CourseShellComponent),
     children: [

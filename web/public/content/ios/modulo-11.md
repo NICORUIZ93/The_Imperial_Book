@@ -1094,7 +1094,7 @@ primer cuadro, y el primer cuadro no llega hasta que `init` termina.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El catálogo
 Crea `Assets.xcassets` con `AppIcon` (una imagen de 1024 × 1024 y su variante oscura), `ColorInicio` y
@@ -1536,7 +1536,7 @@ TestFlight, no: TestFlight y la App Store requieren el Apple Developer Program.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Archiva
 Ejecuta en `app/` `xcodebuild archive -scheme Reparto -destination "generic/platform=iOS" -archivePath
@@ -2110,7 +2110,7 @@ prueba empieza cuando se aprueba. La podrán probar hasta 90 días desde que se 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-11` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-11` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El manifiesto
 Crea `App/PrivacyInfo.xcprivacy` (en Xcode: File › New › File › App Privacy) y valida su sintaxis con `plutil -lint`.

@@ -255,7 +255,7 @@ Respuesta: necesita cuatro, porque la ecuación es de orden cuatro. Conocer \(y\
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Pasar una ecuación de tercer orden a estados
 Toma \(y'''+6y''+11y'+6y=u\). Define \(x_1=y\), \(x_2=\dot y\), \(x_3=\ddot y\). Las derivadas quedan:
@@ -567,7 +567,7 @@ Respuesta: no necesariamente. El polo pudo cancelarse porque ese modo no es obse
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Construir una realización desde G(s)
 Para \(G(s)=4/(s^2+3s+2)\), la forma canónica controlable se lee directamente de los coeficientes: \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=[0,\ 4]^T\), \(C=[1,\ 0]\), \(D=0\). El coeficiente del numerador ocupa la entrada y los coeficientes del denominador, con signo cambiado, la última fila de \(A\).

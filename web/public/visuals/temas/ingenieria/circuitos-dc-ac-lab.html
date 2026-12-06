@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Simulador Interactivo · Circuitos DC, Transitorios RC y Resonancia AC/RLC</title>
+<style>
+:root {
+  --bg: #0c0f1a; --surface: #131827; --card: #182034; --text: #f1f5f9; --muted: #94a3b8;
+  --accent: #38bdf8; --accent-soft: rgba(56,189,248,0.14); --ok: #34d399; --warn: #fbbf24;
+  --err: #fb7185; --border: rgba(148,163,184,0.22); --code: #070911;
+}
+:root[data-theme="light"] {
+  --bg: #f8fafc; --surface: #ffffff; --card: #f1f5f9; --text: #0f172a; --muted: #475569;
+  --accent: #2563eb; --accent-soft: rgba(37,99,235,0.1); --ok: #059669; --warn: #b45309;
+  --err: #dc2626; --border: #cbd5e1; --code: #0f172a;
+}
+:root[data-theme="sepia"] {
+  --bg: #f5eedf; --surface: #fcf7ec; --card: #efe5cf; --text: #271b0e; --muted: #6b5439;
+  --accent: #b45309; --accent-soft: rgba(180,83,9,0.12); --ok: #15803d; --warn: #a16207;
+  --err: #b91c1c; --border: #d4c4a2; --code: #1f170e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px 16px; background: var(--bg); color: var(--text); font: 400 13.5px/1.5 -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", sans-serif; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; margin-bottom: 10px; }
+.head h1 { margin: 0; font-size: 15.5px; font-weight: 700; }
+.head p { margin: 0; font-size: 12px; color: var(--muted); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+button { cursor: pointer; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 600 12px/1.2 inherit; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+:root:not([data-theme="light"]):not([data-theme="sepia"]) button.active { color: #04131c; }
+.panel { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px 14px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start; }
+.card { border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 10px 12px; }
+.ctrl { margin: 8px 0; }
+.ctrl label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 3px; }
+.ctrl input[type="range"] { width: 100%; accent-color: var(--accent); }
+.kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+.kpi div { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+.kpi small { display: block; color: var(--muted); font-size: 10.5px; text-transform: uppercase; }
+.kpi strong { font-size: 14px; color: var(--accent); font-family: ui-monospace, monospace; }
+.view { display: none; }
+.view.active { display: block; }
+svg { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>Simulador de Ingeniería · Circuitos DC, Transitorios RC y Resonancia RLC</h1>
+  <p>Mueve los deslizadores y comprueba en tiempo real Ohm, divisores, carga exponencial y frecuencia de resonancia</p>
+</div>
+<div class="tabs">
+  <button class="active" data-tab="ohm">1. Ley de Ohm y Divisor</button>
+  <button data-tab="sp">2. Serie vs Paralelo</button>
+  <button data-tab="rc">3. Carga RC (τ = R·C)</button>
+  <button data-tab="rlc">4. Impedancia y Resonancia RLC</button>
+</div>
+
+<section class="view active panel" id="tab-ohm">
+  <div class="grid2">
+    <div class="card">
+      <div class="ctrl"><label>Voltaje fuente V<sub>in</sub> <strong id="vInVal">12 V</strong></label><input id="vIn" type="range" min="1" max="24" step="1" value="12"></div>
+      <div class="ctrl"><label>Resistencia R<sub>1</sub> <strong id="r1Val">1000 Ω</strong></label><input id="r1" type="range" min="100" max="10000" step="100" value="1000"></div>
+      <div class="ctrl"><label>Resistencia R<sub>2</sub> <strong id="r2Val">2000 Ω</strong></label><input id="r2" type="range" min="100" max="10000" step="100" value="2000"></div>
+      <div class="kpi">
+        <div><small>Corriente I</small><strong id="ohmI">4.00 mA</strong></div>
+        <div><small>V<sub>out</sub> (en R₂)</small><strong id="ohmVout">8.00 V</strong></div>
+        <div><small>Potencia total</small><strong id="ohmP">48.0 mW</strong></div>
+      </div>
+      <p class="note">Fórmula: I = V<sub>in</sub>/(R₁+R₂) · V<sub>out</sub> = V<sub>in</sub> · R₂/(R₁+R₂)</p>
+    </div>
+    <div>
+      <svg id="svgOhm" viewBox="0 0 380 200"></svg>
+    </div>
+  </div>
+</section>
+
+<section class="view panel" id="tab-sp">
+  <div class="grid2">
+    <div class="card">
+      <div class="ctrl"><label>Resistencia R<sub>A</sub> <strong id="raVal">100 Ω</strong></label><input id="ra" type="range" min="10" max="1000" step="10" value="100"></div>
+      <div class="ctrl"><label>Resistencia R<sub>B</sub> <strong id="rbVal">100 Ω</strong></label><input id="rb" type="range" min="10" max="1000" step="10" value="100"></div>
+      <div class="kpi">
+        <div><small>R<sub>eq</sub> Serie</small><strong id="reqSer">200.0 Ω</strong></div>
+        <div><small>R<sub>eq</sub> Paralelo</small><strong id="reqPar">50.0 Ω</strong></div>
+        <div><small>Razón S / P</small><strong id="reqRatio">4.00×</strong></div>
+      </div>
+      <p class="note">En serie se suman (R<sub>A</sub>+R<sub>B</sub>). En paralelo siempre es <strong>menor que la menor</strong>: (R<sub>A</sub>·R<sub>B</sub>)/(R<sub>A</sub>+R<sub>B</sub>).</p>
+    </div>
+    <div class="card">
+      <strong>Comparativa de corriente con V = 10 V</strong>
+      <div id="spBars" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view panel" id="tab-rc">
+  <div class="grid2">
+    <div class="card">
+      <div class="ctrl"><label>Voltaje escalón V<sub>0</sub> <strong id="rcVVal">10 V</strong></label><input id="rcV" type="range" min="1" max="20" step="1" value="10"></div>
+      <div class="ctrl"><label>Resistencia R <strong id="rcRVal">10 kΩ</strong></label><input id="rcR" type="range" min="1" max="50" step="1" value="10"></div>
+      <div class="ctrl"><label>Capacitor C <strong id="rcCVal">100 µF</strong></label><input id="rcC" type="range" min="10" max="500" step="10" value="100"></div>
+      <div class="kpi">
+        <div><small>Constante τ = RC</small><strong id="rcTau">1.00 s</strong></div>
+        <div><small>En t = τ (63.2%)</small><strong id="rc1Tau">6.32 V</strong></div>
+        <div><small>Estable (5τ, 99.3%)</small><strong id="rc5Tau">5.00 s</strong></div>
+      </div>
+      <p class="note">v<sub>C</sub>(t) = V₀(1 − e<sup>−t/τ</sup>). En exactamente 1τ alcanza el 63.2 % y en 5τ se considera cargado.</p>
+    </div>
+    <div>
+      <svg id="svgRc" viewBox="0 0 400 210"></svg>
+    </div>
+  </div>
+</section>
+
+<section class="view panel" id="tab-rlc">
+  <div class="grid2">
+    <div class="card">
+      <div class="ctrl"><label>Resistencia R <strong id="rlcRVal">20 Ω</strong></label><input id="rlcR" type="range" min="5" max="100" step="5" value="20"></div>
+      <div class="ctrl"><label>Inductor L <strong id="rlcLVal">10 mH</strong></label><input id="rlcL" type="range" min="1" max="50" step="1" value="10"></div>
+      <div class="ctrl"><label>Capacitor C <strong id="rlcCVal">10 µF</strong></label><input id="rlcC" type="range" min="1" max="50" step="1" value="10"></div>
+      <div class="ctrl"><label>Frecuencia prueba f <strong id="rlcFVal">503 Hz</strong></label><input id="rlcF" type="range" min="50" max="2000" step="5" value="503"></div>
+      <div class="kpi">
+        <div><small>Resonancia f₀</small><strong id="rlcF0">503.3 Hz</strong></div>
+        <div><small>Impedancia |Z(f)|</small><strong id="rlcZ">20.0 Ω</strong></div>
+        <div><small>Factor Q</small><strong id="rlcQ">1.58</strong></div>
+      </div>
+      <p class="note">En f = f₀ = 1/(2π√(LC)), X<sub>L</sub> = X<sub>C</sub> se cancelan y |Z| llega a su mínimo exacto R.</p>
+    </div>
+    <div>
+      <svg id="svgRlc" viewBox="0 0 400 210"></svg>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const t = new URLSearchParams(location.search).get('theme');
+  if (t === 'light' || t === 'sepia' || t === 'dark') document.documentElement.dataset.theme = t;
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('tab-' + b.dataset.tab).classList.add('active');
+  }));
+
+  function updOhm() {
+    const vin = +vIn.value, r1v = +r1.value, r2v = +r2.value;
+    vInVal.textContent = vin + ' V'; r1Val.textContent = r1v + ' Ω'; r2Val.textContent = r2v + ' Ω';
+    const I = vin / (r1v + r2v);
+    const vout = vin * (r2v / (r1v + r2v));
+    const P = vin * I * 1000;
+    ohmI.textContent = (I * 1000).toFixed(2) + ' mA';
+    ohmVout.textContent = vout.toFixed(2) + ' V';
+    ohmP.textContent = P.toFixed(1) + ' mW';
+    const pct = Math.round((vout / vin) * 100);
+    svgOhm.innerHTML = `
+      <text x="190" y="22" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">Divisor de Voltaje: Vout = ${pct}% de Vin</text>
+      <rect x="30" y="55" width="70" height="90" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <text x="65" y="96" fill="var(--accent)" font-size="13" font-weight="700" text-anchor="middle">${vin} V</text>
+      <text x="65" y="114" fill="var(--muted)" font-size="10" text-anchor="middle">Fuente DC</text>
+      <line x1="100" y1="75" x2="175" y2="75" stroke="var(--muted)" stroke-width="2"/>
+      <rect x="175" y="60" width="90" height="30" rx="6" fill="var(--card)" stroke="var(--warn)" stroke-width="2"/>
+      <text x="220" y="79" fill="currentColor" font-size="11" text-anchor="middle">R1 = ${r1v}Ω</text>
+      <line x1="220" y1="90" x2="220" y2="115" stroke="var(--muted)" stroke-width="2"/>
+      <circle cx="220" cy="103" r="4" fill="var(--ok)"/>
+      <line x1="220" y1="103" x2="310" y2="103" stroke="var(--ok)" stroke-width="2"/>
+      <text x="342" y="107" fill="var(--ok)" font-size="12" font-weight="700" text-anchor="middle">${vout.toFixed(2)} V</text>
+      <rect x="175" y="115" width="90" height="30" rx="6" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="220" y="134" fill="currentColor" font-size="11" text-anchor="middle">R2 = ${r2v}Ω</text>
+      <line x1="220" y1="145" x2="220" y2="165" stroke="var(--muted)" stroke-width="2"/>
+      <line x1="65" y1="145" x2="65" y2="165" stroke="var(--muted)" stroke-width="2"/>
+      <line x1="65" y1="165" x2="220" y2="165" stroke="var(--muted)" stroke-width="2"/>
+      <text x="190" y="188" fill="var(--muted)" font-size="11" text-anchor="middle">Corriente común en la malla: I = ${(I*1000).toFixed(2)} mA</text>
+    `;
+  }
+  [vIn, r1, r2].forEach(el => el.addEventListener('input', updOhm));
+  updOhm();
+
+  function updSp() {
+    const a = +ra.value, b = +rb.value;
+    raVal.textContent = a + ' Ω'; rbVal.textContent = b + ' Ω';
+    const rs = a + b, rp = (a * b) / (a + b);
+    reqSer.textContent = rs.toFixed(1) + ' Ω';
+    reqPar.textContent = rp.toFixed(1) + ' Ω';
+    reqRatio.textContent = (rs / rp).toFixed(2) + '×';
+    const iS = 10 / rs * 1000, iP = 10 / rp * 1000;
+    const maxI = Math.max(iS, iP, 1);
+    spBars.innerHTML = `
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span>Serie (${rs.toFixed(0)} Ω)</span><strong>${iS.toFixed(1)} mA</strong></div>
+        <div style="height:12px;background:var(--surface);border-radius:6px;overflow:hidden;border:1px solid var(--border)"><div style="height:100%;width:${(iS/maxI*100).toFixed(1)}%;background:var(--warn)"></div></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span>Paralelo (${rp.toFixed(1)} Ω)</span><strong>${iP.toFixed(1)} mA</strong></div>
+        <div style="height:12px;background:var(--surface);border-radius:6px;overflow:hidden;border:1px solid var(--border)"><div style="height:100%;width:${(iP/maxI*100).toFixed(1)}%;background:var(--ok)"></div></div>
+      </div>`;
+  }
+  [ra, rb].forEach(el => el.addEventListener('input', updSp));
+  updSp();
+
+  function updRc() {
+    const V = +rcV.value, R = +rcR.value * 1000, C = +rcC.value * 1e-6;
+    rcVVal.textContent = V + ' V'; rcRVal.textContent = rcR.value + ' kΩ'; rcCVal.textContent = rcC.value + ' µF';
+    const tau = R * C;
+    rcTau.textContent = tau.toFixed(2) + ' s';
+    rc1Tau.textContent = (V * (1 - Math.exp(-1))).toFixed(2) + ' V';
+    rc5Tau.textContent = (5 * tau).toFixed(2) + ' s';
+    const tMax = Math.max(5 * tau, 0.5);
+    let pts = '';
+    for (let i = 0; i <= 80; i++) {
+      const tt = (i / 80) * tMax;
+      const vt = V * (1 - Math.exp(-tt / tau));
+      const x = 42 + (i / 80) * 338;
+      const y = 175 - (vt / V) * 140;
+      pts += `${x.toFixed(1)},${y.toFixed(1)} `;
+    }
+    const xTau = 42 + (tau / tMax) * 338;
+    const yTau = 175 - 0.6321 * 140;
+    svgRc.innerHTML = `
+      <line x1="42" y1="35" x2="380" y2="35" stroke="var(--muted)" stroke-dasharray="4 4"/>
+      <text x="46" y="30" fill="var(--muted)" font-size="10">Asíntota V₀ = ${V} V</text>
+      <line x1="42" y1="25" x2="42" y2="175" stroke="var(--muted)"/>
+      <line x1="42" y1="175" x2="385" y2="175" stroke="var(--muted)"/>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${pts}"/>
+      <line x1="${xTau.toFixed(1)}" y1="175" x2="${xTau.toFixed(1)}" y2="${yTau.toFixed(1)}" stroke="var(--ok)" stroke-dasharray="3 3"/>
+      <circle cx="${xTau.toFixed(1)}" cy="${yTau.toFixed(1)}" r="4.5" fill="var(--ok)"/>
+      <text x="${(xTau+6).toFixed(1)}" y="${(yTau+4).toFixed(1)}" fill="var(--ok)" font-size="10.5" font-weight="700">τ=${tau.toFixed(2)}s (63.2%)</text>
+      <text x="210" y="198" fill="var(--muted)" font-size="10.5" text-anchor="middle">Tiempo t (0 a ${tMax.toFixed(1)} s)</text>
+    `;
+  }
+  [rcV, rcR, rcC].forEach(el => el.addEventListener('input', updRc));
+  updRc();
+
+  function updRlc() {
+    const R = +rlcR.value, L = +rlcL.value * 1e-3, C = +rlcC.value * 1e-6, f = +rlcF.value;
+    rlcRVal.textContent = R + ' Ω'; rlcLVal.textContent = rlcL.value + ' mH'; rlcCVal.textContent = rlcC.value + ' µF'; rlcFVal.textContent = f + ' Hz';
+    const f0 = 1 / (2 * Math.PI * Math.sqrt(L * C));
+    const w = 2 * Math.PI * f;
+    const Z = Math.hypot(R, w * L - 1 / (w * C));
+    const Q = (1 / R) * Math.sqrt(L / C);
+    rlcF0.textContent = f0.toFixed(1) + ' Hz';
+    rlcZ.textContent = Z.toFixed(1) + ' Ω';
+    rlcQ.textContent = Q.toFixed(2);
+    let pts = '';
+    const fMin = 50, fMax = 2000;
+    for (let i = 0; i <= 100; i++) {
+      const fi = fMin + (i / 100) * (fMax - fMin);
+      const wi = 2 * Math.PI * fi;
+      const zi = Math.hypot(R, wi * L - 1 / (wi * C));
+      const amp = R / zi; // corriente normalizada I / I_max
+      const x = 38 + (i / 100) * 342;
+      const y = 175 - amp * 138;
+      pts += `${x.toFixed(1)},${y.toFixed(1)} `;
+    }
+    const xf = 38 + ((f - fMin) / (fMax - fMin)) * 342;
+    const yf = 175 - (R / Z) * 138;
+    svgRlc.innerHTML = `
+      <line x1="38" y1="25" x2="38" y2="175" stroke="var(--muted)"/>
+      <line x1="38" y1="175" x2="385" y2="175" stroke="var(--muted)"/>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${pts}"/>
+      <circle cx="${xf.toFixed(1)}" cy="${yf.toFixed(1)}" r="5" fill="var(--warn)"/>
+      <text x="210" y="20" fill="currentColor" font-size="11.5" font-weight="700" text-anchor="middle">Curva de resonancia I(f)/Imax · Pico en f₀ = ${f0.toFixed(1)} Hz</text>
+      <text x="210" y="198" fill="var(--muted)" font-size="10.5" text-anchor="middle">Frecuencia f (50 Hz → 2000 Hz)</text>
+    `;
+  }
+  [rlcR, rlcL, rlcC, rlcF].forEach(el => el.addEventListener('input', updRlc));
+  updRlc();
+})();
+</script>
+</body>
+</html>

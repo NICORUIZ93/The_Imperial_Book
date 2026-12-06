@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/estrategia-ramas.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `docs/guia-code-review.md` · Comando para probarlo: `git add docs/estrategia-ramas.md && git commit -m "docs: documentar estrategia Trunk-Based Development"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/estrategia-ramas.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `docs/guia-code-review.md` · Comando para probarlo: `git add docs/estrategia-ramas.md && git commit -m "docs: documentar estrategia Trunk-Based Development"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `docs/estrategia-ramas.md`:
 
@@ -122,7 +122,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/monorepo-vs-polyrepo.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `docs/estrategia-ramas.md` · Comando para probarlo: `git add docs/monorepo-vs-polyrepo.md && git commit -m "docs: criterios de arquitectura de repositorios"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/monorepo-vs-polyrepo.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `docs/estrategia-ramas.md` · Comando para probarlo: `git add docs/monorepo-vs-polyrepo.md && git commit -m "docs: criterios de arquitectura de repositorios"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `docs/monorepo-vs-polyrepo.md`:
 
@@ -200,7 +200,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `25_salud_repo.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 25_salud_repo.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `25_salud_repo.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 25_salud_repo.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `25_salud_repo.sh`:
 

@@ -51,6 +51,29 @@ flowchart LR
 > Respuesta: `kubectl logs <pod> --previous` (junto con `kubectl describe pod <pod>` para ver si fue `OOMKilled` por falta de memoria).
 
 > **Consejo de comunidad y producción:** **TechWorld with Nana** y la comunidad CNCF subrayan que Kubernetes deja de intimidar en el instante en que entiendes el **bucle de reconciliación** (*estado deseado en YAML vs estado actual del clúster*). Referente en YouTube: [TechWorld with Nana](https://www.youtube.com/@TechWorldwithNana).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Docker, kubectl, kind (clúster local en 1 minuto) y Helm** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id Docker.DockerDesktop Kubernetes.kubectl Kubernetes.kind Helm.Helm` |
+| **macOS** (Terminal + Homebrew) | `brew install kubectl kind helm && brew install --cask docker` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y docker.io curl && sudo snap install kubectl --classic && sudo snap install helm --classic` |
+
+**Verificación rápida en tu terminal:**
+```bash
+kubectl version --client && kind --version && helm version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+#### Control Plane a fondo y las 7 estrategias de despliegue en Kubernetes
+- **Componentes internos críticos:** el **Controller Manager** reconcilia continuamente el estado deseado vs actual; el **Cloud Controller Manager** integra balanceadores y nodos del proveedor; los **Admission Controllers** validan o mutan manifiestos antes de persistirlos en `etcd`; **CoreDNS** resuelve nombres de `Service` internos; y los **CSI Drivers** conectan volúmenes persistentes estándar.
+- **Las 7 estrategias de despliegue que debes distinguir:** 1) *Recreate* (corte breve), 2) *Rolling Update* (por defecto en Deployment), 3) *Blue/Green* (cambio instantáneo de tráfico + rollback inmediato), 4) *Canary* (porcentaje progresivo de usuarios), 5) *A/B Testing* (enrutamiento por cabecera/segmento), 6) *Shadow/Dark Launch* (tráfico espejo sin afectar al usuario) y 7) *Feature Flags* (desacoplar despliegue de activación).
+
 </details>
 
 <details>
@@ -142,7 +165,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/01-pod.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/00-namespace.yaml` · Comando para probarlo: `test -f manifests/01-pod.yaml && echo "Manifiesto Pod listo"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `manifests/01-pod.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/00-namespace.yaml` · Comando para probarlo: `test -f manifests/01-pod.yaml && echo "Manifiesto Pod listo"`.
 
 Asegúrate de estar dentro de `~/labs/kubernetes/aurora-k8s` y crea o actualiza `manifests/01-pod.yaml`:
 
@@ -229,7 +252,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/diagnostico-pods.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/kubernetes/aurora-k8s`: `manifests/01-pod.yaml` · Comando para probarlo: `test -f docs/diagnostico-pods.md && echo "Guia diagnostico K8s lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora K8s (aurora-k8s)** · Carpeta única `~/labs/kubernetes/aurora-k8s` · Archivo que creas o editas ahora: `docs/diagnostico-pods.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/kubernetes/aurora-k8s`: `manifests/01-pod.yaml` · Comando para probarlo: `test -f docs/diagnostico-pods.md && echo "Guia diagnostico K8s lista"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 

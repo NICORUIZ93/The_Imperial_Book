@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `19_practica_stash.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `envios.txt` · Comando para probarlo: `bash 19_practica_stash.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `19_practica_stash.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `envios.txt` · Comando para probarlo: `bash 19_practica_stash.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `19_practica_stash.sh`:
 
@@ -124,7 +124,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `20_practica_cherry_pick.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 20_practica_cherry_pick.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `20_practica_cherry_pick.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `bash 20_practica_cherry_pick.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `20_practica_cherry_pick.sh`:
 
@@ -209,7 +209,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `21_guia_bisect.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `impuestos.txt` · Comando para probarlo: `bash 21_guia_bisect.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `21_guia_bisect.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `impuestos.txt` · Comando para probarlo: `bash 21_guia_bisect.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `21_guia_bisect.sh`:
 

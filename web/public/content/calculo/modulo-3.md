@@ -46,7 +46,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/09_derivada.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/08_biseccion.mjs` · Comando para probarlo: `node src/09_derivada.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/09_derivada.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/08_biseccion.mjs` · Comando para probarlo: `node src/09_derivada.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/09_derivada.mjs`:
 
@@ -124,7 +124,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/10_reglas_derivacion.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/09_derivada.mjs` · Comando para probarlo: `node src/10_reglas_derivacion.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/10_reglas_derivacion.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/09_derivada.mjs` · Comando para probarlo: `node src/10_reglas_derivacion.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/10_reglas_derivacion.mjs`:
 
@@ -204,7 +204,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/11_regla_cadena.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/10_reglas_derivacion.mjs` · Comando para probarlo: `node src/11_regla_cadena.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/11_regla_cadena.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/10_reglas_derivacion.mjs` · Comando para probarlo: `node src/11_regla_cadena.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/11_regla_cadena.mjs`:
 

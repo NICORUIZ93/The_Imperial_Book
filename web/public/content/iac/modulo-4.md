@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `modules/servicio-aurora/main.tf` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `locals.tf` · Comando para probarlo: `test -f modules/servicio-aurora/main.tf && echo "Modulo servicio-aurora listo"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `modules/servicio-aurora/main.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `locals.tf` · Comando para probarlo: `test -f modules/servicio-aurora/main.tf && echo "Modulo servicio-aurora listo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -132,7 +132,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `uso_modulo.tf` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `modules/servicio-aurora/main.tf` · Comando para probarlo: `test -f uso_modulo.tf && echo "Composicion de modulo lista"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `uso_modulo.tf` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `modules/servicio-aurora/main.tf` · Comando para probarlo: `test -f uso_modulo.tf && echo "Composicion de modulo lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `uso_modulo.tf`:
 
@@ -215,7 +215,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `modules/servicio-aurora/README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/iac/aurora-infra`: `modules/servicio-aurora/main.tf` · Comando para probarlo: `test -f modules/servicio-aurora/README.md && echo "Documentacion modulo lista"`.
+> **Origen del ejemplo:** Proyecto **Infraestructura Tienda Aurora (aurora-infra)** · Carpeta única `~/labs/iac/aurora-infra` · Archivo que creas o editas ahora: `modules/servicio-aurora/README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/iac/aurora-infra`: `modules/servicio-aurora/main.tf` · Comando para probarlo: `test -f modules/servicio-aurora/README.md && echo "Documentacion modulo lista"`.
 
 Asegúrate de estar dentro de `~/labs/iac/aurora-infra` y crea o actualiza `modules/servicio-aurora/README.md`:
 

@@ -226,7 +226,7 @@ Respuesta: porque la magnitud solo da un número positivo; la pertenencia la dec
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Evaluar la fase de un punto
 Escribe \(G_0\) en forma factorizada, identifica polos y ceros y calcula la fase como suma de ángulos. Para \(G_0=1/(s(s+4))\) y \(s_0=-2+2j\), los ángulos son \(135^\circ\) y \(45^\circ\), y la suma con signo negativo da \(-180^\circ\).
@@ -510,7 +510,7 @@ Respuesta: porque un punto en ese tramo tiene dos polos a su derecha (el \(0\) y
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Trazar la estructura
 Marca los polos en \(0\), \(-1\) y \(-2\). Sombra los segmentos \([-1,0]\) y \((-\infty,-2]\). Dibuja el centroide en \(-1\) y las asíntotas a \(60^\circ\), \(180^\circ\) y \(300^\circ\). Marca el quiebre en \(-0{,}4226\).
@@ -773,7 +773,7 @@ Respuesta: que ninguna ganancia \(K\ge0\) coloca un par de polos con ese amortig
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Superponer el rayo y leer el cruce
 Dibuja el lugar de \(1/(s(s+4))\), que es la vertical \(s=-2\). El rayo de \(\zeta=0{,}5\) sale del origen a \(60^\circ\) y corta la vertical en \(-2+3{,}46j\). Ese es el punto de diseño.

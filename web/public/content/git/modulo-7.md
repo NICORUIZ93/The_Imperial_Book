@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.github/pull_request_template.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add .github/pull_request_template.md && git commit -m "chore: agregar plantilla de Pull Request"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.github/pull_request_template.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add .github/pull_request_template.md && git commit -m "chore: agregar plantilla de Pull Request"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
@@ -132,7 +132,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.github/CODEOWNERS` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.github/pull_request_template.md` · Comando para probarlo: `git add .github/CODEOWNERS && git commit -m "chore: definir CODEOWNERS por area"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `.github/CODEOWNERS` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.github/pull_request_template.md` · Comando para probarlo: `git add .github/CODEOWNERS && git commit -m "chore: definir CODEOWNERS por area"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `.github/CODEOWNERS`:
 
@@ -209,7 +209,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/guia-code-review.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add docs/guia-code-review.md && git commit -m "docs: agregar guia de Code Review del equipo"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/guia-code-review.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add docs/guia-code-review.md && git commit -m "docs: agregar guia de Code Review del equipo"`.
 
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 

@@ -68,7 +68,7 @@ describe('module-renumbering', () => {
     expect(out['git'].completedModules).toEqual([0]);
     expect(out['git'].completedTopics).toEqual(['0:tema-1-x']);
     expect(out['kubernetes'].completedModules).toEqual([0]);
-    expect(out['microservicios'].completedModules).toEqual([14]);
+    expect(out['spring-microservices'].completedModules).toEqual([7]);
     expect(out['kotlin'].completedModules).toEqual([0]);
     expect(out['android'].completedModules).toEqual([0]);
     expect(out['devops']?.completedModules ?? []).toEqual([]);

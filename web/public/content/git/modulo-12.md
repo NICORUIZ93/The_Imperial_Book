@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/emergencias-git.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.githooks/pre-commit` · Comando para probarlo: `git add docs/emergencias-git.md && git commit -m "docs: agregar runbook de emergencias Git"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `docs/emergencias-git.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.githooks/pre-commit` · Comando para probarlo: `git add docs/emergencias-git.md && git commit -m "docs: agregar runbook de emergencias Git"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `docs/emergencias-git.md`:
 
@@ -121,7 +121,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `26_release_final.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `docs/emergencias-git.md`, `remote:origin` · Comando para probarlo: `bash 26_release_final.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `26_release_final.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `docs/emergencias-git.md`, `remote:origin` · Comando para probarlo: `bash 26_release_final.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `26_release_final.sh`:
 
@@ -202,7 +202,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `27_auditoria_final.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `26_release_final.sh`, `.githooks/pre-commit` · Comando para probarlo: `bash 27_auditoria_final.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `27_auditoria_final.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `26_release_final.sh`, `.githooks/pre-commit` · Comando para probarlo: `bash 27_auditoria_final.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `27_auditoria_final.sh`:
 

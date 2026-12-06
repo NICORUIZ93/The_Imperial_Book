@@ -51,6 +51,27 @@ flowchart LR
 > Respuesta: **Restar** (`w = w - lr * gradiente`): si la pendiente sube hacia la derecha (+4), el fondo del valle está hacia la izquierda!
 
 > **Consejo de comunidad y producción:** La serie **Essence of Calculus de 3Blue1Brown** es unánimemente votada como el mejor recurso visual de cálculo en internet: prioriza siempre la intuición geométrica antes del álgebra. Referente en YouTube: [3Blue1Brown (Essence of Calculus)](https://www.youtube.com/@3blue1brown).
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Node.js 22 LTS (para los scripts .mjs) y Python 3 + SymPy (verificación simbólica)** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id OpenJS.NodeJS.LTS Python.Python.3.12` |
+| **macOS** (Terminal + Homebrew) | `brew install node python` |
+| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y nodejs python3 python3-venv` |
+
+**Verificación rápida en tu terminal:**
+```bash
+node -v && python3 --version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+[Laboratorio visual interactivo de Ingeniería: Exponenciales, Carga RC y Resonancia](/visuals/temas/ingenieria/circuitos-dc-ac-lab.html)
+
 </details>
 
 <details>
@@ -145,7 +166,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/02_dominio_composicion.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/01_funciones.mjs` · Comando para probarlo: `node src/02_dominio_composicion.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/02_dominio_composicion.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/01_funciones.mjs` · Comando para probarlo: `node src/02_dominio_composicion.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/02_dominio_composicion.mjs`:
 
@@ -225,7 +246,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/03_tasa_cambio.mjs` · Qué tienes listo antes de este paso: ya creados en `~/labs/calculo/aurora-calc`: `src/02_dominio_composicion.mjs` · Comando para probarlo: `node src/03_tasa_cambio.mjs`.
+> **Origen del ejemplo:** Proyecto **Cálculo Aplicado (aurora-calc)** · Carpeta única `~/labs/calculo/aurora-calc` · Archivo que creas o editas ahora: `src/03_tasa_cambio.mjs` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/calculo/aurora-calc`: `src/02_dominio_composicion.mjs` · Comando para probarlo: `node src/03_tasa_cambio.mjs`.
 
 Asegúrate de estar dentro de `~/labs/calculo/aurora-calc` y crea o actualiza `src/03_tasa_cambio.mjs`:
 

@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `22_crear_tag.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `remote:origin` · Comando para probarlo: `bash 22_crear_tag.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `22_crear_tag.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `remote:origin` · Comando para probarlo: `bash 22_crear_tag.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `22_crear_tag.sh`:
 
@@ -124,7 +124,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `CHANGELOG.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `22_crear_tag.sh` · Comando para probarlo: `git add CHANGELOG.md && git commit -m "docs: iniciar CHANGELOG de versiones"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `CHANGELOG.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `22_crear_tag.sh` · Comando para probarlo: `git add CHANGELOG.md && git commit -m "docs: iniciar CHANGELOG de versiones"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `CHANGELOG.md`:
 
@@ -202,7 +202,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `23_empaquetar_release.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `22_crear_tag.sh` · Comando para probarlo: `bash 23_empaquetar_release.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `23_empaquetar_release.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `22_crear_tag.sh` · Comando para probarlo: `bash 23_empaquetar_release.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `23_empaquetar_release.sh`:
 

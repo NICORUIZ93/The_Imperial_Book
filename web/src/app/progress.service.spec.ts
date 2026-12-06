@@ -162,7 +162,7 @@ describe('ProgressService', () => {
     service.importProgress(legacyBackup);
     expect(service.isModuleComplete('linux', 0)).toBe(true);
     expect(service.isExerciseComplete('linux', 0, 'ejercicio-1')).toBe(true);
-    expect(service.isModuleComplete('microservicios', 0)).toBe(true);
+    expect(service.isModuleComplete('spring-microservices', 0)).toBe(true);
   });
 
   it('tracks study activity streak and review queue for failed exercises', () => {

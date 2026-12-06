@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/blueprint-aurora.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/11_fitness_check.mjs`, `docs/c4-aurora.md` · Comando para probarlo: `test -f docs/blueprint-aurora.md && echo "Blueprint arquitectonico listo"`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `docs/blueprint-aurora.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `src/11_fitness_check.mjs`, `docs/c4-aurora.md` · Comando para probarlo: `test -f docs/blueprint-aurora.md && echo "Blueprint arquitectonico listo"`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `docs/blueprint-aurora.md`:
 
@@ -120,7 +120,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `scripts/auditar_arquitectura_master.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `src/01_reglas_puras.mjs`, `src/02_cohesion_acoplamiento.mjs`, `src/03_solid_strategy.mjs`, `src/04_adapter_decorator.mjs`, `src/05_hexagonal.mjs`, `src/06_ddd_agregado.mjs`, `src/07_acl_traductor.mjs`, `src/08_monolito_modular.mjs`, `src/09_cache_aside.mjs`, `src/10_circuit_breaker.mjs`, `src/11_fitness_check.mjs`, `docs/blueprint-aurora.md` · Comando para probarlo: `bash scripts/auditar_arquitectura_master.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `scripts/auditar_arquitectura_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `src/01_reglas_puras.mjs`, `src/02_cohesion_acoplamiento.mjs`, `src/03_solid_strategy.mjs`, `src/04_adapter_decorator.mjs`, `src/05_hexagonal.mjs`, `src/06_ddd_agregado.mjs`, `src/07_acl_traductor.mjs`, `src/08_monolito_modular.mjs`, `src/09_cache_aside.mjs`, `src/10_circuit_breaker.mjs`, `src/11_fitness_check.mjs`, `docs/blueprint-aurora.md` · Comando para probarlo: `bash scripts/auditar_arquitectura_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `scripts/auditar_arquitectura_master.sh`:
 
@@ -207,7 +207,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/arquitectura/aurora-arq`: `scripts/auditar_arquitectura_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_arquitectura_master.sh`.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Arquitectura (aurora-arq)** · Carpeta única `~/labs/arquitectura/aurora-arq` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/arquitectura/aurora-arq`: `scripts/auditar_arquitectura_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_arquitectura_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/arquitectura/aurora-arq` y crea o actualiza `README.md`:
 
@@ -234,7 +234,7 @@ Completaste Arquitectura de Software de cero a nivel Master.
 > **Trampa común:** Convertirse en un «arquitecto de torre de marfil» que solo dibuja diagramas y nunca programa ni mide el impacto real en producción.
 
 > **Si algo falla:**
-> - **Siguientes cursos recomendados:** [Microservicios](/curso/microservicios/0), [Mensajería](/curso/mensajeria/0) y [Seguridad](/curso/seguridad/0).
+> - **Siguientes cursos recomendados:** [Microservicios Spring](/curso/spring-microservices/0), [Microservicios Node](/curso/node-microservices/0), [Mensajería](/curso/mensajeria/0) y [Seguridad](/curso/seguridad/0).
 
 > **Dudas frecuentes:**
 > - *¿Cuál es el hábito #1 de los mejores arquitectos?* Escuchar el dolor real del equipo en código y producción, simplificar fronteras y medir resultados.

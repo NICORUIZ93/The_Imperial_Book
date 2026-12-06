@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/prometheus.yml` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `prom/` · Comando para probarlo: `test -f prom/prometheus.yml && echo "prometheus.yml listo"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/prometheus.yml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `prom/` · Comando para probarlo: `test -f prom/prometheus.yml && echo "prometheus.yml listo"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/prometheus.yml`:
 
@@ -124,7 +124,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/red.promql` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `prom/prometheus.yml` · Comando para probarlo: `test -f prom/red.promql && echo "Consultas PromQL RED listas"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/red.promql` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `prom/prometheus.yml` · Comando para probarlo: `test -f prom/red.promql && echo "Consultas PromQL RED listas"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/red.promql`:
 
@@ -203,7 +203,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/recording-rules.yaml` · Qué tienes listo antes de este paso: ya creados en `~/labs/observabilidad/aurora-obs`: `prom/red.promql` · Comando para probarlo: `test -f prom/recording-rules.yaml && echo "Recording rule lista"`.
+> **Origen del ejemplo:** Proyecto **Plataforma Tienda Aurora Obs (aurora-obs)** · Carpeta única `~/labs/observabilidad/aurora-obs` · Archivo que creas o editas ahora: `prom/recording-rules.yaml` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/observabilidad/aurora-obs`: `prom/red.promql` · Comando para probarlo: `test -f prom/recording-rules.yaml && echo "Recording rule lista"`.
 
 Asegúrate de estar dentro de `~/labs/observabilidad/aurora-obs` y crea o actualiza `prom/recording-rules.yaml`:
 

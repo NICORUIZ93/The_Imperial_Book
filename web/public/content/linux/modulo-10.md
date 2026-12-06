@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/cron-ejemplos.txt` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `docs/chuleta-journalctl.md` · Comando para probarlo: `test -f docs/cron-ejemplos.txt && echo "Cron seguro documentado"`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `docs/cron-ejemplos.txt` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `docs/chuleta-journalctl.md` · Comando para probarlo: `test -f docs/cron-ejemplos.txt && echo "Cron seguro documentado"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs/cron-ejemplos.txt`:
 
@@ -120,7 +120,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `systemd/aurora-backup.timer` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `systemd/aurora-api.service` · Comando para probarlo: `test -f systemd/aurora-backup.timer && echo "Systemd timer listo"`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `systemd/aurora-backup.timer` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `systemd/aurora-api.service` · Comando para probarlo: `test -f systemd/aurora-backup.timer && echo "Systemd timer listo"`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `systemd/aurora-backup.timer`:
 
@@ -204,7 +204,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/21_backup_fechado.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/linux/aurora-sys`: `scripts/13_backup_checksum.sh` · Comando para probarlo: `bash scripts/21_backup_fechado.sh`.
+> **Origen del ejemplo:** Proyecto **Servidor Tienda Aurora Sys (aurora-sys)** · Carpeta única `~/labs/linux/aurora-sys` · Archivo que creas o editas ahora: `scripts/21_backup_fechado.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/linux/aurora-sys`: `scripts/13_backup_checksum.sh` · Comando para probarlo: `bash scripts/21_backup_fechado.sh`.
 
 Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `scripts/21_backup_fechado.sh`:
 

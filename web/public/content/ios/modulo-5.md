@@ -1357,7 +1357,7 @@ espera cuerpo (por ejemplo, devolver `Void`) en lugar de decodificar.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Escribe el tipo de error
 Crea `ErrorRed.swift` con los casos, la traducción de `URLError`, `esTransitorio` y `mensajeParaPersona`.
@@ -1946,7 +1946,7 @@ Respuesta: unos 0,6 s (200 ms + 400 ms de espera, más lo que tarde cada respues
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Pon el tiempo de espera en la sesión
 Agrega `configuracion(tiempoEspera:)` a `ClienteEnvios` y crea la sesión con ella.
@@ -2686,7 +2686,7 @@ convierte en `.cancelado`; `cargar()` sale sin cambiar el estado. No se muestra 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-5` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-5` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Crea la app
 En Xcode, crea `RedApp` (iOS 18, SwiftUI, Swift Testing) y agrega una copia de `nucleo/Sources/Red` en `Nucleo/`.

@@ -1,0 +1,369 @@
+{
+ "schemaVersion": 1,
+ "stackId": "senales-sistemas",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Señales elementales u(t), δ(t), r(t) y desplazamientos temporales",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-senales-elementales-u-t-t-r-t-y-desplazamientos-temporales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Propiedades LTI, respuesta al impulso h(t) y convolución",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-propiedades-lti-respuesta-al-impulso-h-t-y-convolucion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Definición integral, tabla demostrada y Teorema del Valor Final",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-definicion-integral-tabla-demostrada-y-teorema-del-valor-final"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Los 3 casos de transformada inversa y modelado de circuitos en s",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-los-3-casos-de-transformada-inversa-y-modelado-de-circuitos-en-s"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Armónicos de Fourier, espectro X(jω) y filtrado de frecuencias",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-armonicos-de-fourier-espectro-x-j-y-filtrado-de-frecuencias"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Nyquist-Shannon, filtro antialiasing y resolución ADC",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-nyquist-shannon-filtro-antialiasing-y-resolucion-adc"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Operador retardo z⁻¹, círculo unitario |z| < 1 y filtro exponencial",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-operador-retardo-z-circulo-unitario-z-1-y-filtro-exponencial"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Masa-resorte-amortiguador, tanques y analogías entre dominios",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-masa-resorte-amortiguador-tanques-y-analogias-entre-dominios"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Lazo 4–20 mA (cero vivo) y control seguro de motores trifásicos",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-lazo-4-20-ma-cero-vivo-y-control-seguro-de-motores-trifasicos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Etapas, transiciones, divergencias O/Y y reglas de evolución",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-etapas-transiciones-divergencias-o-y-y-reglas-de-evolucion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Ciclo de barrido (Scan Cycle), Ladder, Structured Text y bloques FB/DB",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 1,
+      "fragment": "tema-1-ciclo-de-barrido-scan-cycle-ladder-structured-text-y-bloques-fb-db"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Pirámide ISA-95, Modbus/OPC UA, SCADA vs DCS e ISA-88",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 1,
+      "fragment": "tema-1-piramide-isa-95-modbus-opc-ua-scada-vs-dcs-e-isa-88"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Batería de agilidad y aplicación a Control / Planta",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 2,
+      "fragment": "tema-2-bateria-de-agilidad-y-aplicacion-a-control-planta"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": []
+}

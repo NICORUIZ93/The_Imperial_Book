@@ -70,6 +70,33 @@ flowchart LR
 > Respuesta: **Vuelve a `0`.** Android destruye y recrea la instancia de `Activity` ante cambios de configuración; el estado de pantalla debe vivir en `ViewModel` o `rememberSaveable`.
 
 > **Consejo de comunidad y producción:** En `r/androiddev` y los cursos de **MoureDev**, la regla más valiosa para empezar con buen pie es aprender Compose con estado unidireccional (UDF) desde el día 1 en lugar de mezclar vistas XML antiguas con Compose.
+
+#### Instalación del ambiente desde cero (Windows, macOS y Linux)
+
+No damos por instalada ninguna herramienta en tu equipo. Instala **Android Studio (incluye Android SDK, emulador y JDK) y Git** según tu sistema operativo:
+
+| Sistema Operativo | Comando oficial de instalación |
+|---|---|
+| **Windows 11/10** (PowerShell) | `winget install -e --id Google.AndroidStudio Git.Git` |
+| **macOS** (Terminal + Homebrew) | `brew install --cask android-studio && brew install git` |
+| **Linux** (Ubuntu / Debian) | `sudo snap install android-studio --classic && sudo apt install -y git qemu-kvm` |
+
+**Verificación rápida en tu terminal:**
+```bash
+git --version && adb --version
+```
+
+> **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+
+
+[Laboratorio visual interactivo: Arquitectura Móvil (UDF, Ciclo de Vida y Offline-First)](/visuals/temas/mobile/ciclo-vida-estado-ui-lab.html)
+
+#### Checklist de Cumplimiento para Tiendas (Google Play & App Store Compliance)
+Antes de publicar en producción, audita tu app contra los motivos más frecuentes de rechazo:
+- **Privacidad y Data Safety:** declara exactamente qué datos recolectas (ubicación, cámara, SDKs de analítica) y ofrece eliminación de cuenta dentro de la app si permites registro.
+- **Permisos en contexto:** solicita ubicación/cámara solo en el instante en que el usuario dispara la acción, explicando el porqué y degradando limpiamente si se deniega.
+- **Seguridad y transparencia IA:** nunca incluyas claves secretas en el APK/AAB y etiqueta con transparencia cualquier contenido o respuesta generada por IA.
+
 </details>
 
 <details>
@@ -190,7 +217,7 @@ Cuando ocurre una rotación, Android conserva el `ViewModelStore` asociado a la 
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── Rotación ────────────────────────────────────────────┐
@@ -292,7 +319,7 @@ Cada escritura en `savedStateHandle["filtro"] = value` registra el valor en un m
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android (aurora-android)** · Carpeta viva `~/labs/android/aurora-android` · Estado previo: continúas sobre tu carpeta viva `~/labs/android/aurora-android` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 ```
 ┌── ViewModel normal ───────────────────────────────┐

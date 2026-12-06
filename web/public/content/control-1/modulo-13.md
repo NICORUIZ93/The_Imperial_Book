@@ -209,7 +209,7 @@ Respuesta: porque su constante de tiempo es \(0{,}05\) s. Después de \(1\) s, s
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Elegir el modelo reducido
 Para \(G(s)=10/((s+1)(s+10)(s+20))\), conserva el polo \(-1\) y calcula la ganancia de continua: \(K=10/(10\cdot20)=0{,}05\). El modelo reducido es \(0{,}05/(s+1)\).
@@ -471,7 +471,7 @@ Respuesta: porque cambia los residuos de los modos. El cero acerca la respuesta 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Leer el numerador
 Escribe el sistema en la forma \(\omega_n^2(s/z+1)/(s^2+2\zeta\omega_n s+\omega_n^2)\). Identifica \(z\) y compáralo con \(\zeta\omega_n\). Si \(z>5\zeta\omega_n\), el cero es lejano; si \(z<\zeta\omega_n\), su efecto es dominante.
@@ -729,7 +729,7 @@ Respuesta: porque cancelar un cero en \(s=+z\) exige un polo en \(s=+z\) en el c
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque y laboratorio Python (aurora-control)** · Carpeta viva `~/labs/control-1/aurora-control` · Estado previo: continúas sobre tu carpeta viva `~/labs/control-1/aurora-control` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · Detectar el cero inestable
 Escribe el numerador y busca raíces con parte real positiva. Si el coeficiente de \(s\) tiene signo opuesto al término constante, el cero es positivo. Normaliza la ganancia para que \(G(0)=1\) antes de comparar respuestas.

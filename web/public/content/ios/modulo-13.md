@@ -1199,7 +1199,7 @@ Respuesta: dos filas: 80 + 8 + 120 + 8 + 60 = 276 en la primera y 100 en la segu
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · El cálculo
 Crea `DistribucionFlujo.swift` y sus pruebas. Ejecuta `swift test --filter Flujo`.
@@ -1968,7 +1968,7 @@ como la vista; el `struct` es un valor que SwiftUI copia y descarta en cada actu
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La regla
 Crea `LimiteTexto.swift` y sus pruebas, y ejecuta `swift test --filter Limite`.
@@ -2425,7 +2425,7 @@ entregas no cambiaron y la comparación lo evita.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` ya preparada desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS (aurora-ios)** · Carpeta viva `~/labs/ios/aurora-ios/mod-13` · Estado previo: continúas sobre tu carpeta viva `~/labs/ios/aurora-ios/mod-13` creada en tu entorno local desde el Módulo 0 (cualquier carpeta o archivo nuevo usado aquí se crea explícitamente abajo antes de ejecutar comandos).
 
 #### Paso 1 · La lista de UIKit
 Crea `ListaEntregasViewController` y `TarjetaCompacta`. Ábrela con `-escena uikit`.

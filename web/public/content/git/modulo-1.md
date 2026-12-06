@@ -43,7 +43,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `02_actualizar_catalogo.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `catalogo.txt` · Comando para probarlo: `bash 02_actualizar_catalogo.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `02_actualizar_catalogo.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `catalogo.txt` · Comando para probarlo: `bash 02_actualizar_catalogo.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `02_actualizar_catalogo.sh`:
 
@@ -125,7 +125,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `03_explorar_log.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `02_actualizar_catalogo.sh` · Comando para probarlo: `bash 03_explorar_log.sh`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `03_explorar_log.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `02_actualizar_catalogo.sh` · Comando para probarlo: `bash 03_explorar_log.sh`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `03_explorar_log.sh`:
 
@@ -204,7 +204,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add README.md && git commit -m "docs: agregar README inicial del repositorio"`.
+> **Origen del ejemplo:** Proyecto **Repositorio Tienda Aurora (aurora-repo)** · Carpeta única `~/labs/git/aurora-repo` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/git/aurora-repo`: `.git` · Comando para probarlo: `git add README.md && git commit -m "docs: agregar README inicial del repositorio"`.
 
 Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `README.md`:
 

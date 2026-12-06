@@ -42,7 +42,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/auditar_cicd_master.sh` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `scripts/puerta_calidad.sh`, `scripts/cobertura.sh`, `scripts/check_secretos.sh`, `scripts/empaquetar.sh`, `scripts/smoke_deploy.sh`, `.github/workflows/ci.yml`, `.github/workflows/cd.yml`, `.github/workflows/reusable-node.yml` · Comando para probarlo: `bash scripts/auditar_cicd_master.sh`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `scripts/auditar_cicd_master.sh` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `scripts/puerta_calidad.sh`, `scripts/cobertura.sh`, `scripts/check_secretos.sh`, `scripts/empaquetar.sh`, `scripts/smoke_deploy.sh`, `.github/workflows/ci.yml`, `.github/workflows/cd.yml`, `.github/workflows/reusable-node.yml` · Comando para probarlo: `bash scripts/auditar_cicd_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `scripts/auditar_cicd_master.sh`:
 
@@ -126,7 +126,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `scripts/auditar_cicd_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_cicd_master.sh`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `README.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `scripts/auditar_cicd_master.sh` · Comando para probarlo: `test -f README.md && bash scripts/auditar_cicd_master.sh`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `README.md`:
 
@@ -203,7 +203,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/runbook-incidente-cd.md` · Qué tienes listo antes de este paso: ya creados en `~/labs/cicd/aurora-ci`: `README.md` · Comando para probarlo: `test -f docs/runbook-incidente-cd.md && echo "Curso CI/CD Master completado"`.
+> **Origen del ejemplo:** Proyecto **Pipeline Tienda Aurora (aurora-ci)** · Carpeta única `~/labs/cicd/aurora-ci` · Archivo que creas o editas ahora: `docs/runbook-incidente-cd.md` · Qué tienes listo antes de este paso: que creas ahora en `~/labs/cicd/aurora-ci`: `README.md` · Comando para probarlo: `test -f docs/runbook-incidente-cd.md && echo "Curso CI/CD Master completado"`.
 
 Asegúrate de estar dentro de `~/labs/cicd/aurora-ci` y crea o actualiza `docs/runbook-incidente-cd.md`:
 
