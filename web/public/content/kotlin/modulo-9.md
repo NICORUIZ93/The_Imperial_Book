@@ -1,6 +1,11 @@
 # Módulo 9: Programación reactiva con Flow, StateFlow, SharedFlow y operadores
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Programación reactiva con Flow, StateFlow, SharedFlow y operadores**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Flow frío vs StateFlow caliente: el modelo mental exacto**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Programación reactiva con Flow, StateFlow, SharedFlow y operadores**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Flow frío vs StateFlow caliente: el modelo mental exacto · Avanzado · 45 min
 
@@ -245,6 +250,19 @@ ColaPedidosChannel.kt listo
 **Respuesta esperada:** En Channel cada elemento lo recibe un único consumidor (reparto de tareas), mientras en SharedFlow todos los suscriptores reciben la emisión
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Flow frío vs StateFlow caliente: el modelo mental exacto**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Programación reactiva con Flow, StateFlow, SharedFlow y operadores** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un desarrollador escribe `usuario!!.nombre` para silenciar al compilador y en producción cae con `NullPointerException`. ¿Qué operador (`?.` + `?:`) reemplaza al `!!` de forma segura?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

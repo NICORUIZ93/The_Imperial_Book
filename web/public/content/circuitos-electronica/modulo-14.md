@@ -40,6 +40,8 @@ Aplicando la regla \(\frac{d}{dt} \leftrightarrow j\omega\) a las leyes de cada 
 
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
+> **Chequeo de continuidad en transitorios RC/RL:** la tensión en un condensador \(v_C(t)\) y la corriente en una bobina \(i_L(t)\) **no pueden saltar instantáneamente** (salvo impulsos ideales). Por eso siempre cumples tres fotos: \(t=0^-\) (régimen DC previo), \(t=0^+\) (reemplaza \(C\) por fuente \(v_C(0^-)\) y \(L\) por fuente \(i_L(0^-)\)) y \(t\to\infty\) (nuevo régimen DC).
+
 #### Ejercicio 1 (Nivel 1 · Básico)
 
 ![Impedancia equivalente RLC serie](/content/figures/circuitos/c14-fasor-rlc.svg)

@@ -1,6 +1,11 @@
 # Módulo 9: Observabilidad, trazas distribuidas y rendimiento en mensajería
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Observabilidad, trazas distribuidas y rendimiento en mensajería**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Propagar Trace Context (traceparent) a través de colas y tópicos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Observabilidad, trazas distribuidas y rendimiento en mensajería**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Propagar Trace Context (traceparent) a través de colas y tópicos · Avanzado · 40 min
 
@@ -215,6 +220,19 @@ Guia tuning y seguridad lista
 **Respuesta esperada:** Activar batching moderado (linger.ms + batch.size) junto con compresión rápida como LZ4 o Zstd
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Propagar Trace Context (traceparent) a través de colas y tópicos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Observabilidad, trazas distribuidas y rendimiento en mensajería** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un consumidor de Kafka/RabbitMQ confirma el mensaje (*ack*) antes de procesarlo en base de datos; si el proceso cae a mitad, el mensaje se pierde para siempre.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

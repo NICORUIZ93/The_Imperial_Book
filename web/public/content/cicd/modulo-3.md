@@ -1,6 +1,11 @@
 # Módulo 3: Artefactos reproducibles, versionado SemVer y empaquetado de contenedores
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Artefactos reproducibles, versionado SemVer y empaquetado de contenedores**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Empaquetar artefactos deterministas con huella SHA-256**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Artefactos reproducibles, versionado SemVer y empaquetado de contenedores**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Empaquetar artefactos deterministas con huella SHA-256 · Intermedio · 40 min
 
@@ -212,6 +217,19 @@ Guia releases lista
 **Respuesta esperada:** Analizando los prefijos de Conventional Commits (BREAKING CHANGE/!, feat:, fix:) desde la última etiqueta
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Empaquetar artefactos deterministas con huella SHA-256**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Artefactos reproducibles, versionado SemVer y empaquetado de contenedores** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El pipeline ejecuta el despliegue a producción incluso cuando la etapa de tests unitarios falla o se omite con `continue-on-error: true`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

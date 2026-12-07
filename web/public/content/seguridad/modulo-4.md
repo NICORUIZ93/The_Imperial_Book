@@ -1,6 +1,11 @@
 # Módulo 4: Inyecciones (SQLi, Command Injection, SSRF) y validación estricta
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Inyecciones (SQLi, Command Injection, SSRF) y validación estricta**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **SQL Injection y Command Injection: separar siempre código de datos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Inyecciones (SQLi, Command Injection, SSRF) y validación estricta**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: SQL Injection y Command Injection: separar siempre código de datos · Intermedio · 40 min
 
@@ -227,6 +232,19 @@ Metadatos: false
 **Respuesta esperada:** Porque la URL inicial puede ser pública y válida, pero redirigir al servidor hacia una IP interna privada o 169.254.169.254 sin volver a validarse
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **SQL Injection y Command Injection: separar siempre código de datos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Inyecciones (SQLi, Command Injection, SSRF) y validación estricta** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El backend confía en el `userId` enviado en el cuerpo JSON del cliente sin verificarlo contra el usuario autenticado del token (IDOR).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

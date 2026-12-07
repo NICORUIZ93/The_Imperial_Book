@@ -1,5 +1,7 @@
 # Módulo 0: Introducción y preparación
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Introducción y preparación**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Para empezar el Tema 1 no necesitas instalar nada: basta abrir Terminal (macOS/Linux) o PowerShell (Windows).
@@ -7,6 +9,9 @@
 - Usa siempre las credenciales ficticias de laboratorio local indicadas en los ejemplos; nunca pegues llaves reales de producción.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Fundamentos absolutos — qué es una terminal, un comando y un sistema operativo**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Introducción y preparación**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Fundamentos absolutos — qué es una terminal, un comando y un sistema operativo · Básico · 20 min
 
@@ -516,6 +521,19 @@ Con las variables `AWS_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KE
 **Respuesta esperada:** La CLI devuelve los nombres de zonas de disponibilidad (por ejemplo `sa-east-1a sa-east-1b sa-east-1c`) y tu documento de decisión justifica la región elegida con mínimo 2 AZs para alta disponibilidad.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Fundamentos absolutos — qué es una terminal, un comando y un sistema operativo**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Introducción y preparación** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucket de almacenamiento o base de datos se crea con acceso público (`0.0.0.0/0`) durante pruebas y nunca se restringe a la subred privada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

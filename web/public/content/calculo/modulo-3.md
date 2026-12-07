@@ -90,6 +90,7 @@ Deriva \(y = x^3 e^x\).
 \[y' = 3x^2 e^x + x^3 e^x = \mathbf{x^2(3 + x)e^x}\]
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Deriva \(f(t) = \dfrac{t^2 + 1}{t - 2}\).
@@ -100,6 +101,7 @@ Deriva \(f(t) = \dfrac{t^2 + 1}{t - 2}\).
 \[f'(t) = \frac{2t(t-2) - (t^2+1)(1)}{(t-2)^2} = \mathbf{\frac{t^2 - 4t - 1}{(t-2)^2}}\]
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Deriva \(g(t) = e^{-5t}\cos(2t)\).
@@ -110,6 +112,7 @@ Deriva \(g(t) = e^{-5t}\cos(2t)\).
 \[g'(t) = -5e^{-5t}\cos(2t) + e^{-5t}(-2\operatorname{sen}(2t)) = \mathbf{-e^{-5t}\bigl(5\cos 2t + 2\operatorname{sen} 2t\bigr)}\]
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Deriva \(y = \ln(x^2 + 4x + 5)\).
@@ -120,6 +123,7 @@ Deriva \(y = \ln(x^2 + 4x + 5)\).
 \[y' = \mathbf{\frac{2x + 4}{x^2 + 4x + 5}}\]
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Usa la regla del cociente sobre \(\tan x = \dfrac{\operatorname{sen} x}{\cos x}\) para demostrar su derivada.
@@ -130,6 +134,7 @@ Usa la regla del cociente sobre \(\tan x = \dfrac{\operatorname{sen} x}{\cos x}\
 \[(\tan x)' = \frac{\cos x\cos x - \operatorname{sen} x(-\operatorname{sen} x)}{\cos^2 x} = \frac{\cos^2 x + \operatorname{sen}^2 x}{\cos^2 x} = \frac{1}{\cos^2 x} = \mathbf{\sec^2 x}\]
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 Halla \(\dfrac{dy}{dx}\) en \(x^2 y + y^3 = 10\) en el punto \((1, 2)\).
@@ -140,6 +145,7 @@ Halla \(\dfrac{dy}{dx}\) en \(x^2 y + y^3 = 10\) en el punto \((1, 2)\).
 Derivando respecto a \(x\): \(2xy + x^2 y' + 3y^2 y' = 0\). En \((1, 2)\): \(4 + y' + 12y' = 0 \implies 13y' = -4 \implies \mathbf{y' = -\frac{4}{13}}\).
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Para \(y(t) = e^{-2t}\operatorname{sen}(3t)\), calcula \(y'(t)\) y \(y''(t)\) y verifica que cumple \(y'' + 4y' + 13y = 0\).
@@ -150,6 +156,7 @@ Para \(y(t) = e^{-2t}\operatorname{sen}(3t)\), calcula \(y'(t)\) y \(y''(t)\) y 
 \[\begin{aligned} y' &= e^{-2t}(3\cos 3t - 2\operatorname{sen} 3t) \\ y'' &= e^{-2t}(-5\operatorname{sen} 3t - 12\cos 3t) \\ y'' + 4y' + 13y &= e^{-2t}[(-5 - 8 + 13)\operatorname{sen} 3t + (-12 + 12)\cos 3t] = \mathbf{0} \end{aligned}\]
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 Usa \(a^x = e^{x\ln a}\) para deducir \(\dfrac{d}{dx}(a^x)\).

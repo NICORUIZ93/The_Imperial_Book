@@ -1,6 +1,11 @@
 # Módulo 5: Stream API y Optional para datos reales
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Stream API y Optional para datos reales**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Tuberías Stream: filter, map, sorted y toList**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Stream API y Optional para datos reales**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Tuberías Stream: filter, map, sorted y toList · Intermedio · 45 min
 
@@ -290,6 +295,19 @@ Descuento cupón inexistente: 0
 **Respuesta esperada:** orElse ejecuta calcular() siempre; orElseGet no ejecuta la lambda si opt ya tiene valor
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Tuberías Stream: filter, map, sorted y toList**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Stream API y Optional para datos reales** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Mientras recorres una `List<Pedido>` con `for (Pedido p : pedidos)` llamas `pedidos.remove(p)` y salta `ConcurrentModificationException`. ¿Cómo eliminas de forma segura?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

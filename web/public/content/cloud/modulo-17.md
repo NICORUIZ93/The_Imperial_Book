@@ -1,6 +1,11 @@
 # Módulo 17: Infraestructura como código con CloudFormation
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Infraestructura como código con CloudFormation**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Stack, Template y por qué no crear recursos manualmente con la CLI**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Infraestructura como código con CloudFormation**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Stack, Template y por qué no crear recursos manualmente con la CLI · Avanzado · 45 min
 
@@ -194,6 +199,19 @@ Después de suspender el versionado con `put-bucket-versioning` y detectar el dr
 **Respuesta esperada:** `aws cloudformation describe-stack-resource-drifts --stack-name rutaflow-evidencias --query 'StackResourceDrifts[].[LogicalResourceId,StackResourceDriftStatus]' --output text` reporta `EvidenciasBucket	MODIFIED` tras el cambio manual fuera de banda, y cambia nuevamente a `EvidenciasBucket	IN_SYNC` una vez restaurada la configuración coincidente con la plantilla.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Stack, Template y por qué no crear recursos manualmente con la CLI**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Infraestructura como código con CloudFormation** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+No se configuran presupuestos ni alertas de facturación, y un bucle o recurso olvidado multiplica la factura mensual.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

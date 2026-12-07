@@ -1,6 +1,11 @@
 # Módulo 4: Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Rebase vs Merge: cuándo preferir historia lineal**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Rebase vs Merge: cuándo preferir historia lineal · Intermedio · 45 min
 
@@ -224,6 +229,19 @@ true
 **Respuesta esperada:** Evita crear merge commits automáticos innecesarios manteniendo tus commits locales en una línea limpia encima de los remotos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Rebase vs Merge: cuándo preferir historia lineal**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se sube un archivo `.env` con credenciales en un commit y luego se borra en el commit siguiente pensando que desapareció. ¿Por qué sigue visible en el historial de Git?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

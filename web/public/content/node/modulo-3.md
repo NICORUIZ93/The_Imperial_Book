@@ -1,6 +1,11 @@
 # Módulo 3: Servidores HTTP nativos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Servidores HTTP nativos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **El modelo request/response**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Servidores HTTP nativos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: El modelo request/response · Intermedio · 45 min
 
@@ -683,6 +688,19 @@ curl -s -o /dev/null -w "%{http_code}
 " http://127.0.0.1:3000/tareas
 curl -s -X POST -H "Content-Type: application/json" -d '{"titulo":"Revisar manifiesto"}' http://127.0.0.1:3000/tareas
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **El modelo request/response**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Servidores HTTP nativos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un endpoint de Node ejecuta `fs.readFileSync()` sobre archivos grandes dentro de una ruta HTTP y bloquea a todos los demás clientes. ¿Por qué el Event Loop queda congelado?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

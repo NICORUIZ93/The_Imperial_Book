@@ -1,6 +1,11 @@
 # Módulo 4: Redes en Docker: bridge definida por usuario, DNS interno y aislamiento
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Redes en Docker: bridge definida por usuario, DNS interno y aislamiento**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Red bridge personalizada y resolución automática por nombre DNS**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Redes en Docker: bridge definida por usuario, DNS interno y aislamiento**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Red bridge personalizada y resolución automática por nombre DNS · Intermedio · 45 min
 
@@ -214,6 +219,19 @@ Cuando un contenedor recibe `ECONNREFUSED` al llamar a `http://aurora-api:3000`,
 **Respuesta esperada:** Que el proceso no esté escuchando en el puerto 3000 o que esté escuchando solo en 127.0.0.1 en vez de 0.0.0.0
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Red bridge personalizada y resolución automática por nombre DNS**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Redes en Docker: bridge definida por usuario, DNS interno y aislamiento** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Dockerfile` hace `COPY . .` antes de `RUN npm install` / `mvn dependency:go-offline`, invalidando la caché en cada cambio de código. Reordena las capas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

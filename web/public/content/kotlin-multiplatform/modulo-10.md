@@ -1,6 +1,11 @@
 # Módulo 10: Proyecto integrador — app KMP completa
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto integrador — app KMP completa**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Arquitectura del proyecto integrador**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto integrador — app KMP completa**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Arquitectura del proyecto integrador · Avanzado · 45 min
 
@@ -222,6 +227,19 @@ Según la auditoría del proyecto integrador, ¿qué tres capas representan redu
 **Respuesta esperada:** Las tres capas que representan redundancia pura son lógica de negocio (dominio), networking y persistencia; la capa de UI se decide según el trade-off del equipo entre fidelidad nativa (Jetpack Compose / SwiftUI) y velocidad de desarrollo compartida (Compose Multiplatform).
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Arquitectura del proyecto integrador**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto integrador — app KMP completa** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un flujo de corrutina compartido expone un `Flow` sin adaptarlo al ciclo de vida o concurrencia segura al cruzar la frontera hacia Swift/iOS.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

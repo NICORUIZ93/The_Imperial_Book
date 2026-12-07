@@ -1,6 +1,11 @@
 # Módulo 4: DevSecOps en el pipeline: secretos, SCA, SAST y seguridad de la cadena de suministro
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **DevSecOps en el pipeline: secretos, SCA, SAST y seguridad de la cadena de suministro**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Secret Scanning (Gitleaks) y Push Protection antes de llegar al historial**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **DevSecOps en el pipeline: secretos, SCA, SAST y seguridad de la cadena de suministro**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Secret Scanning (Gitleaks) y Push Protection antes de llegar al historial · Intermedio · 40 min
 
@@ -217,6 +222,19 @@ Hardening workflows listo
 **Respuesta esperada:** Para evitar vulnerabilidades de inyección de comandos shell si el título del PR contiene comillas o metacaracteres maliciosos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Secret Scanning (Gitleaks) y Push Protection antes de llegar al historial**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **DevSecOps en el pipeline: secretos, SCA, SAST y seguridad de la cadena de suministro** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un secreto de despliegue (API key o token SSH) aparece escrito en texto plano dentro del archivo `.github/workflows/*.yml` en lugar de `secrets.*`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

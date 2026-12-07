@@ -46,6 +46,7 @@ Con \(x_1 = y,\; x_2 = \dot{y}\):
 \[A = \begin{pmatrix} 0 & 1 \\ -7 & -3 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 2 \end{pmatrix}\]
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Resuelve \(\dot{\mathbf{x}} = \begin{pmatrix} -2 & 0 \\ 0 & -5 \end{pmatrix}\mathbf{x}\) con \(\mathbf{x}(0) = \begin{pmatrix} 3 \\ 4 \end{pmatrix}\).
@@ -56,6 +57,7 @@ Resuelve \(\dot{\mathbf{x}} = \begin{pmatrix} -2 & 0 \\ 0 & -5 \end{pmatrix}\mat
 Las ecuaciones están desacopladas: \(\mathbf{x}(t) = \begin{pmatrix} 3e^{-2t} \\ 4e^{-5t} \end{pmatrix}\).
 
 </details>
+
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
 Resuelve \(\dot{\mathbf{x}} = \begin{pmatrix} 0 & 1 \\ -6 & -5 \end{pmatrix}\mathbf{x}\) con \(\mathbf{x}(0) = \begin{pmatrix} 1 \\ 0 \end{pmatrix}\).
@@ -67,6 +69,7 @@ Autovalores \(\lambda_1 = -2, \lambda_2 = -3\) y autovectores \(\mathbf{v}_1 = (
 **Respuesta:** \(\mathbf{x(t) = 3\begin{pmatrix} 1 \\ -2 \end{pmatrix}e^{-2t} - 2\begin{pmatrix} 1 \\ -3 \end{pmatrix}e^{-3t}}\).
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Resuelve \(\dot{\mathbf{x}} = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}\mathbf{x}\) con \(\mathbf{x}(0) = \begin{pmatrix} 4 \\ 2 \end{pmatrix}\).
@@ -78,6 +81,7 @@ Autovalores \(\lambda_1 = -1\) (\(\mathbf{v}_1=(1,1)^T\)) y \(\lambda_2 = -3\) (
 \(c_1 + c_2 = 4\) y \(c_1 - c_2 = 2 \implies c_1 = 3, c_2 = 1\). **Respuesta:** \(\mathbf{x(t) = 3(1,1)^T e^{-t} + (1,-1)^T e^{-3t}}\).
 
 </details>
+
 #### Ejercicio 5 (Nivel 3 · Examen)
 
 Convierte \(y''' + 6y'' + 11y' + 6y = u\) a forma matricial \(3\times 3\).
@@ -89,6 +93,7 @@ Con \(x_1=y, x_2=y', x_3=y''\):
 \[A = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ -6 & -11 & -6 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}\]
 
 </details>
+
 #### Ejercicio 6 (Nivel 3 · Examen)
 
 ¿Para qué valores de \(a\) es estable el sistema \(\dot{\mathbf{x}} = \begin{pmatrix} -1 & 2 \\ 0 & a \end{pmatrix}\mathbf{x}\)?

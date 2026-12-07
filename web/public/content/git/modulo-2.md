@@ -1,6 +1,11 @@
 # Módulo 2: Ramas (branches): trabajar en paralelo sin romper main
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Ramas (branches): trabajar en paralelo sin romper main**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es una rama por dentro (solo una etiqueta ligera hacia un commit)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Ramas (branches): trabajar en paralelo sin romper main**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es una rama por dentro (solo una etiqueta ligera hacia un commit) · Básico · 40 min
 
@@ -218,6 +223,19 @@ Ves todas las ramas locales, su último commit y si tienen rama remota asociada.
 **Respuesta esperada:** Porque -d impide borrar accidentalmente una rama que contiene commits que todavía no fueron integrados
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es una rama por dentro (solo una etiqueta ligera hacia un commit)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Ramas (branches): trabajar en paralelo sin romper main** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al resolver un conflicto de merge quedan marcas `<<<<<<< HEAD` dentro del código y se hace commit sin compilar ni correr tests.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

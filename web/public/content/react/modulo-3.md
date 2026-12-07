@@ -1,8 +1,13 @@
 # Módulo 3: Formularios y eventos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Formularios y eventos**, comprobando su comportamiento con pruebas reproducibles.
+
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Eventos sintéticos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Formularios y eventos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Eventos sintéticos · Básico · 35 min
 
@@ -421,6 +426,19 @@ En `Notas.jsx`, cuando el usuario envía «error de prueba», el bloque `catch (
 **Respuesta esperada:** Porque `useOptimistic` solo superpone la nota temporal mientras la Action de `useActionState` está en curso; al terminar la Action sin haber llamado a `setNotas`, `notasVisibles` vuelve automáticamente a reflejar el estado real `notas`, retirando la entrada temporal.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Eventos sintéticos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Formularios y eventos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al renderizar una lista editable con `key={index}`, al insertar un elemento al inicio los inputs conservan el texto de la fila anterior. ¿Por qué `key` debe ser un ID estable del dominio?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

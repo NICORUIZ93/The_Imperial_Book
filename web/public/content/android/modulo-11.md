@@ -1,8 +1,13 @@
 # Módulo 11: Performance, Material 3 y accesibilidad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Performance, Material 3 y accesibilidad**, comprobando su comportamiento con pruebas reproducibles.
+
 **Antes de empezar este módulo.** El Tema 3 importa `androidx.compose.material.icons`; añade `implementation(libs.androidx.compose.material.icons.core)` (catálogo del Módulo 0, versión fijada por el BOM de Compose) dentro de `dependencies { }` y pulsa **Sync Now**.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Detectar y corregir recomposición innecesaria**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Performance, Material 3 y accesibilidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Detectar y corregir recomposición innecesaria · Avanzado · 45 min
 
@@ -315,6 +320,19 @@ Para mostrar un `WebView` clásico dentro de una pantalla de Jetpack Compose deb
 **Respuesta esperada:** **`AndroidView`** para embeber el `WebView` clásico dentro de Compose, y **`ComposeView`** para embeber la tarjeta de Compose dentro del `Fragment` XML.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Detectar y corregir recomposición innecesaria**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Performance, Material 3 y accesibilidad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Fragment` observa un `Flow` sin `repeatOnLifecycle(Lifecycle.State.STARTED)` y sigue consumiendo eventos con la vista destruida.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

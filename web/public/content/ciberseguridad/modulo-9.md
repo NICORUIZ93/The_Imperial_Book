@@ -1,11 +1,16 @@
 # Módulo 9: Explotación controlada: credenciales débiles, OWASP Web, Command Injection y shells
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Explotación controlada: credenciales débiles, OWASP Web, Command Injection y shells**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Comprender las tres puertas de entrada reales: credenciales débiles, fallos de código web y servicios desactualizados.
 - Reproducir de forma segura una inyección de comandos en una mini app local y corregirla con lista blanca.
 - Entender la diferencia entre bind shell y reverse shell frente a firewalls perimetrales.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Command Injection reproducible, corrección segura y anatomía de shells**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Explotación controlada: credenciales débiles, OWASP Web, Command Injection y shells**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Command Injection reproducible, corrección segura y anatomía de shells · Intermedio · 50 min
 

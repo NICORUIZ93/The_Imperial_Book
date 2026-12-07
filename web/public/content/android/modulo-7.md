@@ -1,10 +1,15 @@
 # Módulo 7: Trabajo en segundo plano
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Trabajo en segundo plano**, comprobando su comportamiento con pruebas reproducibles.
+
 **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`, dentro de `dependencies { }`:
 
 Pulsa **Sync Now**. Sin `work-runtime-ktx`, `import androidx.work.CoroutineWorker` no compila.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **CoroutineWorker y garantía de ejecución**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Trabajo en segundo plano**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: CoroutineWorker y garantía de ejecución · Avanzado · 40 min
 
@@ -381,6 +386,19 @@ En Android 8+ (API 26+), si el `NotificationChannel` con ID `"canal_sincronizaci
 **Respuesta esperada:** No haber creado el `NotificationChannel` `"canal_sincronizacion"` (API 26+) o no tener concedido el permiso `POST_NOTIFICATIONS` (API 33+), además de requerir `setSmallIcon(...)` en la notificación.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **CoroutineWorker y garantía de ejecución**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Trabajo en segundo plano** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una petición de red o consulta Room se ejecuta en el hilo principal (`Main`), congelando la UI y disparando un `NetworkOnMainThreadException` o ANR.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

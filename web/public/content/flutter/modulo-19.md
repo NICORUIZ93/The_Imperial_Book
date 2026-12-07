@@ -1,6 +1,11 @@
 # Módulo 19: Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Ensamblaje final: Composition Root, Riverpod, go_router y estrategia offline-first**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Ensamblaje final: Composition Root, Riverpod, go_router y estrategia offline-first · Avanzado · 60 min
 
@@ -298,6 +303,19 @@ No issues found! All tests passed!
 **Respuesta esperada:** Verificación de formato (dart format), análisis estático (flutter analyze) y ejecución de pruebas (flutter test)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Ensamblaje final: Composition Root, Riverpod, go_router y estrategia offline-first**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `TextEditingController` o `AnimationController` no se libera en `dispose()`, acumulando listeners en memoria al navegar entre pantallas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

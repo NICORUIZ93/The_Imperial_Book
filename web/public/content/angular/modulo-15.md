@@ -1,10 +1,15 @@
 # Módulo 15 (opcional): Angular Native — componentes Angular como vistas nativas reales
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **los conceptos del módulo**, comprobando su comportamiento con pruebas reproducibles.
+
 **Módulo opcional.** No forma parte de la ruta principal del curso: la ruta termina en el Módulo 15. Hazlo solo si te interesa evaluar esta tecnología; depende de un proyecto alpha que puede cambiar sin aviso.
 
 Este módulo explora un proyecto experimental del ecosistema (no oficial de Google ni del equipo de Angular) que renderiza componentes Angular directamente como vistas nativas de iOS/Android sobre el renderer Fabric de React Native, sin que React participe en el render. Cada tema usa el código y los requisitos reales del proyecto (alpha, versión `0.x`), sin inflar su madurez ni ocultar sus límites: el objetivo es que evalúes la tecnología con el mismo criterio técnico con el que evaluarías cualquier dependencia nueva para un proyecto real.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué renderiza Angular Native y por qué no es un WebView**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **los conceptos del módulo**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué renderiza Angular Native y por qué no es un WebView · Avanzado · 45 min
 
@@ -407,6 +412,19 @@ En `detalle-entrega.test.ts`, ¿qué función completa ambos huecos `____` de `@
 **Respuesta esperada:** Ambos huecos se completan con `render`. Según el árbol de decisión, incluso si el equipo tolera *breaking changes*, la recomendación es limitar la adopción a un **piloto interno, no a cliente final**.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué renderiza Angular Native y por qué no es un WebView**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **los conceptos del módulo** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+En una plantilla `@for (item of items; track $index)` eliminas el primer elemento y el estado interno de los hijos queda desfasado. ¿Por qué debes usar `track item.id` en lugar de `$index`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

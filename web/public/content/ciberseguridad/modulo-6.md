@@ -1,11 +1,16 @@
 # Módulo 6: Reconocimiento pasivo y activo: OSINT, DNS y superficie de ataque
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Reconocimiento pasivo y activo: OSINT, DNS y superficie de ataque**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Distinguir reconocimiento pasivo (sin tocar el objetivo) de reconocimiento activo controlado.
 - Auditar registros DNS clave (A, MX, NS, TXT/SPF/DMARC) y cabeceras HTTP reveladoras.
 - Construir un inventario estructurado de activos antes de pasar al escaneo.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **OSINT pasivo vs reconocimiento activo y huella tecnológica**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Reconocimiento pasivo y activo: OSINT, DNS y superficie de ataque**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: OSINT pasivo vs reconocimiento activo y huella tecnológica · Intermedio · 45 min
 

@@ -1,6 +1,11 @@
 # Módulo 0: Tu primer programa en Kotlin: hablar con la computadora sin rodeos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Tu primer programa en Kotlin: hablar con la computadora sin rodeos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Tu primer saludo en 3 líneas con fun main()**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tu primer programa en Kotlin: hablar con la computadora sin rodeos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Tu primer saludo en 3 líneas con fun main() · Básico · 35 min
 
@@ -251,6 +256,19 @@ Total ORO: 17000 centavos
 **Respuesta esperada:** Porque if (condicion) valorA else valorB ya es una expresión que devuelve un valor directamente
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Tu primer saludo en 3 líneas con fun main()**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Tu primer programa en Kotlin: hablar con la computadora sin rodeos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un desarrollador escribe `usuario!!.nombre` para silenciar al compilador y en producción cae con `NullPointerException`. ¿Qué operador (`?.` + `?:`) reemplaza al `!!` de forma segura?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

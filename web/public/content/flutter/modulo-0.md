@@ -1,6 +1,11 @@
 # Módulo 0: Tus primeros pasos en Dart: hablar con la computadora desde cero
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Tus primeros pasos en Dart: hablar con la computadora desde cero**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Tu primer programa en Dart en 3 líneas (sin pantallas todavía)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tus primeros pasos en Dart: hablar con la computadora desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Tu primer programa en Dart en 3 líneas (sin pantallas todavía) · Básico · 35 min
 
@@ -280,6 +285,19 @@ Cupon aplicado: AURORA10
 **Respuesta esperada:** ??
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Tu primer programa en Dart en 3 líneas (sin pantallas todavía)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Tus primeros pasos en Dart: hablar con la computadora desde cero** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dentro del método `build()` de un `StatelessWidget` o `StatefulWidget` se dispara una llamada HTTP en cada reconstrucción de frame. ¿Dónde debe ir (`initState` / provider)?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

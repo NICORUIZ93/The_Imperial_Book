@@ -1,6 +1,11 @@
 # Módulo 10: Testing completo en Flutter: pruebas unitarias, testWidgets, mocktail e integración
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Testing completo en Flutter: pruebas unitarias, testWidgets, mocktail e integración**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Pruebas unitarias de lógica de negocio y Riverpod con mocktail**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing completo en Flutter: pruebas unitarias, testWidgets, mocktail e integración**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Pruebas unitarias de lógica de negocio y Riverpod con mocktail · Intermedio · 50 min
 
@@ -336,6 +341,19 @@ All tests passed! (archivo coverage/lcov.info generado)
 **Respuesta esperada:** --coverage
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Pruebas unitarias de lógica de negocio y Riverpod con mocktail**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Testing completo en Flutter: pruebas unitarias, testWidgets, mocktail e integración** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `TextEditingController` o `AnimationController` no se libera en `dispose()`, acumulando listeners en memoria al navegar entre pantallas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

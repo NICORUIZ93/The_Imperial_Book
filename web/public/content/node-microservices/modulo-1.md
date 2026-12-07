@@ -1,6 +1,11 @@
 # Módulo 1: APIs estructuradas con Express/NestJS, validación y DTOs
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **APIs estructuradas con Express/NestJS, validación y DTOs**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Estructura por capas y validación estricta de entrada (DTOs)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **APIs estructuradas con Express/NestJS, validación y DTOs**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Estructura por capas y validación estricta de entrada (DTOs) · Intermedio · 50 min
 
@@ -255,6 +260,19 @@ Contrato OpenAPI listo
 **Respuesta esperada:** Para que cualquier cambio en un endpoint quede sincronizado con su contrato en el mismo commit o Pull Request
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Estructura por capas y validación estricta de entrada (DTOs)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **APIs estructuradas con Express/NestJS, validación y DTOs** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dos servicios validan contratos JSON de memoria sin esquemas compartidos ni pruebas de contrato; un cambio de campo rompe al consumidor en producción.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

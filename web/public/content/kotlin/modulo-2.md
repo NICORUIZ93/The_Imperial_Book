@@ -1,6 +1,11 @@
 # Módulo 2: Clases, data class, object y diseño de modelos de dominio
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Clases, data class, object y diseño de modelos de dominio**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **data class: igualdad por valor, toString y copy() gratis**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Clases, data class, object y diseño de modelos de dominio**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: data class: igualdad por valor, toString y copy() gratis · Básico · 40 min
 
@@ -232,6 +237,19 @@ Subtotal calculado: 4470 centavos
 **Respuesta esperada:** Para fomentar la composición sobre la herencia frágil y evitar subclases inesperadas que rompan invariantes
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **data class: igualdad por valor, toString y copy() gratis**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Clases, data class, object y diseño de modelos de dominio** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se lanza una corrutina con `GlobalScope.launch` desde una pantalla que el usuario puede cerrar antes de terminar. ¿Qué ventaja ofrece `viewModelScope` o `lifecycleScope`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

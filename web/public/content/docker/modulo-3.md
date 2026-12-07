@@ -1,6 +1,11 @@
 # Módulo 3: Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Por qué el disco del contenedor es efímero y cómo crear un volumen nombrado**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Por qué el disco del contenedor es efímero y cómo crear un volumen nombrado · Intermedio · 40 min
 
@@ -217,6 +222,19 @@ Para una base de datos PostgreSQL activa en un volumen Docker, ¿por qué convie
 **Respuesta esperada:** Porque pg_dump genera un respaldo transaccionalmente consistente sin riesgo de copiar archivos de disco a medio escribir
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Por qué el disco del contenedor es efímero y cómo crear un volumen nombrado**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Dockerfile` usa `FROM node:latest` y dos meses después el build falla sin haber tocado el código. ¿Por qué fijar la versión exacta y el digest evita builds irreproducibles?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

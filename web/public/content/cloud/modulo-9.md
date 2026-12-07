@@ -1,6 +1,11 @@
 # Módulo 9: Observabilidad con CloudWatch: logs, métricas y alarmas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Observabilidad con CloudWatch: logs, métricas y alarmas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Log groups, log streams y correlation ID**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Observabilidad con CloudWatch: logs, métricas y alarmas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Log groups, log streams y correlation ID · Intermedio · 45 min
 
@@ -243,6 +248,19 @@ Al ejecutar las dos consultas `filter-log-events` sobre `/rutaflow/confirmar-ent
 **Respuesta esperada:** El filtro `"ERROR"` devuelve solo la línea del fallo (`ERROR shipmentId=env-4471 msg=tabla no encontrada`), revelando el `shipmentId` afectado; el filtro `'"env-4471"'` reconstruye toda la secuencia de ese envío (tanto el `INFO` inicial como el `ERROR`). `env-5002` queda fuera porque solo registró un evento `INFO` y pertenece a otro correlation ID.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Log groups, log streams y correlation ID**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Observabilidad con CloudWatch: logs, métricas y alarmas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucket de almacenamiento o base de datos se crea con acceso público (`0.0.0.0/0`) durante pruebas y nunca se restringe a la subred privada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

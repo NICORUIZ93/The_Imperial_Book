@@ -30,6 +30,8 @@ Elige el método que produzca **menos ecuaciones** (el número de nodos esencial
 
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
+> **Receta infalible de Thévenin/Norton:** (1) Retira la carga \(R_L\) dejando los terminales \(a,b\) abiertos; (2) Halla \(V_{\text{th}} = V_{ab}\) con las fuentes activas; (3) Si solo hay fuentes independientes, apágalas (tensión \(\to\) corto, corriente \(\to\) abierto) para calcular \(R_{\text{th}}\). Si hay fuentes dependientes, no las apagues: aplica \(V_{\text{prueba}} = 1\,\text{V}\) o halla \(I_{\text{cc}}\) y usa \(R_{\text{th}} = V_{\text{th}}/I_{\text{cc}}\).
+
 #### Ejercicio 1 (Nivel 1 · Básico)
 
 ![Análisis de dos mallas](/content/figures/circuitos/c06-mallas.svg)

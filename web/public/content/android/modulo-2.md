@@ -1,8 +1,13 @@
 # Módulo 2: Navegación con Navigation Compose
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Navegación con Navigation Compose**, comprobando su comportamiento con pruebas reproducibles.
+
 **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`, dentro de `dependencies { }`, `implementation(libs.androidx.navigation.compose)` y `implementation(libs.kotlinx.serialization.json)`; dentro de `plugins { }`, `alias(libs.plugins.kotlin.serialization)`; y en el `build.gradle.kts` de la raíz, `alias(libs.plugins.kotlin.serialization) apply false`. Pulsa **Sync Now**. Sin `navigation-compose`, `import androidx.navigation.compose.NavHost` no compila; el plugin de serialización hace falta para las rutas tipadas con `@Serializable`.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **NavHost y NavController**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Navegación con Navigation Compose**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: NavHost y NavController · Intermedio · 40 min
 
@@ -402,6 +407,19 @@ Al cancelar el gesto sin completarlo, el sistema cancela la corrutina del `Predi
 **Respuesta esperada:** Se lanza `CancellationException`, se ejecuta el bloque `catch`, `progreso` vuelve a `0f` y `mostrarDialogoDescartar` permanece en `false`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **NavHost y NavController**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Navegación con Navigation Compose** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Fragment` observa un `Flow` sin `repeatOnLifecycle(Lifecycle.State.STARTED)` y sigue consumiendo eventos con la vista destruida.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

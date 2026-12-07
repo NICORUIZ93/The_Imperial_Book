@@ -1,6 +1,11 @@
 # Módulo 1: Tuberías (pipes), redirecciones y la filosofía Unix
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Tuberías (pipes), redirecciones y la filosofía Unix**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **stdin (0), stdout (1) y stderr (2): redirigir salidas y errores**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tuberías (pipes), redirecciones y la filosofía Unix**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: stdin (0), stdout (1) y stderr (2): redirigir salidas y errores · Básico · 40 min
 
@@ -212,6 +217,19 @@ Localiza limpiamente todos tus archivos `.csv` y `.log` dentro del árbol de `au
 **Respuesta esperada:** Porque separa las rutas con el carácter nulo evitando que nombres de archivo con espacios rompan los argumentos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **stdin (0), stdout (1) y stderr (2): redirigir salidas y errores**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Tuberías (pipes), redirecciones y la filosofía Unix** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio falla al arrancar y en lugar de revisar `journalctl -u servicio` o `systemctl status`, se reinicia la máquina a ciegas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

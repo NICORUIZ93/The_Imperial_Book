@@ -1,6 +1,11 @@
 # Módulo 20: Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Streams vs colas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Streams vs colas · Avanzado · 45 min
 
@@ -180,6 +185,19 @@ Envía tres ubicaciones distintas mediante `aws firehose put-record` hacia `ubic
 **Respuesta esperada:** `aws firehose put-record` devuelve un `RecordId` por cada evento enviado y `aws s3 ls s3://rutaflow-ubicaciones-historico/ --recursive` lista los objetos entregados automáticamente en S3. En la decisión arquitectónica: **alertas de desvío en < 2 s** requieren **Kinesis Data Streams** (procesamiento continuo propio y baja latencia), mientras el **respaldo histórico en S3/Athena** encaja en **Firehose** sin servidores consumidores.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Streams vs colas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+No se configuran presupuestos ni alertas de facturación, y un bucle o recurso olvidado multiplica la factura mensual.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

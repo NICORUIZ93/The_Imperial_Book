@@ -1,6 +1,11 @@
 # Módulo 0: Qué es CI/CD explicado simple y tu primer proyecto verificable
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es CI/CD explicado simple y tu primer proyecto verificable**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es CI/CD (la línea de ensamblaje automática de tu software)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es CI/CD explicado simple y tu primer proyecto verificable**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es CI/CD (la línea de ensamblaje automática de tu software) · Básico · 40 min
 
@@ -260,6 +265,19 @@ tests 2 | pass 2 | fail 0
 **Respuesta esperada:** Cancela ejecuciones previas obsoletas del mismo PR apenas subes un commit nuevo, ahorrando tiempo y cuota
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es CI/CD (la línea de ensamblaje automática de tu software)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Qué es CI/CD explicado simple y tu primer proyecto verificable** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El pipeline ejecuta el despliegue a producción incluso cuando la etapa de tests unitarios falla o se omite con `continue-on-error: true`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

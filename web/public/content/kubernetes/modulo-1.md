@@ -1,6 +1,11 @@
 # Módulo 1: ReplicaSets, Deployments y actualizaciones sin tiempo de inactividad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **ReplicaSets, Deployments y actualizaciones sin tiempo de inactividad**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Cómo un Deployment garantiza réplicas vivas y auto-reparación**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **ReplicaSets, Deployments y actualizaciones sin tiempo de inactividad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Cómo un Deployment garantiza réplicas vivas y auto-reparación · Básico · 40 min
 
@@ -237,6 +242,19 @@ manifests/02-deployment.yaml
 **Respuesta esperada:** Para evitar que cada kubectl apply sobrescriba el número actual de réplicas calculado por el HPA
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Cómo un Deployment garantiza réplicas vivas y auto-reparación**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **ReplicaSets, Deployments y actualizaciones sin tiempo de inactividad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un contenedor no tiene `resources.limits.memory` y una fuga de memoria termina provocando un `OOMKill` que afecta a otros pods del mismo nodo.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

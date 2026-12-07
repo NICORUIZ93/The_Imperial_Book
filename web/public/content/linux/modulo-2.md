@@ -1,6 +1,11 @@
 # Módulo 2: Filtrar y transformar texto como un cirujano: grep, sed y awk
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Filtrar y transformar texto como un cirujano: grep, sed y awk**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Buscar patrones en logs y código con grep y expresiones regulares**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Filtrar y transformar texto como un cirujano: grep, sed y awk**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Buscar patrones en logs y código con grep y expresiones regulares · Básico · 40 min
 
@@ -211,6 +216,19 @@ En `awk`, ¿por qué debemos encerrar el programa entre comillas simples (`'...'
 **Respuesta esperada:** Para impedir que Bash interprete y expanda $1, $2 o $NF como variables vacías del shell antes de pasárselas a awk
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Buscar patrones en logs y código con grep y expresiones regulares**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Filtrar y transformar texto como un cirujano: grep, sed y awk** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script Bash usa `rm -rf $DIR/*` cuando `$DIR` quedó vacío, intentando borrar `/*`. ¿Por qué `"${DIR:?}"` y `set -euo pipefail` protegen contra eso?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

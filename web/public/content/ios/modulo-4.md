@@ -1,5 +1,7 @@
 # Módulo 4: Concurrencia moderna: async/await, tareas, actores, `Sendable` y la concurrencia estricta de Swift 6
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Concurrencia moderna: async/await, tareas, actores, `Sendable` y la concurrencia estricta de Swift 6**, comprobando su comportamiento con pruebas reproducibles.
+
 Una app de reparto espera todo el tiempo: al servidor, al GPS, al disco. Si espera mal, la interfaz se congela o los
 datos se corrompen cuando dos cosas pasan a la vez. Swift resuelve esto en el lenguaje: `async`/`await` para esperar
 sin bloquear, tareas estructuradas para hacer varias cosas a la vez y cancelarlas juntas, actores para el estado
@@ -23,6 +25,9 @@ concurrencia estricta de Swift 6, con la app en el simulador) → Tema 5 (`Async
 41.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **`async`/`await` y `Task`: esperar sin bloquear**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Concurrencia moderna: async/await, tareas, actores, `Sendable` y la concurrencia estricta de Swift 6**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: `async`/`await` y `Task`: esperar sin bloquear · Intermedio · 40 min
 
@@ -2801,6 +2806,19 @@ simulador; los pantallazos; y `concurrencia.md` con una tabla: cada tipo, su ais
 `Sendable`, `@concurrent`) y por qué.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **`async`/`await` y `Task`: esperar sin bloquear**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Concurrencia moderna: async/await, tareas, actores, `Sendable` y la concurrencia estricta de Swift 6** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una actualización de `@Published` o `UIView` ocurre desde un hilo secundario de `URLSession` y dispara advertencias de concurrencia en UI (`MainActor`).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

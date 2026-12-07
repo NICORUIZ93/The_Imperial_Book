@@ -1,6 +1,11 @@
 # Módulo 12: Recuperación ante desastres y proyecto final master de Git
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Recuperación ante desastres y proyecto final master de Git**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Protocolo de emergencia ante fuga de secretos o borrado accidental**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Recuperación ante desastres y proyecto final master de Git**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Protocolo de emergencia ante fuga de secretos o borrado accidental · Avanzado · 50 min
 
@@ -222,6 +227,19 @@ Estado: ## main...origin/main
 **Respuesta esperada:** git bisect, git revert y git reflog
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Protocolo de emergencia ante fuga de secretos o borrado accidental**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Recuperación ante desastres y proyecto final master de Git** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un desarrollador hace `git push --force` sobre `main` compartida tras un `rebase` local y borra los commits de dos compañeros. ¿Cuándo usar `--force-with-lease` y solo en ramas personales?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

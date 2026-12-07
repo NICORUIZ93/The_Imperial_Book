@@ -1,6 +1,11 @@
 # Módulo 24: Bases de datos de grafos y búsqueda — Neptune y OpenSearch
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Bases de datos de grafos y búsqueda — Neptune y OpenSearch**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Bases de datos de grafos — cuando las relaciones son el dato**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Bases de datos de grafos y búsqueda — Neptune y OpenSearch**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Bases de datos de grafos — cuando las relaciones son el dato · Avanzado · 35 min
 
@@ -328,6 +333,19 @@ curl -fsS -X POST "http://localhost:9200/envios/_search" \
 # Verificación de clúster Neptune / estado de endpoint de grafo
 aws neptune describe-db-clusters --query 'DBClusters[].{Id:DBClusterIdentifier,Estado:Status,Endpoint:Endpoint}'
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Bases de datos de grafos — cuando las relaciones son el dato**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Bases de datos de grafos y búsqueda — Neptune y OpenSearch** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucket de almacenamiento o base de datos se crea con acceso público (`0.0.0.0/0`) durante pruebas y nunca se restringe a la subred privada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

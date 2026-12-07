@@ -1,6 +1,11 @@
 # Módulo 13: Proyecto final master SQL: tablero analítico completo y auditoría de rendimiento
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final master SQL: tablero analítico completo y auditoría de rendimiento**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Tablero ejecutivo integral: ingresos, ticket medio y participación por categoría**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final master SQL: tablero analítico completo y auditoría de rendimiento**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Tablero ejecutivo integral: ingresos, ticket medio y participación por categoría · Avanzado · 60 min
 
@@ -246,6 +251,19 @@ ok + resumen con todas tus tablas, vistas, índices y triggers activos
 **Respuesta esperada:** Recopila y actualiza estadísticas de distribución de datos e índices para el optimizador de consultas
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Tablero ejecutivo integral: ingresos, ticket medio y participación por categoría**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final master SQL: tablero analítico completo y auditoría de rendimiento** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien ejecuta `UPDATE usuarios SET activo = false;` olvidando la cláusula `WHERE` fuera de una transacción. ¿Qué práctica de seguridad previa (`BEGIN; SELECT ...;`) evita el desastre?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

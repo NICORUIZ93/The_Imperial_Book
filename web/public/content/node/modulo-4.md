@@ -1,6 +1,11 @@
 # Módulo 4: Express/Fastify — routing y middleware
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Express/Fastify — routing y middleware**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Middleware — orden de ejecución y next()**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Express/Fastify — routing y middleware**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Middleware — orden de ejecución y next() · Intermedio · 45 min
 
@@ -656,6 +661,19 @@ curl -i -F "foto=@falso.txt;type=text/plain" http://localhost:3000/entregas/RF-4
 ```
 
 La primera petición debe responder `201 Created`; la segunda `415 Unsupported Media Type` o `400 Bad Request` sin guardar archivos huérfanos en disco.
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Middleware — orden de ejecución y next()**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Express/Fastify — routing y middleware** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una ruta Express `app.get('/items', async (req, res) => ...)` lanza un error sin `try/catch` (en Express 4) y la petición queda colgada sin responder. ¿Cómo propagas el error al middleware?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

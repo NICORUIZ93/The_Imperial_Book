@@ -1,6 +1,11 @@
 # Módulo 5: Interoperabilidad con iOS
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Interoperabilidad con iOS**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **El framework generado para iOS**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Interoperabilidad con iOS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: El framework generado para iOS · Avanzado · 40 min
 
@@ -443,6 +448,19 @@ En `UIKitView(factory = { MKMapView() }, update = { mapa -> ... })`, ¿cuál es 
 **Respuesta esperada:** `factory` se ejecuta una sola vez para instanciar y configurar inicialmente la vista nativa `MKMapView`, mientras que `update` se invoca cada vez que cambia el estado leído por Compose para sincronizar esa misma instancia (como centrar la región en Bogotá). Si se instanciara `MKMapView` en cada recomposición fuera de `factory`, se perdería el estado interno del mapa (zoom y posición del usuario) y se degradaría el rendimiento.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **El framework generado para iOS**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Interoperabilidad con iOS** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se duplica lógica de validación de negocio en `androidMain` e `iosMain` en lugar de centralizarla y testearla en `commonMain`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

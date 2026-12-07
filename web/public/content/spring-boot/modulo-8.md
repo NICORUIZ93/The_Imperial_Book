@@ -1,6 +1,11 @@
 # Módulo 8: AOP, proxies en acción, eventos locales y tareas programadas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **AOP, proxies en acción, eventos locales y tareas programadas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **AOP y proxies: cómo interceptar métodos con @Aspect y @Around**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **AOP, proxies en acción, eventos locales y tareas programadas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: AOP y proxies: cómo interceptar métodos con @Aspect y @Around · Intermedio · 45 min
 
@@ -292,6 +297,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** La tarea se ejecutará 3 veces en paralelo (una por cada réplica)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **AOP y proxies: cómo interceptar métodos con @Aspect y @Around**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **AOP, proxies en acción, eventos locales y tareas programadas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `@RestController` recibe un DTO sin `@Valid` y guarda registros con campos vacíos en base de datos. ¿Qué anotación activa la validación automática?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

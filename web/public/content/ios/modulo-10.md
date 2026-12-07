@@ -1,5 +1,7 @@
 # Módulo 10: Rendimiento, accesibilidad y guías de interfaz de Apple
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Rendimiento, accesibilidad y guías de interfaz de Apple**, comprobando su comportamiento con pruebas reproducibles.
+
 Una app de reparto se usa en la calle, con prisa, con el sol en la pantalla, con el texto grande porque el
 repartidor no lleva gafas, y a veces con VoiceOver. Y se usa con miles de entregas en la semana. Este módulo
 enseña a medir antes de optimizar y a construir pantallas que se puedan usar con cualquier tamaño de texto, con
@@ -15,6 +17,9 @@ VoiceOver, en modo oscuro y con buen contraste, comprobándolo con pruebas.
 accesibilidad) → Tema 3 (Dynamic Type) → Tema 4 (contraste, modo oscuro y guías de interfaz) → Proyecto 47.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Medir antes de optimizar: reloj, `measure` y signposts**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Rendimiento, accesibilidad y guías de interfaz de Apple**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Medir antes de optimizar: reloj, `measure` y signposts · Intermedio · 45 min
 
@@ -2054,6 +2059,19 @@ tamaños y en los dos modos; y `accesibilidad.md` con la frase de cada component
 que revisó una persona con VoiceOver real.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Medir antes de optimizar: reloj, `measure` y signposts**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Rendimiento, accesibilidad y guías de interfaz de Apple** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una actualización de `@Published` o `UIView` ocurre desde un hilo secundario de `URLSession` y dispara advertencias de concurrencia en UI (`MainActor`).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

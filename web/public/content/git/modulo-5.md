@@ -1,6 +1,11 @@
 # Módulo 5: Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Descartar cambios locales con git restore (sin tocar commits)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Descartar cambios locales con git restore (sin tocar commits) · Básico · 35 min
 
@@ -219,6 +224,19 @@ Comprueba con tus propios ojos cómo Git recuerda absolutamente cada paso que di
 **Respuesta esperada:** Que esos cambios hayan sido guardados previamente en al menos un commit (o stash) local
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Descartar cambios locales con git restore (sin tocar commits)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al resolver un conflicto de merge quedan marcas `<<<<<<< HEAD` dentro del código y se hace commit sin compilar ni correr tests.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

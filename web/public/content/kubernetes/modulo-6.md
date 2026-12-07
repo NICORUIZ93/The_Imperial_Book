@@ -1,6 +1,11 @@
 # Módulo 6: Exposición externa: Ingress, cert-manager (TLS) y Gateway API
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Exposición externa: Ingress, cert-manager (TLS) y Gateway API**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Ingress: enrutamiento HTTP/HTTPS por dominio y ruta hacia Services ClusterIP**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Exposición externa: Ingress, cert-manager (TLS) y Gateway API**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Ingress: enrutamiento HTTP/HTTPS por dominio y ruta hacia Services ClusterIP · Intermedio · 40 min
 
@@ -245,6 +250,19 @@ Guia cert-manager lista
 **Respuesta esperada:** Para verificar DNS y retos ACME sin arriesgarte a agotar los estrictos rate limits de emisión de producción
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Ingress: enrutamiento HTTP/HTTPS por dominio y ruta hacia Services ClusterIP**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Exposición externa: Ingress, cert-manager (TLS) y Gateway API** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Deployment` no define `readinessProbe` y recibe tráfico HTTP antes de que la aplicación termine de conectar a la base de datos, devolviendo errores 502/503 al usuario.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

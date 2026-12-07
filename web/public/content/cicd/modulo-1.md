@@ -1,6 +1,11 @@
 # Módulo 1: Triggers, filtros por ruta, matrices de ejecución y caché rápida
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Triggers, filtros por ruta, matrices de ejecución y caché rápida**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Disparadores exactos: push, pull_request, paths, schedule y workflow_dispatch**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Triggers, filtros por ruta, matrices de ejecución y caché rápida**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Disparadores exactos: push, pull_request, paths, schedule y workflow_dispatch · Básico · 40 min
 
@@ -227,6 +232,19 @@ Guia cache CI lista
 **Respuesta esperada:** Para invalidar y regenerar la caché automáticamente cada vez que cambian las dependencias del proyecto
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Disparadores exactos: push, pull_request, paths, schedule y workflow_dispatch**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Triggers, filtros por ruta, matrices de ejecución y caché rápida** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un secreto de despliegue (API key o token SSH) aparece escrito en texto plano dentro del archivo `.github/workflows/*.yml` en lugar de `secrets.*`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

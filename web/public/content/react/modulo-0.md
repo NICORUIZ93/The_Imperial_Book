@@ -1,5 +1,7 @@
 # Módulo 0: JSX, componentes y props
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **JSX, componentes y props**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **Node.js LTS**, **Git**, **VS Code** y un navegador moderno (Chrome, Firefox o Edge). No necesitas instalar React de forma global.
@@ -7,6 +9,9 @@
 - En la Capa 2 del Tema 1 crearemos juntos tu proyecto Vite + React + Vitest dentro de `~/labs/react/aurora-react` para que `npm run dev` y `npm test` funcionen desde el primer minuto.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **JSX es azúcar sintáctica sobre createElement**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **JSX, componentes y props**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: JSX es azúcar sintáctica sobre createElement · Básico · 40 min
 
@@ -510,6 +515,19 @@ En `App`, se renderizan `<EnvioCard envio={null} cargando={true} />` y `<EnvioCa
 **Respuesta esperada:** La primera tarjeta renderiza dos `<p>`: `<p role="status">Cargando envío…</p>` (por `cargando && <Spinner />`) y `<p>Sin datos todavía</p>` (por la rama falsa del ternario). La segunda tarjeta renderiza un único `<p>`: `<p>Calle Principal 123</p>`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **JSX es azúcar sintáctica sobre createElement**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **JSX, componentes y props** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al renderizar una lista editable con `key={index}`, al insertar un elemento al inicio los inputs conservan el texto de la fila anterior. ¿Por qué `key` debe ser un ID estable del dominio?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

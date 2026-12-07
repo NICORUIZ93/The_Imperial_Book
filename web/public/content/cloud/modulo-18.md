@@ -1,6 +1,11 @@
 # Módulo 18: Orquestación de flujos con Step Functions
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Orquestación de flujos con Step Functions**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **State machine y Task states**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Orquestación de flujos con Step Functions**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: State machine y Task states · Avanzado · 45 min
 
@@ -349,6 +354,19 @@ Modifica temporalmente `FALLOS_SIMULADOS` en `Lote.java` para que `"guias-06.csv
 **Respuesta esperada:** La salida muestra `lote 2: falló 3 veces, va a la cola de revisión`, mientras que `lote 1` y `lote 3` completan correctamente (`procesados: 6 de 10` o `7 de 10` según el archivo donde falló dentro del lote), demostrando aislamiento de fallos sin detener los demás lotes ni exceder `INTENTOS = 3`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **State machine y Task states**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Orquestación de flujos con Step Functions** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucket de almacenamiento o base de datos se crea con acceso público (`0.0.0.0/0`) durante pruebas y nunca se restringe a la subred privada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

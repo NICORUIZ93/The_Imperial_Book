@@ -1,6 +1,11 @@
 # Módulo 7: Mensajería asíncrona con SQS
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Mensajería asíncrona con SQS**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Colas, productores y consumidores**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Mensajería asíncrona con SQS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Colas, productores y consumidores · Intermedio · 40 min
 
@@ -298,6 +303,19 @@ aws sqs send-message --queue-url "$FIFO_URL" --message-group-id "ruta-norte" --m
 aws sqs send-message --queue-url "$FIFO_URL" --message-group-id "ruta-norte" --message-body "parada-2"
 aws sqs receive-message --queue-url "$FIFO_URL" --max-number-of-messages 2
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Colas, productores y consumidores**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Mensajería asíncrona con SQS** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se otorga permiso `AdministratorAccess` (`*:*`) a una función o instancia cuando solo necesitaba leer un bucket concreto (violando mínimo privilegio).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

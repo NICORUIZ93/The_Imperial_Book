@@ -1,6 +1,11 @@
 # Módulo 9: systemd, servicios en producción y logs centralizados con journalctl
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **systemd, servicios en producción y logs centralizados con journalctl**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Anatomía de un servicio systemd (.service) y comandos systemctl**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **systemd, servicios en producción y logs centralizados con journalctl**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Anatomía de un servicio systemd (.service) y comandos systemctl · Avanzado · 45 min
 
@@ -235,6 +240,19 @@ Descriptores abiertos max (ulimit -n): ...
 **Respuesta esperada:** EMFILE: too many open files
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Anatomía de un servicio systemd (.service) y comandos systemctl**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **systemd, servicios en producción y logs centralizados con journalctl** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script ejecuta `chmod 777 config.env` para 'que funcione rápido', exponiendo secretos de lectura/escritura a cualquier usuario del sistema.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

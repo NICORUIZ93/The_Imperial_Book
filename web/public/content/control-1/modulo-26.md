@@ -2,6 +2,11 @@
 
 Si no puedes medir todos los estados, los estimas. Aquí deduces el observador de Luenberger, eliges su velocidad y compruebas que no arruina el controlador.
 
+**Objetivo:** Diseñar un observador de estado de orden completo \(\hat{x}\) con matriz \(L\) y aplicar el principio de separación para combinar controlador y observador.
+
+#### Problema de apertura
+Tu ley de control \(u = -Kx\) necesita los 3 estados, pero en la máquina real solo hay un sensor para la salida \(y\). ¿Cómo reconstruyes los estados faltantes en tiempo real?
+
 ### Tema 1: El observador de orden completo
 
 Se copia el modelo y se corrige con la diferencia entre la salida medida y la estimada:

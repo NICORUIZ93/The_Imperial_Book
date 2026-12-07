@@ -64,6 +64,7 @@ Resuelve \(y'' + 5y' + 6y = 0\) con \(y(0) = 2,\; y'(0) = -5\).
 \(C_1 + C_2 = 2\), \(-2C_1 - 3C_2 = -5 \implies C_1 = 1,\; C_2 = 1\). **Respuesta:** \(\mathbf{y(t) = e^{-2t} + e^{-3t}}\).
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Resuelve \(y'' + 4y' + 4y = 0\) con \(y(0) = 3,\; y'(0) = -2\).
@@ -75,6 +76,7 @@ Resuelve \(y'' + 4y' + 4y = 0\) con \(y(0) = 3,\; y'(0) = -2\).
 \(y(0) = C_1 = 3\); \(y'(0) = C_2 - 2C_1 = -2 \implies C_2 = 4\). **Respuesta:** \(\mathbf{y(t) = (3 + 4t)e^{-2t}}\).
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Resuelve \(y'' + 2y' + 5y = 0\) con \(y(0) = 1,\; y'(0) = 3\).
@@ -86,6 +88,7 @@ Resuelve \(y'' + 2y' + 5y = 0\) con \(y(0) = 1,\; y'(0) = 3\).
 \(A = 1\), \(y'(0) = -A + 2B = 3 \implies B = 2\). **Respuesta:** \(\mathbf{y(t) = e^{-t}(\cos 2t + 2\operatorname{sen} 2t)}\).
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Resuelve \(y'' + 3y' + 2y = 10\) con \(y(0) = 0,\; y'(0) = 0\).
@@ -97,6 +100,7 @@ Resuelve \(y'' + 3y' + 2y = 10\) con \(y(0) = 0,\; y'(0) = 0\).
 **Respuesta:** \(\mathbf{y(t) = 5 - 10e^{-t} + 5e^{-2t}}\).
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Un sistema mecánico cumple \(2\ddot{x} + 8\dot{x} + 26x = 0\) con \(x(0)=0,\; \dot{x}(0)=6\). Halla \(x(t)\).
@@ -107,6 +111,7 @@ Un sistema mecánico cumple \(2\ddot{x} + 8\dot{x} + 26x = 0\) con \(x(0)=0,\; \
 Dividiendo entre 2: \(r^2 + 4r + 13 = 0 \implies r = -2 \pm j3\). \(x(t) = e^{-2t}(A\cos 3t + B\operatorname{sen} 3t)\). Con \(x(0)=0 \implies A=0\); \(\dot{x}(0) = 3B = 6 \implies B=2\). **Respuesta:** \(\mathbf{x(t) = 2e^{-2t}\operatorname{sen} 3t}\).
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 Halla la solución particular de \(y'' + 4y' + 3y = 6e^{-t}\).
@@ -117,6 +122,7 @@ Halla la solución particular de \(y'' + 4y' + 3y = 6e^{-t}\).
 Como \(-1\) ya es raíz característica, proponemos \(y_p = A t e^{-t}\). Sustituyendo: \(A(-2e^{-t} + te^{-t}) + 4A(e^{-t} - te^{-t}) + 3Ate^{-t} = 2Ae^{-t} = 6e^{-t} \implies A = 3\). **Respuesta:** \(\mathbf{y_p(t) = 3t e^{-t}}\).
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Resuelve \(y'' + 2y' + 10y = 20\) con \(y(0) = 0,\; y'(0) = 0\).
@@ -129,6 +135,7 @@ Resuelve \(y'' + 2y' + 10y = 20\) con \(y(0) = 0,\; y'(0) = 0\).
 **Respuesta:** \(\mathbf{y(t) = 2 - e^{-t}\left(2\cos 3t + \frac{2}{3}\operatorname{sen} 3t\right)}\).
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 En \(y'' + b y' + 16 y = 0\), ¿qué valor de \(b > 0\) produce amortiguamiento crítico?

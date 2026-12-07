@@ -1,11 +1,16 @@
 # Módulo 2: La web por dentro: peticiones HTTP, cookies, sesiones, APIs y bases de datos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **La web por dentro: peticiones HTTP, cookies, sesiones, APIs y bases de datos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Leer e inspeccionar peticiones y respuestas HTTP crudas (métodos, rutas, cabeceras y códigos de estado).
 - Comprender cómo funcionan cookies y sesiones y qué protege cada bandera (`HttpOnly`, `Secure`, `SameSite`).
 - Identificar la frontera de confianza entre navegador, servidor API y base de datos.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Anatomía de HTTP, cabeceras de seguridad y frontera de confianza**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **La web por dentro: peticiones HTTP, cookies, sesiones, APIs y bases de datos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Anatomía de HTTP, cabeceras de seguridad y frontera de confianza · Básico · 40 min
 

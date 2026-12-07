@@ -1,11 +1,16 @@
 # Módulo 3: Python para ciberseguridad: tu primera caja de herramientas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Python para ciberseguridad: tu primera caja de herramientas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Aplicar variables, condicionales, bucles, diccionarios y funciones en scripts reales de auditoría.
 - Construir un comprobador de puertos TCP local con `socket` y timeout controlado.
 - Crear un auditor automático de cabeceras HTTP de seguridad reutilizable.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Automatizar auditorías: comprobador TCP y auditor de cabeceras HTTP**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Python para ciberseguridad: tu primera caja de herramientas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Automatizar auditorías: comprobador TCP y auditor de cabeceras HTTP · Básico · 45 min
 

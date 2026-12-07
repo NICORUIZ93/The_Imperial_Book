@@ -1,6 +1,11 @@
 # Módulo 12: Bases de datos relacionales con RDS (PostgreSQL real)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Bases de datos relacionales con RDS (PostgreSQL real)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **RDS Instance y cuándo elegir SQL sobre NoSQL**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Bases de datos relacionales con RDS (PostgreSQL real)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: RDS Instance y cuándo elegir SQL sobre NoSQL · Avanzado · 45 min
 
@@ -219,6 +224,19 @@ END \$\$;
 **Respuesta esperada:** Con el bloque `DO $$ ... END $$;`, la primera ejecución agrega la columna `estado_pago` e inserta `version = 1` en `migraciones_aplicadas`; la segunda ejecución detecta que `version = 1` ya existe y termina sin error ni cambios (idempotente). Si corrieras el `ALTER TABLE` suelto dos veces, la segunda fallaría con un error de PostgreSQL indicando que la columna `estado_pago` ya existe.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **RDS Instance y cuándo elegir SQL sobre NoSQL**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Bases de datos relacionales con RDS (PostgreSQL real)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucket de almacenamiento o base de datos se crea con acceso público (`0.0.0.0/0`) durante pruebas y nunca se restringe a la subred privada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

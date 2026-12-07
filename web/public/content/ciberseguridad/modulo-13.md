@@ -1,11 +1,16 @@
 # Módulo 13: Detección moderna: IDS, SIEM, reglas de correlación y MITRE ATT&CK
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Detección moderna: IDS, SIEM, reglas de correlación y MITRE ATT&CK**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Diferenciar IDS pasivo, IPS activo y SIEM centralizado (Suricata, Wazuh, ELK).
 - Mapear comportamientos de ataque al catálogo estándar **MITRE ATT&CK** (`T1046`, `T1110`, `T1190`, `T1059`).
 - Construir un correlador de reglas de detección y comprender el bloqueo automático con Fail2ban.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **IDS vs IPS vs SIEM, reglas Sigma y lenguaje común MITRE ATT&CK**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Detección moderna: IDS, SIEM, reglas de correlación y MITRE ATT&CK**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: IDS vs IPS vs SIEM, reglas Sigma y lenguaje común MITRE ATT&CK · Avanzado · 50 min
 

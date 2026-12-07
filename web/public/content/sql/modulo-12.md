@@ -1,6 +1,11 @@
 # Módulo 12: Seguridad SQL, backups verificados y migraciones sin caídas (Expand & Contract)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Seguridad SQL, backups verificados y migraciones sin caídas (Expand & Contract)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Prevenir SQL Injection y aplicar principio de mínimo privilegio**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad SQL, backups verificados y migraciones sin caídas (Expand & Contract)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Prevenir SQL Injection y aplicar principio de mínimo privilegio · Avanzado · 45 min
 
@@ -219,6 +224,19 @@ V001  Esquema inicial, indices, vistas, FTS5 y auditoria de Tienda Aurora
 **Respuesta esperada:** Porque durante un despliegue gradual conviven instancias viejas y nuevas de la app, y borrar la columna rompería las instancias anteriores
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Prevenir SQL Injection y aplicar principio de mínimo privilegio**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Seguridad SQL, backups verificados y migraciones sin caídas (Expand & Contract)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una consulta filtra `WHERE fecha_baja = NULL` y devuelve 0 filas aunque hay decenas de registros sin fecha de baja. ¿Por qué `= NULL` siempre evalúa a `UNKNOWN` frente a `IS NULL`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

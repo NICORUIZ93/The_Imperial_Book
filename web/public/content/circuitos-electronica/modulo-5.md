@@ -26,6 +26,12 @@ Si una fuente de voltaje \(V_s\) conecta dos nodos no de referencia \(V_1\) y \(
 1. Escribimos la **ecuación de restricción**: \(V_1 - V_2 = V_s\).
 2. Encerramos ambos nodos y la fuente en un **supernodo** y aplicamos LKC a todas las demás ramas conectadas a ese bloque.
 
+#### Receta infalible para cualquier circuito nodal (4 pasos)
+1. **Elige tierra (0 V):** ponla en el nodo con más ramas conectadas o en el negativo de la fuente principal.
+2. **Etiqueta nodos desconocidos:** si una fuente de voltaje toca tierra, fija ese nodo directamente (no necesita ecuación). Si flota entre dos nodos \(V_1, V_2\), escribe \(V_1 - V_2 = V_s\) y enciérralos en un supernodo.
+3. **Aplica LKC saliendo:** en cada nodo (o supernodo) escribe \(\sum \frac{V_{\text{nodo}} - V_{\text{vecino}}}{R} = \sum I_{\text{fuentes que entran}}\).
+4. **Elimina variables de control:** antes de resolver, reescribe cualquier \(I_x\) o \(V_x\) de fuente dependiente en términos de \(V_1, V_2, \dots\) usando Ley de Ohm.
+
 ### Tema 3: Nodos con fuentes dependientes · Aplicación · 25 min
 
 Se plantea exactamente igual, y al final se expresa la variable de control (\(V_x\) o \(I_x\)) en función de los voltajes nodales antes de resolver el sistema.

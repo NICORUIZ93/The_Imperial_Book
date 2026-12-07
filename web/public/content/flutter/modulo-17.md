@@ -1,6 +1,11 @@
 # Módulo 17: Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Consentimiento de privacidad (UMP / ATT) e inicialización segura del SDK**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Consentimiento de privacidad (UMP / ATT) e inicialización segura del SDK · Avanzado · 45 min
 
@@ -297,6 +302,19 @@ No issues found!
 **Respuesta esperada:** Continuar la navegación normalmente sin bloquear al usuario con una pantalla de carga
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Consentimiento de privacidad (UMP / ATT) e inicialización segura del SDK**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se modifica una lista dentro de un widget sin envolver el cambio en `setState()` (o estado reactivo), dejando la interfaz congelada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

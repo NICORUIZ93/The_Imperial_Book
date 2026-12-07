@@ -1,6 +1,11 @@
 # Módulo 8: Scripting Bash profesional: variables, funciones, bucles y modo estricto
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Scripting Bash profesional: variables, funciones, bucles y modo estricto**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Modo estricto (set -euo pipefail) y entrecomillado seguro "$var"**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Scripting Bash profesional: variables, funciones, bucles y modo estricto**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Modo estricto (set -euo pipefail) y entrecomillado seguro "$var" · Intermedio · 45 min
 
@@ -234,6 +239,19 @@ En Bash, ¿qué verifica la condición `[[ -s "$archivo" ]]` frente a `[[ -f "$a
 **Respuesta esperada:** -s verifica que el archivo existe y además no está vacío (tamaño mayor a cero bytes)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Modo estricto (set -euo pipefail) y entrecomillado seguro "$var"**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Scripting Bash profesional: variables, funciones, bucles y modo estricto** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script Bash usa `rm -rf $DIR/*` cuando `$DIR` quedó vacío, intentando borrar `/*`. ¿Por qué `"${DIR:?}"` y `set -euo pipefail` protegen contra eso?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

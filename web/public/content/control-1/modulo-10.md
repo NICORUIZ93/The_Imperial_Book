@@ -2,6 +2,11 @@
 
 La función de transferencia dice qué sale para qué entra, pero no qué guarda el sistema por dentro. El espacio de estados sí: cada estado es una variable con memoria.
 
+**Objetivo:** Representar sistemas lineales en matrices de estado \((A,B,C,D)\) y convertir entre espacio de estados y función de transferencia.
+
+#### Problema de apertura
+Para un sistema MIMO o con variables internas importantes (como corriente y velocidad a la vez), la función de transferencia esconde estados internos. ¿Cómo escribes todas las dinámicas de primer orden en forma matricial compacta?
+
 ### Tema 1: La forma de espacio de estados
 
 Un sistema lineal se escribe como un sistema de ecuaciones de primer orden:

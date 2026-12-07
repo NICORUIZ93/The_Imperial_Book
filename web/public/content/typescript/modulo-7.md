@@ -1,6 +1,11 @@
 # Módulo 7: Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Patrón Result<T, E> tipado para flujos sin excepciones ocultas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Patrón Result<T, E> tipado para flujos sin excepciones ocultas · Avanzado · 45 min
 
@@ -243,6 +248,19 @@ Productos recorridos en streaming: 4
 **Respuesta esperada:** Procesa una página a la vez con memoria constante en lugar de cargar todos los productos simultáneamente en RAM
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Patrón Result<T, E> tipado para flujos sin excepciones ocultas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una interfaz define `id?: string` y el código hace `id!.trim()` asumiendo que siempre viene. ¿Qué riesgo oculta el operador `!` y cómo lo resuelves de forma segura?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

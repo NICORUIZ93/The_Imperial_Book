@@ -1,6 +1,11 @@
 # Módulo 13: Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Documentación viva: ADRs inmutables y diagramas C4 en Git**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Documentación viva: ADRs inmutables y diagramas C4 en Git · Intermedio · 45 min
 
@@ -251,6 +256,19 @@ Checklist FinOps versionado para aurora-ms
 **Respuesta esperada:** Tail sampling
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Documentación viva: ADRs inmutables y diagramas C4 en Git**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dos microservicios comparten las mismas tablas en una sola base de datos acoplando despliegues y esquemas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

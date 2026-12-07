@@ -1,6 +1,11 @@
 # Módulo 5: Bases de datos — drivers y ORMs
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Bases de datos — drivers y ORMs**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **PostgreSQL desde Node con el driver puro**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Bases de datos — drivers y ORMs**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: PostgreSQL desde Node con el driver puro · Intermedio · 45 min
 
@@ -446,6 +451,19 @@ En `src/app.js`, al crear `{ nombre: "Ana", email: "ANA@ejemplo.test" }` y consu
 **Respuesta esperada:** `email` sale como `"ana@ejemplo.test"` por la opción `lowercase: true`, y se usa `encontrado._id.toString()` porque `.lean()` devuelve un objeto plano sin el getter virtual `.id` de Mongoose.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **PostgreSQL desde Node con el driver puro**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Bases de datos — drivers y ORMs** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un código concatena strings de usuario directo en un `child_process.exec(...)` permitiendo inyección de comandos. ¿Qué alternativa parametrizada (`execFile`/`spawn` sin shell) evita el riesgo?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

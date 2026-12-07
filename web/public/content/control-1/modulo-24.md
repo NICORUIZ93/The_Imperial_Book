@@ -2,6 +2,11 @@
 
 Vas a diseñar adelantos y atrasos con Bode a partir del margen de fase y de \(K_v\), y a medir la robustez con la sensibilidad.
 
+**Objetivo:** Calcular márgenes de ganancia y fase en Bode y diseñar compensadores de adelanto o atraso en frecuencia para cumplir especificaciones de estabilidad relativa y \(K_v\).
+
+#### Problema de apertura
+Te piden simultáneamente \(K_v \ge 20\,\text{s}^{-1}\) y un margen de fase de al menos \(50^\circ\). Subir la ganancia para lograr \(K_v\) reduce el margen de fase a \(15^\circ\): ¿cómo recuperas fase en la frecuencia de cruce?
+
 ### Tema 1: Adelanto por margen de fase
 
 Forma del adelanto:

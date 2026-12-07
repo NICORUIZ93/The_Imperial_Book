@@ -1,6 +1,11 @@
 # Módulo 10: Seguridad en Node
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Seguridad en Node**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Cabeceras seguras con helmet**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad en Node**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Cabeceras seguras con helmet · Avanzado · 45 min
 
@@ -688,6 +693,19 @@ En la primera ejecución de `leer-envios.mjs` (solo con `--allow-fs-read`), ¿qu
 **Respuesta esperada:** Lee `datos/envios.csv`, bloquea `/etc/hostname` y la escritura de `datos/reporte.txt` con `ERR_ACCESS_DENIED`, y reporta `false` para `child_process`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Cabeceras seguras con helmet**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Seguridad en Node** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una ruta Express `app.get('/items', async (req, res) => ...)` lanza un error sin `try/catch` (en Express 4) y la petición queda colgada sin responder. ¿Cómo propagas el error al middleware?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

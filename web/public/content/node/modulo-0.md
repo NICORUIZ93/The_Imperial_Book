@@ -1,5 +1,7 @@
 # Módulo 0: El runtime de Node — V8, libuv y el Event Loop
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **El runtime de Node — V8, libuv y el Event Loop**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **Node.js LTS** (`nodejs.org`), **Git** y **Visual Studio Code**.
@@ -7,6 +9,9 @@
 - En la Capa 2 del Tema 1 inicializaremos tu carpeta viva `~/labs/node/aurora-node` una sola vez; todos los módulos evolucionan dentro de ella.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Node no es "JavaScript en el servidor" sin más**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **El runtime de Node — V8, libuv y el Event Loop**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Node no es "JavaScript en el servidor" sin más · Básico · 45 min
 
@@ -452,6 +457,19 @@ node --env-file=.env --watch src/cli/index.js
 ```
 
 Verifica que al faltar una variable obligatoria el proceso sale con código distinto de cero sin dejar listeners abiertos.
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Node no es "JavaScript en el servidor" sin más**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **El runtime de Node — V8, libuv y el Event Loop** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un endpoint de Node ejecuta `fs.readFileSync()` sobre archivos grandes dentro de una ruta HTTP y bloquea a todos los demás clientes. ¿Por qué el Event Loop queda congelado?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

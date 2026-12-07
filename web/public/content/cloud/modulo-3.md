@@ -1,6 +1,11 @@
 # Módulo 3: Secretos y configuración: Secrets Manager, Key Vault y Secret Manager
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Secrets Manager y por qué no usar variables de entorno hardcodeadas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Secrets Manager y por qué no usar variables de entorno hardcodeadas · Básico · 40 min
 
@@ -43,6 +48,7 @@ aws secretsmanager get-secret-value --secret-id /rutaflow/sms-gateway-api-key --
 Si subiste un archivo `.env` en un commit anterior y lo borraste después con `git rm .env`, ¿qué comando permite recuperar igualmente su contenido desde el commit previo?
 
 **Respuesta esperada:** git show HEAD~1:.env
+
 </details>
 
 ### Tema 2: KMS y envelope encryption · Básico · 40 min
@@ -99,6 +105,7 @@ aws kms decrypt --ciphertext-blob fileb://respaldo-secreto.enc --query Plaintext
 En envelope encryption, ¿qué tamaño máximo aproximado cifra directamente `aws kms encrypt` antes de requerir una clave de datos efímera (`generate-data-key`)?
 
 **Respuesta esperada:** 4 KB
+
 </details>
 
 ### Tema 3: SSM Parameter Store vs Secrets Manager · Básico · 40 min
@@ -156,7 +163,21 @@ aws iam simulate-principal-policy \
 Crea un parámetro no sensible (`/rutaflow/timeout-ms = 2500`) en SSM Parameter Store y un secreto cifrado (`/rutaflow/webhook-signing-key`) en Secrets Manager; verifica que ambos comandos de lectura devuelven el valor esperado y explica qué permisos IAM requiere el rol de ejecución.
 
 **Respuesta esperada:** ssm:GetParameter, secretsmanager:GetSecretValue y kms:Decrypt
+
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Secrets Manager y por qué no usar variables de entorno hardcodeadas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucket de almacenamiento o base de datos se crea con acceso público (`0.0.0.0/0`) durante pruebas y nunca se restringe a la subred privada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 4: Testing en Node.js: pruebas unitarias, HTTP y contratos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Testing en Node.js: pruebas unitarias, HTTP y contratos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Pruebas unitarias rápidas sin dependencias externas con node:test**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing en Node.js: pruebas unitarias, HTTP y contratos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Pruebas unitarias rápidas sin dependencias externas con node:test · Intermedio · 45 min
 
@@ -238,6 +243,19 @@ tests 1 | pass 1 | fail 0
 **Respuesta esperada:** Detecta cambios incompatibles en el contrato JSON entre un servicio proveedor y sus consumidores antes de desplegar
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Pruebas unitarias rápidas sin dependencias externas con node:test**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Testing en Node.js: pruebas unitarias, HTTP y contratos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dos servicios validan contratos JSON de memoria sin esquemas compartidos ni pruebas de contrato; un cambio de campo rompe al consumidor en producción.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

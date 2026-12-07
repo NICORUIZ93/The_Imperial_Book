@@ -1,11 +1,16 @@
 # Módulo 7: Escaneo de puertos y enumeración de servicios con Nmap
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Escaneo de puertos y enumeración de servicios con Nmap**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Aplicar las cuatro preguntas del escaneo profesional: ¿está vivo?, ¿qué puertos escucha?, ¿qué versión corre?, ¿qué expone cada servicio?
 - Dominar los flags esenciales de Nmap (`-sS`, `-sV`, `-sC`, `-p-`, `-oA`) y leer salidas reales.
 - Diferenciar puertos `open`, `closed` y `filtered` y priorizar servicios expuestos.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Las 4 preguntas del escaneo, flags de Nmap y lectura de resultados**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Escaneo de puertos y enumeración de servicios con Nmap**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Las 4 preguntas del escaneo, flags de Nmap y lectura de resultados · Intermedio · 45 min
 

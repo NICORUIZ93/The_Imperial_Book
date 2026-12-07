@@ -1,6 +1,11 @@
 # Módulo 10: DSLs tipados, interoperabilidad Java y proyecto final master Kotlin
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **DSLs tipados, interoperabilidad Java y proyecto final master Kotlin**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Construir tu propio DSL tipado con lambdas con receptor (PedidoDsl)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **DSLs tipados, interoperabilidad Java y proyecto final master Kotlin**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Construir tu propio DSL tipado con lambdas con receptor (PedidoDsl) · Avanzado · 50 min
 
@@ -236,6 +241,19 @@ En el proyecto final de `aurora-kt`, ¿qué 3 pilares de Kotlin se combinan dent
 **Respuesta esperada:** Un DSL tipado con lambda con receptor (pedido { ... }), un modelo inmutable validado (Carrito) y una función de extensión (comoDolares)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Construir tu propio DSL tipado con lambdas con receptor (PedidoDsl)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **DSLs tipados, interoperabilidad Java y proyecto final master Kotlin** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una `data class` guarda una lista mutable (`var items: MutableList<String>`) y dos copias comparten la misma referencia. ¿Por qué conviene preferir propiedades `val` y colecciones inmutables?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

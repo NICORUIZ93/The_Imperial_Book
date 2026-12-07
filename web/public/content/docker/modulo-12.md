@@ -1,6 +1,11 @@
 # Módulo 12: Mantenimiento, limpieza de disco y monitoreo operativo de contenedores
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Mantenimiento, limpieza de disco y monitoreo operativo de contenedores**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Auditoría de disco (docker system df) y limpieza segura sin accidentes**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Mantenimiento, limpieza de disco y monitoreo operativo de contenedores**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Auditoría de disco (docker system df) y limpieza segura sin accidentes · Intermedio · 40 min
 
@@ -209,6 +214,19 @@ Matriz de decision lista
 **Respuesta esperada:** Que las mismas imágenes multi-stage endurecidas que construyes con Docker corren sin cambios en Kubernetes, Podman o Cloud Run
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Auditoría de disco (docker system df) y limpieza segura sin accidentes**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Mantenimiento, limpieza de disco y monitoreo operativo de contenedores** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Dockerfile` usa `FROM node:latest` y dos meses después el build falla sin haber tocado el código. ¿Por qué fijar la versión exacta y el digest evita builds irreproducibles?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

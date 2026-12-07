@@ -66,6 +66,7 @@ Halla los máximos y mínimos locales de \(f(x) = x^3 - 3x^2 - 9x + 2\).
 \(f'(x) = 3x^2 - 6x - 9 = 3(x-3)(x+1) = 0 \implies x = -1,\; x = 3\). Con \(f''(x) = 6x - 6\): \(f''(-1) = -12 < 0\) (**máximo en \((-1, 7)\)**); \(f''(3) = 12 > 0\) (**mínimo en \((3, -25)\)**).
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Calcula \(\lim_{x \to 0} \dfrac{e^{2x} - 1 - 2x}{x^2}\).
@@ -77,6 +78,7 @@ Forma \(0/0\). L'Hôpital dos veces:
 \[\lim_{x\to 0}\frac{2e^{2x}-2}{2x} = \lim_{x\to 0}\frac{4e^{2x}}{2} = \mathbf{2}\]
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Linealiza \(f(x) = \sqrt{x}\) alrededor de \(x_0 = 9\) y úsala para estimar \(\sqrt{9.1}\).
@@ -87,6 +89,7 @@ Linealiza \(f(x) = \sqrt{x}\) alrededor de \(x_0 = 9\) y úsala para estimar \(\
 \(f(9)=3\), \(f'(9) = \frac{1}{2(3)} = \frac{1}{6}\). \(L(x) = 3 + \frac{1}{6}(x-9)\). Luego \(\sqrt{9.1} \approx 3 + \frac{0.1}{6} \approx \mathbf{3.0167}\).
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Un tanque cilíndrico de radio \(R = 2\,\text{m}\) se llena a razón de \(0.5\,\text{m}^3/\text{min}\). ¿Qué tan rápido sube el nivel \(h\)?
@@ -97,6 +100,7 @@ Un tanque cilíndrico de radio \(R = 2\,\text{m}\) se llena a razón de \(0.5\,\
 \(V = \pi R^2 h = 4\pi h \implies \frac{dV}{dt} = 4\pi \frac{dh}{dt} \implies \frac{dh}{dt} = \frac{0.5}{4\pi} \approx \mathbf{0.0398\,\text{m/min}}\).
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Con una lámina cuadrada de \(12\,\text{cm}\) de lado se recortan cuadrados de lado \(x\) en las esquinas para doblar una caja sin tapa. Halla \(x\) para volumen máximo.
@@ -107,6 +111,7 @@ Con una lámina cuadrada de \(12\,\text{cm}\) de lado se recortan cuadrados de l
 \(V(x) = x(12 - 2x)^2 = 4x(6-x)^2\). Derivando: \(V'(x) = 4[(6-x)^2 - 2x(6-x)] = 4(6-x)(6-3x) = 0 \implies \mathbf{x = 2\,\text{cm}}\) (\(x=6\) da volumen 0), \(V_{\max} = \mathbf{128\,\text{cm}^3}\).
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 Calcula \(\lim_{x \to 0^+} x\ln x\).
@@ -118,6 +123,7 @@ Reescribimos como \(\frac{\ln x}{1/x}\) (\(-\infty/\infty\)) y aplicamos L'Hôpi
 \[\lim_{x\to 0^+} \frac{1/x}{-1/x^2} = \lim_{x\to 0^+} (-x) = \mathbf{0}\]
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Linealiza \(\tau(\theta) = m g L \operatorname{sen}\theta\) alrededor de \(\theta_0 = 0\) y alrededor de \(\theta_0 = \pi/3\).
@@ -129,6 +135,7 @@ Linealiza \(\tau(\theta) = m g L \operatorname{sen}\theta\) alrededor de \(\thet
 - En \(\theta_0 = \pi/3\): \(\tau(\pi/3) = \frac{\sqrt{3}}{2}mgL\), \(\tau'(\pi/3) = \frac{1}{2}mgL \implies \mathbf{\tau \approx mgL\left(\frac{\sqrt{3}}{2} + \frac{1}{2}(\theta - \frac{\pi}{3})\right)}\).
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 Si \(V_{\text{th}} = 24\,\text{V}\) y \(R_{\text{th}} = 6\,\Omega\), halla \(R_L\) óptimo y la potencia máxima disipada en la carga.

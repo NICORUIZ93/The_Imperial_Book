@@ -1,6 +1,11 @@
 # Módulo 5: Entornos protegidos, aprobaciones y autenticación OIDC sin llaves estáticas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Entornos protegidos, aprobaciones y autenticación OIDC sin llaves estáticas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **GitHub Environments: secretos por entorno, revisores obligatorios y reglas de rama**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Entornos protegidos, aprobaciones y autenticación OIDC sin llaves estáticas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: GitHub Environments: secretos por entorno, revisores obligatorios y reglas de rama · Intermedio · 40 min
 
@@ -230,6 +235,19 @@ Guia secretos CD lista
 **Respuesta esperada:** Porque el pipeline CI nunca necesita tener acceso a las contraseñas reales de producción, reduciendo la superficie de ataque
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **GitHub Environments: secretos por entorno, revisores obligatorios y reglas de rama**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Entornos protegidos, aprobaciones y autenticación OIDC sin llaves estáticas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El pipeline construye un artefacto distinto para staging y otro para producción, invalidando las pruebas previas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 0: Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Llamada directa (síncrona) vs buzón de mensajes (asíncrono) explicado como a un niño**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Llamada directa (síncrona) vs buzón de mensajes (asíncrono) explicado como a un niño · Básico · 40 min
 
@@ -266,6 +271,19 @@ Lote 4 (max 3): PED-10
 **Respuesta esperada:** Evita que un solo consumidor absorba demasiados mensajes en memoria a la vez, preveniendo caídas por falta de RAM y repartiendo el trabajo de forma justa
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Llamada directa (síncrona) vs buzón de mensajes (asíncrono) explicado como a un niño**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un consumidor de Kafka/RabbitMQ confirma el mensaje (*ack*) antes de procesarlo en base de datos; si el proceso cae a mitad, el mensaje se pierde para siempre.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

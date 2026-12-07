@@ -2,6 +2,11 @@
 
 Bode dice cuánto margen hay; Nyquist dice además **cuántas** raíces inestables hay. Aquí deduces el criterio \(Z=N+P\) y lo aplicas a plantas inestables.
 
+**Objetivo:** Aplicar el criterio de Nyquist \(N = Z - P\) contando rodeos al punto crítico \(-1 + j0\) para determinar estabilidad en lazo cerrado incluso con retardos o polos inestables.
+
+#### Problema de apertura
+Cuando una planta ya es inestable en lazo abierto (\(P > 0\)) o tiene un retardo puro \(e^{-Ts}\), Routh-Hurwitz o Bode básico pueden fallar o no aplicar directo. ¿Cómo usas el contorno cerrado en frecuencia para saber exactamente cuántos polos inestables quedan en lazo cerrado?
+
 ### Tema 1: Del Bode al diagrama polar
 
 El diagrama de Nyquist es el lugar de \(L(j\omega)\) en el plano complejo cuando \(\omega\) va de \(0\) a \(\infty\), completado con su simétrico para \(\omega<0\).

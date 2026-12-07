@@ -1,11 +1,16 @@
 # Módulo 11: Informe profesional de pentest y comunicación de hallazgos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Informe profesional de pentest y comunicación de hallazgos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Separar la narrativa ejecutiva (riesgo de negocio, sin jerga) del detalle técnico reproducible.
 - Redactar hallazgos completos con severidad CVSS, activo afectado, pasos reproducibles, evidencia y remediación.
 - Planificar el retest para confirmar el cierre efectivo de cada vulnerabilidad.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Estructura del informe, anatomía de un hallazgo y retest**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Informe profesional de pentest y comunicación de hallazgos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Estructura del informe, anatomía de un hallazgo y retest · Avanzado · 40 min
 

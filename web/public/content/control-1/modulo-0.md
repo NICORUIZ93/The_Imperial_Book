@@ -2,6 +2,11 @@
 
 Este curso empieza en cero y termina en el nivel de Ogata: cada fórmula se deduce antes de usarse. Aquí tienes el mapa, el método de estudio y el plan para llegar al examen.
 
+**Objetivo:** Trazar la ruta de modelado, análisis de estabilidad y diseño de controladores para un sistema físico dado su diagrama o ecuación.
+
+#### Problema de apertura
+Tienes un motor de corriente continua cuya velocidad cae cada vez que aplicas una carga mecánica. ¿Por qué medir solo la entrada no basta para mantener la velocidad constante, y qué bloque matemático necesitas construir antes de diseñar un compensador?
+
 ### Tema 1: El mapa del curso
 
 El curso está ordenado por dependencia matemática, no por capítulos del libro:

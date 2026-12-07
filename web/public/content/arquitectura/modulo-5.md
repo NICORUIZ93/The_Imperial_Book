@@ -1,6 +1,11 @@
 # Módulo 5: Estilos arquitectónicos: Monolito Modular vs Microservicios vs EDA vs Serverless
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Estilos arquitectónicos: Monolito Modular vs Microservicios vs EDA vs Serverless**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Monolito Modular: el campeón subestimado que el 80 % de proyectos debería elegir primero**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Estilos arquitectónicos: Monolito Modular vs Microservicios vs EDA vs Serverless**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Monolito Modular: el campeón subestimado que el 80 % de proyectos debería elegir primero · Intermedio · 40 min
 
@@ -232,6 +237,19 @@ Matriz estilos arquitectonicos lista
 **Respuesta esperada:** Debe agregar y adaptar datos específicamente para su cliente (móvil o web), y NO debe contener reglas centrales de negocio que pertenecen a los servicios de dominio
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Monolito Modular: el campeón subestimado que el 80 % de proyectos debería elegir primero**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Estilos arquitectónicos: Monolito Modular vs Microservicios vs EDA vs Serverless** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se introduce una arquitectura de microservicios distribuida para un equipo de 2 personas sin límites de dominio claros, multiplicando latencia y fallos parciales.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

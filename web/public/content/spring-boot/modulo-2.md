@@ -1,6 +1,11 @@
 # Módulo 2: Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Controladores REST completos: @GetMapping, @PostMapping, @PathVariable y ResponseEntity**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Controladores REST completos: @GetMapping, @PostMapping, @PathVariable y ResponseEntity · Básico · 50 min
 
@@ -291,6 +296,19 @@ Si ahora repites el `curl` con `sku: ""` y `precioCentavos: -10`, recibirás un 
 **Respuesta esperada:** RFC 9457 (antes RFC 7807)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Controladores REST completos: @GetMapping, @PostMapping, @PathVariable y ResponseEntity**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `@RestController` recibe un DTO sin `@Valid` y guarda registros con campos vacíos en base de datos. ¿Qué anotación activa la validación automática?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

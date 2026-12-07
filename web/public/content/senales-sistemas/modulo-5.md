@@ -37,6 +37,8 @@ Usando las integrales impropias que demostramos en [Cálculo, módulo 9](/curso/
 
 ### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
+> **Guía de lectura en Laplace bilateral/unilateral:** (1) Factoriza el denominador para ubicar todos los polos; (2) Si existen polos repetidos \((s-p)^k\), incluye **todas** las potencias desde \(1\) hasta \(k\); (3) Verifica la Región de Convergencia (ROC): un sistema causal y estable exige que todos los polos estén estrictamente en \(\operatorname{Re}\{s\} < 0\).
+
 #### Ejercicio 1 (Nivel 1 · Básico)
 
 ![Linealidad de Laplace](/content/figures/senales/s07-plano-s.svg)

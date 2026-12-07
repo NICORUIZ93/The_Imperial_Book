@@ -1,5 +1,7 @@
 # Módulo 2: Estructuras de datos, algoritmos y complejidad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Estructuras de datos, algoritmos y complejidad**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Apertura del módulo
 
 #### Objetivos del módulo
@@ -22,6 +24,9 @@ Al terminar este módulo podrás:
 9. Proyecto 2: gestor de inventario con análisis de rendimiento.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Elegir estructuras según las operaciones**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Estructuras de datos, algoritmos y complejidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Elegir estructuras según las operaciones · Básico · 50 min
 
@@ -2619,6 +2624,19 @@ Un `README.md` con la tabla de decisiones, la salida de tu ejecución con dos ta
 palabras, de por qué cada tiempo creció como creció. Declara tu versión de Java (`java -version`) y tu sistema operativo.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Elegir estructuras según las operaciones**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Estructuras de datos, algoritmos y complejidad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un programa entra en bucle infinito porque la condición de parada nunca cambia dentro del `while`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 3: Domain-Driven Design (DDD) táctico: Entidades, Value Objects y Agregados
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Domain-Driven Design (DDD) táctico: Entidades, Value Objects y Agregados**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Lenguaje Ubicuo y Value Objects inmutables (adiós a Primitive Obsession)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Domain-Driven Design (DDD) táctico: Entidades, Value Objects y Agregados**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Lenguaje Ubicuo y Value Objects inmutables (adiós a Primitive Obsession) · Intermedio · 40 min
 
@@ -243,6 +248,19 @@ Guia servicios DDD lista
 **Respuesta esperada:** Orquestar la ejecución (cargar agregados, abrir transacción, invocar reglas del dominio, persistir y despachar eventos) sin duplicar las reglas de negocio dentro de sí
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Lenguaje Ubicuo y Value Objects inmutables (adiós a Primitive Obsession)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Domain-Driven Design (DDD) táctico: Entidades, Value Objects y Agregados** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+La capa de dominio importa anotaciones de JPA/HTTP directamente, acoplando las reglas de negocio al framework y a la base de datos.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

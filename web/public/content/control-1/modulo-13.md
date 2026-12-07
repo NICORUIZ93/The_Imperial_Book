@@ -2,6 +2,11 @@
 
 Un sistema de tercer orden no siempre necesita análisis de tercer orden. Aquí aprendes cuándo se puede aproximar por un segundo orden y cómo un polo o un cero cambian la respuesta.
 
+**Objetivo:** Evaluar cuándo un par de polos complejos es dominante y predecir cualitativamente cómo un polo o cero adicional altera el sobreimpulso y la rapidez.
+
+#### Problema de apertura
+Agregaste un compensador que introduce un cero cerca del origen o un tercer polo en \(s = -15\) frente a tus polos dominantes en \(-1 \pm j2\). ¿Cuál de los dos elementos puede disparar el sobreimpulso aunque \(\zeta\) no haya cambiado?
+
 ### Tema 1: Polos dominantes
 
 En la descomposición en fracciones parciales, cada polo aporta un término \(A_i e^{s_i t}\). El que decae más lento domina la respuesta.

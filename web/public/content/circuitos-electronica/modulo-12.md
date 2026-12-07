@@ -35,6 +35,10 @@ V_{\text{th}} = R_{\text{th}} i_L + L \frac{di_L}{dt} \iff \left(\frac{L}{R_{\te
 
 ![Circuito RC con interruptor en t = 0](/content/figures/circuitos/c12-rc-escalon.svg)
 
+#### Guía de supervivencia para transitorios con interruptores (sin memorizar)
+- **¿Por qué analizamos tres instantes (\(0^-, 0^+, \infty\))?** Porque en \(t = 0^-\) el circuito ya lleva mucho tiempo quieto (DC estable: \(C\) abierto, \(L\) en corto), en \(t = 0^+\) la energía almacenada no puede cambiar de golpe (\(v_C(0^+) = v_C(0^-)\) e \(i_L(0^+) = i_L(0^-)\)), y en \(t \to \infty\) el nuevo circuito vuelve a estabilizarse en DC.
+- **¿Qué \(R_{\text{th}}\) entra en \(\tau\)?** Siempre la resistencia de Thévenin vista desde los terminales del **capacitor o inductor** en la configuración **después** de que el interruptor se movió (\(t > 0\)), con las fuentes independientes apagadas.
+
 ### Tema 2: Circuitos con interruptores: x(0⁻), x(0⁺) y x(∞) · Aplicación · 45 min
 
 1. **En \(t = 0^-\)** (justo antes de conmutar): supone estado DC estable (\(C\) abierto, \(L\) corto) y halla \(v_C(0^-)\) o \(i_L(0^-)\).

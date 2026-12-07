@@ -1,6 +1,11 @@
 # Módulo 6: Testing multiplataforma
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Testing multiplataforma**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **kotlin.test en commonTest**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing multiplataforma**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: kotlin.test en commonTest · Avanzado · 30 min
 
@@ -319,6 +324,19 @@ ParadasBenchmark.buscarEnSet        thrpt    5   ~3 900   ±  120  ops/s
 **Respuesta esperada:** Porque en Kotlin todas las clases son `final` por defecto, pero JMH necesita generar subclases de las clases anotadas con `@State` para ejecutar el harness en JVM; sin `allopen`, la generación de código de JMH falla al compilar `jvmBenchmark`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **kotlin.test en commonTest**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Testing multiplataforma** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Código en `commonMain` intenta importar `java.util.Date` o `Foundation.NSDate` directamente rompiendo la compilación multiplataforma. ¿Cómo se abstrae con `expect`/`actual`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

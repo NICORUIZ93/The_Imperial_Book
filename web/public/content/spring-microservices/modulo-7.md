@@ -1,6 +1,11 @@
 # Módulo 7: Seguridad en microservicios: JWT, JWKS, BOLA y mTLS
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Seguridad en microservicios: JWT, JWKS, BOLA y mTLS**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Zero-Trust: cada microservicio valida su propio JWT con JWKS**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad en microservicios: JWT, JWKS, BOLA y mTLS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Zero-Trust: cada microservicio valida su propio JWT con JWKS · Intermedio · 50 min
 
@@ -286,6 +291,19 @@ Configuración mTLS con SslBundles y recarga en caliente
 **Respuesta esperada:** Permite rotar certificados TLS/mTLS automáticamente en disco sin tener que reiniciar el microservicio
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Zero-Trust: cada microservicio valida su propio JWT con JWKS**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Seguridad en microservicios: JWT, JWKS, BOLA y mTLS** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dos microservicios comparten las mismas tablas en una sola base de datos acoplando despliegues y esquemas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

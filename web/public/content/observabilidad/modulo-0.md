@@ -1,6 +1,11 @@
 # Módulo 0: Qué es observabilidad y los 3 pilares explicados sin jerga
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es observabilidad y los 3 pilares explicados sin jerga**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Monitoreo clásico vs Observabilidad: los 3 pilares**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es observabilidad y los 3 pilares explicados sin jerga**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Monitoreo clásico vs Observabilidad: los 3 pilares · Básico · 40 min
 
@@ -237,6 +242,19 @@ Cualquier clave prohibida queda saneada automáticamente antes de tocar `stdout`
 **Respuesta esperada:** Un identificador opaco como clienteId (UUID) en lugar de correo, teléfono o documento
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Monitoreo clásico vs Observabilidad: los 3 pilares**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Qué es observabilidad y los 3 pilares explicados sin jerga** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un dashboard muestra solo el promedio de latencia (p50 = 40 ms) y oculta que el 5% más lento (p95/p99) tarda 6 segundos por bloqueos de BD.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

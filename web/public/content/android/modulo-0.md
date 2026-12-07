@@ -1,5 +1,7 @@
 # Módulo 0: Ciclo de vida: Activities y ViewModel
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Ciclo de vida: Activities y ViewModel**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **Android Studio** (incluye JDK y Android SDK) y crea un emulador o conecta un teléfono Android.
@@ -7,6 +9,9 @@
 - En `app/build.gradle.kts`, dentro de `dependencies { }`, agrega `implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")` y pulsa **Sync Now** antes de compilar en la Capa 2 del Tema 1.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Ciclo de vida de una Activity**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Ciclo de vida: Activities y ViewModel**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Ciclo de vida de una Activity · Básico · 45 min
 
@@ -354,6 +359,19 @@ Una propiedad normal en el `ViewModel` solo vive en memoria dentro del `ViewMode
 **Respuesta esperada:** Con SavedStateHandle el filtro sobrevive a la muerte del proceso; con una propiedad normal en ViewModel se pierde.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Ciclo de vida de una Activity**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Ciclo de vida: Activities y ViewModel** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una `Activity` guarda el contador solo en una propiedad en memoria sin `ViewModel` ni `savedStateHandle`, y al rotar la pantalla el valor vuelve a cero.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

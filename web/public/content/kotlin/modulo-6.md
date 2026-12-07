@@ -1,6 +1,11 @@
 # Módulo 6: Genéricos, varianza (out/in) y manejo de errores funcional con Result
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Genéricos, varianza (out/in) y manejo de errores funcional con Result**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Genéricos, restricciones de tipo y funciones inline reified**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Genéricos, varianza (out/in) y manejo de errores funcional con Result**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Genéricos, restricciones de tipo y funciones inline reified · Avanzado · 45 min
 
@@ -240,6 +245,19 @@ Valido=1490 | Invalido=Error: Precio negativo
 **Respuesta esperada:** No capturar ni silenciar CancellationException: debe relanzarse para no romper la cancelación estructurada
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Genéricos, restricciones de tipo y funciones inline reified**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Genéricos, varianza (out/in) y manejo de errores funcional con Result** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un desarrollador escribe `usuario!!.nombre` para silenciar al compilador y en producción cae con `NullPointerException`. ¿Qué operador (`?.` + `?:`) reemplaza al `!!` de forma segura?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

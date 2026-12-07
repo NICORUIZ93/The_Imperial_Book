@@ -1,5 +1,7 @@
 # Módulo 5: Red con URLSession
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Red con URLSession**, comprobando su comportamiento con pruebas reproducibles.
+
 Hasta ahora la app de la ruta mostraba datos escritos en el código. Desde este módulo los pide a un servidor, y con
 eso aparecen problemas que no existían: la red tarda, se cae, responde con errores, envía datos que la app no
 entiende, y la persona que reparte cierra la pantalla antes de que llegue la respuesta. Este módulo construye una
@@ -17,6 +19,9 @@ capa de red pequeña que trata cada uno de esos casos de forma explícita, y la 
 Proyecto 42.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Una petición GET con async/await y Codable**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Red con URLSession**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Una petición GET con async/await y Codable · Intermedio · 45 min
 
@@ -2647,6 +2652,19 @@ macOS) y en el simulador; las capturas de los estados y de la app real en tres m
 la tabla de errores (caso, ¿se reintenta?, mensaje para la persona, ¿se registra?).
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Una petición GET con async/await y Codable**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Red con URLSession** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se usa `try!` o force-unwrap `!` al decodificar un JSON externo; cuando el servidor omite un campo opcional, la app crashea inmediatamente.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

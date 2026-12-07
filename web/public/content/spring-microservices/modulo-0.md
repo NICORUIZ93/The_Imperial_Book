@@ -1,5 +1,7 @@
 # Módulo 0: Qué es un microservicio y tu primer servicio Spring desde cero
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es un microservicio y tu primer servicio Spring desde cero**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Antes de comenzar — Instalación desde cero (Windows, macOS y Linux)
 
 No asumimos nada instalado en tu máquina. Instala y verifica estas cuatro herramientas antes de escribir la primera línea:
@@ -16,6 +18,9 @@ No asumimos nada instalado en tu máquina. Instala y verifica estas cuatro herra
 **Novedades clave de Spring Boot 4.x / 4.2:** en microservicios modernos `RestTemplate` y `TestRestTemplate` están deprecados — en todo este curso usamos `RestClient`, `RestTestClient`, observabilidad OpenTelemetry y contenedores Buildpacks/multi-stage. Bibliografía de apoyo: *Microservicios, un enfoque integrado* (Roldán, Valderas y Torres) y *Spring Boot Backend Arquitectura*.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Cuándo elegir microservicios frente a un monolito modular**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es un microservicio y tu primer servicio Spring desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Cuándo elegir microservicios frente a un monolito modular · Básico · 45 min
 
@@ -291,6 +296,19 @@ Desde el primer microservicio ya cuentas con identidad, apagado ordenado y probe
 **Respuesta esperada:** Para preservar el monto histórico facturado aunque cambie el precio del catálogo y evitar dependencia en tiempo real al consultar pedidos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Cuándo elegir microservicios frente a un monolito modular**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Qué es un microservicio y tu primer servicio Spring desde cero** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio A llama síncronamente al servicio B sin `timeout` ni `Circuit Breaker`; cuando B se ralentiza, A agota todos sus hilos y cae en cascada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

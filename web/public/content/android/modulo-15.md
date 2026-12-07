@@ -1,8 +1,13 @@
 # Módulo 15: Android en producción — seguridad, sincronización y calidad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Android en producción — seguridad, sincronización y calidad**, comprobando su comportamiento con pruebas reproducibles.
+
 Una app móvil se ejecuta en un dispositivo que puede perderse, restaurarse, quedarse días sin red o recibir intents de otras aplicaciones. El APK puede inspeccionarse y la versión instalada puede permanecer meses. Este módulo endurece el proyecto final considerando esas condiciones en lugar de asumir un dispositivo confiable y siempre conectado.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **El sistema operativo conecta tu app con entradas externas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Android en producción — seguridad, sincronización y calidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: El sistema operativo conecta tu app con entradas externas · Avanzado · 45 min
 
@@ -432,6 +437,19 @@ La propiedad es `ro.boot.verifiedbootstate`. Aunque informa si el dispositivo ar
 **Respuesta esperada:** `ro.boot.verifiedbootstate`; es una propiedad local de diagnóstico y no sustituye una atestación verificada en servidor
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **El sistema operativo conecta tu app con entradas externas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Android en producción — seguridad, sincronización y calidad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una `Activity` guarda el contador solo en una propiedad en memoria sin `ViewModel` ni `savedStateHandle`, y al rotar la pantalla el valor vuelve a cero.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

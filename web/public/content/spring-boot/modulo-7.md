@@ -1,6 +1,11 @@
 # Módulo 7: Configuración tipada (@ConfigurationProperties), Actuator y observabilidad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Configuración tipada (@ConfigurationProperties), Actuator y observabilidad**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Configuración tipada y validación fail-fast con @ConfigurationProperties**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Configuración tipada (@ConfigurationProperties), Actuator y observabilidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Configuración tipada y validación fail-fast con @ConfigurationProperties · Intermedio · 45 min
 
@@ -273,6 +278,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** Porque genera alta cardinalidad (millones de series temporales) que agota la memoria de la aplicación y del servidor de métricas
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Configuración tipada y validación fail-fast con @ConfigurationProperties**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Configuración tipada (@ConfigurationProperties), Actuator y observabilidad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un método `@Transactional` captura la excepción `RuntimeException` con `try/catch` sin relanzarla ni marcar rollback, y los cambios parciales quedan guardados. Explica por qué.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

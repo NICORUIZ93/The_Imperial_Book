@@ -1,6 +1,11 @@
 # Módulo 35: Proyecto integrador: API multi-nube con AWS, Azure y GCP
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto integrador: API multi-nube con AWS, Azure y GCP**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Arquitectura multi-nube y portabilidad de conocimiento**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto integrador: API multi-nube con AWS, Azure y GCP**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Arquitectura multi-nube y portabilidad de conocimiento · Avanzado · 45 min
 
@@ -788,6 +793,19 @@ terraform -chdir=infra plan -no-color | grep -E "Plan:|192\.168\.10\.50/32"
 **Respuesta esperada:** `terraform validate` devuelve `Success! The configuration is valid.`, y el filtro sobre `plan` muestra `Plan: 5 to add, 0 to change, 0 to destroy.` junto a las referencias exactas a `192.168.10.50/32` sin abrir el bloque `/24`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Arquitectura multi-nube y portabilidad de conocimiento**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto integrador: API multi-nube con AWS, Azure y GCP** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+No se configuran presupuestos ni alertas de facturación, y un bucle o recurso olvidado multiplica la factura mensual.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

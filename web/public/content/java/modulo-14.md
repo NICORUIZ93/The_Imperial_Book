@@ -1,6 +1,11 @@
 # Módulo 14: ORM con JPA e Hibernate: entidades, relaciones y problema N+1
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **ORM con JPA e Hibernate: entidades, relaciones y problema N+1**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Entidades JPA, @Id y ciclo de vida del EntityManager**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **ORM con JPA e Hibernate: entidades, relaciones y problema N+1**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Entidades JPA, @Id y ciclo de vida del EntityManager · Intermedio · 50 min
 
@@ -301,6 +306,19 @@ Si una consulta carga 50 pedidos y luego un bucle dispara 1 consulta por cada pe
 **Respuesta esperada:** 51 consultas (1 inicial + 50 adicionales: problema N+1)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Entidades JPA, @Id y ciclo de vida del EntityManager**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **ORM con JPA e Hibernate: entidades, relaciones y problema N+1** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Mientras recorres una `List<Pedido>` con `for (Pedido p : pedidos)` llamas `pedidos.remove(p)` y salta `ConcurrentModificationException`. ¿Cómo eliminas de forma segura?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

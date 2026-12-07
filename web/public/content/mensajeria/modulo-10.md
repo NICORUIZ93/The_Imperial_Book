@@ -1,6 +1,11 @@
 # Módulo 10: Proyecto final Master: Bus de Eventos End-to-End de Tienda Aurora
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final Master: Bus de Eventos End-to-End de Tienda Aurora**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Arquitectura completa del flujo de eventos de Tienda Aurora**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final Master: Bus de Eventos End-to-End de Tienda Aurora**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Arquitectura completa del flujo de eventos de Tienda Aurora · Avanzado · 40 min
 
@@ -230,6 +235,19 @@ Completaste el curso de Mensajería y Colas de cero a nivel Master.
 **Respuesta esperada:** Transactional Outbox en el productor combinado con Consumidor Idempotente (Inbox Pattern) en el consumidor
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Arquitectura completa del flujo de eventos de Tienda Aurora**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final Master: Bus de Eventos End-to-End de Tienda Aurora** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un productor reintenta enviar el mismo evento por timeout sin clave de idempotencia y el consumidor cobra dos veces al cliente.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

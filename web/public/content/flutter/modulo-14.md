@@ -1,6 +1,11 @@
 # Módulo 14: Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Traducciones tipadas con archivos ARB y flutter gen-l10n**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Traducciones tipadas con archivos ARB y flutter gen-l10n · Avanzado · 45 min
 
@@ -274,6 +279,19 @@ Analyzing aurora-app... No issues found!
 **Respuesta esperada:** dart fix --apply
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Traducciones tipadas con archivos ARB y flutter gen-l10n**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Internacionalización (ARB, plurales, formatos locales) y reglas estrictas con analysis_options.yaml** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se modifica una lista dentro de un widget sin envolver el cambio en `setState()` (o estado reactivo), dejando la interfaz congelada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

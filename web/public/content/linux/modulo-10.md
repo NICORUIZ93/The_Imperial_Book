@@ -1,6 +1,11 @@
 # Módulo 10: Automatización periódica: cron, systemd timers y respaldos sin solapamientos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Automatización periódica: cron, systemd timers y respaldos sin solapamientos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Sintaxis cron y los 3 errores clásicos que hacen fallar tus cron jobs**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Automatización periódica: cron, systemd timers y respaldos sin solapamientos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Sintaxis cron y los 3 errores clásicos que hacen fallar tus cron jobs · Intermedio · 40 min
 
@@ -222,6 +227,19 @@ En un script de backup con retención, ¿por qué debes verificar el backup nuev
 **Respuesta esperada:** Para evitar quedarte sin ningún respaldo válido si el backup de hoy falló o quedó vacío
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Sintaxis cron y los 3 errores clásicos que hacen fallar tus cron jobs**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Automatización periódica: cron, systemd timers y respaldos sin solapamientos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio falla al arrancar y en lugar de revisar `journalctl -u servicio` o `systemctl status`, se reinicia la máquina a ciegas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

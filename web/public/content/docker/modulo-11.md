@@ -1,6 +1,11 @@
 # Módulo 11: Proxy inverso, TLS local y alta disponibilidad con Nginx en contenedores
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proxy inverso, TLS local y alta disponibilidad con Nginx en contenedores**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Por qué colocar un Reverse Proxy (Nginx / Caddy / Traefik) delante de tu API**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proxy inverso, TLS local y alta disponibilidad con Nginx en contenedores**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Por qué colocar un Reverse Proxy (Nginx / Caddy / Traefik) delante de tu API · Avanzado · 45 min
 
@@ -230,6 +235,19 @@ Checklist TLS listo
 **Respuesta esperada:** Porque quedaría incrustada en la imagen impidiendo rotarla sin reconstruir y exponiéndola a cualquiera con acceso al registro
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Por qué colocar un Reverse Proxy (Nginx / Caddy / Traefik) delante de tu API**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proxy inverso, TLS local y alta disponibilidad con Nginx en contenedores** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El contenedor arranca como `root` por defecto; si un atacante explota la app dentro del contenedor, tiene privilegios elevados. ¿Qué instrucción (`USER`) mitiga este riesgo?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

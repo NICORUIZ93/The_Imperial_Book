@@ -69,6 +69,7 @@ Calcula \(\int_0^\infty 6 e^{-3t}\,dt\).
 \(\lim_{b\to\infty} \bigl[-2e^{-3t}\bigr]_0^b = 0 - (-2) = \mathbf{2}\).
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Determina si \(\int_1^\infty \dfrac{1}{x^2}\,dx\) y \(\int_1^\infty \dfrac{1}{x}\,dx\) convergen o divergen.
@@ -80,6 +81,7 @@ Determina si \(\int_1^\infty \dfrac{1}{x^2}\,dx\) y \(\int_1^\infty \dfrac{1}{x}
 - \(\int_1^\infty x^{-1}dx = \lim_{b\to\infty}(\ln b - 0) = \infty\) (**diverge**).
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Calcula \(\int_0^4 \dfrac{1}{\sqrt{x}}\,dx\).
@@ -90,6 +92,7 @@ Calcula \(\int_0^4 \dfrac{1}{\sqrt{x}}\,dx\).
 \(\lim_{a\to 0^+} \bigl[2\sqrt{x}\bigr]_a^4 = 2(2) - 0 = \mathbf{4}\).
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Calcula \(\int_0^\infty e^{-at} e^{-st}\,dt\) indicando para qué valores de \(s\) converge.
@@ -100,6 +103,7 @@ Calcula \(\int_0^\infty e^{-at} e^{-st}\,dt\) indicando para qué valores de \(s
 Sumando exponentes: \(\int_0^\infty e^{-(s+a)t}\,dt\). Converge si \(s + a > 0 \iff s > -a\), y vale \(\mathbf{\frac{1}{s + a}}\).
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Calcula \(\int_{-\infty}^{\infty} \dfrac{1}{1 + x^2}\,dx\).
@@ -110,6 +114,7 @@ Calcula \(\int_{-\infty}^{\infty} \dfrac{1}{1 + x^2}\,dx\).
 Por simetría, \(2\lim_{b\to\infty}[\arctan x]_0^b = 2(\frac{\pi}{2}) = \mathbf{\pi}\).
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 Calcula \(\int_0^\infty x e^{-x^2}\,dx\).
@@ -120,6 +125,7 @@ Calcula \(\int_0^\infty x e^{-x^2}\,dx\).
 Con \(u = x^2\): \(\lim_{b\to\infty} \bigl[-\frac{1}{2}e^{-x^2}\bigr]_0^b = \mathbf{\frac{1}{2}}\).
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Usa la fórmula cíclica del Módulo 7 para calcular \(\int_0^\infty e^{-st}\cos(\omega t)\,dt\) (\(s > 0\)).
@@ -130,6 +136,7 @@ Usa la fórmula cíclica del Módulo 7 para calcular \(\int_0^\infty e^{-st}\cos
 \[\lim_{b\to\infty}\left[\frac{e^{-st}(-s\cos\omega t + \omega\operatorname{sen}\omega t)}{s^2 + \omega^2}\right]_0^b = 0 - \left(\frac{-s}{s^2 + \omega^2}\right) = \mathbf{\frac{s}{s^2 + \omega^2}}\]
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 Integra por partes para demostrar que \(\int_0^\infty t^2 e^{-st}\,dt = \dfrac{2}{s^3}\) (\(s > 0\)).

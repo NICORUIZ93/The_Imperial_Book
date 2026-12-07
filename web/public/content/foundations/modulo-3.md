@@ -1,5 +1,7 @@
 # Módulo 3: Fundamentos de web, redes y accesibilidad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Fundamentos de web, redes y accesibilidad**, comprobando su comportamiento con pruebas reproducibles.
+
 **Al terminar este módulo podrás:**
 - trazar el camino desde una URL hasta una respuesta HTTP: nombre, IP, puerto y petición;
 - inspeccionar peticiones y respuestas reales con `curl` y leer su código de estado;
@@ -15,6 +17,9 @@ variables, condiciones, bucles, métodos y mapas (Módulo 1). Comprueba `java --
 `curl --version` antes de empezar. `jwebserver` viene con el JDK: si `java` funciona, ya lo tienes.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **De una URL al servidor: red, DNS, IP y puertos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Fundamentos de web, redes y accesibilidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: De una URL al servidor: red, DNS, IP y puertos · Básico · 50 min
 
@@ -1683,6 +1688,19 @@ herramientas como axe o Lighthouse. Si el código de salida no es 0, el cambio n
 y salidas es lo que se adjunta en un ticket o en una revisión de código para demostrar que algo funciona.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **De una URL al servidor: red, DNS, IP y puertos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Fundamentos de web, redes y accesibilidad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un formulario calcula totales sumando precios como texto (`'10' + '5' = '105'`) en lugar de convertir y validar tipos numéricos.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

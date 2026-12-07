@@ -1,6 +1,11 @@
 # Módulo 0: Qué es Git y tu primer repositorio desde cero absoluto
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es Git y tu primer repositorio desde cero absoluto**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es el control de versiones (como puntos de guardado en un videojuego)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es Git y tu primer repositorio desde cero absoluto**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es el control de versiones (como puntos de guardado en un videojuego) · Básico · 35 min
 
@@ -235,6 +240,19 @@ Si un archivo `.env` ya fue commiteado antes y luego lo agregas a `.gitignore`, 
 **Respuesta esperada:** git rm --cached .env
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es el control de versiones (como puntos de guardado en un videojuego)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Qué es Git y tu primer repositorio desde cero absoluto** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un desarrollador hace `git push --force` sobre `main` compartida tras un `rebase` local y borra los commits de dos compañeros. ¿Cuándo usar `--force-with-lease` y solo en ramas personales?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

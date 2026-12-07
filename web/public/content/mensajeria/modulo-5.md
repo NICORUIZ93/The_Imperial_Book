@@ -1,6 +1,11 @@
 # Módulo 5: Manejo de errores: Retries, Backoff exponencial con Jitter y Dead Letter Queues (DLQ)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Manejo de errores: Retries, Backoff exponencial con Jitter y Dead Letter Queues (DLQ)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Errores transitorios vs permanentes y Backoff exponencial con Jitter**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Manejo de errores: Retries, Backoff exponencial con Jitter y Dead Letter Queues (DLQ)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Errores transitorios vs permanentes y Backoff exponencial con Jitter · Intermedio · 40 min
 
@@ -236,6 +241,19 @@ Guia Circuit Breaker lista
 **Respuesta esperada:** Porque los mensajes no están corruptos; pausar los mantiene seguros y ordenados en la cola principal hasta que la base de datos vuelva, evitando un redrive masivo innecesario
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Errores transitorios vs permanentes y Backoff exponencial con Jitter**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Manejo de errores: Retries, Backoff exponencial con Jitter y Dead Letter Queues (DLQ)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un mensaje malformado falla infinitamente y bloquea la cola en bucle en lugar de derivarse a una *Dead Letter Queue* (DLQ) tras N reintentos.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 4: Módulos reutilizables y diseño limpio de componentes IaC
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Módulos reutilizables y diseño limpio de componentes IaC**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Crear tu primer módulo reutilizable (variables, recursos y outputs)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Módulos reutilizables y diseño limpio de componentes IaC**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Crear tu primer módulo reutilizable (variables, recursos y outputs) · Intermedio · 40 min
 
@@ -230,6 +235,19 @@ Documentacion modulo lista
 **Respuesta esperada:** Porque main es móvil y cualquier commit futuro externo cambiaría tu infraestructura sin previo aviso ni revisión
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Crear tu primer módulo reutilizable (variables, recursos y outputs)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Módulos reutilizables y diseño limpio de componentes IaC** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El archivo `terraform.tfstate` se guarda solo en el portátil de un ingeniero o se sube al repositorio Git exponiendo secretos de infraestructura.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

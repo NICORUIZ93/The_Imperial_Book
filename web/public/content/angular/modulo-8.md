@@ -1,8 +1,13 @@
 # Módulo 8: Standalone components y arquitectura sin NgModules
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Standalone components y arquitectura sin NgModules**, comprobando su comportamiento con pruebas reproducibles.
+
 Cada tema verifica su garantía con código real: un error de DI genuino de Angular al faltar un provider, un script Node con `fs` real que audita cohesión de carpetas, y el esquema oficial `ng generate @angular/core:standalone` junto con un error real de plantilla al migrar de forma incompleta.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Bootstrap sin NgModules**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Standalone components y arquitectura sin NgModules**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Bootstrap sin NgModules · Avanzado · 25 min
 
@@ -515,6 +520,19 @@ Intermedio. En la configuración del host `panel`, ¿qué función de `@angular-
 **Respuesta esperada:** loadRemoteModule
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Bootstrap sin NgModules**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Standalone components y arquitectura sin NgModules** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un componente con `ChangeDetectionStrategy.OnPush` muta `this.lista.push(nuevo)` sin crear una nueva referencia ni usar `signal`. ¿Por qué la vista no se actualiza?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

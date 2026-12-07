@@ -1,8 +1,13 @@
 # Módulo 31: Arquitectura cloud resiliente — redes, landing zones y recuperación
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Arquitectura cloud resiliente — redes, landing zones y recuperación**, comprobando su comportamiento con pruebas reproducibles.
+
 Una colección de servicios funcionales todavía puede fallar como sistema. La arquitectura experta hace explícitas las fronteras de red y gobierno, conecta disponibilidad con necesidades del negocio y demuestra recuperación mediante experimentos. El objetivo no es dibujar nubes redundantes, sino justificar y verificar qué ocurre cuando una zona, una identidad o un conjunto de datos deja de estar disponible.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Una red segura empieza por flujos, no por subredes**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Arquitectura cloud resiliente — redes, landing zones y recuperación**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Una red segura empieza por flujos, no por subredes · Avanzado · 45 min
 
@@ -474,6 +479,19 @@ aws lambda list-functions --query 'Functions[?Runtime==`nodejs18.x` || Runtime==
 ```
 
 2. **Proyecto de ampliación:** combina en Terraform un pipeline completo (API Gateway -> Lambda `nodejs24.x` -> SQS con DLQ -> DynamoDB con PITR y alarmas CloudWatch), ejecútalo sobre Floci en local y automatiza la destrucción limpia (`terraform destroy`) y recreación reproducible en CI.
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Una red segura empieza por flujos, no por subredes**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Arquitectura cloud resiliente — redes, landing zones y recuperación** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se otorga permiso `AdministratorAccess` (`*:*`) a una función o instancia cuando solo necesitaba leer un bucket concreto (violando mínimo privilegio).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

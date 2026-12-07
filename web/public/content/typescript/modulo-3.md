@@ -1,6 +1,11 @@
 # Módulo 3: Genéricos desde cero: funciones, restricciones extends y keyof
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Genéricos desde cero: funciones, restricciones extends y keyof**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Funciones y estructuras genéricas (<T>) con inferencia automática**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Genéricos desde cero: funciones, restricciones extends y keyof**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Funciones y estructuras genéricas (<T>) con inferencia automática · Intermedio · 40 min
 
@@ -253,6 +258,19 @@ Desde cache: Cafe Origen
 **Respuesta esperada:** Porque permite simular el paso del tiempo de forma determinista y en milisegundos sin usar setTimeout reales
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Funciones y estructuras genéricas (<T>) con inferencia automática**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Genéricos desde cero: funciones, restricciones extends y keyof** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien tipa la respuesta de una API como `any` para quitar un error del compilador y en producción `res.user.name.toUpperCase()` lanza `TypeError`. ¿Cómo lo evitas con `unknown` y un *type guard*?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

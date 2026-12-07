@@ -1,10 +1,15 @@
 # Módulo 13: Next.js en producción: caché, Proxy, imágenes, React Aria e i18n
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n**, comprobando su comportamiento con pruebas reproducibles.
+
 **Qué queda fuera y dónde está:** Server Components, streaming con `Suspense` y Server Actions se enseñan en el Módulo 10; la autorización dentro de una acción y la frontera de seguridad cliente/servidor, en el Módulo 13, Tema 3; la hidratación determinista y el formato de fechas por zona, en el Módulo 13, Tema 4. Este módulo parte de esas bases y solo trata lo que no aparece antes: caché ISR, metadatos y Proxy, imágenes y fuentes, componentes accesibles con React Aria e internacionalización con mensajes ICU.
 
 **Proyecto del módulo:** todos los temas trabajan en un proyecto Next.js 16 nuevo, `rutaflow-next`, creado en el Tema 1 sin carpeta `src` (el alias `@/` apunta a la raíz). Usa Node 24 LTS.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Next.js ISR, Metadata y Proxy (antes Middleware)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Next.js ISR, Metadata y Proxy (antes Middleware) · Avanzado · 45 min
 
@@ -318,6 +323,19 @@ Al comparar el mensaje ICU en español y en árabe del tema, ¿por qué el catá
 **Respuesta esperada:** Porque las reglas gramaticales del árabe (según CLDR) tienen seis formas plurales distintas según la cantidad, algo imposible de expresar con una condición binaria `count === 1`. En `LocaleLayout`, el atributo `dir="rtl"` sobre `<html lang={locale} dir={dir}>` establece la dirección de derecha a izquierda desde el HTML generado en el servidor.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Next.js ISR, Metadata y Proxy (antes Middleware)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `useEffect(() => { fetchData(userId); }, [])` omite `userId` del array de dependencias y al cambiar de usuario muestra datos viejos (*stale closure*). ¿Cómo lo corriges?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

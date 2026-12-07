@@ -2,6 +2,11 @@
 
 Seis puntos de frecuencia, Nyquist, compensación, estado y método algebraico. Cronométrate: 90 minutos.
 
+**Objetivo:** Resolver un simulacro integral de examen final que articula frecuencia, Nyquist, compensación frecuencial y diseño en espacio de estados.
+
+#### Problema de apertura
+Estás frente al examen final completo: debes diagnosticar primero estabilidad en frecuencia, luego compensar márgenes y finalmente verificar controlabilidad y observador en espacio de estados.
+
 ### Tema 1: Bloque A — Frecuencia, Nyquist y compensación
 
 #### Ejercicio 1 (Nivel 3 · Tipo Parcial)

@@ -1,6 +1,11 @@
 # Módulo 6: Asincronía I — Event Loop y Promesas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Asincronía I — Event Loop y Promesas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **El Event Loop**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Asincronía I — Event Loop y Promesas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: El Event Loop · Intermedio · 35 min
 
@@ -457,6 +462,19 @@ Al ejecutar `node src/memoria.js`, ¿qué imprimen las dos líneas de `console.l
 **Respuesta esperada:** La primera línea imprime `'EN_RUTA' true` porque `original` y `alias` apuntan al mismo objeto en el *Heap*; la segunda imprime `'RangeError'` porque la recursión sin caso base agota el *Call Stack* (`Maximum call stack size exceeded`).
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **El Event Loop**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Asincronía I — Event Loop y Promesas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una función `async` llama `datos = fetch('/api/user')` olvidando `await` y luego lee `datos.json()`. ¿Qué objeto recibe `datos` en realidad?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

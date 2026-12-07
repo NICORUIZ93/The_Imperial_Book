@@ -90,6 +90,7 @@ Halla el valor de \(k\) para que \(f(x) = \begin{cases} x^2 + 1 & x \le 2 \\ kx 
 Igualamos los límites laterales en \(x=2\): \(2^2 + 1 = 2k - 1 \implies 5 = 2k - 1 \implies \mathbf{k = 3}\).
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Calcula \(\lim_{x \to 0} \dfrac{\operatorname{sen}(5x)}{3x}\).
@@ -100,6 +101,7 @@ Calcula \(\lim_{x \to 0} \dfrac{\operatorname{sen}(5x)}{3x}\).
 Multiplicamos y dividimos por 5: \(\frac{5}{3}\lim_{x\to 0}\frac{\operatorname{sen}(5x)}{5x} = \frac{5}{3}(1) = \mathbf{\frac{5}{3}}\).
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Demuestra que la ecuación \(x^3 + x - 3 = 0\) tiene al menos una raíz real en \((1, 2)\).
@@ -110,6 +112,7 @@ Demuestra que la ecuación \(x^3 + x - 3 = 0\) tiene al menos una raíz real en 
 Sea \(f(x) = x^3 + x - 3\) (continua por ser polinomio). \(f(1) = -1 < 0\) y \(f(2) = 7 > 0\). Por el TVI existe \(c \in (1, 2)\) tal que \(f(c) = 0\).
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Calcula \(\lim_{x \to 0} \dfrac{\tan(4x)}{\operatorname{sen}(2x)}\).
@@ -120,6 +123,7 @@ Calcula \(\lim_{x \to 0} \dfrac{\tan(4x)}{\operatorname{sen}(2x)}\).
 \[\lim_{x \to 0} \frac{\operatorname{sen}(4x)}{4x} \cdot \frac{2x}{\operatorname{sen}(2x)} \cdot \frac{4}{2\cos(4x)} = 1 \cdot 1 \cdot \frac{4}{2(1)} = \mathbf{2}\]
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Calcula \(\lim_{x \to 0} \dfrac{1 - \cos(2x)}{x^2}\).
@@ -131,6 +135,7 @@ Usando \(1 - \cos(2x) = 2\operatorname{sen}^2 x\):
 \[\lim_{x \to 0} 2\left(\frac{\operatorname{sen} x}{x}\right)^2 = 2(1)^2 = \mathbf{2}\]
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 Calcula \(\lim_{x \to \infty} \left(1 + \dfrac{3}{x}\right)^{2x}\).
@@ -141,6 +146,7 @@ Calcula \(\lim_{x \to \infty} \left(1 + \dfrac{3}{x}\right)^{2x}\).
 \[\left[\lim_{x\to\infty}\left(1 + \frac{3}{x}\right)^x\right]^2 = (e^3)^2 = \mathbf{e^6}\]
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Calcula \(\lim_{x \to \pi/2} \dfrac{\cos x}{x - \pi/2}\).
@@ -152,6 +158,7 @@ Hacemos \(u = x - \pi/2 \to 0\), luego \(\cos(u + \pi/2) = -\operatorname{sen} u
 \[\lim_{u \to 0} \frac{-\operatorname{sen} u}{u} = \mathbf{-1}\]
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 Halla \(a\) y \(b\) para que \(f(x) = \begin{cases} 2 & x \le -1 \\ ax + b & -1 < x < 3 \\ -2 & x \ge 3 \end{cases}\) sea continua en todo \(\mathbb{R}\).

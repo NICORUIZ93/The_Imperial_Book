@@ -1,6 +1,11 @@
 # Módulo 10: Docker en CI/CD: empaquetado automatizado, tags inmutables y pruebas en contenedores
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Docker en CI/CD: empaquetado automatizado, tags inmutables y pruebas en contenedores**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Etiquetado inmutable (git SHA + SemVer) y flujo de promoción sin recompilar**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Docker en CI/CD: empaquetado automatizado, tags inmutables y pruebas en contenedores**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Etiquetado inmutable (git SHA + SemVer) y flujo de promoción sin recompilar · Avanzado · 40 min
 
@@ -226,6 +231,19 @@ Workflow Docker CI listo
 **Respuesta esperada:** Para impedir que una imagen rota o mal empaquetada se publique en el registro de producción
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Etiquetado inmutable (git SHA + SemVer) y flujo de promoción sin recompilar**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Docker en CI/CD: empaquetado automatizado, tags inmutables y pruebas en contenedores** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Dockerfile` hace `COPY . .` antes de `RUN npm install` / `mvn dependency:go-offline`, invalidando la caché en cada cambio de código. Reordena las capas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

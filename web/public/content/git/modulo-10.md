@@ -1,6 +1,11 @@
 # Módulo 10: Automatización y productividad avanzada: Hooks, Worktrees y .gitattributes
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Automatización y productividad avanzada: Hooks, Worktrees y .gitattributes**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Git Hooks versionables con core.hooksPath (pre-commit anti-secretos)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Automatización y productividad avanzada: Hooks, Worktrees y .gitattributes**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Git Hooks versionables con core.hooksPath (pre-commit anti-secretos) · Avanzado · 45 min
 
@@ -227,6 +232,19 @@ Aseguras que ningún script `.sh` de Tienda Aurora se rompa al editarse desde Wi
 **Respuesta esperada:** Evita saltos de línea CRLF que generan diffs falsos masivos y rompen la ejecución de scripts Bash en Linux/macOS
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Git Hooks versionables con core.hooksPath (pre-commit anti-secretos)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Automatización y productividad avanzada: Hooks, Worktrees y .gitattributes** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se sube un archivo `.env` con credenciales en un commit y luego se borra en el commit siguiente pensando que desapareció. ¿Por qué sigue visible en el historial de Git?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

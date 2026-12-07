@@ -1,6 +1,11 @@
 # Módulo 13: Cómputo elástico con EC2 y Auto Scaling
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Cómputo elástico con EC2 y Auto Scaling**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **El modelo de ejecución de EC2 — instancias que son contenedores Docker reales**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Cómputo elástico con EC2 y Auto Scaling**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: El modelo de ejecución de EC2 — instancias que son contenedores Docker reales · Avanzado · 30 min
 
@@ -505,6 +510,19 @@ aws autoscaling update-auto-scaling-group --auto-scaling-group-name rutaflow-asg
 aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names rutaflow-asg \
   --query 'AutoScalingGroups[0].Instances[].{Id:InstanceId,Estado:LifecycleState}'
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **El modelo de ejecución de EC2 — instancias que son contenedores Docker reales**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Cómputo elástico con EC2 y Auto Scaling** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se otorga permiso `AdministratorAccess` (`*:*`) a una función o instancia cuando solo necesitaba leer un bucket concreto (violando mínimo privilegio).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

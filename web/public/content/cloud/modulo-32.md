@@ -1,6 +1,11 @@
 # Módulo 32: DevOps y este curso — del laboratorio a la nube
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **DevOps y este curso — del laboratorio a la nube**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **De cloud local a un proveedor cloud real**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **DevOps y este curso — del laboratorio a la nube**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: De cloud local a un proveedor cloud real · Avanzado · 20 min
 
@@ -619,6 +624,19 @@ Ejecuta `terraform plan -var entorno=produccion` comparando el cambio en `limit_
 **Respuesta esperada:** El plan de Terraform para `entorno=produccion` muestra el presupuesto `rutaflow-produccion` con `limit_amount = "800"`, `cost_filter` con `user:entorno$produccion` y `notification_type = "FORECASTED"` al `80`%.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **De cloud local a un proveedor cloud real**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **DevOps y este curso — del laboratorio a la nube** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+No se configuran presupuestos ni alertas de facturación, y un bucle o recurso olvidado multiplica la factura mensual.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

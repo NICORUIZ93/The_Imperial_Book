@@ -1,6 +1,11 @@
 # Módulo 11: Flujos de trabajo en equipo: Trunk-Based Development, GitFlow y Monorepos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Flujos de trabajo en equipo: Trunk-Based Development, GitFlow y Monorepos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Trunk-Based Development + Feature Flags (el estándar moderno de CI/CD)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Flujos de trabajo en equipo: Trunk-Based Development, GitFlow y Monorepos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Trunk-Based Development + Feature Flags (el estándar moderno de CI/CD) · Avanzado · 45 min
 
@@ -215,6 +220,19 @@ count / size / in-pack + verificación fsck limpia
 **Respuesta esperada:** Usa 1 para clonar mucho más rápido sin historial antiguo; debes usar 0 cuando un paso necesita historial completo (como changelogs, SemVer o SonarQube)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Trunk-Based Development + Feature Flags (el estándar moderno de CI/CD)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Flujos de trabajo en equipo: Trunk-Based Development, GitFlow y Monorepos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al resolver un conflicto de merge quedan marcas `<<<<<<< HEAD` dentro del código y se hace commit sin compilar ni correr tests.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

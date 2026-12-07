@@ -1,6 +1,11 @@
 # Módulo 6: Redes desde la terminal: puertos, DNS, HTTP con curl y diagnóstico
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Redes desde la terminal: puertos, DNS, HTTP con curl y diagnóstico**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Puertos en escucha (ss / lsof) e interfaces de red (ip addr)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Redes desde la terminal: puertos, DNS, HTTP con curl y diagnóstico**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Puertos en escucha (ss / lsof) e interfaces de red (ip addr) · Intermedio · 40 min
 
@@ -217,6 +222,19 @@ Ves directamente cómo `/etc/hosts` mapea `localhost` a `127.0.0.1` antes de con
 **Respuesta esperada:** /etc/hosts
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Puertos en escucha (ss / lsof) e interfaces de red (ip addr)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Redes desde la terminal: puertos, DNS, HTTP con curl y diagnóstico** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script ejecuta `chmod 777 config.env` para 'que funcione rápido', exponiendo secretos de lectura/escritura a cualquier usuario del sistema.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

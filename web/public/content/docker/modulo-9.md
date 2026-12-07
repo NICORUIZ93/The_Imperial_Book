@@ -1,6 +1,11 @@
 # Módulo 9: BuildKit avanzado, caché remota y compilación multi-arquitectura (amd64/arm64)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **BuildKit avanzado, caché remota y compilación multi-arquitectura (amd64/arm64)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **BuildKit: cache mounts y secret mounts sin dejar rastros en la imagen**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **BuildKit avanzado, caché remota y compilación multi-arquitectura (amd64/arm64)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: BuildKit: cache mounts y secret mounts sin dejar rastros en la imagen · Avanzado · 45 min
 
@@ -227,6 +232,19 @@ En BuildKit, ¿por qué conviene usar `mode=max` en `--cache-to` cuando compilas
 **Respuesta esperada:** Porque guarda también las capas de las etapas intermedias (como builder) en lugar de cachear únicamente la imagen final
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **BuildKit: cache mounts y secret mounts sin dejar rastros en la imagen**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **BuildKit avanzado, caché remota y compilación multi-arquitectura (amd64/arm64)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Dockerfile` usa `FROM node:latest` y dos meses después el build falla sin haber tocado el código. ¿Por qué fijar la versión exacta y el digest evita builds irreproducibles?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

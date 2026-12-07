@@ -1,6 +1,11 @@
 # Módulo 7: Seguridad en Kubernetes: ServiceAccounts, RBAC y Pod Security Standards
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Seguridad en Kubernetes: ServiceAccounts, RBAC y Pod Security Standards**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **ServiceAccounts dedicados y RBAC (Role + RoleBinding) de mínimo privilegio**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad en Kubernetes: ServiceAccounts, RBAC y Pod Security Standards**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: ServiceAccounts dedicados y RBAC (Role + RoleBinding) de mínimo privilegio · Intermedio · 40 min
 
@@ -247,6 +252,19 @@ Politicas admision documentadas
 **Respuesta esperada:** ValidatingAdmissionPolicy
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **ServiceAccounts dedicados y RBAC (Role + RoleBinding) de mínimo privilegio**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Seguridad en Kubernetes: ServiceAccounts, RBAC y Pod Security Standards** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un contenedor no tiene `resources.limits.memory` y una fuga de memoria termina provocando un `OOMKill` que afecta a otros pods del mismo nodo.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

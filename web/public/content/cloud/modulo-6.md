@@ -1,6 +1,11 @@
 # Módulo 6: Bases de datos NoSQL con DynamoDB
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Bases de datos NoSQL con DynamoDB**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es NoSQL y cuándo usarlo**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Bases de datos NoSQL con DynamoDB**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es NoSQL y cuándo usarlo · Intermedio · 30 min
 
@@ -475,6 +480,19 @@ aws dynamodb query --table-name Envios --key-condition-expression "envioId = :id
 aws dynamodb scan --table-name Envios --filter-expression "estado = :e" \
   --expression-attribute-values '{":e":{"S":"EN_RUTA"}}' --return-consumed-capacity TOTAL
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es NoSQL y cuándo usarlo**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Bases de datos NoSQL con DynamoDB** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucket de almacenamiento o base de datos se crea con acceso público (`0.0.0.0/0`) durante pruebas y nunca se restringe a la subred privada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

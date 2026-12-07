@@ -1,6 +1,11 @@
 # Módulo 13: Proyecto final master Docker: pila Tienda Aurora completa, endurecida y verificada
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final master Docker: pila Tienda Aurora completa, endurecida y verificada**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Ensamblaje final: compose.master.yaml con redes segmentadas, límites y healthchecks**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final master Docker: pila Tienda Aurora completa, endurecida y verificada**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Ensamblaje final: compose.master.yaml con redes segmentadas, límites y healthchecks · Avanzado · 60 min
 
@@ -255,6 +260,19 @@ Proyecto final Docker completo
 **Respuesta esperada:** Usuario non-root con read_only y cap_drop ALL, aislamiento de base de datos en red internal y secretos montados fuera de la imagen
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Ensamblaje final: compose.master.yaml con redes segmentadas, límites y healthchecks**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final master Docker: pila Tienda Aurora completa, endurecida y verificada** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Dockerfile` hace `COPY . .` antes de `RUN npm install` / `mvn dependency:go-offline`, invalidando la caché en cada cambio de código. Reordena las capas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 1: Inversión de Control (IoC), beans y configuración con perfiles
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Inversión de Control (IoC), beans y configuración con perfiles**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Contenedor IoC e inyección de dependencias por constructor**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Inversión de Control (IoC), beans y configuración con perfiles**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Contenedor IoC e inyección de dependencias por constructor · Básico · 50 min
 
@@ -278,6 +283,19 @@ Started AuroraApiApplication ...
 **Respuesta esperada:** SPRING_PROFILES_ACTIVE=prod
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Contenedor IoC e inyección de dependencias por constructor**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Inversión de Control (IoC), beans y configuración con perfiles** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un método `@Transactional` captura la excepción `RuntimeException` con `try/catch` sin relanzarla ni marcar rollback, y los cambios parciales quedan guardados. Explica por qué.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 1: Pensamiento computacional y programación
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Pensamiento computacional y programación**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Del problema al algoritmo y a los casos de prueba**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Pensamiento computacional y programación**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Del problema al algoritmo y a los casos de prueba · Básico · 45 min
 
@@ -1681,6 +1686,19 @@ java proyecto-presupuesto/src/Presupuesto.java
 ```
 
 Salida esperada: `Saldo neto: $1229.50` sin excepciones de aserción.
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Del problema al algoritmo y a los casos de prueba**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Pensamiento computacional y programación** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script guarda la lógica mezclada dentro de manejadores de eventos del DOM sin separar datos, estado y renderizado.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

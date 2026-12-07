@@ -1,6 +1,11 @@
 # Módulo 8: Arquitecturas Orientadas a Eventos (EDA): Sagas, Coreografía, Orquestación y CQRS
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Arquitecturas Orientadas a Eventos (EDA): Sagas, Coreografía, Orquestación y CQRS**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Patrón Saga y transacciones compensatorias cuando un paso falla a mitad de camino**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Arquitecturas Orientadas a Eventos (EDA): Sagas, Coreografía, Orquestación y CQRS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Patrón Saga y transacciones compensatorias cuando un paso falla a mitad de camino · Intermedio · 40 min
 
@@ -228,6 +233,19 @@ Read Model instantaneo (O(1)): { pedidos: 2, total: 105 }
 **Respuesta esperada:** Cuando los patrones de lectura (búsquedas complejas, dashboards, alto tráfico de consulta) difieren radicalmente de los de escritura y necesitan escalar o estructurarse por separado
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Patrón Saga y transacciones compensatorias cuando un paso falla a mitad de camino**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Arquitecturas Orientadas a Eventos (EDA): Sagas, Coreografía, Orquestación y CQRS** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un mensaje malformado falla infinitamente y bloquea la cola en bucle en lugar de derivarse a una *Dead Letter Queue* (DLQ) tras N reintentos.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

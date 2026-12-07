@@ -1,6 +1,11 @@
 # Módulo 7: Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **ExecutorService y cierre ordenado sin fugas de hilos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: ExecutorService y cierre ordenado sin fugas de hilos · Intermedio · 50 min
 
@@ -264,6 +269,19 @@ Tareas completadas: 500 en ~90 ms
 **Respuesta esperada:** Alta concurrencia con espera de E/S (red/BD)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **ExecutorService y cierre ordenado sin fugas de hilos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un método llama `optionalUsuario.get().getEmail()` sin verificar `isPresent()` ni usar `orElseThrow()`. ¿Qué excepción rompe la petición cuando no existe el registro?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

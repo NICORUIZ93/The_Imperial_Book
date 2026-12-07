@@ -7,6 +7,9 @@
 
 ## Aprende construyendo
 
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Metodología de 5 fases, bitácora y entorno víctima en Docker Compose**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
+
 ### Tema 1: Metodología de 5 fases, bitácora y entorno víctima en Docker Compose · Intermedio · 45 min
 
 <details open>

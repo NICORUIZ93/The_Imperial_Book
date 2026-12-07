@@ -1,6 +1,11 @@
 # Módulo 3: Apache Kafka paso a paso: Tópicos, Particiones, Offsets y Consumer Groups
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Apache Kafka paso a paso: Tópicos, Particiones, Offsets y Consumer Groups**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Tópicos, Particiones y Offsets: por qué Kafka escala a millones de eventos/s**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Apache Kafka paso a paso: Tópicos, Particiones, Offsets y Consumer Groups**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Tópicos, Particiones y Offsets: por qué Kafka escala a millones de eventos/s · Intermedio · 40 min
 
@@ -235,6 +240,19 @@ Con `replication.factor=3`, ¿por qué se recomienda `min.insync.replicas=2` jun
 **Respuesta esperada:** Porque tolera la caída o mantenimiento de 1 broker sin detener escrituras, manteniendo siempre al menos 2 copias sincronizadas contra pérdida de datos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Tópicos, Particiones y Offsets: por qué Kafka escala a millones de eventos/s**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Apache Kafka paso a paso: Tópicos, Particiones, Offsets y Consumer Groups** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un consumidor de Kafka/RabbitMQ confirma el mensaje (*ack*) antes de procesarlo en base de datos; si el proceso cae a mitad, el mensaje se pierde para siempre.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

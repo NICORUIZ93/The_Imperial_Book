@@ -1,8 +1,13 @@
 # Módulo 3: Persistencia compartida con SQLDelight
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Persistencia compartida con SQLDelight**, comprobando su comportamiento con pruebas reproducibles.
+
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria, verificado contra SQLite real (el motor que SQLDelight envuelve) para que cada afirmación sea comprobable, no solo descrita.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Esquemas SQLDelight y queries tipadas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Persistencia compartida con SQLDelight**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Esquemas SQLDelight y queries tipadas · Avanzado · 30 min
 
@@ -610,6 +615,19 @@ Avanzado. En iOS, ¿qué atributo de Keychain evita que un secreto guardado (com
 **Respuesta esperada:** kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Esquemas SQLDelight y queries tipadas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Persistencia compartida con SQLDelight** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Código en `commonMain` intenta importar `java.util.Date` o `Foundation.NSDate` directamente rompiendo la compilación multiplataforma. ¿Cómo se abstrae con `expect`/`actual`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

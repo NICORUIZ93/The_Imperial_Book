@@ -2,6 +2,11 @@
 
 Vas a deducir la respuesta al escalón, la rampa y el impulso de un primer orden, y a leer \(K\), \(\tau\) y el retardo directamente de una gráfica.
 
+**Objetivo:** Calcular ganancia DC, constante de tiempo \(\tau\), tiempo de establecimiento y efecto de retardos de transporte en sistemas de primer orden.
+
+#### Problema de apertura
+Mides la respuesta al escalón de un tanque térmico: tarda \(12\,\text{s}\) en alcanzar el \(63.2\%\) de su cambio final. ¿Cuánto tiempo tardará en estabilizarse dentro del \(2\%\) y qué cambia si la tubería agrega un retardo puro?
+
 ### Tema 1: Forma estándar: \(K\) y \(\tau\)
 
 Todo primer orden se escribe

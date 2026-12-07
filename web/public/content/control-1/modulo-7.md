@@ -2,6 +2,11 @@
 
 Vas a obtener funciones de transferencia de circuitos con impedancias en \(s\) y a construir acciones P, I y D con op-amps.
 
+**Objetivo:** Obtener la función de transferencia de redes eléctricas RLC y filtros activos con amplificadores operacionales mediante impedancias en \(s\).
+
+#### Problema de apertura
+En un controlador analógico implementado con un op-amp inversor, conectas una resistencia en serie con un condensador en la realimentación. ¿Qué acción de control (P, I, D o PI) acabas de construir físicamente?
+
 ### Tema 1: Impedancias de resistencia, bobina y condensador en \(s\)
 
 Las leyes en el tiempo son

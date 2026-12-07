@@ -1,5 +1,7 @@
 # Módulo 13: SwiftUI avanzado: animación, diseño propio con el protocolo Layout, interoperabilidad con UIKit
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **SwiftUI avanzado: animación, diseño propio con el protocolo Layout, interoperabilidad con UIKit**, comprobando su comportamiento con pruebas reproducibles.
+
 Las pantallas de los módulos anteriores usan los componentes de SwiftUI tal como vienen. En una app de verdad
 aparecen tres necesidades más: animaciones que se sienten físicas y que se pueden probar, diseños que ningún stack
 resuelve (etiquetas que pasan de fila) y pantallas o vistas de UIKit que ya existen y no se van a reescribir. Este
@@ -16,6 +18,9 @@ módulo cubre las tres, con pruebas.
 (`UIViewRepresentable` con coordinador) → Tema 4 (UIKit y SwiftUI en las dos direcciones) → Proyecto 51.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Animaciones: resortes, fotogramas clave y cómo probarlas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **SwiftUI avanzado: animación, diseño propio con el protocolo Layout, interoperabilidad con UIKit**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Animaciones: resortes, fotogramas clave y cómo probarlas · Avanzado · 45 min
 
@@ -2378,6 +2383,19 @@ errores); las salidas de las pruebas alojadas y de interfaz; y `interoperabilida
 cuáles de SwiftUI y cómo viajan los datos entre ellas.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Animaciones: resortes, fotogramas clave y cómo probarlas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **SwiftUI avanzado: animación, diseño propio con el protocolo Layout, interoperabilidad con UIKit** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una actualización de `@Published` o `UIView` ocurre desde un hilo secundario de `URLSession` y dispara advertencias de concurrencia en UI (`MainActor`).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

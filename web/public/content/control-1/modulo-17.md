@@ -2,6 +2,11 @@
 
 El lugar de las raíces muestra dónde se mueven los polos del lazo cerrado cuando cambia \(K\). Aquí deduces las dos condiciones que lo definen y las reglas para dibujarlo a mano.
 
+**Objetivo:** Trazar las ramas del lugar geométrico de las raíces (asíntotas, puntos de ruptura, ángulos de salida y cruces por \(j\omega\)) y calcular ganancias de diseño.
+
+#### Problema de apertura
+Quieres ver cómo se mueven todos los polos del lazo cerrado al variar la ganancia proporcional \(K\) de \(0\) a \(\infty\), sin resolver ecuaciones de grado alto punto por punto.
+
 ### Tema 1: Las dos condiciones
 
 El lazo cerrado con \(G(s)=KG_0(s)\) y realimentación unitaria tiene polinomio característico

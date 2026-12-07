@@ -1,6 +1,11 @@
 # Módulo 2: Programación orientada a objetos: clases, records e interfaces
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Programación orientada a objetos: clases, records e interfaces**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Clases, objetos, constructores y encapsulación real**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Programación orientada a objetos: clases, records e interfaces**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Clases, objetos, constructores y encapsulación real · Básico · 50 min
 
@@ -296,6 +301,19 @@ Con cupón 25.00: 7500
 **Respuesta esperada:** Porque el compilador avisa de inmediato si escribes mal el nombre o los parámetros del método del contrato
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Clases, objetos, constructores y encapsulación real**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Programación orientada a objetos: clases, records e interfaces** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Mientras recorres una `List<Pedido>` con `for (Pedido p : pedidos)` llamas `pedidos.remove(p)` y salta `ConcurrentModificationException`. ¿Cómo eliminas de forma segura?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

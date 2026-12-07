@@ -1,6 +1,11 @@
 # Módulo 22: Proyecto final integrador: motor aurora-java de cero a producción
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final integrador: motor aurora-java de cero a producción**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Arquitectura del núcleo de dominio inmutable y sellado**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final integrador: motor aurora-java de cero a producción**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Arquitectura del núcleo de dominio inmutable y sellado · Avanzado · 50 min
 
@@ -300,6 +305,19 @@ Aprobados=3 | Rechazados=2 | Stock restante=0
 **Respuesta esperada:** -e (en jar cfe nombre.jar ClasePrincipal ...)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Arquitectura del núcleo de dominio inmutable y sellado**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final integrador: motor aurora-java de cero a producción** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un método llama `optionalUsuario.get().getEmail()` sin verificar `isPresent()` ni usar `orElseThrow()`. ¿Qué excepción rompe la petición cuando no existe el registro?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

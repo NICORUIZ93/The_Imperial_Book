@@ -1,6 +1,11 @@
 # Módulo 3: Persistencia SQL con JdbcClient, Flyway y @Transactional
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Persistencia SQL con JdbcClient, Flyway y @Transactional**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Migraciones versionadas e inmutables con Flyway**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Persistencia SQL con JdbcClient, Flyway y @Transactional**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Migraciones versionadas e inmutables con Flyway · Básico · 45 min
 
@@ -287,6 +292,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** Porque la llamada interna evita el proxy de Spring encargado de abrir y gestionar la transacción
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Migraciones versionadas e inmutables con Flyway**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Persistencia SQL con JdbcClient, Flyway y @Transactional** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una entidad JPA carga una relación `@OneToMany` en un bucle fuera de transacción y falla con `LazyInitializationException` o dispara consultas N+1. ¿Cómo lo resuelves con `JOIN FETCH` o DTO?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

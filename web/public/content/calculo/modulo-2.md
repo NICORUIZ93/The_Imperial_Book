@@ -72,6 +72,7 @@ Usa la definición de límite para hallar \(f'(x)\) si \(f(x) = 5x - 3\).
 \[f'(x) = \lim_{h\to 0} \frac{5(x+h)-3 - (5x-3)}{h} = \lim_{h\to 0} \frac{5h}{h} = \mathbf{5}\]
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Calcula \(f'(x)\) por definición para \(f(x) = 2x^2 + 3x\).
@@ -82,6 +83,7 @@ Calcula \(f'(x)\) por definición para \(f(x) = 2x^2 + 3x\).
 \[f'(x) = \lim_{h\to 0} \frac{2(x^2+2xh+h^2)+3x+3h - 2x^2 - 3x}{h} = \lim_{h\to 0} (4x + 2h + 3) = \mathbf{4x + 3}\]
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Halla la ecuación de la recta tangente a \(f(x) = x^2\) en \(x = 3\).
@@ -92,6 +94,7 @@ Halla la ecuación de la recta tangente a \(f(x) = x^2\) en \(x = 3\).
 Pendiente: \(f'(3) = 2(3) = 6\), punto \((3, 9)\). Recta: \(y - 9 = 6(x - 3) \implies \mathbf{y = 6x - 9}\).
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Deduce por definición la derivada de \(f(x) = \dfrac{1}{x}\).
@@ -102,6 +105,7 @@ Deduce por definición la derivada de \(f(x) = \dfrac{1}{x}\).
 \[f'(x) = \lim_{h\to 0} \frac{\frac{1}{x+h} - \frac{1}{x}}{h} = \lim_{h\to 0} \frac{-h}{hx(x+h)} = \mathbf{-\frac{1}{x^2}}\]
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 La carga que entra a un elemento es \(q(t) = 3t^2 + 2t\,\text{C}\). Calcula la corriente en \(t = 2\,\text{s}\).
@@ -112,6 +116,7 @@ La carga que entra a un elemento es \(q(t) = 3t^2 + 2t\,\text{C}\). Calcula la c
 \[i(t) = \frac{dq}{dt} = 6t + 2 \implies i(2) = 6(2) + 2 = \mathbf{14\,\text{A}}\]
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 ¿Es derivable \(f(x) = \lvert x \rvert\) en \(x = 0\)? Justifica con límites laterales.
@@ -122,6 +127,7 @@ La carga que entra a un elemento es \(q(t) = 3t^2 + 2t\,\text{C}\). Calcula la c
 Es continua en 0, pero el cociente incremental vale \(-1\) por la izquierda y \(+1\) por la derecha. Como no coinciden, **no es derivable en \(x = 0\)** (esquina).
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Halla la recta normal (perpendicular a la tangente) a \(y = \sqrt{x}\) en \(x = 4\).
@@ -132,6 +138,7 @@ Halla la recta normal (perpendicular a la tangente) a \(y = \sqrt{x}\) en \(x = 
 En \((4, 2)\), \(m_{\text{tan}} = \frac{1}{2\sqrt{4}} = \frac{1}{4}\). La normal tiene \(m_{\text{norm}} = -4\): \(y - 2 = -4(x - 4) \implies \mathbf{y = -4x + 18}\).
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 La posición de una partícula es \(s(t) = t^3 - 6t^2 + 9t\,\text{m}\). ¿En qué instantes está en reposo (\(v = 0\))?

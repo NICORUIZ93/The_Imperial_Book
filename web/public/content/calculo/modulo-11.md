@@ -66,6 +66,7 @@ Para \(f(x, y) = 3x^2 y - 2y^3 + 5x\), calcula \(\frac{\partial f}{\partial x}\)
 \[\frac{\partial f}{\partial x} = \mathbf{6xy + 5}, \qquad \frac{\partial f}{\partial y} = \mathbf{3x^2 - 6y^2}\]
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Halla las dos derivadas parciales de \(g(x, t) = e^{-2t}\operatorname{sen}(3x)\).
@@ -76,6 +77,7 @@ Halla las dos derivadas parciales de \(g(x, t) = e^{-2t}\operatorname{sen}(3x)\)
 \[\frac{\partial g}{\partial x} = \mathbf{3e^{-2t}\cos(3x)}, \qquad \frac{\partial g}{\partial t} = \mathbf{-2e^{-2t}\operatorname{sen}(3x)}\]
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Calcula \(dz\) para \(z = x^2 y + 3y\).
@@ -86,6 +88,7 @@ Calcula \(dz\) para \(z = x^2 y + 3y\).
 \[dz = \mathbf{(2xy)\,dx + (x^2 + 3)\,dy}\]
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 La potencia es \(P(V, R) = \frac{V^2}{R}\). Si \(V = 10\,\text{V}\) (error \(\pm 0.1\,\text{V}\)) y \(R = 5\,\Omega\) (error \(\pm 0.1\,\Omega\)), estima el error máximo \(\Delta P\).
@@ -97,6 +100,7 @@ La potencia es \(P(V, R) = \frac{V^2}{R}\). Si \(V = 10\,\text{V}\) (error \(\pm
 \[\Delta P_{\max} \approx \lvert 4\rvert(0.1) + \lvert -4\rvert(0.1) = \mathbf{0.8\,\text{W}}\]
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Si \(z = x^2 + y^2\) con \(x = \cos t\) e \(y = \operatorname{sen} t\), halla \(\frac{dz}{dt}\) por regla de la cadena.
@@ -107,6 +111,7 @@ Si \(z = x^2 + y^2\) con \(x = \cos t\) e \(y = \operatorname{sen} t\), halla \(
 \[\frac{dz}{dt} = 2x(-\operatorname{sen} t) + 2y(\cos t) = -2\cos t\operatorname{sen} t + 2\operatorname{sen} t\cos t = \mathbf{0}\]
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 Linealiza \(f(x, u) = x^2 u\) alrededor de \((x_0, u_0) = (2, 3)\).
@@ -118,6 +123,7 @@ Linealiza \(f(x, u) = x^2 u\) alrededor de \((x_0, u_0) = (2, 3)\).
 **Respuesta:** \(\mathbf{f(x, u) \approx 12 + 12(x - 2) + 4(u - 3)}\).
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Verifica que \(\frac{\partial^2 f}{\partial x \partial y} = \frac{\partial^2 f}{\partial y \partial x}\) para \(f(x, y) = x e^{xy}\).
@@ -129,6 +135,7 @@ Verifica que \(\frac{\partial^2 f}{\partial x \partial y} = \frac{\partial^2 f}{
 \(f_y = x^2 e^{xy}\), derivando en \(x\): \(f_{yx} = 2x e^{xy} + x^2 y e^{xy}\) (idénticas).
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 En levitación magnética, la fuerza es \(F(i, x) = K\dfrac{i^2}{x^2}\). Obtén \(\Delta F\) alrededor de \((i_0, x_0)\).

@@ -2,6 +2,11 @@
 
 Vas a entender qué hace la transformada, de dónde sale la regla \(d/dt \to s\), y a usarla para resolver ecuaciones diferenciales sin integrar.
 
+**Objetivo:** Transformar ecuaciones diferenciales lineales con condiciones iniciales no nulas al dominio \(s\) y aplicar los teoremas de valor inicial y final.
+
+#### Problema de apertura
+Necesitas resolver \(\ddot{y} + 5\dot{y} + 6y = 2u(t)\) con \(y(0^-)=1\) y \(\dot{y}(0^-)=0\) sin adivinar soluciones particulares. ¿Qué herramienta convierte derivadas en multiplicaciones por \(s\) incorporando las condiciones iniciales en un solo paso?
+
 ### Tema 1: La idea de la transformada de Laplace: del tiempo al dominio s
 
 **Qué es.** La transformada de Laplace convierte una función del tiempo \(f(t)\) en una función de una variable compleja \(s\):

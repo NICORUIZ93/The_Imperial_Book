@@ -1,6 +1,11 @@
 # Módulo 12: Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Anatomía de un test JUnit 5: Arrange-Act-Assert y ciclo de vida**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Anatomía de un test JUnit 5: Arrange-Act-Assert y ciclo de vida · Básico · 45 min
 
@@ -295,6 +300,19 @@ calculaTotalPorTramo [4] subtotal=10000, pct=100% -> esperado=0 PASSED
 **Respuesta esperada:** Porque @ParameterizedTest ya reemplaza a @Test y combinarlos provoca un error de resolución de parámetros
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Anatomía de un test JUnit 5: Arrange-Act-Assert y ciclo de vida**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un endpoint compara tokens con `if (token == "secreto")` y devuelve `false` aunque el texto sea idéntico. ¿Qué compara `==` en objetos Java frente a `.equals()`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 4: Arrays y estructuras de datos funcionales
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Arrays y estructuras de datos funcionales**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **map, filter, reduce, find, some/every**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Arrays y estructuras de datos funcionales**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: map, filter, reduce, find, some/every · Intermedio · 40 min
 
@@ -391,6 +396,19 @@ console.log(diagnosticos.has(guia));
 **Respuesta esperada:** No expone `.size` ni iteración porque dependería de cuándo ejecute el *Garbage Collector*, introduciendo comportamiento no determinista; si ninguna otra referencia apunta al objeto `{ codigo: 'RF-101' }`, el recolector podrá liberar tanto el objeto como su entrada asociada `{ revisado: true }` en `diagnosticos`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **map, filter, reduce, find, some/every**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Arrays y estructuras de datos funcionales** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+En un validador alguien escribe `if (cantidad == false)` y acepta `'0'` como válido sin querer. ¿Por qué `==` provoca esa coerción y qué cambia con `===`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

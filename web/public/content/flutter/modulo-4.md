@@ -1,6 +1,11 @@
 # Módulo 4: Navegación moderna con Navigator y go_router
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Navegación moderna con Navigator y go_router**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Navigator básico frente a rutas declarativas con go_router**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Navegación moderna con Navigator y go_router**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Navigator básico frente a rutas declarativas con go_router · Básico · 45 min
 
@@ -298,6 +303,19 @@ En `GoRouter.redirect`, ¿qué debes retornar cuando el usuario tiene permiso pa
 **Respuesta esperada:** null
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Navigator básico frente a rutas declarativas con go_router**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Navegación moderna con Navigator y go_router** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `TextEditingController` o `AnimationController` no se libera en `dispose()`, acumulando listeners en memoria al navegar entre pantallas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

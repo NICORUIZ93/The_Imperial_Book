@@ -1,5 +1,7 @@
 # Módulo 9: Pruebas en iOS
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Pruebas en iOS**, comprobando su comportamiento con pruebas reproducibles.
+
 Una app que cobra contraentregas no puede equivocarse en un redondeo, ni dejar de mostrar la copia local cuando no hay
 red, ni cambiar de aspecto sin que nadie lo note. Este módulo arma la red de seguridad: pruebas de la lógica con los
 dos marcos de Apple, pruebas con muchos casos y con código asíncrono, dobles para no depender de la red ni del disco,
@@ -15,6 +17,9 @@ capturas que detectan cambios visuales y pruebas que usan la app como una person
 asíncrono) → Tema 3 (dobles de prueba) → Tema 4 (capturas comparadas y XCUITest) → Proyecto 46.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Swift Testing y XCTest: la misma regla en los dos marcos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Pruebas en iOS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Swift Testing y XCTest: la misma regla en los dos marcos · Intermedio · 40 min
 
@@ -2768,6 +2773,19 @@ de las ejecuciones (incluida la de la regresión con su mapa de diferencias); y 
 prueba, qué dobles usa y cuánto tarda cada grupo.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Swift Testing y XCTest: la misma regla en los dos marcos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Pruebas en iOS** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un closure asíncrono captura `self` fuertemente dentro de una vista o controlador generando un ciclo de retención (*retain cycle*). ¿Cómo lo rompe `[weak self]`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

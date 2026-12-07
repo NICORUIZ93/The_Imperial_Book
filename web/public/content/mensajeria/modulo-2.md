@@ -1,6 +1,11 @@
 # Módulo 2: RabbitMQ (AMQP) paso a paso: Exchanges, Bindings, Colas y durabilidad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **RabbitMQ (AMQP) paso a paso: Exchanges, Bindings, Colas y durabilidad**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Cómo enruta RabbitMQ: Producer -> Exchange -> Binding -> Queue**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **RabbitMQ (AMQP) paso a paso: Exchanges, Bindings, Colas y durabilidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Cómo enruta RabbitMQ: Producer -> Exchange -> Binding -> Queue · Básico · 40 min
 
@@ -229,6 +234,19 @@ Politica AMQP lista
 **Respuesta esperada:** Se crea un bucle infinito (Poison Pill) que consume CPU y bloquea el procesamiento al volver a entregar el mismo mensaje roto una y otra vez
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Cómo enruta RabbitMQ: Producer -> Exchange -> Binding -> Queue**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **RabbitMQ (AMQP) paso a paso: Exchanges, Bindings, Colas y durabilidad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un mensaje malformado falla infinitamente y bloquea la cola en bucle en lugar de derivarse a una *Dead Letter Queue* (DLQ) tras N reintentos.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

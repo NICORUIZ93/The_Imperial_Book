@@ -1,8 +1,13 @@
 # Módulo 11: Server Components y Next.js
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Server Components y Next.js**, comprobando su comportamiento con pruebas reproducibles.
+
 **Servidor del módulo:** todo este módulo trabaja en el proyecto Next.js `app` que creas en el Tema 1 (Server Components, `"use client"`, streaming y Server Actions necesitan un framework con soporte de React Server Components; un proyecto Vite sin esa integración no los ejecuta). Arráncalo con `npm run dev` y abre `http://localhost:3000`; la comprobación se hace en el navegador y con `npm run build`.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Server Components por defecto**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Server Components y Next.js**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Server Components por defecto · Avanzado · 45 min
 
@@ -302,6 +307,19 @@ Según el diagrama de flujo de `confirmarEntregaAction`, ¿qué debe ocurrir en 
 **Respuesta esperada:** La Server Action debe validar el PIN en el servidor, rechazar la operación lanzando o devolviendo un error de PIN incorrecto y no modificar la base de datos. La validación en cliente es solo UX porque cualquier persona puede enviar una petición `POST` directa saltándose el formulario y el JavaScript del navegador.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Server Components por defecto**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Server Components y Next.js** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al actualizar estado con `items.push(x); setItems(items);` React no re-renderiza. Explica la regla de inmutabilidad por referencia.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

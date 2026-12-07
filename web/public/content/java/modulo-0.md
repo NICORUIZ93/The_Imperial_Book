@@ -1,6 +1,11 @@
 # Módulo 0: Tu primer programa en Java: hablar con la computadora desde cero
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Tu primer programa en Java: hablar con la computadora desde cero**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es un programa y tu primer saludo en pantalla**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tu primer programa en Java: hablar con la computadora desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es un programa y tu primer saludo en pantalla · Básico · 35 min
 
@@ -269,6 +274,19 @@ Total exacto: $29.80
 **Respuesta esperada:** .equals(...)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es un programa y tu primer saludo en pantalla**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Tu primer programa en Java: hablar con la computadora desde cero** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un endpoint compara tokens con `if (token == "secreto")` y devuelve `false` aunque el texto sea idéntico. ¿Qué compara `==` en objetos Java frente a `.equals()`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

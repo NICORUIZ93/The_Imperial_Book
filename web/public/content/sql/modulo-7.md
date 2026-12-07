@@ -1,6 +1,11 @@
 # Módulo 7: Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es OVER (PARTITION BY): calcular agregados sin colapsar filas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es OVER (PARTITION BY): calcular agregados sin colapsar filas · Avanzado · 50 min
 
@@ -225,6 +230,19 @@ Pedido 1 (59.70) -> Pedido 2 (anterior 2026-01-10, acum 149.60) -> Pedido 3 (acu
 **Respuesta esperada:** Para obtener la fecha de la compra inmediatamente anterior del mismo cliente sin hacer un Self-Join
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es OVER (PARTITION BY): calcular agregados sin colapsar filas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Funciones de ventana (Window Functions): ranking, acumulados y LAG/LEAD** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien ejecuta `UPDATE usuarios SET activo = false;` olvidando la cláusula `WHERE` fuera de una transacción. ¿Qué práctica de seguridad previa (`BEGIN; SELECT ...;`) evita el desastre?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

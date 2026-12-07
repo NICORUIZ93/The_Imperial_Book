@@ -1,8 +1,13 @@
 # Módulo 7: Gestión de estado global
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Gestión de estado global**, comprobando su comportamiento con pruebas reproducibles.
+
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Zustand — stores mínimos sin boilerplate**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Gestión de estado global**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Zustand — stores mínimos sin boilerplate · Intermedio · 40 min
 
@@ -429,6 +434,19 @@ En `maquinaConfirmacion`, si la aplicación acaba de cargar (`estado.value === '
 **Respuesta esperada:** `estado.value` permanece en `'inactivo'` porque ese estado solo declara la transición `CONFIRMAR: 'confirmando'` e ignora `EXITO` y `ERROR`; únicamente pulsar `CONFIRMAR` hace transicionar la máquina a `'confirmando'`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Zustand — stores mínimos sin boilerplate**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Gestión de estado global** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `useEffect(() => { fetchData(userId); }, [])` omite `userId` del array de dependencias y al cambiar de usuario muestra datos viejos (*stale closure*). ¿Cómo lo corriges?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,5 +1,7 @@
 # Módulo 1: SwiftUI: vistas y diseño declarativo
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **SwiftUI: vistas y diseño declarativo**, comprobando su comportamiento con pruebas reproducibles.
+
 SwiftUI describe la interfaz como un valor: dices **qué** se ve para unos datos y el sistema decide **cómo** dibujarlo.
 Este módulo enseña a componer pantallas con vistas pequeñas, a leer el orden de los modificadores, a repartir el
 espacio con pilas, `Spacer`, `frame` y `padding`, y a mostrar listas y cuadrículas largas sin gastar de más. Todo se
@@ -16,6 +18,9 @@ Tema 3 (pilas, `Spacer`, `frame` y `padding`) → Tema 4 (`ScrollView`, pilas pe
 → Proyecto 38.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **El protocolo View y la composición**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **SwiftUI: vistas y diseño declarativo**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: El protocolo View y la composición · Básico · 45 min
 
@@ -2209,6 +2214,19 @@ componentes y de pantalla completa; y `diseno.md` con, para cada error de maquet
 antes, la del después y una línea con la causa.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **El protocolo View y la composición**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **SwiftUI: vistas y diseño declarativo** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una actualización de `@Published` o `UIView` ocurre desde un hilo secundario de `URLSession` y dispara advertencias de concurrencia en UI (`MainActor`).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

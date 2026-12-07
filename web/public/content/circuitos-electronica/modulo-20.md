@@ -24,6 +24,11 @@ Si \(\beta I_B\) supera el límite de saturación \(I_{C,\text{sat}} \approx \fr
 
 ![Polarización BJT por divisor de voltaje](/content/figures/circuitos/c20-bjt-divisor.svg)
 
+#### Método seguro para resolver cualquier circuito BJT en DC (3 pasos)
+1. **Supón región activa:** \(V_{BE} = 0.7\,\text{V}\) e \(I_C = \beta I_B\) (si hay divisor de voltaje en la base, reduce primero \(R_1, R_2\) con **Thévenin** para obtener \(V_{\text{th}}\) y \(R_{\text{th}}\)).
+2. **Aplica LKV en la malla base-emisor** para despejar \(I_B\) (recuerda que por \(R_E\) baja \(I_E = (\beta + 1)I_B\)).
+3. **Comprueba la hipótesis en la malla colector-emisor:** calcula \(V_{CE} = V_{CC} - I_C R_C - I_E R_E\). Si \(V_{CE} > 0.2\,\text{V}\), la suposición activa es correcta; si sale \(\le 0.2\,\text{V}\) (o negativo), el BJT está **saturado**, fija \(V_{CE,\text{sat}} = 0.2\,\text{V}\) y recalcula \(I_{C,\text{sat}}\).
+
 ### Tema 2: Problemas de polarización resueltos paso a paso · Integración · 50 min
 
 #### Ejemplo resuelto 2.1: Problema #1 — Realimentación de colector con \(R_E\) (hallar \(V_{CEQ}\))

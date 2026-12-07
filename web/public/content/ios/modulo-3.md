@@ -1,5 +1,7 @@
 # Módulo 3: Navegación
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Navegación**, comprobando su comportamiento con pruebas reproducibles.
+
 Una app de reparto tiene pantallas que se apilan (lista, detalle, firma), cosas que aparecen encima (una novedad, una
 confirmación), secciones paralelas (ruta, historial, ajustes) y entradas desde fuera (una notificación o un enlace
 que lleva directo a una guía). Este módulo enseña a modelar toda esa navegación como **datos**: un arreglo de
@@ -17,6 +19,9 @@ pantalla, guardar y restaurar.
 (`TabView`) → Tema 4 (enlaces profundos y restauración) → Proyecto 40.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **NavigationStack con un camino tipado**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Navegación**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: NavigationStack con un camino tipado · Intermedio · 50 min
 
@@ -2160,6 +2165,19 @@ capturas de cada estado; la salida de `Enlaces` y de las pruebas; y `navegacion.
 destinos, hojas y alertas), la tabla de enlaces aceptados y rechazados, y qué se guarda para restaurar.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **NavigationStack con un camino tipado**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Navegación** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un closure asíncrono captura `self` fuertemente dentro de una vista o controlador generando un ciclo de retención (*retain cycle*). ¿Cómo lo rompe `[weak self]`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

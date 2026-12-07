@@ -1,5 +1,7 @@
 # Módulo 4: Algoritmos clásicos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Algoritmos clásicos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Apertura del módulo
 
 #### Objetivos del módulo
@@ -19,6 +21,9 @@ Al terminar este módulo podrás:
 6. Proyecto 12: planificador de entregas de RutaFlow.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Ordenamientos: insertion, merge y quick sort**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Algoritmos clásicos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Ordenamientos: insertion, merge y quick sort · Intermedio · 60 min
 
@@ -2161,6 +2166,19 @@ Con las paradas del ejemplo, el programa imprime exactamente la salida del Paso 
 README explica con números por qué la ruta exacta deja de usarse a partir de cierto tamaño.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Ordenamientos: insertion, merge y quick sort**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Algoritmos clásicos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script guarda la lógica mezclada dentro de manejadores de eventos del DOM sin separar datos, estado y renderizado.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 5: Estado remoto cifrado, bloqueo (locking) y colaboración en equipo
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Estado remoto cifrado, bloqueo (locking) y colaboración en equipo**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Backend remoto cifrado + versionado + State Locking**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Estado remoto cifrado, bloqueo (locking) y colaboración en equipo**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Backend remoto cifrado + versionado + State Locking · Intermedio · 40 min
 
@@ -237,6 +242,19 @@ Workflow IaC CI listo
 **Respuesta esperada:** Garantiza que todo cambio fue revisado en Git, evita conflictos de estado y usa credenciales auditadas de vida corta
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Backend remoto cifrado + versionado + State Locking**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Estado remoto cifrado, bloqueo (locking) y colaboración en equipo** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se ejecuta `terraform apply` en producción sin revisar primero el `terraform plan` y se destruye y recrea la base de datos por un cambio de nombre.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

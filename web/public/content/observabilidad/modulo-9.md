@@ -1,6 +1,11 @@
 # Módulo 9: Proyecto final master Observabilidad: auditoría integral de aurora-obs
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final master Observabilidad: auditoría integral de aurora-obs**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Ensamblar y ejecutar la verificación integral de los 3 pilares en aurora-obs**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final master Observabilidad: auditoría integral de aurora-obs**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Ensamblar y ejecutar la verificación integral de los 3 pilares en aurora-obs · Avanzado · 40 min
 
@@ -220,6 +225,19 @@ Curso Observabilidad Master completado
 **Respuesta esperada:** Empezar con logs JSON estructurados (wide events sin PII), las 3 métricas RED (Rate, Errors, Duration p95/p99) y alertas basadas en síntomas de usuario
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Ensamblar y ejecutar la verificación integral de los 3 pilares en aurora-obs**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final master Observabilidad: auditoría integral de aurora-obs** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un dashboard muestra solo el promedio de latencia (p50 = 40 ms) y oculta que el 5% más lento (p95/p99) tarda 6 segundos por bloqueos de BD.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

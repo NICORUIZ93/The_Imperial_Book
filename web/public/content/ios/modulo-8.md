@@ -1,5 +1,7 @@
 # Módulo 8: Arquitectura MVVM y capas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Arquitectura MVVM y capas**, comprobando su comportamiento con pruebas reproducibles.
+
 En los módulos anteriores, cada pantalla hacía todo: pedía los datos, decidía las reglas y dibujaba. Funciona
 hasta que hay que probar una regla sin abrir el simulador, reutilizarla en otra pantalla o cambiar de dónde salen
 los datos. Este módulo separa la app en capas con responsabilidades claras, prueba cada una por su lado y, lo más
@@ -15,6 +17,9 @@ importante, comprueba con una prueba que nadie rompa la separación.
 Tema 3 (capas como módulos y prueba de arquitectura) → Tema 4 (composición y vistas, en el simulador) → Proyecto 45.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **El view model @Observable, probado sin vista**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Arquitectura MVVM y capas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: El view model @Observable, probado sin vista · Intermedio · 45 min
 
@@ -2282,6 +2287,19 @@ una violación provocada y su corrección); las capturas; y `arquitectura.md` co
 reglas y una línea por cada caso de uso (qué regla tiene y qué pantallas lo usan).
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **El view model @Observable, probado sin vista**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Arquitectura MVVM y capas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se usa `try!` o force-unwrap `!` al decodificar un JSON externo; cuando el servidor omite un campo opcional, la app crashea inmediatamente.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 7: CI/CD para KMP
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **CI/CD para KMP**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Pipeline Gradle multiplataforma en CI**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **CI/CD para KMP**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Pipeline Gradle multiplataforma en CI · Avanzado · 45 min
 
@@ -230,6 +235,19 @@ Si actualizas `version.properties` de `sharedVersion=2.3.1` a `sharedVersion=2.4
 **Respuesta esperada:** Se refleja automáticamente en `shared/build.gradle.kts` al asignar `version = sharedVersion`, lo que alimenta a los builds de Android e iOS desde una sola fuente y responde con certeza a qué versión exacta del módulo compartido corre cada versión de ambas apps.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Pipeline Gradle multiplataforma en CI**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **CI/CD para KMP** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un flujo de corrutina compartido expone un `Flow` sin adaptarlo al ciclo de vida o concurrencia segura al cruzar la frontera hacia Swift/iOS.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 8: Proyecto final Master: Blueprint Arquitectónico y Auditoría de Tienda Aurora
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final Master: Blueprint Arquitectónico y Auditoría de Tienda Aurora**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Checklist de Revisión Arquitectónica (Atributos de calidad y Trade-offs)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final Master: Blueprint Arquitectónico y Auditoría de Tienda Aurora**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Checklist de Revisión Arquitectónica (Atributos de calidad y Trade-offs) · Avanzado · 40 min
 
@@ -222,6 +227,19 @@ Completaste Arquitectura de Software de cero a nivel Master.
 **Respuesta esperada:** Porque las decisiones arquitectónicas solo se validan frente a la realidad del código, el equipo y producción, permitiendo iterar y corregir trade-offs a tiempo
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Checklist de Revisión Arquitectónica (Atributos de calidad y Trade-offs)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final Master: Blueprint Arquitectónico y Auditoría de Tienda Aurora** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se introduce una arquitectura de microservicios distribuida para un equipo de 2 personas sin límites de dominio claros, multiplicando latencia y fallos parciales.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

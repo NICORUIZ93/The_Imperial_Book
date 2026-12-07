@@ -1,8 +1,13 @@
 # Módulo 1: Componentes, plantillas y data binding
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Componentes, plantillas y data binding**, comprobando su comportamiento con pruebas reproducibles.
+
 Cada tema verifica su garantía con código real: el error genuino de Angular al faltar un input requerido, una comprobación real de identidad de nodos del DOM con `track`, contenido proyectado real verificado sobre `fixture.nativeElement`, y un espía real confirmando el orden exacto de los hooks de ciclo de vida.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **input()/output() basados en signals**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Componentes, plantillas y data binding**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: input()/output() basados en signals · Básico · 20 min
 
@@ -935,6 +940,19 @@ Básico. En el componente `Carga`, tras llamar a `agregarMutando(...)` (que hace
 **Respuesta esperada:** Porque .push() muta el array sin cambiar su referencia y el pipe puro solo reejecuta cuando cambia la referencia de entrada
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **input()/output() basados en signals**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Componentes, plantillas y data binding** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un componente se suscribe manualmente a un `Observable` HTTP/intervalo sin `takeUntilDestroyed()` y al navegar fuera sigue ejecutándose en segundo plano. ¿Qué fuga produce y cómo la evitas?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

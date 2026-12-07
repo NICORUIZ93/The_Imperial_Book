@@ -1,6 +1,11 @@
 # Módulo 1: Módulos, npm/pnpm y gestión de dependencias
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Módulos, npm/pnpm y gestión de dependencias**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **package.json y semver**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Módulos, npm/pnpm y gestión de dependencias**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: package.json y semver · Básico · 45 min
 
@@ -714,6 +719,19 @@ npm ci --ignore-scripts
 npm run generate
 npm test --workspaces --if-present
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **package.json y semver**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Módulos, npm/pnpm y gestión de dependencias** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una ruta Express `app.get('/items', async (req, res) => ...)` lanza un error sin `try/catch` (en Express 4) y la petición queda colgada sin responder. ¿Cómo propagas el error al middleware?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

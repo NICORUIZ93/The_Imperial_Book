@@ -1,6 +1,11 @@
 # Módulo 14: Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Mono, Flux, operadores reactivos y la regla de oro de no bloquear**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Mono, Flux, operadores reactivos y la regla de oro de no bloquear · Avanzado · 50 min
 
@@ -281,6 +286,19 @@ CotizadorReactivoTest > devuelveRespaldoCuandoFallaElRemoto() PASSED
 **Respuesta esperada:** No se suscribe ni ejecuta ninguna comprobación, generando un falso positivo
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Mono, Flux, operadores reactivos y la regla de oro de no bloquear**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `@RestController` recibe un DTO sin `@Valid` y guarda registros con campos vacíos en base de datos. ¿Qué anotación activa la validación automática?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

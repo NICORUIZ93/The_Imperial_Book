@@ -1,6 +1,11 @@
 # Módulo 5: Gestión de paquetes, discos, montaje y archivos comprimidos (tar)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Gestión de paquetes, discos, montaje y archivos comprimidos (tar)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Empaquetar y verificar respaldos con tar y huellas SHA-256**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Gestión de paquetes, discos, montaje y archivos comprimidos (tar)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Empaquetar y verificar respaldos con tar y huellas SHA-256 · Intermedio · 40 min
 
@@ -221,6 +226,19 @@ Guia discos lista
 **Respuesta esperada:** Porque el UUID no cambia si el orden de discos varía y nofail evita que el servidor falle al arrancar si ese disco no está disponible
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Empaquetar y verificar respaldos con tar y huellas SHA-256**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Gestión de paquetes, discos, montaje y archivos comprimidos (tar)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script Bash usa `rm -rf $DIR/*` cuando `$DIR` quedó vacío, intentando borrar `/*`. ¿Por qué `"${DIR:?}"` y `set -euo pipefail` protegen contra eso?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

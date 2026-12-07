@@ -1,6 +1,11 @@
 # Módulo 4: Comunicación entre servicios: RestClient, gRPC y Kafka
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Comunicación entre servicios: RestClient, gRPC y Kafka**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Comunicación síncrona pedidos -> catalogo con RestClient y timeouts estrictos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Comunicación entre servicios: RestClient, gRPC y Kafka**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Comunicación síncrona pedidos -> catalogo con RestClient y timeouts estrictos · Intermedio · 50 min
 
@@ -287,6 +292,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** Porque el broker elimina el acoplamiento temporal y notificaciones-service procesará los eventos pendientes al recuperarse
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Comunicación síncrona pedidos -> catalogo con RestClient y timeouts estrictos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Comunicación entre servicios: RestClient, gRPC y Kafka** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dos microservicios comparten las mismas tablas en una sola base de datos acoplando despliegues y esquemas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

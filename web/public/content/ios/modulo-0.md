@@ -1,5 +1,7 @@
 # Módulo 0: Fundamentos de Swift
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Fundamentos de Swift**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Para el Módulo 0 (Swift puro) basta tener **Swift 6+** en macOS (incluido con Xcode) o Linux; a partir del Módulo 1 (SwiftUI y simulador) necesitarás **macOS con Xcode**.
@@ -7,6 +9,9 @@
 - Todos los módulos viven organizados dentro de tu carpeta viva única `~/labs/ios/aurora-ios` (en subcarpetas limpias `mod-0`, `mod-1`, etc., creadas explícitamente al inicio de cada Capa 2).
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Opcionales: datos que pueden faltar, sin forzar nada**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Fundamentos de Swift**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Opcionales: datos que pueden faltar, sin forzar nada · Básico · 45 min
 
@@ -2402,6 +2407,19 @@ trae Xcode (`Testing Library Version: 2403`) sobre `arm64e-apple-macos14.0`; en 
 `class`, `enum` o `~Copyable`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Opcionales: datos que pueden faltar, sin forzar nada**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Fundamentos de Swift** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un closure asíncrono captura `self` fuertemente dentro de una vista o controlador generando un ciclo de retención (*retain cycle*). ¿Cómo lo rompe `[weak self]`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

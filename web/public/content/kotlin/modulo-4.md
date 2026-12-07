@@ -1,6 +1,11 @@
 # Módulo 4: Colecciones funcionales, lambdas y rendimiento con Sequence
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Colecciones funcionales, lambdas y rendimiento con Sequence**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Lambdas, trailing lambda y transformaciones con filter y map**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Colecciones funcionales, lambdas y rendimiento con Sequence**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Lambdas, trailing lambda y transformaciones con filter y map · Intermedio · 40 min
 
@@ -236,6 +241,19 @@ Primeros 3 sin crear lista de 1 millon: [20, 40, 60]
 **Respuesta esperada:** Porque evalúa perezosamente elemento por elemento y se detiene al hallar 3 sin crear listas intermedias de cientos de miles de elementos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Lambdas, trailing lambda y transformaciones con filter y map**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Colecciones funcionales, lambdas y rendimiento con Sequence** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una `data class` guarda una lista mutable (`var items: MutableList<String>`) y dos copias comparten la misma referencia. ¿Por qué conviene preferir propiedades `val` y colecciones inmutables?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 19: JVM interna: memoria, Garbage Collectors, JIT y Java Flight Recorder
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **JVM interna: memoria, Garbage Collectors, JIT y Java Flight Recorder**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Anatomía de memoria JVM: Stack, Heap generacional y Metaspace**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **JVM interna: memoria, Garbage Collectors, JIT y Java Flight Recorder**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Anatomía de memoria JVM: Stack, Heap generacional y Metaspace · Avanzado · 50 min
 
@@ -239,6 +244,19 @@ Chunks: 1
 **Respuesta esperada:** Java Flight Recorder (JFR)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Anatomía de memoria JVM: Stack, Heap generacional y Metaspace**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **JVM interna: memoria, Garbage Collectors, JIT y Java Flight Recorder** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un método llama `optionalUsuario.get().getEmail()` sin verificar `isPresent()` ni usar `orElseThrow()`. ¿Qué excepción rompe la petición cuando no existe el registro?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

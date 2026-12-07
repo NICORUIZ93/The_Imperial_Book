@@ -1,6 +1,11 @@
 # Módulo 9: Inmutabilidad profunda, copias defensivas y memoria de referencias
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Inmutabilidad profunda, copias defensivas y memoria de referencias**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Inmutabilidad real en records que contienen colecciones**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Inmutabilidad profunda, copias defensivas y memoria de referencias**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Inmutabilidad real en records que contienen colecciones · Intermedio · 45 min
 
@@ -258,6 +263,19 @@ Instanciado sin retener padre: Pedido PED-502 listo
 **Respuesta esperada:** Porque guarda una referencia oculta (this$0) hacia la instancia externa que impide al recolector de basura liberarla
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Inmutabilidad real en records que contienen colecciones**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Inmutabilidad profunda, copias defensivas y memoria de referencias** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un endpoint compara tokens con `if (token == "secreto")` y devuelve `false` aunque el texto sea idéntico. ¿Qué compara `==` en objetos Java frente a `.equals()`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

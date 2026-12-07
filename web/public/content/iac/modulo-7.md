@@ -1,6 +1,11 @@
 # Módulo 7: Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Detectar deriva (Drift) y traer recursos legados con bloques import {}**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Detectar deriva (Drift) y traer recursos legados con bloques import {} · Avanzado · 40 min
 
@@ -240,6 +245,19 @@ En un archivo `.tftest.hcl`, ¿qué atributo usas para verificar que una variabl
 **Respuesta esperada:** expect_failures = [var.<nombre>]
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Detectar deriva (Drift) y traer recursos legados con bloques import {}**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El archivo `terraform.tfstate` se guarda solo en el portátil de un ingeniero o se sube al repositorio Git exponiendo secretos de infraestructura.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

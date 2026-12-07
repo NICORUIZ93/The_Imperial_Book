@@ -1,6 +1,11 @@
 # Módulo 5: El DOM y eventos del navegador
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **El DOM y eventos del navegador**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Selección y manipulación del DOM**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **El DOM y eventos del navegador**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Selección y manipulación del DOM · Intermedio · 45 min
 
@@ -698,6 +703,19 @@ Levanta el servidor de desarrollo y verifica en el panel **Performance** que la 
 ```bash
 npm run dev
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Selección y manipulación del DOM**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **El DOM y eventos del navegador** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucle `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i), 10)` imprime `3, 3, 3`. ¿Qué cambia si reemplazas `var` por `let` y por qué?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

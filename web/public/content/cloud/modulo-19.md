@@ -1,6 +1,11 @@
 # Módulo 19: Autenticación de usuarios con Cognito
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Autenticación de usuarios con Cognito**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Por qué no construir tu propio sistema de autenticación**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Autenticación de usuarios con Cognito**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Por qué no construir tu propio sistema de autenticación · Avanzado · 45 min
 
@@ -193,6 +198,19 @@ Genera un par `CODE_VERIFIER` y `CODE_CHALLENGE` ejecutando el bloque de comando
 **Respuesta esperada:** El comando imprime longitudes válidas (`verifier: 64 caracteres, challenge: 43 caracteres`, ambos dentro del rango RFC 7636 de 43–128 chars y sin `+/=`), y `aws cognito-idp describe-user-pool-client` refleja `"AllowedOAuthFlows": ["code"]` junto con el `redirect_uri` autorizado (tras configurarlo con `update-user-pool-client`).
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Por qué no construir tu propio sistema de autenticación**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Autenticación de usuarios con Cognito** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se otorga permiso `AdministratorAccess` (`*:*`) a una función o instancia cuando solo necesitaba leer un bucket concreto (violando mínimo privilegio).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

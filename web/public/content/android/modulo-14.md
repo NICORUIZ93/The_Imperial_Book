@@ -1,8 +1,13 @@
 # Módulo 14: Compose Master — pruebas, accesibilidad y animación
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Compose Master — pruebas, accesibilidad y animación**, comprobando su comportamiento con pruebas reproducibles.
+
 Una pantalla Compose que "se ve bien" en el emulador puede seguir rota para quien usa TalkBack, o para un cambio futuro que nadie prueba automáticamente. Este módulo cierra el track cubriendo tres disciplinas que no aparecen en el resultado visual: verificar UI con pruebas reales, exponer la interfaz a servicios de accesibilidad, y animar transiciones con una especificación medible en vez de "una animación que se ve fluida".
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **ComposeTestRule ejecuta tu UI sin emulador visible**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Compose Master — pruebas, accesibilidad y animación**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: ComposeTestRule ejecuta tu UI sin emulador visible · Avanzado · 45 min
 
@@ -669,6 +674,19 @@ Debes usar amortiguamiento crítico: `Spring.DampingRatioNoBouncy` (`1.0f`). Es 
 **Respuesta esperada:** `Spring.DampingRatioNoBouncy` (`1.0f`, amortiguamiento crítico)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **ComposeTestRule ejecuta tu UI sin emulador visible**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Compose Master — pruebas, accesibilidad y animación** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Fragment` observa un `Flow` sin `repeatOnLifecycle(Lifecycle.State.STARTED)` y sigue consumiendo eventos con la vista destruida.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

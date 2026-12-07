@@ -1,6 +1,11 @@
 # Módulo 8: Módulos modernos y herramientas de build
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Módulos modernos y herramientas de build**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **ESM frente a CommonJS**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Módulos modernos y herramientas de build**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: ESM frente a CommonJS · Intermedio · 40 min
 
@@ -757,6 +762,19 @@ Verifica la integridad de tu proyecto y sus dependencias ejecutando la comprobac
 npm ci --dry-run
 npm test
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **ESM frente a CommonJS**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Módulos modernos y herramientas de build** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+En un validador alguien escribe `if (cantidad == false)` y acepta `'0'` como válido sin querer. ¿Por qué `==` provoca esa coerción y qué cambia con `===`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

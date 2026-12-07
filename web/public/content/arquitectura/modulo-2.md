@@ -1,6 +1,11 @@
 # Módulo 2: Arquitectura en Capas vs Arquitectura Hexagonal (Puertos y Adaptadores)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Arquitectura en Capas vs Arquitectura Hexagonal (Puertos y Adaptadores)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Arquitectura en Capas (N-Tier): cuándo brilla y dónde empieza a doler**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Arquitectura en Capas vs Arquitectura Hexagonal (Puertos y Adaptadores)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Arquitectura en Capas (N-Tier): cuándo brilla y dónde empieza a doler · Básico · 40 min
 
@@ -226,6 +231,19 @@ Guia Clean y pruebas lista
 **Respuesta esperada:** Que las dependencias del código fuente solo pueden apuntar hacia adentro, de modo que las entidades y casos de uso nunca dependan de frameworks, UI ni bases de datos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Arquitectura en Capas (N-Tier): cuándo brilla y dónde empieza a doler**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Arquitectura en Capas vs Arquitectura Hexagonal (Puertos y Adaptadores)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se introduce una arquitectura de microservicios distribuida para un equipo de 2 personas sin límites de dominio claros, multiplicando latencia y fallos parciales.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

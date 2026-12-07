@@ -1,6 +1,11 @@
 # Módulo 11: Hardening de servidores Linux: firewall (ufw/nftables), fail2ban y auditoría
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Hardening de servidores Linux: firewall (ufw/nftables), fail2ban y auditoría**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Firewall en Linux (ufw y nftables): política «denegar todo por defecto»**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Hardening de servidores Linux: firewall (ufw/nftables), fail2ban y auditoría**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Firewall en Linux (ufw y nftables): política «denegar todo por defecto» · Avanzado · 40 min
 
@@ -223,6 +228,19 @@ En Linux, ¿qué comando te permite ver si el kernel mató un proceso por falta 
 **Respuesta esperada:** dmesg (por ejemplo dmesg -T | grep -i oom)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Firewall en Linux (ufw y nftables): política «denegar todo por defecto»**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Hardening de servidores Linux: firewall (ufw/nftables), fail2ban y auditoría** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script Bash usa `rm -rf $DIR/*` cuando `$DIR` quedó vacío, intentando borrar `/*`. ¿Por qué `"${DIR:?}"` y `set -euo pipefail` protegen contra eso?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

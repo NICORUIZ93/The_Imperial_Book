@@ -1,6 +1,11 @@
 # Módulo 2: Sistema de archivos y streams
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Sistema de archivos y streams**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **fs/promises frente a callbacks**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Sistema de archivos y streams**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: fs/promises frente a callbacks · Intermedio · 45 min
 
@@ -685,6 +690,19 @@ Si `datos.txt` contiene `"guia E-001\nERROR\nentrega completada"` y ejecutas el 
 **Respuesta esperada:** Se cierran todos los streams sin fugas, no queda ningún `salida.txt` parcial en disco gracias a `rm(..., { force: true })` y el proceso sale con código `1`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **fs/promises frente a callbacks**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Sistema de archivos y streams** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un código concatena strings de usuario directo en un `child_process.exec(...)` permitiendo inyección de comandos. ¿Qué alternativa parametrizada (`execFile`/`spawn` sin shell) evita el riesgo?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 33: Cloud Master: plataforma, seguridad, datos y FinOps
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Cloud Master: plataforma, seguridad, datos y FinOps**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Terraform avanzado y CI/CD cloud**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Cloud Master: plataforma, seguridad, datos y FinOps**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Terraform avanzado y CI/CD cloud · Avanzado · 45 min
 
@@ -494,6 +499,19 @@ Agrega a `eventos.json` un nuevo evento `"eventName": "DeleteTrail"` ejecutado p
 **Respuesta esperada:** El script reporta `[ALTA] arn:aws:iam::111:user/dev-temporal intentó DeleteTrail`, actualiza la alerta media a `[MEDIA] arn:aws:iam::111:user/ci: 4 accesos denegados seguidos` y finaliza imprimiendo `4 alerta(s) de 8 eventos`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Terraform avanzado y CI/CD cloud**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Cloud Master: plataforma, seguridad, datos y FinOps** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucket de almacenamiento o base de datos se crea con acceso público (`0.0.0.0/0`) durante pruebas y nunca se restringe a la subred privada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

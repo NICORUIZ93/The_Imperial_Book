@@ -1,10 +1,15 @@
 # Módulo 6: Inyección de dependencias con Hilt
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Inyección de dependencias con Hilt**, comprobando su comportamiento con pruebas reproducibles.
+
 **Antes de empezar este módulo.** Hilt necesita su plugin de Gradle, KSP para generar código y que el manifiesto use tu clase `Application`. Con el catálogo del Módulo 0 (Tema 3):
 
 En `app/src/main/AndroidManifest.xml`, añade `android:name=".MiApp"` a la etiqueta `<application>`; sin él, Android crea un `Application` genérico y Hilt nunca se inicializa. Pulsa **Sync Now**.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Configuración básica de Hilt**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Inyección de dependencias con Hilt**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Configuración básica de Hilt · Avanzado · 40 min
 
@@ -379,6 +384,19 @@ Primero, anotar la clase de test con `@UninstallModules(NetworkModule::class)` p
 **Respuesta esperada:** Desinstalar el módulo original con `@UninstallModules(NetworkModule::class)` y configurar `HiltTestRunner` (`HiltTestApplication`) junto con `hiltRule.inject()`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Configuración básica de Hilt**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Inyección de dependencias con Hilt** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una `Activity` guarda el contador solo en una propiedad en memoria sin `ViewModel` ni `savedStateHandle`, y al rotar la pantalla el valor vuelve a cero.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

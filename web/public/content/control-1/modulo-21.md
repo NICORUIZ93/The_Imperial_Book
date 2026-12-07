@@ -4,6 +4,11 @@ Dos parciales completos, con el mismo formato del examen. Resuelve cada punto en
 
 ## Parcial 1
 
+**Objetivo:** Resolver ejercicios integradores de nivel parcial combinando modelado, reducción de bloques, Routh-Hurwitz, error estacionario y lugar de raíces.
+
+#### Problema de apertura
+En un parcial no te preguntan un tema aislado: te dan un diagrama físico, te piden estabilidad por Routh, luego error a rampa y finalmente el ajuste de ganancia para un \(M_p\) dado.
+
 ### Tema 1: Parcial 1 resuelto paso a paso
 
 #### Ejercicio 1 (Nivel 3 · Tipo Parcial) — Elementos del lazo

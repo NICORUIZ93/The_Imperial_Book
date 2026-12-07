@@ -1,8 +1,13 @@
 # Módulo 4: Routing y navegación
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Routing y navegación**, comprobando su comportamiento con pruebas reproducibles.
+
 Cada tema verifica su garantía con navegación real (`RouterTestingHarness` oficial de Angular): el orden real del array de rutas, la invocación directa de un guard como función pura, un espía real confirmando que `loadComponent` no descarga hasta navegar, y el input binding real de parámetros de ruta.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Router config con rutas standalone**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Routing y navegación**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Router config con rutas standalone · Intermedio · 25 min
 
@@ -592,6 +597,19 @@ ng serve
 **Respuesta esperada:** `EnviosService.obtener('ENV-99')` emite `null`, `envioResolver` lo transforma en `new RedirectCommand(router.parseUrl('/no-encontrado'))`, el Router cancela la activación de `DetalleEnvio` (que nunca llega a instanciarse) y carga `NoEncontrado`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Router config con rutas standalone**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Routing y navegación** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un componente se suscribe manualmente a un `Observable` HTTP/intervalo sin `takeUntilDestroyed()` y al navegar fuera sigue ejecutándose en segundo plano. ¿Qué fuga produce y cómo la evitas?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

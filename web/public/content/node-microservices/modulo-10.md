@@ -1,6 +1,11 @@
 # Módulo 10: API Gateway, patrón BFF y políticas de borde en Node
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **API Gateway, patrón BFF y políticas de borde en Node**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué pertenece al API Gateway y qué pertenece a un BFF**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **API Gateway, patrón BFF y políticas de borde en Node**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué pertenece al API Gateway y qué pertenece a un BFF · Avanzado · 45 min
 
@@ -230,6 +235,19 @@ Sintaxis válida en limpiar-cabeceras.mjs
 **Respuesta esperada:** Para impedir que un atacante externo falsifique cabeceras de confianza dirigidas a servicios internos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué pertenece al API Gateway y qué pertenece a un BFF**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **API Gateway, patrón BFF y políticas de borde en Node** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dos servicios validan contratos JSON de memoria sin esquemas compartidos ni pruebas de contrato; un cambio de campo rompe al consumidor en producción.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

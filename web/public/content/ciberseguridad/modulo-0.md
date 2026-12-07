@@ -1,11 +1,16 @@
 # Módulo 0: Fundamentos del computador, Linux esencial y laboratorio aislado desde cero
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Fundamentos del computador, Linux esencial y laboratorio aislado desde cero**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Instalar desde cero Python 3, curl, Nmap y Docker en Windows, macOS o Linux y comprobar su funcionamiento.
 - Entender cómo representa el computador los datos (bits, bytes, binario, hexadecimal), procesos y permisos Linux.
 - Aplicar el marco ético y legal (Ley 1273 de 2009 en Colombia y equivalentes internacionales) para practicar solo en laboratorios autorizados.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Instalación del ambiente desde cero (Windows, macOS y Linux) y carpeta viva**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Fundamentos del computador, Linux esencial y laboratorio aislado desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Instalación del ambiente desde cero (Windows, macOS y Linux) y carpeta viva · Básico · 35 min
 
@@ -229,6 +234,19 @@ Menciona los tres criterios mínimos que debe cumplir cualquier objetivo antes d
 ## Bibliografía recomendada para profundizar
 - **El Libro Blanco del Hacker (2ª ed.)** — Pablo Gutiérrez Salazar, Cap. 1–2 (Ética, legislación y fundamentos técnicos).
 - **Ciberseguridad — Curso práctico** — Cap. 1 (Introducción a la seguridad informática y preparación del laboratorio).
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Instalación del ambiente desde cero (Windows, macOS y Linux) y carpeta viva**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Fundamentos del computador, Linux esencial y laboratorio aislado desde cero** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al analizar tráfico o logs de un incidente se ejecutan comandos o binarios sospechosos en la máquina anfitriona fuera del laboratorio aislado.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

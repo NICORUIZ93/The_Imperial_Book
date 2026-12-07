@@ -1,6 +1,11 @@
 # Módulo 3: Dashboards efectivos en Grafana y correlación con Logs (Loki)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Dashboards efectivos en Grafana y correlación con Logs (Loki)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Diseño de dashboards orientados a decisiones (Jerarquía de 3 filas)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Dashboards efectivos en Grafana y correlación con Logs (Loki)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Diseño de dashboards orientados a decisiones (Jerarquía de 3 filas) · Intermedio · 40 min
 
@@ -211,6 +216,19 @@ Flujo correlacion listo
 **Respuesta esperada:** traceId
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Diseño de dashboards orientados a decisiones (Jerarquía de 3 filas)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Dashboards efectivos en Grafana y correlación con Logs (Loki)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un dashboard muestra solo el promedio de latencia (p50 = 40 ms) y oculta que el 5% más lento (p95/p99) tarda 6 segundos por bloqueos de BD.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

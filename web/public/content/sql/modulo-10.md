@@ -1,6 +1,11 @@
 # Módulo 10: Vistas (VIEW), Triggers de auditoría y funciones/procedimientos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Vistas (VIEW), Triggers de auditoría y funciones/procedimientos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Vistas (VIEW): simplificar consultas repetitivas y proteger columnas sensibles**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Vistas (VIEW), Triggers de auditoría y funciones/procedimientos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Vistas (VIEW): simplificar consultas repetitivas y proteger columnas sensibles · Intermedio · 45 min
 
@@ -236,6 +241,19 @@ Lista ordenada de índices, tablas, triggers y vistas creados en aurora.db
 **Respuesta esperada:** Porque dificulta el versionado, las pruebas unitarias y el escalado horizontal, sobrecargando la base de datos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Vistas (VIEW): simplificar consultas repetitivas y proteger columnas sensibles**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Vistas (VIEW), Triggers de auditoría y funciones/procedimientos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien ejecuta `UPDATE usuarios SET activo = false;` olvidando la cláusula `WHERE` fuera de una transacción. ¿Qué práctica de seguridad previa (`BEGIN; SELECT ...;`) evita el desastre?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

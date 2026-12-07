@@ -1,6 +1,11 @@
 # Módulo 8: Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Logs de auditoría de seguridad (Audit Trail) y detección temprana de anomalías**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Logs de auditoría de seguridad (Audit Trail) y detección temprana de anomalías · Avanzado · 40 min
 
@@ -221,6 +226,19 @@ Al detectar un servidor comprometido, ¿por qué debes aislarlo y preservar logs
 **Respuesta esperada:** Porque borrarlo destruye la evidencia forense necesaria para conocer el alcance de la brecha y cerrar la vulnerabilidad real por la que entró el atacante
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Logs de auditoría de seguridad (Audit Trail) y detección temprana de anomalías**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un JWT se acepta sin validar la firma o permitiendo `alg: none` en bibliotecas mal configuradas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

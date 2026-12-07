@@ -46,12 +46,18 @@ B &= \left.\frac{5s + 7}{s + 1}\right|_{s = -3} = \frac{-15 + 7}{-3 + 1} = \frac
 \end{aligned}
 \]
 
+#### Por qué aparecen varios términos en factores repetidos e irreducibles
+Si el denominador tiene \((s + 1)^2\), no basta poner \(\frac{A}{s+1}\) porque al sumar seguiría teniendo denominador de grado 1. Necesitas \(\frac{A_1}{s+1} + \frac{A_2}{(s+1)^2}\) para cubrir todos los numeradores posibles de grado 1.
+Y cuando un factor cuadrático \(s^2 + bs + c\) tiene discriminante \(b^2 - 4c < 0\), no tiene raíces reales; por eso su numerador debe ser lineal (\(Ms + N\)), y se resuelve completando el cuadrado ([Matemáticas Base, módulo 14](/curso/matematicas-base/14)) para separar un término de tipo \(\ln\) y otro de tipo \(\arctan\).
+
 ### Tema 4: Factores repetidos y cuadráticos irreducibles · Intermedio · 30 min
 
 - Por cada factor lineal repetido \((s - p)^m\) incluimos \(m\) términos: \(\frac{A_1}{s-p} + \frac{A_2}{(s-p)^2} + \dots + \frac{A_m}{(s-p)^m}\).
 - Por cada factor cuadrático irreducible \(s^2 + bs + c\) (\(\Delta < 0\)) incluimos \(\frac{Ms + N}{s^2 + bs + c}\), que se integra completando el cuadrado hacia \(\ln\) y \(\arctan\).
 
 ### Tema 5: Ejercicios propuestos · Aplicación · 60 min
+
+> **Método sistemático para tasas relacionadas:** (1) Dibuja e identifica qué magnitudes varían con el tiempo \(t\); (2) Escribe la ecuación geométrica que las vincula *antes* de sustituir números; (3) Deriva ambos lados respecto a \(t\) aplicando regla de la cadena; (4) Sustituye el instante numérico al final.
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
@@ -64,6 +70,7 @@ Separamos \(\cos x\,dx\) y usamos \(\cos^2 x = 1 - \operatorname{sen}^2 x\) con 
 \[\int (1 - u^2)\,du = \mathbf{\operatorname{sen} x - \frac{1}{3}\operatorname{sen}^3 x + C}\]
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Calcula \(\int \dfrac{1}{x^2 - 9}\,dx\).
@@ -75,6 +82,7 @@ Factorizamos \((x-3)(x+3)\). Por cubrimiento: \(A = 1/6\), \(B = -1/6\).
 **Respuesta:** \(\mathbf{\frac{1}{6}\ln\left\lvert\frac{x - 3}{x + 3}\right\rvert + C}\).
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Calcula \(\int \dfrac{dx}{x^2 + 9}\).
@@ -85,6 +93,7 @@ Calcula \(\int \dfrac{dx}{x^2 + 9}\).
 Con \(x = 3\tan\theta,\; dx = 3\sec^2\theta\,d\theta\): \(\int \frac{3\sec^2\theta}{9\sec^2\theta}\,d\theta = \frac{1}{3}\theta + C = \mathbf{\frac{1}{3}\arctan\!\left(\frac{x}{3}\right) + C}\).
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Calcula \(\int_{-a}^a \sqrt{a^2 - x^2}\,dx\) (semicírculo de radio \(a\)).
@@ -95,6 +104,7 @@ Calcula \(\int_{-a}^a \sqrt{a^2 - x^2}\,dx\) (semicírculo de radio \(a\)).
 Con \(x = a\operatorname{sen}\theta\): \(\int_{-\pi/2}^{\pi/2} a^2\cos^2\theta\,d\theta = a^2\int_{-\pi/2}^{\pi/2}\frac{1+\cos 2\theta}{2}\,d\theta = \mathbf{\frac{\pi a^2}{2}}\).
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Descompón e integra \(\int \dfrac{3s + 5}{(s + 1)^2}\,ds\).
@@ -106,6 +116,7 @@ Descompón e integra \(\int \dfrac{3s + 5}{(s + 1)^2}\,ds\).
 **Respuesta:** \(\mathbf{3\ln\lvert s+1\rvert - \frac{2}{s+1} + C}\).
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 Calcula \(\int \dfrac{x^2}{x - 1}\,dx\).
@@ -116,6 +127,7 @@ Calcula \(\int \dfrac{x^2}{x - 1}\,dx\).
 División polinómica: \(\frac{x^2}{x-1} = x + 1 + \frac{1}{x-1}\). Integrando: \(\mathbf{\frac{x^2}{2} + x + \ln\lvert x - 1\rvert + C}\).
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Calcula \(\int \dfrac{2s + 3}{s(s^2 + 4)}\,ds\).
@@ -126,6 +138,7 @@ Calcula \(\int \dfrac{2s + 3}{s(s^2 + 4)}\,ds\).
 \(\frac{2s+3}{s(s^2+4)} = \frac{A}{s} + \frac{Bs + C}{s^2+4}\). En \(s=0\): \(A = 3/4\). Igualando coeficientes: \(A + B = 0 \implies B = -3/4\), \(C = 2\).\nIntegrando: \(\mathbf{\frac{3}{4}\ln\lvert s\rvert - \frac{3}{8}\ln(s^2+4) + \arctan\!\left(\frac{s}{2}\right) + K}\).
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 Calcula \(\int \dfrac{ds}{s^2 + 2s + 5}\).

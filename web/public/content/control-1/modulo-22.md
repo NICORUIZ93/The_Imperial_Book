@@ -2,6 +2,11 @@
 
 Un examen de práctica de siete puntos y el formulario mínimo para resolverlo. Cronométrate: 90 minutos.
 
+**Objetivo:** Ejecutar un simulacro cronometrado de bloques, Laplace, estabilidad y respuesta temporal verificando cada fórmula clave con su condición de validez.
+
+#### Problema de apertura
+Tienes 60 minutos para resolver una batería representativa de los primeros bloques del curso sin consultar apuntes paso a paso, identificando tus propios cuellos de botella.
+
 ### Tema 1: Simulacro con solución
 
 #### Ejercicio 1 (Nivel 1 · Básico)

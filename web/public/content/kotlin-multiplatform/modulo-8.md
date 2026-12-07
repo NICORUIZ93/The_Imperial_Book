@@ -1,8 +1,13 @@
 # Módulo 8: KMP en producción — fronteras, compatibilidad y observabilidad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **KMP en producción — fronteras, compatibilidad y observabilidad**, comprobando su comportamiento con pruebas reproducibles.
+
 La app integradora demuestra que el código común compila y funciona. Un producto multiplataforma añade otra responsabilidad: una decisión en `commonMain` se convierte en API para equipos, compiladores y runtimes diferentes. Este módulo enseña a compartir solo lo estable, mantener la frontera consumible y actualizar Android/iOS sin obligarlos a desplegar simultáneamente.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **La mejor frontera compartida es deliberadamente pequeña**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **KMP en producción — fronteras, compatibilidad y observabilidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: La mejor frontera compartida es deliberadamente pequeña · Avanzado · 45 min
 
@@ -381,6 +386,19 @@ Valida que el núcleo compartido compila y ejecuta sus pruebas en cada target so
 1. **Frontera mínima:** solo dominio, contratos serializables y casos de uso viven en `commonMain`; el acceso a almacenamiento seguro, sockets y ciclos de vida permanece detrás de interfaces `expect`/`actual` o puertos inyectados.
 2. **Recursos externos cerrados:** todo cliente HTTP, base de datos SQLDelight o flujo `CoroutineScope` expone un método explícito de cierre (`close()` / `cancel()`) probado bajo rotación o baja de memoria.
 3. **Compatibilidad binaria y diagnósticos:** se validan cambios de API pública con compatibilidad binaria y símbolos (`dSYM`/mapping) archivados por versión antes de publicar el `.xcframework` y el artefacto `.aar`.
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **La mejor frontera compartida es deliberadamente pequeña**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **KMP en producción — fronteras, compatibilidad y observabilidad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se duplica lógica de validación de negocio en `androidMain` e `iosMain` en lugar de centralizarla y testearla en `commonMain`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

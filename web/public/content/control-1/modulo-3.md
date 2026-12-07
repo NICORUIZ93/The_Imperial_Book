@@ -2,6 +2,11 @@
 
 Antitransformar es volver de \(Y(s)\) a \(y(t)\). Aquí deduces por qué funcionan las fracciones parciales y resuelves los tres casos que aparecen en control.
 
+**Objetivo:** Descomponer funciones racionales propias en fracciones simples (polos reales, repetidos y complejos conjugados) para recuperar \(f(t)\).
+
+#### Problema de apertura
+Obtuviste la salida en Laplace \(Y(s) = \frac{10(s+2)}{s(s+1)^2(s^2+4s+13)}\). El sistema tiene un polo en el origen, un polo doble y un par complejo: ¿cómo evitas el error típico de olvidar términos al descomponer en fracciones parciales?
+
 ### Tema 1: Polos reales distintos y el método del tapado
 
 Para una función racional propia con polos distintos,

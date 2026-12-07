@@ -1,6 +1,11 @@
 # Módulo 6: Comunicación entre servicios: Fetch con timeout, gRPC y eventos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Comunicación entre servicios: Fetch con timeout, gRPC y eventos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Cliente HTTP resiliente con fetch nativo y AbortSignal.timeout**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Comunicación entre servicios: Fetch con timeout, gRPC y eventos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Cliente HTTP resiliente con fetch nativo y AbortSignal.timeout · Intermedio · 45 min
 
@@ -235,6 +240,19 @@ Sintaxis válida en eventos-pedido.mjs
 **Respuesta esperada:** Para que los consumidores puedan detectar duplicados y procesar cada evento de forma idempotente
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Cliente HTTP resiliente con fetch nativo y AbortSignal.timeout**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Comunicación entre servicios: Fetch con timeout, gRPC y eventos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un microservicio Node hace llamadas HTTP encadenadas sin `AbortController` / timeout, acumulando sockets abiertos hasta agotar descriptores.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 5: Almacenamiento persistente: PersistentVolumeClaim (PVC) y StatefulSets
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Almacenamiento persistente: PersistentVolumeClaim (PVC) y StatefulSets**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **StorageClass, PV y PersistentVolumeClaim (PVC): pedir disco declarativamente**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Almacenamiento persistente: PersistentVolumeClaim (PVC) y StatefulSets**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: StorageClass, PV y PersistentVolumeClaim (PVC): pedir disco declarativamente · Intermedio · 40 min
 
@@ -270,6 +275,19 @@ En un `CronJob` de Kubernetes, ¿qué valor de `concurrencyPolicy` evita iniciar
 **Respuesta esperada:** Forbid
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **StorageClass, PV y PersistentVolumeClaim (PVC): pedir disco declarativamente**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Almacenamiento persistente: PersistentVolumeClaim (PVC) y StatefulSets** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien edita manualmente un `Pod` en vivo en lugar de actualizar el manifiesto del `Deployment`. ¿Qué ocurre cuando el pod se reinicia?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

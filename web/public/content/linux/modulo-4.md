@@ -1,6 +1,11 @@
 # Módulo 4: Procesos, señales, memoria y monitoreo en tiempo real
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Procesos, señales, memoria y monitoreo en tiempo real**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Procesos, PID, PPID y señales (SIGTERM vs SIGKILL)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Procesos, señales, memoria y monitoreo en tiempo real**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Procesos, PID, PPID y señales (SIGTERM vs SIGKILL) · Intermedio · 40 min
 
@@ -231,6 +236,19 @@ Chuleta de procesos lista
 **Respuesta esperada:** Para que el proceso continúe ejecutándose en el servidor incluso si se corta tu conexión SSH y puedas reconectarte después con tmux attach
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Procesos, PID, PPID y señales (SIGTERM vs SIGKILL)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Procesos, señales, memoria y monitoreo en tiempo real** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio falla al arrancar y en lugar de revisar `journalctl -u servicio` o `systemctl status`, se reinicia la máquina a ciegas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

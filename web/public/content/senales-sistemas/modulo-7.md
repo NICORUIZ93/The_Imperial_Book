@@ -8,6 +8,14 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Cómo invertir polos complejos sin memorizar tablas gigantes
+Cuando queda un factor cuadrático irreducible \(s^2 + bs + c\) en el denominador:
+1. **Completa el cuadrado:** \((s + \alpha)^2 + \omega_d^2\), donde \(\alpha = b/2\) y \(\omega_d = \sqrt{c - \alpha^2}\).
+2. **Reescribe el numerador en función de \((s + \alpha)\):** si tienes \(Ms + N\), escribe \(M(s + \alpha) + (N - M\alpha)\).
+3. **Separa en dos fracciones:**
+   - \(M\dfrac{s + \alpha}{(s + \alpha)^2 + \omega_d^2} \longleftrightarrow M e^{-\alpha t}\cos(\omega_d t)\,u(t)\)
+   - \(\dfrac{N - M\alpha}{\omega_d}\cdot\dfrac{\omega_d}{(s + \alpha)^2 + \omega_d^2} \longleftrightarrow \dfrac{N - M\alpha}{\omega_d} e^{-\alpha t}\operatorname{sen}(\omega_d t)\,u(t)\)
+
 ### Tema 1: Fracciones parciales para Laplace inversa · Aplicación · 45 min
 
 #### Problema de apertura

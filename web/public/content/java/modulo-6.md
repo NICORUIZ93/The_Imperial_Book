@@ -1,6 +1,11 @@
 # Módulo 6: Archivos con NIO.2 (Path, Files) y serialización JSON
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Archivos con NIO.2 (Path, Files) y serialización JSON**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **NIO.2 moderno: Path, Files y UTF-8 explícito**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Archivos con NIO.2 (Path, Files) y serialización JSON**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: NIO.2 moderno: Path, Files y UTF-8 explícito · Básico · 40 min
 
@@ -275,6 +280,19 @@ La función `escapar` protege `\`, `"` y `
 **Respuesta esperada:** Porque comillas o saltos de línea en la entrada rompen la sintaxis JSON o permiten inyectar campos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **NIO.2 moderno: Path, Files y UTF-8 explícito**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Archivos con NIO.2 (Path, Files) y serialización JSON** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un endpoint compara tokens con `if (token == "secreto")` y devuelve `false` aunque el texto sea idéntico. ¿Qué compara `==` en objetos Java frente a `.equals()`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

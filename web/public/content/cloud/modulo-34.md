@@ -1,6 +1,11 @@
 # Módulo 34: Proyecto final — Sistema de Gestión de Tareas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final — Sistema de Gestión de Tareas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Arquitectura de la aplicación — frontend, backend y base de datos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final — Sistema de Gestión de Tareas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Arquitectura de la aplicación — frontend, backend y base de datos · Avanzado · 45 min
 
@@ -341,6 +346,19 @@ Ejecuta `scripts/desplegar.sh` primero en una subshell limpia sin `AWS_ENDPOINT_
    - **Lambda:** handler empaquetado sin `node_modules` redundantes, probado con `aws lambda invoke` y evento SQS.
    - **API Gateway:** endpoints `POST /pedidos` y `GET /pedidos/{id}` devolviendo `201`, `400` y `404`.
    - **IAM:** rol mínimo con `s3:PutObject`, `dynamodb:PutItem/GetItem` y `sqs:ReceiveMessage` únicamente sobre los ARN del proyecto (`No *` en producción).
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Arquitectura de la aplicación — frontend, backend y base de datos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final — Sistema de Gestión de Tareas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se otorga permiso `AdministratorAccess` (`*:*`) a una función o instancia cuando solo necesitaba leer un bucket concreto (violando mínimo privilegio).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

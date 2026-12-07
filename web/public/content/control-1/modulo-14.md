@@ -2,6 +2,11 @@
 
 Vas a deducir la fórmula del error con el teorema del valor final, clasificar sistemas por tipo y elegir la ganancia que cumple un error máximo.
 
+**Objetivo:** Determinar el tipo de sistema y calcular las constantes de error \(K_p, K_v, K_a\) para escalón, rampa y parábola.
+
+#### Problema de apertura
+Un radar debe seguir un avión que se mueve a velocidad constante sin acumular error de seguimiento infinito. ¿Cuántos integradores puros como mínimo necesita el lazo abierto \(G(s)H(s)\)?
+
 ### Tema 1: Fórmula general del error
 
 Con realimentación unitaria, el error es \(E(s)=R(s)-Y(s)\). Como \(Y=GE\),

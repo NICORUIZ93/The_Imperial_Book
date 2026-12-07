@@ -2,6 +2,11 @@
 
 Vas a decidir si un sistema se puede controlar y observar, y a calcular la ganancia \(K\) que coloca sus polos donde quieras.
 
+**Objetivo:** Verificar controlabilidad y observabilidad mediante matrices de rango y diseñar ganancia de realimentación de estados \(u = -Kx\) por asignación de polos (Ackermann).
+
+#### Problema de apertura
+Con una sola entrada \(u\) quieres ubicar arbitrariamente **todos** los polos de un sistema de orden 3. ¿Cuándo es físicamente posible mover todos los modos internos y cómo calculas el vector \(K\)?
+
 ### Tema 1: Controlabilidad
 
 Un sistema es **controlable** si la entrada puede llevar cualquier estado inicial al origen en tiempo finito. Se comprueba con la matriz de controlabilidad:

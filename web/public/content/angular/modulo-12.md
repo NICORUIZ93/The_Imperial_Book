@@ -1,8 +1,13 @@
 # Módulo 12: Versiones, compatibilidad y migraciones de Angular
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Versiones, compatibilidad y migraciones de Angular**, comprobando su comportamiento con pruebas reproducibles.
+
 Este capítulo enseña a reconocer la época de un proyecto, comprobar compatibilidad y migrar con evidencia. A julio de 2026, Angular 22 está en soporte activo; Angular 21 y 20 permanecen en LTS. No memorices este dato: aprende a comprobarlo en la tabla oficial antes de iniciar una migración.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Reconocer la versión y la arquitectura de un proyecto**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Versiones, compatibilidad y migraciones de Angular**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Reconocer la versión y la arquitectura de un proyecto · Avanzado · 40 min
 
@@ -216,6 +221,19 @@ La secuencia correcta es `18→19`, `19→20`, `20→21` y `21→22`, ejecutando
 **Respuesta esperada:** 18→19, 19→20, 20→21, 21→22 (validando build y tests en cada salto)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Reconocer la versión y la arquitectura de un proyecto**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Versiones, compatibilidad y migraciones de Angular** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+En una plantilla `@for (item of items; track $index)` eliminas el primer elemento y el estado interno de los hijos queda desfasado. ¿Por qué debes usar `track item.id` en lugar de `$index`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

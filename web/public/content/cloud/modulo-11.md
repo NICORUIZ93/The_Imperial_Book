@@ -1,6 +1,11 @@
 # Módulo 11: APIs con API Gateway
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **APIs con API Gateway**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es API Gateway y tipos de API — REST, HTTP, WebSocket**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **APIs con API Gateway**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es API Gateway y tipos de API — REST, HTTP, WebSocket · Avanzado · 35 min
 
@@ -330,6 +335,19 @@ aws apigatewayv2 get-apis --query "Items[?ApiId=='$API_ID'].ApiEndpoint" --outpu
 curl -i -X POST "$AWS_ENDPOINT_URL/restapis/$API_ID/local/_user_request_/entregas" \
   -H "Content-Type: application/json" -d '{"envioId":"RF-601"}'
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es API Gateway y tipos de API — REST, HTTP, WebSocket**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **APIs con API Gateway** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+No se configuran presupuestos ni alertas de facturación, y un bucle o recurso olvidado multiplica la factura mensual.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

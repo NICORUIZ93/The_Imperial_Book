@@ -1,6 +1,11 @@
 # Módulo 2: El estado (state) por dentro, grafo de dependencias y data sources
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **El estado (state) por dentro, grafo de dependencias y data sources**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Cómo funciona terraform.tfstate y el grafo de dependencias (DAG)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **El estado (state) por dentro, grafo de dependencias y data sources**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Cómo funciona terraform.tfstate y el grafo de dependencias (DAG) · Básico · 40 min
 
@@ -214,6 +219,19 @@ Patrones lifecycle listos
 **Respuesta esperada:** Porque si alguien borra todo el bloque resource del archivo .tf, prevent_destroy desaparece con él, mientras deletion_protection sigue bloqueando el borrado en la nube
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Cómo funciona terraform.tfstate y el grafo de dependencias (DAG)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **El estado (state) por dentro, grafo de dependencias y data sources** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se ejecuta `terraform apply` en producción sin revisar primero el `terraform plan` y se destruye y recrea la base de datos por un cambio de nombre.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

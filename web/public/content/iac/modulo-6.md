@@ -1,6 +1,11 @@
 # Módulo 6: Redes en la nube como código: VPC, subredes públicas/privadas y Security Groups
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Redes en la nube como código: VPC, subredes públicas/privadas y Security Groups**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Anatomía de una VPC multi-zona: subredes públicas, privadas y aisladas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Redes en la nube como código: VPC, subredes públicas/privadas y Security Groups**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Anatomía de una VPC multi-zona: subredes públicas, privadas y aisladas · Intermedio · 40 min
 
@@ -216,6 +221,19 @@ Checklist datos e IAM listo
 **Respuesta esperada:** publicly_accessible = false, cifrado de almacenamiento (storage_encrypted = true) y deletion_protection = true con backups automáticos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Anatomía de una VPC multi-zona: subredes públicas, privadas y aisladas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Redes en la nube como código: VPC, subredes públicas/privadas y Security Groups** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se crean servidores manualmente en la consola web después de aplicar Terraform, generando *configuration drift* que se sobrescribe en el siguiente `apply`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

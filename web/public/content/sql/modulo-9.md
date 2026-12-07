@@ -1,6 +1,11 @@
 # Módulo 9: Transacciones ACID, concurrencia, niveles de aislamiento y deadlocks
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Transacciones ACID, concurrencia, niveles de aislamiento y deadlocks**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Propiedades ACID y transacciones atómicas (BEGIN / COMMIT / ROLLBACK)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Transacciones ACID, concurrencia, niveles de aislamiento y deadlocks**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Propiedades ACID y transacciones atómicas (BEGIN / COMMIT / ROLLBACK) · Intermedio · 50 min
 
@@ -232,6 +237,19 @@ TAZ-002  15
 **Respuesta esperada:** Actualizar o bloquear siempre los registros en un orden determinista único (por ejemplo ordenados por id ascendente)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Propiedades ACID y transacciones atómicas (BEGIN / COMMIT / ROLLBACK)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Transacciones ACID, concurrencia, niveles de aislamiento y deadlocks** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una consulta filtra `WHERE fecha_baja = NULL` y devuelve 0 filas aunque hay decenas de registros sin fecha de baja. ¿Por qué `= NULL` siempre evalúa a `UNKNOWN` frente a `IS NULL`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,10 +1,15 @@
 # Módulo 12: Build profesional — variantes, módulos, optimización y CI
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Build profesional — variantes, módulos, optimización y CI**, comprobando su comportamiento con pruebas reproducibles.
+
 Aquí el proyecto deja de ser una sola configuración local y se convierte en un producto
 reproducible. Cada decisión se prueba con Gradle; no se considera profesional una build
 que depende de archivos secretos o pasos manuales en el portátil del autor.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Gradle, version catalogs y resolución de dependencias**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Build profesional — variantes, módulos, optimización y CI**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Gradle, version catalogs y resolución de dependencias · Avanzado · 45 min
 
@@ -428,6 +433,19 @@ La mediana mejora en `655 - 462 = 193 ms`, lo que equivale aproximadamente a una
 **Respuesta esperada:** Mejora en `193 ms` (~`29.5%`); `startActivityAndWait()` va en `setupBlock` para aislar la medición de `FrameTimingMetric` únicamente al gesto de scroll sin mezclar el arranque inicial.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Gradle, version catalogs y resolución de dependencias**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Build profesional — variantes, módulos, optimización y CI** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una `Activity` guarda el contador solo en una propiedad en memoria sin `ViewModel` ni `savedStateHandle`, y al rotar la pantalla el valor vuelve a cero.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

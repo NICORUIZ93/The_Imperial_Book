@@ -20,6 +20,9 @@ Cualquier red lineal vista desde dos terminales \(a\text{–}b\) se comporta hac
 
 ![Circuito equivalente de Thévenin entre a y b](/content/figures/circuitos/c08-thevenin-eq.svg)
 
+#### Por qué no puedes usar \(R_{\text{th}} = \text{serie/paralelo}\) cuando hay fuentes dependientes
+Una fuente dependiente responde al voltaje o corriente de otra parte del circuito; por tanto cambia la pendiente \(\Delta V / \Delta I\) vista desde los terminales \(a\text{–}b\) (incluso puede hacer que \(R_{\text{th}}\) parezca menor o mayor que cualquier resistor aislado). Por eso **nunca se apagan las fuentes dependientes**: apagas solo las independientes, conectas una fuente de prueba \(V_t = 1\,\text{V}\) en \(a\text{–}b\), calculas la corriente \(I_t\) que entra al puerto y obtienes \(R_{\text{th}} = V_t / I_t\).
+
 ### Tema 2: Thévenin con fuentes dependientes y máxima transferencia de potencia · Aplicación · 35 min
 
 Si hay fuentes dependientes, no se pueden apagar; para hallar \(R_{\text{th}}\), apagamos solo las fuentes independientes y conectamos una **fuente de prueba** \(V_t = 1\,\text{V}\) en \(a\text{–}b\) para medir \(I_t\): entonces \(R_{\text{th}} = V_t / I_t\).

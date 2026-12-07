@@ -1,6 +1,11 @@
 # Módulo 1: Variables, locals, outputs y validación estricta de entradas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Variables, locals, outputs y validación estricta de entradas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Declarar variables tipadas con bloques validation {}**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Variables, locals, outputs y validación estricta de entradas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Declarar variables tipadas con bloques validation {} · Básico · 40 min
 
@@ -228,6 +233,19 @@ outputs.tf listo
 **Respuesta esperada:** terraform output -raw <nombre_output>
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Declarar variables tipadas con bloques validation {}**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Variables, locals, outputs y validación estricta de entradas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El archivo `terraform.tfstate` se guarda solo en el portátil de un ingeniero o se sube al repositorio Git exponiendo secretos de infraestructura.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

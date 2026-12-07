@@ -1,6 +1,11 @@
 # Módulo 13: Procesamiento por lotes con Spring Batch
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Procesamiento por lotes con Spring Batch**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Modelo Job, Step y Chunk Processing (Reader -> Processor -> Writer)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Procesamiento por lotes con Spring Batch**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Modelo Job, Step y Chunk Processing (Reader -> Processor -> Writer) · Intermedio · 50 min
 
@@ -306,6 +311,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** Rompe la prevención de ejecuciones duplicadas de la misma JobInstance para esa fecha
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Modelo Job, Step y Chunk Processing (Reader -> Processor -> Writer)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Procesamiento por lotes con Spring Batch** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un método `@Transactional` captura la excepción `RuntimeException` con `try/catch` sin relanzarla ni marcar rollback, y los cambios parciales quedan guardados. Explica por qué.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

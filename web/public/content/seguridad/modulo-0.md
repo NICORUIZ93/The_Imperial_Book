@@ -1,6 +1,11 @@
 # Módulo 0: Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Confidencialidad, Integridad y Disponibilidad (Tríada CIA) explicadas fácil**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Confidencialidad, Integridad y Disponibilidad (Tríada CIA) explicadas fácil · Básico · 40 min
 
@@ -245,6 +250,19 @@ Iguales: true | Distintos: false
 **Respuesta esperada:** Para evitar ataques de temporización (timing attacks) que deducen el secreto midiendo cuánto tarda en fallar la comparación
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Confidencialidad, Integridad y Disponibilidad (Tríada CIA) explicadas fácil**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio compara contraseñas en texto plano o con `MD5`/`SHA-256` rápido en lugar de `bcrypt`/`Argon2id` con salt único.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 8: Diseño Material 3, temas claro/oscuro y accesibilidad real
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Diseño Material 3, temas claro/oscuro y accesibilidad real**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Tema Material 3 coherente con ColorScheme.fromSeed (claro y oscuro)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Diseño Material 3, temas claro/oscuro y accesibilidad real**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Tema Material 3 coherente con ColorScheme.fromSeed (claro y oscuro) · Básico · 45 min
 
@@ -294,6 +299,19 @@ No issues found!
 **Respuesta esperada:** ThemeExtension
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Tema Material 3 coherente con ColorScheme.fromSeed (claro y oscuro)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Diseño Material 3, temas claro/oscuro y accesibilidad real** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se modifica una lista dentro de un widget sin envolver el cambio en `setState()` (o estado reactivo), dejando la interfaz congelada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

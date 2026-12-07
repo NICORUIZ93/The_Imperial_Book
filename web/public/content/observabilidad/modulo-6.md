@@ -1,6 +1,11 @@
 # Módulo 6: SLIs, SLOs, Error Budgets y alertas accionables sin fatiga
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **SLIs, SLOs, Error Budgets y alertas accionables sin fatiga**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Definir SLIs centrados en el usuario y SLOs realistas (nunca 100 %)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **SLIs, SLOs, Error Budgets y alertas accionables sin fatiga**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Definir SLIs centrados en el usuario y SLOs realistas (nunca 100 %) · Intermedio · 40 min
 
@@ -230,6 +235,19 @@ Alertmanager configurado
 **Respuesta esperada:** Consolida decenas de alertas simultáneas relacionadas en una única notificación clara en lugar de inundar al ingeniero de guardia
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Definir SLIs centrados en el usuario y SLOs realistas (nunca 100 %)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **SLIs, SLOs, Error Budgets y alertas accionables sin fatiga** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un dashboard muestra solo el promedio de latencia (p50 = 40 ms) y oculta que el 5% más lento (p95/p99) tarda 6 segundos por bloqueos de BD.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

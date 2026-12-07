@@ -2,6 +2,11 @@
 
 Vas a obtener funciones de transferencia de sistemas mecánicos, eléctricos, térmicos e hidráulicos a partir de sus leyes, y a reconocer cuándo dos sistemas son el mismo modelo.
 
+**Objetivo:** Escribir ecuaciones diferenciales y funciones de transferencia de sistemas mecánicos traslacionales, rotacionales y electromecánicos acoplados.
+
+#### Problema de apertura
+Un servo motor mueve un brazo robótico a través de una caja reductora de relación \(N\). ¿Cómo se refleja la inercia de la carga en el eje del motor cuando diseñas el lazo eléctrico?
+
 ### Tema 1: Mecánico de traslación
 
 Para una masa \(m\) sobre un resorte \(k\) y un amortiguador \(b\), la segunda ley de Newton da

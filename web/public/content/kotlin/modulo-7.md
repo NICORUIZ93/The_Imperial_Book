@@ -1,6 +1,11 @@
 # Módulo 7: Gradle Kotlin DSL y pruebas automatizadas con JUnit 5
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Inicializar build.gradle.kts y estructura estándar src/main/kotlin + src/test/kotlin**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Inicializar build.gradle.kts y estructura estándar src/main/kotlin + src/test/kotlin · Intermedio · 45 min
 
@@ -257,6 +262,19 @@ CarritoTest.kt listo para gradle test
 **Respuesta esperada:** runTest
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Inicializar build.gradle.kts y estructura estándar src/main/kotlin + src/test/kotlin**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una `data class` guarda una lista mutable (`var items: MutableList<String>`) y dos copias comparten la misma referencia. ¿Por qué conviene preferir propiedades `val` y colecciones inmutables?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

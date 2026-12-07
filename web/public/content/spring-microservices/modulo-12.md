@@ -1,6 +1,11 @@
 # Módulo 12: Contenedores multi-stage, Kubernetes, Helm y Canary
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Contenedores multi-stage, Kubernetes, Helm y Canary**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Manifiesto Kubernetes completo para un microservicio Spring Boot**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Contenedores multi-stage, Kubernetes, Helm y Canary**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Manifiesto Kubernetes completo para un microservicio Spring Boot · Intermedio · 50 min
 
@@ -294,6 +299,19 @@ horizontalpodautoscaler.autoscaling/pedidos-service-hpa configured (dry run)
 **Respuesta esperada:** Porque el porcentaje objetivo (ej. 70 %) se calcula respecto al valor declarado en resources.requests.cpu
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Manifiesto Kubernetes completo para un microservicio Spring Boot**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Contenedores multi-stage, Kubernetes, Helm y Canary** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio A llama síncronamente al servicio B sin `timeout` ni `Circuit Breaker`; cuando B se ralentiza, A agota todos sus hilos y cae en cascada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 7: Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Hardening de contenedores: usuario non-root, sistema de archivos solo lectura y cero capabilities extra**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Hardening de contenedores: usuario non-root, sistema de archivos solo lectura y cero capabilities extra · Intermedio · 40 min
 
@@ -212,6 +217,19 @@ Checklist Cloud segura listo
 **Respuesta esperada:** Para impedir que un atacante o ransomware con acceso a producción pueda cifrar o borrar las copias de seguridad necesarias para recuperar el negocio
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Hardening de contenedores: usuario non-root, sistema de archivos solo lectura y cero capabilities extra**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El backend confía en el `userId` enviado en el cuerpo JSON del cliente sin verificarlo contra el usuario autenticado del token (IDOR).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

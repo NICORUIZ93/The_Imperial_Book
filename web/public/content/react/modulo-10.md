@@ -1,8 +1,13 @@
 # Módulo 10: Performance en React
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Performance en React**, comprobando su comportamiento con pruebas reproducibles.
+
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Medir antes de optimizar**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Performance en React**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Medir antes de optimizar · Intermedio · 40 min
 
@@ -672,6 +677,19 @@ Si descomentas la línea `envios[0] = { ...envios[0], codigo: envios[0].codigo.t
 **Respuesta esperada:** `npx eslint src` reporta una violación de las reglas de React por mutar una prop durante el render, y React Compiler salta automáticamente la memoización de `ListaEnvios` (deja de aparecer la insignia `Memo ✨` en React DevTools) para evitar inconsistencias.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Medir antes de optimizar**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Performance en React** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `useEffect(() => { fetchData(userId); }, [])` omite `userId` del array de dependencias y al cambiar de usuario muestra datos viejos (*stale closure*). ¿Cómo lo corriges?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

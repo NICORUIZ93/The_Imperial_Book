@@ -1,5 +1,7 @@
 # Módulo 7: Catálogo de patrones de diseño
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Catálogo de patrones de diseño**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Apertura del módulo
 
 Al terminar este módulo podrás:
@@ -12,6 +14,9 @@ Al terminar este módulo podrás:
 **Esquema del módulo:** Decorator (Tema 1), State (Tema 2), Template Method (Tema 3), Chain of Responsibility (Tema 4), Mediator (Tema 5), Memento (Tema 6), Visitor (Tema 7) y Flyweight (Tema 8). Cierra con el Proyecto 13, que los une en un núcleo de envíos.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Decorator: agregar comportamiento sin heredar**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Catálogo de patrones de diseño**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Decorator: agregar comportamiento sin heredar · Avanzado · 60 min
 
@@ -2783,6 +2788,19 @@ Mediator y Flyweight son opcionales: inclúyelos solo si tu README muestra el re
 una medición de memoria con `Runtime`).
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Decorator: agregar comportamiento sin heredar**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Catálogo de patrones de diseño** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script guarda la lógica mezclada dentro de manejadores de eventos del DOM sin separar datos, estado y renderizado.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

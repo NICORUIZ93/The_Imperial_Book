@@ -1,6 +1,11 @@
 # Módulo 16: Publicación en Google Play
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Publicación en Google Play**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Firma de la app**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Publicación en Google Play**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Firma de la app · Avanzado · 40 min
 
@@ -280,6 +285,19 @@ El script imprime `RECHAZADO` para `12` (igual al máximo publicado), `ACEPTADO`
 **Respuesta esperada:** `12` RECHAZADO, `13` ACEPTADO, `5` RECHAZADO; ante un fallo en producción al 10 %, se detiene el despliegue gradual y se publica una corrección con `versionCode = 14` (siempre incremental).
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Firma de la app**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Publicación en Google Play** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una petición de red o consulta Room se ejecuta en el hilo principal (`Main`), congelando la UI y disparando un `NetworkOnMainThreadException` o ANR.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

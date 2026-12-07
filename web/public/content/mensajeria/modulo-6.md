@@ -1,6 +1,11 @@
 # Módulo 6: Contratos de eventos, Schema Registry y evolución sin romper consumidores
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Contratos de eventos, Schema Registry y evolución sin romper consumidores**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Por qué los eventos son una API pública: contratos estrictos y Schema Registry**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Contratos de eventos, Schema Registry y evolución sin romper consumidores**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Por qué los eventos son una API pública: contratos estrictos y Schema Registry · Intermedio · 40 min
 
@@ -220,6 +225,19 @@ Guia Thin vs ECST lista
 **Respuesta esperada:** Evita que múltiples consumidores tengan que bombardear por HTTP al servicio productor para consultar los detalles, logrando mayor autonomía y resiliencia
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Por qué los eventos son una API pública: contratos estrictos y Schema Registry**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Contratos de eventos, Schema Registry y evolución sin romper consumidores** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un consumidor de Kafka/RabbitMQ confirma el mensaje (*ack*) antes de procesarlo en base de datos; si el proceso cae a mitad, el mensaje se pierde para siempre.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

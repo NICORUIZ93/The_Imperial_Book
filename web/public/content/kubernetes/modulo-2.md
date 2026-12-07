@@ -1,6 +1,11 @@
 # Módulo 2: Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Por qué los Pods necesitan un Service: IP virtual fija y balanceo automático**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Por qué los Pods necesitan un Service: IP virtual fija y balanceo automático · Básico · 40 min
 
@@ -224,6 +229,19 @@ Guia DNS K8s lista
 **Respuesta esperada:** aurora-api.aurora.svc.cluster.local
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Por qué los Pods necesitan un Service: IP virtual fija y balanceo automático**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Services (ClusterIP, NodePort, LoadBalancer) y DNS interno del clúster** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien edita manualmente un `Pod` en vivo en lugar de actualizar el manifiesto del `Deployment`. ¿Qué ocurre cuando el pod se reinicia?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

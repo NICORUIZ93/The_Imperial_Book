@@ -1,6 +1,11 @@
 # Módulo 18: Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Configuración por entornos con --dart-define-from-file sin secretos en el repositorio**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Configuración por entornos con --dart-define-from-file sin secretos en el repositorio · Avanzado · 45 min
 
@@ -275,6 +280,19 @@ En `version: 1.4.2+18` dentro de `pubspec.yaml`, ¿qué significa el número `18
 **Respuesta esperada:** Es el código entero de compilación (versionCode/CFBundleVersion) que las tiendas exigen incrementar estrictamente en cada nuevo binario
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Configuración por entornos con --dart-define-from-file sin secretos en el repositorio**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Producción y publicación: entornos (--dart-define-from-file), ofuscación, Sentry, firma y tiendas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dentro del método `build()` de un `StatelessWidget` o `StatefulWidget` se dispara una llamada HTTP en cada reconstrucción de frame. ¿Dónde debe ir (`initState` / provider)?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

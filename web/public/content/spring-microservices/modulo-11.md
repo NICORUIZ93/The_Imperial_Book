@@ -1,6 +1,11 @@
 # Módulo 11: Sagas, compensaciones y evolución de contratos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Sagas, compensaciones y evolución de contratos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Sagas: orquestación vs coreografía y diseño de compensaciones**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Sagas, compensaciones y evolución de contratos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Sagas: orquestación vs coreografía y diseño de compensaciones · Avanzado · 50 min
 
@@ -277,6 +282,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** Porque todos los mensajes volverían a fallar de inmediato generando ruido y regresando a la DLT
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Sagas: orquestación vs coreografía y diseño de compensaciones**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Sagas, compensaciones y evolución de contratos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un evento de dominio se publica en Kafka fuera de la transacción de base de datos sin patrón *Outbox*, quedando inconsistente si falla el broker.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

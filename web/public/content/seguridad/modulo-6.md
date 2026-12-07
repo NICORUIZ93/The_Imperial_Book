@@ -1,6 +1,11 @@
 # Módulo 6: Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **OWASP API Top 10: Mass Assignment, exposición excesiva y Rate Limiting**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: OWASP API Top 10: Mass Assignment, exposición excesiva y Rate Limiting · Intermedio · 40 min
 
@@ -213,6 +218,19 @@ Guia supply chain lista
 **Respuesta esperada:** Publicar un paquete malicioso con un nombre casi idéntico al de una librería popular para infectar a quien cometa un error tipográfico al instalar
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **OWASP API Top 10: Mass Assignment, exposición excesiva y Rate Limiting**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Seguridad de APIs, gestión de secretos y cadena de suministro (Supply Chain)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio compara contraseñas en texto plano o con `MD5`/`SHA-256` rápido en lugar de `bcrypt`/`Argon2id` con salt único.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

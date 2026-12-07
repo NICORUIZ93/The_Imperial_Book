@@ -1,6 +1,11 @@
 # Módulo 1: Null Safety de verdad: adiós a los NullPointerException
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Null Safety de verdad: adiós a los NullPointerException**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Tipos no nulos (String) vs anulables (String?)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Null Safety de verdad: adiós a los NullPointerException**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Tipos no nulos (String) vs anulables (String?) · Básico · 40 min
 
@@ -229,6 +234,19 @@ Precio aceptado: 1490
 **Respuesta esperada:** IllegalArgumentException
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Tipos no nulos (String) vs anulables (String?)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Null Safety de verdad: adiós a los NullPointerException** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una `data class` guarda una lista mutable (`var items: MutableList<String>`) y dos copias comparten la misma referencia. ¿Por qué conviene preferir propiedades `val` y colecciones inmutables?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

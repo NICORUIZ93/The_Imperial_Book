@@ -1,8 +1,13 @@
 # Módulo 8: Android como plataforma — Intents, broadcasts, servicios y content providers
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Android como plataforma — Intents, broadcasts, servicios y content providers**, comprobando su comportamiento con pruebas reproducibles.
+
 **Dependencias de este módulo** (catálogo del Módulo 0, Tema 3; cada tema crea su proyecto nuevo, así que copia en su `gradle/libs.versions.toml` las líneas que use). Tema 3 y Tema 6: `implementation(libs.play.services.location)`. Tema 5: `implementation(libs.maps.compose)` y el plugin `alias(libs.plugins.secrets)` (raíz con `apply false`). Tema 7: `implementation(libs.androidx.camera.camera2)`, `implementation(libs.androidx.camera.lifecycle)`, `implementation(libs.androidx.camera.view)`, `implementation(libs.androidx.camera.mlkit.vision)` e `implementation(libs.mlkit.barcode.scanning)`. Todas van dentro de `dependencies { }` de `app/build.gradle.kts`.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Intents implícitos y Activity Result API**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Android como plataforma — Intents, broadcasts, servicios y content providers**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Intents implícitos y Activity Result API · Avanzado · 45 min
 
@@ -1150,6 +1155,19 @@ Conecta las piezas del módulo en un flujo end-to-end verificable en emulador o 
 ```bash
 ./gradlew :app:lintDebug :app:testDebugUnitTest
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Intents implícitos y Activity Result API**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Android como plataforma — Intents, broadcasts, servicios y content providers** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Fragment` observa un `Flow` sin `repeatOnLifecycle(Lifecycle.State.STARTED)` y sigue consumiendo eventos con la vista destruida.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

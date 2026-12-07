@@ -1,6 +1,11 @@
 # Módulo 0: Qué es una base de datos, tablas y tus primeros datos en SQLite
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es una base de datos, tablas y tus primeros datos en SQLite**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es una tabla, una fila y una columna (tu primera libreta digital)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es una base de datos, tablas y tus primeros datos en SQLite**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es una tabla, una fila y una columna (tu primera libreta digital) · Básico · 35 min
 
@@ -286,6 +291,19 @@ MON-005  Monitor 27 pulgadas  5
 **Respuesta esperada:** Probar primero un SELECT con la misma cláusula WHERE para verificar exactamente qué filas coinciden
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es una tabla, una fila y una columna (tu primera libreta digital)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Qué es una base de datos, tablas y tus primeros datos en SQLite** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una consulta filtra `WHERE fecha_baja = NULL` y devuelve 0 filas aunque hay decenas de registros sin fecha de baja. ¿Por qué `= NULL` siempre evalúa a `UNKNOWN` frente a `IS NULL`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

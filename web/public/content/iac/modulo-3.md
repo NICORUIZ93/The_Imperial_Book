@@ -1,6 +1,11 @@
 # Módulo 3: Bucles declarativos: for_each vs count, expresiones for y bloques dynamic
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Bucles declarativos: for_each vs count, expresiones for y bloques dynamic**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Por qué for_each supera a count al gestionar listas de recursos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Bucles declarativos: for_each vs count, expresiones for y bloques dynamic**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Por qué for_each supera a count al gestionar listas de recursos · Intermedio · 40 min
 
@@ -231,6 +236,19 @@ Funciones HCL documentadas
 **Respuesta esperada:** Porque path.module apunta siempre a la carpeta real de ese módulo sin importar desde qué directorio raíz se invoque Terraform
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Por qué for_each supera a count al gestionar listas de recursos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Bucles declarativos: for_each vs count, expresiones for y bloques dynamic** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se crean servidores manualmente en la consola web después de aplicar Terraform, generando *configuration drift* que se sobrescribe en el siguiente `apply`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

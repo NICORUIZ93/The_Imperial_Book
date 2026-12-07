@@ -1,6 +1,11 @@
 # Módulo 9: Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Kustomize (integrado en kubectl): base común + overlays dev y prod sin plantillas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Kustomize (integrado en kubectl): base común + overlays dev y prod sin plantillas · Intermedio · 40 min
 
@@ -242,6 +247,19 @@ Puerta CI K8s lista
 **Respuesta esperada:** Valida tus archivos YAML contra los esquemas oficiales de la API de Kubernetes, atrapando campos mal escritos o tipos inválidos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Kustomize (integrado en kubectl): base común + overlays dev y prod sin plantillas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Deployment` no define `readinessProbe` y recibe tráfico HTTP antes de que la aplicación termine de conectar a la base de datos, devolviendo errores 502/503 al usuario.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

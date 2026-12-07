@@ -1,6 +1,11 @@
 # Módulo 16: Contenedores: ECR, ECS y comparación con Cloud Run
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Contenedores: ECR, ECS y comparación con Cloud Run**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **ECR y por qué no basta con Docker Hub**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Contenedores: ECR, ECS y comparación con Cloud Run**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: ECR y por qué no basta con Docker Hub · Avanzado · 45 min
 
@@ -267,6 +272,19 @@ Crea un repositorio ECR en Floci con `--image-tag-mutability IMMUTABLE` y `--ima
 **Respuesta esperada:** `aws ecr describe-repositories --repository-names <repo>` muestra `"imageTagMutability": "IMMUTABLE"` y `"scanOnPush": true`, y el segundo `docker push` con el tag `1.0.0` es rechazado con un error indicando que la etiqueta ya existe y no puede sobrescribirse porque el repositorio es inmutable (`ImageTagAlreadyExistsException`).
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **ECR y por qué no basta con Docker Hub**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Contenedores: ECR, ECS y comparación con Cloud Run** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se otorga permiso `AdministratorAccess` (`*:*`) a una función o instancia cuando solo necesitaba leer un bucket concreto (violando mínimo privilegio).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

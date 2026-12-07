@@ -1,6 +1,11 @@
 # Módulo 4: Utility Types y Mapped Types: transformar tipos sin repetir código
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Utility Types y Mapped Types: transformar tipos sin repetir código**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Partial, Required, Pick, Omit y Readonly aplicados a DTOs reales**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Utility Types y Mapped Types: transformar tipos sin repetir código**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Partial, Required, Pick, Omit y Readonly aplicados a DTOs reales · Intermedio · 45 min
 
@@ -236,6 +241,19 @@ Si tienes `async function listar(): Promise<Producto[]>`, ¿qué tipo devuelve `
 **Respuesta esperada:** Producto[]
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Partial, Required, Pick, Omit y Readonly aplicados a DTOs reales**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Utility Types y Mapped Types: transformar tipos sin repetir código** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una interfaz define `id?: string` y el código hace `id!.trim()` asumiendo que siempre viene. ¿Qué riesgo oculta el operador `!` y cómo lo resuelves de forma segura?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 10: NetworkPolicies (Zero-Trust), observabilidad del clúster y GitOps con Argo CD
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **NetworkPolicies (Zero-Trust), observabilidad del clúster y GitOps con Argo CD**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **NetworkPolicies: firewall por defecto cerrado entre Pods**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **NetworkPolicies (Zero-Trust), observabilidad del clúster y GitOps con Argo CD**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: NetworkPolicies: firewall por defecto cerrado entre Pods · Avanzado · 40 min
 
@@ -250,6 +255,19 @@ Checklist observabilidad K8s listo
 **Respuesta esperada:** DaemonSet
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **NetworkPolicies: firewall por defecto cerrado entre Pods**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **NetworkPolicies (Zero-Trust), observabilidad del clúster y GitOps con Argo CD** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un contenedor no tiene `resources.limits.memory` y una fuga de memoria termina provocando un `OOMKill` que afecta a otros pods del mismo nodo.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

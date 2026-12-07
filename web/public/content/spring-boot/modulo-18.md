@@ -1,6 +1,11 @@
 # Módulo 18: Proyecto integrador final: aurora-api lista para producción
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto integrador final: aurora-api lista para producción**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Integración de dominio, API REST validada y persistencia Flyway**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto integrador final: aurora-api lista para producción**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Integración de dominio, API REST validada y persistencia Flyway · Avanzado · 50 min
 
@@ -251,6 +256,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** ADR (Architecture Decision Record)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Integración de dominio, API REST validada y persistencia Flyway**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto integrador final: aurora-api lista para producción** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una entidad JPA carga una relación `@OneToMany` en un bucle fuera de transacción y falla con `LazyInitializationException` o dispara consultas N+1. ¿Cómo lo resuelves con `JOIN FETCH` o DTO?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

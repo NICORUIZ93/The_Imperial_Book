@@ -49,6 +49,17 @@ s_{1,2} &= \frac{-\frac{R}{L} \pm \sqrt{\left(\frac{R}{L}\right)^2 - \frac{4}{LC
 \boxed{\,\alpha_{\text{serie}} = \frac{R}{2L}, \qquad \omega_0 = \frac{1}{\sqrt{LC}}, \qquad s_{1,2} = -\alpha \pm \sqrt{\alpha^2 - \omega_0^2}\,}
 \]
 
+#### Cómo hallar la segunda condición inicial \(\dfrac{dv_C}{dt}(0^+)\) o \(\dfrac{di_L}{dt}(0^+)\)
+En un circuito de 2.º orden tienes dos constantes por hallar (\(A_1, A_2\) o \(A, B\)), así que necesitas dos ecuaciones en \(t = 0^+\):
+1. El valor inicial \(v_C(0^+) = v_C(0^-)\) (o \(i_L(0^+) = i_L(0^-)\)).
+2. Su derivada inicial, que **siempre sale de las leyes de los elementos** evaluadas en \(t = 0^+\):
+
+\[
+\boxed{\,\frac{dv_C}{dt}(0^+) = \frac{i_C(0^+)}{C}, \qquad \frac{di_L}{dt}(0^+) = \frac{v_L(0^+)}{L}\,}
+\]
+
+Para hallar \(i_C(0^+)\) o \(v_L(0^+)\), dibuja el circuito en \(t = 0^+\) reemplazando el capacitor por una fuente de voltaje fija \(v_C(0^+)\) y el inductor por una fuente de corriente fija \(i_L(0^+)\), y aplica LKC/LKV.
+
 ### Tema 2: Sobreamortiguado, crítico, subamortiguado y RLC paralelo · Integración · 35 min
 
 1. **\(\alpha > \omega_0\) (Sobreamortiguado):** dos raíces reales negativas \(s_1, s_2\): \(v_C(t) = A_1 e^{s_1 t} + A_2 e^{s_2 t}\).

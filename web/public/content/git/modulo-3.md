@@ -1,6 +1,11 @@
 # Módulo 3: Fusionar cambios (merge) y resolver conflictos sin miedo
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Fusionar cambios (merge) y resolver conflictos sin miedo**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Fast-Forward vs Merge Commit (--no-ff)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Fusionar cambios (merge) y resolver conflictos sin miedo**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Fast-Forward vs Merge Commit (--no-ff) · Intermedio · 40 min
 
@@ -231,6 +236,19 @@ merge.conflictstyle=zdiff3
 **Respuesta esperada:** Muestra el contenido original del ancestro común entre ambas ramas para entender qué cambió cada lado
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Fast-Forward vs Merge Commit (--no-ff)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Fusionar cambios (merge) y resolver conflictos sin miedo** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un desarrollador hace `git push --force` sobre `main` compartida tras un `rebase` local y borra los commits de dos compañeros. ¿Cuándo usar `--force-with-lease` y solo en ramas personales?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

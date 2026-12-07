@@ -1,6 +1,11 @@
 # Módulo 6: Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Comparativa práctica: Recreate, Rolling, Blue-Green y Canary**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Comparativa práctica: Recreate, Rolling, Blue-Green y Canary · Intermedio · 40 min
 
@@ -211,6 +216,19 @@ Guia migraciones CD lista
 **Respuesta esperada:** Porque durante el despliegue conviven la versión anterior y la nueva del código, y además permite hacer rollback del código sin romper la base de datos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Comparativa práctica: Recreate, Rolling, Blue-Green y Canary**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El pipeline ejecuta el despliegue a producción incluso cuando la etapa de tests unitarios falla o se omite con `continue-on-error: true`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

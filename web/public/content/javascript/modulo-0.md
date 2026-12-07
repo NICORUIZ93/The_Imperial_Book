@@ -1,5 +1,7 @@
 # Módulo 0: Fundamentos de JavaScript con ejemplos independientes
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Fundamentos de JavaScript con ejemplos independientes**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **Node.js LTS** (`nodejs.org`), **Git** (`git-scm.com`) y **Visual Studio Code**.
@@ -7,6 +9,9 @@
 - En la Capa 2 del Tema 1 crearemos juntos tu carpeta viva única `~/labs/javascript/aurora-js` y su `package.json`; todos los módulos siguientes crecerán ahí mismo sin carpetas sueltas.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Variables — `const`, `let` y `var`**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Fundamentos de JavaScript con ejemplos independientes**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Variables — `const`, `let` y `var` · Básico · 30 min
 
@@ -435,6 +440,19 @@ salida.textContent = resumenEnvio({ guia: 'RF-001', estado: 'en-ruta', pesoKg: 2
 **Respuesta esperada:** Porque `src/resumen.js` solo utiliza sintaxis y funciones estándar de ECMAScript, mientras que `web/app.js` invoca `document.querySelector`, una API del DOM que solo existe en el runtime del navegador y lanza `ReferenceError: document is not defined` en Node.js.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Variables — `const`, `let` y `var`**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Fundamentos de JavaScript con ejemplos independientes** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+En un validador alguien escribe `if (cantidad == false)` y acepta `'0'` como válido sin querer. ¿Por qué `==` provoca esa coerción y qué cambia con `===`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

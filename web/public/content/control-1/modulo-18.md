@@ -2,6 +2,11 @@
 
 Vas a deducir qué hace cada acción sobre el error, cuándo aparece el error estacionario y cómo sintonizar un PID con Ziegler-Nichols.
 
+**Objetivo:** Diagnosticar el efecto individual de las acciones Proporcional (P), Integral (I) y Derivativa (D) sobre el error estacionario, la estabilidad y la respuesta transitoria.
+
+#### Problema de apertura
+Un controlador puramente proporcional deja un error permanente del \(8\%\) y si subes \(K_p\) el sistema empieza a oscilar violentamente. ¿Qué hace cada término del PID para eliminar el error sin perder amortiguamiento?
+
 ### Tema 1: La idea: presente, pasado y tendencia
 
 El controlador PID combina tres miradas sobre el error \(e(t)=r(t)-y(t)\):

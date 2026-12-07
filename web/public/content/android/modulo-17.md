@@ -1,6 +1,11 @@
 # Módulo 17: Proyecto integrador: app Android completa
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto integrador: app Android completa**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Arquitectura MVVM completa con UDF**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto integrador: app Android completa**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Arquitectura MVVM completa con UDF · Avanzado · 45 min
 
@@ -391,6 +396,19 @@ La capacidad libre es `100 - 80 = 20`. Para `20` kilos, `20 <= 20` es verdadero 
 **Respuesta esperada:** Para 20 kg devuelve `Decision.Puede`; para 25 kg devuelve `Decision.NoPuede(faltanKilos = 5)`. Importar `Context` rompería la pureza JVM del dominio y obligaría a usar mocks o Robolectric en los tests unitarios.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Arquitectura MVVM completa con UDF**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto integrador: app Android completa** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Fragment` observa un `Flow` sin `repeatOnLifecycle(Lifecycle.State.STARTED)` y sigue consumiendo eventos con la vista destruida.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

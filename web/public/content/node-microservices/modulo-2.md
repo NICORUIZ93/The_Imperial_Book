@@ -1,6 +1,11 @@
 # Módulo 2: Persistencia propia: PostgreSQL, Prisma/pool y transacciones
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Persistencia propia: PostgreSQL, Prisma/pool y transacciones**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Database per Service y esquema SQL exclusivo de node-pedidos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Persistencia propia: PostgreSQL, Prisma/pool y transacciones**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Database per Service y esquema SQL exclusivo de node-pedidos · Intermedio · 45 min
 
@@ -241,6 +246,19 @@ Sintaxis válida en transaccion.mjs
 **Respuesta esperada:** Porque retienes conexiones del pool y bloqueos en PostgreSQL durante toda la espera de red, degradando todo el servicio
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Database per Service y esquema SQL exclusivo de node-pedidos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Persistencia propia: PostgreSQL, Prisma/pool y transacciones** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Los logs se escriben en texto plano sin `correlationId`, haciendo imposible rastrear una petición a través de 4 servicios.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

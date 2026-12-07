@@ -1,6 +1,11 @@
 # Módulo 5: Almacenamiento en la nube con S3
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Almacenamiento en la nube con S3**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Objetos, buckets y su nomenclatura**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Almacenamiento en la nube con S3**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Objetos, buckets y su nomenclatura · Intermedio · 30 min
 
@@ -564,6 +569,19 @@ echo '{"estado":"en-ruta"}' > guia.json
 aws s3 cp guia.json s3://rutaflow-evidencias/guias/g-101.json
 aws s3api list-object-versions --bucket rutaflow-evidencias --prefix guias/g-101.json
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Objetos, buckets y su nomenclatura**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Almacenamiento en la nube con S3** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+No se configuran presupuestos ni alertas de facturación, y un bucle o recurso olvidado multiplica la factura mensual.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

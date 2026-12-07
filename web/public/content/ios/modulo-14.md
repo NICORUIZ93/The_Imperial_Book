@@ -1,5 +1,7 @@
 # Módulo 14: Proyecto integrador: app SwiftUI completa
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto integrador: app SwiftUI completa**, comprobando su comportamiento con pruebas reproducibles.
+
 Los módulos anteriores enseñaron cada pieza por separado: vistas (Módulo 1), estado con `@Observable` (Módulo 2),
 navegación (Módulo 3), concurrencia (Módulo 4), red (Módulo 5), archivos (Módulo 6), MVVM (Módulo 8) y pruebas
 (Módulo 9). Este módulo las une en una app de reparto pequeña pero completa: una lista de guías de Bogotá que se
@@ -18,6 +20,9 @@ repositorio) → Tema 3 (presentación: el modelo de la pantalla) → Tema 4 (in
 Proyecto 49.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Arquitectura por capas: el dominio en un paquete Swift**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto integrador: app SwiftUI completa**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Arquitectura por capas: el dominio en un paquete Swift · Avanzado · 45 min
 
@@ -1378,6 +1383,7 @@ modos de error (en equipos grandes, con herramientas como WireMock o un servidor
 que avisan del origen de los datos son la base de las apps que funcionan en bodegas, sótanos y zonas rurales.
 
 </details>
+
 ### Tema 3: Presentación: el modelo de la pantalla con `@Observable` y `@MainActor` · Avanzado · 40 min
 
 <details open>
@@ -2754,6 +2760,19 @@ carpeta de capturas del simulador; y un `ARQUITECTURA.md` con el diagrama de cap
 cambiarías para pasar la copia local a SwiftData.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Arquitectura por capas: el dominio en un paquete Swift**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto integrador: app SwiftUI completa** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se usa `try!` o force-unwrap `!` al decodificar un JSON externo; cuando el servidor omite un campo opcional, la app crashea inmediatamente.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

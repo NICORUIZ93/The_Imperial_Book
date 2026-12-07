@@ -2,6 +2,11 @@
 
 Este módulo conecta el software con el mundo físico. Cada tema responde tres preguntas: de dónde sale la fórmula, qué límite impone el hardware y cómo se verifica.
 
+**Objetivo:** Traducir modelos dinámicos y lazos PID continuos a implementaciones discretas para microcontroladores e IoT cuidando periodo de muestreo y anti-windup.
+
+#### Problema de apertura
+Ya diseñaste un PID continuo perfecto en papel, pero ahora debes programarlo en un ESP32 con un sensor de temperatura que lee cada \(T_s\) segundos. ¿Qué ocurre con el término integral cuando el actuador llega al \(100\%\) y cómo discretizas sin inestabilidad?
+
 ### Tema 1: Matemáticas aplicadas: derivada, integral y modelos
 
 La derivada mide una razón de cambio; la integral, una acumulación:

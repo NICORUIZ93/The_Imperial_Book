@@ -1,6 +1,11 @@
 # Módulo 9: Observabilidad y manejo de errores en producción
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Observabilidad y manejo de errores en producción**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Logging estructurado**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Observabilidad y manejo de errores en producción**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Logging estructurado · Intermedio · 45 min
 
@@ -775,6 +780,19 @@ Usar `req.route?.path` agrupa ambas peticiones bajo la misma etiqueta `route="/p
 **Respuesta esperada:** `req.route?.path` mantiene la cardinalidad acotada agrupando todas las llamadas bajo `route="/paquetes/:id"`, por lo que `/metrics` incrementa el mismo contador a `2` en vez de crear series distintas por cada ID.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Logging estructurado**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Observabilidad y manejo de errores en producción** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un endpoint de Node ejecuta `fs.readFileSync()` sobre archivos grandes dentro de una ruta HTTP y bloquea a todos los demás clientes. ¿Por qué el Event Loop queda congelado?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

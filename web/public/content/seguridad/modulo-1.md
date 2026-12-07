@@ -1,6 +1,11 @@
 # Módulo 1: Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Codificación (Base64) vs Hashing (SHA-256) vs Cifrado vs Firma (HMAC)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Codificación (Base64) vs Hashing (SHA-256) vs Cifrado vs Firma (HMAC) · Básico · 40 min
 
@@ -229,6 +234,19 @@ Checklist TLS listo
 **Respuesta esperada:** Perfect Forward Secrecy (PFS)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Codificación (Base64) vs Hashing (SHA-256) vs Cifrado vs Firma (HMAC)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El backend confía en el `userId` enviado en el cuerpo JSON del cliente sin verificarlo contra el usuario autenticado del token (IDOR).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

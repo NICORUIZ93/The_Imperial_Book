@@ -1,6 +1,11 @@
 # Módulo 2: Clases, modificadores de acceso y contratos de arquitectura
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Clases, modificadores de acceso y contratos de arquitectura**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Interfaces como contratos (implements) y campos privados reales (#)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Clases, modificadores de acceso y contratos de arquitectura**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Interfaces como contratos (implements) y campos privados reales (#) · Intermedio · 45 min
 
@@ -249,6 +254,19 @@ Cotizacion con IVA: 3546
 **Respuesta esperada:** Porque mantienen nombres consistentes en todo el código, facilitan el autocompletado y permiten renombrados automáticos fiables
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Interfaces como contratos (implements) y campos privados reales (#)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Clases, modificadores de acceso y contratos de arquitectura** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un genérico `<T>(x: T[]) => x[0]` devuelve `T` sin `undefined`, aunque el arreglo pueda estar vacío. ¿Qué tipo de retorno refleja la realidad con `noUncheckedIndexedAccess`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

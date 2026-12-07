@@ -1,6 +1,11 @@
 # Módulo 8: Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Guardar trabajo a medias limpiamente con git stash push -m**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Guardar trabajo a medias limpiamente con git stash push -m · Intermedio · 40 min
 
@@ -227,6 +232,19 @@ fix: definir tasa IVA 19%
 **Respuesta esperada:** Alrededor de 10 pasos (búsqueda binaria O(log2 n))
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Guardar trabajo a medias limpiamente con git stash push -m**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al resolver un conflicto de merge quedan marcas `<<<<<<< HEAD` dentro del código y se hace commit sin compilar ni correr tests.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

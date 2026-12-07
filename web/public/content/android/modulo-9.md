@@ -1,10 +1,15 @@
 # Módulo 9: Compose profesional — layouts, formularios, listas y efectos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Compose profesional — layouts, formularios, listas y efectos**, comprobando su comportamiento con pruebas reproducibles.
+
 Este módulo convierte el conocimiento inicial de Compose en una interfaz mantenible.
 Trabajarás sobre RutaFlow y separarás estado, presentación, interacción y efectos. Cada
 tema deja una prueba observable; una captura bonita no sustituye comportamiento correcto.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Constraints, Modifier y componentes con slots**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Compose profesional — layouts, formularios, listas y efectos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Constraints, Modifier y componentes con slots · Avanzado · 45 min
 
@@ -424,6 +429,19 @@ Gracias a `val valor = progreso.coerceIn(0f, 1f)`, el valor `1.4f` se acota a `1
 **Respuesta esperada:** El círculo se dibuja en `x = 400f` (`1.4f` se acota a `1.0f`), el toque en `x = 100f` emite `0.25f`, y TalkBack ajusta el valor invocando la acción semántica `setProgress`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Constraints, Modifier y componentes con slots**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Compose profesional — layouts, formularios, listas y efectos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una `Activity` guarda el contador solo en una propiedad en memoria sin `ViewModel` ni `savedStateHandle`, y al rotar la pantalla el valor vuelve a cero.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

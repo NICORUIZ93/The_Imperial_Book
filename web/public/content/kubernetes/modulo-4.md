@@ -1,6 +1,11 @@
 # Módulo 4: Probes (startup, liveness, readiness) y gestión de recursos (requests/limits)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Probes (startup, liveness, readiness) y gestión de recursos (requests/limits)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **startupProbe, readinessProbe y livenessProbe: qué hace exactamente cada una**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Probes (startup, liveness, readiness) y gestión de recursos (requests/limits)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: startupProbe, readinessProbe y livenessProbe: qué hace exactamente cada una · Intermedio · 40 min
 
@@ -251,6 +256,19 @@ Receta zero-downtime lista
 **Respuesta esperada:** Porque da tiempo a que kube-proxy e Ingress retiren el Pod de sus tablas de enrutamiento antes de que el proceso cierre conexiones al recibir SIGTERM
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **startupProbe, readinessProbe y livenessProbe: qué hace exactamente cada una**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Probes (startup, liveness, readiness) y gestión de recursos (requests/limits)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un contenedor no tiene `resources.limits.memory` y una fuga de memoria termina provocando un `OOMKill` que afecta a otros pods del mismo nodo.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

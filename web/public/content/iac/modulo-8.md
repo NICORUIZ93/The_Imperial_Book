@@ -1,6 +1,11 @@
 # Módulo 8: Proyecto final master IaC: plataforma completa Tienda Aurora validada y auditable
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final master IaC: plataforma completa Tienda Aurora validada y auditable**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Auditoría integral de estructura, módulos, pruebas y seguridad de aurora-infra**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final master IaC: plataforma completa Tienda Aurora validada y auditable**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Auditoría integral de estructura, módulos, pruebas y seguridad de aurora-infra · Avanzado · 40 min
 
@@ -223,6 +228,19 @@ Si durante una emergencia real debes hacer un ajuste manual en la consola cloud,
 **Respuesta esperada:** Reflejar ese mismo cambio en tu código HCL mediante un Pull Request y verificar con plan que desapareció el drift
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Auditoría integral de estructura, módulos, pruebas y seguridad de aurora-infra**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final master IaC: plataforma completa Tienda Aurora validada y auditable** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se ejecuta `terraform apply` en producción sin revisar primero el `terraform plan` y se destruye y recrea la base de datos por un cambio de nombre.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,8 +1,13 @@
 # Módulo 6: Autenticación y autorización
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Autenticación y autorización**, comprobando su comportamiento con pruebas reproducibles.
+
 Los ejemplos son laboratorios locales. Las claves de firma y de sesión se leen de variables de entorno, sin valores de respaldo en el código; fuera del laboratorio, usa un mecanismo de gestión de secretos del entorno. No imprimas contraseñas, hashes, tokens ni cookies en logs reales.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Hashing de contraseñas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Autenticación y autorización**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Hashing de contraseñas · Avanzado · 45 min
 
@@ -817,6 +822,19 @@ for i in 1 2 3 4 5 6; do
 " http://127.0.0.1:3000/api/usuarios
 done
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Hashing de contraseñas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Autenticación y autorización** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un endpoint de Node ejecuta `fs.readFileSync()` sobre archivos grandes dentro de una ruta HTTP y bloquea a todos los demás clientes. ¿Por qué el Event Loop queda congelado?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,8 +1,13 @@
 # Módulo 11: JavaScript en producción — seguridad, memoria y compatibilidad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **JavaScript en producción — seguridad, memoria y compatibilidad**, comprobando su comportamiento con pruebas reproducibles.
+
 Una aplicación no está terminada cuando muestra datos. En producción recibe entradas hostiles, permanece abierta durante horas, corre en dispositivos diferentes y debe explicar qué falló sin filtrar información privada. En este módulo endurecerás la SPA del módulo 12 mediante evidencia reproducible.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Datos no confiables y seguridad en el navegador**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **JavaScript en producción — seguridad, memoria y compatibilidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Datos no confiables y seguridad en el navegador · Avanzado · 45 min
 
@@ -390,6 +395,19 @@ npm run build
 ```
 
 3. **Ampliación recomendada:** agrega una política CSP sin `'unsafe-inline'` y mide la ausencia de fugas de listeners tras 20 cambios de ruta consecutivos.
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Datos no confiables y seguridad en el navegador**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **JavaScript en producción — seguridad, memoria y compatibilidad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al copiar un objeto anidado con `{ ...usuario }`, modificar `copia.direccion.ciudad` altera también al original. Explica por qué la copia superficial falla aquí.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

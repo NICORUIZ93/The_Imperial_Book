@@ -1,11 +1,16 @@
 # Módulo 1: Redes para ciberseguridad: IP, MAC, DNS, puertos, TCP/UDP y HTTP/HTTPS
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Redes para ciberseguridad: IP, MAC, DNS, puertos, TCP/UDP y HTTP/HTTPS**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Diferenciar direcciones IP, direcciones MAC, resolución DNS y puertos TCP/UDP.
 - Visualizar el 3-way handshake TCP y cómo viaja una petición HTTPS de extremo a extremo.
 - Consultar registros DNS reales con `dig` y analizar puertos abiertos en el laboratorio interactivo.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **IP, MAC y DNS: del nombre legible a la dirección física**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Redes para ciberseguridad: IP, MAC, DNS, puertos, TCP/UDP y HTTP/HTTPS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: IP, MAC y DNS: del nombre legible a la dirección física · Básico · 35 min
 
@@ -145,6 +150,19 @@ Ejecuta `python3 src/tcp_banner_local.py`. ¿Qué banner devuelve el servidor lo
 ## Bibliografía recomendada para profundizar
 - **Hacking ético de redes y comunicaciones — Curso práctico** — Cap. 1–2 (Arquitectura TCP/IP, puertos y protocolos).
 - **El Libro Blanco del Hacker (2ª ed.)** — Pablo Gutiérrez Salazar, Cap. 3 (Redes TCP/IP y servicios).
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **IP, MAC y DNS: del nombre legible a la dirección física**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Redes para ciberseguridad: IP, MAC, DNS, puertos, TCP/UDP y HTTP/HTTPS** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una regla de firewall permite entrada abierta a puertos administrativos (SSH/RDP) desde cualquier IP sin VPN ni autenticación por clave.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

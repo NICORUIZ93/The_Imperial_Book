@@ -1,6 +1,11 @@
 # Módulo 8: Índices B-Tree, compuestos, covering y lectura de EXPLAIN QUERY PLAN
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Índices B-Tree, compuestos, covering y lectura de EXPLAIN QUERY PLAN**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Cómo funciona un índice B-Tree y cómo leer EXPLAIN QUERY PLAN**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Índices B-Tree, compuestos, covering y lectura de EXPLAIN QUERY PLAN**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Cómo funciona un índice B-Tree y cómo leer EXPLAIN QUERY PLAN · Avanzado · 50 min
 
@@ -220,6 +225,19 @@ SEARCH productos USING COVERING INDEX idx_productos_cat_precio (categoria=?)
 **Respuesta esperada:** Que todas las columnas solicitadas por la consulta están dentro del índice y el motor no necesita acceder a la tabla principal
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Cómo funciona un índice B-Tree y cómo leer EXPLAIN QUERY PLAN**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Índices B-Tree, compuestos, covering y lectura de EXPLAIN QUERY PLAN** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una consulta hace `SELECT *` con `JOIN` sin índice en la clave foránea y tarda 8 segundos al crecer la tabla. ¿Cómo verificas el *Seq Scan* con `EXPLAIN ANALYZE`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

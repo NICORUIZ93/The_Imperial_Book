@@ -1,6 +1,11 @@
 # Módulo 8: Patrones asíncronos avanzados
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Patrones asíncronos avanzados**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Worker Threads para trabajo CPU-bound**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Patrones asíncronos avanzados**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Worker Threads para trabajo CPU-bound · Intermedio · 45 min
 
@@ -769,6 +774,19 @@ docker rm -f redis-laboratorio-despachos
 ```
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Worker Threads para trabajo CPU-bound**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Patrones asíncronos avanzados** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un código concatena strings de usuario directo en un `child_process.exec(...)` permitiendo inyección de comandos. ¿Qué alternativa parametrizada (`execFile`/`spawn` sin shell) evita el riesgo?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,11 +1,16 @@
 # Módulo 12: Logs y telemetría (Blue Team): el diario del sistema Linux y Windows
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Logs y telemetría (Blue Team): el diario del sistema Linux y Windows**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Ubicar los registros críticos en Linux (`/var/log/auth.log`, `journalctl`, nginx) y Windows (Event IDs 4624, 4625, 4688).
 - Usar tuberías UNIX (`grep`, `awk`, `sort`, `uniq -c`) y Python para cazar fuerza bruta y escaneos 404.
 - Resolver la misión de caza de logs SOC en el laboratorio interactivo.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Dónde viven los logs, Event IDs clave y caza de ataques con tuberías**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Logs y telemetría (Blue Team): el diario del sistema Linux y Windows**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Dónde viven los logs, Event IDs clave y caza de ataques con tuberías · Avanzado · 45 min
 

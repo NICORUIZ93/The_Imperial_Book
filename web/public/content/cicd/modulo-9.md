@@ -1,6 +1,11 @@
 # Módulo 9: Proyecto final master CI/CD: auditoría y verificación integral de aurora-ci
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final master CI/CD: auditoría y verificación integral de aurora-ci**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Ejecutar la tubería local completa de extremo a extremo (calidad -> secretos -> empaquetado -> smoke)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final master CI/CD: auditoría y verificación integral de aurora-ci**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Ejecutar la tubería local completa de extremo a extremo (calidad -> secretos -> empaquetado -> smoke) · Avanzado · 40 min
 
@@ -219,6 +224,19 @@ Después de mitigar un fallo en producción haciendo rollback al tag SHA anterio
 **Respuesta esperada:** Agregar la prueba automatizada que reproduce ese bug para garantizar que el pipeline bloquee esa regresión para siempre
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Ejecutar la tubería local completa de extremo a extremo (calidad -> secretos -> empaquetado -> smoke)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final master CI/CD: auditoría y verificación integral de aurora-ci** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El pipeline ejecuta el despliegue a producción incluso cuando la etapa de tests unitarios falla o se omite con `continue-on-error: true`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

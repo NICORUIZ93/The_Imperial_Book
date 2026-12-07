@@ -1,5 +1,7 @@
 # Módulo 2: Estado y flujo de datos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Estado y flujo de datos**, comprobando su comportamiento con pruebas reproducibles.
+
 En el Módulo 1 las vistas solo dibujaban datos. Ahora cambian: un contador de paquetes, un formulario de entrega, una
 ruta que comparten varias pantallas. Este módulo enseña dónde vive cada dato, quién puede cambiarlo y, sobre todo,
 **qué vistas se vuelven a evaluar cuando cambia**, medido con contadores y no supuesto.
@@ -15,6 +17,9 @@ ruta que comparten varias pantallas. Este módulo enseña dónde vive cada dato,
 (`@Environment` y cuándo se redibuja una vista) → Proyecto 39.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **@State: el estado que pertenece a una vista**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Estado y flujo de datos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: @State: el estado que pertenece a una vista · Básico · 45 min
 
@@ -2337,6 +2342,19 @@ ls "$SALIDA" > "$SALIDA/_archivos.txt"
 qué.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **@State: el estado que pertenece a una vista**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Estado y flujo de datos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se usa `try!` o force-unwrap `!` al decodificar un JSON externo; cuando el servidor omite un campo opcional, la app crashea inmediatamente.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

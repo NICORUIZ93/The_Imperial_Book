@@ -1,11 +1,16 @@
 # Módulo 8: Análisis de vulnerabilidades: CVE, CVSS y validación antes de explotar
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Análisis de vulnerabilidades: CVE, CVSS y validación antes de explotar**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Diferenciar CWE (tipo de debilidad), CVE (vulnerabilidad concreta) y CVSS (severidad numérica).
 - Clasificar hallazgos por criticidad CVSS (Baja, Media, Alta, Crítica) ajustada al contexto real.
 - Aplicar la regla de oro: auditar y entender el código de cualquier exploit antes de ejecutarlo.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **De la versión al CVE, escala CVSS y priorización por riesgo real**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Análisis de vulnerabilidades: CVE, CVSS y validación antes de explotar**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: De la versión al CVE, escala CVSS y priorización por riesgo real · Intermedio · 45 min
 

@@ -1,6 +1,11 @@
 # Módulo 5: Combinar tablas a fondo: INNER JOIN, LEFT JOIN, self-join y trampas de multiplicación
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Combinar tablas a fondo: INNER JOIN, LEFT JOIN, self-join y trampas de multiplicación**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **INNER JOIN multi-tabla: reconstruir la factura completa de un pedido**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Combinar tablas a fondo: INNER JOIN, LEFT JOIN, self-join y trampas de multiplicación**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: INNER JOIN multi-tabla: reconstruir la factura completa de un pedido · Intermedio · 50 min
 
@@ -227,6 +232,19 @@ En un Self-Join para listar parejas únicas sin repetir `(A,B)` y `(B,A)`, ¿qu�
 **Respuesta esperada:** p1.id < p2.id
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **INNER JOIN multi-tabla: reconstruir la factura completa de un pedido**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Combinar tablas a fondo: INNER JOIN, LEFT JOIN, self-join y trampas de multiplicación** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una consulta hace `SELECT *` con `JOIN` sin índice en la clave foránea y tarda 8 segundos al crecer la tabla. ¿Cómo verificas el *Seq Scan* con `EXPLAIN ANALYZE`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

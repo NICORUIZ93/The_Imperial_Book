@@ -1,8 +1,13 @@
 # Módulo 4: Context API y composición
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Context API y composición**, comprobando su comportamiento con pruebas reproducibles.
+
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **createContext y useContext**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Context API y composición**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: createContext y useContext · Intermedio · 45 min
 
@@ -324,6 +329,19 @@ En `Pestanias`, ¿qué pasaría si en `App` montaras dos grupos `<Pestanias>` in
 **Respuesta esperada:** Solo cambiaría el primer grupo `<Pestanias>`, porque cada instancia de `<Pestanias>` crea su propio `useState(0)` y su propio `<PestaniasContext.Provider>`, aislando el estado activo de cada conjunto de pestañas.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **createContext y useContext**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Context API y composición** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `useEffect(() => { fetchData(userId); }, [])` omite `userId` del array de dependencias y al cambiar de usuario muestra datos viejos (*stale closure*). ¿Cómo lo corriges?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

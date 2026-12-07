@@ -1,6 +1,11 @@
 # Módulo 9: Etiquetas (tags), Versionado Semántico (SemVer) y Releases reproducibles
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Etiquetas (tags), Versionado Semántico (SemVer) y Releases reproducibles**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Tags anotados (-a) vs ligeros y subida explícita al remoto**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Etiquetas (tags), Versionado Semántico (SemVer) y Releases reproducibles**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Tags anotados (-a) vs ligeros y subida explícita al remoto · Intermedio · 35 min
 
@@ -219,6 +224,19 @@ aurora-v1.0.0/.gitignore
 **Respuesta esperada:** Exporta exclusivamente los archivos rastreados del tag v1.0.0 sin incluir la carpeta .git ni archivos locales ignorados como .env
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Tags anotados (-a) vs ligeros y subida explícita al remoto**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Etiquetas (tags), Versionado Semántico (SemVer) y Releases reproducibles** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un desarrollador hace `git push --force` sobre `main` compartida tras un `rebase` local y borra los commits de dos compañeros. ¿Cuándo usar `--force-with-lease` y solo en ramas personales?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

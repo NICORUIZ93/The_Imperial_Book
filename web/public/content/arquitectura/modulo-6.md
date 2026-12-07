@@ -1,6 +1,11 @@
 # Módulo 6: Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Escalado horizontal (Stateless), Balanceadores y réplicas de lectura**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Escalado horizontal (Stateless), Balanceadores y réplicas de lectura · Intermedio · 40 min
 
@@ -250,6 +255,19 @@ fallback-1 fallback-2 CIRCUITO_ABIERTO
 **Respuesta esperada:** Porque aísla pools de hilos o conexiones por dependencia de modo que si una integración falla o se vuelve lenta, el daño queda contenido y no hunde toda la aplicación
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Escalado horizontal (Stateless), Balanceadores y réplicas de lectura**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+La capa de dominio importa anotaciones de JPA/HTTP directamente, acoplando las reglas de negocio al framework y a la base de datos.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

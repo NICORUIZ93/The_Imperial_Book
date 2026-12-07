@@ -1,6 +1,11 @@
 # Módulo 9: Clientes HTTP (RestClient), timeouts, reintentos y caché Redis
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Clientes HTTP (RestClient), timeouts, reintentos y caché Redis**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Consumir APIs externas con RestClient moderno y timeouts reales**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Clientes HTTP (RestClient), timeouts, reintentos y caché Redis**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Consumir APIs externas con RestClient moderno y timeouts reales · Intermedio · 45 min
 
@@ -306,6 +311,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** Porque 400 es un fallo permanente de entrada que nunca se arregla reintentando, y un POST sin idempotencia puede duplicar cobros
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Consumir APIs externas con RestClient moderno y timeouts reales**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Clientes HTTP (RestClient), timeouts, reintentos y caché Redis** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una entidad JPA carga una relación `@OneToMany` en un bucle fuera de transacción y falla con `LazyInitializationException` o dispara consultas N+1. ¿Cómo lo resuelves con `JOIN FETCH` o DTO?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

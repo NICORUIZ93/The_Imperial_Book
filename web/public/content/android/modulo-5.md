@@ -1,10 +1,15 @@
 # Módulo 5: Persistencia local con Room
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Persistencia local con Room**, comprobando su comportamiento con pruebas reproducibles.
+
 **Antes de empezar este módulo.** Room genera código con KSP y verifica tus consultas al compilar, así que necesita dos plugins además de las bibliotecas. Con el catálogo del Módulo 0 (Tema 3):
 
 Pulsa **Sync Now**. Desde Room 2.7, `room-ktx` está integrado en `room-runtime` y no hace falta declararlo.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Entities, DAOs y Database**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Persistencia local con Room**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Entities, DAOs y Database · Avanzado · 45 min
 
@@ -285,6 +290,19 @@ El usuario sigue viendo inmediatamente las 5 tareas guardadas en Room, porque la
 **Respuesta esperada:** El usuario ve inmediatamente las 5 tareas cacheadas en Room porque la UI siempre observa `dao.observarTodas()`, independientemente de que `sincronizar()` falle por falta de red.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Entities, DAOs y Database**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Persistencia local con Room** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Fragment` observa un `Flow` sin `repeatOnLifecycle(Lifecycle.State.STARTED)` y sigue consumiendo eventos con la vista destruida.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

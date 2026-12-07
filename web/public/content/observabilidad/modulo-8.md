@@ -2,6 +2,9 @@
 
 ## Aprende construyendo
 
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Continuous Profiling y lectura de Flamegraphs en producción**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Profiling continuo, respuesta a incidentes y cultura SRE**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
+
 ### Tema 1: Continuous Profiling y lectura de Flamegraphs en producción · Avanzado · 40 min
 
 <details open>
@@ -215,6 +218,19 @@ Plantilla postmortem lista
 **Respuesta esperada:** Porque no cambia el sistema; las acciones efectivas añaden guardarraíles técnicos (tests, alertas, validaciones, permisos o automatización)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Continuous Profiling y lectura de Flamegraphs en producción**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Profiling continuo, respuesta a incidentes y cultura SRE** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se configuran alertas por cada pico momentáneo de CPU al 80% en lugar de alertar sobre síntomas de usuario (tasa de error 5xx y latencia SLO).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

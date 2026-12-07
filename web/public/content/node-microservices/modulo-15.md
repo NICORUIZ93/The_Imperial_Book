@@ -1,6 +1,11 @@
 # Módulo 15: Proyecto final: capstone microservicios Node/TypeScript
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final: capstone microservicios Node/TypeScript**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Orquestación completa de la Ruta Node con Docker Compose**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final: capstone microservicios Node/TypeScript**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Orquestación completa de la Ruta Node con Docker Compose · Avanzado · 60 min
 
@@ -228,6 +233,19 @@ Portafolio Ruta Node completo
 **Respuesta esperada:** Límites claros de datos, análisis de modos de fallo, pruebas de resiliencia, SLOs medibles y ADRs con compromisos explícitos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Orquestación completa de la Ruta Node con Docker Compose**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final: capstone microservicios Node/TypeScript** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un microservicio Node hace llamadas HTTP encadenadas sin `AbortController` / timeout, acumulando sockets abiertos hasta agotar descriptores.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

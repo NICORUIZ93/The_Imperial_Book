@@ -1,5 +1,7 @@
 # Módulo 8: Sistemas operativos, concurrencia, Linux y contenedores
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Sistemas operativos, concurrencia, Linux y contenedores**, comprobando su comportamiento con pruebas reproducibles.
+
 Hasta ahora construiste un inventario, lo protegiste con pruebas y seguridad y separaste su arquitectura. En este
 módulo miras **debajo** del código: quién entrega CPU y memoria, cómo dos tareas se estorban, cómo investigar un
 servicio en Linux y qué hace realmente Docker. El objetivo no es memorizar comandos, sino formar un modelo mental
@@ -18,6 +20,9 @@ métodos, clases y records (Módulo 1); puerto, localhost, cliente y servidor y 
 con H2 y registro con `java.util.logging` (Módulo 4).
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **El sistema operativo como administrador y frontera**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Sistemas operativos, concurrencia, Linux y contenedores**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: El sistema operativo como administrador y frontera · Avanzado · 60 min
 
@@ -1952,6 +1957,19 @@ Desde un clon limpio, `docker compose up -d --build` deja el servicio `healthy`.
 será 143: es lo normal en Java tras `SIGTERM`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **El sistema operativo como administrador y frontera**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Sistemas operativos, concurrencia, Linux y contenedores** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un programa entra en bucle infinito porque la condición de parada nunca cambia dentro del `while`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

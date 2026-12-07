@@ -2,6 +2,11 @@
 
 Casi ningún sistema real es lineal. Aquí deduces cómo reemplazar una curva por su recta tangente en un punto de operación y por qué el modelo solo vale cerca de ese punto.
 
+**Objetivo:** Linealizar sistemas no lineales alrededor de un punto de equilibrio mediante expansión de Taylor de primer orden en variables incrementales.
+
+#### Problema de apertura
+Un levitador magnético o un péndulo invertido tiene términos con \(\sin\theta\) o \(1/x^2\), por lo que no admite función de transferencia global. ¿Cómo obtienes un modelo lineal válido cerca del punto de operación?
+
 ### Tema 1: La recta tangente como modelo
 
 Para una función de una variable, la aproximación de Taylor de primer orden alrededor de \(x_0\) es

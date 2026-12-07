@@ -2,6 +2,11 @@
 
 Vas a mover bloques sin cambiar la función de transferencia y a resolver cualquier diagrama con la regla de Mason, incluidos los lazos que no se tocan.
 
+**Objetivo:** Simplificar diagramas de bloques acoplados y aplicar la fórmula de ganancia de Mason en gráficos de flujo de señal sin errores de signo.
+
+#### Problema de apertura
+Cuando un diagrama tiene tres lazos traslapados y dos trayectorias directas, mover puntos de suma a mano se vuelve propenso a errores. ¿Cómo garantizas que ningún lazo ni término de acoplamiento quede fuera del denominador?
+
 ### Tema 1: Reglas para mover bloques
 
 Mover un bloque cambia el dibujo, no la relación entre señales. Las dos reglas que más se usan:

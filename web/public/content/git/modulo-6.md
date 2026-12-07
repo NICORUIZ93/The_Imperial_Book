@@ -1,6 +1,11 @@
 # Módulo 6: Repositorios remotos: origin, fetch, pull, push y sincronización en equipo
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Repositorios remotos: origin, fetch, pull, push y sincronización en equipo**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Cómo funciona un remoto: practicar con un repositorio bare local real**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Repositorios remotos: origin, fetch, pull, push y sincronización en equipo**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Cómo funciona un remoto: practicar con un repositorio bare local real · Básico · 45 min
 
@@ -218,6 +223,19 @@ Al configurar SSH en GitHub, ¿cuál de los dos archivos (`id_ed25519` o `id_ed2
 **Respuesta esperada:** Se sube id_ed25519.pub (pública) y jamás se comparte id_ed25519 (privada)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Cómo funciona un remoto: practicar con un repositorio bare local real**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Repositorios remotos: origin, fetch, pull, push y sincronización en equipo** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un desarrollador hace `git push --force` sobre `main` compartida tras un `rebase` local y borra los commits de dos compañeros. ¿Cuándo usar `--force-with-lease` y solo en ramas personales?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,8 +1,13 @@
 # Módulo 12: JavaScript Master: TypeScript, WASM y cómputo emergente
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **JavaScript Master: TypeScript, WASM y cómputo emergente**, comprobando su comportamiento con pruebas reproducibles.
+
 **Preparación del módulo:** cada tema comienza en una carpeta vacía e independiente con Node 24 LTS. Crearás el proyecto, el manifiesto, los puntos de entrada y todos los archivos indicados; las rutas son relativas a esa carpeta. Conserva cada laboratorio para comparar los cambios posteriores sin depender de archivos prefabricados.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **TypeScript avanzado**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **JavaScript Master: TypeScript, WASM y cómputo emergente**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: TypeScript avanzado · Avanzado · 45 min
 
@@ -1510,6 +1515,19 @@ En el manejador `fetch` del Service Worker del ejemplo, ¿por qué comienza con 
 **Respuesta esperada:** Esa guarda deja pasar sin interceptar peticiones que modifican estado (`POST`/`PUT`/`DELETE`) y peticiones hacia otros orígenes; si una petición `GET` del mismo origen falla sin red y `caches.match(event.request)` devuelve `undefined`, responde con `new Response('Sin conexión; recurso no disponible', { status: 503 })`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **TypeScript avanzado**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **JavaScript Master: TypeScript, WASM y cómputo emergente** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+En un validador alguien escribe `if (cantidad == false)` y acepta `'0'` como válido sin querer. ¿Por qué `==` provoca esa coerción y qué cambia con `===`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

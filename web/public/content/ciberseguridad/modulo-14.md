@@ -1,11 +1,16 @@
 # Módulo 14: Hardening, defensa en profundidad, Zero Trust y auditoría con Lynis
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Hardening, defensa en profundidad, Zero Trust y auditoría con Lynis**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Aplicar el principio de superficie mínima de ataque: inventario, cierre de puertos y hardening de SSH.
 - Conocer la auditoría automática de línea base con **Lynis** y el marco **NIST CSF 2.0** (6 funciones).
 - Diseñar controles de defensa en profundidad y principios de arquitectura **Zero Trust**.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Superficie mínima, hardening SSH/UFW, Lynis, Zero Trust y NIST CSF 2.0**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Hardening, defensa en profundidad, Zero Trust y auditoría con Lynis**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Superficie mínima, hardening SSH/UFW, Lynis, Zero Trust y NIST CSF 2.0 · Experto · 50 min
 

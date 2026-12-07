@@ -1,6 +1,11 @@
 # Módulo 14: Anti-patrones y migración segura con Strangler Fig
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Anti-patrones y migración segura con Strangler Fig**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Detectar el monolito distribuido, la BD compartida y los nano-servicios**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Anti-patrones y migración segura con Strangler Fig**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Detectar el monolito distribuido, la BD compartida y los nano-servicios · Intermedio · 45 min
 
@@ -245,6 +250,19 @@ Plan de migración de datos sin split-brain documentado
 **Respuesta esperada:** Para evitar conflictos de escritura concurrente y corrupción de datos (split-brain) entre ambas bases
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Detectar el monolito distribuido, la BD compartida y los nano-servicios**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Anti-patrones y migración segura con Strangler Fig** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un evento de dominio se publica en Kafka fuera de la transacción de base de datos sin patrón *Outbox*, quedando inconsistente si falla el broker.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

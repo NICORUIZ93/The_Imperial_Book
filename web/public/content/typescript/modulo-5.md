@@ -1,6 +1,11 @@
 # Módulo 5: Tipos condicionales, infer y Template Literal Types
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Tipos condicionales, infer y Template Literal Types**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Tipos condicionales y extracción de tipos internos con infer**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tipos condicionales, infer y Template Literal Types**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Tipos condicionales y extracción de tipos internos con infer · Avanzado · 45 min
 
@@ -232,6 +237,19 @@ SKU validado y marcado: CAF-001
 **Respuesta esperada:** Evitan intercambiar accidentalmente dos argumentos distintos que comparten el mismo tipo base (como dos string o dos number)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Tipos condicionales y extracción de tipos internos con infer**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Tipos condicionales, infer y Template Literal Types** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un genérico `<T>(x: T[]) => x[0]` devuelve `T` sin `undefined`, aunque el arreglo pueda estar vacío. ¿Qué tipo de retorno refleja la realidad con `noUncheckedIndexedAccess`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

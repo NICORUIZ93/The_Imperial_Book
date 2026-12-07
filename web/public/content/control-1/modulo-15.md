@@ -2,6 +2,11 @@
 
 Vas a decidir si un lazo es estable sin calcular sus raíces, y a encontrar el rango de ganancia \(K\) que lo mantiene estable.
 
+**Objetivo:** Aplicar el criterio de Routh-Hurwitz (incluidos los casos especiales de cero en primera columna y fila completa de ceros) para acotar ganancias estables.
+
+#### Problema de apertura
+Tienes un polinomio característico de grado 5 con una ganancia variable \(K\). No puedes factorizar raíces de grado 5 a mano, pero necesitas el rango exacto de \(K\) para que no haya polos en el semiplano derecho.
+
 ### Tema 1: Estabilidad BIBO y polos
 
 Un sistema es **BIBO estable** si toda entrada acotada produce una salida acotada. Para un sistema LTI con función de transferencia propia, eso equivale a que todos los polos estén en el semiplano izquierdo:

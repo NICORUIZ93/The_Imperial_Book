@@ -1,6 +1,11 @@
 # Módulo 6: RxJS esencial para Angular
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **RxJS esencial para Angular**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Observable frente a Promise**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **RxJS esencial para Angular**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Observable frente a Promise · Intermedio · 45 min
 
@@ -504,6 +509,19 @@ Intermedio. En el fragmento de relleno anterior (`click$.pipe(____(() => api.env
 **Respuesta esperada:** exhaustMap
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Observable frente a Promise**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **RxJS esencial para Angular** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+En una plantilla `@for (item of items; track $index)` eliminas el primer elemento y el estado interno de los hijos queda desfasado. ¿Por qué debes usar `track item.id` en lugar de `$index`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

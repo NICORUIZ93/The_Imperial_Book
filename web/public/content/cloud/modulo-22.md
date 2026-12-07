@@ -1,6 +1,11 @@
 # Módulo 22: APIs GraphQL con AppSync y correo transaccional con SES
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **APIs GraphQL con AppSync y correo transaccional con SES**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **AppSync — APIs GraphQL gestionadas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **APIs GraphQL con AppSync y correo transaccional con SES**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: AppSync — APIs GraphQL gestionadas · Avanzado · 45 min
 
@@ -291,6 +296,19 @@ aws sesv2 send-email --from-email-address avisos@rutaflow.local \
   --destination '{"ToAddresses":["bounce@simulator.amazonses.com"]}' \
   --content '{"Simple":{"Subject":{"Data":"Prueba rebote"},"Body":{"Text":{"Data":"Verificación de cola de rebotes"}}}}'
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **AppSync — APIs GraphQL gestionadas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **APIs GraphQL con AppSync y correo transaccional con SES** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se otorga permiso `AdministratorAccess` (`*:*`) a una función o instancia cuando solo necesitaba leer un bucket concreto (violando mínimo privilegio).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

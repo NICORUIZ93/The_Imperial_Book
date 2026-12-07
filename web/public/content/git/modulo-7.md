@@ -1,6 +1,11 @@
 # Módulo 7: Pull Requests, Code Review profesional y ramas protegidas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Pull Requests, Code Review profesional y ramas protegidas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Pull Requests pequeños, enfocados y fáciles de revisar**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Pull Requests, Code Review profesional y ramas protegidas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Pull Requests pequeños, enfocados y fáciles de revisar · Intermedio · 40 min
 
@@ -229,6 +234,19 @@ Estableces un estándar claro que cualquier equipo profesional valora enormement
 **Respuesta esperada:** Reglas mecánicas de estilo, indentación, formato y lints básicos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Pull Requests pequeños, enfocados y fáciles de revisar**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Pull Requests, Code Review profesional y ramas protegidas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se sube un archivo `.env` con credenciales en un commit y luego se borra en el commit siguiente pensando que desapareció. ¿Por qué sigue visible en el historial de Git?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

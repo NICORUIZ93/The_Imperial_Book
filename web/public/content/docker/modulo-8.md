@@ -1,6 +1,11 @@
 # Módulo 8: Seguridad en contenedores: usuario non-root, capabilities, solo lectura y escaneo
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Seguridad en contenedores: usuario non-root, capabilities, solo lectura y escaneo**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Correr sin root, eliminar capabilities (--cap-drop=ALL) y --read-only**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad en contenedores: usuario non-root, capabilities, solo lectura y escaneo**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Correr sin root, eliminar capabilities (--cap-drop=ALL) y --read-only · Avanzado · 50 min
 
@@ -216,6 +221,19 @@ Kernel=6.x | StorageDriver=overlay2 | CgroupVersion=2
 **Respuesta esperada:** Namespaces (aislamiento), cgroups (límites de recursos) y un sistema de archivos por capas como OverlayFS
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Correr sin root, eliminar capabilities (--cap-drop=ALL) y --read-only**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Seguridad en contenedores: usuario non-root, capabilities, solo lectura y escaneo** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El contenedor arranca como `root` por defecto; si un atacante explota la app dentro del contenedor, tiene privilegios elevados. ¿Qué instrucción (`USER`) mitiga este riesgo?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

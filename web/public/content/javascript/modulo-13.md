@@ -1,6 +1,11 @@
 # Módulo 13: Proyecto integrador — SPA sin framework
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto integrador — SPA sin framework**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Routing manual con History API**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto integrador — SPA sin framework**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Routing manual con History API · Avanzado · 45 min
 
@@ -542,6 +547,19 @@ Verifica en el navegador que navegar entre rutas crea una vista nueva y desmonta
 npm run build
 npm test
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Routing manual con History API**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto integrador — SPA sin framework** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucle `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i), 10)` imprime `3, 3, 3`. ¿Qué cambia si reemplazas `var` por `let` y por qué?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

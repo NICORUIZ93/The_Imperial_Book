@@ -1,8 +1,13 @@
 # Módulo 3: Estado con StateFlow y Compose
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Estado con StateFlow y Compose**, comprobando su comportamiento con pruebas reproducibles.
+
 **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`, dentro de `dependencies { }`, `implementation(libs.androidx.lifecycle.viewmodel.compose)` (si no lo hiciste en el Módulo 1) e `implementation(libs.androidx.lifecycle.runtime.compose)`; esta última trae `collectAsStateWithLifecycle`, que el Tema 2 importa. Pulsa **Sync Now**.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **StateFlow en el ViewModel**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Estado con StateFlow y Compose**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: StateFlow en el ViewModel · Intermedio · 40 min
 
@@ -375,6 +380,19 @@ El texto desaparece y el campo vuelve a quedar vacío (`""`). Al rotar el emulad
 **Respuesta esperada:** El texto se borra y vuelve a `""` porque la rotación recrea la `Activity` y descarta el estado de `remember`, mientras que `rememberSaveable` lo conserva a través del `Bundle`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **StateFlow en el ViewModel**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Estado con StateFlow y Compose** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una `Activity` guarda el contador solo en una propiedad en memoria sin `ViewModel` ni `savedStateHandle`, y al rotar la pantalla el valor vuelve a cero.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

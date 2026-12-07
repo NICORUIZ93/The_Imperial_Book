@@ -1,6 +1,11 @@
 # Módulo 1: Dart orientado a objetos, async/await y tu primera pantalla Flutter
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Dart orientado a objetos, async/await y tu primera pantalla Flutter**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Clases Dart inmutables, constructores const y clases selladas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Dart orientado a objetos, async/await y tu primera pantalla Flutter**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Clases Dart inmutables, constructores const y clases selladas · Básico · 45 min
 
@@ -292,6 +297,19 @@ No issues found!
 **Respuesta esperada:** Porque MaterialApp provee dirección de texto (Directionality), tema y navegación, y Scaffold provee la superficie Material base
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Clases Dart inmutables, constructores const y clases selladas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Dart orientado a objetos, async/await y tu primera pantalla Flutter** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `TextEditingController` o `AnimationController` no se libera en `dispose()`, acumulando listeners en memoria al navegar entre pantallas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

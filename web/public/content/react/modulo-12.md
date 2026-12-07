@@ -1,10 +1,15 @@
 # Módulo 12: React en producción — resiliencia, accesibilidad y seguridad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **React en producción — resiliencia, accesibilidad y seguridad**, comprobando su comportamiento con pruebas reproducibles.
+
 Una SPA puede aprobar el flujo feliz y aun desaparecer ante un error de render, perder foco al navegar, ejecutar HTML hostil o hidratar con información distinta a la del servidor. Este módulo convierte el proyecto final en una interfaz que falla de forma contenida, recupera con intención y conserva sus garantías entre cliente y servidor.
 
 **Servidor del módulo:** los temas 1 y 2 se ejecutan en `aurora-react` (`npm run dev`, `http://localhost:5173`; `npm test` usa el Vitest configurado en el módulo 0). Los temas 3 y 4 necesitan servidor y se ejecutan en el proyecto Next.js `app` del módulo 10 (`http://localhost:3000`).
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Diseñar estados de carga, error y recuperación**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **React en producción — resiliencia, accesibilidad y seguridad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Diseñar estados de carga, error y recuperación · Avanzado · 45 min
 
@@ -593,6 +598,19 @@ npm run build
 ```
 
 3. **Proyecto de ampliación:** toma una vista del proyecto Next.js con Server Component + formulario con `useActionState`, añade `ErrorBoundary` de recuperación con reintento y verifica el flujo completo sin JavaScript y con red lenta 3G.
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Diseñar estados de carga, error y recuperación**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **React en producción — resiliencia, accesibilidad y seguridad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al renderizar una lista editable con `key={index}`, al insertar un elemento al inicio los inputs conservan el texto de la fila anterior. ¿Por qué `key` debe ser un ID estable del dominio?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

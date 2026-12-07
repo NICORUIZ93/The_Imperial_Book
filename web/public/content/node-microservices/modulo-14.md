@@ -1,6 +1,11 @@
 # Módulo 14: Gobernanza, DDD, Strangler Fig y operación sostenible
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Gobernanza, DDD, Strangler Fig y operación sostenible**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **SLIs, SLOs, Error Budgets y alertas que sí merecen despertar a alguien**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Gobernanza, DDD, Strangler Fig y operación sostenible**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: SLIs, SLOs, Error Budgets y alertas que sí merecen despertar a alguien · Avanzado · 45 min
 
@@ -225,6 +230,19 @@ Checklist operativo listo
 **Respuesta esperada:** Porque npm ci instala las versiones exactas bloqueadas en package-lock.json de forma determinista y sin modificarlo
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **SLIs, SLOs, Error Budgets y alertas que sí merecen despertar a alguien**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Gobernanza, DDD, Strangler Fig y operación sostenible** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Los logs se escriben en texto plano sin `correlationId`, haciendo imposible rastrear una petición a través de 4 servicios.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

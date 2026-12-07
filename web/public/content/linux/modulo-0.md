@@ -1,6 +1,11 @@
 # Módulo 0: Tu primer contacto con la terminal Linux: sin miedo a la pantalla negra
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Tu primer contacto con la terminal Linux: sin miedo a la pantalla negra**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es la terminal y cómo saber siempre dónde estás (pwd, ls, cd)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tu primer contacto con la terminal Linux: sin miedo a la pantalla negra**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es la terminal y cómo saber siempre dónde estás (pwd, ls, cd) · Básico · 35 min
 
@@ -238,6 +243,19 @@ Ya tienes un log realista de Tienda Aurora listo para filtrar y analizar en los 
 **Respuesta esperada:** tail -f logs/aurora.log
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es la terminal y cómo saber siempre dónde estás (pwd, ls, cd)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Tu primer contacto con la terminal Linux: sin miedo a la pantalla negra** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script ejecuta `chmod 777 config.env` para 'que funcione rápido', exponiendo secretos de lectura/escritura a cualquier usuario del sistema.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

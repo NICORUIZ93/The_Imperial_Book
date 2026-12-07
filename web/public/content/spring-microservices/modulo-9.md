@@ -1,6 +1,11 @@
 # Módulo 9: API Gateway, patrón BFF y rate limiting de borde
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **API Gateway, patrón BFF y rate limiting de borde**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Construir gateway-service (:8080) con Spring Cloud Gateway**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **API Gateway, patrón BFF y rate limiting de borde**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Construir gateway-service (:8080) con Spring Cloud Gateway · Intermedio · 50 min
 
@@ -272,6 +277,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** Agregar y adaptar datos a medida de un cliente concreto (web o móvil), sin duplicar reglas de negocio de los microservicios de dominio
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Construir gateway-service (:8080) con Spring Cloud Gateway**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **API Gateway, patrón BFF y rate limiting de borde** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio A llama síncronamente al servicio B sin `timeout` ni `Circuit Breaker`; cuando B se ralentiza, A agota todos sus hilos y cae en cascada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -77,6 +77,7 @@ Calcula \(\lim_{x \to 3} (2x^2 - 4x + 5)\).
 Es un polinomio continuo: sustituimos directamente \(2(9) - 4(3) + 5 = \mathbf{11}\).
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Calcula \(\lim_{x \to -2} \dfrac{x^2 - 4}{x^2 + 5x + 6}\).
@@ -87,6 +88,7 @@ Calcula \(\lim_{x \to -2} \dfrac{x^2 - 4}{x^2 + 5x + 6}\).
 \[\lim_{x \to -2} \frac{(x-2)(x+2)}{(x+2)(x+3)} = \lim_{x \to -2} \frac{x-2}{x+3} = \frac{-4}{1} = \mathbf{-4}\]
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Para \(f(x) = \dfrac{\lvert x - 3\rvert}{x - 3}\), calcula \(\lim_{x \to 3^-} f(x)\), \(\lim_{x \to 3^+} f(x)\) y di si existe el límite bilateral.
@@ -97,6 +99,7 @@ Para \(f(x) = \dfrac{\lvert x - 3\rvert}{x - 3}\), calcula \(\lim_{x \to 3^-} f(
 Para \(x < 3\), \(\lvert x-3\rvert = -(x-3)\) \(\implies\) límite izquierdo \(\mathbf{-1}\). Para \(x > 3\), límite derecho \(\mathbf{+1}\). Como \(-1 \neq 1\), **el límite bilateral no existe**.
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Calcula \(\lim_{h \to 0} \dfrac{\sqrt{9 + h} - 3}{h}\).
@@ -108,6 +111,7 @@ Multiplicamos por \(\sqrt{9+h} + 3\):
 \[\lim_{h \to 0} \frac{(9 + h) - 9}{h(\sqrt{9+h} + 3)} = \lim_{h \to 0} \frac{1}{\sqrt{9+h} + 3} = \mathbf{\frac{1}{6}}\]
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Calcula \(\lim_{t \to \infty} \dfrac{5t^3 + 2t}{4t^3 - t^2 + 9}\).
@@ -118,6 +122,7 @@ Calcula \(\lim_{t \to \infty} \dfrac{5t^3 + 2t}{4t^3 - t^2 + 9}\).
 Dividiendo entre \(t^3\): \(\frac{5 + 0}{4 - 0 + 0} = \mathbf{\frac{5}{4}}\).
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 Calcula \(\lim_{x \to 2} \dfrac{\frac{1}{x} - \frac{1}{2}}{x - 2}\).
@@ -128,6 +133,7 @@ Calcula \(\lim_{x \to 2} \dfrac{\frac{1}{x} - \frac{1}{2}}{x - 2}\).
 \[\lim_{x \to 2} \frac{\frac{2 - x}{2x}}{x - 2} = \lim_{x \to 2} \frac{-(x-2)}{2x(x-2)} = \lim_{x \to 2} \frac{-1}{2x} = \mathbf{-\frac{1}{4}}\]
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Calcula \(\lim_{x \to \infty} \dfrac{4x - 1}{\sqrt{9x^2 + 5}}\.
@@ -138,6 +144,7 @@ Calcula \(\lim_{x \to \infty} \dfrac{4x - 1}{\sqrt{9x^2 + 5}}\.
 Para \(x > 0\), \(\sqrt{x^2} = x\). Dividiendo entre \(x\): \(\lim_{x\to\infty} \frac{4 - 1/x}{\sqrt{9 + 5/x^2}} = \mathbf{\frac{4}{3}}\).
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 Calcula \(\lim_{s \to 1} \dfrac{s^3 - 1}{s^2 - 1}\).

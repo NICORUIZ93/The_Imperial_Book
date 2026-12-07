@@ -1,6 +1,11 @@
 # Módulo 3: ConfigMaps, Secrets y configuración desacoplada de la imagen
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **ConfigMaps, Secrets y configuración desacoplada de la imagen**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **ConfigMaps: inyectar parámetros y archivos de configuración en Pods**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **ConfigMaps, Secrets y configuración desacoplada de la imagen**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: ConfigMaps: inyectar parámetros y archivos de configuración en Pods · Intermedio · 40 min
 
@@ -220,6 +225,19 @@ Guia envFrom lista
 **Respuesta esperada:** El archivo montado con subPath no recibe actualizaciones automáticas cuando cambia el ConfigMap
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **ConfigMaps: inyectar parámetros y archivos de configuración en Pods**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **ConfigMaps, Secrets y configuración desacoplada de la imagen** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Deployment` no define `readinessProbe` y recibe tráfico HTTP antes de que la aplicación termine de conectar a la base de datos, devolviendo errores 502/503 al usuario.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

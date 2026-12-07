@@ -1,6 +1,11 @@
 # Módulo 3: Resumir datos con agregaciones: COUNT, SUM, AVG, GROUP BY y HAVING
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Resumir datos con agregaciones: COUNT, SUM, AVG, GROUP BY y HAVING**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Funciones de agregación: COUNT, SUM, AVG, MIN y MAX**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Resumir datos con agregaciones: COUNT, SUM, AVG, GROUP BY y HAVING**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Funciones de agregación: COUNT, SUM, AVG, MIN y MAX · Intermedio · 45 min
 
@@ -219,6 +224,19 @@ Tecnologia  3     35
 **Respuesta esperada:** WHERE filtra filas individuales antes de agrupar y HAVING filtra grupos ya agregados después de GROUP BY
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Funciones de agregación: COUNT, SUM, AVG, MIN y MAX**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Resumir datos con agregaciones: COUNT, SUM, AVG, GROUP BY y HAVING** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una consulta filtra `WHERE fecha_baja = NULL` y devuelve 0 filas aunque hay decenas de registros sin fecha de baja. ¿Por qué `= NULL` siempre evalúa a `UNKNOWN` frente a `IS NULL`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

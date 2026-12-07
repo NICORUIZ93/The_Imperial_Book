@@ -1,8 +1,13 @@
 # Módulo 2: Signals — el nuevo modelo de reactividad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Signals — el nuevo modelo de reactividad**, comprobando su comportamiento con pruebas reproducibles.
+
 Cada tema verifica su garantía con espías reales contando invocaciones: memoización real de `computed()`, detección real de mutación in-place vs referencia nueva, los puentes oficiales `toSignal`/`toObservable`, y la precisión real del grafo de dependencias que hace viable eliminar Zone.js.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **signal(), computed() y effect()**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Signals — el nuevo modelo de reactividad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: signal(), computed() y effect() · Básico · 35 min
 
@@ -695,6 +700,19 @@ Cancela automáticamente la petición anterior en curso de `'c-1'` antes de inic
 **Respuesta esperada:** Cancela la petición anterior en curso
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **signal(), computed() y effect()**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Signals — el nuevo modelo de reactividad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un componente con `ChangeDetectionStrategy.OnPush` muta `this.lista.push(nuevo)` sin crear una nueva referencia ni usar `signal`. ¿Por qué la vista no se actualiza?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

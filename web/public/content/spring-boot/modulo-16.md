@@ -1,6 +1,11 @@
 # Módulo 16: Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Prevenir BOLA/IDOR con @EnableMethodSecurity y @PreAuthorize por propietario**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Prevenir BOLA/IDOR con @EnableMethodSecurity y @PreAuthorize por propietario · Avanzado · 50 min
 
@@ -273,6 +278,19 @@ Configuración de producción endurecida y libre de secretos en código
 **Respuesta esperada:** include-stacktrace: never e include-message: never
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Prevenir BOLA/IDOR con @EnableMethodSecurity y @PreAuthorize por propietario**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un método `@Transactional` captura la excepción `RuntimeException` con `try/catch` sin relanzarla ni marcar rollback, y los cambios parciales quedan guardados. Explica por qué.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

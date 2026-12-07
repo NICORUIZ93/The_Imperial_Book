@@ -1,11 +1,16 @@
 # Módulo 10: Post-explotación y escalada de privilegios en Linux
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Post-explotación y escalada de privilegios en Linux**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Realizar enumeración local ordenada (usuario, grupos, `sudo -l`, procesos, red interna y tareas `cron`).
 - Identificar vectores clásicos de escalada de privilegios en Linux: SUID innecesario, `sudo` permisivo y permisos débiles.
 - Aplicar el principio de mínimo privilegio para cerrar cada vector auditado.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Enumeración local y auditoría de vectores SUID, sudoers y cron**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Post-explotación y escalada de privilegios en Linux**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Enumeración local y auditoría de vectores SUID, sudoers y cron · Avanzado · 50 min
 

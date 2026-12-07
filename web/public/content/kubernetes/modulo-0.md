@@ -1,6 +1,11 @@
 # Módulo 0: Qué es Kubernetes y tu primer Pod desde cero
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es Kubernetes y tu primer Pod desde cero**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es Kubernetes explicado simple (el director de orquesta de tus contenedores)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es Kubernetes y tu primer Pod desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es Kubernetes explicado simple (el director de orquesta de tus contenedores) · Básico · 40 min
 
@@ -252,6 +257,19 @@ Si un Pod entra en `CrashLoopBackOff`, ¿qué comando te muestra la salida de er
 **Respuesta esperada:** kubectl logs <pod> --previous
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es Kubernetes explicado simple (el director de orquesta de tus contenedores)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Qué es Kubernetes y tu primer Pod desde cero** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Deployment` no define `readinessProbe` y recibe tráfico HTTP antes de que la aplicación termine de conectar a la base de datos, devolviendo errores 502/503 al usuario.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

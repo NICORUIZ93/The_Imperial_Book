@@ -61,6 +61,7 @@ Calcula \(\int_1^3 (3x^2 - 2x + 1)\,dx\).
 \(\bigl[x^3 - x^2 + x\bigr]_1^3 = (27 - 9 + 3) - (1 - 1 + 1) = 21 - 1 = \mathbf{20}\).
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Calcula \(\int_0^2 4e^{-0.5 t}\,dt\).
@@ -71,6 +72,7 @@ Calcula \(\int_0^2 4e^{-0.5 t}\,dt\).
 \(\bigl[-8e^{-0.5t}\bigr]_0^2 = -8e^{-1} - (-8) = \mathbf{8(1 - e^{-1}) \approx 5.057}\).
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Halla el valor medio de \(f(x) = x^2\) en \([0, 3]\).
@@ -81,6 +83,7 @@ Halla el valor medio de \(f(x) = x^2\) en \([0, 3]\).
 \(f_{\text{med}} = \frac{1}{3-0}\int_0^3 x^2\,dx = \frac{1}{3}\bigl[\frac{x^3}{3}\bigr]_0^3 = \mathbf{3}\).
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Calcula el área encerrada entre \(y = x\) e \(y = x^2\).
@@ -91,6 +94,7 @@ Calcula el área encerrada entre \(y = x\) e \(y = x^2\).
 Cortes en \(x=0\) y \(x=1\). \(A = \int_0^1 (x - x^2)\,dx = \bigl[\frac{x^2}{2} - \frac{x^3}{3}\bigr]_0^1 = \mathbf{\frac{1}{6}}\).
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Si la potencia instantánea es \(p(t) = 10\operatorname{sen}(\pi t)\,\text{W}\) para \(t \in [0, 1]\,\text{s}\), calcula la energía total \(E = \int_0^1 p(t)\,dt\).
@@ -101,6 +105,7 @@ Si la potencia instantánea es \(p(t) = 10\operatorname{sen}(\pi t)\,\text{W}\) 
 \(E = \bigl[-\frac{10}{\pi}\cos(\pi t)\bigr]_0^1 = -\frac{10}{\pi}(-1 - 1) = \mathbf{\frac{20}{\pi} \approx 6.366\,\text{J}}\).
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 Calcula \(\dfrac{d}{dx}\int_2^x \sqrt{t^3 + 1}\,dt\).
@@ -111,6 +116,7 @@ Calcula \(\dfrac{d}{dx}\int_2^x \sqrt{t^3 + 1}\,dt\).
 Por el Teorema Fundamental del Cálculo parte 1: \(\mathbf{\sqrt{x^3 + 1}}\).
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Calcula el valor RMS de una señal que vale \(10\,\text{V}\) durante \(0 \le t < 2\,\text{ms}\) y \(0\,\text{V}\) durante \(2 \le t < 8\,\text{ms}\) (periodo \(T = 8\,\text{ms}\)).
@@ -121,6 +127,7 @@ Calcula el valor RMS de una señal que vale \(10\,\text{V}\) durante \(0 \le t <
 \[V_{\text{rms}} = \sqrt{\frac{1}{8}\int_0^2 10^2\,dt} = \sqrt{\frac{200}{8}} = \sqrt{25} = \mathbf{5\,\text{V}}\]
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 Calcula el área total (no el valor neto) limitada por \(y = \operatorname{sen} x\) y el eje \(x\) en \([0, 2\pi]\).

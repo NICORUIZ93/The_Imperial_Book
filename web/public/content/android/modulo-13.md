@@ -1,5 +1,7 @@
 # Módulo 13: Android profesional — privacidad, datos, escala e identidad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Android profesional — privacidad, datos, escala e identidad**, comprobando su comportamiento con pruebas reproducibles.
+
 Este módulo cubre seis huecos detectados al contrastar el track completo con Android
 Basics with Compose, las guías de calidad de Google, temarios actuales por proyectos
 y libros modernos de Kotlin/Compose. Continúa sobre `aurora-android`; cada tema deja
@@ -8,6 +10,9 @@ una evidencia independiente y termina integrándose en RutaFlow.
 **Dependencias de este módulo** (catálogo del Módulo 0, Tema 3), dentro de `dependencies { }` de `app/build.gradle.kts`: Tema 2, `implementation(libs.androidx.datastore.preferences)`; Tema 3, `implementation(libs.androidx.paging.runtime)` e `implementation(libs.androidx.paging.compose)`; Tema 4, `implementation(platform(libs.firebase.bom))` e `implementation(libs.firebase.messaging)`, más el plugin `alias(libs.plugins.google.services)` (raíz con `apply false`) y el `google-services.json` de tu proyecto de Firebase en `app/`; Tema 6, `implementation(libs.androidx.credentials)` e `implementation(libs.androidx.credentials.play.services.auth)`; Tema 7, `implementation(libs.play.integrity)`.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Permisos en tiempo de ejecución y alternativas sin permiso**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Android profesional — privacidad, datos, escala e identidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Permisos en tiempo de ejecución y alternativas sin permiso · Avanzado · 45 min
 
@@ -619,6 +624,19 @@ Observa la función `decidir(veredicto, hashEsperado)` en el servidor. ¿Qué `D
 **Respuesta esperada:** (1) `VERIFICAR_EXTRA`, (2) `RECHAZAR`, (3) `RECHAZAR`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Permisos en tiempo de ejecución y alternativas sin permiso**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Android profesional — privacidad, datos, escala e identidad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una petición de red o consulta Room se ejecuta en el hilo principal (`Main`), congelando la UI y disparando un `NetworkOnMainThreadException` o ANR.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

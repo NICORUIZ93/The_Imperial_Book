@@ -1,6 +1,11 @@
 # Módulo 5: Formularios reactivos y template-driven
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Formularios reactivos y template-driven**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Reactive Forms — FormGroup y FormControl**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Formularios reactivos y template-driven**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Reactive Forms — FormGroup y FormControl · Intermedio · 45 min
 
@@ -737,6 +742,19 @@ En `FormularioEntrega`, ¿qué sucede con `registrada()` y con `formulario.guia(
 **Respuesta esperada:** `submission.action` no se ejecuta (por lo que `registrada()` permanece `null`), pero `[formRoot]` marca automáticamente todos los campos como tocados (`formulario.guia().touched()` pasa a `true`) para que los mensajes de error en `@if (...touched() && ...invalid())` se hagan visibles de inmediato.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Reactive Forms — FormGroup y FormControl**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Formularios reactivos y template-driven** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un componente con `ChangeDetectionStrategy.OnPush` muta `this.lista.push(nuevo)` sin crear una nueva referencia ni usar `signal`. ¿Por qué la vista no se actualiza?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

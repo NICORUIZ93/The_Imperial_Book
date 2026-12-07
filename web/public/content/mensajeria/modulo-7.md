@@ -1,6 +1,11 @@
 # Módulo 7: Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **El problema del Dual-Write: por qué «guardar en BD y luego publicar» falla**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: El problema del Dual-Write: por qué «guardar en BD y luego publicar» falla · Intermedio · 40 min
 
@@ -228,6 +233,19 @@ Checklist Outbox listo
 **Respuesta esperada:** La edad del evento pendiente más antiguo (outbox_lag_seconds) o el crecimiento sostenido de filas con publicado = false
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **El problema del Dual-Write: por qué «guardar en BD y luego publicar» falla**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un productor reintenta enviar el mismo evento por timeout sin clave de idempotencia y el consumidor cobra dos veces al cliente.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

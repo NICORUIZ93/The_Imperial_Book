@@ -1,11 +1,16 @@
 # Módulo 15: Respuesta a incidentes, informática forense y Capstone Purple Team
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Respuesta a incidentes, informática forense y Capstone Purple Team**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Ejecutar las 6 fases PICERL de respuesta a incidentes evitando el error fatal de apagar la máquina comprometida.
 - Preservar evidencias digitales con integridad verificable (hashes SHA-256 y cadena de custodia).
 - Completar el Capstone Purple Team uniendo ataque controlado, detección SOC, contención y reporte.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Respuesta a incidentes (PICERL), preservación forense y Capstone Purple Team**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Respuesta a incidentes, informática forense y Capstone Purple Team**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Respuesta a incidentes (PICERL), preservación forense y Capstone Purple Team · Experto · 60 min
 

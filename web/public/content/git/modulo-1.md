@@ -1,6 +1,11 @@
 # Módulo 1: Inspeccionar cambios e historial: status, diff, log y show
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Inspeccionar cambios e historial: status, diff, log y show**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Leer cambios línea por línea con git diff y git diff --staged**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Inspeccionar cambios e historial: status, diff, log y show**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Leer cambios línea por línea con git diff y git diff --staged · Básico · 40 min
 
@@ -211,6 +216,19 @@ Un mensaje con prefijo `docs:` comunica de inmediato que solo cambió documentac
 **Respuesta esperada:** Cuando ese commit ya fue subido (push) a una rama compartida con otros miembros del equipo
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Leer cambios línea por línea con git diff y git diff --staged**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Inspeccionar cambios e historial: status, diff, log y show** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se sube un archivo `.env` con credenciales en un commit y luego se borra en el commit siguiente pensando que desapareció. ¿Por qué sigue visible en el historial de Git?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

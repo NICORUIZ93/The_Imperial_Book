@@ -1,6 +1,11 @@
 # Módulo 0: Qué es TypeScript y tu primer archivo tipado desde cero
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es TypeScript y tu primer archivo tipado desde cero**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Por qué existe TypeScript (explicado simple) y tu carpeta del curso**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es TypeScript y tu primer archivo tipado desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Por qué existe TypeScript (explicado simple) y tu carpeta del curso · Básico · 40 min
 
@@ -276,6 +281,19 @@ CAF-001 - Cafe Origen ($14.90) [Regular]
 **Respuesta esperada:** Porque ?? solo usa el valor por defecto ante null o undefined y respeta el 0, mientras || trata 0 como falsy
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Por qué existe TypeScript (explicado simple) y tu carpeta del curso**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Qué es TypeScript y tu primer archivo tipado desde cero** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien tipa la respuesta de una API como `any` para quitar un error del compilador y en producción `res.user.name.toUpperCase()` lanza `TypeError`. ¿Cómo lo evitas con `unknown` y un *type guard*?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

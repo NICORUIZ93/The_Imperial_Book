@@ -1,6 +1,11 @@
 # Módulo 1: Operadores, control de flujo y funciones
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Operadores, control de flujo y funciones**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Control de flujo — if, switch y loops**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Operadores, control de flujo y funciones**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Control de flujo — if, switch y loops · Básico · 30 min
 
@@ -528,6 +533,19 @@ node src/legado.cjs
 **Respuesta esperada:** Se reescribe como `total(...cargos) { consultas += 1; return cargos.reduce((suma, cargo) => suma + cargo, 0); }`; en un módulo ES (`.mjs`) cada archivo tiene su propio ámbito aislado, por lo que `let consultas = 0` ya es privado si no se exporta.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Control de flujo — if, switch y loops**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Operadores, control de flujo y funciones** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucle `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i), 10)` imprime `3, 3, 3`. ¿Qué cambia si reemplazas `var` por `let` y por qué?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

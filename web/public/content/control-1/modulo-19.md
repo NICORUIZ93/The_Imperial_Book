@@ -2,6 +2,11 @@
 
 Vas a diseñar compensadores con la condición de ángulo del lugar de raíces y a implementarlos con redes RC y op-amps.
 
+**Objetivo:** Diseñar compensadores de adelanto y atraso de fase en el plano \(s\) para corregir el régimen transitorio o el error en estado estacionario.
+
+#### Problema de apertura
+El lugar de las raíces actual ni siquiera pasa por tu zona de polos deseada. ¿Cómo añades un polo y un cero para doblar las ramas hacia el semiplano izquierdo (adelanto) o multiplicar \(K_v\) sin arruinar los polos dominantes (atraso)?
+
 ### Tema 1: Compensador de adelanto
 
 Un adelanto tiene la forma

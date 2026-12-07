@@ -77,6 +77,7 @@ Calcula \(\int (6x^2 - 4x + 7)\,dx\).
 \(\mathbf{2x^3 - 2x^2 + 7x + C}\).
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Calcula \(\int \left(\frac{3}{x^2} + 4\sqrt{x}\right)\,dx\).
@@ -87,6 +88,7 @@ Calcula \(\int \left(\frac{3}{x^2} + 4\sqrt{x}\right)\,dx\).
 \[\int (3x^{-2} + 4x^{1/2})\,dx = \mathbf{-\frac{3}{x} + \frac{8}{3}x^{3/2} + C}\]
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Calcula \(\int (5e^{-2t} + 3\cos(4t))\,dt\).
@@ -97,6 +99,7 @@ Calcula \(\int (5e^{-2t} + 3\cos(4t))\,dt\).
 \[\mathbf{-\frac{5}{2}e^{-2t} + \frac{3}{4}\operatorname{sen}(4t) + C}\]
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Calcula \(\int \dfrac{x^3 - 2x + 5}{x}\,dx\).
@@ -107,6 +110,7 @@ Calcula \(\int \dfrac{x^3 - 2x + 5}{x}\,dx\).
 Separamos término a término: \(\int (x^2 - 2 + \frac{5}{x})\,dx = \mathbf{\frac{x^3}{3} - 2x + 5\ln\lvert x\rvert + C}\).
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Una partícula tiene aceleración \(a(t) = 6t - 2\,\text{m/s}^2\), con \(v(0) = 4\,\text{m/s}\) y \(s(0) = 1\,\text{m}\). Halla \(s(t)\).
@@ -117,6 +121,7 @@ Una partícula tiene aceleración \(a(t) = 6t - 2\,\text{m/s}^2\), con \(v(0) = 
 \[v(t) = 3t^2 - 2t + 4, \qquad s(t) = \mathbf{t^3 - t^2 + 4t + 1}\]
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 Calcula \(\int (2x + 1)(x - 3)\,dx\).
@@ -127,6 +132,7 @@ Calcula \(\int (2x + 1)(x - 3)\,dx\).
 Expandimos: \(\int (2x^2 - 5x - 3)\,dx = \mathbf{\frac{2}{3}x^3 - \frac{5}{2}x^2 - 3x + C}\).
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Halla \(f(x)\) sabiendo que \(f'(x) = \dfrac{4}{x} - 3e^x\) (\(x>0\)) y \(f(1) = 2\).
@@ -137,6 +143,7 @@ Halla \(f(x)\) sabiendo que \(f'(x) = \dfrac{4}{x} - 3e^x\) (\(x>0\)) y \(f(1) =
 \(f(x) = 4\ln x - 3e^x + C\). \(f(1) = 0 - 3e + C = 2 \implies C = 2 + 3e\). **Respuesta:** \(\mathbf{f(x) = 4\ln x - 3e^x + 2 + 3e}\).
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 Un inductor de \(L = 0.25\,\text{H}\) con \(i_L(0) = 2\,\text{A}\) recibe \(v_L(t) = 5\cos(10t)\,\text{V}\). Halla \(i_L(t) = \frac{1}{L}\int v_L\,dt\).

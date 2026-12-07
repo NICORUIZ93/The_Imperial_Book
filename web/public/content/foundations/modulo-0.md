@@ -1,5 +1,7 @@
 # Módulo 0: Cómo funciona tu entorno de desarrollo
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Cómo funciona tu entorno de desarrollo**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **JDK 25** (Eclipse Temurin LTS en `adoptium.net`) y **Visual Studio Code** con la extensión *Extension Pack for Java*.
@@ -7,6 +9,9 @@
 - No necesitas crear ninguna carpeta todavía: en la Capa 2 del Tema 1 crearemos juntos `~/labs/foundations/aurora-base` y comprobaremos tu instalación.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Computador, sistema operativo, programa y proceso**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Cómo funciona tu entorno de desarrollo**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Computador, sistema operativo, programa y proceso · Básico · 50 min
 
@@ -133,6 +138,7 @@ Carpeta: .../primera-sesion
 Si ejecutas `java Entorno.java` dos veces seguidas, ¿el número de `PID actual` impreso en pantalla será idéntico o distinto?
 
 **Respuesta esperada:** distinto
+
 </details>
 
 ### Tema 2: Del archivo fuente al programa en ejecución · Básico · 45 min
@@ -201,6 +207,7 @@ Ahora quita temporalmente el `;` final de la línea 2, guarda y vuelve a ejecuta
 Si te falta un punto y coma (`;`) en la línea 5, pero la línea 2 tiene `IO.println("Inicio");`, ¿se imprime `"Inicio"` antes de detenerse?
 
 **Respuesta esperada:** No|no se imprime
+
 </details>
 
 ### Tema 3: Archivos, carpetas y rutas sin perderse · Básico · 45 min
@@ -265,6 +272,7 @@ ls
 Si estás en `/home/ana/proyectos/web`, ¿a qué ruta exacta apunta el comando `cd ..`?
 
 **Respuesta esperada:** /home/ana/proyectos
+
 </details>
 
 ### Tema 4: Cómo leer un comando antes de ejecutarlo · Básico · 45 min
@@ -332,6 +340,7 @@ Salida tras error: 1
 Por convención universal en terminales UNIX, Linux, macOS y pipelines CI/CD, ¿qué número exacto de código de salida (`$?`) indica que un comando terminó **sin errores**?
 
 **Respuesta esperada:** 0
+
 </details>
 
 ### Tema 5: Primer programa, primer error y primera evidencia · Básico · 45 min
@@ -404,6 +413,7 @@ Si envías `"abc"`, verás: `Exception in thread "main" java.lang.NumberFormatEx
 Al pasar `"abc"` a `Integer.parseInt("abc")`, ¿qué nombre exacto de excepción lanza Java en ejecución?
 
 **Respuesta esperada:** NumberFormatException
+
 </details>
 
 ### Tema 6: VS Code, comandos y atajos comprobables · Básico · 45 min
@@ -468,6 +478,7 @@ cat .vscode/settings.json
 En VS Code, ¿qué valor de la propiedad `"files.autoSave"` guarda tus cambios automáticamente tras unos milisegundos sin tener que pulsar `Ctrl+S` / `Cmd+S`?
 
 **Respuesta esperada:** afterDelay
+
 </details>
 
 ## Construcción guiada del capítulo
@@ -478,6 +489,19 @@ Cierra tu primera carpeta `primera-sesion` verificando que puedes demostrar por 
 1. Ejecutar `java Entorno.java` y señalar cuál es su `PID` actual y su carpeta (`pwd`).
 2. Provocar un error de compilación y un `NumberFormatException` leyendo en ambos qué línea exacta señaló Java.
 3. Escribir un `README.md` de 5 líneas con el comando que corriste, su salida real y la corrección del error provocado.
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Computador, sistema operativo, programa y proceso**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Cómo funciona tu entorno de desarrollo** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un formulario calcula totales sumando precios como texto (`'10' + '5' = '105'`) en lugar de convertir y validar tipos numéricos.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

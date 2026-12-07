@@ -1,11 +1,16 @@
 # Módulo 4: Criptografía aplicada: hashes SHA-256, cifrado simétrico/asimétrico y firmas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Criptografía aplicada: hashes SHA-256, cifrado simétrico/asimétrico y firmas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Objetivos de aprendizaje
 - Comprobar el efecto avalancha de un hash SHA-256 y su uso en integridad y forense.
 - Demostrar por qué Base64 es solo codificación (reversible sin clave) y nunca seguridad.
 - Diferenciar cifrado simétrico (AES-GCM), asimétrico (RSA/Ed25519) y códigos HMAC.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **SHA-256, Base64 (falsa seguridad), HMAC y clave simétrica vs asimétrica**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Criptografía aplicada: hashes SHA-256, cifrado simétrico/asimétrico y firmas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: SHA-256, Base64 (falsa seguridad), HMAC y clave simétrica vs asimétrica · Básico · 45 min
 

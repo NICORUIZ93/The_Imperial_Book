@@ -1,6 +1,11 @@
 # Módulo 1: Patrones base de comunicación: Point-to-Point, Pub/Sub y Competing Consumers
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Patrones base de comunicación: Point-to-Point, Pub/Sub y Competing Consumers**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Point-to-Point (Cola de tareas) y Competing Consumers para escalar trabajo**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Patrones base de comunicación: Point-to-Point, Pub/Sub y Competing Consumers**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Point-to-Point (Cola de tareas) y Competing Consumers para escalar trabajo · Básico · 40 min
 
@@ -234,6 +239,19 @@ Matriz broker lista
 **Respuesta esperada:** Retener los eventos durante un período configurable permitiendo que múltiples consumidores independientes lean el historial o hagan replay rebobinando su offset
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Point-to-Point (Cola de tareas) y Competing Consumers para escalar trabajo**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Patrones base de comunicación: Point-to-Point, Pub/Sub y Competing Consumers** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un productor reintenta enviar el mismo evento por timeout sin clave de idempotencia y el consumidor cobra dos veces al cliente.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

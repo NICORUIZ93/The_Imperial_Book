@@ -1,6 +1,11 @@
 # Módulo 4: Identidad y acceso con IAM
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Identidad y acceso con IAM**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Principio de mínimo privilegio**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Identidad y acceso con IAM**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Principio de mínimo privilegio · Avanzado · 30 min
 
@@ -308,6 +313,19 @@ Tras comprobar que `$OLD_KEY` figura con `Status: Inactive` y `$NEW_KEY` con `St
 **Respuesta esperada:** `list-access-keys` muestra únicamente una entrada en `AccessKeyMetadata`, correspondiente a `$NEW_KEY` con `"Status": "Active"`, dejando libre el segundo cupo para la siguiente rotación programada.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Principio de mínimo privilegio**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Identidad y acceso con IAM** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se otorga permiso `AdministratorAccess` (`*:*`) a una función o instancia cuando solo necesitaba leer un bucket concreto (violando mínimo privilegio).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,8 +1,13 @@
 # Módulo 2: Networking compartido con Ktor Client
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Networking compartido con Ktor Client**, comprobando su comportamiento con pruebas reproducibles.
+
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria, contra un servidor HTTP real —no una simulación— para que cada afirmación sobre networking sea verificable, no solo descrita.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Ktor Client multiplataforma**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Networking compartido con Ktor Client**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Ktor Client multiplataforma · Avanzado · 30 min
 
@@ -572,6 +577,19 @@ Buscará `"recipient_pin"`, porque `@SerialName` sobrescribe el nombre de la pro
 **Respuesta esperada:** recipient_pin
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Ktor Client multiplataforma**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Networking compartido con Ktor Client** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se duplica lógica de validación de negocio en `androidMain` e `iosMain` en lugar de centralizarla y testearla en `commonMain`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

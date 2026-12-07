@@ -1,8 +1,13 @@
 # Módulo 16: Proyecto integrador — aplicación standalone completa
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto integrador — aplicación standalone completa**, comprobando su comportamiento con pruebas reproducibles.
+
 Cada tema verifica su garantía con pruebas de integración reales: `RouterTestingHarness` oficial de Angular navegando rutas realmente protegidas, la identidad singleton real de un store inyectado en dos componentes distintos, y `HttpTestingController` real interceptando la petición HTTP genuina de `TareasStore`.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Estructura del proyecto integrador**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto integrador — aplicación standalone completa**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Estructura del proyecto integrador · Avanzado · 45 min
 
@@ -322,6 +327,19 @@ Primero `httpMock.expectOne('/api/tareas')` captura la única petición esperada
 **Respuesta esperada:** expectOne, flush y verify()
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Estructura del proyecto integrador**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto integrador — aplicación standalone completa** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un componente se suscribe manualmente a un `Observable` HTTP/intervalo sin `takeUntilDestroyed()` y al navegar fuera sigue ejecutándose en segundo plano. ¿Qué fuga produce y cómo la evitas?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

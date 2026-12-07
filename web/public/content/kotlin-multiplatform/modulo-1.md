@@ -1,8 +1,13 @@
 # Módulo 1: Lógica de negocio compartida
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Lógica de negocio compartida**, comprobando su comportamiento con pruebas reproducibles.
+
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria — modelos de dominio, repositorios con interfaz común, inyección de dependencias con Koin, y modelado explícito de errores son la base de cualquier capa de dominio compartida entre Android e iOS.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Modelos de dominio y casos de uso**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Lógica de negocio compartida**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Modelos de dominio y casos de uso · Avanzado · 35 min
 
@@ -571,6 +576,19 @@ Avanzado. En `class Oferta(private val venceEnMs: Long, private val ahoraMs: () 
 **Respuesta esperada:** false
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Modelos de dominio y casos de uso**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Lógica de negocio compartida** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un flujo de corrutina compartido expone un `Flow` sin adaptarlo al ciclo de vida o concurrencia segura al cruzar la frontera hacia Swift/iOS.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 5: Seguridad Web: XSS, CSP, CSRF, CORS y cabeceras HTTP defensivas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Seguridad Web: XSS, CSP, CSRF, CORS y cabeceras HTTP defensivas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **XSS (Cross-Site Scripting) y cómo Content-Security-Policy (CSP) detiene scripts inyectados**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad Web: XSS, CSP, CSRF, CORS y cabeceras HTTP defensivas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: XSS (Cross-Site Scripting) y cómo Content-Security-Policy (CSP) detiene scripts inyectados · Intermedio · 40 min
 
@@ -216,6 +221,19 @@ Tienes el diccionario exacto de cabeceras defensivas listo para aplicar en Node,
 **Respuesta esperada:** Impide que el navegador adivine el tipo MIME de un archivo y ejecute accidentalmente como JavaScript un archivo subido como texto o imagen
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **XSS (Cross-Site Scripting) y cómo Content-Security-Policy (CSP) detiene scripts inyectados**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Seguridad Web: XSS, CSP, CSRF, CORS y cabeceras HTTP defensivas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un JWT se acepta sin validar la firma o permitiendo `alg: none` en bibliotecas mal configuradas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

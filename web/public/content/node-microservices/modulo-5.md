@@ -1,6 +1,11 @@
 # Módulo 5: Caché distribuida, locks y sesiones stateless con Redis en Node.js
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Caché distribuida, locks y sesiones stateless con Redis en Node.js**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Patrón Cache-Aside con Redis, TTL y jitter en Node.js**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Caché distribuida, locks y sesiones stateless con Redis en Node.js**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Patrón Cache-Aside con Redis, TTL y jitter en Node.js · Intermedio · 45 min
 
@@ -103,6 +108,7 @@ node node-catalogo/cache-aside.mjs
 Ejecuta `node node-catalogo/cache-aside.mjs` y comprueba qué valor imprime para `primera` y `segunda`.
 
 **Respuesta esperada:** `{ primera: 'postgres', segunda: 'redis' }`
+
 </details>
 
 ### Tema 2: Locks distribuidos seguros (SET NX PX + token de propiedad) · Intermedio · 45 min
@@ -202,6 +208,7 @@ node node-pedidos/lock-distribuido.mjs
 Ejecuta `node node-pedidos/lock-distribuido.mjs` y comprueba qué ocurre con las dos réplicas simultáneas (`a` y `b`) y si el lock queda limpio al terminar.
 
 **Respuesta esperada:** `a.ejecutado` es `true` (`COBRADO`), `b.ejecutado` es `false` (`LOCK_OCUPADO`) y `lockLimpio` es `true`.
+
 </details>
 
 ### Tema 3: Escalado horizontal stateless e invalidación segura · Intermedio · 30 min
@@ -268,7 +275,21 @@ docker compose -f node-catalogo/compose-redis.yaml config --services
 Valida el archivo con `docker compose -f node-catalogo/compose-redis.yaml config --services` y verifica qué política de expulsión de memoria se configuró para el caché.
 
 **Respuesta esperada:** El comando devuelve `redis-cache` y la política configurada es `allkeys-lru`.
+
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Patrón Cache-Aside con Redis, TTL y jitter en Node.js**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Caché distribuida, locks y sesiones stateless con Redis en Node.js** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Los logs se escriben en texto plano sin `correlationId`, haciendo imposible rastrear una petición a través de 4 servicios.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 23: Analítica de datos con Athena y Glue
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Analítica de datos con Athena y Glue**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Data lake y Glue Catalog**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Analítica de datos con Athena y Glue**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Data lake y Glue Catalog · Avanzado · 45 min
 
@@ -198,6 +203,19 @@ Ejecuta dos consultas sobre tus datos históricos y compara `DataScannedInBytes`
 **Respuesta esperada:** `QueryExecution.Statistics.DataScannedInBytes` reporta un volumen estrictamente menor en la consulta con filtro de partición (y aún menor al seleccionar solo `conductorId` en formato Parquet) frente al `SELECT *` completo, demostrando cómo *partition pruning* y el almacenamiento columnar reducen directamente el costo por TB escaneado en Athena.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Data lake y Glue Catalog**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Analítica de datos con Athena y Glue** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+No se configuran presupuestos ni alertas de facturación, y un bucle o recurso olvidado multiplica la factura mensual.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

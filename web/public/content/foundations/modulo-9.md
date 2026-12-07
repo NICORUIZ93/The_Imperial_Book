@@ -1,5 +1,7 @@
 # Módulo 9: Matemáticas discretas, lógica y probabilidad para software
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Matemáticas discretas, lógica y probabilidad para software**, comprobando su comportamiento con pruebas reproducibles.
+
 Las matemáticas de este módulo no son una colección de fórmulas para memorizar. Son un lenguaje para decir exactamente
 qué debe ocurrir, detectar contradicciones, justificar algoritmos y distinguir una mejora real de una coincidencia.
 Cada idea llega en tres formas: en español, en símbolos y en un programa de Java que la calcula o la comprueba.
@@ -21,6 +23,9 @@ Al terminar este módulo podrás:
 5. Proyecto 9: cuaderno de propiedades, grafos y evidencia.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Lógica para especificar antes de programar**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Matemáticas discretas, lógica y probabilidad para software**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Lógica para especificar antes de programar · Avanzado · 70 min
 
@@ -1898,6 +1903,19 @@ Otra persona clona la carpeta, ejecuta `./gradlew test` (que descarga jqwik) y c
 mismas salidas exactas, salvo los tiempos, y puede seguir cada conclusión desde el dato que la respalda.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Lógica para especificar antes de programar**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Matemáticas discretas, lógica y probabilidad para software** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un formulario calcula totales sumando precios como texto (`'10' + '5' = '105'`) en lugar de convertir y validar tipos numéricos.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

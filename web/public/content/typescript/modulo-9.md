@@ -1,6 +1,11 @@
 # Módulo 9: Proyecto final master TypeScript: librería de dominio Tienda Aurora 100 % strict
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final master TypeScript: librería de dominio Tienda Aurora 100 % strict**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Ensamblar el punto de entrada maestro src/index.ts uniendo todo el dominio**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final master TypeScript: librería de dominio Tienda Aurora 100 % strict**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Ensamblar el punto de entrada maestro src/index.ts uniendo todo el dominio · Avanzado · 50 min
 
@@ -237,6 +242,19 @@ Auditoria TypeScript: 0 any, 0 errores, tests en verde
 **Respuesta esperada:** Porque @ts-expect-error falla si la línea deja de producir error, evitando supresiones obsoletas olvidadas
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Ensamblar el punto de entrada maestro src/index.ts uniendo todo el dominio**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final master TypeScript: librería de dominio Tienda Aurora 100 % strict** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien tipa la respuesta de una API como `any` para quitar un error del compilador y en producción `res.user.name.toUpperCase()` lanza `TypeError`. ¿Cómo lo evitas con `unknown` y un *type guard*?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

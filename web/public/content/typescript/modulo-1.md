@@ -1,6 +1,11 @@
 # Módulo 1: Uniones discriminadas, tipos literales y Narrowing seguro
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Uniones discriminadas, tipos literales y Narrowing seguro**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Tipos literales y Uniones discriminadas (Discriminated Unions)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Uniones discriminadas, tipos literales y Narrowing seguro**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Tipos literales y Uniones discriminadas (Discriminated Unions) · Básico · 45 min
 
@@ -273,6 +278,19 @@ $14.90
 **Respuesta esperada:** Valida que los valores cumplan el contrato sin perder las claves literales exactas inferidas del objeto
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Tipos literales y Uniones discriminadas (Discriminated Unions)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Uniones discriminadas, tipos literales y Narrowing seguro** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una interfaz define `id?: string` y el código hace `id!.trim()` asumiendo que siempre viene. ¿Qué riesgo oculta el operador `!` y cómo lo resuelves de forma segura?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

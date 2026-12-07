@@ -1,6 +1,11 @@
 # Módulo 6: Networking y APIs REST con Dio, JSON seguro y errores tipados
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Networking y APIs REST con Dio, JSON seguro y errores tipados**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Configurar Dio con BaseOptions, timeouts reales e interceptores**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Networking y APIs REST con Dio, JSON seguro y errores tipados**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Configurar Dio con BaseOptions, timeouts reales e interceptores · Intermedio · 50 min
 
@@ -289,6 +294,19 @@ No issues found!
 **Respuesta esperada:** Porque fue una cancelación intencional de la app (al cambiar de pantalla o nueva búsqueda), no un fallo real
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Configurar Dio con BaseOptions, timeouts reales e interceptores**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Networking y APIs REST con Dio, JSON seguro y errores tipados** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dentro del método `build()` de un `StatelessWidget` o `StatefulWidget` se dispara una llamada HTTP en cada reconstrucción de frame. ¿Dónde debe ir (`initState` / provider)?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

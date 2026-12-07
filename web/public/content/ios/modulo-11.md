@@ -1,5 +1,7 @@
 # Módulo 11: Publicación en App Store
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Publicación en App Store**, comprobando su comportamiento con pruebas reproducibles.
+
 Una app que funciona en el simulador todavía no es una app publicada. Hay que darle una versión que App Store
 Connect acepte, separar el servidor de pruebas del de producción sin cambiar código, ponerle ícono y pantalla de
 inicio, firmarla con la identidad del equipo, declarar qué datos usa y pasar por TestFlight y la revisión de Apple.
@@ -16,6 +18,9 @@ Este módulo recorre ese camino con la app de reparto.
 (firma, perfiles y archivo) → Tema 4 (manifiesto de privacidad, TestFlight y revisión) → Proyecto 48.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Versiones, número de compilación y entornos con `.xcconfig`**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Publicación en App Store**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Versiones, número de compilación y entornos con `.xcconfig` · Intermedio · 45 min
 
@@ -1076,6 +1081,7 @@ compara el ícono de la app con el de la tienda. La pantalla de inicio se revisa
 de iPhone y iPad.
 
 </details>
+
 ### Tema 3: Firma, perfiles y archivo · Intermedio · 45 min
 
 <details open>
@@ -2066,6 +2072,19 @@ y Staging, del ícono y de la pantalla de inicio; y un `PUBLICACION.md` con la l
 notas, capturas, cuenta de prueba, etiqueta de privacidad) y qué cuenta y qué roles hacen falta para subir.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Versiones, número de compilación y entornos con `.xcconfig`**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Publicación en App Store** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se usa `try!` o force-unwrap `!` al decodificar un JSON externo; cuando el servidor omite un campo opcional, la app crashea inmediatamente.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

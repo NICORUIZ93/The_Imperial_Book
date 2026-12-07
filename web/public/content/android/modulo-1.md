@@ -1,8 +1,13 @@
 # Módulo 1: Jetpack Compose: UI declarativa
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Jetpack Compose: UI declarativa**, comprobando su comportamiento con pruebas reproducibles.
+
 **Antes de empezar este módulo.** No necesitas dependencias nuevas: la plantilla Empty Activity ya declara el BOM de Compose, `ui`, `material3` y `activity-compose`.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Composables y recomposición**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Jetpack Compose: UI declarativa**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Composables y recomposición · Básico · 45 min
 
@@ -420,6 +425,19 @@ Aplica `Oscuro` (`darkColorScheme`), porque aunque `colorDinamico` sea `true`, l
 **Respuesta esperada:** Aplica el esquema `Oscuro`, porque el color dinámico requiere Android 12 (`Build.VERSION_CODES.S`, API 31) o superior.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Composables y recomposición**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Jetpack Compose: UI declarativa** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una petición de red o consulta Room se ejecuta en el hilo principal (`Main`), congelando la UI y disparando un `NetworkOnMainThreadException` o ANR.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

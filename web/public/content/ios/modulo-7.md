@@ -1,5 +1,7 @@
 # Módulo 7: Combine y programación reactiva
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Combine y programación reactiva**, comprobando su comportamiento con pruebas reproducibles.
+
 Antes de `async`/`await`, la forma de Apple de manejar valores que llegan con el tiempo era Combine (2019): una
 biblioteca de **publicadores** que emiten valores, **operadores** que los transforman y **suscriptores** que los
 reciben. Mucho código de apps reales sigue escrito así, y SwiftUI lo usó durante años para su estado
@@ -17,6 +19,9 @@ ruta como ejemplo, y a decidir cuándo conviene pasarlo a `async`/`await`.
 Tema 3 (Combine en SwiftUI y la memoria) → Tema 4 (Combine frente a `async`/`await`) → Proyecto 44.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Publicadores, suscriptores y cancelables**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Combine y programación reactiva**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Publicadores, suscriptores y cancelables · Intermedio · 40 min
 
@@ -2051,6 +2056,19 @@ el simulador; los pantallazos; y `decision.md` con la tabla de cuándo usar Comb
 tres pantallas de tu app.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Publicadores, suscriptores y cancelables**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Combine y programación reactiva** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una actualización de `@Published` o `UIView` ocurre desde un hilo secundario de `URLSession` y dispara advertencias de concurrencia en UI (`MainActor`).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

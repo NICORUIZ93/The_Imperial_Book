@@ -1,6 +1,11 @@
 # Módulo 3: Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **JWT bien hecho: expiración corta, refresh token rotation y trampas fatales**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: JWT bien hecho: expiración corta, refresh token rotation y trampas fatales · Intermedio · 40 min
 
@@ -226,6 +231,19 @@ Propio: true
 **Respuesta esperada:** BOLA permite acceder a objetos de otro usuario cambiando el ID, mientras BFLA permite ejecutar funciones o endpoints privilegiados (como /admin) sin tener el rol requerido
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **JWT bien hecho: expiración corta, refresh token rotation y trampas fatales**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Autenticación moderna (JWT, OAuth2, OIDC, PKCE) y Autorización (RBAC/BOLA)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio compara contraseñas en texto plano o con `MD5`/`SHA-256` rápido en lugar de `bcrypt`/`Argon2id` con salt único.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

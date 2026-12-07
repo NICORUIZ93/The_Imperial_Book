@@ -1,6 +1,11 @@
 # Módulo 5: Funciones de extensión, Scope Functions (let, apply, run, also) y delegados
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Funciones de extensión, Scope Functions (let, apply, run, also) y delegados**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Funciones y propiedades de extensión sin modificar clases ajenas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Funciones de extensión, Scope Functions (let, apply, run, also) y delegados**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Funciones y propiedades de extensión sin modificar clases ajenas · Intermedio · 40 min
 
@@ -243,6 +248,19 @@ Cargando catalogo por primera vez...
 **Respuesta esperada:** Exactamente una sola vez (en la primera lectura), devolviendo el valor cacheado en las siguientes 49
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Funciones y propiedades de extensión sin modificar clases ajenas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Funciones de extensión, Scope Functions (let, apply, run, also) y delegados** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se lanza una corrutina con `GlobalScope.launch` desde una pantalla que el usuario puede cerrar antes de terminar. ¿Qué ventaja ofrece `viewModelScope` o `lifecycleScope`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

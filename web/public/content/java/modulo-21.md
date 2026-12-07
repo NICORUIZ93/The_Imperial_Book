@@ -1,6 +1,11 @@
 # Módulo 21: Empaquetado para producción: jlink, CDS/AOT y diagnóstico
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Empaquetado para producción: jlink, CDS/AOT y diagnóstico**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Crear runtimes mínimos con jdeps y jlink para contenedores ligeros**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Empaquetado para producción: jlink, CDS/AOT y diagnóstico**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Crear runtimes mínimos con jdeps y jlink para contenedores ligeros · Avanzado · 50 min
 
@@ -226,6 +231,19 @@ Servicio Aurora operativo (finalizando demo limpiamente).
 **Respuesta esperada:** jcmd <pid> Thread.print (o jstack <pid>)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Crear runtimes mínimos con jdeps y jlink para contenedores ligeros**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Empaquetado para producción: jlink, CDS/AOT y diagnóstico** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un endpoint compara tokens con `if (token == "secreto")` y devuelve `false` aunque el texto sea idéntico. ¿Qué compara `==` en objetos Java frente a `.equals()`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

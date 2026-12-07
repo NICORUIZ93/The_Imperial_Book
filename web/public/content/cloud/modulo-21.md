@@ -1,6 +1,11 @@
 # Módulo 21: Streaming e integración avanzada — Firehose y EventBridge Pipes
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Streaming e integración avanzada — Firehose y EventBridge Pipes**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Amazon Data Firehose — entrega gestionada sin consumidores propios**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Streaming e integración avanzada — Firehose y EventBridge Pipes**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Amazon Data Firehose — entrega gestionada sin consumidores propios · Avanzado · 40 min
 
@@ -279,6 +284,19 @@ aws pipes create-pipe --name pipe-entregas-prioritarias \
   --source-parameters '{"FilterCriteria":{"Filters":[{"Pattern":"{\"body\":{\"prioridad\":[\"ALTA\"]}}"}]}}' \
   --target arn:aws:lambda:us-east-1:000000000000:function:validar-envio
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Amazon Data Firehose — entrega gestionada sin consumidores propios**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Streaming e integración avanzada — Firehose y EventBridge Pipes** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucket de almacenamiento o base de datos se crea con acceso público (`0.0.0.0/0`) durante pruebas y nunca se restringe a la subred privada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

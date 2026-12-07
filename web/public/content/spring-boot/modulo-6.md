@@ -1,6 +1,11 @@
 # Módulo 6: Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **SecurityFilterChain moderno con principio deny-by-default**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: SecurityFilterChain moderno con principio deny-by-default · Intermedio · 50 min
 
@@ -303,6 +308,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** Cuando la API es estrictamente stateless autenticada únicamente mediante cabecera Authorization: Bearer y no usa cookies de sesión
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **SecurityFilterChain moderno con principio deny-by-default**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una entidad JPA carga una relación `@OneToMany` en un bucle fuera de transacción y falla con `LazyInitializationException` o dispara consultas N+1. ¿Cómo lo resuelves con `JOIN FETCH` o DTO?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 1: Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Counters, Gauges e Histograms: los 3 tipos fundamentales de métricas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Counters, Gauges e Histograms: los 3 tipos fundamentales de métricas · Básico · 40 min
 
@@ -215,6 +220,19 @@ Tanto `/api/pedidos/1` como `/api/pedidos/98765` se agrupan en una sola serie `/
 **Respuesta esperada:** Para evitar una explosión de cardinalidad de millones de series temporales que agota la memoria de Prometheus
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Counters, Gauges e Histograms: los 3 tipos fundamentales de métricas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Los logs no incluyen nivel (`ERROR`/`WARN`), timestamp estructurado ni `trace_id`, obligando a buscar errores a mano entre miles de líneas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,10 +1,15 @@
 # Módulo 13: Angular en producción — accesibilidad, seguridad e internacionalización
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Angular en producción — accesibilidad, seguridad e internacionalización**, comprobando su comportamiento con pruebas reproducibles.
+
 El proyecto anterior demuestra integración técnica, pero una aplicación productiva debe funcionar para personas que navegan con teclado o lector, resistir datos hostiles, expresar correctamente idioma y tiempo y actualizarse sin degradar la experiencia. Este módulo convierte esas cualidades en pruebas y presupuestos automatizados.
 
 Cada tema verifica su garantía con herramientas reales del ecosistema: `vitest-axe` para accesibilidad automatizada, `DomSanitizer` real de Angular para sanitización, `Intl.PluralRules` real para pluralización correcta, y la API oficial de test de bloques `@defer` para rendimiento diferido.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Accesibilidad es comportamiento, no una puntuación**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Angular en producción — accesibilidad, seguridad e internacionalización**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Accesibilidad es comportamiento, no una puntuación · Avanzado · 45 min
 
@@ -622,6 +627,19 @@ npx ng test --watch=false
 ```
 
 3. **Proyecto de ampliación:** añade CSP estricta con `nonce` por petición, cabecera `Trusted-Types: angular` y reporte Core Web Vitals (INP < 200 ms) sobre una ruta pesada cargada con `@defer (on viewport)`.
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Accesibilidad es comportamiento, no una puntuación**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Angular en producción — accesibilidad, seguridad e internacionalización** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un componente se suscribe manualmente a un `Observable` HTTP/intervalo sin `takeUntilDestroyed()` y al navegar fuera sigue ejecutándose en segundo plano. ¿Qué fuga produce y cómo la evitas?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

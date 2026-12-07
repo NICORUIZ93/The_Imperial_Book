@@ -1,6 +1,11 @@
 # Módulo 7: Workflows reutilizables, runners seguros y CI en monorepos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Workflows reutilizables, runners seguros y CI en monorepos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Workflows reutilizables (workflow_call) y Composite Actions**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Workflows reutilizables, runners seguros y CI en monorepos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Workflows reutilizables (workflow_call) y Composite Actions · Intermedio · 40 min
 
@@ -227,6 +232,19 @@ Guia runners seguros lista
 **Respuesta esperada:** Porque cualquier persona externa podría abrir un Pull Request y ejecutar código arbitrario dentro de tu red privada
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Workflows reutilizables (workflow_call) y Composite Actions**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Workflows reutilizables, runners seguros y CI en monorepos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un secreto de despliegue (API key o token SSH) aparece escrito en texto plano dentro del archivo `.github/workflows/*.yml` en lugar de `secrets.*`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

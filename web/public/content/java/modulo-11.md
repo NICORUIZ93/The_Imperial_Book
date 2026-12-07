@@ -1,6 +1,11 @@
 # Módulo 11: Builds profesionales con Gradle Kotlin DSL y Maven
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Builds profesionales con Gradle Kotlin DSL y Maven**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Estructura estándar de proyecto y build.gradle.kts desde cero**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Builds profesionales con Gradle Kotlin DSL y Maven**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Estructura estándar de proyecto y build.gradle.kts desde cero · Básico · 50 min
 
@@ -270,6 +275,19 @@ En un proyecto multi-módulo con `:dominio` y `:infraestructura`, ¿cuál debe d
 **Respuesta esperada:** :infraestructura debe depender de :dominio, nunca al revés
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Estructura estándar de proyecto y build.gradle.kts desde cero**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Builds profesionales con Gradle Kotlin DSL y Maven** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Mientras recorres una `List<Pedido>` con `for (Pedido p : pedidos)` llamas `pedidos.remove(p)` y salta `ConcurrentModificationException`. ¿Cómo eliminas de forma segura?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

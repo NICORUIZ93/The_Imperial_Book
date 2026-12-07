@@ -1,6 +1,11 @@
 # Módulo 7: SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Configuración profesional de ~/.ssh/config y endurecimiento de sshd**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Configuración profesional de ~/.ssh/config y endurecimiento de sshd · Intermedio · 40 min
 
@@ -218,6 +223,19 @@ Guia tunel SSH lista
 **Respuesta esperada:** Reenvía el tráfico desde localhost:15432 en tu equipo por dentro de la conexión SSH cifrada hasta el puerto 5432 interno del servidor
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Configuración profesional de ~/.ssh/config y endurecimiento de sshd**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio falla al arrancar y en lugar de revisar `journalctl -u servicio` o `systemctl status`, se reinicia la máquina a ciegas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

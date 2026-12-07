@@ -1,6 +1,11 @@
 # Módulo 3: Caché distribuida y locks con Redis
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Caché distribuida y locks con Redis**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Caché distribuida con Redis en catalogo-service (@Cacheable + JSON + TTL)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Caché distribuida y locks con Redis**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Caché distribuida con Redis en catalogo-service (@Cacheable + JSON + TTL) · Intermedio · 45 min
 
@@ -293,6 +298,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** Para no borrar por error el lock recién adquirido por otra réplica si nuestro lock previo ya había expirado por TTL
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Caché distribuida con Redis en catalogo-service (@Cacheable + JSON + TTL)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Caché distribuida y locks con Redis** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio A llama síncronamente al servicio B sin `timeout` ni `Circuit Breaker`; cuando B se ralentiza, A agota todos sus hilos y cae en cascada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

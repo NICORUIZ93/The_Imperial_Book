@@ -2,6 +2,11 @@
 
 Los polos de un sistema subamortiguado son complejos. Aquí deduces por qué aparecen, cómo se opera con ellos y qué significan su módulo y su ángulo.
 
+**Objetivo:** Convertir polos y raíces complejas entre forma rectangular, polar y exponencial para calcular magnitud, ángulo y frecuencia de oscilación.
+
+#### Problema de apertura
+Al resolver la ecuación característica de un circuito RLC aparece \(s^2 + 4s + 13 = 0\). Sus raíces no están en la recta real: ¿cómo lees en \(s = -2 \pm j3\) qué tan rápido se apaga la respuesta y a qué frecuencia oscila?
+
 ### Tema 1: De dónde salen los números complejos
 
 La ecuación \(x^2+1=0\) no tiene solución real: ningún número real al cuadrado da \(-1\). Para resolverla se define la unidad imaginaria:

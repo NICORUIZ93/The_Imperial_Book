@@ -1,6 +1,11 @@
 # Módulo 11: Proyecto final master Kubernetes: plataforma completa Tienda Aurora lista para GitOps
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final master Kubernetes: plataforma completa Tienda Aurora lista para GitOps**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Integración de todos los manifiestos en el overlay maestro de producción**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final master Kubernetes: plataforma completa Tienda Aurora lista para GitOps**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Integración de todos los manifiestos en el overlay maestro de producción · Avanzado · 40 min
 
@@ -217,6 +222,19 @@ Al depurar por qué una web en Kubernetes no responde, ¿cuál es el orden corre
 **Respuesta esperada:** Primero Pod y logs, luego Service/Endpoints y port-forward, y por último Ingress, TLS y NetworkPolicies
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Integración de todos los manifiestos en el overlay maestro de producción**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final master Kubernetes: plataforma completa Tienda Aurora lista para GitOps** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien edita manualmente un `Pod` en vivo en lugar de actualizar el manifiesto del `Deployment`. ¿Qué ocurre cuando el pod se reinicia?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -51,6 +51,11 @@ Calcula \(\int t\,e^{-st}\,dt\) (\(s > 0\)).
 \end{aligned}
 \]
 
+#### Guía práctica: cómo elegir \(u\) y \(dv\) (regla ILATE)
+Cuando aplicas \(\int u\,dv = uv - \int v\,du\), el objetivo es que la nueva integral \(\int v\,du\) sea **más sencilla** que la original. El orden de prioridad para elegir \(u\) (lo que vas a derivar) es: **I**nversas trigonométricas, **L**ogaritmos (\(\ln x\)), **A**lgebraicas (\(x, t^2\)), **T**rigonométricas (\(\operatorname{sen}, \cos\)), **E**xponenciales (\(e^{at}\)).
+- En \(\int t e^{-st}dt\): Algebraica (\(t\)) gana a Exponencial, así que \(u = t\) (desaparece al derivar).
+- En \(\int \ln x\,dx\): Logaritmo gana a \(1\cdot dx\), así que \(u = \ln x\) y \(dv = dx\).
+
 ### Tema 3: Integrales cíclicas e^{at} cos(bt) · Intermedio · 35 min
 
 Al integrar \(I = \int e^{at}\cos(bt)\,dt\) por partes dos veces seguidas, reaparece \(I\) en el lado derecho; despejándolo algebraicamente obtenemos:
@@ -71,6 +76,7 @@ Calcula \(\int \cos(3x + 2)\,dx\).
 Con \(u = 3x + 2,\; du = 3\,dx\): \(\mathbf{\frac{1}{3}\operatorname{sen}(3x + 2) + C}\).
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Calcula \(\int \dfrac{2x}{x^2 + 5}\,dx\).
@@ -81,6 +87,7 @@ Calcula \(\int \dfrac{2x}{x^2 + 5}\,dx\).
 Con \(u = x^2 + 5,\; du = 2x\,dx\): \(\mathbf{\ln(x^2 + 5) + C}\).
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Calcula \(\int \ln x\,dx\).
@@ -92,6 +99,7 @@ Calcula \(\int \ln x\,dx\).
 \[\int \ln x\,dx = x\ln x - \int x\cdot\frac{1}{x}\,dx = \mathbf{x\ln x - x + C}\]
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Calcula \(\int t\operatorname{sen}(2t)\,dt\).
@@ -103,6 +111,7 @@ Calcula \(\int t\operatorname{sen}(2t)\,dt\).
 \[\mathbf{-\frac{t}{2}\cos(2t) + \frac{1}{4}\operatorname{sen}(2t) + C}\]
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Calcula \(\int x^2 e^x\,dx\).
@@ -113,6 +122,7 @@ Calcula \(\int x^2 e^x\,dx\).
 Aplicando partes dos veces: \(\mathbf{e^x(x^2 - 2x + 2) + C}\).
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 Calcula \(\int_0^{\pi/2} \operatorname{sen}^3 x \cos x\,dx\).
@@ -123,6 +133,7 @@ Calcula \(\int_0^{\pi/2} \operatorname{sen}^3 x \cos x\,dx\).
 Con \(u = \operatorname{sen} x, du = \cos x\,dx\): \(\int_0^1 u^3\,du = \mathbf{\frac{1}{4}}\).
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Calcula paso a paso \(I = \int e^{-2t}\operatorname{sen}(3t)\,dt\).
@@ -133,6 +144,7 @@ Calcula paso a paso \(I = \int e^{-2t}\operatorname{sen}(3t)\,dt\).
 Partes 1 (\(u=e^{-2t}, dv=\operatorname{sen} 3t\,dt\)): \(I = -\frac{1}{3}e^{-2t}\cos 3t - \frac{2}{3}\int e^{-2t}\cos 3t\,dt\).\nPartes 2: \(I = -\frac{1}{3}e^{-2t}\cos 3t - \frac{2}{3}\left[\frac{1}{3}e^{-2t}\operatorname{sen} 3t + \frac{2}{3}I\right]\).\nDespejando \((1 + 4/9)I = \frac{13}{9}I\): **Respuesta:** \(\mathbf{-\frac{e^{-2t}(2\operatorname{sen} 3t + 3\cos 3t)}{13} + C}\).
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 Calcula \(\int x\sqrt{x + 1}\,dx\).

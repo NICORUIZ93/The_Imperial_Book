@@ -1,6 +1,11 @@
 # Módulo 1: Contratos HTTP, DTOs y base de datos propia en pedidos-service
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Contratos HTTP, DTOs y base de datos propia en pedidos-service**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Crear pedidos-service (:8082) con esquema PostgreSQL exclusivo y Flyway**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Contratos HTTP, DTOs y base de datos propia en pedidos-service**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Crear pedidos-service (:8082) con esquema PostgreSQL exclusivo y Flyway · Intermedio · 50 min
 
@@ -286,6 +291,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** 409 Conflict
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Crear pedidos-service (:8082) con esquema PostgreSQL exclusivo y Flyway**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Contratos HTTP, DTOs y base de datos propia en pedidos-service** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dos microservicios comparten las mismas tablas en una sola base de datos acoplando despliegues y esquemas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

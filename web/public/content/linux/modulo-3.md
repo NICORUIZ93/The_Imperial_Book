@@ -1,6 +1,11 @@
 # Módulo 3: Usuarios, grupos y permisos Linux: rwx, chmod, chown y principio de mínimo privilegio
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Usuarios, grupos y permisos Linux: rwx, chmod, chown y principio de mínimo privilegio**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Entender rwx y el sistema octal (644, 600, 755) de una vez por todas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Usuarios, grupos y permisos Linux: rwx, chmod, chown y principio de mínimo privilegio**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Entender rwx y el sistema octal (644, 600, 755) de una vez por todas · Intermedio · 45 min
 
@@ -222,6 +227,19 @@ Activo: v2.0 -> releases/v2
 **Respuesta esperada:** Para reemplazar el enlace simbólico existente en lugar de crear un enlace nuevo dentro de la carpeta destino anterior
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Entender rwx y el sistema octal (644, 600, 755) de una vez por todas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Usuarios, grupos y permisos Linux: rwx, chmod, chown y principio de mínimo privilegio** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script ejecuta `chmod 777 config.env` para 'que funcione rápido', exponiendo secretos de lectura/escritura a cualquier usuario del sistema.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

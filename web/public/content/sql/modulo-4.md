@@ -1,6 +1,11 @@
 # Módulo 4: Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Por qué no meter todo en una tabla gigante (1FN, 2FN y 3FN sin fórmulas raras)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Por qué no meter todo en una tabla gigante (1FN, 2FN y 3FN sin fórmulas raras) · Intermedio · 50 min
 
@@ -253,6 +258,19 @@ uq_pedido_producto  items_pedido
 **Respuesta esperada:** Impide insertar dos filas del mismo producto dentro de un mismo pedido y acelera búsquedas por esas columnas
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Por qué no meter todo en una tabla gigante (1FN, 2FN y 3FN sin fórmulas raras)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Diseño relacional desde cero: normalización (1FN–3FN) y claves foráneas** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien ejecuta `UPDATE usuarios SET activo = false;` olvidando la cláusula `WHERE` fuera de una transacción. ¿Qué práctica de seguridad previa (`BEGIN; SELECT ...;`) evita el desastre?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

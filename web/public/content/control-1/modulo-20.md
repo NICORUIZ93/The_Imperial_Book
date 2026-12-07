@@ -2,6 +2,11 @@
 
 Vas a leer ganancia y fase de un sistema senoidal, dibujar Bode por factores y calcular los márgenes de estabilidad.
 
+**Objetivo:** Construir diagramas asintóticos de Bode de magnitud y fase e identificar la función de transferencia a partir de una gráfica experimental.
+
+#### Problema de apertura
+En laboratorio no tienes las ecuaciones del motor, pero puedes inyectar senoides a distintas frecuencias y medir amplitud y desfase. ¿Cómo graficas y lees en escala logarítmica la dinámica completa del sistema?
+
 ### Tema 1: Qué es la respuesta en frecuencia
 
 Si a un sistema LTI estable se le aplica \(u(t)=A\sin\omega t\), en régimen la salida es otra senoidal de la misma frecuencia:

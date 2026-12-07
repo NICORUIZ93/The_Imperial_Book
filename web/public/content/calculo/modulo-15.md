@@ -23,6 +23,7 @@ Calcula \(\lim_{x \to 0} \dfrac{\operatorname{sen}(6x)}{\tan(2x)}\).
 \(\lim_{x\to 0}\frac{\operatorname{sen}(6x)}{6x}\cdot\frac{2x}{\operatorname{sen}(2x)}\cdot 3\cos(2x) = \mathbf{3}\).
 
 </details>
+
 #### Ejercicio 2 (Examen · L'Hôpital)
 
 Calcula \(\lim_{x \to 0} \dfrac{e^{3x} - 1 - 3x}{x^2}\).
@@ -33,6 +34,7 @@ Calcula \(\lim_{x \to 0} \dfrac{e^{3x} - 1 - 3x}{x^2}\).
 L'Hôpital dos veces: \(\lim_{x\to 0}\frac{3e^{3x}-3}{2x} = \lim_{x\to 0}\frac{9e^{3x}}{2} = \mathbf{\frac{9}{2}}\).
 
 </details>
+
 #### Ejercicio 3 (Examen · Optimización)
 
 Para \(P(R) = \dfrac{100 R}{(R + 4)^2}\), halla el valor de \(R\) que maximiza \(P\) y su valor máximo.
@@ -43,6 +45,7 @@ Para \(P(R) = \dfrac{100 R}{(R + 4)^2}\), halla el valor de \(R\) que maximiza \
 \(P'(R) = 0 \implies R = \mathbf{4\,\Omega}\), \(P_{\max} = \frac{400}{64} = \mathbf{6.25\,\text{W}}\).
 
 </details>
+
 #### Ejercicio 4 (Examen · Linealización)
 
 Linealiza \(f(x, u) = \operatorname{sen}(x) + u^2\) alrededor de \((0, 1)\).
@@ -66,6 +69,7 @@ Calcula \(\int_0^\infty t e^{-4t}\,dt\).
 Por la fórmula deducida en el Módulo 9 (con \(s = 4\)): \(\frac{1}{4^2} = \mathbf{\frac{1}{16}}\).
 
 </details>
+
 #### Ejercicio 6 (Examen · Fracciones parciales)
 
 Calcula \(\int \dfrac{4s + 10}{(s + 1)(s + 3)}\,ds\).
@@ -76,6 +80,7 @@ Calcula \(\int \dfrac{4s + 10}{(s + 1)(s + 3)}\,ds\).
 Por cubrimiento: \(A = \frac{6}{2} = 3\), \(B = \frac{-2}{-2} = 1\). **Respuesta:** \(\mathbf{3\ln\lvert s+1\rvert + \ln\lvert s+3\rvert + C}\).
 
 </details>
+
 #### Ejercicio 7 (Examen · Valor RMS)
 
 Una onda de periodo \(T = 4\,\text{ms}\) vale \(12\,\text{V}\) durante \(1\,\text{ms}\) y \(0\,\text{V}\) el resto. Halla \(V_{\text{rms}}\).
@@ -86,6 +91,7 @@ Una onda de periodo \(T = 4\,\text{ms}\) vale \(12\,\text{V}\) durante \(1\,\tex
 \(V_{\text{rms}} = \sqrt{\frac{1}{4}\int_0^1 12^2\,dt} = \sqrt{\frac{144}{4}} = \mathbf{6\,\text{V}}\).
 
 </details>
+
 #### Ejercicio 8 (Examen · Series)
 
 Usa la serie de \(e^x\) para verificar los tres primeros términos de \(e^{-0.2}\).
@@ -109,6 +115,7 @@ Resuelve \(y' + 2y = 6e^{-t}\) con \(y(0) = 0\).
 \(\mu = e^{2t}\): \((e^{2t}y)' = 6e^t \implies e^{2t}y = 6e^t + C\). Con \(y(0)=0\), \(C=-6\): \(\mathbf{y(t) = 6(e^{-t} - e^{-2t})}\).
 
 </details>
+
 #### Ejercicio 10 (Examen · EDO 1.er orden)
 
 Un circuito cumple \(0.2 v' + v = 15\) con \(v(0) = 5\). Halla \(v(t)\).
@@ -119,6 +126,7 @@ Un circuito cumple \(0.2 v' + v = 15\) con \(v(0) = 5\). Halla \(v(t)\).
 \(v(\infty)=15,\; \tau = 0.2 \implies \mathbf{v(t) = 15 - 10e^{-5t}}\).
 
 </details>
+
 #### Ejercicio 11 (Examen · EDO 2.º orden)
 
 Resuelve \(y'' + 4y' + 13y = 26\) con \(y(0) = 0,\; y'(0) = 0\).
@@ -131,6 +139,7 @@ Resuelve \(y'' + 4y' + 13y = 26\) con \(y(0) = 0,\; y'(0) = 0\).
 **Respuesta:** \(\mathbf{y(t) = 2 - e^{-2t}(2\cos 3t + \frac{4}{3}\operatorname{sen} 3t)}\).
 
 </details>
+
 #### Ejercicio 12 (Examen · Sistemas)
 
 Halla los autovalores del sistema asociado a \(\ddot{y} + 7\dot{y} + 10y = u\).
@@ -154,6 +163,7 @@ Calcula \(\lim_{x\to 0} \dfrac{1 - \cos x}{x\operatorname{sen} x}\).
 Multiplicando por \(1+\cos x\): \(\lim_{x\to 0}\frac{\operatorname{sen}^2 x}{x\operatorname{sen} x(1+\cos x)} = \lim_{x\to 0}\frac{\operatorname{sen} x}{x}\cdot\frac{1}{1+\cos x} = \mathbf{\frac{1}{2}}\).
 
 </details>
+
 #### Ejercicio 14 (Simulacro · Punto 2)
 
 Halla \(y'\) en \(x^2 + xy + y^2 = 7\) en \((1, 2)\).
@@ -164,6 +174,7 @@ Halla \(y'\) en \(x^2 + xy + y^2 = 7\) en \((1, 2)\).
 \(2x + y + xy' + 2yy' = 0 \implies 2 + 2 + y' + 4y' = 0 \implies \mathbf{y' = -\frac{4}{5}}\).
 
 </details>
+
 #### Ejercicio 15 (Simulacro · Punto 3)
 
 Calcula el área encerrada entre \(y = 4 - x^2\) e \(y = x + 2\).
@@ -174,6 +185,7 @@ Calcula el área encerrada entre \(y = 4 - x^2\) e \(y = x + 2\).
 Cortes: \(4-x^2 = x+2 \implies x^2+x-2=0 \implies x=-2, 1\). \(A = \int_{-2}^1 (2 - x - x^2)\,dx = \mathbf{\frac{9}{2}}\).
 
 </details>
+
 #### Ejercicio 16 (Simulacro · Punto 4)
 
 Resuelve \(y'' + 6y' + 9y = 0\) con \(y(0) = 1,\; y'(0) = 2\).

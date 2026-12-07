@@ -1,5 +1,7 @@
 # Módulo 6: Código limpio
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Código limpio**, comprobando su comportamiento con pruebas reproducibles.
+
 Al terminar este módulo podrás:
 - proteger un código heredado con pruebas de caracterización antes de cambiarlo;
 - renombrar, extraer métodos y reemplazar números mágicos y argumentos bandera sin cambiar el comportamiento;
@@ -13,6 +15,9 @@ Al terminar este módulo podrás:
 prueba de regresión, prueba unitaria, JUnit, Gradle, linter y formateador (Módulo 4 y Módulo 5, Temas 1, 2 y 4).
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Nombres que revelan intención y funciones pequeñas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Código limpio**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Nombres que revelan intención y funciones pequeñas · Avanzado · 60 min
 
@@ -1944,6 +1949,19 @@ Un clon limpio del repositorio pasa `gradle test` y Checkstyle con `config/check
 Además, al borrar a propósito cualquier validación del código nuevo, al menos una prueba se pone en rojo.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Nombres que revelan intención y funciones pequeñas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Código limpio** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un formulario calcula totales sumando precios como texto (`'10' + '5' = '105'`) en lugar de convertir y validar tipos numéricos.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

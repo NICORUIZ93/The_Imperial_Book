@@ -1,8 +1,13 @@
 # Módulo 7: HttpClient e interceptores
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **HttpClient e interceptores**, comprobando su comportamiento con pruebas reproducibles.
+
 Aprende a consumir APIs REST en Angular con tipado seguro, integrar respuestas con signals sin suscripciones colgadas, centralizar autenticación y manejo de errores mediante interceptores funcionales y probar todo sin red usando `HttpTestingController`.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **HttpClient y peticiones tipadas con signals**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **HttpClient e interceptores**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: HttpClient y peticiones tipadas con signals · Intermedio · 40 min
 
@@ -227,6 +232,19 @@ Intermedio. ¿Qué función pasas dentro de `provideHttpClient(...)` para regist
 Centralizar autenticación, encabezados de correlación (`X-Request-Id`) y traducción de `HttpErrorResponse` en interceptores probados con `HttpTestingController` elimina código repetido y evita regresiones silenciosas en cada pantalla.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **HttpClient y peticiones tipadas con signals**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **HttpClient e interceptores** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un componente se suscribe manualmente a un `Observable` HTTP/intervalo sin `takeUntilDestroyed()` y al navegar fuera sigue ejecutándose en segundo plano. ¿Qué fuga produce y cómo la evitas?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

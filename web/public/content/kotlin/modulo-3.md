@@ -1,6 +1,11 @@
 # Módulo 3: Interfaces, sealed class y modelado de estados imposibles de romper
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Interfaces, sealed class y modelado de estados imposibles de romper**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Interfaces con métodos por defecto y composición limpia**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Interfaces, sealed class y modelado de estados imposibles de romper**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Interfaces con métodos por defecto y composición limpia · Intermedio · 40 min
 
@@ -245,6 +250,19 @@ Enviado(totalCentavos=4470, guia=GUIA-77)
 **Respuesta esperada:** Para favorecer la inmutabilidad por defecto y evitar que el código consumidor modifique inesperadamente una lista expuesta
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Interfaces con métodos por defecto y composición limpia**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Interfaces, sealed class y modelado de estados imposibles de romper** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un desarrollador escribe `usuario!!.nombre` para silenciar al compilador y en producción cae con `NullPointerException`. ¿Qué operador (`?.` + `?:`) reemplaza al `!!` de forma segura?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

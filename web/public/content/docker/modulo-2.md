@@ -1,6 +1,11 @@
 # Módulo 2: Capas, caché inteligente y builds multi-stage ultracompactos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Capas, caché inteligente y builds multi-stage ultracompactos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Cómo funciona el caché de capas e inspeccionar tamaños con docker history**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Capas, caché inteligente y builds multi-stage ultracompactos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Cómo funciona el caché de capas e inspeccionar tamaños con docker history · Básico · 40 min
 
@@ -213,6 +218,19 @@ PORT=4000
 **Respuesta esperada:** Porque quedan grabadas en texto claro dentro de las capas de la imagen y cualquiera puede verlas con docker inspect o docker history
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Cómo funciona el caché de capas e inspeccionar tamaños con docker history**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Capas, caché inteligente y builds multi-stage ultracompactos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El contenedor arranca como `root` por defecto; si un atacante explota la app dentro del contenedor, tiene privilegios elevados. ¿Qué instrucción (`USER`) mitiga este riesgo?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

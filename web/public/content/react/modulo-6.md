@@ -1,8 +1,13 @@
 # Módulo 6: Data fetching moderno
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Data fetching moderno**, comprobando su comportamiento con pruebas reproducibles.
+
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev`; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0 dentro de `aurora-react`). Si el puerto cambia, usa el que imprima la terminal.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **useQuery y el problema que resuelve**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Data fetching moderno**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: useQuery y el problema que resuelve · Intermedio · 45 min
 
@@ -442,6 +447,19 @@ En `PanelEnvios`, ¿qué observa el usuario exactamente durante los 1500 ms post
 **Respuesta esperada:** Al instante, `RF-4472` pasa a mostrar `entregado` y su botón se deshabilita gracias a `onMutate`. A los 1500 ms, `marcarEntregado` lanza el error, `onError` restaura `contexto.anterior` devolviendo `RF-4472` a `en ruta` (con el botón habilitado de nuevo), y `onSettled` invalida `['envios']` para resincronizar con el servidor.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **useQuery y el problema que resuelve**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Data fetching moderno** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al renderizar una lista editable con `key={index}`, al insertar un elemento al inicio los inputs conservan el texto de la fila anterior. ¿Por qué `key` debe ser un ID estable del dominio?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

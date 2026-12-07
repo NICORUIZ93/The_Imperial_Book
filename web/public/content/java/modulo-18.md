@@ -1,6 +1,11 @@
 # Módulo 18: Sistema de módulos de Java (JPMS y module-info.java)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Sistema de módulos de Java (JPMS y module-info.java)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Encapsulación fuerte: module-info.java, exports y requires**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Sistema de módulos de Java (JPMS y module-info.java)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Encapsulación fuerte: module-info.java, exports y requires · Intermedio · 50 min
 
@@ -256,6 +261,19 @@ Herramientas descubiertas vía ServiceLoader en este JDK:
 **Respuesta esperada:** ServiceLoader
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Encapsulación fuerte: module-info.java, exports y requires**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Sistema de módulos de Java (JPMS y module-info.java)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un endpoint compara tokens con `if (token == "secreto")` y devuelve `false` aunque el texto sea idéntico. ¿Qué compara `==` en objetos Java frente a `.equals()`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

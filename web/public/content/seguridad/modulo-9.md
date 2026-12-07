@@ -1,6 +1,11 @@
 # Módulo 9: Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Modelado de amenazas práctico con STRIDE antes de escribir código**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Modelado de amenazas práctico con STRIDE antes de escribir código · Avanzado · 40 min
 
@@ -225,6 +230,19 @@ Completaste Seguridad Aplicada de cero absoluto hasta ingeniería AppSec Master.
 **Respuesta esperada:** OWASP Cheat Sheet Series (y OWASP ASVS)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Modelado de amenazas práctico con STRIDE antes de escribir código**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio compara contraseñas en texto plano o con `MD5`/`SHA-256` rápido en lugar de `bcrypt`/`Argon2id` con salt único.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 4: Trazas distribuidas: TraceId, Spans y propagación W3C traceparent
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Trazas distribuidas: TraceId, Spans y propagación W3C traceparent**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Anatomía de una traza: Trace, Root Span, Child Spans y atributos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Trazas distribuidas: TraceId, Spans y propagación W3C traceparent**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Anatomía de una traza: Trace, Root Span, Child Spans y atributos · Intermedio · 40 min
 
@@ -226,6 +231,19 @@ Semantica OTel lista
 **Respuesta esperada:** Porque permite a los backends agrupar y comparar versiones automáticamente sin colisionar con las convenciones estándar de OTel
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Anatomía de una traza: Trace, Root Span, Child Spans y atributos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Trazas distribuidas: TraceId, Spans y propagación W3C traceparent** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Los logs no incluyen nivel (`ERROR`/`WARN`), timestamp estructurado ni `trace_id`, obligando a buscar errores a mano entre miles de líneas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

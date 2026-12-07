@@ -1,5 +1,7 @@
 # Módulo 0: Tu primer microservicio en Node.js desde cero
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Tu primer microservicio en Node.js desde cero**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Antes de comenzar — Instalación desde cero (Windows, macOS y Linux)
 
 Partimos desde cero absoluto sin asumir herramientas preinstaladas:
@@ -14,6 +16,9 @@ Partimos desde cero absoluto sin asumir herramientas preinstaladas:
 **Si algo falla con `PATH`:** reinicia la terminal tras instalar Node.js. Si `node -v` muestra una versión vieja (< 20), instala `nvm` / `fnm` y activa Node 22 LTS para usar `fetch` nativo, `AbortSignal.timeout` y `node:test` sin librerías extra. Bibliografía de apoyo: *Microservicios, un enfoque integrado* (Roldán, Valderas y Torres) y *Sistemas Operativos Distribuidos* (Tanenbaum).
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué hace un servidor Node.js y tus primeras 15 líneas HTTP**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tu primer microservicio en Node.js desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué hace un servidor Node.js y tus primeras 15 líneas HTTP · Básico · 40 min
 
@@ -264,6 +269,19 @@ Sintaxis válida en shutdown.mjs
 **Respuesta esperada:** Deja de aceptar conexiones nuevas y espera a terminar las peticiones en curso antes de cerrar el proceso
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué hace un servidor Node.js y tus primeras 15 líneas HTTP**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Tu primer microservicio en Node.js desde cero** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un microservicio Node hace llamadas HTTP encadenadas sin `AbortController` / timeout, acumulando sockets abiertos hasta agotar descriptores.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,5 +1,7 @@
 # Módulo 5: Testing, depuración, Git y CI
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Testing, depuración, Git y CI**, comprobando su comportamiento con pruebas reproducibles.
+
 Al terminar este módulo podrás:
 - reproducir y corregir un defecto con una prueba de regresión;
 - construir una suite JUnit con Gradle, con pruebas unitarias y de integración sobre H2;
@@ -9,6 +11,9 @@ Al terminar este módulo podrás:
 **Qué necesitas saber antes:** casos de prueba, `assert` y excepciones (Módulo 1, Tema 1); métodos (Módulo 1, Tema 4); records y colecciones (Módulo 2). No hace falta saber SQL ni Gradle: el Tema 2 explica lo justo.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Depurar con evidencia, no con cambios aleatorios**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing, depuración, Git y CI**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Depurar con evidencia, no con cambios aleatorios · Intermedio · 50 min
 
@@ -1781,6 +1786,19 @@ Un clon limpio del repositorio pasa las órdenes del pipeline (formato y `gradle
 adicionales.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Depurar con evidencia, no con cambios aleatorios**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Testing, depuración, Git y CI** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un programa entra en bucle infinito porque la condición de parada nunca cambia dentro del `while`.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

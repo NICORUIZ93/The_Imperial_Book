@@ -1,6 +1,11 @@
 # Módulo 6: Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Subconsultas con EXISTS frente a IN (y la trampa de NOT IN con NULL)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Subconsultas con EXISTS frente a IN (y la trampa de NOT IN con NULL) · Intermedio · 45 min
 
@@ -236,6 +241,19 @@ Muestra los 5 días consecutivos (`2026-02-14` a `2026-02-18`), con `1` pedido e
 **Respuesta esperada:** Un caso base inicial y un paso recursivo unido con UNION ALL con condición de parada
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Subconsultas con EXISTS frente a IN (y la trampa de NOT IN con NULL)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Subconsultas, EXISTS y consultas legibles con CTEs (WITH y recursivas)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una consulta filtra `WHERE fecha_baja = NULL` y devuelve 0 filas aunque hay decenas de registros sin fecha de baja. ¿Por qué `= NULL` siempre evalúa a `UNKNOWN` frente a `IS NULL`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 7: Persistencia local y arquitectura offline-first con SQLite
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Persistencia local y arquitectura offline-first con SQLite**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Elegir almacenamiento correcto: shared_preferences vs SecureStorage vs SQLite**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Persistencia local y arquitectura offline-first con SQLite**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Elegir almacenamiento correcto: shared_preferences vs SecureStorage vs SQLite · Básico · 45 min
 
@@ -302,6 +307,19 @@ No issues found!
 **Respuesta esperada:** Primero esperar la respuesta 2xx del servidor (enviando Idempotency-Key) y solo entonces borrar de la cola local
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Elegir almacenamiento correcto: shared_preferences vs SecureStorage vs SQLite**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Persistencia local y arquitectura offline-first con SQLite** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `TextEditingController` o `AnimationController` no se libera en `dispose()`, acumulando listeners en memoria al navegar entre pantallas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

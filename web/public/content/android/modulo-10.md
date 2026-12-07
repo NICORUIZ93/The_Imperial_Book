@@ -1,10 +1,15 @@
 # Módulo 10: Testing en Android
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Testing en Android**, comprobando su comportamiento con pruebas reproducibles.
+
 **Antes de empezar este módulo.** Las pruebas tienen su propia carpeta y su propio tipo de dependencia: `app/src/test` (pruebas locales en la JVM, `testImplementation`, se ejecutan con `./gradlew :app:testDebugUnitTest`) y `app/src/androidTest` (pruebas instrumentadas en el emulador, `androidTestImplementation`, se ejecutan con `./gradlew :app:connectedDebugAndroidTest`). Nada de lo que está en `app/src/main` se ejecuta como prueba: allí `org.junit` ni siquiera está en el classpath. Comprueba que `app/build.gradle.kts` tiene, dentro de `dependencies { }`:
 
 Los nombres de las líneas «de la plantilla» pueden variar ligeramente según tu versión de Android Studio; si falta alguna, añádela con el nombre que aparezca en tu `gradle/libs.versions.toml`.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Testing de ViewModels con fakes y runTest**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing en Android**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Testing de ViewModels con fakes y runTest · Avanzado · 45 min
 
@@ -310,6 +315,19 @@ Para **(A)** conviene un **fake** (`TareaRepositoryFake`) porque ofrece comporta
 **Respuesta esperada:** Un **fake** para (A) porque modela estado y comportamiento reutilizable sin acoplarse a detalles internos, y un **mock** para (B) porque solo necesitas verificar una interacción puntual (`registrarEvento("tarea_creada")`).
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Testing de ViewModels con fakes y runTest**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Testing en Android** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una petición de red o consulta Room se ejecuta en el hilo principal (`Main`), congelando la UI y disparando un `NetworkOnMainThreadException` o ANR.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -2,6 +2,11 @@
 
 Vas a deducir de dónde salen \(\zeta\), \(\omega_n\), \(M_p\), \(t_s\) y \(t_p\) desde la respuesta de segundo orden, y a dibujar la zona donde el sistema cumple un pliego.
 
+**Objetivo:** Traducir especificaciones de desempeño temporal (\(M_p\), \(t_s\), \(t_p\)) en regiones permitidas en el plano complejo \(s\).
+
+#### Problema de apertura
+Antes de mover una sola ganancia, necesitas dibujar en el plano \(s\) la zona donde deben caer los polos cerrados para garantizar simultáneamente \(M_p \le 15\%\) y \(t_s \le 2\,\text{s}\).
+
 ### Tema 1: Geometría de un polo en el plano s
 
 **La ecuación de segundo orden.** Un sistema subamortiguado tiene la forma estándar:

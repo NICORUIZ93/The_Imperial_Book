@@ -1,6 +1,11 @@
 # Módulo 11: Integración nativa: MethodChannel, EventChannel y contratos tipados con Pigeon
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Integración nativa: MethodChannel, EventChannel y contratos tipados con Pigeon**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Arquitectura de Platform Channels y llamadas seguras con MethodChannel**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Integración nativa: MethodChannel, EventChannel y contratos tipados con Pigeon**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Arquitectura de Platform Channels y llamadas seguras con MethodChannel · Avanzado · 50 min
 
@@ -279,6 +284,19 @@ Archivos DispositivoApi generados en Dart, Kotlin y Swift sin errores
 **Respuesta esperada:** Genera contratos tipados en compilación para Dart, Kotlin y Swift, evitando errores por nombres de métodos o tipos incompatibles en ejecución
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Arquitectura de Platform Channels y llamadas seguras con MethodChannel**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Integración nativa: MethodChannel, EventChannel y contratos tipados con Pigeon** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se modifica una lista dentro de un widget sin envolver el cambio en `setState()` (o estado reactivo), dejando la interfaz congelada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

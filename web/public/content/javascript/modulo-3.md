@@ -1,6 +1,11 @@
 # Módulo 3: Objetos, prototipos y clases
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Objetos, prototipos y clases**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Prototype chain y Object.create**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Objetos, prototipos y clases**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Prototype chain y Object.create · Intermedio · 40 min
 
@@ -459,6 +464,19 @@ En `iterables.js`, ¿por qué `Symbol('a') === Symbol('a')` imprime `false` mien
 **Respuesta esperada:** `Symbol('a')` crea cada vez un símbolo local distinto cuya cadena `'a'` es solo una descripción, mientras `Symbol.for('a')` registra y reutiliza el símbolo desde el registro global de símbolos; `JSON.stringify` ignora por especificación todas las propiedades cuya clave sea un `Symbol`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Prototype chain y Object.create**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Objetos, prototipos y clases** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al copiar un objeto anidado con `{ ...usuario }`, modificar `copia.direccion.ciudad` altera también al original. Explica por qué la copia superficial falla aquí.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

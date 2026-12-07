@@ -1,6 +1,11 @@
 # Módulo 7: Asincronía II — async/await y fetch
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Asincronía II — async/await y fetch**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **async/await sobre promesas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Asincronía II — async/await y fetch**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: async/await sobre promesas · Intermedio · 45 min
 
@@ -588,6 +593,19 @@ Ejecuta el script con trazado de promesas y verifica en consola que la cadena as
 ```bash
 node src/async/flujo-entregas.js
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **async/await sobre promesas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Asincronía II — async/await y fetch** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al copiar un objeto anidado con `{ ...usuario }`, modificar `copia.direccion.ciudad` altera también al original. Explica por qué la copia superficial falla aquí.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

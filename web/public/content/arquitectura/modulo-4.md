@@ -1,6 +1,11 @@
 # Módulo 4: DDD estratégico: Bounded Contexts, Subdominios y Context Mapping
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **DDD estratégico: Bounded Contexts, Subdominios y Context Mapping**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Por qué fracasa el «Modelo Único de Empresa» y nacen los Bounded Contexts**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **DDD estratégico: Bounded Contexts, Subdominios y Context Mapping**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Por qué fracasa el «Modelo Único de Empresa» y nacen los Bounded Contexts · Intermedio · 40 min
 
@@ -220,6 +225,19 @@ Event Storming documentado
 **Respuesta esperada:** Porque los hechos concretos del negocio son fáciles de entender para perfiles técnicos y no técnicos, revelando rápidamente procesos reales, ambigüedades y fronteras de contexto
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Por qué fracasa el «Modelo Único de Empresa» y nacen los Bounded Contexts**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **DDD estratégico: Bounded Contexts, Subdominios y Context Mapping** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un controlador HTTP contiene 300 líneas con validaciones, SQL directo y envío de correos mezclados, impidiendo probar la lógica sin levantar servidor y BD.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

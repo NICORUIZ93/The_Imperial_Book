@@ -1,6 +1,11 @@
 # Módulo 6: Configuración estricta (tsconfig.json) y validación en runtime en fronteras
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Configuración estricta (tsconfig.json) y validación en runtime en fronteras**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Las banderas de oro de tsconfig.json para proyectos profesionales**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Configuración estricta (tsconfig.json) y validación en runtime en fronteras**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Las banderas de oro de tsconfig.json para proyectos profesionales · Intermedio · 40 min
 
@@ -279,6 +284,19 @@ Declaracion .d.ts verificada
 **Respuesta esperada:** Contiene únicamente declaraciones de tipos sin implementación JavaScript, y se genera con "declaration": true
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Las banderas de oro de tsconfig.json para proyectos profesionales**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Configuración estricta (tsconfig.json) y validación en runtime en fronteras** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien tipa la respuesta de una API como `any` para quitar un error del compilador y en producción `res.user.name.toUpperCase()` lanza `TypeError`. ¿Cómo lo evitas con `unknown` y un *type guard*?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 7: Depuración, logs estructurados, límites de CPU/RAM y cgroups
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Depuración, logs estructurados, límites de CPU/RAM y cgroups**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Límites de CPU y memoria (cgroups) y cómo detectar OOMKilled (código 137)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Depuración, logs estructurados, límites de CPU/RAM y cgroups**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Límites de CPU y memoria (cgroups) y cómo detectar OOMKilled (código 137) · Avanzado · 45 min
 
@@ -221,6 +226,19 @@ PID   COMMAND
 **Respuesta esperada:** Porque evita que /bin/sh ocupe el PID 1 e intercepte la señal SIGTERM impidiendo el apagado ordenado de la aplicación
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Límites de CPU y memoria (cgroups) y cómo detectar OOMKilled (código 137)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Depuración, logs estructurados, límites de CPU/RAM y cgroups** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Dockerfile` hace `COPY . .` antes de `RUN npm install` / `mvn dependency:go-offline`, invalidando la caché en cada cambio de código. Reordena las capas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

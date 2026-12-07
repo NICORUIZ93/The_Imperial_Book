@@ -1,6 +1,11 @@
 # Módulo 27: Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **AWS Config — rastrear reglas sobre tus recursos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: AWS Config — rastrear reglas sobre tus recursos · Avanzado · 30 min
 
@@ -587,6 +592,19 @@ En `restaurar.sh`, ¿por qué el script copia `envios.backup.json` hacia `restau
 **Respuesta esperada:** Usar `restaurado.json` como destino separado impide sobrescribir o dañar los datos activos durante la prueba. `shasum -a 256` verifica integridad exacta bit a bit frente a corrupción o truncamiento (`[]`), mientras `jq` confirma que la estructura JSON y los campos de negocio (`ENV-42 creado`) siguen siendo legibles y válidos.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **AWS Config — rastrear reglas sobre tus recursos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un bucket de almacenamiento o base de datos se crea con acceso público (`0.0.0.0/0`) durante pruebas y nunca se restringe a la subred privada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

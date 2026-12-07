@@ -1,6 +1,11 @@
 # Módulo 10: Librería estándar profesional: java.time, BigDecimal y Regex
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Librería estándar profesional: java.time, BigDecimal y Regex**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Fechas y zonas horarias sin errores con java.time**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Librería estándar profesional: java.time, BigDecimal y Regex**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Fechas y zonas horarias sin errores con java.time · Básico · 45 min
 
@@ -273,6 +278,19 @@ Inválido -> caf-42
 **Respuesta esperada:** Porque Pattern.compile compila la expresión una sola vez y es thread-safe, evitando recompilarla en cada iteración
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Fechas y zonas horarias sin errores con java.time**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Librería estándar profesional: java.time, BigDecimal y Regex** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un método llama `optionalUsuario.get().getEmail()` sin verificar `isPresent()` ni usar `orElseThrow()`. ¿Qué excepción rompe la petición cuando no existe el registro?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

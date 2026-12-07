@@ -1,8 +1,13 @@
 # Módulo 2: Hooks esenciales
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Hooks esenciales**, comprobando su comportamiento con pruebas reproducibles.
+
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **useEffect — dependencias y limpieza**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Hooks esenciales**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: useEffect — dependencias y limpieza · Intermedio · 45 min
 
@@ -970,6 +975,19 @@ En `Seguimiento`, si cambias la prop `tema` de `'claro'` a `'oscuro'` mientras `
 **Respuesta esperada:** La consola no imprime ni «desconecta» ni una nueva conexión porque el `useEffect` solo depende de `[codigo]`; al cumplirse el siguiente intervalo, `alMensaje` lee el `tema` actualizado y muestra `posición de ENV-42 (tema oscuro)`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **useEffect — dependencias y limpieza**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Hooks esenciales** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al actualizar estado con `items.push(x); setItems(items);` React no re-renderiza. Explica la regla de inmutabilidad por referencia.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

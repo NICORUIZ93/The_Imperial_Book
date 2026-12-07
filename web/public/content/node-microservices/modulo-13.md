@@ -1,6 +1,11 @@
 # Módulo 13: Rendimiento y escalabilidad: Event Loop, fugas de memoria y caché
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Rendimiento y escalabilidad: Event Loop, fugas de memoria y caché**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Medir el Event Loop Delay con perf_hooks antes de optimizar**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Rendimiento y escalabilidad: Event Loop, fugas de memoria y caché**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Medir el Event Loop Delay con perf_hooks antes de optimizar · Avanzado · 45 min
 
@@ -237,6 +242,19 @@ Sintaxis válida en estado-instancia.mjs
 **Respuesta esperada:** Debe ser stateless, guardando sesiones, caché y archivos en almacenes externos compartidos como Redis, PostgreSQL o S3
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Medir el Event Loop Delay con perf_hooks antes de optimizar**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Rendimiento y escalabilidad: Event Loop, fugas de memoria y caché** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dos servicios validan contratos JSON de memoria sin esquemas compartidos ni pruebas de contrato; un cambio de campo rompe al consumidor en producción.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

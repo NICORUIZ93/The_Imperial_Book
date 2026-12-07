@@ -1,6 +1,11 @@
 # Módulo 2: Puertas automáticas de calidad: formato, linter, tipos y tests rápidos
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Puertas automáticas de calidad: formato, linter, tipos y tests rápidos**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Fail-Fast: ordenar los checks de más rápido a más lento**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Puertas automáticas de calidad: formato, linter, tipos y tests rápidos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Fail-Fast: ordenar los checks de más rápido a más lento · Básico · 40 min
 
@@ -205,6 +210,19 @@ all files | line % | branch % | funcs % (tests 2 pass)
 **Respuesta esperada:** Porque garantiza calidad en cada cambio nuevo sin bloquear al equipo obligándolo a reescribir todo el código antiguo de una sola vez
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Fail-Fast: ordenar los checks de más rápido a más lento**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Puertas automáticas de calidad: formato, linter, tipos y tests rápidos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El pipeline construye un artefacto distinto para staging y otro para producción, invalidando las pruebas previas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

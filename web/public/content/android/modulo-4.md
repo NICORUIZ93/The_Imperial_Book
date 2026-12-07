@@ -1,5 +1,7 @@
 # Módulo 4: Networking con Retrofit/Ktor
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Networking con Retrofit/Ktor**, comprobando su comportamiento con pruebas reproducibles.
+
 **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`:
 
 En el `build.gradle.kts` de la raíz, `alias(libs.plugins.kotlin.serialization) apply false` (si no está). En `app/src/main/AndroidManifest.xml`, antes de `<application>`, declara `<uses-permission android:name="android.permission.INTERNET" />`. Como el servidor de prueba usa `http://` sin TLS y desde Android 9 el tráfico en texto plano está bloqueado por defecto, permítelo **solo en depuración** creando `app/src/debug/AndroidManifest.xml`:
@@ -9,6 +11,9 @@ Pulsa **Sync Now**. Sin estas dependencias, `import retrofit2.http.GET` no compi
 **`jwebserver` y `curl` en este módulo prueban el servidor, no tu app.** La evidencia de que Retrofit funciona es la **Verificación real en Android** del Tema 1: la app en el emulador llama al servidor y `logcat` muestra el resultado. Desde el emulador, tu ordenador no es `localhost` sino `10.0.2.2`.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Retrofit con coroutines**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Networking con Retrofit/Ktor**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Retrofit con coroutines · Intermedio · 45 min
 
@@ -339,6 +344,19 @@ El servidor **sí** recibe el encabezado `Authorization` porque `authInterceptor
 **Respuesta esperada:** El servidor sí recibe el encabezado `Authorization`, pero Logcat no lo muestra porque `loggingInterceptor` corrió antes que `authInterceptor`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Retrofit con coroutines**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Networking con Retrofit/Ktor** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una petición de red o consulta Room se ejecuta en el hilo principal (`Main`), congelando la UI y disparando un `NetworkOnMainThreadException` o ANR.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,8 +1,13 @@
 # Módulo 3: Servicios e inyección de dependencias
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Servicios e inyección de dependencias**, comprobando su comportamiento con pruebas reproducibles.
+
 Cada tema verifica su garantía con comparaciones reales de identidad de objeto (`toBe`) y errores genuinos de Angular: el singleton real de `providedIn: 'root'`, el error real `NG0203` al usar `inject()` fuera de contexto, la jerarquía real de inyectores con overrides a nivel de componente, y `NG0201` (*No provider found*) real al faltar un `InjectionToken`.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **@Injectable y providedIn: root**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Servicios e inyección de dependencias**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: @Injectable y providedIn: root · Básico · 30 min
 
@@ -438,6 +443,19 @@ En `api-url.spec.ts`, si agregas `providers: [{ provide: API_URL, useValue: 'htt
 **Respuesta esperada:** En ambos componentes `apiUrl` resuelve a `'https://api.rutaflow.co'`: `ConfigObligatoriaComponent` deja de lanzar `NG0201` y `ConfigOpcionalComponent` recibe el valor provisto en lugar de `null`, porque `{ optional: true }` solo devuelve `null` cuando el proveedor no existe.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **@Injectable y providedIn: root**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Servicios e inyección de dependencias** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+En una plantilla `@for (item of items; track $index)` eliminas el primer elemento y el estado interno de los hijos queda desfasado. ¿Por qué debes usar `track item.id` en lugar de `$index`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

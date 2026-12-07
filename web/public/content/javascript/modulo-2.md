@@ -1,6 +1,11 @@
 # Módulo 2: Scope, closures y el modelo de ejecución
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Scope, closures y el modelo de ejecución**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Scope léxico y closures**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Scope, closures y el modelo de ejecución**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Scope léxico y closures · Intermedio · 40 min
 
@@ -500,6 +505,19 @@ En `src/contextos.js`, si declaras `const prefijo = 'OTRO'` dentro de `ejecutarD
 **Respuesta esperada:** No cambia (sigue devolviendo `'App:BOG:RF-30'`), porque la *Scope Chain* de `procesar` apunta al entorno léxico de `crearProcesador` donde nació, no al entorno de `ejecutarDesdeOtroLugar` desde donde fue invocada.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Scope léxico y closures**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Scope, closures y el modelo de ejecución** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una función `async` llama `datos = fetch('/api/user')` olvidando `await` y luego lee `datos.json()`. ¿Qué objeto recibe `datos` en realidad?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

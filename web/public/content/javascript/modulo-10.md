@@ -1,6 +1,11 @@
 # Módulo 10: Patrones avanzados y rendimiento
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Patrones avanzados y rendimiento**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Debounce y throttle**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Patrones avanzados y rendimiento**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Debounce y throttle · Intermedio · 40 min
 
@@ -418,6 +423,19 @@ Genera el bundle de producción y levanta la vista previa para confirmar que el 
 npm run build
 npm run preview
 ```
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Debounce y throttle**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Patrones avanzados y rendimiento** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una función `async` llama `datos = fetch('/api/user')` olvidando `await` y luego lee `datos.json()`. ¿Qué objeto recibe `datos` en realidad?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

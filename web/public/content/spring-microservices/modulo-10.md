@@ -1,6 +1,11 @@
 # Módulo 10: Consistencia distribuida: Transactional Outbox, CDC e idempotencia
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Consistencia distribuida: Transactional Outbox, CDC e idempotencia**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Transactional Outbox en pedidos-service: atomicidad local sin 2PC**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Consistencia distribuida: Transactional Outbox, CDC e idempotencia**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Transactional Outbox en pedidos-service: atomicidad local sin 2PC · Avanzado · 50 min
 
@@ -291,6 +296,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** Entrega at-least-once (Transactional Outbox + Kafka) combinada con consumidores idempotentes (patrón Inbox)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Transactional Outbox en pedidos-service: atomicidad local sin 2PC**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Consistencia distribuida: Transactional Outbox, CDC e idempotencia** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dos microservicios comparten las mismas tablas en una sola base de datos acoplando despliegues y esquemas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

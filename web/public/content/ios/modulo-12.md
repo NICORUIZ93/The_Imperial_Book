@@ -1,5 +1,7 @@
 # Módulo 12: iOS en producción: seguridad, sincronización y operación
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **iOS en producción: seguridad, sincronización y operación**, comprobando su comportamiento con pruebas reproducibles.
+
 El Módulo 12 dejó una app que funciona. Este módulo la prepara para la calle: el token de sesión no puede quedar en
 un archivo, la app solo debe hablar con su servidor, el equipo necesita enterarse de qué pasa en teléfonos ajenos
 sin leer datos personales, y una entrega marcada en un sótano sin señal no se puede perder ni enviarse dos veces.
@@ -14,6 +16,9 @@ sin leer datos personales, y una entrega marcada en un sótano sin señal no se 
 (operación: registro y diagnósticos) → Tema 4 (sincronización con reintentos) → Proyecto 50.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Secretos en el llavero (Keychain)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **iOS en producción: seguridad, sincronización y operación**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Secretos en el llavero (Keychain) · Intermedio · 40 min
 
@@ -1035,6 +1040,7 @@ rotación es un proyecto: se publica primero una versión con el pin nuevo como 
 actualice y solo entonces se cambia el certificado del servidor.
 
 </details>
+
 ### Tema 3: Operación: registro con `os.Logger` e informes de MetricKit · Avanzado · 45 min
 
 <details open>
@@ -2436,6 +2442,19 @@ política de registro (categorías, niveles, qué es público), el plan de rotac
 equipo con los envíos fallidos.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Secretos en el llavero (Keychain)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **iOS en producción: seguridad, sincronización y operación** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un closure asíncrono captura `self` fuertemente dentro de una vista o controlador generando un ciclo de retención (*retain cycle*). ¿Cómo lo rompe `[weak self]`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 12: Eventos a escala con Apache Kafka, idempotencia y Outbox
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Eventos a escala con Apache Kafka, idempotencia y Outbox**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Productor y consumidor Spring Kafka con clave de partición**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Eventos a escala con Apache Kafka, idempotencia y Outbox**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Productor y consumidor Spring Kafka con clave de partición · Intermedio · 50 min
 
@@ -288,6 +293,19 @@ Migración V2__outbox.sql lista para aplicar con Flyway
 **Respuesta esperada:** Elimina la escritura dual inconsistente entre base de datos y broker (Kafka/RabbitMQ)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Productor y consumidor Spring Kafka con clave de partición**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Eventos a escala con Apache Kafka, idempotencia y Outbox** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una entidad JPA carga una relación `@OneToMany` en un bucle fuera de transacción y falla con `LazyInitializationException` o dispara consultas N+1. ¿Cómo lo resuelves con `JOIN FETCH` o DTO?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

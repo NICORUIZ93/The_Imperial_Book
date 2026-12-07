@@ -1,6 +1,11 @@
 # Módulo 2: Prometheus y PromQL paso a paso desde cero
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Prometheus y PromQL paso a paso desde cero**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Arquitectura pull de Prometheus y configuración prometheus.yml**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Prometheus y PromQL paso a paso desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Arquitectura pull de Prometheus y configuración prometheus.yml · Intermedio · 40 min
 
@@ -219,6 +224,19 @@ Recording rule lista
 **Respuesta esperada:** Precalculan periódicamente consultas PromQL costosas para que dashboards y alertas las lean al instante sin recalcularlas en cada carga
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Arquitectura pull de Prometheus y configuración prometheus.yml**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Prometheus y PromQL paso a paso desde cero** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se configuran alertas por cada pico momentáneo de CPU al 80% en lugar de alertar sobre síntomas de usuario (tasa de error 5xx y latencia SLO).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

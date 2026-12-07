@@ -1,6 +1,11 @@
 # Módulo 0: Qué es un contenedor y tu primer comando Docker desde cero
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es un contenedor y tu primer comando Docker desde cero**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es Docker explicado simple: imagen vs contenedor**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es un contenedor y tu primer comando Docker desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es Docker explicado simple: imagen vs contenedor · Básico · 35 min
 
@@ -274,6 +279,19 @@ alpine:3.20 -> ~8MB
 **Respuesta esperada:** Para garantizar compilaciones y despliegues reproducibles sin cambios inesperados cuando el autor actualiza latest
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es Docker explicado simple: imagen vs contenedor**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Qué es un contenedor y tu primer comando Docker desde cero** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Dockerfile` usa `FROM node:latest` y dos meses después el build falla sin haber tocado el código. ¿Por qué fijar la versión exacta y el digest evita builds irreproducibles?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

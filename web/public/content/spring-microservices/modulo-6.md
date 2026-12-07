@@ -1,6 +1,11 @@
 # Módulo 6: Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN · Intermedio · 50 min
 
@@ -285,6 +290,19 @@ BUILD SUCCESSFUL
 **Respuesta esperada:** Porque las recomendaciones son opcionales, mientras aprobar fraude sin verificar compromete la seguridad y las finanzas
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio A llama síncronamente al servicio B sin `timeout` ni `Circuit Breaker`; cuando B se ralentiza, A agota todos sus hilos y cae en cascada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

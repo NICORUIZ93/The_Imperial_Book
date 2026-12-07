@@ -2,6 +2,11 @@
 
 Vas a pasar de una ecuación diferencial a \(G(s)\), entender por qué \(G(s)\) no depende de la entrada, y resolver respuestas con y sin condiciones iniciales.
 
+**Objetivo:** Deducir la función de transferencia \(G(s)=Y(s)/U(s)\) a partir de una ecuación diferencial lineal e identificar polos, ceros y ganancia DC.
+
+#### Problema de apertura
+Dos ingenieros modelan la misma suspensión automotriz con distintas condiciones iniciales: uno parte en reposo y otro con desplazamiento previo. ¿Por qué ambos obtienen exactamente la misma función de transferencia \(G(s)\)?
+
 ### Tema 1: Qué es la función de transferencia
 
 **De la ecuación diferencial a \(G(s)\).** Un sistema lineal e invariante en el tiempo (LTI) se describe por una ecuación diferencial con coeficientes constantes:

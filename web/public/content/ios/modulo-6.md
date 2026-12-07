@@ -1,5 +1,7 @@
 # Módulo 6: Persistencia con SwiftData
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Persistencia con SwiftData**, comprobando su comportamiento con pruebas reproducibles.
+
 Una app de reparto no puede perder lo que el repartidor hizo porque el teléfono se quedó sin batería o porque
 cerró la app. En este módulo la ruta del día se guarda en el dispositivo con SwiftData: los modelos se declaran como
 clases de Swift, se consultan con predicados que el compilador revisa, se relacionan entre sí con reglas de
@@ -16,6 +18,9 @@ borrado y cambian de versión sin perder lo que ya estaba guardado.
 (consultas y `@Query`) → Tema 3 (relaciones) → Tema 4 (migraciones) → Proyecto 43.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **@Model, ModelContainer y ModelContext**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Persistencia con SwiftData**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: @Model, ModelContainer y ModelContext · Intermedio · 50 min
 
@@ -2590,6 +2595,19 @@ capturas de la lista, el filtro y la app relanzada; y `persistencia.md` con la c
 (tamaños y tiempos medidos en tu equipo) y la tabla de relaciones con su regla de borrado y el porqué.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **@Model, ModelContainer y ModelContext**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Persistencia con SwiftData** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un closure asíncrono captura `self` fuertemente dentro de una vista o controlador generando un ciclo de retención (*retain cycle*). ¿Cómo lo rompe `[weak self]`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

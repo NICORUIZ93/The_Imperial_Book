@@ -1,5 +1,7 @@
 # Módulo 10: Ciencias de la Computación: mapa de especializaciones
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Ciencias de la Computación: mapa de especializaciones**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Apertura del módulo
 
 #### Objetivos del módulo
@@ -20,6 +22,9 @@ Al terminar este módulo podrás:
 7. Proyecto 11: portafolio de orientación.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Sistemas, arquitectura y sistemas operativos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Ciencias de la Computación: mapa de especializaciones**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Sistemas, arquitectura y sistemas operativos · Avanzado · 60 min
 
@@ -1767,6 +1772,19 @@ Otra persona clona tu carpeta, ejecuta los programas con `java` y obtiene las mi
 de evidencia, incluido el sello del hallazgo de elección.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Sistemas, arquitectura y sistemas operativos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Ciencias de la Computación: mapa de especializaciones** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un script guarda la lógica mezclada dentro de manejadores de eventos del DOM sin separar datos, estado y renderizado.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

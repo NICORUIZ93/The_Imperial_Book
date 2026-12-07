@@ -1,6 +1,11 @@
 # Módulo 1: Filtrar, ordenar y paginar resultados: WHERE, ORDER BY y LIMIT
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Filtrar, ordenar y paginar resultados: WHERE, ORDER BY y LIMIT**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Condiciones con WHERE, AND, OR y paréntesis obligatorios**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Filtrar, ordenar y paginar resultados: WHERE, ORDER BY y LIMIT**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Condiciones con WHERE, AND, OR y paréntesis obligatorios · Básico · 40 min
 
@@ -210,6 +215,19 @@ En el orden lógico de ejecución de SQL, ¿qué cláusula se evalúa primero: `
 **Respuesta esperada:** WHERE (después de FROM y antes de SELECT)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Condiciones con WHERE, AND, OR y paréntesis obligatorios**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Filtrar, ordenar y paginar resultados: WHERE, ORDER BY y LIMIT** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Alguien ejecuta `UPDATE usuarios SET activo = false;` olvidando la cláusula `WHERE` fuera de una transacción. ¿Qué práctica de seguridad previa (`BEGIN; SELECT ...;`) evita el desastre?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

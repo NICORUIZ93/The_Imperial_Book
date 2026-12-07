@@ -1,8 +1,13 @@
 # Módulo 5: React Router — navegación
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **React Router — navegación**, comprobando su comportamiento con pruebas reproducibles.
+
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `aurora-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Rutas anidadas y layouts compartidos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **React Router — navegación**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Rutas anidadas y layouts compartidos · Intermedio · 45 min
 
@@ -362,6 +367,19 @@ En `App`, con `operador = { nombre: 'Ana', rol: 'conductor' }`, ¿qué sucede cu
 **Respuesta esperada:** `RutaProtegida` evalúa `operador.rol === 'supervisor'` como `false` y devuelve `<Navigate to="/" replace />`, redirigiendo a Ana a `/`. Aunque alguien alterara el estado de React en DevTools para forzar el render de `<Admin />`, las API del backend deben verificar el rol en la sesión o token del servidor y rechazar con `403 Forbidden`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Rutas anidadas y layouts compartidos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **React Router — navegación** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al actualizar estado con `items.push(x); setItems(items);` React no re-renderiza. Explica la regla de inmutabilidad por referencia.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

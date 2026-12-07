@@ -1,5 +1,7 @@
 # Módulo 0: Fundamentos y Angular CLI
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Fundamentos y Angular CLI**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **Node.js LTS** (`node -v`), **npm** y **Visual Studio Code**.
@@ -7,6 +9,9 @@
 - En la Capa 2 del Tema 1 crearemos juntos tu proyecto Angular moderno dentro de `~/labs/angular/aurora-angular` usando `npx -p @angular/cli@21 ng new`.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **El CLI ya no genera NgModules**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Fundamentos y Angular CLI**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: El CLI ya no genera NgModules · Básico · 35 min
 
@@ -430,6 +435,19 @@ En equipos profesionales, la combinación de proyectos `standalone`, `strictTemp
 ### Comprueba lo construido
 
 Al terminar este módulo debes poder crear un componente standalone desde cero, diferenciar `{{ }}` de `[propiedad]`, proteger entradas externas con `unknown` y verificar el bundle compilado con AOT sin errores.
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **El CLI ya no genera NgModules**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Fundamentos y Angular CLI** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+En una plantilla `@for (item of items; track $index)` eliminas el primer elemento y el estado interno de los hijos queda desfasado. ¿Por qué debes usar `track item.id` en lugar de `$index`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

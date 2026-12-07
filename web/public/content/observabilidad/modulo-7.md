@@ -1,6 +1,11 @@
 # Módulo 7: Observabilidad de bases de datos, colas y experiencia real del usuario (RUM)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Observabilidad de bases de datos, colas y experiencia real del usuario (RUM)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Observar bases de datos SQL: consultas lentas, conexiones y bloqueos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Observabilidad de bases de datos, colas y experiencia real del usuario (RUM)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Observar bases de datos SQL: consultas lentas, conexiones y bloqueos · Intermedio · 40 min
 
@@ -214,6 +219,19 @@ Guia RUM y sinteticos lista
 **Respuesta esperada:** Fallos de DNS, CDN, certificados externos, errores de JavaScript/móvil en clientes reales y lentitud de renderizado (Core Web Vitals)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Observar bases de datos SQL: consultas lentas, conexiones y bloqueos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Observabilidad de bases de datos, colas y experiencia real del usuario (RUM)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Los logs no incluyen nivel (`ERROR`/`WARN`), timestamp estructurado ni `trace_id`, obligando a buscar errores a mano entre miles de líneas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 8: Métricas DORA, auditoría de pipelines y optimización continua
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Métricas DORA, auditoría de pipelines y optimización continua**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Las 4 métricas DORA: velocidad y estabilidad como sistema único**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Métricas DORA, auditoría de pipelines y optimización continua**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Las 4 métricas DORA: velocidad y estabilidad como sistema único · Avanzado · 40 min
 
@@ -216,6 +221,19 @@ Checklist auditoria CI listo
 **Respuesta esperada:** Porque los workflows tienen acceso a secretos, OIDC y publicación, por lo que cualquier cambio en ellos requiere revisión cuidadosa de seguridad
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Las 4 métricas DORA: velocidad y estabilidad como sistema único**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Métricas DORA, auditoría de pipelines y optimización continua** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+El pipeline construye un artefacto distinto para staging y otro para producción, invalidando las pruebas previas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

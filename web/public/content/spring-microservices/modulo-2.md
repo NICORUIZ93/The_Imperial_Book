@@ -1,6 +1,11 @@
 # Módulo 2: Testing de microservicios: MockMvc, Testcontainers y Pact
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Testing de microservicios: MockMvc, Testcontainers y Pact**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Por qué los entornos E2E compartidos fallan y cómo diseñar la pirámide distribuida**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing de microservicios: MockMvc, Testcontainers y Pact**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Por qué los entornos E2E compartidos fallan y cómo diseñar la pirámide distribuida · Intermedio · 45 min
 
@@ -296,6 +301,19 @@ En Consumer-Driven Contract Testing, ¿en el pipeline de qué servicio se verifi
 **Respuesta esperada:** En el pipeline CI del proveedor (en nuestro caso catalogo-service)
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Por qué los entornos E2E compartidos fallan y cómo diseñar la pirámide distribuida**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Testing de microservicios: MockMvc, Testcontainers y Pact** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un evento de dominio se publica en Kafka fuera de la transacción de base de datos sin patrón *Outbox*, quedando inconsistente si falla el broker.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

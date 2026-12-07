@@ -1,6 +1,11 @@
 # Módulo 8: Testing tipado y contratos Full-Stack (API <-> Frontend)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Testing tipado y contratos Full-Stack (API <-> Frontend)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Pruebas automatizadas tipadas con node:test (cero configuración extra)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing tipado y contratos Full-Stack (API <-> Frontend)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Pruebas automatizadas tipadas con node:test (cero configuración extra) · Intermedio · 45 min
 
@@ -235,6 +240,19 @@ Calidad CI verificada
 **Respuesta esperada:** Porque Vite/esbuild solo eliminan la sintaxis de tipos para empaquetar rápido y no ejecutan comprobación de tipos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Pruebas automatizadas tipadas con node:test (cero configuración extra)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Testing tipado y contratos Full-Stack (API <-> Frontend)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un genérico `<T>(x: T[]) => x[0]` devuelve `T` sin `undefined`, aunque el arreglo pueda estar vacío. ¿Qué tipo de retorno refleja la realidad con `noUncheckedIndexedAccess`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

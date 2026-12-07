@@ -1,6 +1,11 @@
 # Módulo 10: Serverless con Lambda
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Serverless con Lambda**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es serverless — ventajas y desventajas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Serverless con Lambda**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es serverless — ventajas y desventajas · Avanzado · 25 min
 
@@ -804,6 +809,19 @@ Lambda: obtener-envios-en-ruta
 ```
 
 Consultar por GSI mantiene la latencia predecible independientemente del volumen histórico acumulado en estados terminados.
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es serverless — ventajas y desventajas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Serverless con Lambda** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se otorga permiso `AdministratorAccess` (`*:*`) a una función o instancia cuando solo necesitaba leer un bucket concreto (violando mínimo privilegio).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

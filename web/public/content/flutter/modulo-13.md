@@ -1,6 +1,11 @@
 # Módulo 13: Generación de código (build_runner, freezed, json_serializable) y arquitectura por features
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Generación de código (build_runner, freezed, json_serializable) y arquitectura por features**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Modelos inmutables, copyWith y estados sellados con freezed**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Generación de código (build_runner, freezed, json_serializable) y arquitectura por features**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Modelos inmutables, copyWith y estados sellados con freezed · Avanzado · 50 min
 
@@ -273,6 +278,19 @@ En la arquitectura feature-first, ¿por qué la capa `domain/` no debe importar 
 **Respuesta esperada:** Para mantener las reglas de negocio desacopladas de la UI y la infraestructura, fáciles de probar y reutilizar
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Modelos inmutables, copyWith y estados sellados con freezed**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Generación de código (build_runner, freezed, json_serializable) y arquitectura por features** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `TextEditingController` o `AnimationController` no se libera en `dispose()`, acumulando listeners en memoria al navegar entre pantallas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

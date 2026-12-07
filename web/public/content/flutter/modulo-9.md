@@ -1,6 +1,11 @@
 # Módulo 9: Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Animaciones implícitas: AnimatedContainer, AnimatedSwitcher y Hero**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Animaciones implícitas: AnimatedContainer, AnimatedSwitcher y Hero · Básico · 45 min
 
@@ -302,6 +307,19 @@ No issues found!
 **Respuesta esperada:** Porque debug ejecuta en modo JIT con aserciones activas sin optimizaciones AOT; debes medir siempre en modo --profile en un dispositivo real
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Animaciones implícitas: AnimatedContainer, AnimatedSwitcher y Hero**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Animaciones fluidas (implícitas, Hero, explícitas) y rendimiento a 60 fps** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dentro del método `build()` de un `StatelessWidget` o `StatefulWidget` se dispara una llamada HTTP en cada reconstrucción de frame. ¿Dónde debe ir (`initState` / provider)?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

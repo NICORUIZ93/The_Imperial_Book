@@ -1,5 +1,7 @@
 # Módulo 0: Arquitectura de un proyecto KMP
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Arquitectura de un proyecto KMP**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Antes de comenzar (sin requisitos ocultos)
 
 - Instala **Android Studio** (con plugin Kotlin Multiplatform) y JDK 17+. Para compilar el target iOS necesitarás además macOS con Xcode.
@@ -7,6 +9,9 @@
 - En la Capa 2 del Tema 1 verificaremos juntos `./gradlew :shared:compileKotlinMetadata` dentro de esa carpeta viva.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Source sets**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Arquitectura de un proyecto KMP**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Source sets · Intermedio · 25 min
 
@@ -691,6 +696,19 @@ Avanzado. ¿Qué anotación necesitas añadir sobre una función en `commonMain`
 **Respuesta esperada:** @JsExport
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Source sets**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Arquitectura de un proyecto KMP** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Código en `commonMain` intenta importar `java.util.Date` o `Foundation.NSDate` directamente rompiendo la compilación multiplataforma. ¿Cómo se abstrae con `expect`/`actual`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

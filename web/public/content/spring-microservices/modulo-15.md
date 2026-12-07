@@ -1,6 +1,11 @@
 # Módulo 15: Proyecto final: capstone Spring microservicios (aurora-ms)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final: capstone Spring microservicios (aurora-ms)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Orquestación completa de aurora-ms (4 microservicios + PostgreSQL + Redis + Kafka)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final: capstone Spring microservicios (aurora-ms)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Orquestación completa de aurora-ms (4 microservicios + PostgreSQL + Redis + Kafka) · Avanzado · 50 min
 
@@ -254,6 +259,19 @@ Documentación final de aurora-ms lista
 **Respuesta esperada:** Pruebas automatizadas con Testcontainers/ArchUnit, ADRs con trade-offs y una prueba de caos verificando resiliencia e idempotencia
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Orquestación completa de aurora-ms (4 microservicios + PostgreSQL + Redis + Kafka)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final: capstone Spring microservicios (aurora-ms)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un servicio A llama síncronamente al servicio B sin `timeout` ni `Circuit Breaker`; cuando B se ralentiza, A agota todos sus hilos y cae en cascada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

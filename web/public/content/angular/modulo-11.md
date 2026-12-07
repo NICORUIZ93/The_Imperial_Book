@@ -1,8 +1,13 @@
 # Módulo 11: Performance, SSR y zoneless
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Performance, SSR y zoneless**, comprobando su comportamiento con pruebas reproducibles.
+
 Cada tema verifica su garantía con la API real correspondiente: `renderApplication` de `@angular/platform-server` para SSR real, un contraste determinista/no-determinista para hidratación, la API oficial de bloques `@defer` (estado `Error`) y `provideZonelessChangeDetection()` real para el modo sin Zone.js.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Server-Side Rendering**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Performance, SSR y zoneless**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Server-Side Rendering · Avanzado · 40 min
 
@@ -731,6 +736,19 @@ En Angular 22 la hidratación incremental es el comportamiento predeterminado de
 **Respuesta esperada:** withNoIncrementalHydration()
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Server-Side Rendering**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Performance, SSR y zoneless** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un componente con `ChangeDetectionStrategy.OnPush` muta `this.lista.push(nuevo)` sin crear una nueva referencia ni usar `signal`. ¿Por qué la vista no se actualiza?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

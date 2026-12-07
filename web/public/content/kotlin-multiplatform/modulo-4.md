@@ -1,8 +1,13 @@
 # Módulo 4: Compose Multiplatform — UI compartida
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Compose Multiplatform — UI compartida**, comprobando su comportamiento con pruebas reproducibles.
+
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria. El modelo reactivo de recomposición se verifica con `runComposeUiTest`, la API de pruebas real de Compose Multiplatform que ejecuta composición y recomposición de verdad sobre JVM/Skiko sin necesitar un emulador, para que la afirmación "solo el estado observable dispara recomposición" sea comprobable, no solo descrita.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Compose Multiplatform vs Jetpack Compose**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Compose Multiplatform — UI compartida**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Compose Multiplatform vs Jetpack Compose · Avanzado · 20 min
 
@@ -1007,6 +1012,19 @@ Muestra `Enlace no válido`, porque `"abc"` no cumple el patrón `ENV-\d+` exigi
 **Respuesta esperada:** Enlace no válido
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Compose Multiplatform vs Jetpack Compose**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Compose Multiplatform — UI compartida** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un flujo de corrutina compartido expone un `Flow` sin adaptarlo al ciclo de vida o concurrencia segura al cruzar la frontera hacia Swift/iOS.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

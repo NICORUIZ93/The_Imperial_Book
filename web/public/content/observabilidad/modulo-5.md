@@ -1,6 +1,11 @@
 # Módulo 5: OpenTelemetry SDK y Collector: arquitectura neutral de vendedor
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **OpenTelemetry SDK y Collector: arquitectura neutral de vendedor**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Auto-instrumentación vs instrumentación manual con OpenTelemetry SDK**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **OpenTelemetry SDK y Collector: arquitectura neutral de vendedor**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Auto-instrumentación vs instrumentación manual con OpenTelemetry SDK · Intermedio · 40 min
 
@@ -230,6 +235,19 @@ Politicas tail sampling listas
 **Respuesta esperada:** Los spans de una misma traza se reparten entre distintos Collectors, rompiendo las trazas e impidiendo evaluar correctamente errores o latencia completa
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Auto-instrumentación vs instrumentación manual con OpenTelemetry SDK**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **OpenTelemetry SDK y Collector: arquitectura neutral de vendedor** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se configuran alertas por cada pico momentáneo de CPU al 80% en lugar de alertar sobre síntomas de usuario (tasa de error 5xx y latencia SLO).
 
 ## Ejercicios propuestos (con solución paso a paso)
 

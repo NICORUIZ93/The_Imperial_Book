@@ -1,8 +1,13 @@
 # Módulo 9: Testing en React
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Testing en React**, comprobando su comportamiento con pruebas reproducibles.
+
 **Servidor del módulo:** en este módulo trabajas sobre todo con `npm test`, dentro del proyecto `aurora-react` del módulo 0, que ya tiene Vitest, Testing Library, `user-event`, jsdom y `toBeInTheDocument` configurados («Prepara las pruebas» del módulo 0). Cada tema te da el componente y su prueba completos.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Queries por rol, no por clase CSS**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing en React**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Queries por rol, no por clase CSS · Intermedio · 40 min
 
@@ -311,6 +316,19 @@ Si llamas `act(() => result.current.setZona('  Sur  '))` en `useFiltroZona`, ¿q
 **Respuesta esperada:** `result.current.zona` será `'sur'` porque `setZona` aplica `.trim().toLowerCase()` antes de llamar a `guardarZona`. Si se hubiera desestructurado `const { zona } = result.current` antes del `act`, la variable `zona` seguiría valiendo `'todas'` (la cadena capturada del primer render) y la aserción fallaría aunque el store sí se haya actualizado.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Queries por rol, no por clase CSS**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Testing en React** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Al renderizar una lista editable con `key={index}`, al insertar un elemento al inicio los inputs conservan el texto de la fila anterior. ¿Por qué `key` debe ser un ID estable del dominio?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

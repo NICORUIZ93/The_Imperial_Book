@@ -1,6 +1,11 @@
 # Módulo 12: Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Permisos de ubicación responsables y modelo de coordenadas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Permisos de ubicación responsables y modelo de coordenadas · Avanzado · 45 min
 
@@ -351,6 +356,19 @@ No issues found!
 **Respuesta esperada:** Para que la app no tarde horas en reconectar tras varios fallos y vuelva a responder rápido apenas la red se recupere
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Permisos de ubicación responsables y modelo de coordenadas**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dentro del método `build()` de un `StatelessWidget` o `StatefulWidget` se dispara una llamada HTTP en cada reconstrucción de frame. ¿Dónde debe ir (`initState` / provider)?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 2: El misterio de NULL, funciones de texto/fecha y lógica con CASE
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **El misterio de NULL, funciones de texto/fecha y lógica con CASE**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Entender NULL: por qué = NULL nunca funciona y cómo usar IS NULL y COALESCE**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **El misterio de NULL, funciones de texto/fecha y lógica con CASE**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Entender NULL: por qué = NULL nunca funciona y cómo usar IS NULL y COALESCE · Básico · 40 min
 
@@ -218,6 +223,19 @@ En SQLite, ¿por qué dividimos `precio_centavos / 100.0` en lugar de `precio_ce
 **Respuesta esperada:** Porque dividir dos enteros realiza división entera y truncaría los centavos
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Entender NULL: por qué = NULL nunca funciona y cómo usar IS NULL y COALESCE**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **El misterio de NULL, funciones de texto/fecha y lógica con CASE** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Una consulta hace `SELECT *` con `JOIN` sin índice en la clave foránea y tarda 8 segundos al crecer la tabla. ¿Cómo verificas el *Seq Scan* con `EXPLAIN ANALYZE`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

@@ -1,6 +1,11 @@
 # Módulo 2: Widgets y Layout responsive: restricciones, Row/Column y ListView
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Widgets y Layout responsive: restricciones, Row/Column y ListView**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **La regla de oro del layout: Constraints go down, Sizes go up**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Widgets y Layout responsive: restricciones, Row/Column y ListView**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: La regla de oro del layout: Constraints go down, Sizes go up · Básico · 45 min
 
@@ -311,6 +316,19 @@ No issues found!
 **Respuesta esperada:** Porque LayoutBuilder mide el espacio real asignado al componente por su padre y no reconstruye por cambios globales irrelevantes
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **La regla de oro del layout: Constraints go down, Sizes go up**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Widgets y Layout responsive: restricciones, Row/Column y ListView** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se modifica una lista dentro de un widget sin envolver el cambio en `setState()` (o estado reactivo), dejando la interfaz congelada.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

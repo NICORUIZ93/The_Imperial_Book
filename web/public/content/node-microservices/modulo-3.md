@@ -1,6 +1,11 @@
 # Módulo 3: Configuración validada por entorno, secretos y discovery
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Configuración validada por entorno, secretos y discovery**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Configuración fail-fast al arrancar (nunca fallar media hora después)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Configuración validada por entorno, secretos y discovery**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Configuración fail-fast al arrancar (nunca fallar media hora después) · Intermedio · 45 min
 
@@ -222,6 +227,19 @@ Sintaxis válida en log-seguro.mjs
 **Respuesta esperada:** Rotar y revocar inmediatamente esa credencial en el servicio correspondiente
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Configuración fail-fast al arrancar (nunca fallar media hora después)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Configuración validada por entorno, secretos y discovery** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un microservicio Node hace llamadas HTTP encadenadas sin `AbortController` / timeout, acumulando sockets abiertos hasta agotar descriptores.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

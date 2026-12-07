@@ -2,6 +2,11 @@
 
 Vas a igualar la función de transferencia del lazo cerrado a un modelo deseado y a resolver la ecuación polinomial que da el controlador.
 
+**Objetivo:** Sintetizar controladores polinomiales por igualación de modelos (asignación algebraica de polinomios cerrados) resolviendo la ecuación diofántica.
+
+#### Problema de apertura
+En lugar de tantear valores en el lugar de las raíces o en Bode, quieres imponer un polinomio característico exacto de orden superior mediante un controlador racional \(C(s) = B_c(s)/A_c(s)\).
+
 ### Tema 1: Igualación de modelos
 
 Con planta \(G(s)=\dfrac{B(s)}{A(s)}\) y controlador \(C(s)=\dfrac{Q(s)}{P(s)}\), el lazo cerrado unitario es

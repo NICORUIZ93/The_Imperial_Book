@@ -71,6 +71,7 @@ Resuelve \(\dfrac{dy}{dt} = -4y\) con \(y(0) = 10\).
 Separando: \(\frac{dy}{y} = -4\,dt \implies \ln\lvert y\rvert = -4t + C_0 \implies y(t) = C e^{-4t}\). Con \(y(0)=10\): \(\mathbf{y(t) = 10 e^{-4t}}\).
 
 </details>
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
 Resuelve \(\dfrac{dy}{dx} = 2x y^2\) con \(y(0) = 1\).
@@ -81,6 +82,7 @@ Resuelve \(\dfrac{dy}{dx} = 2x y^2\) con \(y(0) = 1\).
 \(y^{-2}dy = 2x\,dx \implies -y^{-1} = x^2 + C\). Con \(y(0)=1\), \(C = -1\): \(\mathbf{y(x) = \frac{1}{1 - x^2}}\).
 
 </details>
+
 #### Ejercicio 3 (Nivel 1 · Básico)
 
 Resuelve \(y' + 3y = 12\) con \(y(0) = 1\) usando el factor integrante.
@@ -91,6 +93,7 @@ Resuelve \(y' + 3y = 12\) con \(y(0) = 1\) usando el factor integrante.
 \(\mu = e^{3t}\): \((e^{3t}y)' = 12e^{3t} \implies e^{3t}y = 4e^{3t} + C\). Con \(y(0)=1\), \(C = -3\): \(\mathbf{y(t) = 4 - 3e^{-3t}}\).
 
 </details>
+
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
 Resuelve \(y' + \dfrac{2}{t} y = 4t\) (\(t > 0\)) con \(y(1) = 2\).
@@ -101,6 +104,7 @@ Resuelve \(y' + \dfrac{2}{t} y = 4t\) (\(t > 0\)) con \(y(1) = 2\).
 \(\mu(t) = e^{\int (2/t)dt} = e^{2\ln t} = t^2\). Luego \((t^2 y)' = 4t^3 \implies t^2 y = t^4 + C\). Con \(y(1)=2\), \(C = 1\): \(\mathbf{y(t) = t^2 + \frac{1}{t^2}}\).
 
 </details>
+
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
 Un cuerpo a \(90^\circ\text{C}\) se coloca en una sala a \(20^\circ\text{C}\). Su temperatura cumple \(T' + 0.1 T = 2\) (en min). Halla \(T(t)\) y \(T(10)\).
@@ -112,6 +116,7 @@ Aquí \(T(0)=90\), \(T(\infty)=20\), \(\tau = 1/0.1 = 10\,\text{min}\).
 \(T(t) = 20 + (90 - 20)e^{-0.1t} = \mathbf{20 + 70 e^{-0.1t}}\). En \(t=10\): \(20 + 70e^{-1} \approx \mathbf{45.75^\circ\text{C}}\).
 
 </details>
+
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
 El voltaje de un capacitor cumple \(0.05 \frac{dv}{dt} + v = 12\) con \(v(0) = 2\,\text{V}\). Halla \(v(t)\).
@@ -122,6 +127,7 @@ El voltaje de un capacitor cumple \(0.05 \frac{dv}{dt} + v = 12\) con \(v(0) = 2
 \(\tau = 0.05\,\text{s}\), \(v(\infty) = 12\). Luego \(\mathbf{v(t) = 12 - 10 e^{-20t}\,\text{V}}\).
 
 </details>
+
 #### Ejercicio 7 (Nivel 3 · Examen)
 
 Resuelve \(y' + y = \cos t\) con \(y(0) = 0\).
@@ -132,6 +138,7 @@ Resuelve \(y' + y = \cos t\) con \(y(0) = 0\).
 \(\mu = e^t\): \((e^t y)' = e^t\cos t\). Por la integral cíclica del Módulo 7: \(e^t y = \frac{e^t(\cos t + \operatorname{sen} t)}{2} + C\). Con \(y(0)=0\), \(C = -1/2\). **Respuesta:** \(\mathbf{y(t) = \frac{\cos t + \operatorname{sen} t}{2} - \frac{1}{2}e^{-t}}\).
 
 </details>
+
 #### Ejercicio 8 (Nivel 3 · Examen)
 
 Un tanque de \(100\,\text{L}\) con \(10\,\text{kg}\) de sal recibe salmuera a \(5\,\text{L/min}\) con \(0.2\,\text{kg/L}\) y sale mezcla bien agitada a \(5\,\text{L/min}\). Plantea y resuelve para la masa de sal \(m(t)\).

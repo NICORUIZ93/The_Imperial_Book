@@ -1,5 +1,7 @@
 # Módulo 2: Floci oficial completo — plataforma, servicios y laboratorios
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Floci oficial completo — plataforma, servicios y laboratorios**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Qué construirás y por qué importa
 
 Crearás un laboratorio local multi-nube reproducible. Al terminar podrás instalar Floci desde cero, iniciar los tres proveedores, inspeccionarlos visualmente, conservar o aislar estado, ejecutar pruebas automatizadas y explicar con precisión qué valida el emulador y qué todavía debe comprobarse en una cuenta real.
@@ -7,6 +9,9 @@ Crearás un laboratorio local multi-nube reproducible. Al terminar podrás insta
 Las fuentes principales son la [portada multi-nube](https://floci.io/), [Floci AWS](https://floci.io/aws/), [Floci Azure](https://floci.io/az/), [Floci GCP](https://floci.io/gcp/) y los [laboratorios 101](https://floci.io/labs/). También se consultan los repositorios mantenidos por `floci`, `floci-az`, `floci-gcp`, `floci-cli` y `floci-ui`. Esta lección no copia sus textos: reorganiza y explica sus capacidades en español con un recorrido educativo propio.
 
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Instalación en macOS, Linux y Windows**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Floci oficial completo — plataforma, servicios y laboratorios**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Instalación en macOS, Linux y Windows · Avanzado · 45 min
 
@@ -652,6 +657,19 @@ Amplía `tema-11-matriz-de-limites.sh` añadiendo dos filas propias de tu arquit
 **Respuesta esperada:** `cat matriz-limites.md` imprime la tabla Markdown completa con 6 filas de capacidades, indicando claramente para cada una si se valida localmente, si requiere nube real y su nivel de riesgo asociado.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Instalación en macOS, Linux y Windows**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Floci oficial completo — plataforma, servicios y laboratorios** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+No se configuran presupuestos ni alertas de facturación, y un bucle o recurso olvidado multiplica la factura mensual.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

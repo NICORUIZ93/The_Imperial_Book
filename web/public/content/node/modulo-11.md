@@ -1,6 +1,11 @@
 # Módulo 11: Despliegue y contenedores
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Despliegue y contenedores**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Dockerfile multi-stage para Node**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Despliegue y contenedores**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Dockerfile multi-stage para Node · Avanzado · 45 min
 
@@ -530,6 +535,19 @@ Nginx balancea en *round-robin* sobre `node_backends`, por lo que `instance` alt
 **Respuesta esperada:** `instance` alterna entre `"A"` y `"B"` por el balanceo de Nginx, y cada respuesta incluye un `requestId` distinto inyectado por la directiva `X-Request-ID $request_id`.
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Dockerfile multi-stage para Node**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Despliegue y contenedores** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un código concatena strings de usuario directo en un `child_process.exec(...)` permitiendo inyección de comandos. ¿Qué alternativa parametrizada (`execFile`/`spawn` sin shell) evita el riesgo?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

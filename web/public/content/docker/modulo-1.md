@@ -1,6 +1,11 @@
 # Módulo 1: Tu propia imagen con Dockerfile y la aplicación Tienda Aurora
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Tu propia imagen con Dockerfile y la aplicación Tienda Aurora**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Crear la mini API de Tienda Aurora para contenerizar**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tu propia imagen con Dockerfile y la aplicación Tienda Aurora**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Crear la mini API de Tienda Aurora para contenerizar · Básico · 35 min
 
@@ -218,6 +223,19 @@ Imagen lista
 **Respuesta esperada:** ARG solo existe durante docker build, mientras ENV queda disponible como variable de entorno dentro del contenedor en ejecución
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Crear la mini API de Tienda Aurora para contenerizar**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Tu propia imagen con Dockerfile y la aplicación Tienda Aurora** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un `Dockerfile` hace `COPY . .` antes de `RUN npm install` / `mvn dependency:go-offline`, invalidando la caché en cada cambio de código. Reordena las capas.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

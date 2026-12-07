@@ -1,6 +1,11 @@
 # Módulo 1: Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **SRP, OCP y el poder real de DIP (Inversión de Dependencias)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: SRP, OCP y el poder real de DIP (Inversión de Dependencias) · Básico · 40 min
 
@@ -224,6 +229,19 @@ Catalogo antipatrones listo
 **Respuesta esperada:** Es una regla de negocio que siempre debe mantenerse válida (ej. stock >= 0), y conviene encapsularla dentro de la propia entidad/agregado del dominio para que nadie pueda violarla
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **SRP, OCP y el poder real de DIP (Inversión de Dependencias)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Un controlador HTTP contiene 300 líneas con validaciones, SQL directo y envío de correos mezclados, impidiendo probar la lógica sin levantar servidor y BD.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

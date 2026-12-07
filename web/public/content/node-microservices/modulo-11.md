@@ -1,6 +1,11 @@
 # Módulo 11: Mensajería avanzada: Outbox, consumidores idempotentes, Sagas y CQRS
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Mensajería avanzada: Outbox, consumidores idempotentes, Sagas y CQRS**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Transactional Outbox en Node: eliminar el problema de escritura dual**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Mensajería avanzada: Outbox, consumidores idempotentes, Sagas y CQRS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Transactional Outbox en Node: eliminar el problema de escritura dual · Avanzado · 50 min
 
@@ -242,6 +247,19 @@ En una Saga `Pedido -> Reservar Stock -> Cobrar Pago`, ¿qué debe ocurrir si el
 **Respuesta esperada:** Ejecutar la acción compensatoria de liberar el stock reservado y pasar el pedido a estado CANCELADO
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Transactional Outbox en Node: eliminar el problema de escritura dual**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Mensajería avanzada: Outbox, consumidores idempotentes, Sagas y CQRS** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Los logs se escriben en texto plano sin `correlationId`, haciendo imposible rastrear una petición a través de 4 servicios.
 
 ## Ejercicios propuestos (con solución paso a paso)
 

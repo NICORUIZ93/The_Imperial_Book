@@ -1,6 +1,11 @@
 # Módulo 8: Corrutinas desde cero: suspend, launch, async y concurrencia estructurada
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Corrutinas desde cero: suspend, launch, async y concurrencia estructurada**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Qué es una corrutina y cómo suspende sin bloquear un hilo**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Corrutinas desde cero: suspend, launch, async y concurrencia estructurada**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Qué es una corrutina y cómo suspende sin bloquear un hilo · Avanzado · 50 min
 
@@ -244,6 +249,19 @@ CancelacionSegura.kt listo
 **Respuesta esperada:** Porque silencia la señal de cancelación e impide que la corrutina y su árbol estructurado se detengan correctamente
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Qué es una corrutina y cómo suspende sin bloquear un hilo**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Corrutinas desde cero: suspend, launch, async y concurrencia estructurada** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Se lanza una corrutina con `GlobalScope.launch` desde una pantalla que el usuario puede cerrar antes de terminar. ¿Qué ventaja ofrece `viewModelScope` o `lifecycleScope`?
 
 ## Ejercicios propuestos (con solución paso a paso)
 

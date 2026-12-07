@@ -1,6 +1,11 @@
 # Módulo 7: Resiliencia en Node.js: retries con jitter, Circuit Breaker y Rate Limiting
 
+**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Resiliencia en Node.js: retries con jitter, Circuit Breaker y Rate Limiting**, comprobando su comportamiento con pruebas reproducibles.
+
 ## Aprende construyendo
+
+#### Problema de apertura
+Antes de escribir una sola línea de solución sobre **Reintentos seguros con backoff exponencial y jitter (sin tormentas)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Resiliencia en Node.js: retries con jitter, Circuit Breaker y Rate Limiting**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
 ### Tema 1: Reintentos seguros con backoff exponencial y jitter (sin tormentas) · Avanzado · 45 min
 
@@ -252,6 +257,19 @@ Sintaxis válida en rate-limiter.mjs
 **Respuesta esperada:** Porque cada réplica llevaría su propio contador independiente; se necesita un almacén compartido como Redis
 
 </details>
+
+#### Práctica guiada (predice antes de ejecutar)
+Antes de abrir la respuesta o correr el comando/código de **Reintentos seguros con backoff exponencial y jitter (sin tormentas)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
+
+<details>
+<summary>Comprobar criterio de predicción</summary>
+
+Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Resiliencia en Node.js: retries con jitter, Circuit Breaker y Rate Limiting** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
+
+</details>
+
+#### Detecta el error
+Dos servicios validan contratos JSON de memoria sin esquemas compartidos ni pruebas de contrato; un cambio de campo rompe al consumidor en producción.
 
 ## Ejercicios propuestos (con solución paso a paso)
 
