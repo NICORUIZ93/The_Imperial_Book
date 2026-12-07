@@ -52,10 +52,10 @@ Plantea y resuelve un caso práctico verificable aplicando el procedimiento comp
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN**.
-- **Regla aplicada y por qué:** Balance volt-segundo en L, carga en C y conmutación PWM/inversores.
-- **Desarrollo paso a paso:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Comprueba rizado permitido, ciclo útil D ∈ (0,1) y disipación térmica.
+- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Por el modelo de caída constante de la unión PN, si la fuente supera la barrera \(V_\gamma\) (\(\approx 0.7\,\text{V}\) en Si, \(1.8\text{–}3.3\,\text{V}\) en LED), el diodo conduce fijando \(V_D = V_\gamma\) y la malla (LKV) determina la corriente \(I_D = (V_i - V_\gamma)/R\).
+- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
+- **Comprobación:** Confirma que \(I_D > 0\) (sentido ánodo a cátodo) y que la suma de caídas \(I_D R + V_D\) iguala la fuente.
 
 </details>
 

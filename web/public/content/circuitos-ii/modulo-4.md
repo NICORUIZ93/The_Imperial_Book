@@ -73,10 +73,11 @@ En el circuito monofásico equivalente de la figura (\(\mathbf{V}_{an} = 120\ang
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** En el circuito monofásico equivalente de la figura (\(\mathbf{V}_{an} = 120\angle 0^\circ\,\text{V}\), \(Z_L = 10 + j5\,\Omega\)), halla \(\mathbf{I}_a, \mathbf{I}_b, \ma
-- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
-- **Desarrollo paso a paso:** \(Z_L = 11.18\angle 26.57^\circ\,\Omega\). \(\mathbf{I}_a = \mathbf{10.73\angle -26.57^\circ\,\text{A}}\), \(\mathbf{I}_b = \mathbf{10.73\angle -146.57^\circ\,\text{A}}\), \(\mathbf{I}_c = \mathbf{10.73\angle +93.43^\circ\,\text{A}}\).
-- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
+- **Mapa de la pregunta:** **TE DAN:** En el circuito monofásico equivalente de la figura (\(\mathbf{V}_{an} = 120\angle 0^\circ\,\text{V}\), \(Z_L = 10 + j5\,\Omega\)), **TE PIDEN:** halla \(\mathbf{I}_a, \mathbf{I}_b, \mathbf{I}_c\).
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(Z_L = 11.18\angle 26.57^\circ\,\Omega\). \(\mathbf{I}_a = \mathbf{10.73\angle -26.57^\circ\,\text{A}}\), \(\mathbf{I}_b = \mathbf{10.73\angle -146.57^\circ\,\text{A}}\), \(\mathbf{I}_c = \mathbf{10.73\angle +93.43^\circ\,\text{A}}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -104,10 +105,11 @@ Una carga en triángulo tiene \(Z_\Delta = 18 - j9\,\Omega\) por fase y se alime
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Una carga en triángulo tiene \(Z_\Delta = 18 - j9\,\Omega\) por fase y se alimenta con \(V_L = 208\,\text{V}\). Halla la impedancia equivalente por fase en estrella \(Z_Y
-- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
-- **Desarrollo paso a paso:** \(Z_Y = Z_\Delta / 3 = \mathbf{6 - j3\,\Omega} = 6.708\angle -26.57^\circ\,\Omega\). \(V_f = 208/\sqrt{3} = 120.1\,\text{V}\). \(I_L = 120.1/6.708 \approx \mathbf{17.90\,\text{A}}\).
-- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
+- **Mapa de la pregunta:** **TE DAN:** Una carga en triángulo tiene \(Z_\Delta = 18 - j9\,\Omega\) por fase y se alimenta con \(V_L = 208\,\text{V}\). **TE PIDEN:** Halla la impedancia equivalente por fase en estrella \(Z_Y\) y la corriente de línea \(I_L\).
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(Z_Y = Z_\Delta / 3 = \mathbf{6 - j3\,\Omega} = 6.708\angle -26.57^\circ\,\Omega\). \(V_f = 208/\sqrt{3} = 120.1\,\text{V}\). \(I_L = 120.1/6.708 \approx \mathbf{17.90\,\text{A}}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -135,10 +137,11 @@ Si la fuente da \(V_f = 120\angle 0^\circ\,\text{V}\), la línea tiene \(Z_{\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Si la fuente da \(V_f = 120\angle 0^\circ\,\text{V}\), la línea tiene \(Z_{\text{lín}} = 1 + j1\,\Omega\) y la carga es \(Z_Y = 11 + j4\,\Omega\), halla \(\mathbf{I}_a\).
-- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
-- **Desarrollo paso a paso:** \(Z_{\text{tot}} = 12 + j5 = 13\angle 22.62^\circ\,\Omega \implies \mathbf{I}_a = \frac{120\angle 0^\circ}{13\angle 22.62^\circ} = \mathbf{9.231\angle -22.62^\circ\,\text{A}}\).
-- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
+- **Mapa de la pregunta:** **TE DAN:** Si la fuente da \(V_f = 120\angle 0^\circ\,\text{V}\), la línea tiene \(Z_{\text{lín}} = 1 + j1\,\Omega\) y la carga es \(Z_Y = 11 + j4\,\Omega\), **TE PIDEN:** halla \(\mathbf{I}_a\).
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(Z_{\text{tot}} = 12 + j5 = 13\angle 22.62^\circ\,\Omega \implies \mathbf{I}_a = \frac{120\angle 0^\circ}{13\angle 22.62^\circ} = \mathbf{9.231\angle -22.62^\circ\,\text{A}}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

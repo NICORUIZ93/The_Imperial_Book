@@ -65,10 +65,12 @@ En el circuito de dos mallas de la figura (\(20\,\text{V}, 2\,\Omega, 4\,\Omega,
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** En un circuito plano de dos ventanas alimentado por fuentes de voltaje, ¿cómo reduces las incógnitas a las corrientes de cada malla?
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
-- **Desarrollo paso a paso:** Malla 1: \(6 I_1 - 4 I_2 = 20\).\nMalla 2: \(-4 I_1 + 10 I_2 = -10\).\nDe (1) \(3I_1 - 2I_2 = 10\); multiplicando por 5: \(15I_1 - 10I_2 = 50\). Sumando con (2): \(11I_1 = 40 \implies \mathbf{I_1 = 40/11 \approx 3.636\,\text{A}}\), \(\mathbf{I_2 = 5/11 \approx 0.455\,\text{A}}\).
-- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
+- **Mapa de la pregunta:** **TE DAN:** En un circuito plano de dos ventanas alimentado por fuentes de voltaje, **TE PIDEN:** ¿cómo reduces las incógnitas a las corrientes de cada malla? Una **malla** es un lazo que no contiene ningún otro lazo en su interior (como los cuadros de una ventana). Asignamos a cada malla una corriente ficticia horaria \(I_1, I_2, \dots\) y aplicamos **LKV** en cada una: la corriente real por una rama compartida es la diferencia \(I_1 - I_2\). Sea una fuente \(V_s = 20\,\text{V}\) en serie con \(R_1 = 4\,\Omega\) y en paralelo con \(R_2 = 12\,\Omega\) hacia los terminales abiertos \(a,b\). - **Paso 1 — Retira la carga y halla \(V_{\text{th}} = V_{ab}\):** Por divisor de tensión, \[V_{\text{th}} = 20 \cdot \frac{12}{4 + 12} = \mathbf{15\,\text{V}}\] - **Paso 2 — Apaga fuentes independientes y halla \(R_{\text{th}}\):** Cortocircuitando \(V_s\), \(R_1\) y \(R_2\) quedan en paralelo vistos desde \(a,b\): \[R_{\text{th}} = 4 \parallel 12 = \frac{4 \cdot 12}{4 + 12} = \mathbf{3\,\Omega}\] - **Paso 3 — Conecta cualquier carga \(R_L\):** Por ejemplo, para máxima transferencia de potencia elige \(R_L = R_{\text{th}} = 3\,\Omega\), obteniendo \(P_{\max} = \frac{V_{\text{th}}^2}{4R_{\text{th}}} = \frac{225}{12} = \mathbf{18.75\,\text{W}}\). Si una fuente de corriente \(I_s\) está en la rama **exterior** de una malla, fija directamente esa corriente de malla. Si está **compartida** entre dos mallas 1 y 2: 1. Escribimos la restricción \(I_2 - I_1 = I_s\) (según la flecha). 2. Excluimos esa rama y aplicamos **LKV al contorno exterior (supermalla)** que rodea ambas mallas. Elige el método que produzca **menos ecuaciones** (el número de nodos esenciales menos 1 frente al número de mallas), o el que tenga fuentes que ya fijen variables directamente (fuentes de voltaje a tierra favorecen nodos; fuentes de corriente exteriores favorecen mallas). > **Receta infalible de Thévenin/Norton:** (1) Retira la carga \(R_L\) dejando los terminales \(a,b\) abiertos; (2) Halla \(V_{\text{th}} = V_{ab}\) con las fuentes activas; (3) Si solo hay fuentes independientes, apágalas (tensión \(\to\) corto, corriente \(\to\) abierto) para calcular \(R_{\text{th}}\). Si hay fuentes dependientes, no las apagues: aplica \(V_{\text{prueba}} = 1\,\text{V}\) o halla \(I_{\text{cc}}\) y usa \(R_{\text{th}} = V_{\text{th}}/I_{\text{cc}}\). En el circuito de dos mallas de la figura (\(20\,\text{V}, 2\,\Omega, 4\,\Omega, 6\,\Omega, 10\,\text{V}\)), halla las corrientes de malla \(I_1, I_2\) en sentido horario.
+- **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento:** Malla 1: \(6 I_1 - 4 I_2 = 20\).\nMalla 2: \(-4 I_1 + 10 I_2 = -10\).\nDe (1) \(3I_1 - 2I_2 = 10\); multiplicando por 5: \(15I_1 - 10I_2 = 50\).
+- **Paso 3 · Despeje y cálculo:** Sumando con (2): \(11I_1 = 40 \implies \mathbf{I_1 = 40/11 \approx 3.636\,\text{A}}\), \(\mathbf{I_2 = 5/11 \approx 0.455\,\text{A}}\).
+- **Comprobación:** Verifica que con la carga reconectada el divisor \(V_{\text{th}} R_L / (R_{\text{th}} + R_L)\) coincida con el análisis directo.
 
 </details>
 
@@ -111,10 +113,12 @@ Entre la malla 1 y la malla 2 hay una fuente de corriente de \(4\,\text{A}\) hac
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Entre la malla 1 y la malla 2 hay una fuente de corriente de \(4\,\text{A}\) hacia arriba (y ninguna resistencia en esa rama). Malla 1 tiene \(12\,\text{V}\) y \(2\,\Omeg
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
-- **Desarrollo paso a paso:** Restricción: \(I_2 - I_1 = 4 \implies I_2 = I_1 + 4\). Supermalla: \(12 - 2I_1 - 10I_2 = 0 \implies 2I_1 + 10(I_1+4) = 12 \implies 12I_1 = -28 \implies \mathbf{I_1 = -7/3\,\text{A}},\; \mathbf{I_2 = 5/3\,\text{A}}\).
-- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
+- **Mapa de la pregunta:** **TE DAN:** Entre la malla 1 y la malla 2 hay una fuente de corriente de \(4\,\text{A}\) hacia arriba (y ninguna resistencia en esa rama). Malla 1 tiene \(12\,\text{V}\) y \(2\,\Omega\); malla 2 tiene \(4\,\Omega\) y \(6\,\Omega\) a tierra. **TE PIDEN:** Halla \(I_1, I_2\).
+- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento:** Restricción: \(I_2 - I_1 = 4 \implies I_2 = I_1 + 4\).
+- **Paso 3 · Despeje y cálculo:** Supermalla: \(12 - 2I_1 - 10I_2 = 0 \implies 2I_1 + 10(I_1+4) = 12 \implies 12I_1 = -28 \implies \mathbf{I_1 = -7/3\,\text{A}},\; \mathbf{I_2 = 5/3\,\text{A}}\).
+- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -127,10 +131,12 @@ En el circuito de la figura, reemplaza la fuente de \(10\,\text{V}\) derecha por
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** En el circuito de la figura, reemplaza la fuente de \(10\,\text{V}\) derecha por una fuente dependiente \(2 I_x\) (con \(+\) arriba) donde \(I_x = I_1 - I_2\) baja por \(
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
-- **Desarrollo paso a paso:** Malla 1: \(6I_1 - 4I_2 = 20\). Malla 2: \(-4I_1 + 10I_2 + 2(I_1 - I_2) = 0 \implies -2I_1 + 8I_2 = 0 \implies I_1 = 4I_2\).\nSustituyendo: \(24I_2 - 4I_2 = 20 \implies \mathbf{I_2 = 1\,\text{A},\; I_1 = 4\,\text{A}}\).
-- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
+- **Mapa de la pregunta:** **TE DAN:** En el circuito de la figura, reemplaza la fuente de \(10\,\text{V}\) derecha por una fuente dependiente \(2 I_x\) (con \(+\) arriba) donde \(I_x = I_1 - I_2\) baja por \(4\,\Omega\). **TE PIDEN:** Halla \(I_1, I_2\).
+- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento:** Malla 1: \(6I_1 - 4I_2 = 20\).
+- **Paso 3 · Despeje y cálculo:** Malla 2: \(-4I_1 + 10I_2 + 2(I_1 - I_2) = 0 \implies -2I_1 + 8I_2 = 0 \implies I_1 = 4I_2\).\nSustituyendo: \(24I_2 - 4I_2 = 20 \implies \mathbf{I_2 = 1\,\text{A},\; I_1 = 4\,\text{A}}\).
+- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 

@@ -48,10 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Ondas electromagnéticas, ruido E
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Ondas electromagnéticas, ruido EMI y líneas de transmisión** justificando cada paso.
-- **Regla aplicada y por qué:** Leyes de Coulomb, Gauss, Faraday-Lenz o Biot-Savart en unidades del SI.
-- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Minimizan el área del lazo de retorno de corriente y con ello \(\Phi_B\).
-- **Comprobación:** Comprueba unidades (V/m, C, T, Wb) y dirección física por regla de mano derecha.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Ondas electromagnéticas, ruido EMI y líneas de transmisión** justificando cada paso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Minimizan el área del lazo de retorno de corriente y con ello \(\Phi_B\).
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 
@@ -61,10 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un diseñador deja un lazo 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un diseñador deja un lazo de tierra gigante bajo un conmutador de potencia y sufre reinicios del microcontrolador.
-- **Regla aplicada y por qué:** Leyes de Coulomb, Gauss, Faraday-Lenz o Biot-Savart en unidades del SI.
-- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Ondas electromagnéticas, ruido EMI y líneas de transmisión** y aplica la regla correcta.
-- **Comprobación:** Comprueba unidades (V/m, C, T, Wb) y dirección física por regla de mano derecha.
+- **Mapa de la pregunta:** **TE DAN:** Identifica la falla lógica o técnica y corrígela: Un diseñador deja un lazo de tierra gigante bajo un conmutador de potencia y sufre reinicios del microcontrolador. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Ondas electromagnéticas, ruido EMI y líneas de transmisión** y aplica la regla correcta.
+- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
 
 </details>
 

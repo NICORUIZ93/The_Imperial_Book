@@ -50,10 +50,10 @@ Plantea y resuelve un caso práctico verificable aplicando el procedimiento comp
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Motor de inducción trifásico: deslizamiento y circuito equivalente**.
-- **Regla aplicada y por qué:** Circuito equivalente magnético, relación de transformación o curva par-velocidad.
-- **Desarrollo paso a paso:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Verifica deslizamiento s ∈ (0,1) en motor y eficiencia ≤ 100 %.
+- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Motor de inducción trifásico: deslizamiento y circuito equivalente**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

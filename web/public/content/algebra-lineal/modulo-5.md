@@ -48,10 +48,11 @@ Aplica directamente el concepto central de **Rango, independencia lineal y bases
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Aplica directamente el concepto central de **Rango, independencia lineal y bases** al caso planteado en la práctica guiada y comprueba tus cálculos.
-- **Regla aplicada y por qué:** Operaciones elementales por fila, determinante o ecuación característica det(A-λI)=0.
-- **Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** No. En \(\mathbb{R}^3\) el máximo número de vectores linealmente independientes es 3.
-- **Comprobación:** Multiplica A·x o verifica A·A⁻¹ = I y que A·v = λ·v.
+- **Mapa de la pregunta:** **TE DAN:** Aplica directamente el concepto central de **Rango, independencia lineal y bases** al caso planteado en la práctica guiada y comprueba tus cálculos. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Planteamiento:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** No.
+- **Paso 2 · Despeje y cálculo:** En \(\mathbb{R}^3\) el máximo número de vectores linealmente independientes es 3.
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 
@@ -61,10 +62,10 @@ Explica por escrito y corrige el fallo planteado en la sección *Detecta el erro
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un estudiante confunde el número de filas de una matriz con su rango sin escalonarla pr
-- **Regla aplicada y por qué:** Operaciones elementales por fila, determinante o ecuación característica det(A-λI)=0.
-- **Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Rango, independencia lineal y bases** verificando dimensiones/tipos/condiciones antes de concluir.
-- **Comprobación:** Multiplica A·x o verifica A·A⁻¹ = I y que A·v = λ·v.
+- **Mapa de la pregunta:** **TE DAN:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un estudiante confunde el número de filas de una matriz con su rango sin escalonarla primero. Muestra con un contraejemplo por qué falla. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Rango, independencia lineal y bases** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 

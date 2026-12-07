@@ -58,11 +58,13 @@ Halla \(V_{\text{th}}\) y \(R_{\text{th}}\) entre los terminales \(a\text{–}b\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Solo te interesa cambiar la resistencia de carga \(R_L\) en un puerto \(a\text{–}b\) sin volver a resolver toda la red cada vez. ¿Cómo reduces todo el circuito a una fuen
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
-- **Desarrollo paso a paso:** 1. Con \(a\text{–}b\) abierto, por \(2\,\Omega\) no pasa corriente: \(V_{\text{th}} = 15\cdot\frac{3}{6+3} = \mathbf{5\,\text{V}}\).
-2. Apagando \(15\,\text{V}\) (corto): \(R_{\text{th}} = (6\parallel 3) + 2 = 2 + 2 = \mathbf{4\,\Omega}\).
-- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
+- **Mapa de la pregunta:** **TE DAN:** Solo te interesa cambiar la resistencia de carga \(R_L\) en un puerto \(a\text{–}b\) sin volver a resolver toda la red cada vez. **TE PIDEN:** ¿Cómo reduces todo el circuito a una fuente y una resistencia? Cualquier red lineal vista desde dos terminales \(a\text{–}b\) se comporta hacia afuera exactamente igual que una fuente \(V_{\text{th}} = V_{ab\text{ (abierto)}}\) en serie con \(R_{\text{th}}\) (o su transformada de **Norton** \(I_N = I_{ab\text{ (corto)}}\) en paralelo con \(R_{\text{th}}\)): Una fuente dependiente responde al voltaje o corriente de otra parte del circuito; por tanto cambia la pendiente \(\Delta V / \Delta I\) vista desde los terminales \(a\text{–}b\) (incluso puede hacer que \(R_{\text{th}}\) parezca menor o mayor que cualquier resistor aislado). Por eso **nunca se apagan las fuentes dependientes**: apagas solo las independientes, conectas una fuente de prueba \(V_t = 1\,\text{V}\) en \(a\text{–}b\), calculas la corriente \(I_t\) que entra al puerto y obtienes \(R_{\text{th}} = V_t / I_t\). Si hay fuentes dependientes, no se pueden apagar; para hallar \(R_{\text{th}}\), apagamos solo las fuentes independientes y conectamos una **fuente de prueba** \(V_t = 1\,\text{V}\) en \(a\text{–}b\) para medir \(I_t\): entonces \(R_{\text{th}} = V_t / I_t\). Conectando una carga \(R_L\) al equivalente de Thévenin, la potencia en la carga es \(P = \frac{V_{\text{th}}^2 R_L}{(R_{\text{th}} + R_L)^2}\). Como demostramos derivando en [Cálculo, módulo 4](/curso/calculo/4): \[ \boxed{\,R_L = R_{\text{th}} \implies P_{\max} = \frac{V_{\text{th}}^2}{4 R_{\text{th}}}\,} \] Halla \(V_{\text{th}}\) y \(R_{\text{th}}\) entre los terminales \(a\text{–}b\) de la figura (\(15\,\text{V}, 6\,\Omega, 3\,\Omega, 2\,\Omega\)).
+- **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento:** 1.
+- **Paso 3 · Despeje y cálculo:** Con \(a\text{–}b\) abierto, por \(2\,\Omega\) no pasa corriente: \(V_{\text{th}} = 15\cdot\frac{3}{6+3} = \mathbf{5\,\text{V}}\).
+- **Paso 4 · Resultado final:** 2. Apagando \(15\,\text{V}\) (corto): \(R_{\text{th}} = (6\parallel 3) + 2 = 2 + 2 = \mathbf{4\,\Omega}\).
+- **Comprobación:** Verifica que con la carga reconectada el divisor \(V_{\text{th}} R_L / (R_{\text{th}} + R_L)\) coincida con el análisis directo.
 
 </details>
 
@@ -90,11 +92,12 @@ Convierte el Thévenin del ejercicio 1 (\(V_{\text{th}} = 5\,\text{V}, R_{\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** ¿Qué resistencia de carga \(R_L\) conectada entre \(a\text{–}b\) en el ejercicio 1 extrae la potencia máxima, y cuánto vale esa potencia?
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
-- **Desarrollo paso a paso:** Por el teorema demostrado con derivadas: \(R_L = R_{\text{th}} = \mathbf{4\,\Omega}\).
-\[P_{\max} = \frac{V_{\text{th}}^2}{4 R_{\text{th}}} = \frac{25}{16} = \mathbf{1.5625\,\text{W}}\]
-- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
+- **Mapa de la pregunta:** **TE DAN:** ¿Qué resistencia de carga \(R_L\) conectada entre \(a\text{–}b\) en el ejercicio 1 extrae la potencia máxima, y cuánto vale esa potencia? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento:** Por el teorema demostrado con derivadas: \(R_L = R_{\text{th}} = \mathbf{4\,\Omega}\).
+- **Paso 3 · Despeje y cálculo:** \[P_{\max} = \frac{V_{\text{th}}^2}{4 R_{\text{th}}} = \frac{25}{16} = \mathbf{1.5625\,\text{W}}\]
+- **Comprobación:** Verifica que con la carga reconectada el divisor \(V_{\text{th}} R_L / (R_{\text{th}} + R_L)\) coincida con el análisis directo.
 
 </details>
 
@@ -107,10 +110,12 @@ En el circuito de superposición del Módulo 7 (\(12\,\text{V}, 6\,\Omega, 3\,\O
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** En el circuito de superposición del Módulo 7 (\(12\,\text{V}, 6\,\Omega, 3\,\Omega, 2\,\text{A}\)), halla el equivalente de Thévenin visto desde el nodo \(V_x\) respecto 
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
-- **Desarrollo paso a paso:** Ya hallamos \(V_{\text{th}} = V_x = \mathbf{8\,\text{V}}\). Apagando \(12\,\text{V}\) (corto) y \(2\,\text{A}\) (abierto): \(R_{\text{th}} = 6\parallel 3 = \mathbf{2\,\Omega}\).
-- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
+- **Mapa de la pregunta:** **TE DAN:** En el circuito de superposición del Módulo 7 (\(12\,\text{V}, 6\,\Omega, 3\,\Omega, 2\,\text{A}\)), **TE PIDEN:** halla el equivalente de Thévenin visto desde el nodo \(V_x\) respecto a tierra.
+- **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento:** Ya hallamos \(V_{\text{th}} = V_x = \mathbf{8\,\text{V}}\).
+- **Paso 3 · Despeje y cálculo:** Apagando \(12\,\text{V}\) (corto) y \(2\,\text{A}\) (abierto): \(R_{\text{th}} = 6\parallel 3 = \mathbf{2\,\Omega}\).
+- **Comprobación:** Verifica que con la carga reconectada el divisor \(V_{\text{th}} R_L / (R_{\text{th}} + R_L)\) coincida con el análisis directo.
 
 </details>
 
@@ -123,11 +128,13 @@ Un circuito sin fuentes independientes tiene entre \(a\text{–}b\) un resistor 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Un circuito sin fuentes independientes tiene entre \(a\text{–}b\) un resistor de \(4\,\Omega\) en paralelo con una fuente de corriente dependiente \(0.5 V_o\), donde \(V_
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
-- **Desarrollo paso a paso:** Aplicamos una fuente de prueba \(V_t = 1\,\text{V}\) (\(V_o = 1\,\text{V}\)). La corriente entrante por \(a\) es \(I_t = \frac{1}{4} + 0.5(1) = 0.75\,\text{A}\).
-\[R_{\text{th}} = \frac{V_t}{I_t} = \frac{1}{0.75} = \mathbf{\frac{4}{3}\,\Omega \approx 1.333\,\Omega}\]
-- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
+- **Mapa de la pregunta:** **TE DAN:** Un circuito sin fuentes independientes tiene entre \(a\text{–}b\) un resistor de \(4\,\Omega\) en paralelo con una fuente de corriente dependiente \(0.5 V_o\), donde \(V_o\) es el voltaje en terminales \(a\text{–}b\) (la flecha de \(0.5V_o\) baja hacia tierra). **TE PIDEN:** Halla \(R_{\text{th}}\).
+- **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento:** Aplicamos una fuente de prueba \(V_t = 1\,\text{V}\) (\(V_o = 1\,\text{V}\)).
+- **Paso 3 · Despeje y cálculo:** La corriente entrante por \(a\) es \(I_t = \frac{1}{4} + 0.5(1) = 0.75\,\text{A}\).
+- **Paso 4 · Resultado final:** \[R_{\text{th}} = \frac{V_t}{I_t} = \frac{1}{0.75} = \mathbf{\frac{4}{3}\,\Omega \approx 1.333\,\Omega}\]
+- **Comprobación:** Verifica que con la carga reconectada el divisor \(V_{\text{th}} R_L / (R_{\text{th}} + R_L)\) coincida con el análisis directo.
 
 </details>
 

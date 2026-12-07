@@ -50,10 +50,10 @@ Plantea y resuelve un caso práctico verificable aplicando el procedimiento comp
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Bloques PID industriales en PLC y modo Manual/Automático (Bumpless)**.
-- **Regla aplicada y por qué:** Ciclo de scan del PLC, enclavamiento seguro Ladder/ST, GRAFCET o PID industrial.
-- **Desarrollo paso a paso:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Comprueba parada de emergencia NC y transferencia bumpless Manual/Auto.
+- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Bloques PID industriales en PLC y modo Manual/Automático (Bumpless)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
+- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
 
 </details>
 

@@ -56,10 +56,10 @@ Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada*
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada** justificando cada paso.
-- **Regla aplicada y por qué:** Leyes lógicas (De Morgan), conteo, inducción o propiedades de grafos.
-- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** \(2^4 = 16\) valores.
-- **Comprobación:** Verifica el caso base (n=0/1) y un ejemplo pequeño a mano.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada** justificando cada paso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** \(2^4 = 16\) valores.
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 
@@ -69,10 +69,10 @@ Identifica la falla lógica o técnica y corrígela: Un programador niega `(A &&
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un programador niega `(A && B)` como `(!A && !B)` violando las leyes de De Morgan.
-- **Regla aplicada y por qué:** Leyes lógicas (De Morgan), conteo, inducción o propiedades de grafos.
-- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Puerta de Entrada** y aplica la regla correcta.
-- **Comprobación:** Verifica el caso base (n=0/1) y un ejemplo pequeño a mano.
+- **Mapa de la pregunta:** **TE DAN:** Identifica la falla lógica o técnica y corrígela: Un programador niega `(A && B)` como `(!A && !B)` violando las leyes de De Morgan. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** El cálculo de probabilidades exige definir el espacio muestral, verificar independencia o aplicar Teorema de Bayes para probabilidades condicionales. Las variables aleatorias se caracterizan por su esperanza, varianza y distribución acumulada.
+- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Puerta de Entrada** y aplica la regla correcta.
+- **Comprobación:** Comprueba que toda probabilidad pertenezca a \([0, 1]\) y que la suma o integral sobre todo el espacio sea \(1\).
 
 </details>
 

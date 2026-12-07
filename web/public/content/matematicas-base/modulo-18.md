@@ -60,9 +60,10 @@ Halla la hipotenusa \(c\), \(\operatorname{sen}\theta\) y \(\cos\theta\) en la f
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(c = \sqrt{12^2 + 5^2} = \mathbf{13\,\text{m}}\), \(\operatorname{sen}\theta = \mathbf{5/13}\), \(\cos\theta = \mathbf{12/13}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Halla la hipotenusa \(c\), \(\operatorname{sen}\theta\) y \(\cos\theta\) en la figura. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Planteamiento y cálculo:** \(c = \sqrt{12^2 + 5^2} = \mathbf{13\,\text{m}}\), \(\operatorname{sen}\theta = \mathbf{5/13}\), \(\cos\theta = \mathbf{12/13}\).
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 
@@ -73,9 +74,10 @@ Convierte \(135^\circ\) a radianes y calcula la distancia de arco en un rotor de
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(135^\circ = \frac{3\pi}{4}\,\text{rad}\); \(s = r\theta = 0.4\cdot\frac{3\pi}{4} \approx \mathbf{0.942\,\text{m}}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Convierte \(135^\circ\) a radianes y calcula la distancia de arco en un rotor de radio \(0.4\,\text{m}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Planteamiento y cálculo:** \(135^\circ = \frac{3\pi}{4}\,\text{rad}\); \(s = r\theta = 0.4\cdot\frac{3\pi}{4} \approx \mathbf{0.942\,\text{m}}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -86,10 +88,11 @@ Compara \(v(t) = 12\cos(100t + 15^\circ)\) con \(i(t) = 4\operatorname{sen}(100t
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Compara \(v(t) = 12\cos(100t + 15^\circ)\) con \(i(t) = 4\operatorname{sen}(100t - 20^\circ)\): ¿cuál adelanta y por cuántos grados?
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes o complejos sin omitir signos.
-- **Desarrollo paso a paso:** Pasando \(i\) a coseno (\(\operatorname{sen}\alpha = \cos(\alpha - 90^\circ)\)): \(i(t) = 4\cos(100t - 110^\circ)\). Diferencia: \(15^\circ - (-110^\circ) = \mathbf{125^\circ}\) (el voltaje adelanta).
-- **Comprobación:** Sustituye la solución en la expresión inicial y verifica la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Compara \(v(t) = 12\cos(100t + 15^\circ)\) con \(i(t) = 4\operatorname{sen}(100t - 20^\circ)\): **TE PIDEN:** ¿cuál adelanta y por cuántos grados?
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Planteamiento:** Pasando \(i\) a coseno (\(\operatorname{sen}\alpha = \cos(\alpha - 90^\circ)\)): \(i(t) = 4\cos(100t - 110^\circ)\).
+- **Paso 2 · Despeje y cálculo:** Diferencia: \(15^\circ - (-110^\circ) = \mathbf{125^\circ}\) (el voltaje adelanta).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

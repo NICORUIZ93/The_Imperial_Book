@@ -50,10 +50,10 @@ Plantea y resuelve un caso práctico verificable aplicando el procedimiento comp
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Convertidores aislados: Flyback y Forward**.
-- **Regla aplicada y por qué:** Balance volt-segundo en L, carga en C y conmutación PWM/inversores.
-- **Desarrollo paso a paso:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Comprueba rizado permitido, ciclo útil D ∈ (0,1) y disipación térmica.
+- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Convertidores aislados: Flyback y Forward**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En electrónica de potencia los interruptores operan en conmutación (corte/saturación) para minimizar pérdidas. En régimen periódico estable, el voltaje promedio en el inductor durante un ciclo \(T_s\) es cero (balance volt-segundo) y la corriente promedio en el capacitor es cero (balance de carga).
+- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
+- **Comprobación:** Verifica que el ciclo útil esté en \(D \in (0, 1)\), las pérdidas térmicas sean seguras y el rizado cumpla la cota.
 
 </details>
 

@@ -48,10 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Tablas Hash (Diccionarios y Sets)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Tablas Hash (Diccionarios y Sets)** justificando cada paso.
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** La búsqueda se degrada a \(O(n)\).
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Tablas Hash (Diccionarios y Sets)** justificando cada paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** La Infraestructura como Código (IaC) mantiene un archivo de estado (`state`) para calcular el *diff* declarativo (`plan` → `apply`), garantizando idempotencia: ejecutar el mismo código múltiples veces converge al mismo estado sin duplicar recursos.
+- **Paso 1 · Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** La búsqueda se degrada a \(O(n)\).
+- **Comprobación:** Ejecuta `terraform plan` tras aplicar y confirma `No changes. Infrastructure is up-to-date`.
 
 </details>
 
@@ -61,10 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un desarrollador usa un obj
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un desarrollador usa un objeto mutable como clave de hash.
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Tablas Hash (Diccionarios y Sets)** y aplica la regla correcta.
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Mapa de la pregunta:** **TE DAN:** Identifica la falla lógica o técnica y corrígela: Un desarrollador usa un objeto mutable como clave de hash. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** La seguridad defensiva valida entradas por lista blanca y usa consultas parametrizadas (evita inyección), almacena contraseñas con *hashing* lento y *salt* (`Argon2`/`bcrypt`), y exige tokens firmados con expiración corta y verificación estricta de firma/audiencia.
+- **Paso 1 · Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Tablas Hash (Diccionarios y Sets)** y aplica la regla correcta.
+- **Comprobación:** Prueba tanto el caso autorizado como entradas maliciosas/tokens expirados verificando rechazo explícito (`401`/`403`/`400`).
 
 </details>
 

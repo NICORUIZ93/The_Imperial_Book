@@ -93,17 +93,13 @@ Polos en \(-2\pm j3\). Halla \(\omega_n\), \(\zeta\), \(M_p\), \(t_s\), \(t_p\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Antes de mover una sola ganancia, necesitas dibujar en el plano \(s\) la zona donde deben caer los polos cerrados para garantizar simultáneamente \(M_p \le 15\%\) y \(t_s
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \[
-\begin{aligned}
-\omega_n &= \sqrt{2^2+3^2} = \sqrt{13} = 3.606 \\
-\zeta &= \frac{2}{3.606} = 0.5547 \\
-M_p &= e^{-\pi(0.5547)/\sqrt{1-0.3077}} = e^{-2.094} = 0.1233 = 12.33\% \\
-t_s &\approx \frac{4}{2} = 2\,\text{s}, \qquad t_p = \frac{\pi}{3} = 1.047\,\text{s}
-\end{aligned}
-\]
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Antes de mover una sola ganancia, necesitas dibujar en el plano \(s\) la zona donde deben caer los polos cerrados para garantizar simultáneamente \(M_p \le 15\%\) y \(t_s \le 2\,\text{s}\). Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Plano s, estabilidad y zona de diseño**. **Ficha conceptual (las 5 preguntas clave para Plano s, estabilidad y zona de diseño):** | Pregunta | Respuesta directa | |---|---| | **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. | | **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. | | **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. | | **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. | | **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. | **La ecuación de segundo orden.** Un sistema subamortiguado tiene la forma estándar: \[ \begin{aligned} G(s) &= \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}, \qquad 0<\zeta<1 \end{aligned} \] Sus polos salen de la fórmula cuadrática: \[ \begin{aligned} s_{1,2} &= -\zeta\omega_n \pm j\omega_n\sqrt{1-\zeta^2} = \sigma \pm j\omega_d \end{aligned} \] **Lectura geométrica.** - Distancia al origen: \(|s|=\omega_n\) (frecuencia natural). - Parte real: \(\sigma=-\zeta\omega_n\) (rapidez de decaimiento). - Parte imaginaria: \(\omega_d=\omega_n\sqrt{1-\zeta^2}\) (frecuencia de oscilación). - Ángulo desde el eje real negativo: \(\cos\theta=\zeta\). **De dónde sale el sobrepico \(M_p\).** La respuesta al escalón es \[ \begin{aligned} y(t) &= 1 - e^{-\zeta\omega_n t}\left[\cos\omega_d t + \frac{\zeta}{\sqrt{1-\zeta^2}}\sin\omega_d t\right] \end{aligned} \] El máximo ocurre en \(t_p=\pi/\omega_d\). Sustituyendo y simplificando: \[ \begin{aligned} M_p &= e^{-\pi\zeta/\sqrt{1-\zeta^2}} \end{aligned} \] **De dónde sale \(t_s\).** La envolvente del transitorio es \(e^{-\zeta\omega_n t}=e^{-|\sigma|t}\). Se considera establecido cuando la envolvente baja al 2% (criterio habitual): \[ \begin{aligned} e^{-|\sigma|t_s} &= 0.02 \implies |\sigma|t_s = \ln 50 \approx 3.91 \implies t_s \approx \frac{4}{|\sigma|} \end{aligned} \] **De dónde sale \(t_p\).** El pico ocurre cuando la derivada de \(y(t)\) se anula, es decir, cuando \(\sin(\omega_d t)=0\) por primera vez después de \(t=0\): \[ \begin{aligned} \omega_d t_p &= \pi \implies t_p = \frac{\pi}{\omega_d} \end{aligned} \] **Ejemplo resuelto.** Para polos en \(-3\pm4j\): \(\omega_n=5\), \(\zeta=3/5=0.6\), \(\omega_d=4\). \[ \begin{aligned} M_p &= e^{-\pi(0.6)/\sqrt{1-0.36}} = e^{-2.356} = 0.0948 = 9.48\% \\ t_s &\approx \frac{4}{3} = 1.333\,\text{s}, \qquad t_p = \frac{\pi}{4} = 0.785\,\text{s} \end{aligned} \] Polos en \(-2\pm j3\). **TE PIDEN:** Halla \(\omega_n\), \(\zeta\), \(M_p\), \(t_s\), \(t_p\).
+- **Regla aplicada y por qué (teoría):** Con realimentación negativa, el Op-Amp ideal cumple dos reglas físicas: no entra corriente por sus entradas (\(i_+ = i_- = 0\)) y las iguala en tensión (\(v_+ = v_-\), cortocircuito virtual). En Op-Amp reales se añaden límites de rieles (\(\pm V_{CC}\)), ancho de banda (\(f_c = \text{GBWP}/|A_v|\)) y Slew Rate.
+- **Paso 1 · Planteamiento:** \[
+- **Paso 2 · Despeje y cálculo:** \begin{aligned}
+- **Paso 3 · Despeje y cálculo:** \omega_n &= \sqrt{2^2+3^2} = \sqrt{13} = 3.606 \\
+- **Paso 4 · Resultado final:** \zeta &= \frac{2}{3.606} = 0.5547 \\ M_p &= e^{-\pi(0.5547)/\sqrt{1-0.3077}} = e^{-2.094} = 0.1233 = 12.33\% \\ t_s &\approx \frac{4}{2} = 2\,\text{s}, \qquad t_p = \frac{\pi}{3} = 1.047\,\text{s} \end{aligned} \]
+- **Comprobación:** Comprueba \(|V_o| < V_{\text{sat}}\) (sin recorte contra rieles) y la LKC en el nodo inversor.
 
 </details>
 
@@ -130,16 +126,13 @@ Clasifica: (a) \(s=-1\pm j2\), (b) \(s=0,\,-3\), (c) \(s=1\pm j\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Clasifica: (a) \(s=-1\pm j2\), (b) \(s=0,\,-3\), (c) \(s=1\pm j\).
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \[
-\begin{aligned}
-&\text{(a) } \operatorname{Re}=-1<0 \implies \text{estable} \\
-&\text{(b) polo en }0 \implies \text{marginal} \\
-&\text{(c) } \operatorname{Re}=1>0 \implies \text{inestable}
-\end{aligned}
-\]
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Clasifica: (a) \(s=-1\pm j2\), (b) \(s=0,\,-3\), (c) \(s=1\pm j\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
+- **Paso 1 · Planteamiento:** \[
+- **Paso 2 · Despeje y cálculo:** \begin{aligned}
+- **Paso 3 · Despeje y cálculo:** &\text{(a) } \operatorname{Re}=-1<0 \implies \text{estable} \\
+- **Paso 4 · Resultado final:** &\text{(b) polo en }0 \implies \text{marginal} \\ &\text{(c) } \operatorname{Re}=1>0 \implies \text{inestable} \end{aligned} \]
+- **Comprobación:** Comprueba que los coeficientes del polinomio característico sean positivos y que los polos queden en el semiplano izquierdo.
 
 </details>
 
@@ -194,17 +187,13 @@ Halla la zona para \(M_p\le5\%\) y \(t_s\le2\,\text{s}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Halla la zona para \(M_p\le5\%\) y \(t_s\le2\,\text{s}\).
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \[
-\begin{aligned}
-M_p &= 0.05 \implies \zeta \ge 0.690 \\
-t_s &\le 2 \implies |\sigma| \ge 2 \implies \sigma \le -2
-\end{aligned}
-\]
-
-Zona: sector \(\zeta\ge0.69\) a la izquierda de \(\sigma=-2\).
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Halla la zona para \(M_p\le5\%\) y \(t_s\le2\,\text{s}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
+- **Paso 1 · Planteamiento:** \[
+- **Paso 2 · Despeje y cálculo:** \begin{aligned}
+- **Paso 3 · Despeje y cálculo:** M_p &= 0.05 \implies \zeta \ge 0.690 \\
+- **Paso 4 · Resultado final:** t_s &\le 2 \implies |\sigma| \ge 2 \implies \sigma \le -2 \end{aligned} \] Zona: sector \(\zeta\ge0.69\) a la izquierda de \(\sigma=-2\).
+- **Comprobación:** Comprueba que los coeficientes del polinomio característico sean positivos y que los polos queden en el semiplano izquierdo.
 
 </details>
 

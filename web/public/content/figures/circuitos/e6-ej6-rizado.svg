@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 252" width="520" height="252">
+  <rect width="520" height="252" rx="10" fill="#ffffff"/>
+
+  <text x="260" y="25" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#7c3aed">Filtro capacitivo: C se descarga entregando IL a la carga entre picos</text>
+  <rect x="45" y="65" width="90" height="80" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+  <text x="90" y="100" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#16a34a">Rectificador</text>
+  <text x="90" y="116" text-anchor="middle" font-size="10.5" font-family="sans-serif" fill="#16a34a">friz = 120 Hz</text>
+  <path d="M 135 80 L 405 80 M 135 165 L 405 165" stroke="#0f172a" stroke-width="2" fill="none"/>
+  <circle cx="255" cy="80" r="4.5" fill="#2563eb"/>
+  <text x="255" y="68" text-anchor="middle" font-size="11" font-weight="700" font-family="sans-serif" fill="#2563eb">Nodo Vo(t)</text>
+  <!-- Capacitor C (Naranja) -->
+  <line x1="255" y1="80" x2="255" y2="112" stroke="#ea580c" stroke-width="2.2"/>
+  <line x1="237" y1="112" x2="273" y2="112" stroke="#ea580c" stroke-width="3"/>
+  <line x1="237" y1="122" x2="273" y2="122" stroke="#ea580c" stroke-width="3"/>
+  <line x1="255" y1="122" x2="255" y2="165" stroke="#ea580c" stroke-width="2.2"/>
+  <text x="225" y="119" text-anchor="end" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#ea580c">C = 1000 µF</text>
+  <!-- Carga IL (Rojo) -->
+  <path d="M 405 80 L 405 94 L 415 100 L 395 110 L 415 120 L 395 130 L 415 140 L 405 146 L 405 165" stroke="#dc2626" stroke-width="2.4" fill="none"/>
+  <text x="425" y="112" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#dc2626">IL = 50 mA</text>
+  <text x="425" y="128" font-size="11" font-weight="700" font-family="sans-serif" fill="#dc2626">Vr ≈ 0.417 Vpp</text>
+  <line x1="255" y1="165" x2="255" y2="181" stroke="#64748b" stroke-width="2"/>
+  <line x1="241" y1="181" x2="269" y2="181" stroke="#64748b" stroke-width="2"/>
+  <line x1="246" y1="187" x2="264" y2="187" stroke="#64748b" stroke-width="2"/>
+
+
+  <rect x="8" y="218" width="504" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <circle cx="24" cy="231" r="4.5" fill="#16a34a"/><text x="33" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Entrada</text>
+  <circle cx="90" cy="231" r="4.5" fill="#ea580c"/><text x="99" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Diodo / C</text>
+  <circle cx="166" cy="231" r="4.5" fill="#2563eb"/><text x="175" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo LCK</text>
+  <circle cx="240" cy="231" r="4.5" fill="#7c3aed"/><text x="249" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Malla LVK</text>
+  <circle cx="322" cy="231" r="4.5" fill="#dc2626"/><text x="331" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Carga</text>
+  <circle cx="422" cy="231" r="4.5" fill="#64748b"/><text x="431" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Referencia</text>
+
+</svg>

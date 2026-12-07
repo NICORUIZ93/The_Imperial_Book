@@ -113,10 +113,11 @@ Para \(K<1\), \(-1\) queda fuera, \(N=0\), \(Z=1\): inestable. Cuanto más grand
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** ¿Qué representa el punto \(-1\) en el diagrama?
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** Es el punto donde \(L=-1\), es decir, \(1+L=0\): el límite de estabilidad. Si el diagrama lo rodea, hay polos del lazo cerrado en el semiplano derecho (según \(P\)).
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** ¿Qué representa el punto \(-1\) en el diagrama? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
+- **Paso 1 · Planteamiento:** Es el punto donde \(L=-1\), es decir, \(1+L=0\): el límite de estabilidad.
+- **Paso 2 · Despeje y cálculo:** Si el diagrama lo rodea, hay polos del lazo cerrado en el semiplano derecho (según \(P\)).
+- **Comprobación:** Comprueba que los coeficientes del polinomio característico sean positivos y que los polos queden en el semiplano izquierdo.
 
 </details>
 
@@ -140,19 +141,13 @@ Dibuja cualitativamente el Nyquist de \(L=\dfrac{1}{s(s+1)}\) e indica si rodea 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Dibuja cualitativamente el Nyquist de \(L=\dfrac{1}{s(s+1)}\) e indica si rodea \(-1\).
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** Por el integrador, en \(\omega\to0^+\) la magnitud tiende a infinito y la fase empieza en \(-90^\circ\). Para \(\omega>0\),
-
-\[
-\begin{aligned}
-L(j\omega) &= \frac{1}{-\omega^2+j\omega}
-= -\frac{1}{1+\omega^2}-j\frac{1}{\omega(1+\omega^2)}
-\end{aligned}
-\]
-
-La parte real es siempre negativa y la imaginaria siempre negativa: la rama vive en el tercer cuadrante. En \(\omega=1\), \(L=-0.5-j0.5\). Cuando \(\omega\to\infty\), \(L\to0\) con fase \(-180^\circ\). El eje real solo se alcanza en el límite \(\omega\to\infty\), no en \(\omega=1\). La curva no encierra \(-1\): el lazo es estable.
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Dibuja cualitativamente el Nyquist de \(L=\dfrac{1}{s(s+1)}\) e indica si rodea \(-1\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Planteamiento:** Por el integrador, en \(\omega\to0^+\) la magnitud tiende a infinito y la fase empieza en \(-90^\circ\).
+- **Paso 2 · Despeje y cálculo:** Para \(\omega>0\),
+- **Paso 3 · Despeje y cálculo:** \[
+- **Paso 4 · Resultado final:** \begin{aligned} L(j\omega) &= \frac{1}{-\omega^2+j\omega} = -\frac{1}{1+\omega^2}-j\frac{1}{\omega(1+\omega^2)} \end{aligned} \] La parte real es siempre negativa y la imaginaria siempre negativa: la rama vive en el tercer cuadrante. En \(\omega=1\), \(L=-0.5-j0.5\). Cuando \(\omega\to\infty\), \(L\to0\) con fase \(-180^\circ\). El eje real solo se alcanza en el límite \(\omega\to\infty\), no en \(\omega=1\). La curva no encierra \(-1\): el lazo es estable.
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

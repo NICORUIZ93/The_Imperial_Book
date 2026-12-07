@@ -81,9 +81,10 @@ Calcula \(-7 + 12 - 9\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(-7 + 12 = 5\); \(5 - 9 = \mathbf{-4}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(-7 + 12 - 9\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \(-7 + 12 = 5\); \(5 - 9 = \mathbf{-4}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -94,9 +95,10 @@ Calcula \(6 - (-8) - 15 + (-3)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(6 + 8 - 15 - 3 = 14 - 18 = \mathbf{-4}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(6 - (-8) - 15 + (-3)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \(6 + 8 - 15 - 3 = 14 - 18 = \mathbf{-4}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -107,10 +109,11 @@ La suma de dos enteros es \(-3\) y su diferencia es \(11\). Encuentra ambos núm
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** La suma de dos enteros es \(-3\) y su diferencia es \(11\). Encuentra ambos números razonando sobre la recta real (sin usar álgebra).
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes o complejos sin omitir signos.
-- **Desarrollo paso a paso:** Si están separados 11 unidades y su punto medio está en \(-3/2 = -1.5\), están a \(5.5\) unidades a cada lado de \(-1.5\): \(-1.5 + 5.5 = \mathbf{4}\) y \(-1.5 - 5.5 = \mathbf{-7}\). Comprobación: \(4 + (-7) = -3\) y \(4 - (-7) = 11\).
-- **Comprobación:** Sustituye la solución en la expresión inicial y verifica la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** La suma de dos enteros es \(-3\) y su diferencia es \(11\). **TE PIDEN:** Encuentra ambos números razonando sobre la recta real (sin usar álgebra).
+- **Regla aplicada y por qué (teoría):** La conversión electromecánica enlaza el circuito eléctrico del estator/rotor con el flujo magnético (Ley de Faraday) y el par mecánico. En máquinas de inducción, el deslizamiento \(s = (n_s - n)/n_s\) gobierna la frecuencia rotórica y el par desarrollado.
+- **Paso 1 · Planteamiento:** Si están separados 11 unidades y su punto medio está en \(-3/2 = -1.5\), están a \(5.5\) unidades a cada lado de \(-1.5\): \(-1.5 + 5.5 = \mathbf{4}\) y \(-1.5 - 5.5 = \mathbf{-7}\).
+- **Paso 2 · Despeje y cálculo:** Comprobación: \(4 + (-7) = -3\) y \(4 - (-7) = 11\).
+- **Comprobación:** Comprueba que el deslizamiento esté en \(s \in (0, 1)\) como motor, la relación de transformación y eficiencia \(\eta \le 100\%\).
 
 </details>
 

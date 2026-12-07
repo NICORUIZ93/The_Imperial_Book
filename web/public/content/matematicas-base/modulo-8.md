@@ -62,9 +62,10 @@ Desarrolla \((4s + 3)^2\) y \((2\omega - 5)^2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(\mathbf{16s^2 + 24s + 9}\) y \(\mathbf{4\omega^2 - 20\omega + 25}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Desarrolla \((4s + 3)^2\) y \((2\omega - 5)^2\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \(\mathbf{16s^2 + 24s + 9}\) y \(\mathbf{4\omega^2 - 20\omega + 25}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -75,9 +76,10 @@ Simplifica \((x + y + 2)(x + y - 2)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \((x+y)^2 - 4 = \mathbf{x^2 + 2xy + y^2 - 4}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Simplifica \((x + y + 2)(x + y - 2)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \((x+y)^2 - 4 = \mathbf{x^2 + 2xy + y^2 - 4}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -88,9 +90,10 @@ Si \(x + \dfrac{1}{x} = 5\), halla \(x^2 + \dfrac{1}{x^2}\) sin hallar \(x\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** Elevando al cuadrado: \(x^2 + 2(x)(1/x) + 1/x^2 = 25 \implies x^2 + \frac{1}{x^2} = \mathbf{23}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Si \(x + \dfrac{1}{x} = 5\), **TE PIDEN:** halla \(x^2 + \dfrac{1}{x^2}\) sin hallar \(x\).
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** Elevando al cuadrado: \(x^2 + 2(x)(1/x) + 1/x^2 = 25 \implies x^2 + \frac{1}{x^2} = \mathbf{23}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

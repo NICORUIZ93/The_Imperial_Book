@@ -147,16 +147,13 @@ K_tK_b &= 0.01 \\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** ¿Qué pasa con \(\Omega/V\) en continua (\(s=0\))?
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \[
-\begin{aligned}
-\frac{\Omega}{V}(0) &= \frac{K_t}{Rb+K_tK_b}
-\end{aligned}
-\]
-
-En continua el motor gira a velocidad proporcional al voltaje, limitada por la fricción y la contraelectromotriz.
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** ¿Qué pasa con \(\Omega/V\) en continua (\(s=0\))? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento:** \[
+- **Paso 2 · Despeje y cálculo:** \begin{aligned}
+- **Paso 3 · Despeje y cálculo:** \frac{\Omega}{V}(0) &= \frac{K_t}{Rb+K_tK_b}
+- **Paso 4 · Resultado final:** \end{aligned} \] En continua el motor gira a velocidad proporcional al voltaje, limitada por la fricción y la contraelectromotriz.
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -167,16 +164,13 @@ Con los datos del ejemplo, ¿qué ganancia de continua tendría el motor si \(b=
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Con los datos del ejemplo, ¿qué ganancia de continua tendría el motor si \(b=0\)?
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \[
-\begin{aligned}
-\frac{\Omega}{V}(0) &= \frac{0.1}{0+0.01} = 10\,\text{rad/s per V}
-\end{aligned}
-\]
-
-Sin fricción, la única limitación es la contraelectromotriz; la velocidad de continua sería mucho mayor (y el modelo más idealizado).
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Con los datos del ejemplo, **TE PIDEN:** ¿qué ganancia de continua tendría el motor si \(b=0\)?
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento:** \[
+- **Paso 2 · Despeje y cálculo:** \begin{aligned}
+- **Paso 3 · Despeje y cálculo:** \frac{\Omega}{V}(0) &= \frac{0.1}{0+0.01} = 10\,\text{rad/s per V}
+- **Paso 4 · Resultado final:** \end{aligned} \] Sin fricción, la única limitación es la contraelectromotriz; la velocidad de continua sería mucho mayor (y el modelo más idealizado).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -223,17 +217,13 @@ Un horno tiene \(R_t=0.02\,\text{K/W}\) y \(C_t=5000\,\text{J/K}\). Halla \(\tau
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Un horno tiene \(R_t=0.02\,\text{K/W}\) y \(C_t=5000\,\text{J/K}\). Halla \(\tau\) y el valor final ante \(1000\,\text{W}\).
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \[
-\begin{aligned}
-\tau &= R_tC_t = (0.02)(5000) = 100\,\text{s} \\
-\Delta T_{\infty} &= R_t(1000) = 20\,\text{K}
-\end{aligned}
-\]
-
-Tarda unos \(300\,\text{s}\) (3τ) en llegar al 95% del aumento de \(20\,\text{K}\).
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Un horno tiene \(R_t=0.02\,\text{K/W}\) y \(C_t=5000\,\text{J/K}\). **TE PIDEN:** Halla \(\tau\) y el valor final ante \(1000\,\text{W}\).
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Planteamiento:** \[
+- **Paso 2 · Despeje y cálculo:** \begin{aligned}
+- **Paso 3 · Despeje y cálculo:** \tau &= R_tC_t = (0.02)(5000) = 100\,\text{s} \\
+- **Paso 4 · Resultado final:** \Delta T_{\infty} &= R_t(1000) = 20\,\text{K} \end{aligned} \] Tarda unos \(300\,\text{s}\) (3τ) en llegar al 95% del aumento de \(20\,\text{K}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

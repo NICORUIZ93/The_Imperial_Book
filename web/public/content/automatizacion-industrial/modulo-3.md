@@ -50,10 +50,10 @@ Plantea y resuelve un caso práctico verificable aplicando el procedimiento comp
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Temporizadores (TON, TOF, TP) y Contadores (CTU, CTD)**.
-- **Regla aplicada y por qué:** Ciclo de scan del PLC, enclavamiento seguro Ladder/ST, GRAFCET o PID industrial.
-- **Desarrollo paso a paso:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Comprueba parada de emergencia NC y transferencia bumpless Manual/Auto.
+- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Temporizadores (TON, TOF, TP) y Contadores (CTU, CTD)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En rectificación, cada diodo en serie descuenta \(\approx 0.7\,\text{V}\) al pico senoidal \(V_{s,\text{pico}} = V_{\text{rms}}\sqrt{2}\). Con filtro capacitivo, entre picos el capacitor sostiene la carga descargándose casi linealmente: \(V_r \approx \frac{I_L}{f_{\text{riz}} C}\).
+- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
+- **Comprobación:** Verifica que la tensión pico en la carga sea menor que el pico del secundario y que las unidades de \(I_L/(f_{\text{riz}} C)\) den voltios.
 
 </details>
 

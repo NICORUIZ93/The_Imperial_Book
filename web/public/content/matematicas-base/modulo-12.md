@@ -65,9 +65,10 @@ Resuelve \(\begin{cases} x + 3y = 11 \\ 2x - y = 1 \end{cases}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(\mathbf{x = 2,\; y = 3}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve \(\begin{cases} x + 3y = 11 \\ 2x - y = 1 \end{cases}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \(\mathbf{x = 2,\; y = 3}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -78,9 +79,10 @@ Resuelve \(\begin{cases} \frac{x}{2} + \frac{y}{3} = 4 \\ \frac{x}{4} - \frac{y}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** Multiplicando por 6 y 12: \(3x+2y=24\), \(3x-2y=6 \implies \mathbf{x = 5,\; y = 4.5}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve \(\begin{cases} \frac{x}{2} + \frac{y}{3} = 4 \\ \frac{x}{4} - \frac{y}{6} = \frac{1}{2} \end{cases}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** Multiplicando por 6 y 12: \(3x+2y=24\), \(3x-2y=6 \implies \mathbf{x = 5,\; y = 4.5}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -91,9 +93,10 @@ Resuelve \(\begin{cases} \frac{x}{2} + \frac{y}{3} = 4 \\ \frac{x}{4} - \frac{y}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** Si \(k = 2\), multiplicar la segunda por 2 da \(-2x + 4y = 10\); al sumar con la primera resulta \(0 = 16\) (rectas paralelas). **Respuesta: \(k = 2\).**
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** ¿Qué valor de \(k\) hace que el sistema \(\begin{cases} 2x - 4y = 6 \\ -x + ky = 5 \end{cases}\) NO tenga ninguna solución? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La conversión electromecánica enlaza el circuito eléctrico del estator/rotor con el flujo magnético (Ley de Faraday) y el par mecánico. En máquinas de inducción, el deslizamiento \(s = (n_s - n)/n_s\) gobierna la frecuencia rotórica y el par desarrollado.
+- **Paso 1 · Planteamiento y cálculo:** Si \(k = 2\), multiplicar la segunda por 2 da \(-2x + 4y = 10\); al sumar con la primera resulta \(0 = 16\) (rectas paralelas). **Respuesta: \(k = 2\).**
+- **Comprobación:** Comprueba que el deslizamiento esté en \(s \in (0, 1)\) como motor, la relación de transformación y eficiencia \(\eta \le 100\%\).
 
 </details>
 

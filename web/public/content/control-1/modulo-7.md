@@ -219,15 +219,13 @@ Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\ta
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\tau=0.8\,\text{s}\). Escribe \(G(s)\) y calcula \(y(2\,\text{s})\).
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \[
-\begin{aligned}
-K &= \frac{20}{4}=5, \qquad G(s)=\frac{5e^{-0.2s}}{0.8s+1} \\
-y(2) &= 20\left(1-e^{-(2-0.2)/0.8}\right) = 20\left(1-e^{-2.25}\right) = 20(0.8946)=17.89
-\end{aligned}
-\]
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\tau=0.8\,\text{s}\). Escribe \(G(s)\) y calcula \(y(2\,\text{s})\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Planteamiento:** \[
+- **Paso 2 · Despeje y cálculo:** \begin{aligned}
+- **Paso 3 · Despeje y cálculo:** K &= \frac{20}{4}=5, \qquad G(s)=\frac{5e^{-0.2s}}{0.8s+1} \\
+- **Paso 4 · Resultado final:** y(2) &= 20\left(1-e^{-(2-0.2)/0.8}\right) = 20\left(1-e^{-2.25}\right) = 20(0.8946)=17.89 \end{aligned} \]
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

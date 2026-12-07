@@ -56,10 +56,10 @@ Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada*
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada** justificando cada paso.
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Que a veces pasa y a veces falla sin cambiar el código (por reloj, red o concurrencia).
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada** justificando cada paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** La Infraestructura como Código (IaC) mantiene un archivo de estado (`state`) para calcular el *diff* declarativo (`plan` → `apply`), garantizando idempotencia: ejecutar el mismo código múltiples veces converge al mismo estado sin duplicar recursos.
+- **Paso 1 · Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Que a veces pasa y a veces falla sin cambiar el código (por reloj, red o concurrencia).
+- **Comprobación:** Ejecuta `terraform plan` tras aplicar y confirma `No changes. Infrastructure is up-to-date`.
 
 </details>
 
@@ -69,10 +69,10 @@ Identifica la falla lógica o técnica y corrígela: Un equipo tiene 95 % de cob
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un equipo tiene 95 % de cobertura de líneas sin ninguna aserción real verificando resultados.
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Puerta de Entrada** y aplica la regla correcta.
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Mapa de la pregunta:** **TE DAN:** Identifica la falla lógica o técnica y corrígela: Un equipo tiene 95 % de cobertura de líneas sin ninguna aserción real verificando resultados. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** Las pruebas automatizadas siguen el patrón **Arrange–Act–Assert**, aíslan dependencias externas mediante *doubles* (*mocks/stubs*) en unitarias y validan contratos reales en pruebas de integración.
+- **Paso 1 · Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Puerta de Entrada** y aplica la regla correcta.
+- **Comprobación:** Ejecuta la suite de pruebas verificando que pase de forma determinista y cubra tanto el camino feliz como bordes.
 
 </details>
 

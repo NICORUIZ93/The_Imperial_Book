@@ -48,9 +48,11 @@ Un BJT polarizado con \(I_{CQ} = 2.58\,\text{mA}\) y \(\beta = 100\) opera a \(V
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
-- **Desarrollo paso a paso:** \(g_m = \frac{2.58\,\text{mA}}{25.8\,\text{mV}} = \mathbf{0.1\,\text{S}}\), \(r_\pi = \frac{100}{0.1} = \mathbf{1\,\text{k}\Omega}\).
-- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
+- **Mapa de la pregunta:** **TE DAN:** El BJT es exponencial en DC, pero queremos amplificar una señal pequeña de audio sin distorsión. **TE PIDEN:** ¿Cómo linealizamos el BJT alrededor del punto Q? En DC la corriente de colector depende exponencialmente de \(v_{BE}\): \(i_C = I_S e^{v_{BE}/V_T}\). Si superponemos una señal alterna muy pequeña \(v_{be}\) alrededor de \(Q\), la **transconductancia** \(g_m\) es la pendiente de la recta tangente (linealización): \[ g_m = \left.\frac{\partial i_C}{\partial v_{BE}}\right|_Q = \frac{I_{CQ}}{V_T} \quad (V_T \approx 25.8\,\text{mV}), \qquad r_\pi = \frac{\beta}{g_m} = \frac{\beta V_T}{I_{CQ}} \] En emisor común (con \(R_E\) puenteada por un capacitor en AC), el voltaje de salida es \(v_o = -g_m v_{be}(R_C \parallel R_L)\), luego la ganancia de voltaje vale \(\boxed{\,A_v = -g_m (R_C \parallel R_L)\,}\). Un BJT polarizado con \(I_{CQ} = 2.58\,\text{mA}\) y \(\beta = 100\) opera a \(V_T = 25.8\,\text{mV}\). Halla \(g_m\) y \(r_\pi\).
+- **Regla aplicada y por qué (teoría):** En rectificación, cada diodo en serie descuenta \(\approx 0.7\,\text{V}\) al pico senoidal \(V_{s,\text{pico}} = V_{\text{rms}}\sqrt{2}\). Con filtro capacitivo, entre picos el capacitor sostiene la carga descargándose casi linealmente: \(V_r \approx \frac{I_L}{f_{\text{riz}} C}\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(g_m = \frac{2.58\,\text{mA}}{25.8\,\text{mV}} = \mathbf{0.1\,\text{S}}\), \(r_\pi = \frac{100}{0.1} = \mathbf{1\,\text{k}\Omega}\).
+- **Comprobación:** Verifica que la tensión pico en la carga sea menor que el pico del secundario y que las unidades de \(I_L/(f_{\text{riz}} C)\) den voltios.
 
 </details>
 
@@ -63,9 +65,11 @@ Con \(g_m = 0.1\,\text{S}\) y \(R_C = 3.3\,\text{k}\Omega\) (emisor puenteado en
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
-- **Desarrollo paso a paso:** \(A_v = -g_m R_C = -0.1(3300) = \mathbf{-330}\).
-- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
+- **Mapa de la pregunta:** **TE DAN:** Con \(g_m = 0.1\,\text{S}\) y \(R_C = 3.3\,\text{k}\Omega\) (emisor puenteado en AC), **TE PIDEN:** halla \(A_v\).
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(A_v = -g_m R_C = -0.1(3300) = \mathbf{-330}\).
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 
@@ -78,9 +82,11 @@ Si al amplificador anterior se conecta \(R_L = 3.3\,\text{k}\Omega\), ¿a cuánt
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
-- **Desarrollo paso a paso:** \(R_C \parallel R_L = 1.65\,\text{k}\Omega \implies A_v = -0.1(1650) = \mathbf{-165}\).
-- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
+- **Mapa de la pregunta:** **TE DAN:** Si al amplificador anterior se conecta \(R_L = 3.3\,\text{k}\Omega\), **TE PIDEN:** ¿a cuánto cae \(A_v\)?
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(R_C \parallel R_L = 1.65\,\text{k}\Omega \implies A_v = -0.1(1650) = \mathbf{-165}\).
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 
@@ -93,9 +99,11 @@ Con \(R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\text{k}\Omega, r_\pi = 1\,\text{k}\O
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
-- **Desarrollo paso a paso:** \(Z_{\text{in}} = R_1 \parallel R_2 \parallel r_\pi = 6.775\,\text{k} \parallel 1\,\text{k} \approx \mathbf{871\,\Omega}\).
-- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
+- **Mapa de la pregunta:** **TE DAN:** Con \(R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\text{k}\Omega, r_\pi = 1\,\text{k}\Omega\), **TE PIDEN:** halla \(Z_{\text{in}}\).
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(Z_{\text{in}} = R_1 \parallel R_2 \parallel r_\pi = 6.775\,\text{k} \parallel 1\,\text{k} \approx \mathbf{871\,\Omega}\).
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 
@@ -124,12 +132,11 @@ En un seguidor de emisor, ¿cuál es aproximadamente su ganancia de voltaje \(A_
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta — TE DAN:** En un seguidor de emisor, ¿cuál es aproximadamente su ganancia de voltaje \(A_v\) y para qué se usa?
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
-- **Desarrollo paso a paso:** \(A_v \approx \mathbf{+1}\) (sin inversión), con alta impedancia de entrada y baja impedancia de salida: sirve como **buffer** adaptador de impedancias.
-- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
+- **Mapa de la pregunta:** **TE DAN:** En un seguidor de emisor, **TE PIDEN:** ¿cuál es aproximadamente su ganancia de voltaje \(A_v\) y para qué se usa?
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(A_v \approx \mathbf{+1}\) (sin inversión), con alta impedancia de entrada y baja impedancia de salida: sirve como **buffer** adaptador de impedancias.
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 

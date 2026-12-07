@@ -65,10 +65,11 @@ En el circuito de la figura (\(R=3\,\Omega, Z_L=j4\,\Omega, Z_C=-j2\,\Omega\), \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Resolver EDO cada vez que aplicas una senoide en AC es larguísimo. ¿Cómo usas la fórmula de Euler para convertir derivadas en multiplicaciones algebraicas?
-- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
-- **Desarrollo paso a paso:** \[Z_{\text{eq}} = 3 + j4 - j2 = 3 + j2 = \sqrt{13}\angle 33.69^\circ\,\Omega, \qquad \mathbf{I} = \frac{12\angle 0^\circ}{3.606\angle 33.69^\circ} = \mathbf{3.328\angle -33.69^\circ\,\text{A}}\]
-- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
+- **Mapa de la pregunta:** **TE DAN:** Resolver EDO cada vez que aplicas una senoide en AC es larguísimo. **TE PIDEN:** ¿Cómo usas la fórmula de Euler para convertir derivadas en multiplicaciones algebraicas? En estado estacionario senoidal (cuando todas las fuentes tienen la misma frecuencia \(\omega\)), cada voltaje \(v(t) = V_m\cos(\omega t + \phi)\) es, por la fórmula de Euler, la parte real de una exponencial compleja: \[ v(t) = \operatorname{Re}\!\left\{\underbrace{V_m e^{j\phi}}_{\mathbf{V}}\,e^{j\omega t}\right\} \] Al complejo \(\mathbf{V} = V_m \angle \phi\) (que guarda amplitud y fase, sin el tiempo) lo llamamos **fasor**. Su gran poder aparece al derivar respecto al tiempo: \[ \frac{d}{dt}\bigl(\mathbf{V} e^{j\omega t}\bigr) = \boxed{\,j\omega\,\mathbf{V}\,e^{j\omega t}\,} \] ¡Derivar en el tiempo equivale simplemente a **multiplicar por \(j\omega\)** en el dominio fasorial! Aplicando la regla \(\frac{d}{dt} \leftrightarrow j\omega\) a las leyes de cada elemento: - **Resistor:** \(v = R i \implies \mathbf{V} = R\mathbf{I} \implies \boxed{\,Z_R = R\,}\). - **Inductor:** \(v = L\frac{di}{dt} \implies \mathbf{V} = j\omega L\,\mathbf{I} \implies \boxed{\,Z_L = j\omega L\,}\) (el voltaje adelanta \(90^\circ\) a la corriente). - **Capacitor:** \(i = C\frac{dv}{dt} \implies \mathbf{I} = j\omega C\,\mathbf{V} \implies \boxed{\,Z_C = \frac{1}{j\omega C} = -j\frac{1}{\omega C}\,}\) (la corriente adelanta \(90^\circ\)). > **Chequeo de continuidad en transitorios RC/RL:** la tensión en un condensador \(v_C(t)\) y la corriente en una bobina \(i_L(t)\) **no pueden saltar instantáneamente** (salvo impulsos ideales). Por eso siempre cumples tres fotos: \(t=0^-\) (régimen DC previo), \(t=0^+\) (reemplaza \(C\) por fuente \(v_C(0^-)\) y \(L\) por fuente \(i_L(0^-)\)) y \(t\to\infty\) (nuevo régimen DC). En el circuito de la figura (\(R=3\,\Omega, Z_L=j4\,\Omega, Z_C=-j2\,\Omega\), \(\mathbf{V}_s = 12\angle 0^\circ\,\text{V}\)), halla \(Z_{\text{eq}}\) y el fasor corriente \(\mathbf{I}\).
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \[Z_{\text{eq}} = 3 + j4 - j2 = 3 + j2 = \sqrt{13}\angle 33.69^\circ\,\Omega, \qquad \mathbf{I} = \frac{12\angle 0^\circ}{3.606\angle 33.69^\circ} = \mathbf{3.328\angle -33.69^\circ\,\text{A}}\]
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -81,10 +82,11 @@ Convierte \(v(t) = 20\operatorname{sen}(100t + 30^\circ)\,\text{V}\) a fasor cos
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Convierte \(v(t) = 20\operatorname{sen}(100t + 30^\circ)\,\text{V}\) a fasor coseno y calcula \(Z_C\) para \(C = 50\,\mu\text{F}\) a \(\omega = 100\,\text{rad/s}\).
-- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
-- **Desarrollo paso a paso:** \(20\operatorname{sen}(\dots) = 20\cos(100t - 60^\circ) \implies \mathbf{V} = \mathbf{20\angle -60^\circ\,\text{V}}\). \(Z_C = -j\frac{1}{100(50\times 10^{-6})} = \mathbf{-j200\,\Omega}\).
-- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
+- **Mapa de la pregunta:** **TE DAN:** Convierte \(v(t) = 20\operatorname{sen}(100t + 30^\circ)\,\text{V}\) a fasor coseno y calcula \(Z_C\) para \(C = 50\,\mu\text{F}\) a \(\omega = 100\,\text{rad/s}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(20\operatorname{sen}(\dots) = 20\cos(100t - 60^\circ) \implies \mathbf{V} = \mathbf{20\angle -60^\circ\,\text{V}}\). \(Z_C = -j\frac{1}{100(50\times 10^{-6})} = \mathbf{-j200\,\Omega}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -127,10 +129,11 @@ Si \(\mathbf{V}_s = 10\angle 0^\circ\,\text{V}\) alimenta \(R = 10\,\Omega\) en 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Si \(\mathbf{V}_s = 10\angle 0^\circ\,\text{V}\) alimenta \(R = 10\,\Omega\) en serie con \(Z_C = -j10\,\Omega\), halla \(\mathbf{V}_C\) y \(v_C(t)\) (a \(\omega = 500\,\
-- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
-- **Desarrollo paso a paso:** \[\mathbf{V}_C = 10\angle 0^\circ\frac{-j10}{10 - j10} = 10\frac{10\angle -90^\circ}{10\sqrt{2}\angle -45^\circ} = \mathbf{7.071\angle -45^\circ\,\text{V}}\]\nEn el tiempo: \(v_C(t) = \mathbf{7.071\cos(500t - 45^\circ)\,\text{V}}\).
-- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
+- **Mapa de la pregunta:** **TE DAN:** Si \(\mathbf{V}_s = 10\angle 0^\circ\,\text{V}\) alimenta \(R = 10\,\Omega\) en serie con \(Z_C = -j10\,\Omega\), **TE PIDEN:** halla \(\mathbf{V}_C\) y \(v_C(t)\) (a \(\omega = 500\,\text{rad/s}\)).
+- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \[\mathbf{V}_C = 10\angle 0^\circ\frac{-j10}{10 - j10} = 10\frac{10\angle -90^\circ}{10\sqrt{2}\angle -45^\circ} = \mathbf{7.071\angle -45^\circ\,\text{V}}\]\nEn el tiempo: \(v_C(t) = \mathbf{7.071\cos(500t - 45^\circ)\,\text{V}}\).
+- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 

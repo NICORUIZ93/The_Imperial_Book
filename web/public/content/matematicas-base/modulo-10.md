@@ -61,9 +61,10 @@ Resuelve \(4(x - 3) - 2(3x + 1) = 5x - 7\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(-2x - 14 = 5x - 7 \implies -7 = 7x \implies \mathbf{x = -1}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve \(4(x - 3) - 2(3x + 1) = 5x - 7\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \(-2x - 14 = 5x - 7 \implies -7 = 7x \implies \mathbf{x = -1}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -74,9 +75,10 @@ Despeja \(T\) de \(R = R_0\bigl[1 + \alpha(T - T_0)\bigr]\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(\frac{R}{R_0} - 1 = \alpha(T - T_0) \implies \mathbf{T = T_0 + \frac{R - R_0}{\alpha R_0}}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Despeja \(T\) de \(R = R_0\bigl[1 + \alpha(T - T_0)\bigr]\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** \(\frac{R}{R_0} - 1 = \alpha(T - T_0) \implies \mathbf{T = T_0 + \frac{R - R_0}{\alpha R_0}}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -87,9 +89,11 @@ Resuelve \((x + 1)^2 = x^2\) (trampa clásica) y comprueba tu solución sustituy
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** Expandiendo: \(x^2 + 2x + 1 = x^2 \implies 2x + 1 = 0 \implies \mathbf{x = -1/2}\). Comprobación: \((1/2)^2 = (-1/2)^2 = 1/4\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve \((x + 1)^2 = x^2\) (trampa clásica) y comprueba tu solución sustituyendo en la ecuación original. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La manipulación algebraica y trigonométrica exige respetar la prioridad de operaciones, las leyes de exponentes/logaritmos y las identidades en el círculo unitario (\(\operatorname{sen}^2\theta + \cos^2\theta = 1\)), cuidando el cuadrante al pasar a forma polar.
+- **Paso 1 · Planteamiento:** Expandiendo: \(x^2 + 2x + 1 = x^2 \implies 2x + 1 = 0 \implies \mathbf{x = -1/2}\).
+- **Paso 2 · Despeje y cálculo:** Comprobación: \((1/2)^2 = (-1/2)^2 = 1/4\).
+- **Comprobación:** Sustituye el valor obtenido en la expresión o ecuación original para confirmar la igualdad numérica.
 
 </details>
 

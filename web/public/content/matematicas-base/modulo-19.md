@@ -63,9 +63,10 @@ Convierte \(z_1 = 4 + j3\) y \(z_2 = -3 + j3\) (figura) a forma polar.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(z_1 = \mathbf{5\angle 36.87^\circ}\), \(z_2 = \mathbf{4.243\angle 135^\circ}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Convierte \(z_1 = 4 + j3\) y \(z_2 = -3 + j3\) (figura) a forma polar. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Planteamiento y cálculo:** \(z_1 = \mathbf{5\angle 36.87^\circ}\), \(z_2 = \mathbf{4.243\angle 135^\circ}\).
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 
@@ -76,9 +77,10 @@ Calcula \((1 + j)^8\) pasando primero a forma polar.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(1+j = \sqrt{2}\angle 45^\circ \implies (\sqrt{2})^8 \angle (8\cdot 45^\circ) = 16\angle 360^\circ = \mathbf{16}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Calcula \((1 + j)^8\) pasando primero a forma polar. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Planteamiento y cálculo:** \(1+j = \sqrt{2}\angle 45^\circ \implies (\sqrt{2})^8 \angle (8\cdot 45^\circ) = 16\angle 360^\circ = \mathbf{16}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -89,10 +91,11 @@ Calcula el paralelo de impedancias \(Z_{\text{eq}} = \dfrac{Z_1 Z_2}{Z_1 + Z_2}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Calcula el paralelo de impedancias \(Z_{\text{eq}} = \dfrac{Z_1 Z_2}{Z_1 + Z_2}\) para \(Z_1 = 4 + j3\) y \(Z_2 = 6 - j8\).
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes o complejos sin omitir signos.
-- **Desarrollo paso a paso:** \(Z_1 + Z_2 = 10 - j5 = 11.18\angle -26.57^\circ\). \(Z_1 Z_2 = (5\angle 36.87^\circ)(10\angle -53.13^\circ) = 50\angle -16.26^\circ\). Cociente: \(\mathbf{4.472\angle 10.30^\circ = 4.4 + j0.8}\).
-- **Comprobación:** Sustituye la solución en la expresión inicial y verifica la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Calcula el paralelo de impedancias \(Z_{\text{eq}} = \dfrac{Z_1 Z_2}{Z_1 + Z_2}\) para \(Z_1 = 4 + j3\) y \(Z_2 = 6 - j8\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Planteamiento:** \(Z_1 + Z_2 = 10 - j5 = 11.18\angle -26.57^\circ\). \(Z_1 Z_2 = (5\angle 36.87^\circ)(10\angle -53.13^\circ) = 50\angle -16.26^\circ\).
+- **Paso 2 · Despeje y cálculo:** Cociente: \(\mathbf{4.472\angle 10.30^\circ = 4.4 + j0.8}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

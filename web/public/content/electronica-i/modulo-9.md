@@ -47,9 +47,11 @@ Un NMOS tiene \(V_{th} = 2\,\text{V}\) y \(k_n = 4\,\text{mA/V}^2\). Con \(V_{GS
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
-- **Desarrollo paso a paso:** \(V_{DS} = 6 \ge V_{GS}-V_{th} = 3\,\text{V}\) (saturación). \(I_D = \frac{1}{2}(4)(5-2)^2 = \mathbf{18\,\text{mA}}\).
-- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
+- **Mapa de la pregunta:** **TE DAN:** Quieres encender y apagar una bobina de \(12\,\text{V}\) desde un microcontrolador sin consumir corriente de control ni quemar el transistor al apagar. En un MOSFET de enriquecimiento canal N, la compuerta (Gate) está aislada por óxido (\(I_G = 0\)). El voltaje \(V_{GS}\) controla el canal: - **Corte (\(V_{GS} < V_{th}\)):** \(I_D = 0\) (interruptor abierto). - **Triodo / óhmica (\(V_{GS} > V_{th}\) y \(V_{DS} < V_{GS} - V_{th}\)):** actúa como resistencia baja \(R_{DS(\text{on})}\). - **Saturación (\(V_{GS} > V_{th}\) y \(V_{DS} \ge V_{GS} - V_{th}\)):** \(I_D = \frac{1}{2}k_n(V_{GS} - V_{th})^2\). Cuando un MOSFET conmuta una bobina (motor o relé), al apagarse de golpe la bobina genera \(v_L = L\,di/dt\) gigante que destruiría al transistor; el **diodo flyback** en antiparalelo ofrece un camino cerrado seguro a la corriente inductiva. Un NMOS tiene \(V_{th} = 2\,\text{V}\) y \(k_n = 4\,\text{mA/V}^2\). Con \(V_{GS} = 5\,\text{V}\) y \(V_{DS} = 6\,\text{V}\), **TE PIDEN:** verifica la región y calcula \(I_D\).
+- **Regla aplicada y por qué (teoría):** Por el modelo de caída constante de la unión PN, si la fuente supera la barrera \(V_\gamma\) (\(\approx 0.7\,\text{V}\) en Si, \(1.8\text{–}3.3\,\text{V}\) en LED), el diodo conduce fijando \(V_D = V_\gamma\) y la malla (LKV) determina la corriente \(I_D = (V_i - V_\gamma)/R\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(V_{DS} = 6 \ge V_{GS}-V_{th} = 3\,\text{V}\) (saturación). \(I_D = \frac{1}{2}(4)(5-2)^2 = \mathbf{18\,\text{mA}}\).
+- **Comprobación:** Confirma que \(I_D > 0\) (sentido ánodo a cátodo) y que la suma de caídas \(I_D R + V_D\) iguala la fuente.
 
 </details>
 
@@ -62,9 +64,11 @@ Un MOSFET de potencia tiene \(R_{DS(\text{on})} = 0.05\,\Omega\) y conmuta una c
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
-- **Desarrollo paso a paso:** \(V_{DS} = 6(0.05) = \mathbf{0.3\,\text{V}}\), \(P = 6^2(0.05) = \mathbf{1.8\,\text{W}}\).
-- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
+- **Mapa de la pregunta:** **TE DAN:** Un MOSFET de potencia tiene \(R_{DS(\text{on})} = 0.05\,\Omega\) y conmuta una carga de \(12\,\text{V}\) que consume \(6\,\text{A}\). **TE PIDEN:** Calcula la caída \(V_{DS}\) y el calor disipado.
+- **Regla aplicada y por qué (teoría):** En un MOSFET de enriquecimiento, el canal se forma solo si \(V_{GS} > V_{\text{th}}\) (con \(I_G = 0\)). En saturación (\(V_{DS} \ge V_{GS} - V_{\text{th}}\)) actúa como fuente de corriente cuadrática \(I_D = k_n(V_{GS} - V_{\text{th}})^2\); en triodo depende de \(V_{DS}\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(V_{DS} = 6(0.05) = \mathbf{0.3\,\text{V}}\), \(P = 6^2(0.05) = \mathbf{1.8\,\text{W}}\).
+- **Comprobación:** Verifica las dos desigualdades de región: \(V_{GS} > V_{\text{th}}\) y si \(V_{DS} \ge V_{GS} - V_{\text{th}}\) (saturación) o menor (triodo).
 
 </details>
 
@@ -77,9 +81,11 @@ Calcula \(g_m = k_n(V_{GS} - V_{th})\) para el MOSFET del ejercicio 1 en \(V_{GS
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
-- **Desarrollo paso a paso:** \(g_m = 4(5 - 2) = \mathbf{12\,\text{mS}}\).
-- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(g_m = k_n(V_{GS} - V_{th})\) para el MOSFET del ejercicio 1 en \(V_{GS} = 5\,\text{V}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En un MOSFET de enriquecimiento, el canal se forma solo si \(V_{GS} > V_{\text{th}}\) (con \(I_G = 0\)). En saturación (\(V_{DS} \ge V_{GS} - V_{\text{th}}\)) actúa como fuente de corriente cuadrática \(I_D = k_n(V_{GS} - V_{\text{th}})^2\); en triodo depende de \(V_{DS}\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(g_m = 4(5 - 2) = \mathbf{12\,\text{mS}}\).
+- **Comprobación:** Verifica las dos desigualdades de región: \(V_{GS} > V_{\text{th}}\) y si \(V_{DS} \ge V_{GS} - V_{\text{th}}\) (saturación) o menor (triodo).
 
 </details>
 
@@ -92,9 +98,11 @@ En la figura, si la bobina conduce \(1.5\,\text{A}\) y el MOSFET se abre en \(t=
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
-- **Desarrollo paso a paso:** Por continuidad de \(i_L\), inicialmente circulan \(\mathbf{1.5\,\text{A}}\) hacia arriba a través del diodo flyback regresando a \(+12\,\text{V}\).
-- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
+- **Mapa de la pregunta:** **TE DAN:** En la figura, si la bobina conduce \(1.5\,\text{A}\) y el MOSFET se abre en \(t=0\), **TE PIDEN:** ¿qué corriente inicial circula por el diodo flyback y en qué sentido?
+- **Regla aplicada y por qué (teoría):** Por el modelo de caída constante de la unión PN, si la fuente supera la barrera \(V_\gamma\) (\(\approx 0.7\,\text{V}\) en Si, \(1.8\text{–}3.3\,\text{V}\) en LED), el diodo conduce fijando \(V_D = V_\gamma\) y la malla (LKV) determina la corriente \(I_D = (V_i - V_\gamma)/R\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** Por continuidad de \(i_L\), inicialmente circulan \(\mathbf{1.5\,\text{A}}\) hacia arriba a través del diodo flyback regresando a \(+12\,\text{V}\).
+- **Comprobación:** Confirma que \(I_D > 0\) (sentido ánodo a cátodo) y que la suma de caídas \(I_D R + V_D\) iguala la fuente.
 
 </details>
 
@@ -123,12 +131,11 @@ Con \(g_m = 12\,\text{mS}\) y \(R_D \parallel R_L = 2\,\text{k}\Omega\), calcula
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta — TE DAN:** Con \(g_m = 12\,\text{mS}\) y \(R_D \parallel R_L = 2\,\text{k}\Omega\), calcula la ganancia \(A_v = -g_m(R_D \parallel R_L)\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
-- **Desarrollo paso a paso:** \(A_v = -0.012(2000) = \mathbf{-24}\).
-- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
+- **Mapa de la pregunta:** **TE DAN:** Con \(g_m = 12\,\text{mS}\) y \(R_D \parallel R_L = 2\,\text{k}\Omega\), **TE PIDEN:** calcula la ganancia \(A_v = -g_m(R_D \parallel R_L)\).
+- **Regla aplicada y por qué (teoría):** En un MOSFET de enriquecimiento, el canal se forma solo si \(V_{GS} > V_{\text{th}}\) (con \(I_G = 0\)). En saturación (\(V_{DS} \ge V_{GS} - V_{\text{th}}\)) actúa como fuente de corriente cuadrática \(I_D = k_n(V_{GS} - V_{\text{th}})^2\); en triodo depende de \(V_{DS}\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(A_v = -0.012(2000) = \mathbf{-24}\).
+- **Comprobación:** Verifica las dos desigualdades de región: \(V_{GS} > V_{\text{th}}\) y si \(V_{DS} \ge V_{GS} - V_{\text{th}}\) (saturación) o menor (triodo).
 
 </details>
 

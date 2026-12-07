@@ -59,9 +59,10 @@ Simplifica \(5x^2 - 3x + 7 - (2x^2 + 4x - 1)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(\mathbf{3x^2 - 7x + 8}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Simplifica \(5x^2 - 3x + 7 - (2x^2 + 4x - 1)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \(\mathbf{3x^2 - 7x + 8}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -72,9 +73,10 @@ Desarrolla y reduce \((2x - 3)(x^2 + 4x - 1)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(2x^3 + 8x^2 - 2x - 3x^2 - 12x + 3 = \mathbf{2x^3 + 5x^2 - 14x + 3}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Desarrolla y reduce \((2x - 3)(x^2 + 4x - 1)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \(2x^3 + 8x^2 - 2x - 3x^2 - 12x + 3 = \mathbf{2x^3 + 5x^2 - 14x + 3}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -85,9 +87,10 @@ Demuestra que para cualquier entero \(n\), la suma de tres enteros consecutivos 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(n + n + 1 + n + 2 = 3n + 3 = 3(n + 1)\), que es exactamente \(3\) multiplicado por un entero.
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Demuestra que para cualquier entero \(n\), la suma de tres enteros consecutivos \(n + (n+1) + (n+2)\) siempre es múltiplo de 3. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La conversión electromecánica enlaza el circuito eléctrico del estator/rotor con el flujo magnético (Ley de Faraday) y el par mecánico. En máquinas de inducción, el deslizamiento \(s = (n_s - n)/n_s\) gobierna la frecuencia rotórica y el par desarrollado.
+- **Paso 1 · Planteamiento y cálculo:** \(n + n + 1 + n + 2 = 3n + 3 = 3(n + 1)\), que es exactamente \(3\) multiplicado por un entero.
+- **Comprobación:** Comprueba que el deslizamiento esté en \(s \in (0, 1)\) como motor, la relación de transformación y eficiencia \(\eta \le 100\%\).
 
 </details>
 

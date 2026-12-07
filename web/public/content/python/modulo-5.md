@@ -57,10 +57,10 @@ Aplica directamente el concepto central de **Networking, HTTP y automatización 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Aplica directamente el concepto central de **Networking, HTTP y automatización práctica** al caso planteado en la práctica guiada y comprueba tus cálculos.
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Devuelve `0` (código de error cero).
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Mapa de la pregunta:** **TE DAN:** Aplica directamente el concepto central de **Networking, HTTP y automatización práctica** al caso planteado en la práctica guiada y comprueba tus cálculos. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** En interfaces reactivas modernas, el flujo de datos unidireccional actualiza el DOM solo cuando cambia el estado (signals/hooks/observables), evitando mutaciones directas y fugas de memoria al cancelar suscripciones en el desmontaje.
+- **Paso 1 · Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Devuelve `0` (código de error cero).
+- **Comprobación:** Comprueba en el navegador o test de componente que el estado inicial, las transiciones y la limpieza de efectos funcionen sin errores.
 
 </details>
 
@@ -70,10 +70,10 @@ Explica por escrito y corrige el fallo planteado en la sección *Detecta el erro
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un desarrollador hace `requests.get(url)` sin `timeout=`. Explica por qué el hilo queda
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Networking, HTTP y automatización práctica** verificando dimensiones/tipos/condiciones antes de concluir.
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Mapa de la pregunta:** **TE DAN:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un desarrollador hace `requests.get(url)` sin `timeout=`. **TE PIDEN:** Explica por qué el hilo queda bloqueado indefinidamente.
+- **Regla aplicada y por qué (teoría):** Una API REST robusta valida esquemas de entrada en el borde (DTOs), separa controladores HTTP de la lógica de dominio/servicios, mapea errores a códigos HTTP semánticos (`400`, `404`, `409`, `500`) y evita filtrar detalles internos.
+- **Paso 1 · Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Networking, HTTP y automatización práctica** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Comprobación:** Envía peticiones de prueba (válida e inválida) verificando código de estado HTTP, *payload* JSON y cabeceras.
 
 </details>
 

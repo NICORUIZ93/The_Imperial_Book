@@ -90,10 +90,12 @@ Si intercambiamos \(R\) y \(C\) (salida ahora sobre \(R\)), escribe \(H(j\omega)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Si intercambiamos \(R\) y \(C\) (salida ahora sobre \(R\)), escribe \(H(j\omega)\) y halla su límite cuando \(\omega \to 0\) y \(\omega \to \infty\).
-- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
-- **Desarrollo paso a paso:** \(H(j\omega) = \frac{j\omega RC}{1 + j\omega RC}\). En \(\omega \to 0\) vale \(\mathbf{0}\) (bloquea DC); en \(\omega \to \infty\) vale \(\mathbf{1}\) (\(0\,\text{dB}\)).
-- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
+- **Mapa de la pregunta:** **TE DAN:** Si intercambiamos \(R\) y \(C\) (salida ahora sobre \(R\)), escribe \(H(j\omega)\) y halla su límite cuando \(\omega \to 0\) y \(\omega \to \infty\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento:** \(H(j\omega) = \frac{j\omega RC}{1 + j\omega RC}\).
+- **Paso 3 · Despeje y cálculo:** En \(\omega \to 0\) vale \(\mathbf{0}\) (bloquea DC); en \(\omega \to \infty\) vale \(\mathbf{1}\) (\(0\,\text{dB}\)).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -106,10 +108,11 @@ Un RLC serie tiene \(R = 5\,\Omega, L = 20\,\text{mH}, C = 0.5\,\mu\text{F}\). H
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Un RLC serie tiene \(R = 5\,\Omega, L = 20\,\text{mH}, C = 0.5\,\mu\text{F}\). Halla \(\omega_0, Q\) y el ancho de banda \(B\).
-- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
-- **Desarrollo paso a paso:** \(\omega_0 = \frac{1}{\sqrt{0.02 \cdot 0.5\times 10^{-6}}} = \mathbf{10\,000\,\text{rad/s}}\). \(Q = \frac{10000(0.02)}{5} = \mathbf{40}\). \(B = \frac{\omega_0}{Q} = \mathbf{250\,\text{rad/s}}\).
-- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
+- **Mapa de la pregunta:** **TE DAN:** Un RLC serie tiene \(R = 5\,\Omega, L = 20\,\text{mH}, C = 0.5\,\mu\text{F}\). **TE PIDEN:** Halla \(\omega_0, Q\) y el ancho de banda \(B\).
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(\omega_0 = \frac{1}{\sqrt{0.02 \cdot 0.5\times 10^{-6}}} = \mathbf{10\,000\,\text{rad/s}}\). \(Q = \frac{10000(0.02)}{5} = \mathbf{40}\). \(B = \frac{\omega_0}{Q} = \mathbf{250\,\text{rad/s}}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

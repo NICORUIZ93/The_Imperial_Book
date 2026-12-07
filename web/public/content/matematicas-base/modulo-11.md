@@ -60,9 +60,10 @@ Despeja \(L\) en la frecuencia de resonancia \(f = \dfrac{1}{2\pi\sqrt{LC}}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(\sqrt{LC} = \frac{1}{2\pi f} \implies LC = \frac{1}{4\pi^2 f^2} \implies \mathbf{L = \frac{1}{4\pi^2 f^2 C}}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Despeja \(L\) en la frecuencia de resonancia \(f = \dfrac{1}{2\pi\sqrt{LC}}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** \(\sqrt{LC} = \frac{1}{2\pi f} \implies LC = \frac{1}{4\pi^2 f^2} \implies \mathbf{L = \frac{1}{4\pi^2 f^2 C}}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -73,9 +74,10 @@ Resuelve \((2x - 1)^{3/2} = 27\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(2x - 1 = 27^{2/3} = 3^2 = 9 \implies \mathbf{x = 5}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve \((2x - 1)^{3/2} = 27\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \(2x - 1 = 27^{2/3} = 3^2 = 9 \implies \mathbf{x = 5}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -86,9 +88,11 @@ Resuelve \(\sqrt{x + 5} - \sqrt{x} = 1\) (exige aislar un radical antes de eleva
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(\sqrt{x+5} = 1 + \sqrt{x} \implies x + 5 = 1 + 2\sqrt{x} + x \implies 4 = 2\sqrt{x} \implies \mathbf{x = 4}\). Comprobación: \(\sqrt{9}-\sqrt{4} = 1\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve \(\sqrt{x + 5} - \sqrt{x} = 1\) (exige aislar un radical antes de elevar al cuadrado). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento:** \(\sqrt{x+5} = 1 + \sqrt{x} \implies x + 5 = 1 + 2\sqrt{x} + x \implies 4 = 2\sqrt{x} \implies \mathbf{x = 4}\).
+- **Paso 2 · Despeje y cálculo:** Comprobación: \(\sqrt{9}-\sqrt{4} = 1\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 

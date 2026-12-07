@@ -55,10 +55,10 @@ Aplica directamente el concepto central de **Estructuras de datos: listas, dicci
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Aplica directamente el concepto central de **Estructuras de datos: listas, diccionarios, tuplas y sets** al caso planteado en la práctica guiada y comprueba tus cálculos.
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Devuelve `3` porque un `set` elimina duplicados automáticamente.
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Mapa de la pregunta:** **TE DAN:** Aplica directamente el concepto central de **Estructuras de datos: listas, diccionarios, tuplas y sets** al caso planteado en la práctica guiada y comprueba tus cálculos. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** En interfaces reactivas modernas, el flujo de datos unidireccional actualiza el DOM solo cuando cambia el estado (signals/hooks/observables), evitando mutaciones directas y fugas de memoria al cancelar suscripciones en el desmontaje.
+- **Paso 1 · Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Devuelve `3` porque un `set` elimina duplicados automáticamente.
+- **Comprobación:** Comprueba en el navegador o test de componente que el estado inicial, las transiciones y la limpieza de efectos funcionen sin errores.
 
 </details>
 
@@ -68,10 +68,10 @@ Explica por escrito y corrige el fallo planteado en la sección *Detecta el erro
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un estudiante copia una lista haciendo `b = a` y al modificar `b.append(9)` altera `a`.
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Estructuras de datos: listas, diccionarios, tuplas y sets** verificando dimensiones/tipos/condiciones antes de concluir.
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Mapa de la pregunta:** **TE DAN:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un estudiante copia una lista haciendo `b = a` y al modificar `b.append(9)` altera `a`. Usa `b = a.copy()`. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** En desarrollo móvil, la UI declarativa reacciona a un estado inmutable expuesto por el ViewModel/Controller, ejecutando E/S fuera del hilo principal (coroutines/async-await) para mantener 60–120 fps sin bloquear la interfaz.
+- **Paso 1 · Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Estructuras de datos: listas, diccionarios, tuplas y sets** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Comprobación:** Verifica ciclo de vida (rotación/background), manejo de estados *loading/error/data* y ausencia de fugas en el hilo UI.
 
 </details>
 

@@ -75,10 +75,11 @@ Calcula \(R_{\text{eq}}\) y las corrientes \(I_1, I_2\) para \(I_s = 6\,\text{A}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Conectas \(3\,\Omega\) y \(6\,\Omega\) en paralelo con una fuente de \(6\,\text{A}\). ¿La resistencia equivalente será mayor o menor que \(3\,\Omega\)?
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
-- **Desarrollo paso a paso:** \[R_{\text{eq}} = \frac{3\cdot 6}{3+6} = \mathbf{2\,\Omega}, \quad I_1 = 6\cdot\frac{6}{9} = \mathbf{4\,\text{A}}, \quad I_2 = 6\cdot\frac{3}{9} = \mathbf{2\,\text{A}}\]
-- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
+- **Mapa de la pregunta:** **TE DAN:** Conectas \(3\,\Omega\) y \(6\,\Omega\) en paralelo con una fuente de \(6\,\text{A}\). **TE PIDEN:** ¿La resistencia equivalente será mayor o menor que \(3\,\Omega\)? Dos elementos están en **paralelo** cuando están conectados entre exactamente el **mismo par de nodos**. Como la diferencia de potencial entre dos nodos tiene un único valor \(V\), todos los elementos en paralelo comparten el **mismo voltaje \(V\)**. La corriente total \(I\) que entra al nodo se reparte entre las ramas: \(I = I_1 + I_2 + \dots + I_n\). Por Ley de Ohm: \[ \begin{aligned} \frac{V}{R_{\text{eq}}} &= \frac{V}{R_1} + \frac{V}{R_2} + \dots + \frac{V}{R_n} \implies \boxed{\,\frac{1}{R_{\text{eq}}} = \frac{1}{R_1} + \frac{1}{R_2} + \dots + \frac{1}{R_n}\,} \end{aligned} \] Para **dos** resistores: \(\frac{1}{R_{\text{eq}}} = \frac{R_1 + R_2}{R_1 R_2} \implies \boxed{\,R_{\text{eq}} = \frac{R_1 R_2}{R_1 + R_2}\,}\) (siempre menor que la menor resistencia). En dos ramas paralelas alimentadas por \(I_s\), el voltaje común vale \(V = I_s R_{\text{eq}} = I_s \frac{R_1 R_2}{R_1 + R_2}\). La corriente por \(R_1\) es \(I_1 = V / R_1\): \[ \boxed{\,I_1 = I_s\,\frac{R_2}{R_1 + R_2}, \qquad I_2 = I_s\,\frac{R_1}{R_1 + R_2}\,} \] (Observa que en el numerador va la resistencia **opuesta**: pasa más corriente por la rama de menor resistencia.) Para reducir una red mixta, identifica grupos puros en serie o paralelo empezando desde el extremo más alejado de la fuente. Cuando ninguna pareja está en serie ni en paralelo (configuración puente), convierte el triángulo (\(\Delta\)) en estrella (\(Y\)): \[ R_1 = \frac{R_b R_c}{R_a + R_b + R_c}, \qquad R_2 = \frac{R_a R_c}{R_a + R_b + R_c}, \qquad R_3 = \frac{R_a R_b}{R_a + R_b + R_c} \] Calcula \(R_{\text{eq}}\) y las corrientes \(I_1, I_2\) para \(I_s = 6\,\text{A}\), \(R_1 = 3\,\Omega\), \(R_2 = 6\,\Omega\).
+- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \[R_{\text{eq}} = \frac{3\cdot 6}{3+6} = \mathbf{2\,\Omega}, \quad I_1 = 6\cdot\frac{6}{9} = \mathbf{4\,\text{A}}, \quad I_2 = 6\cdot\frac{3}{9} = \mathbf{2\,\text{A}}\]
+- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -121,13 +122,13 @@ Reduce la red mixta desde la derecha: \(2\,\Omega\) en serie con \(4\,\Omega\), 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Reduce la red mixta desde la derecha: \(2\,\Omega\) en serie con \(4\,\Omega\), en paralelo con \(12\,\Omega\), y todo en serie con \(4\,\Omega\). Halla \(R_{\text{eq}}\)
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
-- **Desarrollo paso a paso:** 1. Serie derecha: \(2+4 = 6\,\Omega\).
-2. Paralelo: \(12\parallel 6 = \frac{72}{18} = 4\,\Omega\).
-3. Serie izquierda: \(R_{\text{eq}} = 4 + 4 = \mathbf{8\,\Omega}\).
-4. \(I_{\text{total}} = 18/8 = \mathbf{2.25\,\text{A}}\).
-- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
+- **Mapa de la pregunta:** **TE DAN:** Reduce la red mixta desde la derecha: \(2\,\Omega\) en serie con \(4\,\Omega\), en paralelo con \(12\,\Omega\), y todo en serie con \(4\,\Omega\). **TE PIDEN:** Halla \(R_{\text{eq}}\) e \(I_{\text{total}}\).
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento:** 1.
+- **Paso 3 · Despeje y cálculo:** Serie derecha: \(2+4 = 6\,\Omega\).
+- **Paso 4 · Resultado final:** 2. Paralelo: \(12\parallel 6 = \frac{72}{18} = 4\,\Omega\). 3. Serie izquierda: \(R_{\text{eq}} = 4 + 4 = \mathbf{8\,\Omega}\). 4. \(I_{\text{total}} = 18/8 = \mathbf{2.25\,\text{A}}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

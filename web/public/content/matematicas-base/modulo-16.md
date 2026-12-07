@@ -61,9 +61,10 @@ Verifica en la gráfica la pendiente y escribe la recta paralela que pasa por \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(m = 2\), corte en \(3 \implies \mathbf{y = 2x + 3}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Verifica en la gráfica la pendiente y escribe la recta paralela que pasa por \((0, 3)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Planteamiento y cálculo:** \(m = 2\), corte en \(3 \implies \mathbf{y = 2x + 3}\).
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 
@@ -74,9 +75,10 @@ Halla la recta perpendicular a \(3x + 2y = 6\) (\(m_1 m_2 = -1\)) que pasa por \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(m_1 = -3/2 \implies m_2 = 2/3 \implies y - 1 = \frac{2}{3}(x-3) \implies \mathbf{y = \frac{2}{3}x - 1}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Halla la recta perpendicular a \(3x + 2y = 6\) (\(m_1 m_2 = -1\)) que pasa por \((3, 1)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** \(m_1 = -3/2 \implies m_2 = 2/3 \implies y - 1 = \frac{2}{3}(x-3) \implies \mathbf{y = \frac{2}{3}x - 1}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -87,9 +89,11 @@ Determina el dominio real de \(f(x) = \dfrac{\sqrt{x - 2}}{x - 5}\) justificando
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** Raíz exige \(x \ge 2\); denominador exige \(x \neq 5\). Dominio: \(\mathbf{[2, 5) \cup (5, \infty)}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Determina el dominio real de \(f(x) = \dfrac{\sqrt{x - 2}}{x - 5}\) justificando cada exclusión. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento:** Raíz exige \(x \ge 2\); denominador exige \(x \neq 5\).
+- **Paso 2 · Despeje y cálculo:** Dominio: \(\mathbf{[2, 5) \cup (5, \infty)}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

@@ -142,19 +142,13 @@ Para \(G_0=\dfrac{1}{s(s+1)(s+2)}\), halla \(K\) en el cruce del eje \(j\omega\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Para \(G_0=\dfrac{1}{s(s+1)(s+2)}\), halla \(K\) en el cruce del eje \(j\omega\) y la frecuencia de oscilación.
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \[
-\begin{aligned}
-s^3+3s^2+2s+K &= 0 \\
-\text{Routh: } s^1&: \frac{6-K}{3} \implies K=6 \\
-s=j\omega&: -j\omega^3-3\omega^2+2j\omega+6=0 \\
-\text{parte real: } -3\omega^2+6=0 &\implies \omega=\sqrt2
-\end{aligned}
-\]
-
-En \(K=6\) el lazo es marginal; por encima, inestable.
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Para \(G_0=\dfrac{1}{s(s+1)(s+2)}\), **TE PIDEN:** halla \(K\) en el cruce del eje \(j\omega\) y la frecuencia de oscilación.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento:** \[
+- **Paso 2 · Despeje y cálculo:** \begin{aligned}
+- **Paso 3 · Despeje y cálculo:** s^3+3s^2+2s+K &= 0 \\
+- **Paso 4 · Resultado final:** \text{Routh: } s^1&: \frac{6-K}{3} \implies K=6 \\ s=j\omega&: -j\omega^3-3\omega^2+2j\omega+6=0 \\ \text{parte real: } -3\omega^2+6=0 &\implies \omega=\sqrt2 \end{aligned} \] En \(K=6\) el lazo es marginal; por encima, inestable.
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

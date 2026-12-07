@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 252" width="520" height="252">
+  <rect width="520" height="252" rx="10" fill="#ffffff"/>
+
+  <!-- Malla LVK / Divisor -->
+  <rect x="44" y="34" width="416" height="158" rx="12" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.55"/>
+  <text x="252" y="26" text-anchor="middle" font-size="11" font-weight="700" font-family="sans-serif" fill="#7c3aed">Con carga RL = 510 Ω: Vth = 8.62 V > 5.1 V (Zener regula)</text>
+
+  <!-- Cables principales -->
+  <path d="M 75 60 L 145 60 M 225 60 L 290 60 L 420 60" stroke="#0f172a" stroke-width="2" fill="none"/>
+  <path d="M 75 170 L 420 170" stroke="#64748b" stroke-width="2" fill="none"/>
+  <path d="M 75 60 L 75 88 M 75 138 L 75 170" stroke="#16a34a" stroke-width="2.2" fill="none"/>
+
+  <!-- Fuente Vi (Verde) -->
+  <circle cx="75" cy="113" r="24" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/>
+  <text x="75" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#16a34a">+</text>
+  <text x="75" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="#16a34a">−</text>
+  <text x="38" y="110" text-anchor="middle" font-size="12" font-weight="700" font-family="sans-serif" fill="#16a34a">Vi</text>
+  <text x="38" y="125" text-anchor="middle" font-size="11" font-family="sans-serif" fill="#16a34a">12 V</text>
+
+  <!-- Resistencia Rs (Morado) -->
+  <path d="M 145 60 L 153 60 L 159 48 L 171 72 L 183 48 L 195 72 L 207 48 L 217 60 L 225 60" stroke="#7c3aed" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+  <text x="185" y="42" text-anchor="middle" font-size="12" font-weight="700" font-family="sans-serif" fill="#7c3aed">Rs = 200 Ω</text>
+  <path d="M 235 52 L 265 52" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)"/>
+  <text x="250" y="45" text-anchor="middle" font-size="11" font-weight="700" font-family="sans-serif" fill="#2563eb">Is</text>
+
+  <!-- Nodo A (Azul) -->
+  <circle cx="290" cy="60" r="5" fill="#2563eb"/>
+  <text x="290" y="46" text-anchor="middle" font-size="12" font-weight="700" font-family="sans-serif" fill="#2563eb">Nodo Vo</text>
+
+  <!-- Diodo Zener (Naranja o Gris en límite) -->
+  <line x1="290" y1="60" x2="290" y2="98" stroke="#ea580c" stroke-width="2.2" />
+  <line x1="290" y1="128" x2="290" y2="170" stroke="#ea580c" stroke-width="2.2" />
+  <polygon points="277,128 303,128 290,104" fill="#fff7ed" stroke="#ea580c" stroke-width="2.2" />
+  <path d="M 274 108 L 279 102 L 301 102 L 306 96" stroke="#ea580c" stroke-width="2.2" fill="none"/>
+  <text x="258" y="114" text-anchor="end" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#ea580c">Vz = 5.1 V</text>
+  <text x="258" y="129" text-anchor="end" font-size="11" font-family="sans-serif" fill="#ea580c">Iz = 24.5 mA</text>
+
+  <!-- Carga RL (Rojo) -->
+  <line x1="420" y1="60" x2="420" y2="85" stroke="#dc2626" stroke-width="2.2"/>
+  <path d="M 420 85 L 420 92 L 430 98 L 410 108 L 430 118 L 410 128 L 430 138 L 420 144 L 420 170" stroke="#dc2626" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+  <text x="440" y="110" font-size="12" font-weight="700" font-family="sans-serif" fill="#dc2626">RL = 510 Ω</text>
+  <text x="440" y="126" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#dc2626">+ Vo −</text>
+
+  <!-- Tierra (Gris) -->
+  <line x1="290" y1="170" x2="290" y2="185" stroke="#64748b" stroke-width="2"/>
+  <line x1="276" y1="185" x2="304" y2="185" stroke="#64748b" stroke-width="2"/>
+  <line x1="281" y1="191" x2="299" y2="191" stroke="#64748b" stroke-width="2"/>
+  <line x1="286" y1="197" x2="294" y2="197" stroke="#64748b" stroke-width="2"/>
+
+
+  <rect x="8" y="218" width="504" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <circle cx="24" cy="231" r="4.5" fill="#16a34a"/><text x="33" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Entrada</text>
+  <circle cx="90" cy="231" r="4.5" fill="#ea580c"/><text x="99" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Diodo / C</text>
+  <circle cx="166" cy="231" r="4.5" fill="#2563eb"/><text x="175" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo LCK</text>
+  <circle cx="240" cy="231" r="4.5" fill="#7c3aed"/><text x="249" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Malla LVK</text>
+  <circle cx="322" cy="231" r="4.5" fill="#dc2626"/><text x="331" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Carga</text>
+  <circle cx="422" cy="231" r="4.5" fill="#64748b"/><text x="431" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Referencia</text>
+
+</svg>

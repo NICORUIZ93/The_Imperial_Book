@@ -69,10 +69,11 @@ Calcula \(R_{\text{eq}}\), la corriente \(I\) y el voltaje de salida \(V_o\) sob
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Tienes una fuente de \(12\,\text{V}\) pero tu sensor solo soporta \(8\,\text{V}\). ¿Cómo divides exactamente el voltaje usando dos resistores en serie?
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
-- **Desarrollo paso a paso:** \[R_{\text{eq}} = 2 + 4 = \mathbf{6\,\text{k}\Omega}, \qquad I = \frac{12}{6\,\text{k}} = \mathbf{2\,\text{mA}}, \qquad V_o = 12\cdot\frac{4}{2+4} = \mathbf{8\,\text{V}}\]
-- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
+- **Mapa de la pregunta:** **TE DAN:** Tienes una fuente de \(12\,\text{V}\) pero tu sensor solo soporta \(8\,\text{V}\). **TE PIDEN:** ¿Cómo divides exactamente el voltaje usando dos resistores en serie? Dos elementos están en **serie** cuando comparten un único nodo y no hay ningún otro cable conectado a ese nodo intermedio. Como la carga eléctrica no puede acumularse ni desaparecer en un nodo (conservación de la carga), toda carga que sale del primer elemento entra al segundo: **la corriente \(I\) es idéntica en todos los elementos en serie**. Aplicando la Ley de Ohm a cada resistor en serie, la suma de las caídas de voltaje debe igualar al voltaje total \(V_i\) entregado por la fuente: \[ \begin{aligned} V_i &= V_1 + V_2 + \dots + V_n \\ &= I R_1 + I R_2 + \dots + I R_n = I\,(R_1 + R_2 + \dots + R_n) \end{aligned} \] Para que un solo resistor equivalente \(R_{\text{eq}}\) absorba la misma corriente \(I = V_i / R_{\text{eq}}\): \[ \boxed{\,R_{\text{eq}} = R_1 + R_2 + \dots + R_n\,} \] En dos resistores en serie \(R_1\) y \(R_2\) alimentados por \(V_i\), la corriente única es \(I = \frac{V_i}{R_1 + R_2}\). Por Ley de Ohm, el voltaje sobre \(R_2\) vale: \[ \boxed{\,V_o = I R_2 = V_i\,\frac{R_2}{R_1 + R_2}\,} \] Calcula \(R_{\text{eq}}\), la corriente \(I\) y el voltaje de salida \(V_o\) sobre \(R_2 = 4\,\text{k}\Omega\).
+- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \[R_{\text{eq}} = 2 + 4 = \mathbf{6\,\text{k}\Omega}, \qquad I = \frac{12}{6\,\text{k}} = \mathbf{2\,\text{mA}}, \qquad V_o = 12\cdot\frac{4}{2+4} = \mathbf{8\,\text{V}}\]
+- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 

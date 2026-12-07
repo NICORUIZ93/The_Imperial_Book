@@ -154,15 +154,13 @@ Calcula \(M_p\) y \(t_p\) del ejercicio anterior.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Calcula \(M_p\) y \(t_p\) del ejercicio anterior.
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \[
-\begin{aligned}
-M_p &= e^{-\pi(0.4)/\sqrt{0.84}} = e^{-1.371}=0.254=25.4\% \\
-\omega_d &= 5\sqrt{0.84}=4.583, \qquad t_p=\frac{\pi}{4.583}=0.686\,\text{s}
-\end{aligned}
-\]
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(M_p\) y \(t_p\) del ejercicio anterior. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento:** \[
+- **Paso 2 · Despeje y cálculo:** \begin{aligned}
+- **Paso 3 · Despeje y cálculo:** M_p &= e^{-\pi(0.4)/\sqrt{0.84}} = e^{-1.371}=0.254=25.4\% \\
+- **Paso 4 · Resultado final:** \omega_d &= 5\sqrt{0.84}=4.583, \qquad t_p=\frac{\pi}{4.583}=0.686\,\text{s} \end{aligned} \]
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -202,16 +200,13 @@ Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\).
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \[
-\begin{aligned}
-\zeta &= \frac{2.9957}{\sqrt{9.8696+8.974}} = \frac{2.9957}{4.342}=0.690 \\
-\zeta\omega_n &= 4 \implies \omega_n=5.797, \quad \omega_n^2=33.61 \\
-G(s) &= \frac{33.61}{s^2+8s+33.61}
-\end{aligned}
-\]
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento:** \[
+- **Paso 2 · Despeje y cálculo:** \begin{aligned}
+- **Paso 3 · Despeje y cálculo:** \zeta &= \frac{2.9957}{\sqrt{9.8696+8.974}} = \frac{2.9957}{4.342}=0.690 \\
+- **Paso 4 · Resultado final:** \zeta\omega_n &= 4 \implies \omega_n=5.797, \quad \omega_n^2=33.61 \\ G(s) &= \frac{33.61}{s^2+8s+33.61} \end{aligned} \]
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

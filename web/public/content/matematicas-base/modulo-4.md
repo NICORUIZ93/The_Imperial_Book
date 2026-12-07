@@ -60,9 +60,10 @@ Evalúa \(5^{-2} + \left(\dfrac{2}{3}\right)^{-2} - 7^0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(\frac{1}{25} + \frac{9}{4} - 1 = \mathbf{\frac{129}{100} = 1.29}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Evalúa \(5^{-2} + \left(\dfrac{2}{3}\right)^{-2} - 7^0\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** \(\frac{1}{25} + \frac{9}{4} - 1 = \mathbf{\frac{129}{100} = 1.29}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -73,9 +74,10 @@ Simplifica \(\dfrac{10^4 \cdot 10^{-7}}{10^{-5}}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(10^{4 - 7 - (-5)} = 10^2 = \mathbf{100}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Simplifica \(\dfrac{10^4 \cdot 10^{-7}}{10^{-5}}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** \(10^{4 - 7 - (-5)} = 10^2 = \mathbf{100}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -86,9 +88,10 @@ Simplifica \(\dfrac{10^4 \cdot 10^{-7}}{10^{-5}}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(2^n + 2^n = 2\cdot 2^n = 2^{n+1} = 2^{10} \implies n + 1 = 10 \implies \mathbf{n = 9}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** ¿Existe algún número entero \(n\) tal que \(2^n + 2^n = 2^{10}\)? Halla \(n\) sin usar logaritmos. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La manipulación algebraica y trigonométrica exige respetar la prioridad de operaciones, las leyes de exponentes/logaritmos y las identidades en el círculo unitario (\(\operatorname{sen}^2\theta + \cos^2\theta = 1\)), cuidando el cuadrante al pasar a forma polar.
+- **Paso 1 · Planteamiento y cálculo:** \(2^n + 2^n = 2\cdot 2^n = 2^{n+1} = 2^{10} \implies n + 1 = 10 \implies \mathbf{n = 9}\).
+- **Comprobación:** Sustituye el valor obtenido en la expresión o ecuación original para confirmar la igualdad numérica.
 
 </details>
 

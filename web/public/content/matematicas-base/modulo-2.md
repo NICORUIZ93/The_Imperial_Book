@@ -61,9 +61,10 @@ Calcula \(\dfrac{2}{5} + \dfrac{3}{10} - \dfrac{1}{2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(\frac{4 + 3 - 5}{10} = \frac{2}{10} = \mathbf{\frac{1}{5}}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\dfrac{2}{5} + \dfrac{3}{10} - \dfrac{1}{2}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** \(\frac{4 + 3 - 5}{10} = \frac{2}{10} = \mathbf{\frac{1}{5}}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -74,9 +75,10 @@ Calcula \(-\dfrac{5}{6} + \dfrac{3}{8} - \dfrac{1}{4}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** MCM = 24: \(\frac{-20 + 9 - 6}{24} = \mathbf{-\frac{17}{24}}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(-\dfrac{5}{6} + \dfrac{3}{8} - \dfrac{1}{4}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** MCM = 24: \(\frac{-20 + 9 - 6}{24} = \mathbf{-\frac{17}{24}}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -87,9 +89,10 @@ Encuentra dos fracciones positivas distintas con denominadores diferentes cuya s
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** Por ejemplo, \(\frac{1}{3} + \frac{1}{4} = \frac{4+3}{12} = \frac{7}{12}\), o \(\frac{1}{2} + \frac{1}{12} = \frac{7}{12}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Encuentra dos fracciones positivas distintas con denominadores diferentes cuya suma sea exactamente \(\dfrac{7}{12}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** Por ejemplo, \(\frac{1}{3} + \frac{1}{4} = \frac{4+3}{12} = \frac{7}{12}\), o \(\frac{1}{2} + \frac{1}{12} = \frac{7}{12}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

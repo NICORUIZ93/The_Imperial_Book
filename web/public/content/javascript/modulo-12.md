@@ -1557,12 +1557,12 @@ Reproduce el ejemplo principal de **JavaScript Master: TypeScript, WASM y cómpu
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Reproduce el ejemplo principal de **JavaScript Master: TypeScript, WASM y cómputo emergente** desde cero en tu carpeta viva, modifica uno de los datos de entrada y compru
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** 1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
+- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **JavaScript Master: TypeScript, WASM y cómputo emergente** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
+- **Paso 1 · Desarrollo paso a paso:** 1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
 2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
 3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
 
 </details>
 
@@ -1572,12 +1572,12 @@ Introduce una validación de borde (entrada vacía, valor `0` o estado inválido
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **JavaScript Master: TypeScript, WASM y cómputo emergente**
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** 1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
+- **Mapa de la pregunta:** **TE DAN:** Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **JavaScript Master: TypeScript, WASM y cómputo emergente** para evitar fallos silenciosos. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
+- **Paso 1 · Desarrollo paso a paso:** 1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
 2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
 3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
 
 </details>
 
@@ -1587,12 +1587,12 @@ Extiende la solución de **JavaScript Master: TypeScript, WASM y cómputo emerge
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Extiende la solución de **JavaScript Master: TypeScript, WASM y cómputo emergente** separando la lógica pura de cálculo/estado de la presentación visual y escribe una com
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** 1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
+- **Mapa de la pregunta:** **TE DAN:** Extiende la solución de **JavaScript Master: TypeScript, WASM y cómputo emergente** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
+- **Paso 1 · Desarrollo paso a paso:** 1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
 2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
 3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
 
 </details>
 

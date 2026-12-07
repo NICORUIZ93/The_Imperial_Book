@@ -125,16 +125,13 @@ Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\).
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \(K_v\) actual \(=2\). Se necesita \(\beta=10\). El cruce actual: \(2/[\omega\sqrt{\omega^2+1}]=1\) implica \(\omega=1.250\). \(z=0.1250\), \(p=0.01250\):
-
-\[
-\begin{aligned}
-C(s) &= \frac{s+0.1272}{s+0.01272}
-\end{aligned}
-\]
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Paso 1 · Planteamiento:** \(K_v\) actual \(=2\).
+- **Paso 2 · Despeje y cálculo:** Se necesita \(\beta=10\).
+- **Paso 3 · Despeje y cálculo:** El cruce actual: \(2/[\omega\sqrt{\omega^2+1}]=1\) implica \(\omega=1.250\). \(z=0.1250\), \(p=0.01250\):
+- **Paso 4 · Resultado final:** \[ \begin{aligned} C(s) &= \frac{s+0.1272}{s+0.01272} \end{aligned} \]
+- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
 </details>
 
@@ -179,10 +176,11 @@ El máximo es \(M_s\approx3.35\) cerca de \(\omega=3.24\). Un margen de fase de 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** ¿Qué indica \(M_s=3\)?
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** Un pico de sensibilidad muy alto: el lazo amplifica perturbaciones y cambios de planta casi al triple en alguna frecuencia. Es un diseño frágil, con poco margen de fase y sobrepico grande.
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** ¿Qué indica \(M_s=3\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La respuesta en frecuencia evalúa \(G(j\omega)\) en magnitud (\(20\log_{10}|G|\) en dB) y fase (en grados). La estabilidad relativa en lazo cerrado se mide por el margen de fase (en \(|G|=1\)) y el margen de ganancia (en \(\angle G = -180^\circ\)).
+- **Paso 1 · Planteamiento:** Un pico de sensibilidad muy alto: el lazo amplifica perturbaciones y cambios de planta casi al triple en alguna frecuencia.
+- **Paso 2 · Despeje y cálculo:** Es un diseño frágil, con poco margen de fase y sobrepico grande.
+- **Comprobación:** Comprueba pendientes asintóticas (\(\pm 20\,\text{dB/déc}\) por polo/cero simple) y que los márgenes positivos aseguren estabilidad.
 
 </details>
 

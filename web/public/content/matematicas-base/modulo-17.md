@@ -63,9 +63,10 @@ Evalúa sin calculadora: \(\log_2(32)\), \(\log_{10}(0.001)\) y \(\ln(e^{-4})\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(\mathbf{5}\), \(\mathbf{-3}\) y \(\mathbf{-4}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Evalúa sin calculadora: \(\log_2(32)\), \(\log_{10}(0.001)\) y \(\ln(e^{-4})\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \(\mathbf{5}\), \(\mathbf{-3}\) y \(\mathbf{-4}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -76,9 +77,10 @@ Resuelve \(\log_2(x) + \log_2(x - 2) = 3\) cuidando el dominio \(x > 2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(x(x-2) = 8 \implies (x-4)(x+2)=0 \implies \mathbf{x = 4}\) (se descarta \(-2\)).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve \(\log_2(x) + \log_2(x - 2) = 3\) cuidando el dominio \(x > 2\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \(x(x-2) = 8 \implies (x-4)(x+2)=0 \implies \mathbf{x = 4}\) (se descarta \(-2\)).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -89,9 +91,10 @@ Resuelve \(e^{2x} - 5e^x + 6 = 0\) dejando la respuesta exacta con logaritmos.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** Con \(u = e^x\): \((u-2)(u-3)=0 \implies \mathbf{x = \ln 2}\) y \(\mathbf{x = \ln 3}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Resuelve \(e^{2x} - 5e^x + 6 = 0\) dejando la respuesta exacta con logaritmos. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La manipulación algebraica y trigonométrica exige respetar la prioridad de operaciones, las leyes de exponentes/logaritmos y las identidades en el círculo unitario (\(\operatorname{sen}^2\theta + \cos^2\theta = 1\)), cuidando el cuadrante al pasar a forma polar.
+- **Paso 1 · Planteamiento y cálculo:** Con \(u = e^x\): \((u-2)(u-3)=0 \implies \mathbf{x = \ln 2}\) y \(\mathbf{x = \ln 3}\).
+- **Comprobación:** Sustituye el valor obtenido en la expresión o ecuación original para confirmar la igualdad numérica.
 
 </details>
 

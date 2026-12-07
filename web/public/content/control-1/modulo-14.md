@@ -174,16 +174,13 @@ Una planta tiene \(K=2\), \(\tau=6\,\text{s}\), \(L=1.5\,\text{s}\). Calcula el 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Una planta tiene \(K=2\), \(\tau=6\,\text{s}\), \(L=1.5\,\text{s}\). Calcula el PID por curva de reacción.
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** \[
-\begin{aligned}
-K_p &= \frac{1.2(6)}{2(1.5)} = \frac{7.2}{3}=2.4 \\
-T_i &= 3\,\text{s}, \qquad T_d=0.75\,\text{s} \\
-K_i &= \frac{2.4}{3}=0.8, \qquad K_d=2.4(0.75)=1.8
-\end{aligned}
-\]
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** Una planta tiene \(K=2\), \(\tau=6\,\text{s}\), \(L=1.5\,\text{s}\). **TE PIDEN:** Calcula el PID por curva de reacción.
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Paso 1 · Planteamiento:** \[
+- **Paso 2 · Despeje y cálculo:** \begin{aligned}
+- **Paso 3 · Despeje y cálculo:** K_p &= \frac{1.2(6)}{2(1.5)} = \frac{7.2}{3}=2.4 \\
+- **Paso 4 · Resultado final:** T_i &= 3\,\text{s}, \qquad T_d=0.75\,\text{s} \\ K_i &= \frac{2.4}{3}=0.8, \qquad K_d=2.4(0.75)=1.8 \end{aligned} \]
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -202,10 +199,12 @@ K_i &= \frac{2.4}{3}=0.8, \qquad K_d=2.4(0.75)=1.8
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** ¿Por qué un PID con D puede empeorar una señal de sensor ruidosa?
-- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
-- **Desarrollo paso a paso:** Porque la derivada de un ruido de alta frecuencia es grande: \(d/dt\) multiplica la amplitud por \(\omega\). El término D responde a ese ruido y satura el actuador. Se soluciona filtrando la derivada o usando \(T_d\) pequeño.
-- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
+- **Mapa de la pregunta:** **TE DAN:** ¿Por qué un PID con D puede empeorar una señal de sensor ruidosa? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Paso 1 · Planteamiento:** Porque la derivada de un ruido de alta frecuencia es grande: \(d/dt\) multiplica la amplitud por \(\omega\).
+- **Paso 2 · Despeje y cálculo:** El término D responde a ese ruido y satura el actuador.
+- **Paso 3 · Despeje y cálculo:** Se soluciona filtrando la derivada o usando \(T_d\) pequeño.
+- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
 
 </details>
 

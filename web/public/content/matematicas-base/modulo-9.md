@@ -58,9 +58,10 @@ Factoriza \(3x^3 - 27x\) completamente.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(3x(x^2 - 9) = \mathbf{3x(x - 3)(x + 3)}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Factoriza \(3x^3 - 27x\) completamente. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La manipulación algebraica y trigonométrica exige respetar la prioridad de operaciones, las leyes de exponentes/logaritmos y las identidades en el círculo unitario (\(\operatorname{sen}^2\theta + \cos^2\theta = 1\)), cuidando el cuadrante al pasar a forma polar.
+- **Paso 1 · Planteamiento y cálculo:** \(3x(x^2 - 9) = \mathbf{3x(x - 3)(x + 3)}\).
+- **Comprobación:** Sustituye el valor obtenido en la expresión o ecuación original para confirmar la igualdad numérica.
 
 </details>
 
@@ -71,9 +72,10 @@ Factoriza \(4x^2 - 4x - 15\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** Producto \(-60\), suma \(-4\) (\(-10\) y \(+6\)): \(\mathbf{(2x + 3)(2x - 5)}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Factoriza \(4x^2 - 4x - 15\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** La manipulación algebraica y trigonométrica exige respetar la prioridad de operaciones, las leyes de exponentes/logaritmos y las identidades en el círculo unitario (\(\operatorname{sen}^2\theta + \cos^2\theta = 1\)), cuidando el cuadrante al pasar a forma polar.
+- **Paso 1 · Planteamiento y cálculo:** Producto \(-60\), suma \(-4\) (\(-10\) y \(+6\)): \(\mathbf{(2x + 3)(2x - 5)}\).
+- **Comprobación:** Sustituye el valor obtenido en la expresión o ecuación original para confirmar la igualdad numérica.
 
 </details>
 
@@ -84,9 +86,10 @@ Simplifica \(\dfrac{x^2 - 9}{x^2 + 5x + 6}\) indicando qué valor de \(x\) sigue
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(\frac{(x-3)(x+3)}{(x+2)(x+3)} = \mathbf{\frac{x - 3}{x + 2}}\), con \(x \neq -2\) y \(\mathbf{x \neq -3}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Simplifica \(\dfrac{x^2 - 9}{x^2 + 5x + 6}\) indicando qué valor de \(x\) sigue prohibido tras simplificar. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Paso 1 · Planteamiento y cálculo:** \(\frac{(x-3)(x+3)}{(x+2)(x+3)} = \mathbf{\frac{x - 3}{x + 2}}\), con \(x \neq -2\) y \(\mathbf{x \neq -3}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

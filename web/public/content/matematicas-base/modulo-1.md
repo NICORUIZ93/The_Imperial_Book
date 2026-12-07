@@ -68,9 +68,10 @@ Calcula \((-6)(4) \div (-3) + (-2)^3\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \((-24)/(-3) + (-8) = 8 - 8 = \mathbf{0}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Calcula \((-6)(4) \div (-3) + (-2)^3\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \((-24)/(-3) + (-8) = 8 - 8 = \mathbf{0}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -81,9 +82,10 @@ Evalúa \(-4^2 - 3(-2 - 5) + (-1)^{10}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
-- **Desarrollo paso a paso:** \(-16 - 3(-7) + 1 = -16 + 21 + 1 = \mathbf{6}\).
-- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** Evalúa \(-4^2 - 3(-2 - 5) + (-1)^{10}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Planteamiento y cálculo:** \(-16 - 3(-7) + 1 = -16 + 21 + 1 = \mathbf{6}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -94,10 +96,13 @@ El producto de tres números enteros distintos es \(-30\) y su suma es \(4\). En
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** El producto de tres números enteros distintos es \(-30\) y su suma es \(4\). Encuentra una terna válida y justifica los signos posibles.
-- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes o complejos sin omitir signos.
-- **Desarrollo paso a paso:** Para que el producto de tres enteros sea negativo, o hay 1 negativo o hay 3 negativos. Si fueran 3 negativos su suma sería negativa (imposible sumar 4). Con 1 negativo: \(30 = 2\cdot 3\cdot 5\); probando signos: \((-2) + 1 + 15\) no, \((-1) + (-5)\) no, \((-3) + 2 + 5 = 4\) y \((-3)(2)(5) = -30\). Respuesta: \(\mathbf{-3,\; 2,\; 5}\).
-- **Comprobación:** Sustituye la solución en la expresión inicial y verifica la igualdad.
+- **Mapa de la pregunta:** **TE DAN:** El producto de tres números enteros distintos es \(-30\) y su suma es \(4\). **TE PIDEN:** Encuentra una terna válida y justifica los signos posibles.
+- **Regla aplicada y por qué (teoría):** La conversión electromecánica enlaza el circuito eléctrico del estator/rotor con el flujo magnético (Ley de Faraday) y el par mecánico. En máquinas de inducción, el deslizamiento \(s = (n_s - n)/n_s\) gobierna la frecuencia rotórica y el par desarrollado.
+- **Paso 1 · Planteamiento:** Para que el producto de tres enteros sea negativo, o hay 1 negativo o hay 3 negativos.
+- **Paso 2 · Despeje y cálculo:** Si fueran 3 negativos su suma sería negativa (imposible sumar 4).
+- **Paso 3 · Despeje y cálculo:** Con 1 negativo: \(30 = 2\cdot 3\cdot 5\); probando signos: \((-2) + 1 + 15\) no, \((-1) + (-5)\) no, \((-3) + 2 + 5 = 4\) y \((-3)(2)(5) = -30\).
+- **Paso 4 · Resultado final:** Respuesta: \(\mathbf{-3,\; 2,\; 5}\).
+- **Comprobación:** Comprueba que el deslizamiento esté en \(s \in (0, 1)\) como motor, la relación de transformación y eficiencia \(\eta \le 100\%\).
 
 </details>
 

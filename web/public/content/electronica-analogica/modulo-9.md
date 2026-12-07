@@ -50,10 +50,10 @@ Plantea y resuelve un caso práctico verificable aplicando el procedimiento comp
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Reguladores lineales, LDOs y diseño integrador analógico**.
-- **Regla aplicada y por qué:** Modelo real del Op-Amp (GBWP/Slew Rate), realimentación negativa o respuesta en frecuencia.
-- **Desarrollo paso a paso:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Verifica estabilidad (margen de fase) y límites térmicos/de rieles.
+- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Reguladores lineales, LDOs y diseño integrador analógico**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
+- **Regla aplicada y por qué (teoría):** Un diodo Zener en ruptura inversa fija \(V_o \approx V_Z\) solo si el circuito sin él entrega \(V_{\text{th}} > V_Z\). Por LKC en el nodo de salida, la corriente de entrada \(I_s = (V_i - V_Z)/R_s\) se reparte entre la carga y el Zener (\(I_Z = I_s - I_L\)); en el límite de regulación \(I_Z = 0\) y el divisor \(R_s\text{–}R_L\) entrega exactamente \(V_Z\).
+- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
+- **Comprobación:** Comprueba que \(I_Z \ge 0\) (si es negativa deja de regular) y que \(I_s = I_Z + I_L\) en el nodo de salida.
 
 </details>
 

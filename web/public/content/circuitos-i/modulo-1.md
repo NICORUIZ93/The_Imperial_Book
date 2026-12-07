@@ -148,10 +148,11 @@ Un calentador consume \(24\,\text{V}\) y \(10\,\text{A}\) durante \(5\,\text{h}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Un calentador consume \(24\,\text{V}\) y \(10\,\text{A}\) durante \(5\,\text{h}\). Halla la energía consumida en \(\text{kWh}\) y en \(\text{MJ}\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
-- **Desarrollo paso a paso:** \(P = 24\times 10 = 240\,\text{W} = 0.24\,\text{kW}\). \(E = 0.24\,\text{kW}\times 5\,\text{h} = \mathbf{1.2\,\text{kWh}} = 1.2 \times 3.6\,\text{MJ} = \mathbf{4.32\,\text{MJ}}\).
-- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
+- **Mapa de la pregunta:** **TE DAN:** Un calentador consume \(24\,\text{V}\) y \(10\,\text{A}\) durante \(5\,\text{h}\). **TE PIDEN:** Halla la energía consumida en \(\text{kWh}\) y en \(\text{MJ}\).
+- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en circuitos i, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
+- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
+- **Paso 2 · Planteamiento y cálculo:** \(P = 24\times 10 = 240\,\text{W} = 0.24\,\text{kW}\). \(E = 0.24\,\text{kW}\times 5\,\text{h} = \mathbf{1.2\,\text{kWh}} = 1.2 \times 3.6\,\text{MJ} = \mathbf{4.32\,\text{MJ}}\).
+- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 

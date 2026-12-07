@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 252" width="520" height="252">
+  <rect width="520" height="252" rx="10" fill="#ffffff"/>
+
+  <text x="260" y="25" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#7c3aed">Semiciclo positivo (vs &gt; 0.7 V): diodo conduce</text>
+  <path d="M 85 65 L 180 65 M 235 65 L 385 65 L 385 88 M 385 144 L 385 168 L 85 168" stroke="#0f172a" stroke-width="2" fill="none"/>
+  <path d="M 85 65 L 85 90 M 85 138 L 85 168" stroke="#16a34a" stroke-width="2.2" fill="none"/>
+  <circle cx="85" cy="114" r="24" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/>
+  <path d="M 73 114 Q 79 102 85 114 T 97 114" stroke="#16a34a" stroke-width="2.2" fill="none"/>
+  <text x="44" y="108" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#16a34a">vs(t)</text>
+  <text x="44" y="123" text-anchor="middle" font-size="10.5" font-family="sans-serif" fill="#16a34a">15 V pico</text>
+  <polygon points="180,52 180,78 212,65" fill="#fff7ed" stroke="#ea580c" stroke-width="2.4"/>
+  <line x1="212" y1="51" x2="212" y2="79" stroke="#ea580c" stroke-width="2.6"/>
+  <text x="196" y="44" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#ea580c">D (0.7 V)</text>
+  <circle cx="305" cy="65" r="4.5" fill="#2563eb"/>
+  <text x="305" y="52" text-anchor="middle" font-size="11" font-weight="700" font-family="sans-serif" fill="#2563eb">Ipico →</text>
+  <path d="M 385 88 L 385 94 L 395 100 L 375 110 L 395 120 L 375 130 L 395 140 L 385 146 L 385 168" stroke="#dc2626" stroke-width="2.4" fill="none"/>
+  <text x="410" y="112" font-size="12" font-weight="700" font-family="sans-serif" fill="#dc2626">RL = 1 kΩ</text>
+  <text x="410" y="128" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#dc2626">Vo,pico = 14.3 V</text>
+  <line x1="240" y1="168" x2="240" y2="183" stroke="#64748b" stroke-width="2"/>
+  <line x1="226" y1="183" x2="254" y2="183" stroke="#64748b" stroke-width="2"/>
+  <line x1="231" y1="189" x2="249" y2="189" stroke="#64748b" stroke-width="2"/>
+
+
+  <rect x="8" y="218" width="504" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <circle cx="24" cy="231" r="4.5" fill="#16a34a"/><text x="33" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Entrada</text>
+  <circle cx="90" cy="231" r="4.5" fill="#ea580c"/><text x="99" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Diodo / C</text>
+  <circle cx="166" cy="231" r="4.5" fill="#2563eb"/><text x="175" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo LCK</text>
+  <circle cx="240" cy="231" r="4.5" fill="#7c3aed"/><text x="249" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Malla LVK</text>
+  <circle cx="322" cy="231" r="4.5" fill="#dc2626"/><text x="331" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Carga</text>
+  <circle cx="422" cy="231" r="4.5" fill="#64748b"/><text x="431" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Referencia</text>
+
+</svg>

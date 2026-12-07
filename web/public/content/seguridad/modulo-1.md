@@ -276,12 +276,12 @@ Reproduce el ejemplo principal de **Criptografía práctica: Hashing, HMAC, cifr
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Reproduce el ejemplo principal de **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS** desde tu terminal en la carpeta viva del curso y verifica 
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** La seguridad defensiva valida entradas por lista blanca y usa consultas parametrizadas (evita inyección), almacena contraseñas con *hashing* lento y *salt* (`Argon2`/`bcrypt`), y exige tokens firmados con expiración corta y verificación estricta de firma/audiencia.
+- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
 2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
 3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Comprobación:** Prueba tanto el caso autorizado como entradas maliciosas/tokens expirados verificando rechazo explícito (`401`/`403`/`400`).
 
 </details>
 
@@ -291,12 +291,12 @@ Provoca de forma controlada un caso de error o entrada límite relacionado con *
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS** y corrígelo co
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+- **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** En mensajería asíncrona, la entrega *at-least-once* puede producir duplicados; por ello los consumidores deben ser **idempotentes** (clave de deduplicación), las fallas persistentes se aíslan en *Dead Letter Queues* (DLQ) y el patrón *Outbox* garantiza atomicidad entre DB y broker.
+- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
 2. Añade una comprobación clara antes de ejecutar la operación principal.
 3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Comprobación:** Comprueba que reprocesar el mismo evento no duplique efectos y que los mensajes inválidos terminen en la DLQ.
 
 </details>
 
@@ -306,12 +306,12 @@ Automatiza la comprobación del ejemplo principal de **Criptografía práctica: 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Automatiza la comprobación del ejemplo principal de **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS** (mediante prueba unitaria, consulta de v
-- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
-- **Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
+- **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
+- **Regla aplicada y por qué (teoría):** La seguridad defensiva valida entradas por lista blanca y usa consultas parametrizadas (evita inyección), almacena contraseñas con *hashing* lento y *salt* (`Argon2`/`bcrypt`), y exige tokens firmados con expiración corta y verificación estricta de firma/audiencia.
+- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
 2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
+- **Comprobación:** Prueba tanto el caso autorizado como entradas maliciosas/tokens expirados verificando rechazo explícito (`401`/`403`/`400`).
 
 </details>
 
