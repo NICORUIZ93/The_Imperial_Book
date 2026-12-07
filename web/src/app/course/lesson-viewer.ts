@@ -17,7 +17,7 @@ import { TopicIndexService, type IndexedTopic } from '../topic-index.service';
 import { BookModeService } from './book-mode.service';
 import { TopicTitle } from '../topic-title';
 import { escapeHtml, highlightCodeLine } from './code-highlight';
-import { animateFlowDiagrams, numberBookExhibits, prepareAnatomyFigures, prepareAnimatedFigures, prepareArchifyVisuals, prepareLazyVideos, prepareLivePreviews, prepareMermaidDiagrams } from './lesson-diagrams';
+import { animateFlowDiagrams, enhanceSolutionCards, numberBookExhibits, prepareAnatomyFigures, prepareAnimatedFigures, prepareArchifyVisuals, prepareLazyVideos, prepareLivePreviews, prepareMermaidDiagrams } from './lesson-diagrams';
 import { renderMathInContainer } from './lesson-math';
 import { clipSentence, isExactMatchExercise, normalizeExerciseAnswer, pageFromParam, scrollBehaviorFor, cleanTopicTitle, slugify, slugSource, splitExerciseAnswers, TOPIC_META, type BookPageKind } from './lesson-text';
 
@@ -490,6 +490,7 @@ export class LessonViewerComponent implements OnDestroy {
     this.applyTopicFocus(container);
     this.enhanceVerifiableExercises(container);
     this.enhanceTemplateBlocks(container);
+    enhanceSolutionCards(container);
     this.annotateModuleGlossary(container);
     this.transformEditorialLayersToBookSections(container);
     this.addTopicNavigation(Array.from(container.querySelectorAll<HTMLHeadingElement>('h3.topic-heading')), hasPractice);

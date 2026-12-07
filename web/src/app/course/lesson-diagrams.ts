@@ -359,3 +359,39 @@ export function prepareLivePreviews(
     block.replaceWith(widget);
   });
 }
+
+/**
+ * Estiliza automáticamente las soluciones paso a paso (<details>) y tablas de 5 preguntas
+ * con las cajas semánticas de colores del solucionario (Mapa TE DAN/TE PIDEN, Regla y por qué,
+ * Pasos numerados, Comprobación/Resultado).
+ */
+export function enhanceSolutionCards(container: HTMLElement): void {
+  // 1. Estilizar listas dentro de <details> (soluciones de ejercicios y parciales)
+  container.querySelectorAll<HTMLDetailsElement>('details').forEach(details => {
+    details.querySelectorAll<HTMLLIElement>('ul > li, ol > li').forEach(li => {
+      if (li.classList.contains('nas-card-item')) return;
+      const strong = li.querySelector('strong:first-child');
+      const label = (strong?.textContent ?? li.textContent ?? '').trim().toLowerCase();
+      if (/mapa de la pregunta|te dan|te piden/.test(label)) {
+        li.classList.add('nas-card-item', 'nas-mapa');
+      } else if (/regla aplicada|por qué|conceptos previos|diagnóstico/.test(label)) {
+        li.classList.add('nas-card-item', 'nas-concept');
+      } else if (/comprobación|resultado|respuesta|corrección/.test(label)) {
+        li.classList.add('nas-card-item', 'nas-check');
+      } else if (/^paso\s*\d+|desarrollo paso a paso/.test(label)) {
+        li.classList.add('nas-card-item', 'nas-step');
+      }
+    });
+  });
+
+  // 2. Estilizar tabla "Ficha conceptual (las 5 preguntas)"
+  container.querySelectorAll<HTMLTableElement>('table').forEach(table => {
+    const firstTh = table.querySelector('thead th:first-child')?.textContent?.trim().toLowerCase() ?? '';
+    if (firstTh === 'pregunta') {
+      table.classList.add('nas-five-q-table');
+      table.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((tr, idx) => {
+        tr.dataset['qIndex'] = String(idx % 5);
+      });
+    }
+  });
+}

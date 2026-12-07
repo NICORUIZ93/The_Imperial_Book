@@ -1311,3 +1311,88 @@
   .lesson-markdown ::ng-deep .step-body { padding-left: 0; }
   .lesson-markdown ::ng-deep .concept-flow > div { grid-template-columns: 1fr; }
 }
+
+// ── Tarjetas de colores semánticos estilo Solucionario NAS (Parciales y 5 Preguntas) ──
+.lesson-markdown ::ng-deep details ul:has(> li.nas-card-item),
+.lesson-markdown ::ng-deep details ol:has(> li.nas-card-item) {
+  list-style: none;
+  padding-left: 0;
+  margin: 12px 0 4px;
+  display: grid;
+  gap: 10px;
+}
+
+.lesson-markdown ::ng-deep li.nas-card-item {
+  border-radius: 10px;
+  padding: 11px 14px;
+  border-left: 4px solid #2563eb;
+  background: #f8fafc;
+  color: #0f172a;
+  line-height: 1.55;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+
+  & > strong:first-child {
+    display: inline-block;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-right: 6px;
+    font-weight: 700;
+  }
+}
+
+.lesson-markdown ::ng-deep li.nas-card-item.nas-mapa {
+  border-left-color: #0f766e;
+  background: #f0fdfa;
+  & > strong:first-child { background: #0f766e; color: #ffffff; }
+}
+
+.lesson-markdown ::ng-deep li.nas-card-item.nas-concept {
+  border-left-color: #d97706;
+  background: #fffbeb;
+  & > strong:first-child { background: #d97706; color: #ffffff; }
+}
+
+.lesson-markdown ::ng-deep li.nas-card-item.nas-step {
+  border-left-color: #2563eb;
+  background: #eff6ff;
+  & > strong:first-child { background: #2563eb; color: #ffffff; }
+}
+
+.lesson-markdown ::ng-deep li.nas-card-item.nas-check {
+  border-left-color: #15803d;
+  background: #f0fdf4;
+  & > strong:first-child { background: #15803d; color: #ffffff; }
+}
+
+.lesson-markdown ::ng-deep table.nas-five-q-table {
+  td:first-child {
+    font-weight: 700;
+    white-space: nowrap;
+    border-left: 4px solid #2563eb;
+  }
+  tr[data-q-index="0"] td:first-child { border-left-color: #2563eb; color: #1d4ed8; }
+  tr[data-q-index="1"] td:first-child { border-left-color: #0f766e; color: #0f766e; }
+  tr[data-q-index="2"] td:first-child { border-left-color: #7c3aed; color: #6d28d9; }
+  tr[data-q-index="3"] td:first-child { border-left-color: #d97706; color: #b45309; }
+  tr[data-q-index="4"] td:first-child { border-left-color: #15803d; color: #15803d; }
+}
+
+:host-context([data-theme="dark"]) .lesson-markdown ::ng-deep li.nas-card-item {
+  color: #e2e8f0;
+  box-shadow: none;
+  &.nas-mapa { background: rgba(15, 118, 110, 0.16); border-left-color: #2dd4bf; }
+  &.nas-concept { background: rgba(217, 119, 6, 0.16); border-left-color: #fbbf24; }
+  &.nas-step { background: rgba(37, 99, 235, 0.16); border-left-color: #60a5fa; }
+  &.nas-check { background: rgba(21, 128, 61, 0.18); border-left-color: #4ade80; }
+}
+
+:host-context([data-theme="dark"]) .lesson-markdown ::ng-deep table.nas-five-q-table {
+  tr[data-q-index="0"] td:first-child { color: #60a5fa; }
+  tr[data-q-index="1"] td:first-child { color: #2dd4bf; }
+  tr[data-q-index="2"] td:first-child { color: #c084fc; }
+  tr[data-q-index="3"] td:first-child { color: #fbbf24; }
+  tr[data-q-index="4"] td:first-child { color: #4ade80; }
+}
