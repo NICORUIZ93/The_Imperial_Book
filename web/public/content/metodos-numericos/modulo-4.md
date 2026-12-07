@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Simulación de EDOs: Método de E
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** La simulación numérica oscila y explota aunque el sistema físico real sea estable.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Simulación de EDOs: Método de Euler y Runge-Kutta (RK4)** justificando cada paso.
+- **Regla aplicada y por qué:** Esquema iterativo/discreto (Newton, Simpson, Euler/RK4) con tolerancia de error.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** La simulación numérica oscila y explota aunque el sistema físico real sea estable.
+- **Comprobación:** Compara con un paso h menor o evalúa el residuo |f(x)| < tol.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante interpreta un
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Simulación de EDOs: Método de Euler y Runge-Kutta (RK4)** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un estudiante interpreta una explosión numérica por \(h\) grande como inestabilidad física del circuito.
+- **Regla aplicada y por qué:** Esquema iterativo/discreto (Newton, Simpson, Euler/RK4) con tolerancia de error.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Simulación de EDOs: Método de Euler y Runge-Kutta (RK4)** y aplica la regla correcta.
+- **Comprobación:** Compara con un paso h menor o evalúa el residuo |f(x)| < tol.
 
 </details>
 

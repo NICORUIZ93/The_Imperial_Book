@@ -50,7 +50,10 @@ Plantea y resuelve un caso práctico verificable aplicando el procedimiento comp
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
+- **Mapa de la pregunta:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Ruido térmico/shot y relación señal-ruido (SNR)**.
+- **Regla aplicada y por qué:** Modelo real del Op-Amp (GBWP/Slew Rate), realimentación negativa o respuesta en frecuencia.
+- **Desarrollo paso a paso:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
+- **Comprobación:** Verifica estabilidad (margen de fase) y límites térmicos/de rieles.
 
 </details>
 

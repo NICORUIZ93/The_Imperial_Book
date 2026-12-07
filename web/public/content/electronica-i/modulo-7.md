@@ -126,7 +126,10 @@ Con \(V_{CC} = 15\,\text{V}, R_B = 330\,\text{k}\Omega, R_C = 2\,\text{k}\Omega,
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(I_B = \frac{15 - 0.7}{330\,\text{k} + 101(1\,\text{k})} = 33.18\,\mu\text{A}\), \(I_C = \mathbf{3.32\,\text{mA}}\), \(V_{CEQ} \approx 15 - 3.32(3) = \mathbf{5.04\,\text{V}}\).
+- **Mapa de la pregunta:** Con \(V_{CC} = 15\,\text{V}, R_B = 330\,\text{k}\Omega, R_C = 2\,\text{k}\Omega, R_E = 1\,\text{k}\Omega, \beta = 100\), halla \(I_B, I_C\) y \(V_{CEQ}\).
+- **Regla aplicada y por qué:** Continuidad en C/L, tierra virtual en Op-Amp o modelo por tramos de diodo/BJT/MOSFET.
+- **Desarrollo paso a paso:** \(I_B = \frac{15 - 0.7}{330\,\text{k} + 101(1\,\text{k})} = 33.18\,\mu\text{A}\), \(I_C = \mathbf{3.32\,\text{mA}}\), \(V_{CEQ} \approx 15 - 3.32(3) = \mathbf{5.04\,\text{V}}\).
+- **Comprobación:** Confirma la región de operación asumida (activa, saturación o corte).
 
 </details>
 
@@ -154,8 +157,11 @@ En la figura (\(V_{CC} = 18\,\text{V}, R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_{\text{th}} = 18\frac{8.2}{47.2} = 3.127\,\text{V}\), \(R_{\text{th}} = 39\parallel 8.2 = 6.775\,\text{k}\Omega\).
+- **Mapa de la pregunta:** En la figura (\(V_{CC} = 18\,\text{V}, R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\text{k}\Omega, R_C = 3.3\,\text{k}\Omega, R_E = 1\,\text{k}\Omega, \beta = 120\)), halla \(I_
+- **Regla aplicada y por qué:** Continuidad en C/L, tierra virtual en Op-Amp o modelo por tramos de diodo/BJT/MOSFET.
+- **Desarrollo paso a paso:** \(V_{\text{th}} = 18\frac{8.2}{47.2} = 3.127\,\text{V}\), \(R_{\text{th}} = 39\parallel 8.2 = 6.775\,\text{k}\Omega\).
 \(I_B = \frac{3.127 - 0.7}{6.775\,\text{k} + 121(1\,\text{k})} = 19.0\,\mu\text{A} \implies I_C = \mathbf{2.28\,\text{mA}},\; V_{CEQ} \approx 18 - 2.28(4.3) = \mathbf{8.20\,\text{V}}\).
+- **Comprobación:** Confirma la región de operación asumida (activa, saturación o corte).
 
 </details>
 
@@ -168,7 +174,10 @@ Si en polarización fija (\(V_{CC} = 10\,\text{V}, R_C = 2\,\text{k}\Omega, \bet
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(I_B = 9.3/47\,\text{k} = 198\,\mu\text{A} \implies \beta I_B = 19.8\,\text{mA} > I_{C,\text{sat}} = 10/2\,\text{k} = 5\,\text{mA}\): el BJT está en **saturación** (\(V_{CE} \approx 0.2\,\text{V}\)).
+- **Mapa de la pregunta:** Si en polarización fija (\(V_{CC} = 10\,\text{V}, R_C = 2\,\text{k}\Omega, \beta = 100\)) bajamos \(R_B\) a \(47\,\text{k}\Omega\), ¿en qué región opera el BJT?
+- **Regla aplicada y por qué:** Continuidad en C/L, tierra virtual en Op-Amp o modelo por tramos de diodo/BJT/MOSFET.
+- **Desarrollo paso a paso:** \(I_B = 9.3/47\,\text{k} = 198\,\mu\text{A} \implies \beta I_B = 19.8\,\text{mA} > I_{C,\text{sat}} = 10/2\,\text{k} = 5\,\text{mA}\): el BJT está en **saturación** (\(V_{CE} \approx 0.2\,\text{V}\)).
+- **Comprobación:** Confirma la región de operación asumida (activa, saturación o corte).
 
 </details>
 
@@ -181,7 +190,10 @@ Calcula \(I_C\) y \(V_{CE}\) si \(V_{CC} = 12\,\text{V}, R_C = 3\,\text{k}\Omega
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(I_B = \frac{11.3}{220\,\text{k} + 81(3\,\text{k})} = 24.41\,\mu\text{A} \implies I_C = \mathbf{1.95\,\text{mA}}\), \(V_{CE} \approx 12 - 1.98(3) = \mathbf{6.07\,\text{V}}\).
+- **Mapa de la pregunta:** Calcula \(I_C\) y \(V_{CE}\) si \(V_{CC} = 12\,\text{V}, R_C = 3\,\text{k}\Omega, R_B = 220\,\text{k}\Omega, \beta = 80\).
+- **Regla aplicada y por qué:** Continuidad en C/L, tierra virtual en Op-Amp o modelo por tramos de diodo/BJT/MOSFET.
+- **Desarrollo paso a paso:** \(I_B = \frac{11.3}{220\,\text{k} + 81(3\,\text{k})} = 24.41\,\mu\text{A} \implies I_C = \mathbf{1.95\,\text{mA}}\), \(V_{CE} \approx 12 - 1.98(3) = \mathbf{6.07\,\text{V}}\).
+- **Comprobación:** Confirma la región de operación asumida (activa, saturación o corte).
 
 </details>
 

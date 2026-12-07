@@ -58,7 +58,10 @@ Resuelve el caso de *Práctica guiada* sobre **Orientación y Diagnóstico de Co
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Omitir las suposiciones, comandos exactos o el porqué se descartaron otras alternativas.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Orientación y Diagnóstico de Comunicación Técnica** justificando cada paso.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Omitir las suposiciones, comandos exactos o el porqué se descartaron otras alternativas.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -68,7 +71,10 @@ Identifica la falla lógica o técnica y corrígela: Un informe mezcla opiniones
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Diagnóstico de Comunicación Técnica** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un informe mezcla opiniones personales con mediciones sin distinguir qué se observó realmente.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Diagnóstico de Comunicación Técnica** y aplica la regla correcta.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

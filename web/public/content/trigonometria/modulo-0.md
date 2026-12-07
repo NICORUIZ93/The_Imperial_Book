@@ -56,7 +56,10 @@ Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada*
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** \(2\pi\,\text{rad}\).
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada** justificando cada paso.
+- **Regla aplicada y por qué:** Identidades trigonométricas y relaciones en el círculo unitario en radianes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** \(2\pi\,\text{rad}\).
+- **Comprobación:** Comprueba el cuadrante, signos y valores en ángulos notables.
 
 </details>
 
@@ -66,7 +69,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante evalúa \(\fr
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Puerta de Entrada** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un estudiante evalúa \(\frac{d}{dx}\sin(x)\) en grados olvidando el factor \(\pi/180\).
+- **Regla aplicada y por qué:** Identidades trigonométricas y relaciones en el círculo unitario en radianes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Puerta de Entrada** y aplica la regla correcta.
+- **Comprobación:** Comprueba el cuadrante, signos y valores en ángulos notables.
 
 </details>
 

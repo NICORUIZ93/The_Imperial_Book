@@ -50,7 +50,10 @@ Resuelve el caso de *Práctica guiada* sobre **Lógica proposicional, equivalenc
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Únicamente cuando llueve y la calle NO se moja.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Lógica proposicional, equivalencias y cuantificadores** justificando cada paso.
+- **Regla aplicada y por qué:** Leyes lógicas (De Morgan), conteo, inducción o propiedades de grafos.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Únicamente cuando llueve y la calle NO se moja.
+- **Comprobación:** Verifica el caso base (n=0/1) y un ejemplo pequeño a mano.
 
 </details>
 
@@ -60,7 +63,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante confunde la r
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Lógica proposicional, equivalencias y cuantificadores** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un estudiante confunde la recíproca (\(Q \implies P\)) con la contrarrecíproca (\(\neg Q \implies \neg P\)).
+- **Regla aplicada y por qué:** Leyes lógicas (De Morgan), conteo, inducción o propiedades de grafos.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Lógica proposicional, equivalencias y cuantificadores** y aplica la regla correcta.
+- **Comprobación:** Verifica el caso base (n=0/1) y un ejemplo pequeño a mano.
 
 </details>
 

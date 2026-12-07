@@ -167,7 +167,9 @@ Para \(L(s)=\dfrac{4}{s(s+2)}\), halla \(\omega_{gc}\) y el margen de fase.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Para \(L(s)=\dfrac{4}{s(s+2)}\), halla \(\omega_{gc}\) y el margen de fase.
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 |L| &= \frac{4}{\omega\sqrt{\omega^2+4}}=1 \implies \omega^4+4\omega^2-16=0 \\
 \omega^2 &= \frac{-4+\sqrt{16+64}}{2}=2.472 \implies \omega_{gc}=1.572 \\
@@ -177,6 +179,7 @@ Para \(L(s)=\dfrac{4}{s(s+2)}\), halla \(\omega_{gc}\) y el margen de fase.
 \]
 
 Este lazo tiene \(\zeta=0.5\) (\(\omega_n=2\)). Se cumple la regla \(\text{MF}\approx100\zeta\): \(100(0.5)=50^\circ\), muy cerca de \(51.8^\circ\).
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -187,7 +190,10 @@ Este lazo tiene \(\zeta=0.5\) (\(\omega_n=2\)). Se cumple la regla \(\text{MF}\a
 <details>
 <summary>Ver solución paso a paso</summary>
 
-MF \(=0^\circ\): la fase ya está en \(-180^\circ\) cuando la ganancia es 1; el lazo está en el límite de estabilidad (oscila). MF negativo: la fase pasó de \(-180^\circ\) con ganancia mayor que 1; el lazo es inestable.
+- **Mapa de la pregunta:** ¿Qué significa un margen de fase de \(0^\circ\)? ¿Y uno negativo?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** MF \(=0^\circ\): la fase ya está en \(-180^\circ\) cuando la ganancia es 1; el lazo está en el límite de estabilidad (oscila). MF negativo: la fase pasó de \(-180^\circ\) con ganancia mayor que 1; el lazo es inestable.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

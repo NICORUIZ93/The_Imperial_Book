@@ -71,7 +71,9 @@ Aproxima \(G(s)=\dfrac{50}{(s+20)(s^2+2s+50)}\) y calcula \(M_p\) del modelo red
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Relación \(20/1=20\): se desprecia el polo de \(-20\).
+- **Mapa de la pregunta:** Aproxima \(G(s)=\dfrac{50}{(s+20)(s^2+2s+50)}\) y calcula \(M_p\) del modelo reducido.
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Relación \(20/1=20\): se desprecia el polo de \(-20\).
 
 \[
 \begin{aligned}
@@ -80,6 +82,7 @@ G(s) &\approx \frac{50}{20(s^2+2s+50)} = \frac{2.5}{s^2+2s+50} \\
 M_p &= e^{-\pi(0.141)/\sqrt{0.98}} = e^{-0.447}=0.639=63.9\%
 \end{aligned}
 \]
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -102,7 +105,10 @@ Para \(G_3\), el polo en \(-10\) reduce el sobrepico real a aproximadamente \(48
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Al acercarse a los polos dominantes, el polo adicional pesa más y reduce aún más el sobrepico, pero también hace más lenta la respuesta. Ya no se puede aproximar por segundo orden.
+- **Mapa de la pregunta:** ¿Qué pasa con el sobrepico si el polo adicional se mueve de \(-10\) a \(-2\)?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Al acercarse a los polos dominantes, el polo adicional pesa más y reduce aún más el sobrepico, pero también hace más lenta la respuesta. Ya no se puede aproximar por segundo orden.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -141,7 +147,10 @@ Ese cero no se puede cancelar con un polo inestable sin perder estabilidad inter
 <details>
 <summary>Ver solución paso a paso</summary>
 
-El cero \(s-2\) está en el semiplano derecho (\(s=+2\)): es de fase no mínima y produce subrespuesta inicial. El cero \(s+2\), en el semiplano izquierdo, adelanta sin invertir el sentido inicial.
+- **Mapa de la pregunta:** ¿Qué cero produce subrespuesta inicial: \(s+2\) o \(s-2\)?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** El cero \(s-2\) está en el semiplano derecho (\(s=+2\)): es de fase no mínima y produce subrespuesta inicial. El cero \(s+2\), en el semiplano izquierdo, adelanta sin invertir el sentido inicial.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

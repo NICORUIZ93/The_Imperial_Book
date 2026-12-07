@@ -205,7 +205,9 @@ Obtén \(G(s)=V_C/V_i\) del RLC con \(R=10\,\Omega\), \(L=1\,\text{mH}\), \(C=1\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Obtén \(G(s)=V_C/V_i\) del RLC con \(R=10\,\Omega\), \(L=1\,\text{mH}\), \(C=1\,\mu\text{F}\). Indica \(\omega_n\) y \(\zeta\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 LC &= 10^{-9}, \qquad RC = 10^{-5} \\
 G(s) &= \frac{1}{10^{-9}s^2+10^{-5}s+1} = \frac{10^9}{s^2+10^4s+10^9} \\
@@ -215,6 +217,7 @@ G(s) &= \frac{1}{10^{-9}s^2+10^{-5}s+1} = \frac{10^9}{s^2+10^4s+10^9} \\
 \]
 
 Subamortiguado: oscila con poco amortiguamiento.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -225,7 +228,9 @@ Diseña un derivador con \(R_2=100\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) y \(R
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Diseña un derivador con \(R_2=100\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) y \(R_1=1\,\text{k}\Omega\). ¿Qué ganancia tiene a \(1\,\text{kHz}\)?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 G(s) &= -\frac{R_2Cs}{1+R_1Cs} = -\frac{0.1s}{1+0.001s} \\
 |G(j2\pi1000)| &= \frac{0.1(6283)}{\sqrt{1+(6.283)^2}} = \frac{628.3}{6.362} = 98.8
@@ -233,6 +238,7 @@ G(s) &= -\frac{R_2Cs}{1+R_1Cs} = -\frac{0.1s}{1+0.001s} \\
 \]
 
 A baja frecuencia se comporta como derivador; a alta, la ganancia se satura en \(R_2/R_1=100\).
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

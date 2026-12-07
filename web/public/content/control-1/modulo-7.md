@@ -219,12 +219,15 @@ Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\ta
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\tau=0.8\,\text{s}\). Escribe \(G(s)\) y calcula \(y(2\,\text{s})\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 K &= \frac{20}{4}=5, \qquad G(s)=\frac{5e^{-0.2s}}{0.8s+1} \\
 y(2) &= 20\left(1-e^{-(2-0.2)/0.8}\right) = 20\left(1-e^{-2.25}\right) = 20(0.8946)=17.89
 \end{aligned}
 \]
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

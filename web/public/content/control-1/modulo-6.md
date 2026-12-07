@@ -107,7 +107,9 @@ Linealiza \(f(x)=x^2\) alrededor de \(x_0=3\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Un levitador magnético o un péndulo invertido tiene términos con \(\sin\theta\) o \(1/x^2\), por lo que no admite función de transferencia global. ¿Cómo obtienes un model
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 f(3) &= 9, \qquad f'(3)=6 \\
 f(x) &\approx 9+6(x-3) = 6x-9
@@ -115,6 +117,7 @@ f(x) &\approx 9+6(x-3) = 6x-9
 \]
 
 En \(x=3.1\), el modelo da \(9.6\); el valor real, \(9.61\). El error es \(0.01\).
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -125,7 +128,10 @@ En \(x=3.1\), el modelo da \(9.6\); el valor real, \(9.61\). El error es \(0.01\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Porque la derivada \(k/(2A\sqrt{h_0})\) tiende a infinito. En \(h=0\) la tangente es vertical: el sistema pierde sensibilidad finita y el modelo lineal no existe. Físicamente, el tanque vacío tarda mucho en empezar a llenarse.
+- **Mapa de la pregunta:** ¿Por qué la linealización de \(\sqrt h\) no vale para \(h_0=0\)?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Porque la derivada \(k/(2A\sqrt{h_0})\) tiende a infinito. En \(h=0\) la tangente es vertical: el sistema pierde sensibilidad finita y el modelo lineal no existe. Físicamente, el tanque vacío tarda mucho en empezar a llenarse.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -166,7 +172,9 @@ Para \(L=1\,\text{m}\), \(g=9.81\,\text{m/s}^2\), calcula la frecuencia de oscil
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Para \(L=1\,\text{m}\), \(g=9.81\,\text{m/s}^2\), calcula la frecuencia de oscilación del péndulo colgando.
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 \omega_n &= \sqrt{9.81} = 3.132\,\text{rad/s} \\
 f &= \frac{\omega_n}{2\pi} = 0.498\,\text{Hz}
@@ -174,6 +182,7 @@ f &= \frac{\omega_n}{2\pi} = 0.498\,\text{Hz}
 \]
 
 Periodo \(T=2\pi/\omega_n=2.006\,\text{s}\).
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -184,7 +193,9 @@ Linealiza el tanque del ejemplo si el punto de operación sube a \(h_0=9\,\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Linealiza el tanque del ejemplo si el punto de operación sube a \(h_0=9\,\text{m}\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 \tau &= \frac{2(1)(3)}{0.5} = 12\,\text{s} \\
 G(s) &= \frac{1}{s+1/12} = \frac{1}{s+0.0833}
@@ -192,6 +203,7 @@ G(s) &= \frac{1}{s+1/12} = \frac{1}{s+0.0833}
 \]
 
 Más nivel implica más presión de salida, pero también más volumen que llenar: \(\tau\) sube de \(8\) a \(12\,\text{s}\) y la respuesta es más lenta. La ganancia de continua sube de \(8\) a \(12\).
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

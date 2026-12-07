@@ -159,7 +159,10 @@ Usa la regla del cociente sobre \(\tan x = \dfrac{\operatorname{sen} x}{\cos x}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[(\tan x)' = \frac{\cos x\cos x - \operatorname{sen} x(-\operatorname{sen} x)}{\cos^2 x} = \frac{\cos^2 x + \operatorname{sen}^2 x}{\cos^2 x} = \frac{1}{\cos^2 x} = \mathbf{\sec^2 x}\]
+- **Mapa de la pregunta:** Usa la regla del cociente sobre \(\tan x = \dfrac{\operatorname{sen} x}{\cos x}\) para demostrar su derivada.
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** \[(\tan x)' = \frac{\cos x\cos x - \operatorname{sen} x(-\operatorname{sen} x)}{\cos^2 x} = \frac{\cos^2 x + \operatorname{sen}^2 x}{\cos^2 x} = \frac{1}{\cos^2 x} = \mathbf{\sec^2 x}\]
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 

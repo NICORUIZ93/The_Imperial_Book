@@ -69,8 +69,11 @@ En el circuito de la figura (\(12\,\text{V}\), \(6\,\Omega\), \(3\,\Omega\), \(2
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Solo \(12\,\text{V}\) (\(2\,\text{A}\) abierto): divisor \(V_{x1} = 12\cdot\frac{3}{6+3} = 4\,\text{V}\).
+- **Mapa de la pregunta:** Un circuito tiene una fuente de \(12\,\text{V}\) y otra de \(2\,\text{A}\) actuando juntas. ¿Cómo hallas el aporte individual de cada una?
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** 1. Solo \(12\,\text{V}\) (\(2\,\text{A}\) abierto): divisor \(V_{x1} = 12\cdot\frac{3}{6+3} = 4\,\text{V}\).
 2. Solo \(2\,\text{A}\) (\(12\,\text{V}\) corto): \(6\parallel 3 = 2\,\Omega \implies V_{x2} = 2\,\text{A}\cdot 2\,\Omega = 4\,\text{V}\).\nTotal: \(V_x = 4 + 4 = \mathbf{8\,\text{V}}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 
@@ -113,7 +116,10 @@ En el ejercicio 1, \(V_{x1} = 4\,\text{V}\) y \(V_{x2} = 4\,\text{V}\). Compara 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Real: \(P = 8^2 / 3 = \mathbf{21.33\,\text{W}}\). Suma separada: \(4^2/3 + 4^2/3 = 10.67\,\text{W} \neq 21.33\,\text{W}\) (porque \(P = V^2/R\) es **cuadrática**, no lineal).
+- **Mapa de la pregunta:** En el ejercicio 1, \(V_{x1} = 4\,\text{V}\) y \(V_{x2} = 4\,\text{V}\). Compara la potencia real en \(3\,\Omega\) con la suma \(P_1 + P_2\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** Real: \(P = 8^2 / 3 = \mathbf{21.33\,\text{W}}\). Suma separada: \(4^2/3 + 4^2/3 = 10.67\,\text{W} \neq 21.33\,\text{W}\) (porque \(P = V^2/R\) es **cuadrática**, no lineal).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 
@@ -141,7 +147,10 @@ Transforma la fuente izquierda \(12\,\text{V}, 6\,\Omega\) a corriente en parale
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(12\,\text{V}, 6\,\Omega \to 2\,\text{A} \parallel 6\,\Omega\). Sumando con \(2\,\text{A}\): \(4\,\text{A}\) en paralelo con \(6\parallel 3 = 2\,\Omega \implies V_x = 4\cdot 2 = \mathbf{8\,\text{V}}\).
+- **Mapa de la pregunta:** Transforma la fuente izquierda \(12\,\text{V}, 6\,\Omega\) a corriente en paralelo, combínala con la fuente de \(2\,\text{A}\) y halla \(V_x\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** \(12\,\text{V}, 6\,\Omega \to 2\,\text{A} \parallel 6\,\Omega\). Sumando con \(2\,\text{A}\): \(4\,\text{A}\) en paralelo con \(6\parallel 3 = 2\,\Omega \implies V_x = 4\cdot 2 = \mathbf{8\,\text{V}}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 

@@ -113,7 +113,10 @@ Para \(K<1\), \(-1\) queda fuera, \(N=0\), \(Z=1\): inestable. Cuanto más grand
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Es el punto donde \(L=-1\), es decir, \(1+L=0\): el límite de estabilidad. Si el diagrama lo rodea, hay polos del lazo cerrado en el semiplano derecho (según \(P\)).
+- **Mapa de la pregunta:** ¿Qué representa el punto \(-1\) en el diagrama?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Es el punto donde \(L=-1\), es decir, \(1+L=0\): el límite de estabilidad. Si el diagrama lo rodea, hay polos del lazo cerrado en el semiplano derecho (según \(P\)).
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -137,7 +140,9 @@ Dibuja cualitativamente el Nyquist de \(L=\dfrac{1}{s(s+1)}\) e indica si rodea 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por el integrador, en \(\omega\to0^+\) la magnitud tiende a infinito y la fase empieza en \(-90^\circ\). Para \(\omega>0\),
+- **Mapa de la pregunta:** Dibuja cualitativamente el Nyquist de \(L=\dfrac{1}{s(s+1)}\) e indica si rodea \(-1\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Por el integrador, en \(\omega\to0^+\) la magnitud tiende a infinito y la fase empieza en \(-90^\circ\). Para \(\omega>0\),
 
 \[
 \begin{aligned}
@@ -147,6 +152,7 @@ L(j\omega) &= \frac{1}{-\omega^2+j\omega}
 \]
 
 La parte real es siempre negativa y la imaginaria siempre negativa: la rama vive en el tercer cuadrante. En \(\omega=1\), \(L=-0.5-j0.5\). Cuando \(\omega\to\infty\), \(L\to0\) con fase \(-180^\circ\). El eje real solo se alcanza en el límite \(\omega\to\infty\), no en \(\omega=1\). La curva no encierra \(-1\): el lazo es estable.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

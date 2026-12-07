@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Architecture Decision Records (AD
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** **No.** Toda decisión técnica tiene compromisos (*trade-offs*) negativos que deben quedar explícitos.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Architecture Decision Records (ADRs)** justificando cada paso.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** **No.** Toda decisión técnica tiene compromisos (*trade-offs*) negativos que deben quedar explícitos.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un equipo borra y sobrescri
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Architecture Decision Records (ADRs)** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un equipo borra y sobrescribe el ADR viejo en lugar de marcarlo como *Superseded by ADR-009*.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Architecture Decision Records (ADRs)** y aplica la regla correcta.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

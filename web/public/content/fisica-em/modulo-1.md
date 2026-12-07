@@ -50,7 +50,10 @@ Resuelve el caso de *Práctica guiada* sobre **Carga eléctrica, Ley de Coulomb 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Se reduce a la cuarta parte (\(1/2^2 = 1/4\)).
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Carga eléctrica, Ley de Coulomb y Campo Eléctrico** justificando cada paso.
+- **Regla aplicada y por qué:** Leyes de Coulomb, Gauss, Faraday-Lenz o Biot-Savart en unidades del SI.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Se reduce a la cuarta parte (\(1/2^2 = 1/4\)).
+- **Comprobación:** Comprueba unidades (V/m, C, T, Wb) y dirección física por regla de mano derecha.
 
 </details>
 
@@ -60,7 +63,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante olvida elevar
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Carga eléctrica, Ley de Coulomb y Campo Eléctrico** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un estudiante olvida elevar al cuadrado la distancia \(r\) en la Ley de Coulomb.
+- **Regla aplicada y por qué:** Leyes de Coulomb, Gauss, Faraday-Lenz o Biot-Savart en unidades del SI.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Carga eléctrica, Ley de Coulomb y Campo Eléctrico** y aplica la regla correcta.
+- **Comprobación:** Comprueba unidades (V/m, C, T, Wb) y dirección física por regla de mano derecha.
 
 </details>
 

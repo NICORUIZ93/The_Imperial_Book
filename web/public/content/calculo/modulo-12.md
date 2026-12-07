@@ -125,7 +125,10 @@ Resuelve \(y' + \dfrac{2}{t} y = 4t\) (\(t > 0\)) con \(y(1) = 2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\mu(t) = e^{\int (2/t)dt} = e^{2\ln t} = t^2\). Luego \((t^2 y)' = 4t^3 \implies t^2 y = t^4 + C\). Con \(y(1)=2\), \(C = 1\): \(\mathbf{y(t) = t^2 + \frac{1}{t^2}}\).
+- **Mapa de la pregunta:** Resuelve \(y' + \dfrac{2}{t} y = 4t\) (\(t > 0\)) con \(y(1) = 2\).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** \(\mu(t) = e^{\int (2/t)dt} = e^{2\ln t} = t^2\). Luego \((t^2 y)' = 4t^3 \implies t^2 y = t^4 + C\). Con \(y(1)=2\), \(C = 1\): \(\mathbf{y(t) = t^2 + \frac{1}{t^2}}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -136,8 +139,11 @@ Un cuerpo a \(90^\circ\text{C}\) se coloca en una sala a \(20^\circ\text{C}\). S
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Aquí \(T(0)=90\), \(T(\infty)=20\), \(\tau = 1/0.1 = 10\,\text{min}\).
+- **Mapa de la pregunta:** Un cuerpo a \(90^\circ\text{C}\) se coloca en una sala a \(20^\circ\text{C}\). Su temperatura cumple \(T' + 0.1 T = 2\) (en min). Halla \(T(t)\) y \(T(10)\).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** Aquí \(T(0)=90\), \(T(\infty)=20\), \(\tau = 1/0.1 = 10\,\text{min}\).
 \(T(t) = 20 + (90 - 20)e^{-0.1t} = \mathbf{20 + 70 e^{-0.1t}}\). En \(t=10\): \(20 + 70e^{-1} \approx \mathbf{45.75^\circ\text{C}}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 

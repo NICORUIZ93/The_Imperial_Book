@@ -86,7 +86,10 @@ Una carga absorbe \(\mathbf{V}_{\text{rms}} = 120\angle 0^\circ\,\text{V}\) y \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\mathbf{S} = (120\angle 0^\circ)(5\angle +36.87^\circ) = 600\angle 36.87^\circ = \mathbf{480\,\text{W} + j360\,\text{var}}\). \(\lvert\mathbf{S}\rvert = \mathbf{600\,\text{VA}}\), \(\text{fp} = \cos(36.87^\circ) = \mathbf{0.8\text{ en atraso}}\).
+- **Mapa de la pregunta:** Una carga inductiva toma \(1000\,\text{VA}\) de la red pero solo produce \(600\,\text{W}\) útiles. ¿A dónde va el resto y cómo lo corriges?
+- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
+- **Desarrollo paso a paso:** \(\mathbf{S} = (120\angle 0^\circ)(5\angle +36.87^\circ) = 600\angle 36.87^\circ = \mathbf{480\,\text{W} + j360\,\text{var}}\). \(\lvert\mathbf{S}\rvert = \mathbf{600\,\text{VA}}\), \(\text{fp} = \cos(36.87^\circ) = \mathbf{0.8\text{ en atraso}}\).
+- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
 
 </details>
 
@@ -114,7 +117,10 @@ Un circuito tiene \(\mathbf{V}_{\text{th,rms}} = 20\angle 0^\circ\,\text{V}\) y 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(Z_L = Z_{\text{th}}^* = \mathbf{4 - j3\,\Omega}\). \(P_{\max} = \frac{\lvert\mathbf{V}_{\text{th,rms}}\rvert^2}{4 R_{\text{th}}} = \frac{400}{16} = \mathbf{25\,\text{W}}\).
+- **Mapa de la pregunta:** Un circuito tiene \(\mathbf{V}_{\text{th,rms}} = 20\angle 0^\circ\,\text{V}\) y \(Z_{\text{th}} = 4 + j3\,\Omega\). Halla \(Z_L\) óptima y \(P_{\max}\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
+- **Desarrollo paso a paso:** \(Z_L = Z_{\text{th}}^* = \mathbf{4 - j3\,\Omega}\). \(P_{\max} = \frac{\lvert\mathbf{V}_{\text{th,rms}}\rvert^2}{4 R_{\text{th}}} = \frac{400}{16} = \mathbf{25\,\text{W}}\).
+- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
 
 </details>
 
@@ -127,8 +133,11 @@ Una carga industrial de \(480\,\text{W}\) a \(120\,\text{V}_{\text{rms}}\), \(60
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\theta_1 = \arccos(0.6) = 53.13^\circ \implies \tan\theta_1 = 1.333\); \(\theta_2 = \arccos(0.95) = 18.19^\circ \implies \tan\theta_2 = 0.3287\).
+- **Mapa de la pregunta:** Una carga industrial de \(480\,\text{W}\) a \(120\,\text{V}_{\text{rms}}\), \(60\,\text{Hz}\) opera con \(\text{fp} = 0.6\) en atraso. Calcula \(Q_C\) y \(C\) para subir 
+- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
+- **Desarrollo paso a paso:** \(\theta_1 = \arccos(0.6) = 53.13^\circ \implies \tan\theta_1 = 1.333\); \(\theta_2 = \arccos(0.95) = 18.19^\circ \implies \tan\theta_2 = 0.3287\).
 \(Q_C = 480(1.333 - 0.3287) = \mathbf{482.2\,\text{var}}\). \(C = \frac{482.2}{377(120^2)} \approx \mathbf{88.8\,\mu\text{F}}\).
+- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
 
 </details>
 
@@ -141,7 +150,10 @@ Dos cargas en paralelo consumen: Carga 1 (\(P_1 = 4\,\text{kW}, \text{fp}=0.8\te
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(Q_1 = 4\tan(36.87^\circ) = 3\,\text{kvar}\), \(Q_2 = 0\). Total: \(P = \mathbf{6\,\text{kW}},\; Q = \mathbf{3\,\text{kvar}},\; S = \sqrt{45} \approx 6.708\,\text{kVA},\; \text{fp} = 6/6.708 = \mathbf{0.894\text{ atraso}}\).
+- **Mapa de la pregunta:** Dos cargas en paralelo consumen: Carga 1 (\(P_1 = 4\,\text{kW}, \text{fp}=0.8\text{ atraso}\)) y Carga 2 (\(P_2 = 2\,\text{kW}, \text{fp}=1\)). Halla \(P_{\text{tot}}, Q_
+- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
+- **Desarrollo paso a paso:** \(Q_1 = 4\tan(36.87^\circ) = 3\,\text{kvar}\), \(Q_2 = 0\). Total: \(P = \mathbf{6\,\text{kW}},\; Q = \mathbf{3\,\text{kvar}},\; S = \sqrt{45} \approx 6.708\,\text{kVA},\; \text{fp} = 6/6.708 = \mathbf{0.894\text{ atraso}}\).
+- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
 
 </details>
 
@@ -154,7 +166,10 @@ A \(Z = 6 + j8\,\Omega\) se aplica \(V_{\text{rms}} = 100\,\text{V}\). Halla \(P
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(I_{\text{rms}} = 100/10 = 10\,\text{A}\). \(P = I_{\text{rms}}^2 R = 100(6) = \mathbf{600\,\text{W}}\), \(Q = I_{\text{rms}}^2 X = 100(8) = \mathbf{800\,\text{var}}\).
+- **Mapa de la pregunta:** A \(Z = 6 + j8\,\Omega\) se aplica \(V_{\text{rms}} = 100\,\text{V}\). Halla \(P\) y \(Q\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
+- **Desarrollo paso a paso:** \(I_{\text{rms}} = 100/10 = 10\,\text{A}\). \(P = I_{\text{rms}}^2 R = 100(6) = \mathbf{600\,\text{W}}\), \(Q = I_{\text{rms}}^2 X = 100(8) = \mathbf{800\,\text{var}}\).
+- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
 
 </details>
 

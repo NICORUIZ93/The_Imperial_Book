@@ -123,7 +123,10 @@ Para \(f(x) = \dfrac{\lvert x - 3\rvert}{x - 3}\), calcula \(\lim_{x \to 3^-} f(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Para \(x < 3\), \(\lvert x-3\rvert = -(x-3)\) \(\implies\) límite izquierdo \(\mathbf{-1}\). Para \(x > 3\), límite derecho \(\mathbf{+1}\). Como \(-1 \neq 1\), **el límite bilateral no existe**.
+- **Mapa de la pregunta:** Para \(f(x) = \dfrac{\lvert x - 3\rvert}{x - 3}\), calcula \(\lim_{x \to 3^-} f(x)\), \(\lim_{x \to 3^+} f(x)\) y di si existe el límite bilateral.
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** Para \(x < 3\), \(\lvert x-3\rvert = -(x-3)\) \(\implies\) límite izquierdo \(\mathbf{-1}\). Para \(x > 3\), límite derecho \(\mathbf{+1}\). Como \(-1 \neq 1\), **el límite bilateral no existe**.
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 

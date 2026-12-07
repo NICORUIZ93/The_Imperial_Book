@@ -56,7 +56,10 @@ Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada*
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** \(2^3 = 8\) estados (`000` a `111`).
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada** justificando cada paso.
+- **Regla aplicada y por qué:** Álgebra de Boole, Mapa de Karnaugh, Verilog concurrente/secuencial o timing.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** \(2^3 = 8\) estados (`000` a `111`).
+- **Comprobación:** Prueba las combinaciones de la tabla de verdad y verifica ausencia de latches.
 
 </details>
 
@@ -66,7 +69,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante asume que la 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Puerta de Entrada** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un estudiante asume que la salida de un flip-flop cambia sin pulso de reloj.
+- **Regla aplicada y por qué:** Álgebra de Boole, Mapa de Karnaugh, Verilog concurrente/secuencial o timing.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Puerta de Entrada** y aplica la regla correcta.
+- **Comprobación:** Prueba las combinaciones de la tabla de verdad y verifica ausencia de latches.
 
 </details>
 

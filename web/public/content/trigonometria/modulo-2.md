@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Ondas senoidales: amplitud, frecu
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Se adelanta hacia la izquierda en el eje temporal.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Ondas senoidales: amplitud, frecuencia y desfase** justificando cada paso.
+- **Regla aplicada y por qué:** Identidades trigonométricas y relaciones en el círculo unitario en radianes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Se adelanta hacia la izquierda en el eje temporal.
+- **Comprobación:** Comprueba el cuadrante, signos y valores en ángulos notables.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante confunde frec
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Ondas senoidales: amplitud, frecuencia y desfase** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un estudiante confunde frecuencia \(f\) (Hz) con frecuencia angular \(\omega\) (rad/s) omitiendo el factor \(2\pi\).
+- **Regla aplicada y por qué:** Identidades trigonométricas y relaciones en el círculo unitario en radianes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Ondas senoidales: amplitud, frecuencia y desfase** y aplica la regla correcta.
+- **Comprobación:** Comprueba el cuadrante, signos y valores en ángulos notables.
 
 </details>
 

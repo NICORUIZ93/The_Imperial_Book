@@ -68,7 +68,10 @@ Aplica directamente el concepto central de **Orientación y Puerta de Entrada** 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** \(99.9\%\) (tres nueves de disponibilidad).
+- **Mapa de la pregunta:** Aplica directamente el concepto central de **Orientación y Puerta de Entrada** al caso planteado en la práctica guiada y comprueba tus cálculos.
+- **Regla aplicada y por qué:** Axiomas de probabilidad, Teorema de Bayes, distribución o percentil.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** \(99.9\%\) (tres nueves de disponibilidad).
+- **Comprobación:** Verifica que toda probabilidad esté en [0,1] y la suma total sea 1.
 
 </details>
 
@@ -78,7 +81,10 @@ Explica por escrito y corrige el fallo planteado en la sección *Detecta el erro
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Orientación y Puerta de Entrada** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Mapa de la pregunta:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un estudiante suma porcentajes de fallo de dos meses como `0.5% + 0.5% = 1%` sin ponder
+- **Regla aplicada y por qué:** Axiomas de probabilidad, Teorema de Bayes, distribución o percentil.
+- **Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Orientación y Puerta de Entrada** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Comprobación:** Verifica que toda probabilidad esté en [0,1] y la suma total sea 1.
 
 </details>
 

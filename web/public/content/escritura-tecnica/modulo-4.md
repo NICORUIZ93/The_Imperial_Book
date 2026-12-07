@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Postmortems sin culpables (Blamel
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Debe ser concreta, verificable, tener responsable y fecha límite.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Postmortems sin culpables (Blameless Postmortems)** justificando cada paso.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Debe ser concreta, verificable, tener responsable y fecha límite.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un postmortem concluye «te
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Postmortems sin culpables (Blameless Postmortems)** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un postmortem concluye «tener más cuidado la próxima vez» en lugar de cambiar el sistema.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Postmortems sin culpables (Blameless Postmortems)** y aplica la regla correcta.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

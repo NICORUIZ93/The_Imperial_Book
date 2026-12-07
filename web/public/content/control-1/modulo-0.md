@@ -103,7 +103,10 @@ Librerías útiles: `python3 -m pip install numpy scipy control sympy matplotlib
 <details>
 <summary>Ver solución paso a paso</summary>
 
-La función de transferencia contiene la dinámica del sistema (polos y ceros). La salida es \(Y(s)=G(s)U(s)\): sin \(G(s)\) no hay relación entre entrada y salida. Conocer solo la ganancia de continua no alcanza, porque no dice cómo llega el sistema a ese valor.
+- **Mapa de la pregunta:** Tienes un motor de corriente continua cuya velocidad cae cada vez que aplicas una carga mecánica. ¿Por qué medir solo la entrada no basta para mantener la velocidad const
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** La función de transferencia contiene la dinámica del sistema (polos y ceros). La salida es \(Y(s)=G(s)U(s)\): sin \(G(s)\) no hay relación entre entrada y salida. Conocer solo la ganancia de continua no alcanza, porque no dice cómo llega el sistema a ese valor.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -114,7 +117,9 @@ Un compañero memorizó \(M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\) pero no sabe qué
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Debe estudiar la forma estándar de segundo orden:
+- **Mapa de la pregunta:** Un compañero memorizó \(M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\) pero no sabe qué es \(\zeta\). ¿Qué debería estudiar primero y por qué?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Debe estudiar la forma estándar de segundo orden:
 
 \[
 \begin{aligned}
@@ -123,6 +128,7 @@ G(s) &= \frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}
 \]
 
 \(\zeta\) es el amortiguamiento y sale de comparar el denominador real con la forma estándar. Sin ese paso, la fórmula de \(M_p\) es un símbolo sin significado y no se puede aplicar a un denominador que no esté normalizado.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

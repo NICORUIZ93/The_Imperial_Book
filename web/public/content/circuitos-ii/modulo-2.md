@@ -44,7 +44,10 @@ Al nodo \(\mathbf{V}_1\) entra \(2\angle 0^\circ\,\text{A}\) y se conectan a tie
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(Y = \frac{1}{4} + \frac{1}{-j4} = 0.25 + j0.25 = 0.3536\angle 45^\circ\,\text{S}\). \(\mathbf{V}_1 = \frac{2\angle 0^\circ}{0.3536\angle 45^\circ} = \mathbf{5.657\angle -45^\circ\,\text{V}}\).
+- **Mapa de la pregunta:** Tienes un circuito AC con resistores, bobinas, capacitores y fuentes dependientes a \(60\,\text{Hz}\). ¿Cómo aplicas nodos y mallas sin volver a las EDO?
+- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
+- **Desarrollo paso a paso:** \(Y = \frac{1}{4} + \frac{1}{-j4} = 0.25 + j0.25 = 0.3536\angle 45^\circ\,\text{S}\). \(\mathbf{V}_1 = \frac{2\angle 0^\circ}{0.3536\angle 45^\circ} = \mathbf{5.657\angle -45^\circ\,\text{V}}\).
+- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
 
 </details>
 
@@ -87,9 +90,12 @@ Una fuente \(v_s(t) = 10 + 10\cos(100t)\,\text{V}\) alimenta \(R = 10\,\Omega\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. En DC (\(\omega=0\)): \(C\) abierto \(\implies V_{C,1} = 10\,\text{V}\).
+- **Mapa de la pregunta:** Una fuente \(v_s(t) = 10 + 10\cos(100t)\,\text{V}\) alimenta \(R = 10\,\Omega\) en serie con \(C = 1\,\text{mF}\). Halla \(v_C(t)\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
+- **Desarrollo paso a paso:** 1. En DC (\(\omega=0\)): \(C\) abierto \(\implies V_{C,1} = 10\,\text{V}\).
 2. En AC (\(\omega=100\)): \(Z_C = -j10\,\Omega\), divisor \(\mathbf{V}_{C,2} = 7.071\angle -45^\circ\,\text{V}\).
 **Respuesta:** \(\mathbf{v_C(t) = 10 + 7.071\cos(100t - 45^\circ)\,\text{V}}\).
+- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
 
 </details>
 
@@ -102,7 +108,10 @@ Un op-amp inversor tiene \(R_1 = 10\,\text{k}\Omega\) y en la realimentación \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(Z_C = -j10\,\text{k}\Omega\); \(Z_f = 10\,\text{k}\parallel(-j10\,\text{k}) = 5 - j5\,\text{k}\Omega\). Ganancia \(-Z_f/R_1 = \mathbf{-0.5 + j0.5 = 0.707\angle 135^\circ}\).
+- **Mapa de la pregunta:** Un op-amp inversor tiene \(R_1 = 10\,\text{k}\Omega\) y en la realimentación \(R_f = 10\,\text{k}\Omega \parallel C_f = 10\,\text{nF}\). Calcula la ganancia \(\mathbf{V}_
+- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
+- **Desarrollo paso a paso:** \(Z_C = -j10\,\text{k}\Omega\); \(Z_f = 10\,\text{k}\parallel(-j10\,\text{k}) = 5 - j5\,\text{k}\Omega\). Ganancia \(-Z_f/R_1 = \mathbf{-0.5 + j0.5 = 0.707\angle 135^\circ}\).
+- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
 
 </details>
 
@@ -115,7 +124,10 @@ Malla 1: \(10\angle 0^\circ\,\text{V}\), \(4\,\Omega\) y \(j4\,\Omega\) comparti
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\((4+j4)\mathbf{I}_1 - j4\mathbf{I}_2 = 10\); \(-j4\mathbf{I}_1 + 4\mathbf{I}_2 = 0 \implies \mathbf{I}_1 = -j\mathbf{I}_2\). Sustituyendo: \((-j4+4)\mathbf{I}_2 - j4\mathbf{I}_2 = (4-j8)\mathbf{I}_2 = 10 \implies \mathbf{I}_2 = \frac{10}{4-j8} = \mathbf{0.5 + j1\,\text{A}}\).
+- **Mapa de la pregunta:** Malla 1: \(10\angle 0^\circ\,\text{V}\), \(4\,\Omega\) y \(j4\,\Omega\) compartida con Malla 2; Malla 2 tiene \(-j4\,\Omega\) y \(4\,\Omega\). Halla \(\mathbf{I}_2\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja Z = R + jX y potencia compleja S = P + jQ.
+- **Desarrollo paso a paso:** \((4+j4)\mathbf{I}_1 - j4\mathbf{I}_2 = 10\); \(-j4\mathbf{I}_1 + 4\mathbf{I}_2 = 0 \implies \mathbf{I}_1 = -j\mathbf{I}_2\). Sustituyendo: \((-j4+4)\mathbf{I}_2 - j4\mathbf{I}_2 = (4-j8)\mathbf{I}_2 = 10 \implies \mathbf{I}_2 = \frac{10}{4-j8} = \mathbf{0.5 + j1\,\text{A}}\).
+- **Comprobación:** Verifica módulo, ángulo en grados y S² = P² + Q².
 
 </details>
 

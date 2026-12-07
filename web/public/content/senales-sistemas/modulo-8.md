@@ -56,7 +56,10 @@ En la figura (\(R = 6\,\Omega, L = 1\,\text{H}, C = 0.125\,\text{F}\)), escribe 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[G(s) = \frac{1}{0.125 s^2 + 0.75 s + 1} = \frac{8}{s^2 + 6s + 8} = \frac{8}{(s+2)(s+4)}\]\nPolos en \(\mathbf{s = -2}\) y \(\mathbf{s = -4}\) (estable, sobreamortiguado).
+- **Mapa de la pregunta:** ¿Cómo resuelves un circuito RLC completo con condiciones iniciales sin plantear ninguna EDO en el tiempo?
+- **Regla aplicada y por qué:** Convolución LTI, Transformada de Laplace/Fourier/Z y su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \[G(s) = \frac{1}{0.125 s^2 + 0.75 s + 1} = \frac{8}{s^2 + 6s + 8} = \frac{8}{(s+2)(s+4)}\]\nPolos en \(\mathbf{s = -2}\) y \(\mathbf{s = -4}\) (estable, sobreamortiguado).
+- **Comprobación:** Verifica polos en Re(s)<0 (o |z|<1) para estabilidad BIBO.
 
 </details>
 
@@ -69,7 +72,10 @@ Para el RLC anterior con \(V_i(s) = 12/s\) (escalón de \(12\,\text{V}\), reposo
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_C(s) = \frac{96}{s(s+2)(s+4)} = \frac{12}{s} - \frac{24}{s+2} + \frac{12}{s+4} \implies \mathbf{v_C(t) = (12 - 24e^{-2t} + 12e^{-4t})u(t)\,\text{V}}\) (idéntica a la resuelta por EDO).
+- **Mapa de la pregunta:** Para el RLC anterior con \(V_i(s) = 12/s\) (escalón de \(12\,\text{V}\), reposo inicial), halla \(v_C(t)\) por Laplace y compárala con el Módulo 13 de Circuitos.
+- **Regla aplicada y por qué:** Convolución LTI, Transformada de Laplace/Fourier/Z y su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(V_C(s) = \frac{96}{s(s+2)(s+4)} = \frac{12}{s} - \frac{24}{s+2} + \frac{12}{s+4} \implies \mathbf{v_C(t) = (12 - 24e^{-2t} + 12e^{-4t})u(t)\,\text{V}}\) (idéntica a la resuelta por EDO).
+- **Comprobación:** Verifica polos en Re(s)<0 (o |z|<1) para estabilidad BIBO.
 
 </details>
 
@@ -82,7 +88,10 @@ Un inductor \(L = 0.5\,\text{H}\) con \(i_L(0^-) = 4\,\text{A}\) se conecta en \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-LKV en \(s\): \(10 I_L(s) + 0.5[s I_L(s) - 4] = 0 \implies (0.5s + 10)I_L(s) = 2 \implies I_L(s) = \frac{4}{s + 20} \implies \mathbf{i_L(t) = 4e^{-20t}u(t)\,\text{A}}\).
+- **Mapa de la pregunta:** Un inductor \(L = 0.5\,\text{H}\) con \(i_L(0^-) = 4\,\text{A}\) se conecta en \(t=0\) a \(R = 10\,\Omega\) sin fuente externa. Halla \(I_L(s)\) e \(i_L(t)\) por Laplace.
+- **Regla aplicada y por qué:** Convolución LTI, Transformada de Laplace/Fourier/Z y su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** LKV en \(s\): \(10 I_L(s) + 0.5[s I_L(s) - 4] = 0 \implies (0.5s + 10)I_L(s) = 2 \implies I_L(s) = \frac{4}{s + 20} \implies \mathbf{i_L(t) = 4e^{-20t}u(t)\,\text{A}}\).
+- **Comprobación:** Verifica polos en Re(s)<0 (o |z|<1) para estabilidad BIBO.
 
 </details>
 

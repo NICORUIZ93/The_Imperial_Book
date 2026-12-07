@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Informes de Pentest y Auditoría 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** No; el resumen ejecutivo explica riesgo, impacto y prioridad sin jerga de terminal.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Informes de Pentest y Auditoría de Seguridad** justificando cada paso.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** No; el resumen ejecutivo explica riesgo, impacto y prioridad sin jerga de terminal.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un reporte escribe «la API
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Informes de Pentest y Auditoría de Seguridad** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un reporte escribe «la API es insegura» sin endpoint, sin payload ni mitigación.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Informes de Pentest y Auditoría de Seguridad** y aplica la regla correcta.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

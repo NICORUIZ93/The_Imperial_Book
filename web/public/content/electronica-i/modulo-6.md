@@ -83,8 +83,11 @@ Con \(R_L = 510\,\Omega\) conectada en la figura, halla \(V_o, I_L, I_s\) e \(I_
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Voltaje Thévenin sin Zener: \(12\cdot\frac{510}{200+510} = 8.62\,\text{V} > 5.1\,\text{V}\) (conduce).
+- **Mapa de la pregunta:** Con \(R_L = 510\,\Omega\) conectada en la figura, halla \(V_o, I_L, I_s\) e \(I_Z\).
+- **Regla aplicada y por qué:** Continuidad en C/L, tierra virtual en Op-Amp o modelo por tramos de diodo/BJT/MOSFET.
+- **Desarrollo paso a paso:** Voltaje Thévenin sin Zener: \(12\cdot\frac{510}{200+510} = 8.62\,\text{V} > 5.1\,\text{V}\) (conduce).
 \(V_o = \mathbf{5.1\,\text{V}}\), \(I_L = 5.1/510 = \mathbf{10\,\text{mA}}\), \(I_s = (12-5.1)/200 = 34.5\,\text{mA}\), \(I_Z = 34.5 - 10 = \mathbf{24.5\,\text{mA}}\).
+- **Comprobación:** Confirma la región de operación asumida (activa, saturación o corte).
 
 </details>
 

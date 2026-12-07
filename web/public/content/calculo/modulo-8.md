@@ -86,8 +86,11 @@ Calcula \(\int \cos^3 x\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Separamos \(\cos x\,dx\) y usamos \(\cos^2 x = 1 - \operatorname{sen}^2 x\) con \(u = \operatorname{sen} x\):
+- **Mapa de la pregunta:** Para invertir una Transformada de Laplace aparece \(\int \frac{5s+7}{(s+1)(s+3)}\,ds\). ¿Cómo partes esa fracción en dos fracciones simples?
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** Separamos \(\cos x\,dx\) y usamos \(\cos^2 x = 1 - \operatorname{sen}^2 x\) con \(u = \operatorname{sen} x\):
 \[\int (1 - u^2)\,du = \mathbf{\operatorname{sen} x - \frac{1}{3}\operatorname{sen}^3 x + C}\]
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -112,7 +115,10 @@ Calcula \(\int \dfrac{dx}{x^2 + 9}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(x = 3\tan\theta,\; dx = 3\sec^2\theta\,d\theta\): \(\int \frac{3\sec^2\theta}{9\sec^2\theta}\,d\theta = \frac{1}{3}\theta + C = \mathbf{\frac{1}{3}\arctan\!\left(\frac{x}{3}\right) + C}\).
+- **Mapa de la pregunta:** Calcula \(\int \dfrac{dx}{x^2 + 9}\).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** Con \(x = 3\tan\theta,\; dx = 3\sec^2\theta\,d\theta\): \(\int \frac{3\sec^2\theta}{9\sec^2\theta}\,d\theta = \frac{1}{3}\theta + C = \mathbf{\frac{1}{3}\arctan\!\left(\frac{x}{3}\right) + C}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -123,7 +129,10 @@ Calcula \(\int_{-a}^a \sqrt{a^2 - x^2}\,dx\) (semicírculo de radio \(a\)).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(x = a\operatorname{sen}\theta\): \(\int_{-\pi/2}^{\pi/2} a^2\cos^2\theta\,d\theta = a^2\int_{-\pi/2}^{\pi/2}\frac{1+\cos 2\theta}{2}\,d\theta = \mathbf{\frac{\pi a^2}{2}}\).
+- **Mapa de la pregunta:** Calcula \(\int_{-a}^a \sqrt{a^2 - x^2}\,dx\) (semicírculo de radio \(a\)).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** Con \(x = a\operatorname{sen}\theta\): \(\int_{-\pi/2}^{\pi/2} a^2\cos^2\theta\,d\theta = a^2\int_{-\pi/2}^{\pi/2}\frac{1+\cos 2\theta}{2}\,d\theta = \mathbf{\frac{\pi a^2}{2}}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -134,8 +143,11 @@ Descompón e integra \(\int \dfrac{3s + 5}{(s + 1)^2}\,ds\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\frac{3s+5}{(s+1)^2} = \frac{A}{s+1} + \frac{B}{(s+1)^2}\). Multiplicando por \((s+1)^2\): \(3s+5 = A(s+1) + B \implies A = 3,\; B = 2\).
+- **Mapa de la pregunta:** Descompón e integra \(\int \dfrac{3s + 5}{(s + 1)^2}\,ds\).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** \(\frac{3s+5}{(s+1)^2} = \frac{A}{s+1} + \frac{B}{(s+1)^2}\). Multiplicando por \((s+1)^2\): \(3s+5 = A(s+1) + B \implies A = 3,\; B = 2\).
 **Respuesta:** \(\mathbf{3\ln\lvert s+1\rvert - \frac{2}{s+1} + C}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 

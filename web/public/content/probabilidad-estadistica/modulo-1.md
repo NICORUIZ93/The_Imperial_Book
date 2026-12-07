@@ -50,7 +50,10 @@ Aplica directamente el concepto central de **Espacio muestral, conteo y axiomas 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Por complemento: \(1 - 0.995 = 0.005\) (\(0.5\%\)).
+- **Mapa de la pregunta:** Aplica directamente el concepto central de **Espacio muestral, conteo y axiomas de probabilidad** al caso planteado en la práctica guiada y comprueba tus cálculos.
+- **Regla aplicada y por qué:** Axiomas de probabilidad, Teorema de Bayes, distribución o percentil.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Por complemento: \(1 - 0.995 = 0.005\) (\(0.5\%\)).
+- **Comprobación:** Verifica que toda probabilidad esté en [0,1] y la suma total sea 1.
 
 </details>
 
@@ -60,7 +63,10 @@ Explica por escrito y corrige el fallo planteado en la sección *Detecta el erro
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Espacio muestral, conteo y axiomas de probabilidad** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Mapa de la pregunta:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un alumno calcula \(P(A\cup B) = 0.6 + 0.7 = 1.3\) olvidando restar \(P(A\cap B)\). Exp
+- **Regla aplicada y por qué:** Axiomas de probabilidad, Teorema de Bayes, distribución o percentil.
+- **Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Espacio muestral, conteo y axiomas de probabilidad** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Comprobación:** Verifica que toda probabilidad esté en [0,1] y la suma total sea 1.
 
 </details>
 

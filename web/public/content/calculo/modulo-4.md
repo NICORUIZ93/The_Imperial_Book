@@ -83,7 +83,10 @@ Halla los máximos y mínimos locales de \(f(x) = x^3 - 3x^2 - 9x + 2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(f'(x) = 3x^2 - 6x - 9 = 3(x-3)(x+1) = 0 \implies x = -1,\; x = 3\). Con \(f''(x) = 6x - 6\): \(f''(-1) = -12 < 0\) (**máximo en \((-1, 7)\)**); \(f''(3) = 12 > 0\) (**mínimo en \((3, -25)\)**).
+- **Mapa de la pregunta:** Tienes una fuente de \(24\,\text{V}\) con resistencia interna \(R_{\text{th}} = 6\,\Omega\). ¿Qué resistencia de carga \(R_L\) extrae la máxima potencia posible?
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** \(f'(x) = 3x^2 - 6x - 9 = 3(x-3)(x+1) = 0 \implies x = -1,\; x = 3\). Con \(f''(x) = 6x - 6\): \(f''(-1) = -12 < 0\) (**máximo en \((-1, 7)\)**); \(f''(3) = 12 > 0\) (**mínimo en \((3, -25)\)**).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -134,7 +137,10 @@ Con una lámina cuadrada de \(12\,\text{cm}\) de lado se recortan cuadrados de l
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V(x) = x(12 - 2x)^2 = 4x(6-x)^2\). Derivando: \(V'(x) = 4[(6-x)^2 - 2x(6-x)] = 4(6-x)(6-3x) = 0 \implies \mathbf{x = 2\,\text{cm}}\) (\(x=6\) da volumen 0), \(V_{\max} = \mathbf{128\,\text{cm}^3}\).
+- **Mapa de la pregunta:** Con una lámina cuadrada de \(12\,\text{cm}\) de lado se recortan cuadrados de lado \(x\) en las esquinas para doblar una caja sin tapa. Halla \(x\) para volumen máximo.
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** \(V(x) = x(12 - 2x)^2 = 4x(6-x)^2\). Derivando: \(V'(x) = 4[(6-x)^2 - 2x(6-x)] = 4(6-x)(6-3x) = 0 \implies \mathbf{x = 2\,\text{cm}}\) (\(x=6\) da volumen 0), \(V_{\max} = \mathbf{128\,\text{cm}^3}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 

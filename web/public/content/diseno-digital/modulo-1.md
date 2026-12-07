@@ -50,7 +50,10 @@ Resuelve el caso de *Práctica guiada* sobre **Sistemas numéricos: Binario, Hex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Porque cada dígito hex agrupa exactamente 4 bits (`0`–`F`), compactando cadenas binarias largas.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Sistemas numéricos: Binario, Hexadecimal y Complemento a 2** justificando cada paso.
+- **Regla aplicada y por qué:** Álgebra de Boole, Mapa de Karnaugh, Verilog concurrente/secuencial o timing.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Porque cada dígito hex agrupa exactamente 4 bits (`0`–`F`), compactando cadenas binarias largas.
+- **Comprobación:** Prueba las combinaciones de la tabla de verdad y verifica ausencia de latches.
 
 </details>
 
@@ -60,7 +63,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno lee `1111` en com
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Sistemas numéricos: Binario, Hexadecimal y Complemento a 2** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno lee `1111` en complemento a 2 de 4 bits como `15` en vez de `-1`.
+- **Regla aplicada y por qué:** Álgebra de Boole, Mapa de Karnaugh, Verilog concurrente/secuencial o timing.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Sistemas numéricos: Binario, Hexadecimal y Complemento a 2** y aplica la regla correcta.
+- **Comprobación:** Prueba las combinaciones de la tabla de verdad y verifica ausencia de latches.
 
 </details>
 

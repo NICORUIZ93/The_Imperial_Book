@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Integración numérica: Trapecios
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Error de orden \(O(h^4)\) en vez de \(O(h^2)\): es exacto para polinomios hasta grado 3.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Integración numérica: Trapecios y Regla de Simpson** justificando cada paso.
+- **Regla aplicada y por qué:** Esquema iterativo/discreto (Newton, Simpson, Euler/RK4) con tolerancia de error.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Error de orden \(O(h^4)\) en vez de \(O(h^2)\): es exacto para polinomios hasta grado 3.
+- **Comprobación:** Compara con un paso h menor o evalúa el residuo |f(x)| < tol.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno aplica Simpson 1/
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Integración numérica: Trapecios y Regla de Simpson** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno aplica Simpson 1/3 con un número impar de subintervalos.
+- **Regla aplicada y por qué:** Esquema iterativo/discreto (Newton, Simpson, Euler/RK4) con tolerancia de error.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Integración numérica: Trapecios y Regla de Simpson** y aplica la regla correcta.
+- **Comprobación:** Compara con un paso h menor o evalúa el residuo |f(x)| < tol.
 
 </details>
 

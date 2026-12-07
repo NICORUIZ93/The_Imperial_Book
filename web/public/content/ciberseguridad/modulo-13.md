@@ -113,9 +113,12 @@ En el contexto de **Detección moderna: IDS, SIEM, reglas de correlación y MITR
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. **Riesgo (Red Team):** Enlazar a `0.0.0.0` expone el puerto en todas las interfaces de red (no solo en el equipo local), permitiendo escaneos o acceso lateral desde otros hosts de la subred.
+- **Mapa de la pregunta:** Ejecuta `python3 src/correlador_siem.py`. ¿Qué tres códigos MITRE ATT&CK se encadenan para disparar la correlación crítica?
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** 1. **Riesgo (Red Team):** Enlazar a `0.0.0.0` expone el puerto en todas las interfaces de red (no solo en el equipo local), permitiendo escaneos o acceso lateral desde otros hosts de la subred.
 2. **Verificación:** Ejecuta `ss -tulnp` (Linux) o `lsof -iTCP -sTCP:LISTEN -P -n` (macOS) para comprobar la dirección exacta en la que escucha cada proceso.
 3. **Mitigación (Blue Team):** Restringe el servicio a `127.0.0.1` o detrás de un proxy inverso con TLS y reglas de firewall explícitas (`ufw default deny incoming`).
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -125,9 +128,12 @@ Describe el ciclo mínimo **Auditar → Mitigar → Retest** aplicado a **Detecc
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. **Auditar (antes):** Ejecuta la prueba controlada en tu laboratorio local (`~/labs/ciberseguridad/aurora-cyber`) y observa el fallo o exposición exacta.
+- **Mapa de la pregunta:** Describe el ciclo mínimo **Auditar → Mitigar → Retest** aplicado a **Detección moderna: IDS, SIEM, reglas de correlación y MITRE ATT&CK** y por qué nunca debe cerrarse un
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** 1. **Auditar (antes):** Ejecuta la prueba controlada en tu laboratorio local (`~/labs/ciberseguridad/aurora-cyber`) y observa el fallo o exposición exacta.
 2. **Mitigar:** Aplica la corrección (validación de entrada, permisos mínimos, cifrado o regla defensiva) y reinicia el servicio si aplica.
 3. **Retest (después):** Vuelve a correr exactamente la misma prueba y confirma que el comportamiento inseguro dejó de reproducirse y que el evento quedó registrado en logs.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -137,8 +143,11 @@ Para **Detección moderna: IDS, SIEM, reglas de correlación y MITRE ATT&CK**, p
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. **Capa preventiva:** Principio de mínimo privilegio + validación estricta de entradas/configuraciones para impedir la explotación inicial.
+- **Mapa de la pregunta:** Para **Detección moderna: IDS, SIEM, reglas de correlación y MITRE ATT&CK**, propón dos capas independientes de control (una preventiva y una detectiva) que eviten un pun
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** 1. **Capa preventiva:** Principio de mínimo privilegio + validación estricta de entradas/configuraciones para impedir la explotación inicial.
 2. **Capa detectiva:** Registro estructurado de eventos de seguridad (autenticaciones fallidas, cambios de permisos o respuestas HTTP 401/403/500 anómalas) con alertas ante umbrales inusuales.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

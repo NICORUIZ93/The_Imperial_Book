@@ -141,7 +141,10 @@ No hay cambios de signo, pero la fila de ceros delata raíces en \(\pm j\sqrt2\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Que existen raíces en el eje imaginario o pares simétricos \(\pm\sigma\). El sistema no es asintóticamente estable; puede ser marginal o inestable. Hay que examinar el polinomio auxiliar.
+- **Mapa de la pregunta:** ¿Qué indica una fila completa de ceros?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Que existen raíces en el eje imaginario o pares simétricos \(\pm\sigma\). El sistema no es asintóticamente estable; puede ser marginal o inestable. Hay que examinar el polinomio auxiliar.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

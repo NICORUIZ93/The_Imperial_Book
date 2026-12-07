@@ -78,8 +78,11 @@ Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{2s + 8}{s^2 + 4s + 13}\right\}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Denominador \((s+2)^2 + 3^2\). Numerador \(2(s+2) + 4 = 2(s+2) + \frac{4}{3}(3)\).
+- **Mapa de la pregunta:** Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{2s + 8}{s^2 + 4s + 13}\right\}\).
+- **Regla aplicada y por qué:** Convolución LTI, Transformada de Laplace/Fourier/Z y su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Denominador \((s+2)^2 + 3^2\). Numerador \(2(s+2) + 4 = 2(s+2) + \frac{4}{3}(3)\).
 **Respuesta:** \(\mathbf{e^{-2t}\left(2\cos 3t + \frac{4}{3}\operatorname{sen} 3t\right)u(t)}\).
+- **Comprobación:** Verifica polos en Re(s)<0 (o |z|<1) para estabilidad BIBO.
 
 </details>
 

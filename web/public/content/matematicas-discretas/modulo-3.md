@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Inducción matemática y demostra
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Puedes «demostrar» afirmaciones falsas como \(n = n+1\) porque el paso inductivo nunca arranca desde una verdad.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Inducción matemática y demostración de invariantes** justificando cada paso.
+- **Regla aplicada y por qué:** Leyes lógicas (De Morgan), conteo, inducción o propiedades de grafos.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Puedes «demostrar» afirmaciones falsas como \(n = n+1\) porque el paso inductivo nunca arranca desde una verdad.
+- **Comprobación:** Verifica el caso base (n=0/1) y un ejemplo pequeño a mano.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno asume lo que quie
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Inducción matemática y demostración de invariantes** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno asume lo que quiere demostrar dentro del caso base.
+- **Regla aplicada y por qué:** Leyes lógicas (De Morgan), conteo, inducción o propiedades de grafos.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Inducción matemática y demostración de invariantes** y aplica la regla correcta.
+- **Comprobación:** Verifica el caso base (n=0/1) y un ejemplo pequeño a mano.
 
 </details>
 

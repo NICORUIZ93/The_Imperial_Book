@@ -122,7 +122,10 @@ Identifica los elementos del lazo en un horno controlado por termostato.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Referencia: temperatura deseada. Sensor: termopar. Comparador: electrónica del termostato. Controlador: relé o PID. Actuador: resistencia o válvula de gas. Planta: horno. Perturbación: puerta abierta o temperatura ambiente.
+- **Mapa de la pregunta:** Un horno industrial tiene una planta \(G_p(s)\), un controlador \(G_c(s)\), un sensor \(H(s)\) y la apertura de la puerta como perturbación \(D(s)\). ¿Cómo calculas la te
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Referencia: temperatura deseada. Sensor: termopar. Comparador: electrónica del termostato. Controlador: relé o PID. Actuador: resistencia o válvula de gas. Planta: horno. Perturbación: puerta abierta o temperatura ambiente.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -168,13 +171,16 @@ Con los datos anteriores, calcula el efecto de una perturbación \(D\) que entra
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Con los datos anteriores, calcula el efecto de una perturbación \(D\) que entra en la planta: \(Y/D\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 \frac{Y}{D} &= \frac{G}{1+CGH} = \frac{\frac{10}{s+1}}{1+\frac{20}{s+1}} = \frac{10}{s+21}
 \end{aligned}
 \]
 
 En continua vale \(10/21=0.476\). Sin realimentación sería \(G(0)=10\): la perturbación se reduce más de 20 veces.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

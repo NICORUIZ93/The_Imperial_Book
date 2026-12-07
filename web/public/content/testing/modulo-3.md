@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Dobles de prueba: Stubs, Fakes, S
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Que la prueba no verifica absolutamente nada de tu lógica real.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Dobles de prueba: Stubs, Fakes, Spies y Mocks sin abuso** justificando cada paso.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Que la prueba no verifica absolutamente nada de tu lógica real.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un test verifica exactament
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Dobles de prueba: Stubs, Fakes, Spies y Mocks sin abuso** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un test verifica exactamente cuántas veces se llamó a un método privado interno.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Dobles de prueba: Stubs, Fakes, Spies y Mocks sin abuso** y aplica la regla correcta.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

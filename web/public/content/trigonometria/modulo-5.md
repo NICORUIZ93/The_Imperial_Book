@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Cónicas: circunferencia, elipse,
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Una elipse centrada en el origen con semiejes 3 y 2.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Cónicas: circunferencia, elipse, parábola e hipérbola** justificando cada paso.
+- **Regla aplicada y por qué:** Identidades trigonométricas y relaciones en el círculo unitario en radianes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Una elipse centrada en el origen con semiejes 3 y 2.
+- **Comprobación:** Comprueba el cuadrante, signos y valores en ángulos notables.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante lee el radio 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Cónicas: circunferencia, elipse, parábola e hipérbola** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un estudiante lee el radio de \((x-2)^2 + y^2 = 16\) como 16 en lugar de \(\sqrt{16} = 4\).
+- **Regla aplicada y por qué:** Identidades trigonométricas y relaciones en el círculo unitario en radianes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Cónicas: circunferencia, elipse, parábola e hipérbola** y aplica la regla correcta.
+- **Comprobación:** Comprueba el cuadrante, signos y valores en ángulos notables.
 
 </details>
 

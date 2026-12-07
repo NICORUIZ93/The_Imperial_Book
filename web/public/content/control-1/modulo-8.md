@@ -154,12 +154,15 @@ Calcula \(M_p\) y \(t_p\) del ejercicio anterior.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Calcula \(M_p\) y \(t_p\) del ejercicio anterior.
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 M_p &= e^{-\pi(0.4)/\sqrt{0.84}} = e^{-1.371}=0.254=25.4\% \\
 \omega_d &= 5\sqrt{0.84}=4.583, \qquad t_p=\frac{\pi}{4.583}=0.686\,\text{s}
 \end{aligned}
 \]
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -199,13 +202,16 @@ Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 \zeta &= \frac{2.9957}{\sqrt{9.8696+8.974}} = \frac{2.9957}{4.342}=0.690 \\
 \zeta\omega_n &= 4 \implies \omega_n=5.797, \quad \omega_n^2=33.61 \\
 G(s) &= \frac{33.61}{s^2+8s+33.61}
 \end{aligned}
 \]
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

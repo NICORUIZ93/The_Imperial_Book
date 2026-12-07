@@ -147,13 +147,16 @@ K_tK_b &= 0.01 \\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** ¿Qué pasa con \(\Omega/V\) en continua (\(s=0\))?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 \frac{\Omega}{V}(0) &= \frac{K_t}{Rb+K_tK_b}
 \end{aligned}
 \]
 
 En continua el motor gira a velocidad proporcional al voltaje, limitada por la fricción y la contraelectromotriz.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -164,13 +167,16 @@ Con los datos del ejemplo, ¿qué ganancia de continua tendría el motor si \(b=
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Con los datos del ejemplo, ¿qué ganancia de continua tendría el motor si \(b=0\)?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 \frac{\Omega}{V}(0) &= \frac{0.1}{0+0.01} = 10\,\text{rad/s per V}
 \end{aligned}
 \]
 
 Sin fricción, la única limitación es la contraelectromotriz; la velocidad de continua sería mucho mayor (y el modelo más idealizado).
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -217,7 +223,9 @@ Un horno tiene \(R_t=0.02\,\text{K/W}\) y \(C_t=5000\,\text{J/K}\). Halla \(\tau
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Un horno tiene \(R_t=0.02\,\text{K/W}\) y \(C_t=5000\,\text{J/K}\). Halla \(\tau\) y el valor final ante \(1000\,\text{W}\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 \tau &= R_tC_t = (0.02)(5000) = 100\,\text{s} \\
 \Delta T_{\infty} &= R_t(1000) = 20\,\text{K}
@@ -225,6 +233,7 @@ Un horno tiene \(R_t=0.02\,\text{K/W}\) y \(C_t=5000\,\text{J/K}\). Halla \(\tau
 \]
 
 Tarda unos \(300\,\text{s}\) (3τ) en llegar al 95% del aumento de \(20\,\text{K}\).
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

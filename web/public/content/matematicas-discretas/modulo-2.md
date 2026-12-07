@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Conjuntos, relaciones y funciones
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Que entradas distintas producen salidas distintas (cero colisiones).
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Conjuntos, relaciones y funciones discretas** justificando cada paso.
+- **Regla aplicada y por qué:** Leyes lógicas (De Morgan), conteo, inducción o propiedades de grafos.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Que entradas distintas producen salidas distintas (cero colisiones).
+- **Comprobación:** Verifica el caso base (n=0/1) y un ejemplo pequeño a mano.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante confunde subc
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Conjuntos, relaciones y funciones discretas** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un estudiante confunde subconjunto (\(\subseteq\)) con pertenencia (\(\in\)).
+- **Regla aplicada y por qué:** Leyes lógicas (De Morgan), conteo, inducción o propiedades de grafos.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Conjuntos, relaciones y funciones discretas** y aplica la regla correcta.
+- **Comprobación:** Verifica el caso base (n=0/1) y un ejemplo pequeño a mano.
 
 </details>
 

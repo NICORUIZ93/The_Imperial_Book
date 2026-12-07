@@ -134,7 +134,9 @@ Halla \(G(s)\) y los polos de \(\ddot y + 6\dot y + 25y = 50u\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Halla \(G(s)\) y los polos de \(\ddot y + 6\dot y + 25y = 50u\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 (s^2+6s+25)Y &= 50U \implies G(s) = \frac{50}{s^2+6s+25} \\
 s &= \frac{-6\pm\sqrt{36-100}}{2} = \frac{-6\pm j8}{2} = -3\pm j4
@@ -142,6 +144,7 @@ s &= \frac{-6\pm\sqrt{36-100}}{2} = \frac{-6\pm j8}{2} = -3\pm j4
 \]
 
 Polos complejos conjugados: estable y subamortiguado.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -152,13 +155,16 @@ Para \(\dot y + 4y = 8\) con \(y(0)=1\), halla \(y(t)\) y verifica \(y(\infty)=2
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Para \(\dot y + 4y = 8\) con \(y(0)=1\), halla \(y(t)\) y verifica \(y(\infty)=2\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 (s+4)Y - 1 &= \frac{8}{s} \implies Y = \frac{s+8}{s(s+4)} = \frac{2}{s}-\frac{1}{s+4} \\
 y(t) &= 2 - e^{-4t} \\
 y(0) &= 2-1=1 \;\checkmark, \qquad y(\infty)=2 \;\checkmark
 \end{aligned}
 \]
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

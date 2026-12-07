@@ -120,8 +120,11 @@ La potencia es \(P(V, R) = \frac{V^2}{R}\). Si \(V = 10\,\text{V}\) (error \(\pm
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\frac{\partial P}{\partial V} = \frac{2V}{R} = 4\); \(\frac{\partial P}{\partial R} = -\frac{V^2}{R^2} = -4\). En el peor caso los errores se suman en valor absoluto:
+- **Mapa de la pregunta:** La potencia es \(P(V, R) = \frac{V^2}{R}\). Si \(V = 10\,\text{V}\) (error \(\pm 0.1\,\text{V}\)) y \(R = 5\,\Omega\) (error \(\pm 0.1\,\Omega\)), estima el error máximo 
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** \(\frac{\partial P}{\partial V} = \frac{2V}{R} = 4\); \(\frac{\partial P}{\partial R} = -\frac{V^2}{R^2} = -4\). En el peor caso los errores se suman en valor absoluto:
 \[\Delta P_{\max} \approx \lvert 4\rvert(0.1) + \lvert -4\rvert(0.1) = \mathbf{0.8\,\text{W}}\]
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 

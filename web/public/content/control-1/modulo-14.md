@@ -174,13 +174,16 @@ Una planta tiene \(K=2\), \(\tau=6\,\text{s}\), \(L=1.5\,\text{s}\). Calcula el 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Una planta tiene \(K=2\), \(\tau=6\,\text{s}\), \(L=1.5\,\text{s}\). Calcula el PID por curva de reacción.
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 K_p &= \frac{1.2(6)}{2(1.5)} = \frac{7.2}{3}=2.4 \\
 T_i &= 3\,\text{s}, \qquad T_d=0.75\,\text{s} \\
 K_i &= \frac{2.4}{3}=0.8, \qquad K_d=2.4(0.75)=1.8
 \end{aligned}
 \]
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -199,7 +202,10 @@ K_i &= \frac{2.4}{3}=0.8, \qquad K_d=2.4(0.75)=1.8
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Porque la derivada de un ruido de alta frecuencia es grande: \(d/dt\) multiplica la amplitud por \(\omega\). El término D responde a ese ruido y satura el actuador. Se soluciona filtrando la derivada o usando \(T_d\) pequeño.
+- **Mapa de la pregunta:** ¿Por qué un PID con D puede empeorar una señal de sensor ruidosa?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Porque la derivada de un ruido de alta frecuencia es grande: \(d/dt\) multiplica la amplitud por \(\omega\). El término D responde a ese ruido y satura el actuador. Se soluciona filtrando la derivada o usando \(T_d\) pequeño.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

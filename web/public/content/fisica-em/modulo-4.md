@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Ley de Faraday, Ley de Lenz e Ind
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Porque \(di/dt\) se vuelve enorme y \(v = L\,di/dt\) dispara la tensión.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Ley de Faraday, Ley de Lenz e Inductancia (origen de v = L di/dt)** justificando cada paso.
+- **Regla aplicada y por qué:** Leyes de Coulomb, Gauss, Faraday-Lenz o Biot-Savart en unidades del SI.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Porque \(di/dt\) se vuelve enorme y \(v = L\,di/dt\) dispara la tensión.
+- **Comprobación:** Comprueba unidades (V/m, C, T, Wb) y dirección física por regla de mano derecha.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno olvida que un cam
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Ley de Faraday, Ley de Lenz e Inductancia (origen de v = L di/dt)** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno olvida que un campo magnético constante (sin variación temporal) NO induce voltaje.
+- **Regla aplicada y por qué:** Leyes de Coulomb, Gauss, Faraday-Lenz o Biot-Savart en unidades del SI.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Ley de Faraday, Ley de Lenz e Inductancia (origen de v = L di/dt)** y aplica la regla correcta.
+- **Comprobación:** Comprueba unidades (V/m, C, T, Wb) y dirección física por regla de mano derecha.
 
 </details>
 

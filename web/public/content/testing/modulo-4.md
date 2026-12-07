@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Pruebas de Integración, Contrato
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Que productor y consumidor respetan el mismo esquema JSON, tipos y códigos HTTP sin levantar todo el clúster.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Pruebas de Integración, Contratos y Bases de Datos** justificando cada paso.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Que productor y consumidor respetan el mismo esquema JSON, tipos y códigos HTTP sin levantar todo el clúster.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un test de integración dep
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Pruebas de Integración, Contratos y Bases de Datos** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un test de integración depende del orden en que se ejecutan los archivos.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Pruebas de Integración, Contratos y Bases de Datos** y aplica la regla correcta.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

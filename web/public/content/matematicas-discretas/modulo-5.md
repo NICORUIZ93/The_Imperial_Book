@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Teoría de grafos y recurrencias 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Es un grafo dirigido sin ciclos.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Teoría de grafos y recurrencias de algoritmos** justificando cada paso.
+- **Regla aplicada y por qué:** Leyes lógicas (De Morgan), conteo, inducción o propiedades de grafos.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Es un grafo dirigido sin ciclos.
+- **Comprobación:** Verifica el caso base (n=0/1) y un ejemplo pequeño a mano.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante cuenta cada a
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Teoría de grafos y recurrencias de algoritmos** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un estudiante cuenta cada arista una sola vez al sumar los grados de los vértices.
+- **Regla aplicada y por qué:** Leyes lógicas (De Morgan), conteo, inducción o propiedades de grafos.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Teoría de grafos y recurrencias de algoritmos** y aplica la regla correcta.
+- **Comprobación:** Verifica el caso base (n=0/1) y un ejemplo pequeño a mano.
 
 </details>
 

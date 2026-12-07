@@ -65,7 +65,10 @@ En el circuito de dos mallas de la figura (\(20\,\text{V}, 2\,\Omega, 4\,\Omega,
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Malla 1: \(6 I_1 - 4 I_2 = 20\).\nMalla 2: \(-4 I_1 + 10 I_2 = -10\).\nDe (1) \(3I_1 - 2I_2 = 10\); multiplicando por 5: \(15I_1 - 10I_2 = 50\). Sumando con (2): \(11I_1 = 40 \implies \mathbf{I_1 = 40/11 \approx 3.636\,\text{A}}\), \(\mathbf{I_2 = 5/11 \approx 0.455\,\text{A}}\).
+- **Mapa de la pregunta:** En un circuito plano de dos ventanas alimentado por fuentes de voltaje, ¿cómo reduces las incógnitas a las corrientes de cada malla?
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** Malla 1: \(6 I_1 - 4 I_2 = 20\).\nMalla 2: \(-4 I_1 + 10 I_2 = -10\).\nDe (1) \(3I_1 - 2I_2 = 10\); multiplicando por 5: \(15I_1 - 10I_2 = 50\). Sumando con (2): \(11I_1 = 40 \implies \mathbf{I_1 = 40/11 \approx 3.636\,\text{A}}\), \(\mathbf{I_2 = 5/11 \approx 0.455\,\text{A}}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 
@@ -108,7 +111,10 @@ Entre la malla 1 y la malla 2 hay una fuente de corriente de \(4\,\text{A}\) hac
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Restricción: \(I_2 - I_1 = 4 \implies I_2 = I_1 + 4\). Supermalla: \(12 - 2I_1 - 10I_2 = 0 \implies 2I_1 + 10(I_1+4) = 12 \implies 12I_1 = -28 \implies \mathbf{I_1 = -7/3\,\text{A}},\; \mathbf{I_2 = 5/3\,\text{A}}\).
+- **Mapa de la pregunta:** Entre la malla 1 y la malla 2 hay una fuente de corriente de \(4\,\text{A}\) hacia arriba (y ninguna resistencia en esa rama). Malla 1 tiene \(12\,\text{V}\) y \(2\,\Omeg
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** Restricción: \(I_2 - I_1 = 4 \implies I_2 = I_1 + 4\). Supermalla: \(12 - 2I_1 - 10I_2 = 0 \implies 2I_1 + 10(I_1+4) = 12 \implies 12I_1 = -28 \implies \mathbf{I_1 = -7/3\,\text{A}},\; \mathbf{I_2 = 5/3\,\text{A}}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 
@@ -121,7 +127,10 @@ En el circuito de la figura, reemplaza la fuente de \(10\,\text{V}\) derecha por
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Malla 1: \(6I_1 - 4I_2 = 20\). Malla 2: \(-4I_1 + 10I_2 + 2(I_1 - I_2) = 0 \implies -2I_1 + 8I_2 = 0 \implies I_1 = 4I_2\).\nSustituyendo: \(24I_2 - 4I_2 = 20 \implies \mathbf{I_2 = 1\,\text{A},\; I_1 = 4\,\text{A}}\).
+- **Mapa de la pregunta:** En el circuito de la figura, reemplaza la fuente de \(10\,\text{V}\) derecha por una fuente dependiente \(2 I_x\) (con \(+\) arriba) donde \(I_x = I_1 - I_2\) baja por \(
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** Malla 1: \(6I_1 - 4I_2 = 20\). Malla 2: \(-4I_1 + 10I_2 + 2(I_1 - I_2) = 0 \implies -2I_1 + 8I_2 = 0 \implies I_1 = 4I_2\).\nSustituyendo: \(24I_2 - 4I_2 = 20 \implies \mathbf{I_2 = 1\,\text{A},\; I_1 = 4\,\text{A}}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 

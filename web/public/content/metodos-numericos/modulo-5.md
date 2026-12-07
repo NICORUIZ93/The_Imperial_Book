@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Ajuste de curvas e interpolación
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Diferencia entre el valor medido real y el valor predicho por el modelo.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Ajuste de curvas e interpolación por mínimos cuadrados** justificando cada paso.
+- **Regla aplicada y por qué:** Esquema iterativo/discreto (Newton, Simpson, Euler/RK4) con tolerancia de error.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Diferencia entre el valor medido real y el valor predicho por el modelo.
+- **Comprobación:** Compara con un paso h menor o evalúa el residuo |f(x)| < tol.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno extrapola un poli
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Ajuste de curvas e interpolación por mínimos cuadrados** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno extrapola un polinomio de grado alto fuera del rango medido.
+- **Regla aplicada y por qué:** Esquema iterativo/discreto (Newton, Simpson, Euler/RK4) con tolerancia de error.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Ajuste de curvas e interpolación por mínimos cuadrados** y aplica la regla correcta.
+- **Comprobación:** Compara con un paso h menor o evalúa el residuo |f(x)| < tol.
 
 </details>
 

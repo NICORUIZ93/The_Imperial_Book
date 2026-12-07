@@ -142,7 +142,9 @@ Para \(G_0=\dfrac{1}{s(s+1)(s+2)}\), halla \(K\) en el cruce del eje \(j\omega\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Para \(G_0=\dfrac{1}{s(s+1)(s+2)}\), halla \(K\) en el cruce del eje \(j\omega\) y la frecuencia de oscilación.
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 s^3+3s^2+2s+K &= 0 \\
 \text{Routh: } s^1&: \frac{6-K}{3} \implies K=6 \\
@@ -152,6 +154,7 @@ s=j\omega&: -j\omega^3-3\omega^2+2j\omega+6=0 \\
 \]
 
 En \(K=6\) el lazo es marginal; por encima, inestable.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

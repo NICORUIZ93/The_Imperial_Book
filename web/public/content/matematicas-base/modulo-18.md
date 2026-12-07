@@ -86,7 +86,10 @@ Compara \(v(t) = 12\cos(100t + 15^\circ)\) con \(i(t) = 4\operatorname{sen}(100t
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Pasando \(i\) a coseno (\(\operatorname{sen}\alpha = \cos(\alpha - 90^\circ)\)): \(i(t) = 4\cos(100t - 110^\circ)\). Diferencia: \(15^\circ - (-110^\circ) = \mathbf{125^\circ}\) (el voltaje adelanta).
+- **Mapa de la pregunta:** Compara \(v(t) = 12\cos(100t + 15^\circ)\) con \(i(t) = 4\operatorname{sen}(100t - 20^\circ)\): ¿cuál adelanta y por cuántos grados?
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes o complejos sin omitir signos.
+- **Desarrollo paso a paso:** Pasando \(i\) a coseno (\(\operatorname{sen}\alpha = \cos(\alpha - 90^\circ)\)): \(i(t) = 4\cos(100t - 110^\circ)\). Diferencia: \(15^\circ - (-110^\circ) = \mathbf{125^\circ}\) (el voltaje adelanta).
+- **Comprobación:** Sustituye la solución en la expresión inicial y verifica la igualdad.
 
 </details>
 

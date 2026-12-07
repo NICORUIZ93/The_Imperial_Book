@@ -56,7 +56,10 @@ Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada*
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** El culombio (\(\text{C}\)).
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada** justificando cada paso.
+- **Regla aplicada y por qué:** Leyes de Coulomb, Gauss, Faraday-Lenz o Biot-Savart en unidades del SI.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** El culombio (\(\text{C}\)).
+- **Comprobación:** Comprueba unidades (V/m, C, T, Wb) y dirección física por regla de mano derecha.
 
 </details>
 
@@ -66,7 +69,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno confunde campo el
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Puerta de Entrada** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno confunde campo eléctrico (\(\text{N/C}\)) con fuerza eléctrica (\(\text{N}\)).
+- **Regla aplicada y por qué:** Leyes de Coulomb, Gauss, Faraday-Lenz o Biot-Savart en unidades del SI.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Puerta de Entrada** y aplica la regla correcta.
+- **Comprobación:** Comprueba unidades (V/m, C, T, Wb) y dirección física por regla de mano derecha.
 
 </details>
 

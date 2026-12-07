@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Bloques combinacionales: Multiple
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** El Full-Adder incluye una tercera entrada para el acarreo previo (*Carry-in*).
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Bloques combinacionales: Multiplexores, Decodificadores y Sumadores** justificando cada paso.
+- **Regla aplicada y por qué:** Álgebra de Boole, Mapa de Karnaugh, Verilog concurrente/secuencial o timing.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** El Full-Adder incluye una tercera entrada para el acarreo previo (*Carry-in*).
+- **Comprobación:** Prueba las combinaciones de la tabla de verdad y verifica ausencia de latches.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno olvida conectar e
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Bloques combinacionales: Multiplexores, Decodificadores y Sumadores** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno olvida conectar el acarreo de salida al siguiente bit del sumador.
+- **Regla aplicada y por qué:** Álgebra de Boole, Mapa de Karnaugh, Verilog concurrente/secuencial o timing.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Bloques combinacionales: Multiplexores, Decodificadores y Sumadores** y aplica la regla correcta.
+- **Comprobación:** Prueba las combinaciones de la tabla de verdad y verifica ausencia de latches.
 
 </details>
 

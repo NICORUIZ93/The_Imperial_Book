@@ -117,7 +117,10 @@ En el circuito de la figura en DC estable (\(12\,\text{V}, 4\,\Omega, 20\,\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-En DC estable \(di_L/dt = 0 \implies v_L = \mathbf{0\,\text{V}}\) (cortocircuito). Luego \(i_L = 12/4 = \mathbf{3\,\text{A}}\) y \(w_L = \frac{1}{2}(20\times 10^{-3})(3^2) = \mathbf{90\,\text{mJ}}\).
+- **Mapa de la pregunta:** En el circuito de la figura en DC estable (\(12\,\text{V}, 4\,\Omega, 20\,\text{mH}\)), calcula \(i_L\), \(v_L\) y la energía \(w_L\) almacenada en el inductor.
+- **Regla aplicada y por qué:** Continuidad en C/L, tierra virtual en Op-Amp o modelo por tramos de diodo/BJT/MOSFET.
+- **Desarrollo paso a paso:** En DC estable \(di_L/dt = 0 \implies v_L = \mathbf{0\,\text{V}}\) (cortocircuito). Luego \(i_L = 12/4 = \mathbf{3\,\text{A}}\) y \(w_L = \frac{1}{2}(20\times 10^{-3})(3^2) = \mathbf{90\,\text{mJ}}\).
+- **Comprobación:** Confirma la región de operación asumida (activa, saturación o corte).
 
 </details>
 

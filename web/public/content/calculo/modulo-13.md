@@ -80,8 +80,11 @@ Resuelve \(y'' + 5y' + 6y = 0\) con \(y(0) = 2,\; y'(0) = -5\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(r^2 + 5r + 6 = (r+2)(r+3) = 0 \implies y(t) = C_1 e^{-2t} + C_2 e^{-3t}\).
+- **Mapa de la pregunta:** Al cerrar una malla RLC obtienes \(y'' + 2y' + 5y = 0\). ¿Cómo sabes antes de resolverla si oscilará o decaerá sin oscilar?
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** \(r^2 + 5r + 6 = (r+2)(r+3) = 0 \implies y(t) = C_1 e^{-2t} + C_2 e^{-3t}\).
 \(C_1 + C_2 = 2\), \(-2C_1 - 3C_2 = -5 \implies C_1 = 1,\; C_2 = 1\). **Respuesta:** \(\mathbf{y(t) = e^{-2t} + e^{-3t}}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -92,8 +95,11 @@ Resuelve \(y'' + 4y' + 4y = 0\) con \(y(0) = 3,\; y'(0) = -2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\((r+2)^2 = 0 \implies y(t) = (C_1 + C_2 t)e^{-2t}\).
+- **Mapa de la pregunta:** Resuelve \(y'' + 4y' + 4y = 0\) con \(y(0) = 3,\; y'(0) = -2\).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** \((r+2)^2 = 0 \implies y(t) = (C_1 + C_2 t)e^{-2t}\).
 \(y(0) = C_1 = 3\); \(y'(0) = C_2 - 2C_1 = -2 \implies C_2 = 4\). **Respuesta:** \(\mathbf{y(t) = (3 + 4t)e^{-2t}}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -104,8 +110,11 @@ Resuelve \(y'' + 2y' + 5y = 0\) con \(y(0) = 1,\; y'(0) = 3\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(r^2 + 2r + 5 = 0 \implies r = -1 \pm j2\). \(y(t) = e^{-t}(A\cos 2t + B\operatorname{sen} 2t)\).
+- **Mapa de la pregunta:** Resuelve \(y'' + 2y' + 5y = 0\) con \(y(0) = 1,\; y'(0) = 3\).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** \(r^2 + 2r + 5 = 0 \implies r = -1 \pm j2\). \(y(t) = e^{-t}(A\cos 2t + B\operatorname{sen} 2t)\).
 \(A = 1\), \(y'(0) = -A + 2B = 3 \implies B = 2\). **Respuesta:** \(\mathbf{y(t) = e^{-t}(\cos 2t + 2\operatorname{sen} 2t)}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -116,8 +125,11 @@ Resuelve \(y'' + 3y' + 2y = 10\) con \(y(0) = 0,\; y'(0) = 0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(y_p = 5\) (constante). \(y(t) = C_1 e^{-t} + C_2 e^{-2t} + 5\).\nDe \(y(0)=0, y'(0)=0\): \(C_1 + C_2 = -5\) y \(-C_1 - 2C_2 = 0 \implies C_1 = -10,\; C_2 = 5\).
+- **Mapa de la pregunta:** Resuelve \(y'' + 3y' + 2y = 10\) con \(y(0) = 0,\; y'(0) = 0\).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** \(y_p = 5\) (constante). \(y(t) = C_1 e^{-t} + C_2 e^{-2t} + 5\).\nDe \(y(0)=0, y'(0)=0\): \(C_1 + C_2 = -5\) y \(-C_1 - 2C_2 = 0 \implies C_1 = -10,\; C_2 = 5\).
 **Respuesta:** \(\mathbf{y(t) = 5 - 10e^{-t} + 5e^{-2t}}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -128,7 +140,10 @@ Un sistema mecánico cumple \(2\ddot{x} + 8\dot{x} + 26x = 0\) con \(x(0)=0,\; \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Dividiendo entre 2: \(r^2 + 4r + 13 = 0 \implies r = -2 \pm j3\). \(x(t) = e^{-2t}(A\cos 3t + B\operatorname{sen} 3t)\). Con \(x(0)=0 \implies A=0\); \(\dot{x}(0) = 3B = 6 \implies B=2\). **Respuesta:** \(\mathbf{x(t) = 2e^{-2t}\operatorname{sen} 3t}\).
+- **Mapa de la pregunta:** Un sistema mecánico cumple \(2\ddot{x} + 8\dot{x} + 26x = 0\) con \(x(0)=0,\; \dot{x}(0)=6\). Halla \(x(t)\).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** Dividiendo entre 2: \(r^2 + 4r + 13 = 0 \implies r = -2 \pm j3\). \(x(t) = e^{-2t}(A\cos 3t + B\operatorname{sen} 3t)\). Con \(x(0)=0 \implies A=0\); \(\dot{x}(0) = 3B = 6 \implies B=2\). **Respuesta:** \(\mathbf{x(t) = 2e^{-2t}\operatorname{sen} 3t}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -139,7 +154,10 @@ Halla la solución particular de \(y'' + 4y' + 3y = 6e^{-t}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Como \(-1\) ya es raíz característica, proponemos \(y_p = A t e^{-t}\). Sustituyendo: \(A(-2e^{-t} + te^{-t}) + 4A(e^{-t} - te^{-t}) + 3Ate^{-t} = 2Ae^{-t} = 6e^{-t} \implies A = 3\). **Respuesta:** \(\mathbf{y_p(t) = 3t e^{-t}}\).
+- **Mapa de la pregunta:** Halla la solución particular de \(y'' + 4y' + 3y = 6e^{-t}\).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** Como \(-1\) ya es raíz característica, proponemos \(y_p = A t e^{-t}\). Sustituyendo: \(A(-2e^{-t} + te^{-t}) + 4A(e^{-t} - te^{-t}) + 3Ate^{-t} = 2Ae^{-t} = 6e^{-t} \implies A = 3\). **Respuesta:** \(\mathbf{y_p(t) = 3t e^{-t}}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 

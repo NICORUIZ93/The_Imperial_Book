@@ -50,7 +50,10 @@ Plantea y resuelve un caso práctico verificable aplicando el procedimiento comp
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
+- **Mapa de la pregunta:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Procesamiento de entradas/salidas analógicas (escalado NORM_X/SCALE_X)**.
+- **Regla aplicada y por qué:** Ciclo de scan del PLC, enclavamiento seguro Ladder/ST, GRAFCET o PID industrial.
+- **Desarrollo paso a paso:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
+- **Comprobación:** Comprueba parada de emergencia NC y transferencia bumpless Manual/Auto.
 
 </details>
 

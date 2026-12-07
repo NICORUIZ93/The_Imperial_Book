@@ -69,7 +69,10 @@ Aplica directamente el concepto central de **Orientación, entorno Python 3 y Di
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** En el Python global del sistema o usuario, contaminando otros proyectos.
+- **Mapa de la pregunta:** Aplica directamente el concepto central de **Orientación, entorno Python 3 y Diagnóstico** al caso planteado en la práctica guiada y comprueba tus cálculos.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** En el Python global del sistema o usuario, contaminando otros proyectos.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -79,7 +82,10 @@ Explica por escrito y corrige el fallo planteado en la sección *Detecta el erro
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Orientación, entorno Python 3 y Diagnóstico** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Mapa de la pregunta:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un alumno instala paquetes con `sudo pip install` en Linux del sistema. Explica por qué
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Orientación, entorno Python 3 y Diagnóstico** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

@@ -75,7 +75,10 @@ Calcula \(R_{\text{eq}}\) y las corrientes \(I_1, I_2\) para \(I_s = 6\,\text{A}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[R_{\text{eq}} = \frac{3\cdot 6}{3+6} = \mathbf{2\,\Omega}, \quad I_1 = 6\cdot\frac{6}{9} = \mathbf{4\,\text{A}}, \quad I_2 = 6\cdot\frac{3}{9} = \mathbf{2\,\text{A}}\]
+- **Mapa de la pregunta:** Conectas \(3\,\Omega\) y \(6\,\Omega\) en paralelo con una fuente de \(6\,\text{A}\). ¿La resistencia equivalente será mayor o menor que \(3\,\Omega\)?
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** \[R_{\text{eq}} = \frac{3\cdot 6}{3+6} = \mathbf{2\,\Omega}, \quad I_1 = 6\cdot\frac{6}{9} = \mathbf{4\,\text{A}}, \quad I_2 = 6\cdot\frac{3}{9} = \mathbf{2\,\text{A}}\]
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 
@@ -118,10 +121,13 @@ Reduce la red mixta desde la derecha: \(2\,\Omega\) en serie con \(4\,\Omega\), 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Serie derecha: \(2+4 = 6\,\Omega\).
+- **Mapa de la pregunta:** Reduce la red mixta desde la derecha: \(2\,\Omega\) en serie con \(4\,\Omega\), en paralelo con \(12\,\Omega\), y todo en serie con \(4\,\Omega\). Halla \(R_{\text{eq}}\)
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** 1. Serie derecha: \(2+4 = 6\,\Omega\).
 2. Paralelo: \(12\parallel 6 = \frac{72}{18} = 4\,\Omega\).
 3. Serie izquierda: \(R_{\text{eq}} = 4 + 4 = \mathbf{8\,\Omega}\).
 4. \(I_{\text{total}} = 18/8 = \mathbf{2.25\,\text{A}}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 

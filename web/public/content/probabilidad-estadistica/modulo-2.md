@@ -48,7 +48,10 @@ Aplica directamente el concepto central de **Probabilidad condicional, independe
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Cuando \(P(A\cap B) = P(A)\cdot P(B)\), es decir, saber que ocurrió \(B\) no cambia la probabilidad de \(A\).
+- **Mapa de la pregunta:** Aplica directamente el concepto central de **Probabilidad condicional, independencia y Teorema de Bayes** al caso planteado en la práctica guiada y comprueba tus cálculos
+- **Regla aplicada y por qué:** Axiomas de probabilidad, Teorema de Bayes, distribución o percentil.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Cuando \(P(A\cap B) = P(A)\cdot P(B)\), es decir, saber que ocurrió \(B\) no cambia la probabilidad de \(A\).
+- **Comprobación:** Verifica que toda probabilidad esté en [0,1] y la suma total sea 1.
 
 </details>
 
@@ -58,7 +61,10 @@ Explica por escrito y corrige el fallo planteado en la sección *Detecta el erro
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Probabilidad condicional, independencia y Teorema de Bayes** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Mapa de la pregunta:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un estudiante confunde \(P(\text{Alerta}|\text{Ataque})\) con \(P(\text{Ataque}|\text{A
+- **Regla aplicada y por qué:** Axiomas de probabilidad, Teorema de Bayes, distribución o percentil.
+- **Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Probabilidad condicional, independencia y Teorema de Bayes** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Comprobación:** Verifica que toda probabilidad esté en [0,1] y la suma total sea 1.
 
 </details>
 

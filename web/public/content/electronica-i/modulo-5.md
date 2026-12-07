@@ -96,7 +96,10 @@ Un circuito RLC serie tiene \(R = 10\,\Omega\), \(L = 0.5\,\text{H}\) y \(C = 2\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[\alpha = \frac{R}{2L} = \frac{10}{2(0.5)} = \mathbf{10\,\text{Np/s}}, \qquad \omega_0 = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{0.5(2\times 10^{-3})}} \approx \mathbf{31.62\,\text{rad/s}}\]\nComo \(\alpha < \omega_0\), es **subamortiguado**.
+- **Mapa de la pregunta:** Al juntar una resistencia, una bobina y un capacitor en un mismo lazo aparecen oscilaciones. ¿De dónde salen exactamente \(\alpha = \frac{R}{2L}\) y \(\omega_0 = \frac{1}
+- **Regla aplicada y por qué:** Continuidad en C/L, tierra virtual en Op-Amp o modelo por tramos de diodo/BJT/MOSFET.
+- **Desarrollo paso a paso:** \[\alpha = \frac{R}{2L} = \frac{10}{2(0.5)} = \mathbf{10\,\text{Np/s}}, \qquad \omega_0 = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{0.5(2\times 10^{-3})}} \approx \mathbf{31.62\,\text{rad/s}}\]\nComo \(\alpha < \omega_0\), es **subamortiguado**.
+- **Comprobación:** Confirma la región de operación asumida (activa, saturación o corte).
 
 </details>
 
@@ -124,7 +127,10 @@ Un RLC paralelo tiene \(R = 250\,\Omega\), \(L = 10\,\text{mH}\) y \(C = 10\,\mu
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[\alpha = \frac{1}{2RC} = \mathbf{200\,\text{Np/s}}, \qquad \omega_0 = \frac{1}{\sqrt{10^{-2}\cdot 10^{-5}}} = \mathbf{3162.3\,\text{rad/s}}\]\nComo \(\alpha < \omega_0\), es **subamortiguado**.
+- **Mapa de la pregunta:** Un RLC paralelo tiene \(R = 250\,\Omega\), \(L = 10\,\text{mH}\) y \(C = 10\,\mu\text{F}\). Halla \(\alpha\) y \(\omega_0\).
+- **Regla aplicada y por qué:** Continuidad en C/L, tierra virtual en Op-Amp o modelo por tramos de diodo/BJT/MOSFET.
+- **Desarrollo paso a paso:** \[\alpha = \frac{1}{2RC} = \mathbf{200\,\text{Np/s}}, \qquad \omega_0 = \frac{1}{\sqrt{10^{-2}\cdot 10^{-5}}} = \mathbf{3162.3\,\text{rad/s}}\]\nComo \(\alpha < \omega_0\), es **subamortiguado**.
+- **Comprobación:** Confirma la región de operación asumida (activa, saturación o corte).
 
 </details>
 
@@ -137,7 +143,10 @@ En el RLC serie sin fuente (\(R = 6\,\Omega, L = 1\,\text{H}, C = 0.125\,\text{F
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\alpha = 3, \omega_0^2 = 8 \implies s = -3 \pm \sqrt{9-8} = -2, -4\).\nDe \(A_1 + A_2 = 10\) y \(-2A_1 - 4A_2 = 0\): \(A_1 = 20, A_2 = -10\). **Respuesta:** \(\mathbf{v_C(t) = 20e^{-2t} - 10e^{-4t}\,\text{V}}\).
+- **Mapa de la pregunta:** En el RLC serie sin fuente (\(R = 6\,\Omega, L = 1\,\text{H}, C = 0.125\,\text{F}\)), \(v_C(0) = 10\,\text{V}\) e \(i(0) = 0\). Halla \(v_C(t)\) para \(t > 0\).
+- **Regla aplicada y por qué:** Continuidad en C/L, tierra virtual en Op-Amp o modelo por tramos de diodo/BJT/MOSFET.
+- **Desarrollo paso a paso:** \(\alpha = 3, \omega_0^2 = 8 \implies s = -3 \pm \sqrt{9-8} = -2, -4\).\nDe \(A_1 + A_2 = 10\) y \(-2A_1 - 4A_2 = 0\): \(A_1 = 20, A_2 = -10\). **Respuesta:** \(\mathbf{v_C(t) = 20e^{-2t} - 10e^{-4t}\,\text{V}}\).
+- **Comprobación:** Confirma la región de operación asumida (activa, saturación o corte).
 
 </details>
 
@@ -150,7 +159,10 @@ En un RLC serie (\(R = 2\,\Omega, L = 1\,\text{H}, C = 0.2\,\text{F}\)) con \(v_
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\alpha = 1, \omega_0^2 = 5, \omega_d = \sqrt{5-1} = 2\). \(A = 4, -A + 2B = 0 \implies B = 2\). **Respuesta:** \(\mathbf{v_C(t) = e^{-t}(4\cos 2t + 2\operatorname{sen} 2t)\,\text{V}}\).
+- **Mapa de la pregunta:** En un RLC serie (\(R = 2\,\Omega, L = 1\,\text{H}, C = 0.2\,\text{F}\)) con \(v_C(0) = 4\,\text{V}\) e \(i(0) = 0\), halla \(v_C(t)\).
+- **Regla aplicada y por qué:** Continuidad en C/L, tierra virtual en Op-Amp o modelo por tramos de diodo/BJT/MOSFET.
+- **Desarrollo paso a paso:** \(\alpha = 1, \omega_0^2 = 5, \omega_d = \sqrt{5-1} = 2\). \(A = 4, -A + 2B = 0 \implies B = 2\). **Respuesta:** \(\mathbf{v_C(t) = e^{-t}(4\cos 2t + 2\operatorname{sen} 2t)\,\text{V}}\).
+- **Comprobación:** Confirma la región de operación asumida (activa, saturación o corte).
 
 </details>
 

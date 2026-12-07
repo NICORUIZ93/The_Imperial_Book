@@ -666,9 +666,12 @@ Reproduce el ejemplo principal de **Android profesional — privacidad, datos, e
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
+- **Mapa de la pregunta:** Reproduce el ejemplo principal de **Android profesional — privacidad, datos, escala e identidad** desde tu terminal en la carpeta viva del curso y verifica la salida real
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
 2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
 3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -678,9 +681,12 @@ Provoca de forma controlada un caso de error o entrada límite relacionado con *
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
+- **Mapa de la pregunta:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Android profesional — privacidad, datos, escala e identidad** y corrígelo con una validaci
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
 2. Añade una comprobación clara antes de ejecutar la operación principal.
 3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -690,9 +696,12 @@ Automatiza la comprobación del ejemplo principal de **Android profesional — p
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Define una entrada conocida y su salida exacta esperada.
+- **Mapa de la pregunta:** Automatiza la comprobación del ejemplo principal de **Android profesional — privacidad, datos, escala e identidad** (mediante prueba unitaria, consulta de verificación o 
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
 2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

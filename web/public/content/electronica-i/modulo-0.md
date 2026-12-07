@@ -58,7 +58,10 @@ Completa y registra tus respuestas del diagnóstico inicial en tu bitácora.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1) `V·R2/(R1+R2)`, 2) `Vth` en serie con `Rth`, 3) `-(1/τ)e^{-t/τ}`, 4) `0 A`, 5) `0 V`, 6) `-1, -2`, 7) `0.7 V`, 8) amplificación lineal vs interruptor cerrado, 9) `v+ ≈ v-`, 10) `20 dB`.
+- **Mapa de la pregunta:** Completa y registra tus respuestas del diagnóstico inicial en tu bitácora.
+- **Regla aplicada y por qué:** Continuidad en C/L, tierra virtual en Op-Amp o modelo por tramos de diodo/BJT/MOSFET.
+- **Desarrollo paso a paso:** 1) `V·R2/(R1+R2)`, 2) `Vth` en serie con `Rth`, 3) `-(1/τ)e^{-t/τ}`, 4) `0 A`, 5) `0 V`, 6) `-1, -2`, 7) `0.7 V`, 8) amplificación lineal vs interruptor cerrado, 9) `v+ ≈ v-`, 10) `20 dB`.
+- **Comprobación:** Confirma la región de operación asumida (activa, saturación o corte).
 
 </details>
 

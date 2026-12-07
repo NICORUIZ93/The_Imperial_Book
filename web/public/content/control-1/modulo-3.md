@@ -99,7 +99,10 @@ Comprobación por reducción: el lazo interno da \(\frac{1/s}{1+1/s}=\frac{1}{s+
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Hay que añadir \(1/G\) en la rama derivada. Antes de mover, la rama lleva \(X\); después del bloque la señal es \(GX\), así que para recuperar \(X\) se multiplica por \(1/G\).
+- **Mapa de la pregunta:** Cuando un diagrama tiene tres lazos traslapados y dos trayectorias directas, mover puntos de suma a mano se vuelve propenso a errores. ¿Cómo garantizas que ningún lazo ni
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Hay que añadir \(1/G\) en la rama derivada. Antes de mover, la rama lleva \(X\); después del bloque la señal es \(GX\), así que para recuperar \(X\) se multiplica por \(1/G\).
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -110,7 +113,9 @@ Escribe \(\Delta\) para dos lazos no tocantes \(L_1=-2/(s+1)\) y \(L_2=-3/(s+2)\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Escribe \(\Delta\) para dos lazos no tocantes \(L_1=-2/(s+1)\) y \(L_2=-3/(s+2)\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 \Delta &= 1-(L_1+L_2)+L_1L_2 \\
 &= 1+\frac{2}{s+1}+\frac{3}{s+2}+\frac{6}{(s+1)(s+2)}
@@ -118,6 +123,7 @@ Escribe \(\Delta\) para dos lazos no tocantes \(L_1=-2/(s+1)\) y \(L_2=-3/(s+2)\
 \]
 
 El producto aparece porque los lazos no comparten ningún nodo.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -147,7 +153,9 @@ Para el lazo del ejemplo, añade una perturbación \(D\) que entra justo antes d
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(R=0\), el camino de \(D\) a \(Y\) es \(P_D=G_2\), y el lazo externo sigue siendo \(L_2=-G_1G_2H_2\):
+- **Mapa de la pregunta:** Para el lazo del ejemplo, añade una perturbación \(D\) que entra justo antes de \(G_2\). Halla \(Y/D\) con \(R=0\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Con \(R=0\), el camino de \(D\) a \(Y\) es \(P_D=G_2\), y el lazo externo sigue siendo \(L_2=-G_1G_2H_2\):
 
 \[
 \begin{aligned}
@@ -156,6 +164,7 @@ Con \(R=0\), el camino de \(D\) a \(Y\) es \(P_D=G_2\), y el lazo externo sigue 
 \]
 
 La perturbación se atenúa por el mismo denominador que la referencia.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

@@ -125,13 +125,16 @@ Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(K_v\) actual \(=2\). Se necesita \(\beta=10\). El cruce actual: \(2/[\omega\sqrt{\omega^2+1}]=1\) implica \(\omega=1.250\). \(z=0.1250\), \(p=0.01250\):
+- **Mapa de la pregunta:** Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \(K_v\) actual \(=2\). Se necesita \(\beta=10\). El cruce actual: \(2/[\omega\sqrt{\omega^2+1}]=1\) implica \(\omega=1.250\). \(z=0.1250\), \(p=0.01250\):
 
 \[
 \begin{aligned}
 C(s) &= \frac{s+0.1272}{s+0.01272}
 \end{aligned}
 \]
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -176,7 +179,10 @@ El máximo es \(M_s\approx3.35\) cerca de \(\omega=3.24\). Un margen de fase de 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Un pico de sensibilidad muy alto: el lazo amplifica perturbaciones y cambios de planta casi al triple en alguna frecuencia. Es un diseño frágil, con poco margen de fase y sobrepico grande.
+- **Mapa de la pregunta:** ¿Qué indica \(M_s=3\)?
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** Un pico de sensibilidad muy alto: el lazo amplifica perturbaciones y cambios de planta casi al triple en alguna frecuencia. Es un diseño frágil, con poco margen de fase y sobrepico grande.
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

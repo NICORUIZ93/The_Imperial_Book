@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Árboles, Heaps y Grafos (BFS y D
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Consultar el elemento mínimo (y extraerlo en \(O(\log n)\)).
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Árboles, Heaps y Grafos (BFS y DFS)** justificando cada paso.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Consultar el elemento mínimo (y extraerlo en \(O(\log n)\)).
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno ejecuta BFS/DFS e
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Árboles, Heaps y Grafos (BFS y DFS)** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno ejecuta BFS/DFS en un grafo con ciclos sin llevar un `set` de nodos visitados, cayendo en bucle infinito.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Árboles, Heaps y Grafos (BFS y DFS)** y aplica la regla correcta.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

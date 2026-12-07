@@ -88,7 +88,10 @@ Calcula la energía de \(x(t) = e^{-2t}u(t)\) en el tiempo y confirma que coinci
 <details>
 <summary>Ver solución paso a paso</summary>
 
-En tiempo: \(E = \int_0^\infty e^{-4t}dt = \mathbf{1/4}\). En frecuencia: \(\frac{1}{2\pi}\left[\frac{1}{2}\arctan(\omega/2)\right]_{-\infty}^\infty = \frac{\pi/2}{2\pi} = \mathbf{1/4}\).
+- **Mapa de la pregunta:** Calcula la energía de \(x(t) = e^{-2t}u(t)\) en el tiempo y confirma que coincide con \(\frac{1}{2\pi}\int_{-\infty}^\infty \frac{d\omega}{4 + \omega^2}\).
+- **Regla aplicada y por qué:** Convolución LTI, Transformada de Laplace/Fourier/Z y su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** En tiempo: \(E = \int_0^\infty e^{-4t}dt = \mathbf{1/4}\). En frecuencia: \(\frac{1}{2\pi}\left[\frac{1}{2}\arctan(\omega/2)\right]_{-\infty}^\infty = \frac{\pi/2}{2\pi} = \mathbf{1/4}\).
+- **Comprobación:** Verifica polos en Re(s)<0 (o |z|<1) para estabilidad BIBO.
 
 </details>
 

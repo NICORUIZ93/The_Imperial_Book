@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **TCP vs UDP y ciclo de vida de soc
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Porque el host respondió activamente con un paquete `RST` (nadie escucha en ese puerto), mientras que un timeout suele indicar paquete descartado silenciosamente por un firewall.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **TCP vs UDP y ciclo de vida de sockets** justificando cada paso.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Porque el host respondió activamente con un paquete `RST` (nadie escucha en ese puerto), mientras que un timeout suele indicar paquete descartado silenciosamente por un firewall.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno culpa a TCP de se
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **TCP vs UDP y ciclo de vida de sockets** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno culpa a TCP de ser lento cuando el servidor simplemente agotó su pool de conexiones.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **TCP vs UDP y ciclo de vida de sockets** y aplica la regla correcta.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

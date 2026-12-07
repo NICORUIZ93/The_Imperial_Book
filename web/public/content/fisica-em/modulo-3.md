@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Corriente, densidad de corriente 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** No, porque \(\mathbf{v}=0 \implies q(\mathbf{v}\times\mathbf{B}) = 0\).
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Corriente, densidad de corriente y campo magnético (Biot-Savart)** justificando cada paso.
+- **Regla aplicada y por qué:** Leyes de Coulomb, Gauss, Faraday-Lenz o Biot-Savart en unidades del SI.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** No, porque \(\mathbf{v}=0 \implies q(\mathbf{v}\times\mathbf{B}) = 0\).
+- **Comprobación:** Comprueba unidades (V/m, C, T, Wb) y dirección física por regla de mano derecha.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante aplica la reg
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Corriente, densidad de corriente y campo magnético (Biot-Savart)** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un estudiante aplica la regla de la mano derecha invertida confundiendo la dirección de \(B\).
+- **Regla aplicada y por qué:** Leyes de Coulomb, Gauss, Faraday-Lenz o Biot-Savart en unidades del SI.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Corriente, densidad de corriente y campo magnético (Biot-Savart)** y aplica la regla correcta.
+- **Comprobación:** Comprueba unidades (V/m, C, T, Wb) y dirección física por regla de mano derecha.
 
 </details>
 

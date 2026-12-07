@@ -50,7 +50,10 @@ Resuelve el caso de *Práctica guiada* sobre **Búsqueda de raíces: Bisección 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Cuando \(f'(x_n) = 0\) (tangente horizontal) o el punto inicial cae en un ciclo divergente.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Búsqueda de raíces: Bisección y Newton-Raphson** justificando cada paso.
+- **Regla aplicada y por qué:** Esquema iterativo/discreto (Newton, Simpson, Euler/RK4) con tolerancia de error.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Cuando \(f'(x_n) = 0\) (tangente horizontal) o el punto inicial cae en un ciclo divergente.
+- **Comprobación:** Compara con un paso h menor o evalúa el residuo |f(x)| < tol.
 
 </details>
 
@@ -60,7 +63,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno ejecuta bisecció
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Búsqueda de raíces: Bisección y Newton-Raphson** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno ejecuta bisección en \([a, b]\) donde \(f(a)\cdot f(b) > 0\).
+- **Regla aplicada y por qué:** Esquema iterativo/discreto (Newton, Simpson, Euler/RK4) con tolerancia de error.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Búsqueda de raíces: Bisección y Newton-Raphson** y aplica la regla correcta.
+- **Comprobación:** Compara con un paso h menor o evalúa el residuo |f(x)| < tol.
 
 </details>
 

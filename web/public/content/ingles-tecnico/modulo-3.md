@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Datasheets, RFCs y palabras clave
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Es un requisito absoluto e innegociable de la especificación.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Datasheets, RFCs y palabras clave normativas (MUST, SHOULD, MAY)** justificando cada paso.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Es un requisito absoluto e innegociable de la especificación.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un ingeniero diseña un cir
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Datasheets, RFCs y palabras clave normativas (MUST, SHOULD, MAY)** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un ingeniero diseña un circuito operando de forma continua en el valor *Absolute Maximum Rating*.
+- **Regla aplicada y por qué:** Separación de responsabilidades, manejo explícito de errores/tipos y validación de bordes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Datasheets, RFCs y palabras clave normativas (MUST, SHOULD, MAY)** y aplica la regla correcta.
+- **Comprobación:** Ejecuta la prueba, comando o petición HTTP verificando el estado y la salida esperada.
 
 </details>
 

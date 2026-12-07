@@ -93,7 +93,9 @@ Polos en \(-2\pm j3\). Halla \(\omega_n\), \(\zeta\), \(M_p\), \(t_s\), \(t_p\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Antes de mover una sola ganancia, necesitas dibujar en el plano \(s\) la zona donde deben caer los polos cerrados para garantizar simultáneamente \(M_p \le 15\%\) y \(t_s
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 \omega_n &= \sqrt{2^2+3^2} = \sqrt{13} = 3.606 \\
 \zeta &= \frac{2}{3.606} = 0.5547 \\
@@ -101,6 +103,7 @@ M_p &= e^{-\pi(0.5547)/\sqrt{1-0.3077}} = e^{-2.094} = 0.1233 = 12.33\% \\
 t_s &\approx \frac{4}{2} = 2\,\text{s}, \qquad t_p = \frac{\pi}{3} = 1.047\,\text{s}
 \end{aligned}
 \]
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -127,13 +130,16 @@ Clasifica: (a) \(s=-1\pm j2\), (b) \(s=0,\,-3\), (c) \(s=1\pm j\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Clasifica: (a) \(s=-1\pm j2\), (b) \(s=0,\,-3\), (c) \(s=1\pm j\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 &\text{(a) } \operatorname{Re}=-1<0 \implies \text{estable} \\
 &\text{(b) polo en }0 \implies \text{marginal} \\
 &\text{(c) } \operatorname{Re}=1>0 \implies \text{inestable}
 \end{aligned}
 \]
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 
@@ -188,7 +194,9 @@ Halla la zona para \(M_p\le5\%\) y \(t_s\le2\,\text{s}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Mapa de la pregunta:** Halla la zona para \(M_p\le5\%\) y \(t_s\le2\,\text{s}\).
+- **Regla aplicada y por qué:** Función de transferencia en s, polos dominantes, Routh, LGR, Bode o Nyquist.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 M_p &= 0.05 \implies \zeta \ge 0.690 \\
 t_s &\le 2 \implies |\sigma| \ge 2 \implies \sigma \le -2
@@ -196,6 +204,7 @@ t_s &\le 2 \implies |\sigma| \ge 2 \implies \sigma \le -2
 \]
 
 Zona: sector \(\zeta\ge0.69\) a la izquierda de \(\sigma=-2\).
+- **Comprobación:** Confirma estabilidad en lazo cerrado y especificaciones (Mp, ts, ess).
 
 </details>
 

@@ -48,7 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Rectas, pendientes y distancia en
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** \(\sqrt{(4-1)^2 + (6-2)^2} = \sqrt{9 + 16} = 5\).
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Rectas, pendientes y distancia en geometría analítica** justificando cada paso.
+- **Regla aplicada y por qué:** Identidades trigonométricas y relaciones en el círculo unitario en radianes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** \(\sqrt{(4-1)^2 + (6-2)^2} = \sqrt{9 + 16} = 5\).
+- **Comprobación:** Comprueba el cuadrante, signos y valores en ángulos notables.
 
 </details>
 
@@ -58,7 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno toma la pendiente
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Rectas, pendientes y distancia en geometría analítica** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno toma la pendiente perpendicular como el negativo sin invertir la fracción.
+- **Regla aplicada y por qué:** Identidades trigonométricas y relaciones en el círculo unitario en radianes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Rectas, pendientes y distancia en geometría analítica** y aplica la regla correcta.
+- **Comprobación:** Comprueba el cuadrante, signos y valores en ángulos notables.
 
 </details>
 

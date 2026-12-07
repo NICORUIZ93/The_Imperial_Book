@@ -56,7 +56,10 @@ Resuelve el caso de *Práctica guiada* sobre **Orientación, Punto Flotante y Di
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Comprobando `abs(a - b) < 1e-9` (tolerancia), nunca con `==`.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Orientación, Punto Flotante y Diagnóstico** justificando cada paso.
+- **Regla aplicada y por qué:** Esquema iterativo/discreto (Newton, Simpson, Euler/RK4) con tolerancia de error.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Comprobando `abs(a - b) < 1e-9` (tolerancia), nunca con `==`.
+- **Comprobación:** Compara con un paso h menor o evalúa el residuo |f(x)| < tol.
 
 </details>
 
@@ -66,7 +69,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante usa `==` para
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación, Punto Flotante y Diagnóstico** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un estudiante usa `==` para verificar convergencia de un algoritmo iterativo.
+- **Regla aplicada y por qué:** Esquema iterativo/discreto (Newton, Simpson, Euler/RK4) con tolerancia de error.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación, Punto Flotante y Diagnóstico** y aplica la regla correcta.
+- **Comprobación:** Compara con un paso h menor o evalúa el residuo |f(x)| < tol.
 
 </details>
 

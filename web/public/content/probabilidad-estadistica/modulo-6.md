@@ -48,7 +48,10 @@ Aplica directamente el concepto central de **Inferencia, intervalos de confianza
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Sí, porque \(0.02 < 0.05\): el resultado es estadísticamente significativo al nivel del 5 %.
+- **Mapa de la pregunta:** Aplica directamente el concepto central de **Inferencia, intervalos de confianza y pruebas de hipótesis** al caso planteado en la práctica guiada y comprueba tus cálculos
+- **Regla aplicada y por qué:** Axiomas de probabilidad, Teorema de Bayes, distribución o percentil.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Sí, porque \(0.02 < 0.05\): el resultado es estadísticamente significativo al nivel del 5 %.
+- **Comprobación:** Verifica que toda probabilidad esté en [0,1] y la suma total sea 1.
 
 </details>
 
@@ -58,7 +61,10 @@ Explica por escrito y corrige el fallo planteado en la sección *Detecta el erro
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Inferencia, intervalos de confianza y pruebas de hipótesis** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Mapa de la pregunta:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un analista detiene un test A/B apenas ve \(p < 0.05\) al segundo día (*peeking*). Expl
+- **Regla aplicada y por qué:** Axiomas de probabilidad, Teorema de Bayes, distribución o percentil.
+- **Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Inferencia, intervalos de confianza y pruebas de hipótesis** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Comprobación:** Verifica que toda probabilidad esté en [0,1] y la suma total sea 1.
 
 </details>
 

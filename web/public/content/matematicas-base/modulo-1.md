@@ -94,7 +94,10 @@ El producto de tres números enteros distintos es \(-30\) y su suma es \(4\). En
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Para que el producto de tres enteros sea negativo, o hay 1 negativo o hay 3 negativos. Si fueran 3 negativos su suma sería negativa (imposible sumar 4). Con 1 negativo: \(30 = 2\cdot 3\cdot 5\); probando signos: \((-2) + 1 + 15\) no, \((-1) + (-5)\) no, \((-3) + 2 + 5 = 4\) y \((-3)(2)(5) = -30\). Respuesta: \(\mathbf{-3,\; 2,\; 5}\).
+- **Mapa de la pregunta:** El producto de tres números enteros distintos es \(-30\) y su suma es \(4\). Encuentra una terna válida y justifica los signos posibles.
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes o complejos sin omitir signos.
+- **Desarrollo paso a paso:** Para que el producto de tres enteros sea negativo, o hay 1 negativo o hay 3 negativos. Si fueran 3 negativos su suma sería negativa (imposible sumar 4). Con 1 negativo: \(30 = 2\cdot 3\cdot 5\); probando signos: \((-2) + 1 + 15\) no, \((-1) + (-5)\) no, \((-3) + 2 + 5 = 4\) y \((-3)(2)(5) = -30\). Respuesta: \(\mathbf{-3,\; 2,\; 5}\).
+- **Comprobación:** Sustituye la solución en la expresión inicial y verifica la igualdad.
 
 </details>
 

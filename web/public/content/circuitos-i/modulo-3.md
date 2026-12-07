@@ -69,7 +69,10 @@ Calcula \(R_{\text{eq}}\), la corriente \(I\) y el voltaje de salida \(V_o\) sob
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[R_{\text{eq}} = 2 + 4 = \mathbf{6\,\text{k}\Omega}, \qquad I = \frac{12}{6\,\text{k}} = \mathbf{2\,\text{mA}}, \qquad V_o = 12\cdot\frac{4}{2+4} = \mathbf{8\,\text{V}}\]
+- **Mapa de la pregunta:** Tienes una fuente de \(12\,\text{V}\) pero tu sensor solo soporta \(8\,\text{V}\). ¿Cómo divides exactamente el voltaje usando dos resistores en serie?
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** \[R_{\text{eq}} = 2 + 4 = \mathbf{6\,\text{k}\Omega}, \qquad I = \frac{12}{6\,\text{k}} = \mathbf{2\,\text{mA}}, \qquad V_o = 12\cdot\frac{4}{2+4} = \mathbf{8\,\text{V}}\]
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 

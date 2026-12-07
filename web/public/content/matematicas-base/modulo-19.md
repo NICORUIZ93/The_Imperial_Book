@@ -89,7 +89,10 @@ Calcula el paralelo de impedancias \(Z_{\text{eq}} = \dfrac{Z_1 Z_2}{Z_1 + Z_2}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(Z_1 + Z_2 = 10 - j5 = 11.18\angle -26.57^\circ\). \(Z_1 Z_2 = (5\angle 36.87^\circ)(10\angle -53.13^\circ) = 50\angle -16.26^\circ\). Cociente: \(\mathbf{4.472\angle 10.30^\circ = 4.4 + j0.8}\).
+- **Mapa de la pregunta:** Calcula el paralelo de impedancias \(Z_{\text{eq}} = \dfrac{Z_1 Z_2}{Z_1 + Z_2}\) para \(Z_1 = 4 + j3\) y \(Z_2 = 6 - j8\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes o complejos sin omitir signos.
+- **Desarrollo paso a paso:** \(Z_1 + Z_2 = 10 - j5 = 11.18\angle -26.57^\circ\). \(Z_1 Z_2 = (5\angle 36.87^\circ)(10\angle -53.13^\circ) = 50\angle -16.26^\circ\). Cociente: \(\mathbf{4.472\angle 10.30^\circ = 4.4 + j0.8}\).
+- **Comprobación:** Sustituye la solución en la expresión inicial y verifica la igualdad.
 
 </details>
 

@@ -86,7 +86,10 @@ Un capacitor de \(100\,\text{nF}\) se reemplaza por otro de \(0.1\,\mu\text{F}\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-No cambió: \(100\,\text{nF} = 100\times 10^{-9}\,\text{F} = 10^{-7}\,\text{F}\), y \(0.1\,\mu\text{F} = 0.1\times 10^{-6}\,\text{F} = 10^{-7}\,\text{F}\). Son idénticos.
+- **Mapa de la pregunta:** Un capacitor de \(100\,\text{nF}\) se reemplaza por otro de \(0.1\,\mu\text{F}\). ¿Cambió el valor físico del componente? Demuéstralo.
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes o complejos sin omitir signos.
+- **Desarrollo paso a paso:** No cambió: \(100\,\text{nF} = 100\times 10^{-9}\,\text{F} = 10^{-7}\,\text{F}\), y \(0.1\,\mu\text{F} = 0.1\times 10^{-6}\,\text{F} = 10^{-7}\,\text{F}\). Son idénticos.
+- **Comprobación:** Sustituye la solución en la expresión inicial y verifica la igualdad.
 
 </details>
 

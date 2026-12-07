@@ -107,7 +107,10 @@ La suma de dos enteros es \(-3\) y su diferencia es \(11\). Encuentra ambos núm
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Si están separados 11 unidades y su punto medio está en \(-3/2 = -1.5\), están a \(5.5\) unidades a cada lado de \(-1.5\): \(-1.5 + 5.5 = \mathbf{4}\) y \(-1.5 - 5.5 = \mathbf{-7}\). Comprobación: \(4 + (-7) = -3\) y \(4 - (-7) = 11\).
+- **Mapa de la pregunta:** La suma de dos enteros es \(-3\) y su diferencia es \(11\). Encuentra ambos números razonando sobre la recta real (sin usar álgebra).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes o complejos sin omitir signos.
+- **Desarrollo paso a paso:** Si están separados 11 unidades y su punto medio está en \(-3/2 = -1.5\), están a \(5.5\) unidades a cada lado de \(-1.5\): \(-1.5 + 5.5 = \mathbf{4}\) y \(-1.5 - 5.5 = \mathbf{-7}\). Comprobación: \(4 + (-7) = -3\) y \(4 - (-7) = 11\).
+- **Comprobación:** Sustituye la solución en la expresión inicial y verifica la igualdad.
 
 </details>
 

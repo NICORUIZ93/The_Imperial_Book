@@ -50,7 +50,10 @@ Aplica directamente el concepto central de **Vectores en R^n y producto punto** 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** \(1(2) + 2(-1) + 3(0) = 0\): son vectores ortogonales en \(\mathbb{R}^3\).
+- **Mapa de la pregunta:** Aplica directamente el concepto central de **Vectores en R^n y producto punto** al caso planteado en la práctica guiada y comprueba tus cálculos.
+- **Regla aplicada y por qué:** Operaciones elementales por fila, determinante o ecuación característica det(A-λI)=0.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** \(1(2) + 2(-1) + 3(0) = 0\): son vectores ortogonales en \(\mathbb{R}^3\).
+- **Comprobación:** Multiplica A·x o verifica A·A⁻¹ = I y que A·v = λ·v.
 
 </details>
 
@@ -60,7 +63,10 @@ Explica por escrito y corrige el fallo planteado en la sección *Detecta el erro
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Vectores en R^n y producto punto** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Mapa de la pregunta:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un estudiante calcula la norma de \((3, -4)\) como \(\sqrt{3^2 - 4^2}\). Corrige el sig
+- **Regla aplicada y por qué:** Operaciones elementales por fila, determinante o ecuación característica det(A-λI)=0.
+- **Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Vectores en R^n y producto punto** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Comprobación:** Multiplica A·x o verifica A·A⁻¹ = I y que A·v = λ·v.
 
 </details>
 

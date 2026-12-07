@@ -58,8 +58,11 @@ Halla \(V_{\text{th}}\) y \(R_{\text{th}}\) entre los terminales \(a\text{–}b\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Con \(a\text{–}b\) abierto, por \(2\,\Omega\) no pasa corriente: \(V_{\text{th}} = 15\cdot\frac{3}{6+3} = \mathbf{5\,\text{V}}\).
+- **Mapa de la pregunta:** Solo te interesa cambiar la resistencia de carga \(R_L\) en un puerto \(a\text{–}b\) sin volver a resolver toda la red cada vez. ¿Cómo reduces todo el circuito a una fuen
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** 1. Con \(a\text{–}b\) abierto, por \(2\,\Omega\) no pasa corriente: \(V_{\text{th}} = 15\cdot\frac{3}{6+3} = \mathbf{5\,\text{V}}\).
 2. Apagando \(15\,\text{V}\) (corto): \(R_{\text{th}} = (6\parallel 3) + 2 = 2 + 2 = \mathbf{4\,\Omega}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 
@@ -87,8 +90,11 @@ Convierte el Thévenin del ejercicio 1 (\(V_{\text{th}} = 5\,\text{V}, R_{\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por el teorema demostrado con derivadas: \(R_L = R_{\text{th}} = \mathbf{4\,\Omega}\).
+- **Mapa de la pregunta:** ¿Qué resistencia de carga \(R_L\) conectada entre \(a\text{–}b\) en el ejercicio 1 extrae la potencia máxima, y cuánto vale esa potencia?
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** Por el teorema demostrado con derivadas: \(R_L = R_{\text{th}} = \mathbf{4\,\Omega}\).
 \[P_{\max} = \frac{V_{\text{th}}^2}{4 R_{\text{th}}} = \frac{25}{16} = \mathbf{1.5625\,\text{W}}\]
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 
@@ -101,7 +107,10 @@ En el circuito de superposición del Módulo 7 (\(12\,\text{V}, 6\,\Omega, 3\,\O
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Ya hallamos \(V_{\text{th}} = V_x = \mathbf{8\,\text{V}}\). Apagando \(12\,\text{V}\) (corto) y \(2\,\text{A}\) (abierto): \(R_{\text{th}} = 6\parallel 3 = \mathbf{2\,\Omega}\).
+- **Mapa de la pregunta:** En el circuito de superposición del Módulo 7 (\(12\,\text{V}, 6\,\Omega, 3\,\Omega, 2\,\text{A}\)), halla el equivalente de Thévenin visto desde el nodo \(V_x\) respecto 
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** Ya hallamos \(V_{\text{th}} = V_x = \mathbf{8\,\text{V}}\). Apagando \(12\,\text{V}\) (corto) y \(2\,\text{A}\) (abierto): \(R_{\text{th}} = 6\parallel 3 = \mathbf{2\,\Omega}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 
@@ -114,8 +123,11 @@ Un circuito sin fuentes independientes tiene entre \(a\text{–}b\) un resistor 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Aplicamos una fuente de prueba \(V_t = 1\,\text{V}\) (\(V_o = 1\,\text{V}\)). La corriente entrante por \(a\) es \(I_t = \frac{1}{4} + 0.5(1) = 0.75\,\text{A}\).
+- **Mapa de la pregunta:** Un circuito sin fuentes independientes tiene entre \(a\text{–}b\) un resistor de \(4\,\Omega\) en paralelo con una fuente de corriente dependiente \(0.5 V_o\), donde \(V_
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** Aplicamos una fuente de prueba \(V_t = 1\,\text{V}\) (\(V_o = 1\,\text{V}\)). La corriente entrante por \(a\) es \(I_t = \frac{1}{4} + 0.5(1) = 0.75\,\text{A}\).
 \[R_{\text{th}} = \frac{V_t}{I_t} = \frac{1}{0.75} = \mathbf{\frac{4}{3}\,\Omega \approx 1.333\,\Omega}\]
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 

@@ -50,7 +50,10 @@ Resuelve el caso de *Práctica guiada* sobre **Radianes y el Círculo Unitario**
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Negativo, porque la coordenada horizontal \(x\) está a la izquierda del origen.
+- **Mapa de la pregunta:** Resuelve el caso de *Práctica guiada* sobre **Radianes y el Círculo Unitario** justificando cada paso.
+- **Regla aplicada y por qué:** Identidades trigonométricas y relaciones en el círculo unitario en radianes.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Negativo, porque la coordenada horizontal \(x\) está a la izquierda del origen.
+- **Comprobación:** Comprueba el cuadrante, signos y valores en ángulos notables.
 
 </details>
 
@@ -60,7 +63,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno calcula \(\sin(30
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Radianes y el Círculo Unitario** y aplica la regla correcta.
+- **Mapa de la pregunta:** Identifica la falla lógica o técnica y corrígela: Un alumno calcula \(\sin(30)\) con la calculadora en radianes pensando que son \(30^\circ\).
+- **Regla aplicada y por qué:** Identidades trigonométricas y relaciones en el círculo unitario en radianes.
+- **Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Radianes y el Círculo Unitario** y aplica la regla correcta.
+- **Comprobación:** Comprueba el cuadrante, signos y valores en ángulos notables.
 
 </details>
 

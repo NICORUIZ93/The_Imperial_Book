@@ -95,8 +95,11 @@ Halla \(y(\infty)\) y \(y(0^+)\) para \(Y(s) = \dfrac{10(s + 2)}{s(s + 1)(s + 5)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Polos de \(sY(s)\) en \(-1, -5\) (todos estables):
+- **Mapa de la pregunta:** Halla \(y(\infty)\) y \(y(0^+)\) para \(Y(s) = \dfrac{10(s + 2)}{s(s + 1)(s + 5)}\).
+- **Regla aplicada y por qué:** Convolución LTI, Transformada de Laplace/Fourier/Z y su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Polos de \(sY(s)\) en \(-1, -5\) (todos estables):
 \(y(\infty) = \lim_{s\to 0} s Y(s) = \frac{10(2)}{1(5)} = \mathbf{4}\); \(y(0^+) = \lim_{s\to\infty} sY(s) = \mathbf{0}\).
+- **Comprobación:** Verifica polos en Re(s)<0 (o |z|<1) para estabilidad BIBO.
 
 </details>
 

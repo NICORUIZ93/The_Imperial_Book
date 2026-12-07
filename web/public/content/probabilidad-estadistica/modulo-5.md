@@ -48,7 +48,10 @@ Aplica directamente el concepto central de **Estadística descriptiva y percenti
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** **No.** Los percentiles no son aditivos ni promediables; necesitas combinar histogramas.
+- **Mapa de la pregunta:** Aplica directamente el concepto central de **Estadística descriptiva y percentiles p50, p95, p99 (SLOs)** al caso planteado en la práctica guiada y comprueba tus cálculos
+- **Regla aplicada y por qué:** Axiomas de probabilidad, Teorema de Bayes, distribución o percentil.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** **No.** Los percentiles no son aditivos ni promediables; necesitas combinar histogramas.
+- **Comprobación:** Verifica que toda probabilidad esté en [0,1] y la suma total sea 1.
 
 </details>
 
@@ -58,7 +61,10 @@ Explica por escrito y corrige el fallo planteado en la sección *Detecta el erro
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Estadística descriptiva y percentiles p50, p95, p99 (SLOs)** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Mapa de la pregunta:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un equipo reporta «latencia media de 30 ms» como prueba de que nadie sufre lentitud. Ex
+- **Regla aplicada y por qué:** Axiomas de probabilidad, Teorema de Bayes, distribución o percentil.
+- **Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Estadística descriptiva y percentiles p50, p95, p99 (SLOs)** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Comprobación:** Verifica que toda probabilidad esté en [0,1] y la suma total sea 1.
 
 </details>
 

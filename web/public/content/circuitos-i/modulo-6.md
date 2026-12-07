@@ -72,7 +72,10 @@ En el circuito de la figura (\(I_1 = 3\,\text{A}, I_2 = 2\,\text{A}\)), halla lo
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Nodo 1: \(3 = \frac{V_1}{4} + \frac{V_1 - V_2}{2} \implies 3V_1 - 2V_2 = 12\).\nNodo 2: \(\frac{V_1 - V_2}{2} + 2 = \frac{V_2}{6} \implies -3V_1 + 4V_2 = 12\).\nSumando: \(2V_2 = 24 \implies \mathbf{V_2 = 12\,\text{V}}\), y \(3V_1 = 36 \implies \mathbf{V_1 = 12\,\text{V}}\).
+- **Mapa de la pregunta:** Tienes un circuito con 3 mallas pero solo 2 nodos esenciales. ¿Cómo planteas un sistema mínimo usando los voltajes de nodo?
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** Nodo 1: \(3 = \frac{V_1}{4} + \frac{V_1 - V_2}{2} \implies 3V_1 - 2V_2 = 12\).\nNodo 2: \(\frac{V_1 - V_2}{2} + 2 = \frac{V_2}{6} \implies -3V_1 + 4V_2 = 12\).\nSumando: \(2V_2 = 24 \implies \mathbf{V_2 = 12\,\text{V}}\), y \(3V_1 = 36 \implies \mathbf{V_1 = 12\,\text{V}}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 
@@ -100,7 +103,10 @@ Si \(V_1\) está fijado a \(12\,\text{V}\) por una fuente a tierra, halla \(V_2\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-En el nodo 2: \(\frac{V_2 - 12}{2} + \frac{V_2}{4} + \frac{V_2 - 4}{2} = 0\). Multiplicando por 4: \(2V_2 - 24 + V_2 + 2V_2 - 8 = 0 \implies 5V_2 = 32 \implies \mathbf{V_2 = 6.4\,\text{V}}\).
+- **Mapa de la pregunta:** Si \(V_1\) está fijado a \(12\,\text{V}\) por una fuente a tierra, halla \(V_2\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** En el nodo 2: \(\frac{V_2 - 12}{2} + \frac{V_2}{4} + \frac{V_2 - 4}{2} = 0\). Multiplicando por 4: \(2V_2 - 24 + V_2 + 2V_2 - 8 = 0 \implies 5V_2 = 32 \implies \mathbf{V_2 = 6.4\,\text{V}}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 
@@ -113,7 +119,10 @@ Entre \(V_1\) y \(V_2\) hay una fuente de \(10\,\text{V}\) (con \(+\) en \(V_1\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Restricción: \(V_1 - V_2 = 10\). Supernodo: \(4 = \frac{V_1}{2} + \frac{V_2}{4} \implies 2V_1 + V_2 = 16\).\nSustituyendo \(V_1 = V_2 + 10\): \(2V_2 + 20 + V_2 = 16 \implies \mathbf{V_2 = -\frac{4}{3}\,\text{V}},\; \mathbf{V_1 = \frac{26}{3}\,\text{V}}\).
+- **Mapa de la pregunta:** Entre \(V_1\) y \(V_2\) hay una fuente de \(10\,\text{V}\) (con \(+\) en \(V_1\)). Además \(V_1\) tiene \(2\,\Omega\) a tierra y entra \(4\,\text{A}\); \(V_2\) tiene \(4\
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** Restricción: \(V_1 - V_2 = 10\). Supernodo: \(4 = \frac{V_1}{2} + \frac{V_2}{4} \implies 2V_1 + V_2 = 16\).\nSustituyendo \(V_1 = V_2 + 10\): \(2V_2 + 20 + V_2 = 16 \implies \mathbf{V_2 = -\frac{4}{3}\,\text{V}},\; \mathbf{V_1 = \frac{26}{3}\,\text{V}}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 
@@ -126,7 +135,10 @@ En el nodo 1 entra \(2\,\text{A}\) y hay \(4\,\Omega\) a tierra; entre nodo 1 y 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Nodo 1: \(2 = \frac{V_1}{4} + \frac{V_1 - V_2}{2} \implies 3V_1 - 2V_2 = 8\).\nNodo 2: \(0.5V_1 + \frac{V_1 - V_2}{2} = \frac{V_2}{2} \implies V_1 = V_2\).\nSustituyendo: \(V_1 = \mathbf{8\,\text{V}},\; V_2 = \mathbf{8\,\text{V}}\).
+- **Mapa de la pregunta:** En el nodo 1 entra \(2\,\text{A}\) y hay \(4\,\Omega\) a tierra; entre nodo 1 y 2 hay \(2\,\Omega\); en nodo 2 hay \(2\,\Omega\) a tierra y entra una fuente controlada \(
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm, divisores o equivalente Thévenin/Norton en DC.
+- **Desarrollo paso a paso:** Nodo 1: \(2 = \frac{V_1}{4} + \frac{V_1 - V_2}{2} \implies 3V_1 - 2V_2 = 8\).\nNodo 2: \(0.5V_1 + \frac{V_1 - V_2}{2} = \frac{V_2}{2} \implies V_1 = V_2\).\nSustituyendo: \(V_1 = \mathbf{8\,\text{V}},\; V_2 = \mathbf{8\,\text{V}}\).
+- **Comprobación:** Comprueba balance de potencia (∑P = 0) y LKC en los nodos.
 
 </details>
 

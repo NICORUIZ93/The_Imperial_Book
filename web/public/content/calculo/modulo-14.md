@@ -85,8 +85,11 @@ Resuelve \(\dot{\mathbf{x}} = \begin{pmatrix} 0 & 1 \\ -6 & -5 \end{pmatrix}\mat
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Autovalores \(\lambda_1 = -2, \lambda_2 = -3\) y autovectores \(\mathbf{v}_1 = (1, -2)^T, \mathbf{v}_2 = (1, -3)^T\).\nDe \(c_1 + c_2 = 1\) y \(-2c_1 - 3c_2 = 0\): \(c_1 = 3,\; c_2 = -2\).
+- **Mapa de la pregunta:** Resuelve \(\dot{\mathbf{x}} = \begin{pmatrix} 0 & 1 \\ -6 & -5 \end{pmatrix}\mathbf{x}\) con \(\mathbf{x}(0) = \begin{pmatrix} 1 \\ 0 \end{pmatrix}\).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** Autovalores \(\lambda_1 = -2, \lambda_2 = -3\) y autovectores \(\mathbf{v}_1 = (1, -2)^T, \mathbf{v}_2 = (1, -3)^T\).\nDe \(c_1 + c_2 = 1\) y \(-2c_1 - 3c_2 = 0\): \(c_1 = 3,\; c_2 = -2\).
 **Respuesta:** \(\mathbf{x(t) = 3\begin{pmatrix} 1 \\ -2 \end{pmatrix}e^{-2t} - 2\begin{pmatrix} 1 \\ -3 \end{pmatrix}e^{-3t}}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -97,8 +100,11 @@ Resuelve \(\dot{\mathbf{x}} = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}\mat
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Autovalores \(\lambda_1 = -1\) (\(\mathbf{v}_1=(1,1)^T\)) y \(\lambda_2 = -3\) (\(\mathbf{v}_2=(1,-1)^T\)).
+- **Mapa de la pregunta:** Resuelve \(\dot{\mathbf{x}} = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}\mathbf{x}\) con \(\mathbf{x}(0) = \begin{pmatrix} 4 \\ 2 \end{pmatrix}\).
+- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
+- **Desarrollo paso a paso:** Autovalores \(\lambda_1 = -1\) (\(\mathbf{v}_1=(1,1)^T\)) y \(\lambda_2 = -3\) (\(\mathbf{v}_2=(1,-1)^T\)).
 \(c_1 + c_2 = 4\) y \(c_1 - c_2 = 2 \implies c_1 = 3, c_2 = 1\). **Respuesta:** \(\mathbf{x(t) = 3(1,1)^T e^{-t} + (1,-1)^T e^{-3t}}\).
+- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 

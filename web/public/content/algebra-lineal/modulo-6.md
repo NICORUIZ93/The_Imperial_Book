@@ -48,7 +48,10 @@ Aplica directamente el concepto central de **Autovalores, autovectores y diagona
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Crece exponencialmente con el tiempo, haciendo el sistema inestable.
+- **Mapa de la pregunta:** Aplica directamente el concepto central de **Autovalores, autovectores y diagonalización** al caso planteado en la práctica guiada y comprueba tus cálculos.
+- **Regla aplicada y por qué:** Operaciones elementales por fila, determinante o ecuación característica det(A-λI)=0.
+- **Desarrollo paso a paso:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Crece exponencialmente con el tiempo, haciendo el sistema inestable.
+- **Comprobación:** Multiplica A·x o verifica A·A⁻¹ = I y que A·v = λ·v.
 
 </details>
 
@@ -58,7 +61,10 @@ Explica por escrito y corrige el fallo planteado en la sección *Detecta el erro
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Autovalores, autovectores y diagonalización** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Mapa de la pregunta:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un alumno busca autovectores resolviendo \(A\mathbf{v} = \mathbf{0}\) en vez de \((A - 
+- **Regla aplicada y por qué:** Operaciones elementales por fila, determinante o ecuación característica det(A-λI)=0.
+- **Desarrollo paso a paso:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Autovalores, autovectores y diagonalización** verificando dimensiones/tipos/condiciones antes de concluir.
+- **Comprobación:** Multiplica A·x o verifica A·A⁻¹ = I y que A·v = λ·v.
 
 </details>
 
