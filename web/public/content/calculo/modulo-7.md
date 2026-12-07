@@ -1,151 +1,424 @@
-# Módulo 7: Técnicas de integración I: sustitución y por partes
+# Módulo 7: Ecuaciones diferenciales de primer y segundo orden
 
-**Vienes de:** [Cálculo, módulo 6](/curso/calculo/6) — ya dominas integrales definidas y el TFC.
-**Necesitas:** Regla de la cadena y regla del producto ([Módulo 3](/curso/calculo/3)).
+Una ecuación diferencial relaciona una magnitud con su ritmo de cambio: es el lenguaje en que se escriben los circuitos, los motores y los procesos. Aquí resuelves las de primer orden (cargas, temperaturas) y las de segundo orden (RLC, masa-resorte), y ves de dónde sale la ecuación característica. Cierra con el **Taller 7**: la carga de un RC y la respuesta al escalón de un RLC, resueltas a mano y por simulación.
+
 **Al terminar podrás:**
-- Deducir y aplicar la sustitución (\(u = g(x)\)) como inversa de la regla de la cadena.
-- Deducir y aplicar la integración por partes como inversa de la regla del producto.
-- Resolver integrales cíclicas de la forma \(\int e^{at}\cos(bt)\,dt\) (clave para Laplace).
+- Resolver EDO de primer orden por separación de variables.
+- Deducir el método del factor integrante para EDO lineales \(y' + P(t)y = Q(t)\).
+- Deducir completamente la fórmula universal de primer orden \(x(t) = x(\infty) + [x(0)-x(\infty)]e^{-t/\tau}\).
+- Deducir la ecuación característica de \(a y'' + b y' + c y = 0\) proponiendo \(y = e^{rt}\).
+- Resolver los tres casos (sobreamortiguado, crítico y subamortiguado usando Euler).
+- Resolver EDO no homogéneas por coeficientes indeterminados.
 
-### Tema 1: Sustitución deducida de la regla de la cadena · Básico · 30 min
+## Aprende construyendo
 
-**Fundamento teórico:** La integración por sustitución (\(u = g(x)\), \(du = g'(x)\,dx\)) es exactamente la regla de la cadena leída al revés. Solo funciona limpiamente cuando el integrando contiene tanto la función compuesta \(f(g(x))\) como la derivada interna \(g'(x)\) (salvo factores constantes). Si sobra una \(x\) sin cancelar, se requiere otra técnica como integración por partes.
+### Tema 1: Qué es una ecuación diferencial y ecuaciones separables · Básico · 30 min
+
+**Fundamento teórico:** Una ecuación diferencial ordinaria (EDO) relaciona una función desconocida con sus derivadas. Una EDO de primer orden es *separable* si puedes factorizarla como \(y' = g(x)h(y)\), permitiendo agrupar todas las \(y\) con \(dy\) a un lado y las \(x\) con \(dx\) al otro antes de integrar.
 
 #### Problema de apertura
-Necesitas calcular \(\int t\,e^{-st}\,dt\) para la Transformada de Laplace, pero ninguna sustitución simple elimina la \(t\). ¿Cómo la resuelves?
+En un circuito RC o un tanque térmico aparece \(\tau \frac{dx}{dt} + x = K\). ¿Cómo llegas desde cero a la fórmula \(x(t) = x(\infty) + [x(0)-x(\infty)]e^{-t/\tau}\)?
 
-Si \(F'(u) = f(u)\) y \(u = g(x)\), por la regla de la cadena \(\frac{d}{dx}[F(g(x))] = f(g(x))\,g'(x)\). Integrando ambos lados, si escribimos \(du = g'(x)\,dx\):
+Una **ecuación diferencial ordinaria (EDO)** relaciona una función desconocida \(y(t)\) con sus derivadas. Si puede escribirse separando las variables a lados opuestos, \(g(y)\,dy = f(t)\,dt\), se resuelve integrando directamente ambos lados.
 
-\[
-\boxed{\,\int f(g(x))\,g'(x)\,dx = \int f(u)\,du = F(u) + C\,}
-\]
+### Tema 2: EDO lineales: factor integrante deducido · Intermedio · 35 min
 
-#### Ejemplo resuelto 1.1: Sustitución definida
-Calcula \(\int_0^1 x\,e^{x^2}\,dx\).
+**Fundamento teórico:** En la EDO lineal \(y' + P(x)y = Q(x)\), el lado izquierdo casi parece la derivada de un producto. Multiplicar toda la ecuación por el **factor integrante** \(\mu(x) = e^{\int P(x)\,dx}\) convierte el lado izquierdo exactamente en \((\mu(x)y)'\), dejando lista la integración directa.
 
-**Solución paso a paso:** Sea \(u = x^2 \implies du = 2x\,dx \implies x\,dx = \frac{du}{2}\). Nuevos límites: \(x=0 \to u=0\); \(x=1 \to u=1\):
+#### De dónde sale el factor integrante \(\mu(t) = e^{\int P(t)\,dt}\)
+Queremos resolver \(y' + P(t)y = Q(t)\). Multiplicamos toda la ecuación por una función desconocida \(\mu(t)\) elegida para que el lado izquierdo sea exactamente la **derivada de un producto** \((\mu y)' = \mu y' + \mu' y\):
 
 \[
-\int_0^1 e^u \frac{du}{2} = \frac{1}{2}\bigl[e^u\bigr]_0^1 = \mathbf{\frac{e - 1}{2} \approx 0.859}
+\mu y' + \mu P(t) y = \mu Q(t)
 \]
 
-### Tema 2: Integración por partes deducida de la regla del producto · Intermedio · 35 min
+Para que coincida con \(\mu y' + \mu' y\), exigimos \(\mu' = \mu P(t) \implies \frac{d\mu}{\mu} = P(t)\,dt \implies \ln\mu = \int P(t)\,dt\):
 
-Partimos de la regla del producto \(\frac{d}{dx}(uv) = u\frac{dv}{dx} + v\frac{du}{dx}\) e integramos ambos lados:
+\[
+\boxed{\,\mu(t) = e^{\int P(t)\,dt}, \qquad (\mu y)' = \mu Q(t) \implies y(t) = \frac{1}{\mu(t)}\left[\int \mu(t) Q(t)\,dt + C\right]\,}
+\]
+
+### Tema 3: Deducción de x(t) = x(∞) + [x(0) - x(∞)] e^{-t/τ} · Intermedio · 35 min
+
+Todo sistema físico lineal de primer orden con constante de tiempo \(\tau > 0\) y entrada constante \(K\) obedece:
+
+\[
+\tau \frac{dx}{dt} + x = K \iff \frac{dx}{dt} + \frac{1}{\tau} x = \frac{K}{\tau}
+\]
+
+Aplicamos el factor integrante \(\mu(t) = e^{\int \frac{1}{\tau}dt} = e^{t/\tau}\):
 
 \[
 \begin{aligned}
-uv &= \int u\,dv + \int v\,du \implies \boxed{\,\int u\,dv = uv - \int v\,du\,}
+\frac{d}{dt}\bigl(e^{t/\tau} x\bigr) &= \frac{K}{\tau} e^{t/\tau} \\
+e^{t/\tau} x(t) &= \int \frac{K}{\tau} e^{t/\tau}\,dt = K e^{t/\tau} + C && \text{(integramos ambos lados)} \\
+x(t) &= K + C e^{-t/\tau}
 \end{aligned}
 \]
 
-#### Ejemplo resuelto 2.1: Base de la Transformada de Laplace de \(t\)
-Calcula \(\int t\,e^{-st}\,dt\) (\(s > 0\)).
+Observa que cuando \(t \to \infty\), \(e^{-t/\tau} \to 0\), por lo que \(K = x(\infty)\) (el valor de estado estacionario). Y en \(t = 0\): \(x(0) = x(\infty) + C \implies C = x(0) - x(\infty)\). Sustituyendo:
 
-**Solución paso a paso:** Elegimos \(u = t\) (\(du = dt\)) y \(dv = e^{-st}\,dt\) (\(v = -\frac{1}{s}e^{-st}\)):
+\[
+\boxed{\,x(t) = x(\infty) + \bigl[x(0) - x(\infty)\bigr]e^{-t/\tau}\,}
+\]
+
+¡Esta fórmula NO es magia: es la solución exacta de \(\tau x' + x = K\)!
+
+![Respuesta de primer orden](/content/figures/calculo/m12-edo-primer-orden.svg)
+
+### Tema 4: Ecuación homogénea y de dónde sale la ecuación característica · Básico · 30 min
+
+**Fundamento teórico:** En una EDO lineal homogénea de coeficientes constantes \(ay'' + by' + cy = 0\), buscamos una función cuya forma no cambie al derivarse: la exponencial \(y = e^{rx}\). Al sustituir \(y' = re^{rx}\) y \(y'' = r^2 e^{rx}\) y factorizar \(e^{rx} \neq 0\), el problema diferencial se reduce al polinomio algebraico \(ar^2 + br + c = 0\) (ecuación característica).
+
+#### Problema de apertura
+Al cerrar una malla RLC obtienes \(y'' + 2y' + 5y = 0\). ¿Cómo sabes antes de resolverla si oscilará o decaerá sin oscilar?
+
+Considera \(a y'' + b y' + c y = 0\) con coeficientes constantes. Como buscamos una función cuyas derivadas sean múltiplos de ella misma, proponemos \(y(t) = e^{rt}\). Como \(y' = r e^{rt}\) y \(y'' = r^2 e^{rt}\), al sustituir:
 
 \[
 \begin{aligned}
-\int t\,e^{-st}\,dt &= -\frac{t}{s}e^{-st} - \int \left(-\frac{1}{s}e^{-st}\right) dt \\
-&= -\frac{t}{s}e^{-st} - \frac{1}{s^2}e^{-st} + C = \mathbf{-e^{-st}\left(\frac{t}{s} + \frac{1}{s^2}\right) + C}
+a(r^2 e^{rt}) + b(r e^{rt}) + c e^{rt} &= 0 \\
+e^{rt}\bigl(a r^2 + b r + c\bigr) &= 0
 \end{aligned}
 \]
 
-#### Guía práctica: cómo elegir \(u\) y \(dv\) (regla ILATE)
-Cuando aplicas \(\int u\,dv = uv - \int v\,du\), el objetivo es que la nueva integral \(\int v\,du\) sea **más sencilla** que la original. El orden de prioridad para elegir \(u\) (lo que vas a derivar) es: **I**nversas trigonométricas, **L**ogaritmos (\(\ln x\)), **A**lgebraicas (\(x, t^2\)), **T**rigonométricas (\(\operatorname{sen}, \cos\)), **E**xponenciales (\(e^{at}\)).
-- En \(\int t e^{-st}dt\): Algebraica (\(t\)) gana a Exponencial, así que \(u = t\) (desaparece al derivar).
-- En \(\int \ln x\,dx\): Logaritmo gana a \(1\cdot dx\), así que \(u = \ln x\) y \(dv = dx\).
-
-### Tema 3: Integrales cíclicas e^{at} cos(bt) · Intermedio · 35 min
-
-**Fundamento teórico:** Integrales como \(I = \int e^{at}\cos(bt)\,dt\) aparecen constantemente en circuitos RLC subamortiguados y en transformadas de Laplace. Al aplicar integración por partes **dos veces** conservando la misma elección de \(u\) (exponencial o trigonométrica en ambas rondas), reaparece la integral original \(I\) con signo opuesto, permitiéndote despejar \(I\) algebraicamente.
-
-Al integrar \(I = \int e^{at}\cos(bt)\,dt\) por partes dos veces seguidas, reaparece \(I\) en el lado derecho; despejándolo algebraicamente obtenemos:
+Como \(e^{rt} \neq 0\) siempre, la exponencial se cancela y queda la **ecuación característica**:
 
 \[
-\boxed{\,\int e^{at}\cos(bt)\,dt = \frac{e^{at}\bigl(a\cos bt + b\operatorname{sen} bt\bigr)}{a^2 + b^2} + C\,}
+\boxed{\,a r^2 + b r + c = 0\,}
 \]
 
-### Tema 4: Ejercicios propuestos · Aplicación · 60 min
+### Tema 5: Tres casos: raíces reales distintas, repetidas y complejas · Intermedio · 40 min
+
+**Fundamento teórico:** Las dos raíces de \(ar^2+br+c=0\) determinan la física completa del sistema: raíces reales distintas producen decaimiento exponencial puro (sobreamortiguado); raíz doble \(r\) requiere multiplicar por \(x\) (\(e^{rx}, x e^{rx}\)) para mantener independencia lineal (críticamente amortiguado); raíces complejas \(\alpha \pm j\beta\) generan oscilaciones amortiguadas \(e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)\).
+
+1. **Dos raíces reales distintas (\(r_1 \neq r_2\)) — Sobreamortiguado:**
+\[y(t) = C_1 e^{r_1 t} + C_2 e^{r_2 t}\]
+
+2. **Raíz real repetida (\(r_1 = r_2 = r\)) — Críticamente amortiguado:**
+La segunda solución independiente aparece multiplicada por \(t\):
+\[y(t) = (C_1 + C_2 t)e^{rt}\]
+
+3. **Raíces complejas conjugadas (\(r = \sigma \pm j\omega\)) — Subamortiguado:**
+Al sustituir \(e^{(\sigma \pm j\omega)t} = e^{\sigma t} e^{\pm j\omega t}\) y aplicar la **fórmula de Euler** ([capítulo 5](/curso/calculo/5)), las combinaciones reales producen:
+
+\[
+\boxed{\,y(t) = e^{\sigma t}\bigl(A\cos\omega t + B\operatorname{sen}\omega t\bigr)\,}
+\]
+
+![Tres casos de la EDO de 2.º orden](/content/figures/calculo/m13-edo-segundo-orden.svg)
+
+### Tema 6: Ecuación no homogénea: coeficientes indeterminados · Intermedio · 30 min
+
+**Fundamento teórico:** Por linealidad, la solución general de \(ay'' + by' + cy = g(x)\) es la suma \(y = y_h + y_p\), donde \(y_h\) describe la respuesta natural sin entrada y \(y_p\) es cualquier solución particular forzada por \(g(x)\). Si la entrada \(g(x)\) coincide con un modo ya presente en \(y_h\) (resonancia), debes multiplicar la propuesta de \(y_p\) por \(x\) (o \(x^2\)) hasta romper la duplicación.
+
+La solución total de \(a y'' + b y' + c y = g(t)\) es \(y(t) = y_h(t) + y_p(t)\), donde \(y_h\) resuelve la homogénea y \(y_p\) es una solución particular con la forma de \(g(t)\) (constante si \(g\) es constante, exponencial si \(g\) es exponencial, etc.). **Ojo:** las condiciones iniciales \(y(0), y'(0)\) se aplican al final, sobre \(y_h + y_p\) completa.
+
+## Taller 7: Carga de un RC y respuesta al escalón de un RLC
+
+> **Qué vas a resolver:** una EDO de primer orden (la carga de un condensador desde 2 V) y una de segundo orden (un RLC subamortiguado al que se le aplica de golpe 12 V). Hallarás el sobreimpulso a mano y lo confirmarás con la solución exacta de SymPy y con una simulación numérica.
+> **Tiempo:** 75 min · **Probado con:** Python 3, SymPy y SciPy. Las salidas son reales.
+
+[Laboratorio interactivo: respuesta de primer y segundo orden (Pestaña 7)](/visuals/temas/ingenieria/calculo-lab.html#edo)
+
+### Paso 1. Primer orden con la fórmula de oro (a mano)
+
+Un condensador con \(\tau = 0{,}5\ \text{s}\) está a 2 V y se conecta a 12 V: \(\dot x = \frac{12 - x}{0{,}5}\). Con la fórmula que dedujiste:
+
+\[
+x(t) = x(\infty) + [x(0) - x(\infty)]e^{-t/\tau} = 12 + (2 - 12)e^{-2t} = 12 - 10e^{-2t}
+\]
+
+En \(t = 1\): \(12 - 10e^{-2} \approx 10{,}647\ \text{V}\).
+
+### Paso 2. El RLC: ecuación y raíces (a mano)
+
+Con \(L = 1\ \text{H}\), \(C = 0{,}25\ \text{F}\), \(R = 2\ \Omega\) y una fuente de 12 V, la tensión del condensador cumple:
+
+\[
+\ddot v + 2\dot v + 4v = 48, \qquad v(0) = 0,\ \dot v(0) = 0
+\]
+
+Ecuación característica: \(r^2 + 2r + 4 = 0 \Rightarrow r = -1 \pm \sqrt{3}\,j\) (los mismos polos del Taller 5 de Matemáticas Base y de Álgebra Lineal). Subamortiguado: va a sobrepasar los 12 V antes de asentarse.
+
+### Paso 3. Solución y sobreimpulso (a mano)
+
+Solución particular: \(v_p = 12\) (constante: \(4v_p = 48\)). Homogénea: \(e^{-t}(c_1\cos\sqrt{3}t + c_2\operatorname{sen}\sqrt{3}t)\). Con las condiciones iniciales:
+
+\[
+v(t) = 12\left[1 - e^{-t}\left(\cos\sqrt{3}\,t + \tfrac{1}{\sqrt{3}}\operatorname{sen}\sqrt{3}\,t\right)\right]
+\]
+
+El primer pico ocurre cuando \(\dot v = 0\) por primera vez, en \(t_p = \frac{\pi}{\sqrt{3}} \approx 1{,}814\ \text{s}\). Ahí \(\cos(\pi) = -1\) y \(\operatorname{sen}\pi = 0\):
+
+\[
+v(t_p) = 12\left(1 + e^{-\pi/\sqrt{3}}\right) \approx 12(1 + 0{,}163) \approx 13{,}96\ \text{V}
+\]
+
+**Sobreimpulso: 16,3 %.** Es la fórmula \(M_p = e^{-\sigma\pi/\omega}\) de Ogata, deducida a mano.
+
+### Paso 4. Compruébalo dos veces
+
+**Archivo:** `taller7.py`
+
+```python
+import math
+import sympy as sp
+from scipy.integrate import solve_ivp
+
+t = sp.symbols("t", nonnegative=True)
+x = sp.Function("x")
+sol1 = sp.dsolve(sp.Eq(x(t).diff(t), (12 - x(t)) / sp.Rational(1, 2)), x(t), ics={x(0): 2})
+print("1) primer orden: x' = (12 - x)/0.5, x(0) = 2  ->", sol1.rhs)
+print("   x(1) =", round(float(sol1.rhs.subs(t, 1)), 4))
+
+v = sp.Function("v")
+ode = sp.Eq(v(t).diff(t, 2) + 2 * v(t).diff(t) + 4 * v(t), 48)
+sol2 = sp.dsolve(ode, v(t), ics={v(0): 0, v(t).diff(t).subs(t, 0): 0})
+print("2) RLC: v'' + 2v' + 4v = 48 ->", sp.simplify(sol2.rhs))
+tp = math.pi / math.sqrt(3)
+print(f"   pico en t = π/√3 = {tp:.4f} s, v = {float(sol2.rhs.subs(t, tp)):.3f} V  (sobreimpulso {float(sol2.rhs.subs(t, tp)) / 12 * 100 - 100:.1f} %)")
+
+rhs = lambda tt, y: [y[1], 48 - 2 * y[1] - 4 * y[0]]
+num = solve_ivp(rhs, [0, 5], [0, 0], t_eval=[1, tp, 3, 5], rtol=1e-10, atol=1e-12)
+for tt, vv in zip(num.t, num.y[0]):
+    print(f"   t = {tt:.4f}: numérico {vv:.4f}   exacto {float(sol2.rhs.subs(t, tt)):.4f}")
+```
+
+```bash
+python3 taller7.py
+```
+
+**Salida real:**
+```text
+1) primer orden: x' = (12 - x)/0.5, x(0) = 2  -> 12 - 10*exp(-2*t)
+   x(1) = 10.6466
+2) RLC: v'' + 2v' + 4v = 48 -> 12 - 8*sqrt(3)*exp(-t)*sin(sqrt(3)*t + pi/3)
+   pico en t = π/√3 = 1.8138 s, v = 13.956 V  (sobreimpulso 16.3 %)
+   t = 1.0000: numérico 10.1931   exacto 10.1931
+   t = 1.8138: numérico 13.9564   exacto 13.9564
+   t = 3.0000: numérico 12.0275   exacto 12.0275
+   t = 5.0000: numérico 12.0260   exacto 12.0260
+```
+
+SymPy escribe la solución de otra forma (\(12 - 8\sqrt{3}\,e^{-t}\operatorname{sen}(\sqrt{3}t + \frac{\pi}{3})\)), que es la misma combinando seno y coseno en una sola senoide (Matemáticas Base, Capítulo 8). La simulación numérica coincide con la exacta en las cuatro cifras.
+
+### Si algo falla
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| \(v_p = 48\) | No dividiste entre 4 | En régimen permanente, \(\dot v = \ddot v = 0\): \(4v_p = 48\). |
+| No hay sobreimpulso en tu gráfica | Raíces mal calculadas (las tomaste reales) | \(\Delta = 4 - 16 < 0\): complejas. |
+| \(c_2\) sale \(-\frac{1}{\sqrt{3}}\) | Error al derivar para usar \(\dot v(0) = 0\) | Deriva el producto \(e^{-t}(\dots)\) con la regla del producto. |
+
+### Retos para afianzar
+
+1. Repite con \(R = 4\ \Omega\) (amortiguamiento crítico). ¿Hay sobreimpulso?
+2. ¿Qué \(R\) da un sobreimpulso del 5 %? (Pista: \(\sigma = \frac{R}{2}\), \(\omega = \sqrt{4 - \sigma^2}\)).
+3. Halla el tiempo de asentamiento al 2 % aproximado con \(t_s \approx \frac{4}{\sigma}\) y verifícalo en la simulación.
+
+## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Calcula \(\int \ln x\,dx\).
+Resuelve \(\dfrac{dy}{dt} = -4y\) con \(y(0) = 10\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \(u = \ln x\; (du = dx/x)\), \(dv = dx\; (v = x)\):
-\[\int \ln x\,dx = x\ln x - \int x\cdot\frac{1}{x}\,dx = \mathbf{x\ln x - x + C}\]
+- **Desarrollo paso a paso:** Separando: \(\frac{dy}{y} = -4\,dt \implies \ln\lvert y\rvert = -4t + C_0 \implies y(t) = C e^{-4t}\). Con \(y(0)=10\): \(\mathbf{y(t) = 10 e^{-4t}}\).
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-Calcula \(\int t\operatorname{sen}(2t)\,dt\).
+Resuelve \(\dfrac{dy}{dx} = 2x y^2\) con \(y(0) = 1\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \(u = t, dv = \operatorname{sen}(2t)dt \implies v = -\frac{1}{2}\cos 2t\):
-\[\mathbf{-\frac{t}{2}\cos(2t) + \frac{1}{4}\operatorname{sen}(2t) + C}\]
+- **Desarrollo paso a paso:** \(y^{-2}dy = 2x\,dx \implies -y^{-1} = x^2 + C\). Con \(y(0)=1\), \(C = -1\): \(\mathbf{y(x) = \frac{1}{1 - x^2}}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Intermedio)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Calcula \(\int_0^{\pi/2} \operatorname{sen}^3 x \cos x\,dx\).
+Resuelve \(y' + 3y = 12\) con \(y(0) = 1\) usando el factor integrante.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** Con \(u = \operatorname{sen} x, du = \cos x\,dx\): \(\int_0^1 u^3\,du = \mathbf{\frac{1}{4}}\).
+- **Desarrollo paso a paso:** \(\mu = e^{3t}\): \((e^{3t}y)' = 12e^{3t} \implies e^{3t}y = 4e^{3t} + C\). Con \(y(0)=1\), \(C = -3\): \(\mathbf{y(t) = 4 - 3e^{-3t}}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 3 · Examen)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Calcula paso a paso \(I = \int e^{-2t}\operatorname{sen}(3t)\,dt\).
+Resuelve \(y' + \dfrac{2}{t} y = 4t\) (\(t > 0\)) con \(y(1) = 2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta — TE DAN:** Calcula paso a paso \(I = \int e^{-2t}\operatorname{sen}(3t)\,dt\).
-Partes 1 (\(u=e^{-2t}, dv=\operatorname{sen} 3t\,dt\)): \(I = -\frac{1}{3}e^{-2t}\cos 3t - \frac{2}{3}\int e^{-2t}\cos 3t\,dt\).\nPartes 2: \(I = -\frac{1}{3}e^{-2t}\cos 3t - \frac{2}{3}\left[\frac{1}{3}e^{-2t}\operatorname{sen} 3t + \frac{2}{3}I\right]\).\nDespejando \((1 + 4/9)I = \frac{13}{9}I\): **Respuesta:** \(\mathbf{-\frac{e^{-2t}(2\operatorname{sen} 3t + 3\cos 3t)}{13} + C}\).
+- **Desarrollo paso a paso:** \(\mu(t) = e^{\int (2/t)dt} = e^{2\ln t} = t^2\). Luego \((t^2 y)' = 4t^3 \implies t^2 y = t^4 + C\). Con \(y(1)=2\), \(C = 1\): \(\mathbf{y(t) = t^2 + \frac{1}{t^2}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Examen)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-Calcula \(\int x\sqrt{x + 1}\,dx\).
+Un cuerpo a \(90^\circ\text{C}\) se coloca en una sala a \(20^\circ\text{C}\). Su temperatura cumple \(T' + 0.1 T = 2\) (en min). Halla \(T(t)\) y \(T(10)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta — TE DAN:** Calcula \(\int x\sqrt{x + 1}\,dx\).
-Sea \(u = x + 1 \implies x = u - 1, dx = du\):
-\[\int (u-1)u^{1/2}\,du = \int (u^{3/2} - u^{1/2})\,du = \mathbf{\frac{2}{5}(x+1)^{5/2} - \frac{2}{3}(x+1)^{3/2} + C}\]
+- **Desarrollo paso a paso:** Aquí \(T(0)=90\), \(T(\infty)=20\), \(\tau = 1/0.1 = 10\,\text{min}\).
+\(T(t) = 20 + (90 - 20)e^{-0.1t} = \mathbf{20 + 70 e^{-0.1t}}\). En \(t=10\): \(20 + 70e^{-1} \approx \mathbf{45.75^\circ\text{C}}\).
+
+</details>
+
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+El voltaje de un capacitor cumple \(0.05 \frac{dv}{dt} + v = 12\) con \(v(0) = 2\,\text{V}\). Halla \(v(t)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \(\tau = 0.05\,\text{s}\), \(v(\infty) = 12\). Luego \(\mathbf{v(t) = 12 - 10 e^{-20t}\,\text{V}}\).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+Un tanque de \(100\,\text{L}\) con \(10\,\text{kg}\) de sal recibe salmuera a \(5\,\text{L/min}\) con \(0.2\,\text{kg/L}\) y sale mezcla bien agitada a \(5\,\text{L/min}\). Plantea y resuelve para la masa de sal \(m(t)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Mapa de la pregunta — TE DAN:** Un tanque de \(100\,\text{L}\) con \(10\,\text{kg}\) de sal recibe salmuera a \(5\,\text{L/min}\) con \(0.2\,\text{kg/L}\) y sale mezcla bien agitada a \(5\,\text{L/min}\). Plantea
+\(\frac{dm}{dt} = \text{entra} - \text{sale} = 5(0.2) - 5\left(\frac{m}{100}\right) = 1 - 0.05 m \implies 20 m' + m = 20\).\nCon \(m(0) = 10\), \(m(\infty) = 20\), \(\tau = 20\): \(\mathbf{m(t) = 20 - 10e^{-t/20}\,\text{kg}}\).
 
 </details>
 
 #### Práctica guiada (predice antes de desplegar)
-Predice qué conviene elegir como \(u\) en \(\int t e^{-st}dt\) para que desaparezca al derivar.
+Predice qué vale \(x(\infty)\) cuando \(t \to \infty\) si \(e^{-t/\tau} \to 0\).
 
 <details>
 <summary>Comprobar predicción</summary>
 
-\(u = t\) (porque \(du = dt\) elimina la \(t\)).
+\(x(\infty) = K\).
 
 </details>
 
 #### Detecta el error
-Un compañero aplicó integración por partes y volvió a elegir \(u = e^{-st}\) en la segunda pasada, regresando a \(0 = 0\). Explica qué regla rompió.
+Un compañero escribió la solución de \(y' + 3y = 12\) con \(y(0)=1\) como \(y(t) = 12 - 11e^{-3t}\). ¿Qué paso olvidó antes de leer \(K\)? (Dividir entre 3 para normalizar \(y' + 3y\): \(y(\infty) = 12/3 = 4\)).
+
+#### Ejercicio 8 (Nivel 1 · Básico)
+
+Resuelve \(y'' + 5y' + 6y = 0\) con \(y(0) = 2,\; y'(0) = -5\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \(r^2 + 5r + 6 = (r+2)(r+3) = 0 \implies y(t) = C_1 e^{-2t} + C_2 e^{-3t}\).
+\(C_1 + C_2 = 2\), \(-2C_1 - 3C_2 = -5 \implies C_1 = 1,\; C_2 = 1\). **Respuesta:** \(\mathbf{y(t) = e^{-2t} + e^{-3t}}\).
+
+</details>
+
+#### Ejercicio 9 (Nivel 1 · Básico)
+
+Resuelve \(y'' + 4y' + 4y = 0\) con \(y(0) = 3,\; y'(0) = -2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \((r+2)^2 = 0 \implies y(t) = (C_1 + C_2 t)e^{-2t}\).
+\(y(0) = C_1 = 3\); \(y'(0) = C_2 - 2C_1 = -2 \implies C_2 = 4\). **Respuesta:** \(\mathbf{y(t) = (3 + 4t)e^{-2t}}\).
+
+</details>
+
+#### Ejercicio 10 (Nivel 1 · Básico)
+
+Resuelve \(y'' + 2y' + 5y = 0\) con \(y(0) = 1,\; y'(0) = 3\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \(r^2 + 2r + 5 = 0 \implies r = -1 \pm j2\). \(y(t) = e^{-t}(A\cos 2t + B\operatorname{sen} 2t)\).
+\(A = 1\), \(y'(0) = -A + 2B = 3 \implies B = 2\). **Respuesta:** \(\mathbf{y(t) = e^{-t}(\cos 2t + 2\operatorname{sen} 2t)}\).
+
+</details>
+
+#### Ejercicio 11 (Nivel 2 · Intermedio)
+
+Resuelve \(y'' + 3y' + 2y = 10\) con \(y(0) = 0,\; y'(0) = 0\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \(y_p = 5\) (constante). \(y(t) = C_1 e^{-t} + C_2 e^{-2t} + 5\).\nDe \(y(0)=0, y'(0)=0\): \(C_1 + C_2 = -5\) y \(-C_1 - 2C_2 = 0 \implies C_1 = -10,\; C_2 = 5\).
+**Respuesta:** \(\mathbf{y(t) = 5 - 10e^{-t} + 5e^{-2t}}\).
+
+</details>
+
+#### Ejercicio 12 (Nivel 2 · Intermedio)
+
+Un sistema mecánico cumple \(2\ddot{x} + 8\dot{x} + 26x = 0\) con \(x(0)=0,\; \dot{x}(0)=6\). Halla \(x(t)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Dividiendo entre 2: \(r^2 + 4r + 13 = 0 \implies r = -2 \pm j3\). \(x(t) = e^{-2t}(A\cos 3t + B\operatorname{sen} 3t)\). Con \(x(0)=0 \implies A=0\); \(\dot{x}(0) = 3B = 6 \implies B=2\). **Respuesta:** \(\mathbf{x(t) = 2e^{-2t}\operatorname{sen} 3t}\).
+
+</details>
+
+#### Ejercicio 13 (Nivel 2 · Intermedio)
+
+Halla la solución particular de \(y'' + 4y' + 3y = 6e^{-t}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Como \(-1\) ya es raíz característica, proponemos \(y_p = A t e^{-t}\). Sustituyendo: \(A(-2e^{-t} + te^{-t}) + 4A(e^{-t} - te^{-t}) + 3Ate^{-t} = 2Ae^{-t} = 6e^{-t} \implies A = 3\). **Respuesta:** \(\mathbf{y_p(t) = 3t e^{-t}}\).
+
+</details>
+
+#### Ejercicio 14 (Nivel 3 · Examen)
+
+En \(y'' + b y' + 16 y = 0\), ¿qué valor de \(b > 0\) produce amortiguamiento crítico?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Mapa de la pregunta — TE DAN:** En \(y'' + b y' + 16 y = 0\), ¿qué valor de \(b > 0\) produce amortiguamiento crítico?
+- **Desarrollo paso a paso:** \(\Delta = b^2 - 4(1)(16) = 0 \implies b^2 = 64 \implies \mathbf{b = 8}\).
+
+</details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice si \(r^2 + 2r + 5 = 0\) tiene raíces reales o complejas.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(\Delta = 4 - 20 < 0 \implies\) complejas conjugadas (oscila).
+
+</details>
+
+#### Detecta el error
+Un alumno escribió la solución de \(y'' + 4y' + 4y = 0\) como \(C_1 e^{-2t} + C_2 e^{-2t}\). Explica por qué falta el factor \(t\) en \(C_2 t e^{-2t}\).
 
 ## Resumen de fórmulas
 
-| Fórmula | Significado | Dónde se dedujo |
+| Regla | Significado | Dónde se dedujo |
 |---|---|---|
-| \(\int u\,dv = uv - \int v\,du\) | Integración por partes | Tema 2 |
+| Fórmula | Significado | Dónde se dedujo |
+| \(\mu(t) = e^{\int P(t)\,dt}\) | Factor integrante lineal | Tema 2 |
+| \(x(t) = x(\infty) + [x(0)-x(\infty)]e^{-t/\tau}\) | Respuesta universal de 1.er orden | Tema 3 |
+| Caso de \(ar^2 + br + c = 0\) | Forma de \(y_h(t)\) | Dónde se dedujo |
+| Raíces reales \(r_1 \neq r_2\) | \(C_1 e^{r_1 t} + C_2 e^{r_2 t}\) | Tema 5 |
+| Raíz doble \(r\) | \((C_1 + C_2 t)e^{rt}\) | Tema 5 |
+| Complejas \(\sigma \pm j\omega\) | \(e^{\sigma t}(A\cos\omega t + B\operatorname{sen}\omega t)\) | Tema 5 |
 
 ## Bibliografía
-- Stewart, J. *Cálculo de una variable*, Cengage, Caps. 5.5 y 7.1.
+
+- Zill, D. *Ecuaciones diferenciales con aplicaciones de modelado*, Cengage, Cap. 2.
+- Zill, D. *Ecuaciones diferenciales*, Cengage, Cap. 4.

@@ -1,7 +1,7 @@
 # Módulo 12: Puente a Ogata: modelado de sistemas físicos y diagramas de bloques
 
 **Vienes de:** [Señales y Sistemas, módulo 11](/curso/senales-sistemas/11) — completaste toda la base matemática, de circuitos y de transformadas.
-**Necesitas:** EDO de 2.º orden ([Cálculo, módulo 13](/curso/calculo/13)) y Laplace ([Módulo 8](/curso/senales-sistemas/8)).
+**Necesitas:** EDO de 2.º orden ([Cálculo, capítulo 7](/curso/calculo/7)) y Laplace ([Módulo 8](/curso/senales-sistemas/8)).
 **Al terminar podrás:**
 - Deducir la función de transferencia de sistemas mecánicos (masa-resorte-amortiguador) y motores DC.
 - **Deducir la fórmula de realimentación negativa** \(\frac{Y(s)}{R(s)} = \frac{G(s)}{1 + G(s)H(s)}\).

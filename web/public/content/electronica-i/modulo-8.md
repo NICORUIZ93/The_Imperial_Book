@@ -1,7 +1,7 @@
 # Módulo 8: BJT en pequeña señal
 
 **Vienes de:** [Circuitos, módulo 20](/curso/electronica-i/7) — ya fijas el punto Q en DC.
-**Necesitas:** Linealización ([Cálculo, módulo 4](/curso/calculo/4)) y análisis AC ([Módulo 15](/curso/circuitos-ii/2)).
+**Necesitas:** Linealización ([Cálculo, capítulo 2](/curso/calculo/2)) y análisis AC ([Módulo 15](/curso/circuitos-ii/2)).
 **Al terminar podrás:**
 - Justificar por qué la pequeña señal linealiza la curva exponencial del BJT alrededor de \(Q\).
 - Calcular \(g_m = I_{CQ}/V_T\) y \(r_\pi = \beta/g_m\), y hallar ganancia, \(Z_{\text{in}}\) y \(Z_{\text{out}}\) del emisor común.

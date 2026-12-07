@@ -1,15 +1,22 @@
-# Módulo 0: Límites: la idea de acercarse
+# Módulo 0: Límites y continuidad
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
 > - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña complejos (`matematicas-base`), álgebra lineal matricial (`algebra-lineal`) ni Transformada de Laplace (`senales-sistemas`).
 
-**Vienes de:** [Matemáticas Base, capítulo 7](/curso/matematicas-base/7) — ya dominas álgebra, factorización, funciones y trigonometría.
-**Necesitas:** Factorización ([Matemáticas Base, capítulo 2](/curso/matematicas-base/2)) y gráficas ([Matemáticas Base, capítulo 6](/curso/matematicas-base/6)).
+El límite es la herramienta que permite hablar de «instantáneo» y de «infinito» sin contradicciones: la corriente justo al cerrar un interruptor, la tensión final de un condensador tras mucho tiempo. En este capítulo aprendes a calcular límites, a reconocer cuándo una función es continua y los dos límites notables que sostienen todo el curso. Cierra con el **Taller 0**: comprobar numéricamente esos límites y analizar el instante de conmutación de un circuito RC.
+
+**Necesitas:** Matemáticas Base completo, sobre todo factorización ([capítulo 2](/curso/matematicas-base/2)), funciones y exponenciales ([capítulo 6](/curso/matematicas-base/6)).
+
 **Al terminar podrás:**
 - Explicar qué significa \(\lim_{x \to a} f(x) = L\) aunque \(f(a)\) no exista.
 - Evaluar límites laterales y detectar cuándo un límite no existe.
 - Resolver indeterminaciones \(0/0\) mediante factorización y racionalización.
 - Calcular límites al infinito y determinar asíntotas horizontales.
+- Verificar las tres condiciones de continuidad en un punto y clasificar discontinuidades.
+- Aplicar el Teorema del Valor Intermedio para garantizar existencia de raíces.
+- Demostrar geométricamente \(\lim_{x\to 0} \frac{\operatorname{sen} x}{x} = 1\) y resolver límites trigonométricos (incluida la captura real).
+
+## Aprende construyendo
 
 ### Tema 1: Del problema de la velocidad instantánea al límite · Básico · 25 min
 
@@ -70,7 +77,185 @@ Calcula \(\lim_{x \to \infty} \dfrac{3x^2 - 5x + 1}{2x^2 + 7}\).
 \end{aligned}
 \]
 
-### Tema 5: Ejercicios propuestos · Aplicación · 60 min
+### Tema 5: Definición de continuidad y tipos de discontinuidad · Básico · 25 min
+
+**Fundamento teórico:** La continuidad formal exige tres condiciones simultáneas en \(x=a\): (1) \(f(a)\) existe, (2) \(\lim_{x\to a} f(x)\) existe y (3) ambos coinciden. Cuando falla (1) o (3) pero el límite existe, la discontinuidad es *evitable* (un hueco rellenable). Cuando los límites laterales difieren, es de *salto*; cuando alguno tiende a \(\pm\infty\), es *esencial/infinita*.
+
+#### Problema de apertura
+Un puente de función tiene un hueco en \(x=1\): \(\frac{\operatorname{sen}(x-1)}{2x^2-7x+5}\). ¿Cómo garantizas que no hay salto y evalúas el hueco?
+
+#### Idea intuitiva
+Una función \(f\) es **continua** en \(x = a\) si su gráfica no tiene saltos, huecos ni asíntotas verticales en \(a\):
+
+\[
+\boxed{\,f(a) \text{ existe}, \qquad \lim_{x \to a} f(x) \text{ existe}, \qquad \lim_{x \to a} f(x) = f(a)\,}
+\]
+
+Si el límite existe pero difiere de \(f(a)\) (un hueco), la discontinuidad es **evitable**; si los límites laterales son distintos, es **de salto**; si tiende a \(\pm\infty\), es **infinita**.
+
+### Tema 6: Teorema del valor intermedio · Básico · 20 min
+
+**Fundamento teórico:** El Teorema del Valor Intermedio (TVI) garantiza que una función continua en un intervalo cerrado \([a,b]\) no puede saltar de una altura \(f(a)\) a otra \(f(b)\) sin atravesar **todos** los valores intermedios. Su aplicación más potente es el *Teorema de Bolzano*: si \(f\) es continua en \([a,b]\) y \(f(a)\cdot f(b) < 0\) (cambio de signo), existe al menos una raíz \(c\in(a,b)\) donde \(f(c)=0\).
+
+Si \(f\) es continua en un intervalo cerrado \([a, b]\) y \(f(a)\) y \(f(b)\) tienen signos opuestos, la gráfica **tiene que cruzar** el eje \(x\) al menos una vez: existe algún \(c \in (a, b)\) con \(f(c) = 0\).
+
+### Tema 7: El límite sen(x)/x = 1 demostrado geométricamente · Intermedio · 40 min
+
+#### Demostración con el Teorema del Sándwich
+En el círculo unitario (radio \(1\)), para \(0 < x < \frac{\pi}{2}\) radianes, comparamos el área del triángulo interior, el sector circular de ángulo \(x\) y el triángulo exterior (ver figura):
+
+![Teorema del sándwich en el círculo unitario](/content/figures/calculo/m01-sandwich-senx.svg)
+
+\[
+\begin{aligned}
+\text{Área}(\triangle\text{ int.}) &< \text{Área}(\text{sector}) < \text{Área}(\triangle\text{ ext.}) \\
+\frac{1}{2}(1)\operatorname{sen} x &< \frac{1}{2}(1)^2 x < \frac{1}{2}(1)\tan x && \text{(dividimos entre } \frac{1}{2}\operatorname{sen} x > 0\text{)} \\
+1 &< \frac{x}{\operatorname{sen} x} < \frac{1}{\cos x} && \text{(invertimos las desigualdades)} \\
+\cos x &< \frac{\operatorname{sen} x}{x} < 1
+\end{aligned}
+\]
+
+Cuando \(x \to 0\), \(\cos x \to 1\). Al quedar atrapada entre \(1\) y \(1\), la razón central tiende a \(1\) (**en radianes**):
+
+\[
+\boxed{\,\lim_{x \to 0} \frac{\operatorname{sen} x}{x} = 1, \qquad \lim_{x \to 0} \frac{1 - \cos x}{x} = 0\,}
+\]
+
+(La segunda se deduce multiplicando por \(1 + \cos x\): \(\frac{1-\cos^2 x}{x(1+\cos x)} = \frac{\operatorname{sen} x}{x}\cdot\frac{\operatorname{sen} x}{1+\cos x} \to 1 \cdot 0 = 0\).)
+
+#### Ejemplo resuelto 3.1: Límite notable — \(\lim_{x\to 1} \frac{\operatorname{sen}(x-1)}{2x^2 - 7x + 5}\)
+Calcula el límite trigonométrico de la gráfica:
+
+![Límite trigonométrico en x = 1](/content/figures/calculo/m01-limite-seno-cuadratica.svg)
+
+**Planteamiento:** Al sustituir \(x = 1\) obtenemos \(\frac{\operatorname{sen}(0)}{2 - 7 + 5} = \frac{0}{0}\). Factorizamos el denominador para aislar \((x - 1)\) y usar \(\lim_{u\to 0}\frac{\operatorname{sen} u}{u} = 1\) con \(u = x - 1\).
+
+**Solución paso a paso:**
+
+\[
+\begin{aligned}
+2x^2 - 7x + 5 &= (x - 1)(2x - 5) && \text{(factorización del denominador)} \\
+\lim_{x \to 1} \frac{\operatorname{sen}(x - 1)}{2x^2 - 7x + 5} &= \lim_{x \to 1} \left(\frac{\operatorname{sen}(x - 1)}{x - 1} \cdot \frac{1}{2x - 5}\right) \\
+&= 1 \cdot \frac{1}{2(1) - 5} = \mathbf{-\frac{1}{3}} && \text{(con } u = x - 1 \to 0\text{)}
+\end{aligned}
+\]
+
+**Comprobación:** Para \(x = 1.001\), \(\frac{\operatorname{sen}(0.001)}{2(1.001)^2 - 7(1.001) + 5} = \frac{0.001}{-0.002998} \approx -0.3335 \approx -\frac{1}{3}\).
+
+### Tema 8: El límite que define a e y límites exponenciales · Intermedio · 25 min
+
+**Fundamento teórico:** La constante \(e = \lim_{n\to\infty}(1+1/n)^n \approx 2.71828\) surge al capitalizar un crecimiento de forma continua en lugar de hacerlo en pasos discretos. En general, \(\lim_{x\to\infty}(1 + a/x)^{bx} = e^{ab}\), porque cada incremento infinitesimal aporta una tasa proporcional al valor acumulado, base de toda dinámica exponencial y de las ecuaciones diferenciales lineales.
+
+Del estudio numérico del [Capítulo 6 de Matemáticas Base](/curso/matematicas-base/6), el límite fundamental exponencial es:
+
+\[
+\boxed{\,\lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n = e, \qquad \lim_{h \to 0} (1 + h)^{1/h} = e, \qquad \lim_{x \to \infty} \left(1 + \frac{k}{x}\right)^x = e^k\,}
+\]
+
+## Taller 0: Límites que se ven en un circuito
+
+> **Qué vas a resolver:** comprobar con números los dos límites notables del capítulo, y analizar qué pasa en un circuito RC justo al cerrar el interruptor (\(t \to 0^+\)) y mucho tiempo después (\(t \to \infty\)). Primero razonas a mano; después Python lo confirma.
+> **Tiempo:** 45 min · **Probado con:** Python 3, SymPy y NumPy. Las salidas son reales.
+
+[Laboratorio interactivo: límites y continuidad (Pestaña 1)](/visuals/temas/ingenieria/calculo-lab.html#limite)
+
+### Paso 0. Prepara Python
+
+Este curso comprueba los resultados con **SymPy** (cálculo simbólico: derivadas, integrales y límites exactos), **NumPy** y **SciPy** (cálculo numérico y simulación).
+
+| Sistema | Instalar |
+|---|---|
+| Windows (PowerShell) | `py -m pip install sympy numpy scipy` |
+| macOS | `python3 -m pip install sympy numpy scipy` |
+| Linux | `sudo apt install python3-sympy python3-numpy python3-scipy` |
+
+Comprueba con `python3 -c "import sympy, scipy; print('listo')"` (en Windows, `py` en lugar de `python3`).
+
+### Paso 1. Predice sin calcular
+
+Antes de ejecutar nada, responde en tu cuaderno:
+
+1. ¿A qué valor se acerca \(\frac{\operatorname{sen}x}{x}\) cuando \(x\) se acerca a 0? (Tema del límite notable).
+2. ¿Y \(\left(1 + \frac{1}{n}\right)^n\) cuando \(n\) crece sin fin?
+3. Un condensador se carga con \(v(t) = 12(1 - e^{-t/0{,}221})\). ¿A qué tensión llega «después de mucho tiempo»?
+4. Su corriente es \(i(t) = \frac{12}{R}e^{-t/0{,}221}\) para \(t > 0\) y vale 0 antes de cerrar. ¿Es continua en \(t = 0\)?
+
+### Paso 2. Razona los dos últimos a mano
+
+- **\(t \to \infty\):** \(e^{-t/\tau} \to 0\) (una exponencial negativa se apaga), así que \(v \to 12(1 - 0) = 12\ \text{V}\). El condensador termina con la tensión de la fuente.
+- **\(t \to 0^+\):** \(e^{0} = 1\), así que \(i \to \frac{12}{R}\). Pero por la izquierda (\(t < 0\)) la corriente era 0. Los límites laterales son distintos: **la corriente salta**, es discontinua en \(t = 0\). La **tensión** del condensador, en cambio, es continua (\(v(0) = 0\) por ambos lados): un condensador no permite saltos de tensión, y esa es una de las reglas más útiles de Circuitos.
+
+### Paso 3. Compruébalo con Python
+
+**Archivo:** `taller0.py`
+
+```python
+import math
+import sympy as sp
+
+print("1) sen(x)/x cuando x -> 0")
+for x in [0.5, 0.1, 0.01, 0.001]:
+    print(f"   x = {x:<6} sen(x)/x = {math.sin(x) / x:.8f}")
+
+print("2) (1 + 1/n)^n cuando n -> infinito")
+for n in [1, 10, 100, 1000, 100000]:
+    print(f"   n = {n:<7} {(1 + 1 / n) ** n:.6f}")
+print(f"   e        = {math.e:.6f}")
+
+t, s, R = sp.symbols("t s R", positive=True)
+tau = sp.Rational(221, 1000)
+v = 12 * (1 - sp.exp(-t / tau))
+i = 12 / R * sp.exp(-t / tau)
+print("3) lim t->oo de v(t)       =", sp.limit(v, t, sp.oo))
+print("   lim t->0+ de i(t)       =", sp.limit(i, t, 0, "+"))
+print("4) lim s->1 (s^3-1)/(s^2-1) =", sp.limit((s**3 - 1) / (s**2 - 1), s, 1))
+```
+
+```bash
+python3 taller0.py
+```
+
+**Salida real:**
+```text
+1) sen(x)/x cuando x -> 0
+   x = 0.5    sen(x)/x = 0.95885108
+   x = 0.1    sen(x)/x = 0.99833417
+   x = 0.01   sen(x)/x = 0.99998333
+   x = 0.001  sen(x)/x = 0.99999983
+2) (1 + 1/n)^n cuando n -> infinito
+   n = 1       2.000000
+   n = 10      2.593742
+   n = 100     2.704814
+   n = 1000    2.716924
+   n = 100000  2.718268
+   e        = 2.718282
+3) lim t->oo de v(t)       = 12
+   lim t->0+ de i(t)       = 12/R
+4) lim s->1 (s^3-1)/(s^2-1) = 3/2
+```
+
+| Lo que ves | Lo que confirma |
+|---|---|
+| \(\frac{\operatorname{sen}x}{x}\) se pega a 1 | el límite notable; con \(x = 0{,}1\) ya el error es 0,17 % |
+| \(\left(1 + \frac{1}{n}\right)^n\) se acerca a \(e\) muy despacio | con \(n = 100\,000\) aún falta la quinta cifra |
+| `sp.limit(..., t, 0, "+")` | el límite lateral por la derecha, el que pide el circuito |
+| `3/2` | el límite \(0/0\) que resolviste factorizando en los ejercicios |
+
+### Si algo falla
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| `ModuleNotFoundError: No module named 'sympy'` | Falta instalar SymPy | Repite el Paso 0 con el mismo comando con que ejecutas Python. |
+| `sen(x)/x` no se acerca a 1 | Usaste grados | Python trabaja en **radianes**, igual que el límite notable. |
+| `sp.limit` devuelve una expresión con `Limit(...)` | SymPy no pudo resolverlo | Revisa la expresión; en este taller todos los límites tienen solución cerrada. |
+
+### Retos para afianzar
+
+1. Añade al script el límite \(\lim_{x\to 0}\frac{1 - \cos x}{x^2}\). Predice el resultado antes (pista: multiplica por el conjugado o usa \(\operatorname{sen}^2\)).
+2. Calcula con `sp.limit` el valor de la corriente en \(t \to \infty\) y explica físicamente el resultado.
+3. Haz una tabla de \(\frac{e^h - 1}{h}\) para \(h = 0{,}1;\ 0{,}01;\ 0{,}001\). ¿A qué se acerca? Es el límite que hace que \(\frac{d}{dx}e^x = e^x\).
+
+## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
@@ -177,12 +362,122 @@ Predice a qué valor se acerca \(\frac{(2+h)^2 - 4}{h}\) cuando \(h = 0.01\) y \
 #### Detecta el error
 Un compañero evaluó \(\lim_{x\to 2}\frac{x^2-4}{x-2}\) sustituyendo \(x=2\) y dijo «da \(0/0 = 1\)». Explica por qué \(0/0\) es indeterminado y factoriza.
 
+#### Ejercicio 9 (Nivel 1 · Básico)
+
+Halla el valor de \(k\) para que \(f(x) = \begin{cases} x^2 + 1 & x \le 2 \\ kx - 1 & x > 2 \end{cases}\) sea continua en \(x = 2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Igualamos los límites laterales en \(x=2\): \(2^2 + 1 = 2k - 1 \implies 5 = 2k - 1 \implies \mathbf{k = 3}\).
+
+</details>
+
+#### Ejercicio 10 (Nivel 1 · Básico)
+
+Calcula \(\lim_{x \to 0} \dfrac{\operatorname{sen}(5x)}{3x}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Multiplicamos y dividimos por 5: \(\frac{5}{3}\lim_{x\to 0}\frac{\operatorname{sen}(5x)}{5x} = \frac{5}{3}(1) = \mathbf{\frac{5}{3}}\).
+
+</details>
+
+#### Ejercicio 11 (Nivel 1 · Básico)
+
+Demuestra que la ecuación \(x^3 + x - 3 = 0\) tiene al menos una raíz real en \((1, 2)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Sea \(f(x) = x^3 + x - 3\) (continua por ser polinomio). \(f(1) = -1 < 0\) y \(f(2) = 7 > 0\). Por el TVI existe \(c \in (1, 2)\) tal que \(f(c) = 0\).
+
+</details>
+
+#### Ejercicio 12 (Nivel 2 · Intermedio)
+
+Calcula \(\lim_{x \to 0} \dfrac{\tan(4x)}{\operatorname{sen}(2x)}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \[\lim_{x \to 0} \frac{\operatorname{sen}(4x)}{4x} \cdot \frac{2x}{\operatorname{sen}(2x)} \cdot \frac{4}{2\cos(4x)} = 1 \cdot 1 \cdot \frac{4}{2(1)} = \mathbf{2}\]
+
+</details>
+
+#### Ejercicio 13 (Nivel 2 · Intermedio)
+
+Calcula \(\lim_{x \to 0} \dfrac{1 - \cos(2x)}{x^2}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Usando \(1 - \cos(2x) = 2\operatorname{sen}^2 x\):
+\[\lim_{x \to 0} 2\left(\frac{\operatorname{sen} x}{x}\right)^2 = 2(1)^2 = \mathbf{2}\]
+
+</details>
+
+#### Ejercicio 14 (Nivel 2 · Intermedio)
+
+Calcula \(\lim_{x \to \infty} \left(1 + \dfrac{3}{x}\right)^{2x}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \[\left[\lim_{x\to\infty}\left(1 + \frac{3}{x}\right)^x\right]^2 = (e^3)^2 = \mathbf{e^6}\]
+
+</details>
+
+#### Ejercicio 15 (Nivel 3 · Examen)
+
+Calcula \(\lim_{x \to \pi/2} \dfrac{\cos x}{x - \pi/2}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Mapa de la pregunta — TE DAN:** Calcula \(\lim_{x \to \pi/2} \dfrac{\cos x}{x - \pi/2}\).
+- **Desarrollo paso a paso:** Hacemos \(u = x - \pi/2 \to 0\), luego \(\cos(u + \pi/2) = -\operatorname{sen} u\):
+\[\lim_{u \to 0} \frac{-\operatorname{sen} u}{u} = \mathbf{-1}\]
+
+</details>
+
+#### Ejercicio 16 (Nivel 3 · Examen)
+
+Halla \(a\) y \(b\) para que \(f(x) = \begin{cases} 2 & x \le -1 \\ ax + b & -1 < x < 3 \\ -2 & x \ge 3 \end{cases}\) sea continua en todo \(\mathbb{R}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Mapa de la pregunta — TE DAN:** Halla \(a\) y \(b\) para que \(f(x) = \begin{cases} 2 & x \le -1 \\ ax + b & -1 < x < 3 \\ -2 & x \ge 3 \end{cases}\) sea continua en todo \(\mathbb{R}\).
+- **Desarrollo paso a paso:** En \(x=-1\): \(-a + b = 2\). En \(x=3\): \(3a + b = -2\). Restando: \(4a = -4 \implies \mathbf{a = -1}\), y \(\mathbf{b = 1}\).
+
+</details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice \(\lim_{x\to 0}\frac{\operatorname{sen}(4x)}{2x}\) antes de operar.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(2\cdot\frac{\operatorname{sen}(4x)}{4x} \to \mathbf{2}\).
+
+</details>
+
+#### Detecta el error
+Un alumno escribió \(\lim_{x\to 0}\frac{\operatorname{sen} x}{x} = 1\) usando \(x\) en **grados**. ¿Por qué falla? (En grados da \(\pi/180\)).
+
 ## Resumen de fórmulas
 
 | Regla | Significado | Dónde se dedujo |
 |---|---|---|
 | \(\lim_{x\to a} f(x) = L\) | Existencia vía límites laterales iguales | Tema 2 |
 | \(\lim_{x\to \infty} \frac{c}{x^k} = 0\) | Base de límites al infinito (\(k>0\)) | Tema 4 |
+| Fórmula | Significado | Dónde se dedujo |
+| \(\lim_{x\to 0}\frac{\operatorname{sen} x}{x} = 1\) | Límite trigonométrico fundamental | Tema 7 |
+| \(\lim_{x\to\infty}(1 + k/x)^x = e^k\) | Límite exponencial fundamental | Tema 8 |
 
 ## Bibliografía
+
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 2.
+- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 2.5 y 3.3.

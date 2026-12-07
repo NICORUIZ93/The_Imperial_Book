@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Laboratorio interactivo · Cálculo</title>
+<style>
+:root {
+  --bg: #0c0f1a; --surface: #131827; --card: #182034; --text: #f1f5f9; --muted: #94a3b8;
+  --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --err: #fb7185; --border: rgba(148,163,184,0.22); --grid: rgba(148,163,184,0.14);
+}
+:root[data-theme="light"] {
+  --bg: #f8fafc; --surface: #ffffff; --card: #f1f5f9; --text: #0f172a; --muted: #475569;
+  --accent: #1d4ed8; --ok: #059669; --warn: #b45309; --err: #dc2626; --border: #cbd5e1; --grid: rgba(71,85,105,0.15);
+}
+:root[data-theme="sepia"] {
+  --bg: #f5eedf; --surface: #fcf7ec; --card: #efe5cf; --text: #271b0e; --muted: #6b5439;
+  --accent: #b45309; --ok: #15803d; --warn: #a16207; --err: #b91c1c; --border: #d4c4a2; --grid: rgba(107,84,57,0.16);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 12px 14px; background: var(--bg); color: var(--text); font: 400 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+h1 { margin: 0 0 8px; font-size: 14.5px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+button { cursor: pointer; padding: 5px 9px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 600 11.5px/1.2 inherit; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+:root:not([data-theme="light"]):not([data-theme="sepia"]) button.active { color: #04131c; }
+.view { display: none; }
+.view.active { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(280px, 1.6fr); gap: 12px; }
+@media (max-width: 620px) { .view.active { grid-template-columns: 1fr; } }
+.card { border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 9px 11px; }
+.ctrl { margin: 6px 0; }
+.ctrl label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 2px; }
+.ctrl label b { font-family: ui-monospace, monospace; color: var(--accent); }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.kpi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+.kpi div { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 5px 7px; }
+.kpi small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .03em; }
+.kpi strong { font-size: 12.5px; color: var(--accent); font-family: ui-monospace, monospace; }
+.msg { margin-top: 8px; font-size: 12px; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); }
+.msg.ok { border-color: var(--ok); } .msg.warn { border-color: var(--warn); } .msg.err { border-color: var(--err); }
+svg { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+svg text { fill: var(--muted); font: 11px ui-monospace, monospace; }
+.note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<h1>Laboratorio de Cálculo · mueve los controles y observa</h1>
+<div class="tabs" role="tablist">
+  <button data-tab="limite">1. Límite</button>
+  <button data-tab="derivada">2. Derivada</button>
+  <button data-tab="optimizar">3. Optimizar</button>
+  <button data-tab="integral">4. Riemann</button>
+  <button data-tab="taylor">5. Taylor</button>
+  <button data-tab="linealizar">6. Linealizar</button>
+  <button data-tab="edo">7. EDO</button>
+</div>
+<section class="view" id="v-limite">
+  <div class="card">
+    <div class="ctrl"><label>Distancia h al punto <b id="lh-v"></b></label><input id="lh" type="range" min="-3" max="0" step="0.05" value="-0.5"></div>
+    <div class="kpi"><div><small>sen(x)/x en x = h</small><strong id="l-sx"></strong></div><div><small>(1 + h)^(1/h)</small><strong id="l-e"></strong></div><div><small>(s³ − 1)/(s² − 1) en s = 1 + h</small><strong id="l-s"></strong></div><div><small>valores límite</small><strong>1 · e · 3/2</strong></div></div>
+    <div class="note">El deslizador mueve h en escala logarítmica (de 10⁻³ a 1). Ninguna función se evalúa en el punto mismo: el límite es a dónde se acercan.</div>
+  </div>
+  <svg id="g-limite" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-derivada">
+  <div class="card">
+    <div class="ctrl"><label>Punto a <b id="da-v"></b></label><input id="da" type="range" min="0.2" max="3" step="0.05" value="2"></div>
+    <div class="ctrl"><label>Separación h de la secante <b id="dh-v"></b></label><input id="dh" type="range" min="0.01" max="2" step="0.01" value="1"></div>
+    <div class="kpi"><div><small>pendiente secante</small><strong id="d-sec"></strong></div><div><small>derivada exacta q'(a) = 6a + 2</small><strong id="d-ex"></strong></div></div>
+    <div class="note">q(t) = 3t² + 2t (carga). La pendiente es la corriente i = dq/dt. Achica h y mira girar la secante hasta la tangente.</div>
+  </div>
+  <svg id="g-derivada" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-optimizar">
+  <div class="card">
+    <div class="ctrl"><label>Resistencia de carga R_L (Ω) <b id="or-v"></b></label><input id="or" type="range" min="0.5" max="40" step="0.5" value="4"></div>
+    <div class="ctrl"><label>Resistencia interna R_th (Ω) <b id="ot-v"></b></label><input id="ot" type="range" min="2" max="20" step="1" value="8"></div>
+    <div class="kpi"><div><small>P(R_L)</small><strong id="o-p"></strong></div><div><small>dP/dR_L</small><strong id="o-dp"></strong></div><div><small>máximo en R_L = R_th</small><strong id="o-max"></strong></div></div>
+  </div>
+  <svg id="g-optimizar" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-integral">
+  <div class="card">
+    <div class="ctrl"><label>Rectángulos N <b id="in-v"></b></label><input id="in" type="range" min="2" max="60" step="1" value="8"></div>
+    <div class="kpi"><div><small>suma de Riemann de |v|</small><strong id="i-s"></strong></div><div><small>media exacta 2·170/π</small><strong>108,225 V</strong></div><div><small>error</small><strong id="i-err"></strong></div></div>
+    <div class="note">Medio ciclo rectificado de 170 sen(377 t). Cada rectángulo usa el valor en su punto medio.</div>
+  </div>
+  <svg id="g-integral" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-taylor">
+  <div class="card">
+    <div class="ctrl"><label>Términos del polinomio de Taylor de sen x <b id="tn-v"></b></label><input id="tn" type="range" min="1" max="6" step="1" value="2"></div>
+    <div class="ctrl"><label>Ángulo de prueba <b id="tx-v"></b></label><input id="tx" type="range" min="0" max="180" step="1" value="45"></div>
+    <div class="kpi"><div><small>sen x real</small><strong id="t-real"></strong></div><div><small>polinomio</small><strong id="t-pol"></strong></div><div><small>error relativo</small><strong id="t-err"></strong></div></div>
+  </div>
+  <svg id="g-taylor" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-linealizar">
+  <div class="card">
+    <div class="ctrl"><label>Aumento de caudal δq (m³/s) <b id="lq-v"></b></label><input id="lq" type="range" min="0" max="0.8" step="0.05" value="0.1"></div>
+    <div class="kpi"><div><small>nivel final real</small><strong id="li-r"></strong></div><div><small>nivel final lineal</small><strong id="li-l"></strong></div><div><small>error</small><strong id="li-e"></strong></div></div>
+    <div class="note">Tanque dh/dt = (q − 0,5√h)/2, linealizado en h₀ = 4 m (τ = 16 s). Azul: real. Naranja: lineal.</div>
+  </div>
+  <svg id="g-linealizar" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-edo">
+  <div class="card">
+    <div class="ctrl"><label>R (Ω) en v'' + R v' + 4v = 48 <b id="er-v"></b></label><input id="er" type="range" min="0.2" max="8" step="0.1" value="2"></div>
+    <div class="kpi"><div><small>raíces</small><strong id="e-r"></strong></div><div><small>pico</small><strong id="e-p"></strong></div><div><small>sobreimpulso</small><strong id="e-mp"></strong></div></div>
+    <div id="e-msg" class="msg"></div>
+  </div>
+  <svg id="g-edo" viewBox="0 0 420 240"></svg>
+</section>
+<script>
+(() => {
+  const t = new URLSearchParams(location.search).get('theme');
+  if (t === 'light' || t === 'sepia' || t === 'dark') document.documentElement.dataset.theme = t;
+  const $ = id => document.getElementById(id);
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (svg, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; svg.appendChild(e); return e; };
+  const clear = svg => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+  const num = (x, d = 2) => String(Number((Math.abs(x) < 1e-12 ? 0 : x).toFixed(d))).replace('.', ',');
+  const line = (svg, x1, y1, x2, y2, st, w = 1.5, dash) => el(svg, 'line', { x1, y1, x2, y2, stroke: st, 'stroke-width': w, ...(dash ? { 'stroke-dasharray': dash } : {}) });
+  const path = (svg, pts, c, w = 2, fill = 'none') => el(svg, 'path', { d: pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('') + (fill !== 'none' ? 'Z' : ''), fill, stroke: c, 'stroke-width': w });
+  const arrow = (svg, x1, y1, x2, y2, c, w = 2.5) => { line(svg, x1, y1, x2, y2, c, w); const a = Math.atan2(y2 - y1, x2 - x1); el(svg, 'path', { d: `M${x2},${y2} L${x2 - 9 * Math.cos(a - 0.4)},${y2 - 9 * Math.sin(a - 0.4)} L${x2 - 9 * Math.cos(a + 0.4)},${y2 - 9 * Math.sin(a + 0.4)} Z`, fill: c }); };
+  const axes = (g, X, Y, n = 5) => { line(g, 0, Y(0), 420, Y(0), css('--muted'), 1); line(g, X(0), 0, X(0), 260, css('--muted'), 1); for (let k = -n; k <= n; k++) if (k) { el(g, 'text', { x: X(k) - 4, y: Y(0) + 13 }, k); } };
+
+  const plotAxes = (g, X, Y, x0, x1, y0, y1, lx, ly) => { line(g, X(x0), Y(y0), X(x1), Y(y0), css('--muted'), 1); line(g, X(x0), Y(y0), X(x0), Y(y1), css('--muted'), 1); if (lx) el(g, 'text', { x: X(x1) - 40, y: Y(y0) - 6 }, lx); if (ly) el(g, 'text', { x: X(x0) + 6, y: Y(y1) + 12 }, ly); };
+
+  function limite() {
+    const h = 10 ** (+$('lh').value * 1), g = $('g-limite'); clear(g); $('lh-v').textContent = num(h, 4);
+    $('l-sx').textContent = num(Math.sin(h) / h, 6); $('l-e').textContent = num((1 + h) ** (1 / h), 6); const s = 1 + h; $('l-s').textContent = num((s ** 3 - 1) / (s ** 2 - 1), 6);
+    const X = x => 30 + (x + 6) / 12 * 370, Y = y => 200 - y * 140;
+    plotAxes(g, X, Y, -6, 6, 0, 1.3, 'x', 'sen(x)/x');
+    const pts = []; for (let x = -6; x <= 6; x += 0.02) if (Math.abs(x) > 1e-6) pts.push([X(x), Y(Math.sin(x) / x)]); path(g, pts, css('--accent'), 2.3);
+    el(g, 'circle', { cx: X(0), cy: Y(1), r: 5, fill: css('--surface'), stroke: css('--accent'), 'stroke-width': 2 });
+    el(g, 'circle', { cx: X(h), cy: Y(Math.sin(h) / h), r: 4, fill: css('--warn') }); el(g, 'circle', { cx: X(-h), cy: Y(Math.sin(h) / h), r: 4, fill: css('--warn') });
+    line(g, X(-6), Y(1), X(6), Y(1), css('--warn'), 1, '4 4'); el(g, 'text', { x: X(0) + 8, y: Y(1) - 8 }, 'hueco en x = 0; límite = 1');
+  }
+
+  function derivada() {
+    const a = +$('da').value, h = +$('dh').value, g = $('g-derivada'); clear(g);
+    $('da-v').textContent = num(a); $('dh-v').textContent = num(h);
+    const q = t => 3 * t * t + 2 * t, sec = (q(a + h) - q(a)) / h, ex = 6 * a + 2;
+    $('d-sec').textContent = num(sec, 3); $('d-ex').textContent = num(ex, 3);
+    const X = t => 30 + t / 5 * 380, Y = y => 210 - y / 90 * 190;
+    plotAxes(g, X, Y, 0, 5, 0, 90, 't (s)', 'q (C)');
+    const pts = []; for (let t = 0; t <= 5; t += 0.02) pts.push([X(t), Y(q(t))]); path(g, pts, css('--accent'), 2.5);
+    const L = (m, t0, y0) => [[X(0), Y(y0 + m * (0 - t0))], [X(5), Y(y0 + m * (5 - t0))]];
+    const s1 = L(ex, a, q(a)); line(g, s1[0][0], s1[0][1], s1[1][0], s1[1][1], css('--ok'), 1.5, '5 4');
+    const s2 = L(sec, a, q(a)); line(g, s2[0][0], s2[0][1], s2[1][0], s2[1][1], css('--warn'), 2);
+    el(g, 'circle', { cx: X(a), cy: Y(q(a)), r: 5, fill: css('--ok') }); el(g, 'circle', { cx: X(a + h), cy: Y(q(a + h)), r: 5, fill: css('--warn') });
+    el(g, 'text', { x: 40, y: 16 }, 'naranja: secante · verde punteada: tangente');
+  }
+
+  function optimizar() {
+    const RL = +$('or').value, Rth = +$('ot').value, V = 12, g = $('g-optimizar'); clear(g);
+    $('or-v').textContent = num(RL, 1); $('ot-v').textContent = Rth;
+    const P = r => V * V * r / (Rth + r) ** 2, dP = r => V * V * (Rth - r) / (Rth + r) ** 3;
+    $('o-p').textContent = num(P(RL), 3) + ' W'; $('o-dp').textContent = num(dP(RL), 4); $('o-max').textContent = num(P(Rth), 3) + ' W';
+    const Pm = P(Rth) * 1.25, X = r => 30 + r / 40 * 380, Y = p => 210 - p / Pm * 190;
+    plotAxes(g, X, Y, 0, 40, 0, Pm, 'R_L (Ω)', 'P (W)');
+    const pts = []; for (let r = 0.1; r <= 40; r += 0.1) pts.push([X(r), Y(P(r))]); path(g, pts, css('--accent'), 2.5);
+    line(g, X(Rth), Y(0), X(Rth), Y(P(Rth)), css('--ok'), 1, '4 4'); el(g, 'circle', { cx: X(Rth), cy: Y(P(Rth)), r: 5, fill: css('--ok') });
+    const m = dP(RL); line(g, X(RL - 4), Y(P(RL) - 4 * m), X(RL + 4), Y(P(RL) + 4 * m), css('--warn'), 2); el(g, 'circle', { cx: X(RL), cy: Y(P(RL)), r: 5, fill: css('--warn') });
+    el(g, 'text', { x: 40, y: 16 }, 'naranja: tangente; en el máximo es horizontal');
+  }
+
+  function integral() {
+    const N = +$('in').value, g = $('g-integral'); clear(g); $('in-v').textContent = N;
+    const T = 1 / 120, w = 2 * Math.PI * 60, v = t => 170 * Math.abs(Math.sin(w * t));
+    let s = 0; for (let k = 0; k < N; k++) s += v((k + 0.5) * T / N); s /= N;
+    $('i-s').textContent = num(s, 3) + ' V'; $('i-err').textContent = num(s - 2 * 170 / Math.PI, 3) + ' V';
+    const X = t => 30 + t / T * 380, Y = y => 210 - y / 180 * 190;
+    plotAxes(g, X, Y, 0, T, 0, 180, 't', 'v (V)');
+    for (let k = 0; k < N; k++) { const t0 = k * T / N, hgt = v((k + 0.5) * T / N); el(g, 'rect', { x: X(t0), y: Y(hgt), width: X(T / N) - X(0), height: Y(0) - Y(hgt), fill: css('--warn'), 'fill-opacity': 0.35, stroke: css('--warn'), 'stroke-width': 0.6 }); }
+    const pts = []; for (let t = 0; t <= T; t += T / 300) pts.push([X(t), Y(v(t))]); path(g, pts, css('--accent'), 2.5);
+    line(g, X(0), Y(2 * 170 / Math.PI), X(T), Y(2 * 170 / Math.PI), css('--ok'), 1.2, '5 4');
+  }
+
+  function taylor() {
+    const n = +$('tn').value, deg = +$('tx').value, g = $('g-taylor'); clear(g); $('tn-v').textContent = n; $('tx-v').textContent = deg + '°';
+    const P = x => { let s = 0, term = x; for (let k = 0; k < n; k++) { s += term; term *= -x * x / ((2 * k + 2) * (2 * k + 3)); } return s; };
+    const x0 = deg * Math.PI / 180; $('t-real').textContent = num(Math.sin(x0), 5); $('t-pol').textContent = num(P(x0), 5);
+    $('t-err').textContent = Math.abs(Math.sin(x0)) > 1e-9 ? num(Math.abs(P(x0) - Math.sin(x0)) / Math.abs(Math.sin(x0)) * 100, 4) + ' %' : '—';
+    const X = x => 30 + x / (2 * Math.PI) * 380, Y = y => 120 - y * 70;
+    line(g, 30, Y(0), 410, Y(0), css('--muted'), 1); line(g, 30, 10, 30, 230, css('--muted'), 1);
+    const a = [], b = []; for (let x = 0; x <= 2 * Math.PI; x += 0.02) { a.push([X(x), Y(Math.sin(x))]); const p = P(x); if (Math.abs(p) < 1.6) b.push([X(x), Y(p)]); }
+    path(g, a, css('--accent'), 2.5); path(g, b, css('--warn'), 2);
+    line(g, X(x0), 10, X(x0), 230, css('--ok'), 1, '4 4');
+    el(g, 'text', { x: 40, y: 16 }, 'azul: sen x · naranja: Taylor con ' + n + ' término(s)');
+  }
+
+  function linealizar() {
+    const dq = +$('lq').value, g = $('g-linealizar'); clear(g); $('lq-v').textContent = num(dq, 2);
+    const q0 = 1, h0 = 4, hr = ((q0 + dq) / 0.5) ** 2, hl = h0 + 8 * dq;
+    $('li-r').textContent = num(hr, 3) + ' m'; $('li-l').textContent = num(hl, 3) + ' m'; $('li-e').textContent = num(Math.abs(hr - hl), 3) + ' m';
+    const Tm = 120, X = t => 30 + t / Tm * 380, Y = h => 210 - (h - 3.8) / (Math.max(hr, hl) + 0.3 - 3.8) * 190;
+    plotAxes(g, X, Y, 0, Tm, 3.8, Math.max(hr, hl) + 0.3, 't (s)', 'h (m)');
+    let h = h0, d = 0; const a = [[X(0), Y(h)]], b = [[X(0), Y(h0)]];
+    for (let t = 0; t < Tm; t += 0.1) { h += 0.1 * (q0 + dq - 0.5 * Math.sqrt(h)) / 2; d += 0.1 * (-d / 16 + 0.5 * dq); a.push([X(t + 0.1), Y(h)]); b.push([X(t + 0.1), Y(h0 + d)]); }
+    path(g, a, css('--accent'), 2.5); path(g, b, css('--warn'), 2);
+  }
+
+  function edo() {
+    const R = +$('er').value, g = $('g-edo'); clear(g); $('er-v').textContent = num(R, 1);
+    let v = 0, dv = 0, peak = 0, tp = 0; const pts = [], dt = 0.002;
+    for (let t = 0; t <= 10; t += dt) { const a = 48 - R * dv - 4 * v; dv += a * dt; v += dv * dt; if (v > peak) { peak = v; tp = t; } pts.push([t, v]); }
+    const disc = R * R - 16; $('e-r').textContent = disc >= 0 ? `${num((-R + Math.sqrt(disc)) / 2)} y ${num((-R - Math.sqrt(disc)) / 2)}` : `${num(-R / 2)} ± ${num(Math.sqrt(-disc) / 2)}j`;
+    const over = Math.max(0, peak / 12 - 1) * 100; $('e-p').textContent = num(peak, 2) + ' V'; $('e-mp').textContent = num(over, 1) + ' %';
+    const m = $('e-msg'); m.className = 'msg ' + (disc < 0 ? 'warn' : 'ok'); m.textContent = disc < 0 ? 'Subamortiguado: sobrepasa los 12 V y oscila.' : (Math.abs(disc) < 0.05 ? 'Amortiguamiento crítico.' : 'Sobreamortiguado: llega sin sobrepasar.');
+    const X = t => 30 + t / 10 * 380, Y = y => 210 - y / 22 * 190;
+    plotAxes(g, X, Y, 0, 10, 0, 22, 't (s)', 'v (V)');
+    line(g, X(0), Y(12), X(10), Y(12), css('--ok'), 1, '5 4');
+    path(g, pts.filter((_, i) => i % 5 === 0).map(([t, y]) => [X(t), Y(Math.min(y, 22))]), css('--accent'), 2.5);
+  }
+
+  const views = { limite, derivada, optimizar, integral, taylor, linealizar, edo };
+  function show(name) {
+    if (!views[name]) name = 'limite';
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'v-' + name));
+    views[name]();
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { history.replaceState(null, '', '#' + b.dataset.tab); show(b.dataset.tab); }));
+  document.querySelectorAll('input[type="range"]').forEach(inp => inp.addEventListener('input', () => views[inp.closest('.view').id.slice(2)]()));
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # Módulo 3: Magnetismo e inductores: Biot-Savart, Faraday y v = L di/dt
 
 **Vienes de:** [Circuitos, módulo 10](/curso/electronica-i/2) — ya dominas capacitores y almacenamiento electrostático.
-**Necesitas:** Derivada e integral ([Cálculo, módulos 2 y 6](/curso/calculo/6)).
+**Necesitas:** Derivada e integral ([Cálculo, capítulo 3](/curso/calculo/3)).
 **Al terminar podrás:**
 - Calcular el campo magnético \(B\) generado por corrientes mediante la ley de Biot-Savart (incluida la captura real).
 - Deducir \(v_L = L\frac{di_L}{dt}\) desde la ley de Faraday y calcular la inductancia \(L = N^2\mu A/\ell\) de un solenoide.

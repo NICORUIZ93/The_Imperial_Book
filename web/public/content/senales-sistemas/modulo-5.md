@@ -1,7 +1,7 @@
 # Módulo 5: Transformada de Laplace: definición y pares básicos
 
 **Vienes de:** [Señales y Sistemas, módulo 4](/curso/senales-sistemas/4).
-**Necesitas:** Integrales impropias ([Cálculo, módulo 9](/curso/calculo/9)) e integral cíclica ([Cálculo, módulo 7](/curso/calculo/7)).
+**Necesitas:** Integrales impropias ([Cálculo, capítulo 5](/curso/calculo/5)) e integral cíclica ([Cálculo, capítulo 4](/curso/calculo/4)).
 **Al terminar podrás:**
 - Definir la transformada unilateral de Laplace \(\mathcal{L}\{f(t)\}\) y su región de convergencia (ROC).
 - **Deducir desde la integral** todos los pares básicos: \(\delta(t)\), \(u(t)\), \(e^{-at}\), \(t\), \(\operatorname{sen}(\omega t)\) y \(\cos(\omega t)\).
@@ -17,11 +17,11 @@ La **Transformada unilateral de Laplace** convierte funciones del tiempo \(f(t)\
 \boxed{\,F(s) = \mathcal{L}\{f(t)\} = \int_{0^-}^{\infty} f(t)\,e^{-st}\,dt\,}
 \]
 
-Usando las integrales impropias que demostramos en [Cálculo, módulo 9](/curso/calculo/9) (con \(s = \sigma + j\omega\) y exponencial real decreciente):
+Usando las integrales impropias que demostramos en [Cálculo, capítulo 5](/curso/calculo/5) (con \(s = \sigma + j\omega\) y exponencial real decreciente):
 1. **Impulso \(\delta(t)\):** por muestreo en \(t=0\), \(\int_{0^-}^\infty \delta(t)e^{-st}\,dt = e^0 = \mathbf{1}\).
 2. **Escalón \(u(t)\):** \(\int_0^\infty 1\cdot e^{-st}\,dt = \mathbf{\dfrac{1}{s}}\) (\(\operatorname{Re}(s) > 0\)).
 3. **Exponencial \(e^{-at}u(t)\):** \(\int_0^\infty e^{-(s+a)t}\,dt = \mathbf{\dfrac{1}{s+a}}\) (\(\operatorname{Re}(s) > -a\)).
-4. **Rampa \(t\,u(t)\):** demostrada por partes en [Cálculo, módulo 9](/curso/calculo/9): \(\mathbf{\dfrac{1}{s^2}}\) (\(\operatorname{Re}(s) > 0\)).
+4. **Rampa \(t\,u(t)\):** demostrada por partes en [Cálculo, capítulo 5](/curso/calculo/5): \(\mathbf{\dfrac{1}{s^2}}\) (\(\operatorname{Re}(s) > 0\)).
 5. **\(\cos(\omega t)\) y \(\operatorname{sen}(\omega t)\):** por Euler, \(\cos(\omega t) = \frac{e^{j\omega t}+e^{-j\omega t}}{2}\):
 
 \[

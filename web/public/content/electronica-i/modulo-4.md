@@ -1,7 +1,7 @@
 # Módulo 4: Circuitos de primer orden RC y RL
 
 **Vienes de:** [Circuitos, módulo 11](/curso/electronica-i/3) — ya conoces las ecuaciones de \(C\) y \(L\) y su continuidad.
-**Necesitas:** EDO de primer orden ([Cálculo, módulo 12](/curso/calculo/12)) y Thévenin ([Módulo 8](/curso/circuitos-i/9)).
+**Necesitas:** EDO de primer orden ([Cálculo, capítulo 7](/curso/calculo/7)) y Thévenin ([Módulo 8](/curso/circuitos-i/9)).
 **Al terminar podrás:**
 - Plantear la EDO de un circuito RC o RL desde Kirchhoff y deducir \(\tau = R_{\text{th}} C\) y \(\tau = L / R_{\text{th}}\).
 - Deducir la respuesta completa \(x(t) = x(\infty) + [x(0^+) - x(\infty)]e^{-t/\tau}\).
@@ -28,7 +28,7 @@ Si ahora miramos un **inductor** \(L\) conectado a \((V_{\text{th}}, R_{\text{th
 V_{\text{th}} = R_{\text{th}} i_L + L \frac{di_L}{dt} \iff \left(\frac{L}{R_{\text{th}}}\right)\frac{di_L}{dt} + i_L = \frac{V_{\text{th}}}{R_{\text{th}}}
 \]
 
-¡Ambas ecuaciones tienen exactamente la forma estándar \(\tau \frac{dx}{dt} + x = K\) que resolvimos desde cero en [Cálculo, módulo 12](/curso/calculo/12)! Por comparación directa se leen las **constantes de tiempo** y la solución universal:
+¡Ambas ecuaciones tienen exactamente la forma estándar \(\tau \frac{dx}{dt} + x = K\) que resolvimos desde cero en [Cálculo, capítulo 7](/curso/calculo/7)! Por comparación directa se leen las **constantes de tiempo** y la solución universal:
 
 \[
 \boxed{\,\tau_{RC} = R_{\text{th}} C, \qquad \tau_{RL} = \frac{L}{R_{\text{th}}}, \qquad x(t) = x(\infty) + \bigl[x(0^+) - x(\infty)\bigr]e^{-t/\tau}\,}
@@ -215,7 +215,7 @@ Un alumno calculó \(\tau = R C\) usando \(R_1\) en lugar de \(R_{\text{th}}\) v
 | Fórmula | Significado | Dónde se dedujo |
 |---|---|---|
 | \(\tau_{RC} = R_{\text{th}}C,\; \tau_{RL} = L/R_{\text{th}}\) | Constantes de tiempo | Tema 1 |
-| \(x(t) = x(\infty) + [x(0^+)-x(\infty)]e^{-t/\tau}\) | Respuesta completa de 1.er orden | [Cálculo, módulo 12](/curso/calculo/12) |
+| \(x(t) = x(\infty) + [x(0^+)-x(\infty)]e^{-t/\tau}\) | Respuesta completa de 1.er orden | [Cálculo, capítulo 7](/curso/calculo/7) |
 
 ## Bibliografía
 - Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 7.

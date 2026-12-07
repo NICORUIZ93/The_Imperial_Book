@@ -1,7 +1,7 @@
 # Módulo 3: Potencia en AC: media, eficaz, compleja y factor de potencia
 
 **Vienes de:** [Circuitos, módulo 15](/curso/circuitos-ii/2) — ya resuelves circuitos AC con fasores.
-**Necesitas:** Valor RMS ([Cálculo, módulo 6](/curso/calculo/6)) e identidades trigonométricas ([Matemáticas Base, capítulo 8](/curso/matematicas-base/8)).
+**Necesitas:** Valor RMS ([Cálculo, capítulo 3](/curso/calculo/3)) e identidades trigonométricas ([Matemáticas Base, capítulo 8](/curso/matematicas-base/8)).
 **Al terminar podrás:**
 - Deducir la potencia media \(P = V_{\text{rms}} I_{\text{rms}} \cos(\theta_v - \theta_i)\) desde \(p(t) = v(t)i(t)\).
 - Construir el triángulo de potencias (\(S = P + jQ\)) y corregir el factor de potencia.
@@ -21,7 +21,7 @@ Si \(v(t) = V_m\cos(\omega t + \theta_v)\) e \(i(t) = I_m\cos(\omega t + \theta_
 p(t) = \frac{V_m I_m}{2}\cos(\theta_v - \theta_i) + \frac{V_m I_m}{2}\cos(2\omega t + \theta_v + \theta_i)
 \]
 
-El segundo término oscila al doble de la frecuencia con promedio cero. Como \(V_{\text{rms}} = V_m/\sqrt{2}\) e \(I_{\text{rms}} = I_m/\sqrt{2}\) ([Cálculo, módulo 6](/curso/calculo/6)), el primer término es la **potencia media (activa)** \(P\), que junto con la **potencia reactiva** \(Q\) forma la **potencia compleja** \(\mathbf{S} = \mathbf{V}_{\text{rms}}\mathbf{I}_{\text{rms}}^*\):
+El segundo término oscila al doble de la frecuencia con promedio cero. Como \(V_{\text{rms}} = V_m/\sqrt{2}\) e \(I_{\text{rms}} = I_m/\sqrt{2}\) ([Cálculo, capítulo 3](/curso/calculo/3)), el primer término es la **potencia media (activa)** \(P\), que junto con la **potencia reactiva** \(Q\) forma la **potencia compleja** \(\mathbf{S} = \mathbf{V}_{\text{rms}}\mathbf{I}_{\text{rms}}^*\):
 
 \[
 \boxed{\,\mathbf{S} = P + jQ, \qquad P = V_{\text{rms}} I_{\text{rms}}\cos\theta, \qquad Q = V_{\text{rms}} I_{\text{rms}}\operatorname{sen}\theta, \qquad \text{fp} = \cos\theta = \frac{P}{\lvert\mathbf{S}\rvert}\,}

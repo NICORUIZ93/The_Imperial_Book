@@ -1,7 +1,7 @@
 # Módulo 7: Transformada inversa de Laplace
 
 **Vienes de:** [Señales y Sistemas, módulo 6](/curso/senales-sistemas/6).
-**Necesitas:** Fracciones parciales ([Cálculo, módulo 8](/curso/calculo/8)).
+**Necesitas:** Fracciones parciales ([Cálculo, capítulo 4](/curso/calculo/4)).
 **Al terminar podrás:**
 - Invertir funciones racionales \(F(s)\) con polos reales distintos, repetidos y complejos conjugados.
 - Usar el método de cubrimiento y completar el cuadrado con precisión.
@@ -22,7 +22,7 @@ Cuando queda un factor cuadrático irreducible \(s^2 + bs + c\) en el denominado
 Ya despejaste \(Y(s)\) en Laplace; ahora necesitas volver al tiempo \(y(t)\) cuando hay polos repetidos o complejos.
 
 Para volver de \(F(s)\) al tiempo \(f(t) = \mathcal{L}^{-1}\{F(s)\}\), descomponemos \(F(s)\) en fracciones simples cuyas inversas ya conocemos:
-1. **Polos reales distintos:** \(\frac{A}{s+a} \leftrightarrow A e^{-at} u(t)\), hallando \(A\) por **cubrimiento** ([Cálculo, módulo 8](/curso/calculo/8)).
+1. **Polos reales distintos:** \(\frac{A}{s+a} \leftrightarrow A e^{-at} u(t)\), hallando \(A\) por **cubrimiento** ([Cálculo, capítulo 4](/curso/calculo/4)).
 2. **Polos repetidos:** \(\frac{B}{(s+a)^2} \leftrightarrow B t e^{-at} u(t)\) (por desplazamiento en \(s\) de \(1/s^2\)).
 3. **Polos complejos conjugados:** completamos el cuadrado en el denominador como \((s+\alpha)^2 + \omega_d^2\) y separamos el numerador en múltiplo de \((s+\alpha)\) (coseno amortiguado) más constante (seno amortiguado).
 

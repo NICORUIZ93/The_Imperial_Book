@@ -1,177 +1,379 @@
-# Módulo 4: Aplicaciones de la derivada
+# Módulo 4: Técnicas de integración
 
-**Vienes de:** [Cálculo, módulo 3](/curso/calculo/3) — ya derivas cualquier función elemental.
-**Necesitas:** Reglas de derivación ([Módulo 3](/curso/calculo/3)).
+No todas las integrales salen con la tabla. Sustitución, partes, potencias trigonométricas y fracciones parciales son las técnicas que más usarás, y las fracciones parciales son exactamente el método para invertir la transformada de Laplace en Control. Cierra con el **Taller 4**: descomponer funciones de transferencia en fracciones parciales.
+
 **Al terminar podrás:**
-- Resolver problemas de tasas relacionadas y optimización (incluyendo máxima transferencia de potencia).
-- Aplicar la Regla de L'Hôpital en límites \(0/0\) e \(\infty/\infty\).
-- Aproximar funciones no lineales mediante linealización local (base de linealización en Ogata).
+- Deducir y aplicar la sustitución (\(u = g(x)\)) como inversa de la regla de la cadena.
+- Deducir y aplicar la integración por partes como inversa de la regla del producto.
+- Resolver integrales cíclicas de la forma \(\int e^{at}\cos(bt)\,dt\) (clave para Laplace).
+- Integrar potencias de seno y coseno mediante identidades pitagóricas y de ángulo doble.
+- Resolver integrales con radicales \(\sqrt{a^2 - x^2}\) mediante sustitución trigonométrica.
+- Descomponer fracciones racionales por **fracciones parciales** (incluido el método de cubrimiento de Heaviside, base de la inversa de Laplace).
 
-### Tema 1: Tasas relacionadas · Básico · 25 min
+## Aprende construyendo
 
-**Fundamento teórico:** En tasas relacionadas varias magnitudes cambian simultáneamente respecto al tiempo \(t\) porque están atadas por una ley geométrica o física (Pitágoras, volumen de un cono, ley de Ohm). El error fatal es sustituir datos instantáneos *antes* de derivar: primero escribes la ecuación general válida para todo \(t\), luego derivas respecto a \(t\) con regla de la cadena y solo al final evalúas el instante concreto.
+### Tema 1: Sustitución deducida de la regla de la cadena · Básico · 30 min
+
+**Fundamento teórico:** La integración por sustitución (\(u = g(x)\), \(du = g'(x)\,dx\)) es exactamente la regla de la cadena leída al revés. Solo funciona limpiamente cuando el integrando contiene tanto la función compuesta \(f(g(x))\) como la derivada interna \(g'(x)\) (salvo factores constantes). Si sobra una \(x\) sin cancelar, se requiere otra técnica como integración por partes.
 
 #### Problema de apertura
-Tienes una fuente de \(24\,\text{V}\) con resistencia interna \(R_{\text{th}} = 6\,\Omega\). ¿Qué resistencia de carga \(R_L\) extrae la máxima potencia posible?
+Necesitas calcular \(\int t\,e^{-st}\,dt\) para la Transformada de Laplace, pero ninguna sustitución simple elimina la \(t\). ¿Cómo la resuelves?
 
-#### Idea intuitiva
-Si dos variables \(x(t)\) e \(y(t)\) están conectadas por una ecuación geométrica o física, derivar ambos lados respecto al tiempo \(t\) mediante la regla de la cadena relaciona sus velocidades de cambio \(\frac{dx}{dt}\) y \(\frac{dy}{dt}\).
+Si \(F'(u) = f(u)\) y \(u = g(x)\), por la regla de la cadena \(\frac{d}{dx}[F(g(x))] = f(g(x))\,g'(x)\). Integrando ambos lados, si escribimos \(du = g'(x)\,dx\):
 
-### Tema 2: Máximos, mínimos y problemas de optimización · Intermedio · 40 min
+\[
+\boxed{\,\int f(g(x))\,g'(x)\,dx = \int f(u)\,du = F(u) + C\,}
+\]
 
-#### Idea intuitiva
-En un máximo o mínimo suave interior, la recta tangente es horizontal: \(f'(x) = 0\) (**punto crítico**). Si \(f''(x) < 0\) la curva es cóncava hacia abajo (máximo local); si \(f''(x) > 0\) es cóncava hacia arriba (mínimo local).
+#### Ejemplo resuelto 1.1: Sustitución definida
+Calcula \(\int_0^1 x\,e^{x^2}\,dx\).
 
-![Máxima transferencia de potencia y linealización](/content/figures/calculo/m04-optimizacion-lineal.svg)
+**Solución paso a paso:** Sea \(u = x^2 \implies du = 2x\,dx \implies x\,dx = \frac{du}{2}\). Nuevos límites: \(x=0 \to u=0\); \(x=1 \to u=1\):
 
-#### Ejemplo resuelto 2.1: Máxima transferencia de potencia en una carga \(R_L\)
-Una fuente de voltaje \(V_{\text{th}}\) con resistencia interna \(R_{\text{th}}\) alimenta una carga \(R_L\). La potencia entregada a la carga es \(P(R_L) = \dfrac{V_{\text{th}}^2 R_L}{(R_{\text{th}} + R_L)^2}\). Halla qué valor de \(R_L > 0\) maximiza la potencia.
+\[
+\int_0^1 e^u \frac{du}{2} = \frac{1}{2}\bigl[e^u\bigr]_0^1 = \mathbf{\frac{e - 1}{2} \approx 0.859}
+\]
 
-**Solución paso a paso:** Derivamos \(P(R_L)\) respecto a \(R_L\) con la regla del cociente e igualamos a \(0\):
+### Tema 2: Integración por partes deducida de la regla del producto · Intermedio · 35 min
+
+Partimos de la regla del producto \(\frac{d}{dx}(uv) = u\frac{dv}{dx} + v\frac{du}{dx}\) e integramos ambos lados:
 
 \[
 \begin{aligned}
-\frac{dP}{dR_L} &= V_{\text{th}}^2 \frac{1\cdot(R_{\text{th}} + R_L)^2 - R_L \cdot 2(R_{\text{th}} + R_L)}{(R_{\text{th}} + R_L)^4} \\
-&= V_{\text{th}}^2 \frac{(R_{\text{th}} + R_L)\bigl[(R_{\text{th}} + R_L) - 2R_L\bigr]}{(R_{\text{th}} + R_L)^4} = V_{\text{th}}^2 \frac{R_{\text{th}} - R_L}{(R_{\text{th}} + R_L)^3} = 0
+uv &= \int u\,dv + \int v\,du \implies \boxed{\,\int u\,dv = uv - \int v\,du\,}
 \end{aligned}
 \]
 
-Como \(V_{\text{th}} \neq 0\), el numerador se anula únicamente cuando \(\boxed{\,R_L = R_{\text{th}}\,}\). Para \(R_L < R_{\text{th}}\), \(dP/dR_L > 0\) (crece); para \(R_L > R_{\text{th}}\), \(dP/dR_L < 0\) (decrece), confirmando un **máximo absoluto**.
+#### Ejemplo resuelto 2.1: Base de la Transformada de Laplace de \(t\)
+Calcula \(\int t\,e^{-st}\,dt\) (\(s > 0\)).
 
-### Tema 3: Regla de L'Hôpital · Intermedio · 25 min
-
-**Fundamento teórico:** Cuando \(\lim_{x\to a} f(x)/g(x)\) produce \(0/0\) o \(\infty/\infty\), ambas funciones se anulan o divergen juntas; la razón límite depende de qué función cambia más rápido cerca de \(a\), es decir, del cociente de sus pendientes \(f'(x)/g'(x)\). La regla de L'Hôpital es inválida si el cociente inicial no es indeterminado (por ejemplo, aplicarla a \(2/0\) o \(1/1\) da resultados falsos).
-
-Cuando un límite \(\lim_{x\to a} \frac{f(x)}{g(x)}\) produce una forma indeterminada \(\frac{0}{0}\) o \(\frac{\infty}{\infty}\), la razón entre los cambios instantáneos coincide con la razón de derivadas (si el límite derecho existe):
+**Solución paso a paso:** Elegimos \(u = t\) (\(du = dt\)) y \(dv = e^{-st}\,dt\) (\(v = -\frac{1}{s}e^{-st}\)):
 
 \[
-\boxed{\,\lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)}\,}
+\begin{aligned}
+\int t\,e^{-st}\,dt &= -\frac{t}{s}e^{-st} - \int \left(-\frac{1}{s}e^{-st}\right) dt \\
+&= -\frac{t}{s}e^{-st} - \frac{1}{s^2}e^{-st} + C = \mathbf{-e^{-st}\left(\frac{t}{s} + \frac{1}{s^2}\right) + C}
+\end{aligned}
 \]
 
-### Tema 4: Aproximación lineal (linealización) y diferenciales · Intermedio · 25 min
+#### Guía práctica: cómo elegir \(u\) y \(dv\) (regla ILATE)
+Cuando aplicas \(\int u\,dv = uv - \int v\,du\), el objetivo es que la nueva integral \(\int v\,du\) sea **más sencilla** que la original. El orden de prioridad para elegir \(u\) (lo que vas a derivar) es: **I**nversas trigonométricas, **L**ogaritmos (\(\ln x\)), **A**lgebraicas (\(x, t^2\)), **T**rigonométricas (\(\operatorname{sen}, \cos\)), **E**xponenciales (\(e^{at}\)).
+- En \(\int t e^{-st}dt\): Algebraica (\(t\)) gana a Exponencial, así que \(u = t\) (desaparece al derivar).
+- En \(\int \ln x\,dx\): Logaritmo gana a \(1\cdot dx\), así que \(u = \ln x\) y \(dv = dx\).
 
-**Fundamento teórico:** Toda función derivable en \(x=a\) es localmente plana cuando haces zoom suficiente: su mejor aproximación lineal es la recta tangente \(L(x) = f(a) + f'(a)(x-a)\). Esta misma idea fundamenta los diferenciales \(dy = f'(a)\,dx\) para estimar propagación de errores experimentales y la linealización de sistemas físicos no lineales en Control.
+### Tema 3: Integrales cíclicas e^{at} cos(bt) · Intermedio · 35 min
 
-Cerca de un punto de operación \(x_0\), la curva \(f(x)\) se confunde con su recta tangente (**linealización**):
+**Fundamento teórico:** Integrales como \(I = \int e^{at}\cos(bt)\,dt\) aparecen constantemente en circuitos RLC subamortiguados y en transformadas de Laplace. Al aplicar integración por partes **dos veces** conservando la misma elección de \(u\) (exponencial o trigonométrica en ambas rondas), reaparece la integral original \(I\) con signo opuesto, permitiéndote despejar \(I\) algebraicamente.
+
+Al integrar \(I = \int e^{at}\cos(bt)\,dt\) por partes dos veces seguidas, reaparece \(I\) en el lado derecho; despejándolo algebraicamente obtenemos:
 
 \[
-\boxed{\,f(x) \approx L(x) = f(x_0) + f'(x_0)(x - x_0)\,}
+\boxed{\,\int e^{at}\cos(bt)\,dt = \frac{e^{at}\bigl(a\cos bt + b\operatorname{sen} bt\bigr)}{a^2 + b^2} + C\,}
 \]
 
-### Tema 5: Ejercicios propuestos · Aplicación · 60 min
+### Tema 4: Integrales de potencias de seno y coseno · Básico · 25 min
+
+**Fundamento teórico:** Para integrar productos \(\int \sin^m x \cos^n x\,dx\), la paridad de los exponentes dicta la estrategia: si al menos un exponente es **impar**, separas un factor para formar \(du\) y conviertes el resto con \(\sin^2 x + \cos^2 x = 1\). Si ambos exponentes son **pares**, usas identidades de ángulo mitad (\(\sin^2 x = \frac{1-\cos 2x}{2}\)) para reducir el grado.
+
+#### Problema de apertura
+Para invertir una Transformada de Laplace aparece \(\int \frac{5s+7}{(s+1)(s+3)}\,ds\). ¿Cómo partes esa fracción en dos fracciones simples?
+
+Si el exponente es impar (ej. \(\int \operatorname{sen}^3 x\,dx\)), apartamos un factor \(\operatorname{sen} x\,dx\) y cambiamos \(\operatorname{sen}^2 x = 1 - \cos^2 x\) para sustituir \(u = \cos x\). Si ambos son pares, usamos las identidades de ángulo doble: \(\operatorname{sen}^2 x = \frac{1-\cos 2x}{2}\) y \(\cos^2 x = \frac{1+\cos 2x}{2}\).
+
+### Tema 5: Sustitución trigonométrica · Intermedio · 30 min
+
+**Fundamento teórico:** Cuando aparecen raíces cuadradas como \(\sqrt{a^2-x^2}\), \(\sqrt{a^2+x^2}\) o \(\sqrt{x^2-a^2}\), ninguna sustitución algebraica simple elimina la raíz. Asociar la expresión al teorema de Pitágoras en un triángulo rectángulo (\(x = a\sin\theta\), \(a\tan\theta\) o \(a\sec\theta\)) convierte el binomio bajo el radical en un cuadrado perfecto y elimina la raíz.
+
+Para eliminar \(\sqrt{a^2 - x^2}\), aprovechamos \(1 - \operatorname{sen}^2\theta = \cos^2\theta\) haciendo \(x = a\operatorname{sen}\theta\), \(dx = a\cos\theta\,d\theta\). Para \(\sqrt{a^2 + x^2}\) usamos \(x = a\tan\theta\) (\(1+\tan^2\theta = \sec^2\theta\)).
+
+### Tema 6: Fracciones parciales: factores lineales distintos (método de cubrimiento) · Intermedio · 35 min
+
+#### Idea y método de Heaviside (cubrimiento)
+Si tenemos una fracción propia \(\frac{P(s)}{(s - p_1)(s - p_2)}\) con raíces distintas, siempre puede escribirse como \(\frac{A}{s - p_1} + \frac{B}{s - p_2}\). Para hallar \(A\) sin resolver sistemas largos, **multiplicamos ambos lados por \((s - p_1)\)** y evaluamos en \(s = p_1\):
+
+\[
+\begin{aligned}
+\frac{P(s)}{s - p_2} &= A + B\frac{s - p_1}{s - p_2} \xrightarrow{s = p_1} \boxed{\,A = \left.\frac{P(s)}{s - p_2}\right|_{s = p_1}\,}
+\end{aligned}
+\]
+
+Es decir: **tapamos** (cubrimos) el factor \((s - p_1)\) en el denominador original y evaluamos lo que queda en \(s = p_1\).
+
+#### Ejemplo resuelto 3.1: Descomposición por cubrimiento e integración
+Calcula \(\int \dfrac{5s + 7}{(s + 1)(s + 3)}\,ds\).
+
+**Solución paso a paso:**
+
+\[
+\begin{aligned}
+A &= \left.\frac{5s + 7}{s + 3}\right|_{s = -1} = \frac{-5 + 7}{-1 + 3} = \frac{2}{2} = 1 \\
+B &= \left.\frac{5s + 7}{s + 1}\right|_{s = -3} = \frac{-15 + 7}{-3 + 1} = \frac{-8}{-2} = 4 \\
+\int \left(\frac{1}{s + 1} + \frac{4}{s + 3}\right) ds &= \mathbf{\ln\lvert s + 1\rvert + 4\ln\lvert s + 3\rvert + C}
+\end{aligned}
+\]
+
+#### Por qué aparecen varios términos en factores repetidos e irreducibles
+Si el denominador tiene \((s + 1)^2\), no basta poner \(\frac{A}{s+1}\) porque al sumar seguiría teniendo denominador de grado 1. Necesitas \(\frac{A_1}{s+1} + \frac{A_2}{(s+1)^2}\) para cubrir todos los numeradores posibles de grado 1.
+Y cuando un factor cuadrático \(s^2 + bs + c\) tiene discriminante \(b^2 - 4c < 0\), no tiene raíces reales; por eso su numerador debe ser lineal (\(Ms + N\)), y se resuelve completando el cuadrado ([Matemáticas Base, capítulo 5](/curso/matematicas-base/5)) para separar un término de tipo \(\ln\) y otro de tipo \(\arctan\).
+
+### Tema 7: Factores repetidos y cuadráticos irreducibles · Intermedio · 30 min
+
+**Fundamento teórico:** Todo polinomio real se factoriza en factores lineales \((x-r)^k\) y cuadráticos irreducibles \((ax^2+bx+c)^m\). Un factor lineal repetido de multiplicidad \(k\) exige \(k\) fracciones con potencias crecientes desde \(1\) hasta \(k\); un cuadrático irreducible exige numerador lineal \(Ax+B\) porque su grado es 2.
+
+- Por cada factor lineal repetido \((s - p)^m\) incluimos \(m\) términos: \(\frac{A_1}{s-p} + \frac{A_2}{(s-p)^2} + \dots + \frac{A_m}{(s-p)^m}\).
+- Por cada factor cuadrático irreducible \(s^2 + bs + c\) (\(\Delta < 0\)) incluimos \(\frac{Ms + N}{s^2 + bs + c}\), que se integra completando el cuadrado hacia \(\ln\) y \(\arctan\).
+
+## Taller 4: Fracciones parciales de funciones de transferencia
+
+> **Qué vas a resolver:** descomponer funciones racionales en fracciones parciales, que es el paso central para volver del dominio de Laplace al tiempo en Control, y calcular por partes dos integrales que reaparecen en la transformada de Laplace.
+> **Tiempo:** 60 min · **Probado con:** Python 3 y SymPy. Las salidas son reales.
+
+### Paso 0. Por qué importa
+
+En Control, la respuesta de un sistema suele llegar como un cociente de polinomios en \(s\), por ejemplo \(Y(s) = \frac{s + 3}{(s + 1)(s + 2)}\). Para saber qué hace en el tiempo, se parte en fracciones simples \(\frac{A}{s + a}\), y cada una corresponde a una exponencial \(Ae^{-at}\). Sin fracciones parciales no hay transformada inversa.
+
+### Paso 1. Factores lineales distintos, por cubrimiento (a mano)
+
+\[
+\frac{s + 3}{(s + 1)(s + 2)} = \frac{A}{s + 1} + \frac{B}{s + 2}
+\]
+
+- \(A\): tapa \((s + 1)\) y evalúa el resto en \(s = -1\): \(A = \frac{-1 + 3}{-1 + 2} = 2\).
+- \(B\): tapa \((s + 2)\) y evalúa en \(s = -2\): \(B = \frac{-2 + 3}{-2 + 1} = -1\).
+
+\[
+Y(s) = \frac{2}{s + 1} - \frac{1}{s + 2} \quad\longrightarrow\quad y(t) = 2e^{-t} - e^{-2t}
+\]
+
+### Paso 2. Respuesta al escalón de un sistema de segundo orden (a mano)
+
+\[
+\frac{1}{s(s + 1)(s + 2)} = \frac{A}{s} + \frac{B}{s + 1} + \frac{C}{s + 2}
+\]
+
+Por cubrimiento: \(A = \frac{1}{(1)(2)} = \frac{1}{2}\), \(B = \frac{1}{(-1)(1)} = -1\), \(C = \frac{1}{(-2)(-1)} = \frac{1}{2}\). El término \(\frac{1/2}{s}\) es el **valor final** (0,5) y los otros dos son el transitorio que se apaga.
+
+### Paso 3. Dos integrales por partes (a mano)
+
+- \(\int_0^\infty te^{-t}\,dt\): con \(u = t\), \(dv = e^{-t}dt\): \(\left[-te^{-t}\right]_0^\infty + \int_0^\infty e^{-t}dt = 0 + 1 = 1\).
+- \(\int_0^\infty e^{-t}\cos 2t\,dt\): es una integral cíclica (aparece de nuevo tras dos veces por partes). Despejándola sale \(\frac{1}{1 + 4} = \frac{1}{5}\).
+
+### Paso 4. Comprueba con SymPy
+
+**Archivo:** `taller4.py`
+
+```python
+import sympy as sp
+
+s = sp.symbols("s")
+t = sp.symbols("t", positive=True)
+Y1 = (s + 3) / ((s + 1) * (s + 2))
+Y2 = 1 / (s * (s + 1) * (s + 2))
+print("1)", Y1, "=", sp.apart(Y1, s))
+print("2)", Y2, "=", sp.apart(Y2, s))
+print("3) ∫0^∞ t e^(-t) dt =", sp.integrate(t * sp.exp(-t), (t, 0, sp.oo)))
+print("4) ∫0^∞ e^(-t) cos(2t) dt =", sp.integrate(sp.exp(-t) * sp.cos(2 * t), (t, 0, sp.oo)))
+print("5) ∫ sen²(t) dt =", sp.integrate(sp.sin(t) ** 2, t))
+```
+
+```bash
+python3 taller4.py
+```
+
+**Salida real:**
+```text
+1) (s + 3)/((s + 1)*(s + 2)) = -1/(s + 2) + 2/(s + 1)
+2) 1/(s*(s + 1)*(s + 2)) = 1/(2*(s + 2)) - 1/(s + 1) + 1/(2*s)
+3) ∫0^∞ t e^(-t) dt = 1
+4) ∫0^∞ e^(-t) cos(2t) dt = 1/5
+5) ∫ sen²(t) dt = t/2 - sin(t)*cos(t)/2
+```
+
+`sp.apart` hace las fracciones parciales. El orden de los términos puede variar respecto al tuyo; lo que importa son los coeficientes.
+
+### Si algo falla
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| \(A = 1\) en el Paso 1 | Evaluaste en \(s = 1\) | Se evalúa donde se anula el factor tapado: \(s = -1\). |
+| Los coeficientes no reconstruyen la función | Error de signo | Suma las fracciones con denominador común y compara con la original. |
+| `apart` deja algo sin descomponer | El denominador tiene un cuadrático sin raíces reales | Es correcto: queda un término \(\frac{Ms + N}{s^2 + bs + c}\) (Tema de cuadráticos irreducibles). |
+
+### Retos para afianzar
+
+1. Descompón \(\frac{5}{(s + 1)(s + 6)}\) a mano y con `apart`.
+2. Descompón \(\frac{1}{s(s^2 + 2s + 5)}\). ¿Qué forma tiene el término cuadrático y qué respuesta en el tiempo producirá?
+3. Comprueba con SymPy que \(\int_0^\infty t^2e^{-t}dt = 2\) y adivina \(\int_0^\infty t^ne^{-t}dt\).
+
+## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Halla los máximos y mínimos locales de \(f(x) = x^3 - 3x^2 - 9x + 2\).
+Calcula \(\int \ln x\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \(f'(x) = 3x^2 - 6x - 9 = 3(x-3)(x+1) = 0 \implies x = -1,\; x = 3\). Con \(f''(x) = 6x - 6\): \(f''(-1) = -12 < 0\) (**máximo en \((-1, 7)\)**); \(f''(3) = 12 > 0\) (**mínimo en \((3, -25)\)**).
+- **Desarrollo paso a paso:** \(u = \ln x\; (du = dx/x)\), \(dv = dx\; (v = x)\):
+\[\int \ln x\,dx = x\ln x - \int x\cdot\frac{1}{x}\,dx = \mathbf{x\ln x - x + C}\]
 
 </details>
 
-#### Ejercicio 2 (Nivel 1 · Básico)
+#### Ejercicio 2 (Nivel 2 · Intermedio)
 
-Calcula \(\lim_{x \to 0} \dfrac{e^{2x} - 1 - 2x}{x^2}\).
+Calcula \(\int t\operatorname{sen}(2t)\,dt\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** Forma \(0/0\). L'Hôpital dos veces:
-\[\lim_{x\to 0}\frac{2e^{2x}-2}{2x} = \lim_{x\to 0}\frac{4e^{2x}}{2} = \mathbf{2}\]
+- **Desarrollo paso a paso:** \(u = t, dv = \operatorname{sen}(2t)dt \implies v = -\frac{1}{2}\cos 2t\):
+\[\mathbf{-\frac{t}{2}\cos(2t) + \frac{1}{4}\operatorname{sen}(2t) + C}\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 1 · Básico)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-Linealiza \(f(x) = \sqrt{x}\) alrededor de \(x_0 = 9\) y úsala para estimar \(\sqrt{9.1}\).
+Calcula \(\int_0^{\pi/2} \operatorname{sen}^3 x \cos x\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \(f(9)=3\), \(f'(9) = \frac{1}{2(3)} = \frac{1}{6}\). \(L(x) = 3 + \frac{1}{6}(x-9)\). Luego \(\sqrt{9.1} \approx 3 + \frac{0.1}{6} \approx \mathbf{3.0167}\).
+- **Desarrollo paso a paso:** Con \(u = \operatorname{sen} x, du = \cos x\,dx\): \(\int_0^1 u^3\,du = \mathbf{\frac{1}{4}}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Intermedio)
+#### Ejercicio 4 (Nivel 3 · Examen)
 
-Un tanque cilíndrico de radio \(R = 2\,\text{m}\) se llena a razón de \(0.5\,\text{m}^3/\text{min}\). ¿Qué tan rápido sube el nivel \(h\)?
+Calcula paso a paso \(I = \int e^{-2t}\operatorname{sen}(3t)\,dt\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \(V = \pi R^2 h = 4\pi h \implies \frac{dV}{dt} = 4\pi \frac{dh}{dt} \implies \frac{dh}{dt} = \frac{0.5}{4\pi} \approx \mathbf{0.0398\,\text{m/min}}\).
+- **Mapa de la pregunta — TE DAN:** Calcula paso a paso \(I = \int e^{-2t}\operatorname{sen}(3t)\,dt\).
+Partes 1 (\(u=e^{-2t}, dv=\operatorname{sen} 3t\,dt\)): \(I = -\frac{1}{3}e^{-2t}\cos 3t - \frac{2}{3}\int e^{-2t}\cos 3t\,dt\).\nPartes 2: \(I = -\frac{1}{3}e^{-2t}\cos 3t - \frac{2}{3}\left[\frac{1}{3}e^{-2t}\operatorname{sen} 3t + \frac{2}{3}I\right]\).\nDespejando \((1 + 4/9)I = \frac{13}{9}I\): **Respuesta:** \(\mathbf{-\frac{e^{-2t}(2\operatorname{sen} 3t + 3\cos 3t)}{13} + C}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 2 · Intermedio)
+#### Ejercicio 5 (Nivel 3 · Examen)
 
-Con una lámina cuadrada de \(12\,\text{cm}\) de lado se recortan cuadrados de lado \(x\) en las esquinas para doblar una caja sin tapa. Halla \(x\) para volumen máximo.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Desarrollo paso a paso:** \(V(x) = x(12 - 2x)^2 = 4x(6-x)^2\). Derivando: \(V'(x) = 4[(6-x)^2 - 2x(6-x)] = 4(6-x)(6-3x) = 0 \implies \mathbf{x = 2\,\text{cm}}\) (\(x=6\) da volumen 0), \(V_{\max} = \mathbf{128\,\text{cm}^3}\).
-
-</details>
-
-#### Ejercicio 6 (Nivel 2 · Intermedio)
-
-Calcula \(\lim_{x \to 0^+} x\ln x\).
+Calcula \(\int x\sqrt{x + 1}\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** Reescribimos como \(\frac{\ln x}{1/x}\) (\(-\infty/\infty\)) y aplicamos L'Hôpital:
-\[\lim_{x\to 0^+} \frac{1/x}{-1/x^2} = \lim_{x\to 0^+} (-x) = \mathbf{0}\]
-
-</details>
-
-#### Ejercicio 7 (Nivel 3 · Examen)
-
-Linealiza \(\tau(\theta) = m g L \operatorname{sen}\theta\) alrededor de \(\theta_0 = 0\) y alrededor de \(\theta_0 = \pi/3\).
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta — TE DAN:** Linealiza \(\tau(\theta) = m g L \operatorname{sen}\theta\) alrededor de \(\theta_0 = 0\) y alrededor de \(\theta_0 = \pi/3\).
-- En \(\theta_0 = 0\): \(\tau(0) = 0, \tau'(0) = mgL\cos 0 = mgL \implies \mathbf{\tau \approx mgL\theta}\).
-- En \(\theta_0 = \pi/3\): \(\tau(\pi/3) = \frac{\sqrt{3}}{2}mgL\), \(\tau'(\pi/3) = \frac{1}{2}mgL \implies \mathbf{\tau \approx mgL\left(\frac{\sqrt{3}}{2} + \frac{1}{2}(\theta - \frac{\pi}{3})\right)}\).
-
-</details>
-
-#### Ejercicio 8 (Nivel 3 · Examen)
-
-Si \(V_{\text{th}} = 24\,\text{V}\) y \(R_{\text{th}} = 6\,\Omega\), halla \(R_L\) óptimo y la potencia máxima disipada en la carga.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta — TE DAN:** Si \(V_{\text{th}} = 24\,\text{V}\) y \(R_{\text{th}} = 6\,\Omega\), halla \(R_L\) óptimo y la potencia máxima disipada en la carga.
-- **Desarrollo paso a paso:** \(R_L = R_{\text{th}} = \mathbf{6\,\Omega}\). \(P_{\max} = \frac{V_{\text{th}}^2}{4R_{\text{th}}} = \frac{576}{24} = \mathbf{24\,\text{W}}\).
+- **Mapa de la pregunta — TE DAN:** Calcula \(\int x\sqrt{x + 1}\,dx\).
+Sea \(u = x + 1 \implies x = u - 1, dx = du\):
+\[\int (u-1)u^{1/2}\,du = \int (u^{3/2} - u^{1/2})\,du = \mathbf{\frac{2}{5}(x+1)^{5/2} - \frac{2}{3}(x+1)^{3/2} + C}\]
 
 </details>
 
 #### Práctica guiada (predice antes de desplegar)
-Predice si conviene hacer \(R_L \to 0\) (corriente máxima, voltaje cero) o \(R_L \to \infty\) (voltaje máximo, corriente cero).
+Predice qué conviene elegir como \(u\) en \(\int t e^{-st}dt\) para que desaparezca al derivar.
 
 <details>
 <summary>Comprobar predicción</summary>
 
-Ningún extremo: el máximo ocurre exactamente en el punto medio \(\mathbf{R_L = R_{\text{th}}}\).
+\(u = t\) (porque \(du = dt\) elimina la \(t\)).
 
 </details>
 
 #### Detecta el error
-Un compañero aplicó L'Hôpital a \(\lim_{x\to 1}\frac{x+2}{x+1}\) derivando arriba y abajo (\(1/1 = 1\)) cuando en realidad da \(3/2\). ¿Por qué no aplicaba L'Hôpital?
+Un compañero aplicó integración por partes y volvió a elegir \(u = e^{-st}\) en la segunda pasada, regresando a \(0 = 0\). Explica qué regla rompió.
+
+> **Método sistemático para tasas relacionadas:** (1) Dibuja e identifica qué magnitudes varían con el tiempo \(t\); (2) Escribe la ecuación geométrica que las vincula *antes* de sustituir números; (3) Deriva ambos lados respecto a \(t\) aplicando regla de la cadena; (4) Sustituye el instante numérico al final.
+
+#### Ejercicio 6 (Nivel 1 · Básico)
+
+Calcula \(\int \cos^3 x\,dx\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Separamos \(\cos x\,dx\) y usamos \(\cos^2 x = 1 - \operatorname{sen}^2 x\) con \(u = \operatorname{sen} x\):
+\[\int (1 - u^2)\,du = \mathbf{\operatorname{sen} x - \frac{1}{3}\operatorname{sen}^3 x + C}\]
+
+</details>
+
+#### Ejercicio 7 (Nivel 1 · Básico)
+
+Calcula \(\int \dfrac{1}{x^2 - 9}\,dx\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Factorizamos \((x-3)(x+3)\). Por cubrimiento: \(A = 1/6\), \(B = -1/6\).
+**Respuesta:** \(\mathbf{\frac{1}{6}\ln\left\lvert\frac{x - 3}{x + 3}\right\rvert + C}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 1 · Básico)
+
+Calcula \(\int \dfrac{dx}{x^2 + 9}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Con \(x = 3\tan\theta,\; dx = 3\sec^2\theta\,d\theta\): \(\int \frac{3\sec^2\theta}{9\sec^2\theta}\,d\theta = \frac{1}{3}\theta + C = \mathbf{\frac{1}{3}\arctan\!\left(\frac{x}{3}\right) + C}\).
+
+</details>
+
+#### Ejercicio 9 (Nivel 2 · Intermedio)
+
+Calcula \(\int_{-a}^a \sqrt{a^2 - x^2}\,dx\) (semicírculo de radio \(a\)).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Con \(x = a\operatorname{sen}\theta\): \(\int_{-\pi/2}^{\pi/2} a^2\cos^2\theta\,d\theta = a^2\int_{-\pi/2}^{\pi/2}\frac{1+\cos 2\theta}{2}\,d\theta = \mathbf{\frac{\pi a^2}{2}}\).
+
+</details>
+
+#### Ejercicio 10 (Nivel 2 · Intermedio)
+
+Descompón e integra \(\int \dfrac{3s + 5}{(s + 1)^2}\,ds\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \(\frac{3s+5}{(s+1)^2} = \frac{A}{s+1} + \frac{B}{(s+1)^2}\). Multiplicando por \((s+1)^2\): \(3s+5 = A(s+1) + B \implies A = 3,\; B = 2\).
+**Respuesta:** \(\mathbf{3\ln\lvert s+1\rvert - \frac{2}{s+1} + C}\).
+
+</details>
+
+#### Ejercicio 11 (Nivel 2 · Intermedio)
+
+Calcula \(\int \dfrac{x^2}{x - 1}\,dx\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** División polinómica: \(\frac{x^2}{x-1} = x + 1 + \frac{1}{x-1}\). Integrando: \(\mathbf{\frac{x^2}{2} + x + \ln\lvert x - 1\rvert + C}\).
+
+</details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice los polos del denominador y calcula el residuo en \(s = -1\) tapando \((s+1)\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(\frac{-5+7}{-1+3} = \mathbf{1}\).
+
+</details>
+
+#### Detecta el error
+Un alumno descompuso \(\frac{1}{(s+1)^2} = \frac{A}{s+1} + \frac{B}{s+1}\). Explica por qué falta el término cuadrático \((s+1)^2\).
 
 ## Resumen de fórmulas
 
-| Fórmula | Significado | Dónde se dedujo |
+| Regla | Significado | Dónde se dedujo |
 |---|---|---|
-| \(R_L = R_{\text{th}}\) | Máxima transferencia de potencia | Tema 2 |
-| \(L(x) = f(x_0) + f'(x_0)(x - x_0)\) | Linealización local | Tema 4 |
+| Fórmula | Significado | Dónde se dedujo |
+| \(\int u\,dv = uv - \int v\,du\) | Integración por partes | Tema 2 |
+| Método | Cuándo se usa | Dónde se dedujo |
+| Cubrimiento (Heaviside) | Factores lineales distintos en denominador | Tema 6 |
 
 ## Bibliografía
-- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 4.
+
+- Stewart, J. *Cálculo de una variable*, Cengage, Caps. 5.5 y 7.1.
+- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 7.2–7.4.

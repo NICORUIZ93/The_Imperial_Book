@@ -4,7 +4,7 @@
 > - **Qué NO cubre (Fuente Única de Verdad):** **Es dueño único de Transformada de Laplace (M5–M8).** No cubre diseño de controladores en lazo cerrado (`control-1`).
 
 **Vienes de:** [Circuitos y Electrónica, módulo 26](/curso/circuitos-ii/6) — ya analizas circuitos en tiempo y frecuencia.
-**Necesitas:** Integrales impropias ([Cálculo, módulo 9](/curso/calculo/9)) y RMS ([Circuitos, módulo 16](/curso/circuitos-ii/3)).
+**Necesitas:** Integrales impropias ([Cálculo, capítulo 5](/curso/calculo/5)) y RMS ([Circuitos, módulo 16](/curso/circuitos-ii/3)).
 **Al terminar podrás:**
 - Distinguir señales continuas, discretas, periódicas, pares e impares.
 - Calcular energía \(E\) y potencia media \(P\) de señales continuas y discretas.
@@ -119,7 +119,7 @@ Calcula la energía de \(x[n] = (0.5)^n u[n]\).
 
 - **Mapa de la pregunta — TE DAN:** Calcula la energía de \(x[n] = (0.5)^n u[n]\).
 - **Regla aplicada y por qué:** Energía de señal discreta: \(E = \sum_{n=-\infty}^{\infty} |x[n]|^2\), evaluada con la serie geométrica \(\sum_{n=0}^{\infty} r^n = \frac{1}{1-r}\) para \(|r| < 1\).
-- **Desarrollo paso a paso:** Serie geométrica ([Cálculo, módulo 10](/curso/calculo/10)): \(E = \sum_{n=0}^\infty (0.25)^n = \frac{1}{1 - 0.25} = \mathbf{\frac{4}{3}}\).
+- **Desarrollo paso a paso:** Serie geométrica ([Cálculo, capítulo 5](/curso/calculo/5)): \(E = \sum_{n=0}^\infty (0.25)^n = \frac{1}{1 - 0.25} = \mathbf{\frac{4}{3}}\).
 - **Comprobación:** El primer término es \(x[0]^2 = 1\) y la razón \(r = 0.25 < 1\), por lo que \(E > 1\) y converge a \(4/3 \approx 1.333\).
 
 </details>

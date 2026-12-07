@@ -1,201 +1,418 @@
-# Módulo 3: Reglas de derivación
+# Módulo 3: La integral: antiderivada, integral definida y Teorema Fundamental
 
-**Vienes de:** [Cálculo, módulo 2](/curso/calculo/2) — ya conoces la definición formal de derivada.
-**Necesitas:** Definición de derivada ([Módulo 2](/curso/calculo/2)) y límites notables ([Módulo 1](/curso/calculo/1)).
+La integral es la operación inversa de la derivada y, a la vez, una suma infinita: acumula carga a partir de la corriente, energía a partir de la potencia, y calcula promedios y valores eficaces. Cierra con el **Taller 3**: la carga que entrega una corriente que decae y el valor eficaz de la red calculado sumando rectángulos.
+
 **Al terminar podrás:**
-- Deducir y aplicar las reglas de suma, producto, cociente y cadena.
-- Deducir las derivadas de \(e^x\), \(\ln x\), \(\operatorname{sen} x\) y \(\cos x\).
-- Realizar derivación implícita y calcular derivadas de segundo orden.
+- Encontrar antiderivadas (primitivas) como operación inversa de la derivada.
+- Justificar cada fórmula de la tabla básica de integrales derivando el resultado.
+- Resolver problemas con condiciones iniciales en cinemática y circuitos (\(v_C = \frac{1}{C}\int i\,dt\)).
+- Interpretar la integral definida \(\int_a^b f(x)\,dx\) como límite de sumas de Riemann.
+- Justificar y aplicar el Teorema Fundamental del Cálculo.
+- Deducir el valor medio y el valor eficaz (RMS) de una onda senoidal.
 
-### Tema 1: Regla de la suma, producto y cociente (demostradas) · Básico · 35 min
+## Aprende construyendo
+
+### Tema 1: Antiderivada como operación inversa de la derivada · Básico · 25 min
+
+**Fundamento teórico:** Si derivar responde «¿cuál es la tasa de cambio de esta función?», antiderivar responde el problema inverso: «conocida la velocidad o tasa \(f(x)\), ¿qué función \(F(x)\) la produjo?». Como la derivada de cualquier constante \(C\) es cero, existen infinitas antiderivadas paralelas verticalmente \(F(x)+C\), llamadas integral indefinida.
 
 #### Problema de apertura
-Necesitas la derivada de \(x^3 e^x\) y de \(e^{-2t}\cos(3t)\). ¿Por qué NO basta derivar cada factor por separado y multiplicar?
+Conoces la corriente \(i(t)\) que entra a un capacitor y su voltaje inicial \(v_C(0) = 3\,\text{V}\). ¿Cómo reconstruyes \(v_C(t)\) en cualquier instante?
 
-#### De dónde salen las reglas del producto y del cociente
-La suma sale directo de la linealidad del límite: \((f + g)' = f' + g'\). Para el **producto** \(f(x)g(x)\), sumamos y restamos \(f(x+h)g(x)\) en el numerador del límite:
+Una función \(F(x)\) es una **antiderivada** de \(f(x)\) si \(F'(x) = f(x)\). Como la derivada de cualquier constante \(C\) es cero, todas las antiderivadas difieren en una constante arbitraria \(+ C\):
+
+\[
+\boxed{\,\int f(x)\,dx = F(x) + C \iff F'(x) = f(x)\,}
+\]
+
+### Tema 2: Tabla de integrales básicas deducida de la tabla de derivadas · Básico · 35 min
+
+Cada regla se justifica derivando el lado derecho:
+
+| Integral | Resultado | Justificación (derivando) |
+|---|---|---|
+| \(\int x^n\,dx\) (\(n \neq -1\)) | \(\dfrac{x^{n+1}}{n+1} + C\) | \(\frac{d}{dx}\left(\frac{x^{n+1}}{n+1}\right) = x^n\) |
+| \(\int \dfrac{1}{x}\,dx\) | \(\ln\lvert x\rvert + C\) | \(\frac{d}{dx}(\ln\lvert x\rvert) = \frac{1}{x}\) |
+| \(\int e^{kx}\,dx\) | \(\dfrac{1}{k}e^{kx} + C\) | \(\frac{d}{dx}(\frac{1}{k}e^{kx}) = e^{kx}\) |
+| \(\int \operatorname{sen}(kx)\,dx\) | \(-\dfrac{1}{k}\cos(kx) + C\) | \(\frac{d}{dx}(-\frac{1}{k}\cos kx) = \operatorname{sen} kx\) |
+| \(\int \cos(kx)\,dx\) | \(\dfrac{1}{k}\operatorname{sen}(kx) + C\) | \(\frac{d}{dx}(\frac{1}{k}\operatorname{sen} kx) = \cos kx\) |
+
+#### Ejemplo resuelto 2.1: Granville pág. 239, problema 59
+Calcula la integral indefinida siguiente:
+
+![Integrando y antiderivada (Granville #59)](/content/figures/calculo/m05-integral-granville.svg)
+
+**Planteamiento:** Separamos \(\sqrt{5x} = \sqrt{5}\,x^{1/2}\) y \(\frac{1}{\sqrt{5x}} = \frac{1}{\sqrt{5}}\,x^{-1/2}\) para aplicar directamente la regla de la potencia \(\int x^n\,dx = \frac{x^{n+1}}{n+1} + C\).
+
+**Solución paso a paso:**
 
 \[
 \begin{aligned}
-\frac{d}{dx}[f(x)g(x)] &= \lim_{h \to 0} \frac{f(x+h)g(x+h) - f(x+h)g(x) + f(x+h)g(x) - f(x)g(x)}{h} \\
-&= \lim_{h \to 0} f(x+h)\frac{g(x+h)-g(x)}{h} + g(x)\lim_{h \to 0}\frac{f(x+h)-f(x)}{h} \\
-&= \boxed{\,f(x)g'(x) + f'(x)g(x)\,}
+\int \left(\frac{\sqrt{5x}}{5} + \frac{5}{\sqrt{5x}}\right) dx &= \frac{\sqrt{5}}{5} \int x^{1/2}\,dx + \frac{5}{\sqrt{5}} \int x^{-1/2}\,dx \\
+&= \frac{\sqrt{5}}{5} \cdot \frac{x^{3/2}}{3/2} + \sqrt{5} \cdot \frac{x^{1/2}}{1/2} + C && \text{(regla de la potencia)} \\
+&= \mathbf{\frac{2\sqrt{5}}{15}\,x^{3/2} + 2\sqrt{5}\,\sqrt{x} + C}
 \end{aligned}
 \]
 
-Si aplicamos la definición (o la regla del producto sobre \(f = q \cdot g\)) a \(q(x) = \frac{f(x)}{g(x)}\), resulta \(f' = q' g + q g'\), de donde despejamos \(q'\):
+**Comprobación:** Derivando: \(\frac{2\sqrt{5}}{15}\cdot\frac{3}{2} x^{1/2} + 2\sqrt{5}\cdot\frac{1}{2}x^{-1/2} = \frac{\sqrt{5x}}{5} + \frac{5}{\sqrt{5x}}\). Verificación exacta.
 
-\[
-\boxed{\,\frac{d}{dx}\left(\frac{f}{g}\right) = \frac{f' g - f g'}{g^2}\,}
-\]
+### Tema 3: Condiciones iniciales: de la aceleración a la posición, de i(t) a q(t) · Intermedio · 30 min
 
-### Tema 2: Regla de la cadena · Intermedio · 30 min
+**Fundamento teórico:** La familia \(F(x)+C\) describe infinitas trayectorias posibles con la misma dinámica; para seleccionar la única trayectoria física real necesitas una **condición inicial** (como posición inicial \(x(0)\) o carga inicial \(q(0)\) en un condensador). Al integrar la corriente \(i(t)\) desde \(t_0\) hasta \(t\), obtienes \(q(t) = q(t_0) + \int_{t_0}^t i(\tau)\,d\tau\).
 
-**Fundamento teórico:** Cuando compones dos procesos \(y = f(g(x))\), un cambio \(\Delta x\) provoca primero un cambio \(\Delta u \approx g'(x)\Delta x\) en la función interna, y este a su vez produce \(\Delta y \approx f'(u)\Delta u\). Al multiplicar ambas razones de cambio (\(\frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}\)) obtienes la **regla de la cadena**: derivar de afuera hacia adentro evaluando en lo de adentro.
+#### Ejemplo resuelto 3.1: Voltaje en un capacitor a partir de la corriente
+Un capacitor de \(C = 2\,\text{mF}\) tiene voltaje inicial \(v_C(0) = 3\,\text{V}\) y recibe \(i(t) = 6 e^{-10t}\,\text{mA}\). Halla \(v_C(t)\) usando \(v_C(t) = \frac{1}{C}\int i(t)\,dt\).
 
-#### Idea intuitiva
-Si \(y = f(u)\) y \(u = g(x)\), al cambiar \(x\) en \(\Delta x\), \(u\) cambia en \(\Delta u \approx g'(x)\Delta x\), y por eso \(y\) cambia en \(\Delta y \approx f'(u)\Delta u \approx f'(g(x))g'(x)\Delta x\). Multiplicando ambas razones de cambio:
-
-\[
-\boxed{\,\frac{d}{dx}\bigl[f(g(x))\bigr] = f'(g(x)) \cdot g'(x)\,}
-\]
-
-### Tema 3: Derivadas de e^x y ln x deducidas · Intermedio · 30 min
-
-**Fundamento teórico:** La función \(e^x\) es única porque su tasa de crecimiento instantánea iguala exactamente su valor actual: \(\frac{d}{dx}(e^x) = e^x\). Como \(\ln x\) es su función inversa (\(e^{\ln x} = x\)), al derivar ambos lados con la regla de la cadena resulta \(e^{\ln x}\cdot \frac{d}{dx}(\ln x) = 1 \implies \frac{d}{dx}(\ln x) = \frac{1}{x}\) para \(x>0\).
-
-Para \(f(x) = e^x\):
-
-\[
-\frac{d}{dx}(e^x) = \lim_{h\to 0} \frac{e^{x+h} - e^x}{h} = e^x \lim_{h\to 0} \frac{e^h - 1}{h} = e^x \cdot 1 = \boxed{\,e^x\,}
-\]
-
-(Porque haciendo \(e^h - 1 = \frac{1}{n}\), \(h = \ln(1+1/n)\), luego \(\frac{e^h - 1}{h} = \frac{1}{\ln(1+1/n)^n} \to \frac{1}{\ln e} = 1\).)
-
-Para \(y = \ln x\) (\(x > 0\)), sabemos que \(e^y = x\). Derivamos ambos lados respecto a \(x\) usando la regla de la cadena:
-
-\[
-e^y \frac{dy}{dx} = 1 \implies \frac{dy}{dx} = \frac{1}{e^y} = \boxed{\,\frac{1}{x}\,}
-\]
-
-### Tema 4: Derivadas de seno y coseno deducidas · Intermedio · 30 min
-
-Usando \(\operatorname{sen}(x+h) = \operatorname{sen} x \cos h + \cos x \operatorname{sen} h\) ([Matemáticas Base, capítulo 8](/curso/matematicas-base/8)) y los límites notables del [Módulo 1](/curso/calculo/1):
+**Solución paso a paso:**
 
 \[
 \begin{aligned}
-\frac{d}{dx}(\operatorname{sen} x) &= \lim_{h\to 0} \frac{\operatorname{sen} x (\cos h - 1) + \cos x \operatorname{sen} h}{h} \\
-&= \operatorname{sen} x \underbrace{\lim_{h\to 0}\frac{\cos h - 1}{h}}_{0} + \cos x \underbrace{\lim_{h\to 0}\frac{\operatorname{sen} h}{h}}_{1} = \boxed{\,\cos x\,}
+v_C(t) &= \frac{1}{2\times 10^{-3}} \int 6\times 10^{-3} e^{-10t}\,dt = 3\left(-\frac{1}{10}e^{-10t}\right) + K = -0.3 e^{-10t} + K \\
+v_C(0) &= -0.3(1) + K = 3 \implies K = 3.3\,\text{V} \implies \mathbf{v_C(t) = 3.3 - 0.3 e^{-10t}\,\text{V}}
 \end{aligned}
 \]
 
-De forma análoga se obtiene \(\boxed{\,\frac{d}{dx}(\cos x) = -\operatorname{sen} x\,}\).
+### Tema 4: Área bajo la curva y sumas de Riemann · Básico · 25 min
 
-#### Ejemplo resuelto 4.1: Tensión en un inductor con corriente senoidal
-Si \(i(t) = 2\operatorname{sen}(100\pi t)\,\text{A}\) circula por un inductor de \(L = 0.05\,\text{H}\), calcula \(v_L(t) = L\frac{di}{dt}\).
+**Fundamento teórico:** Cuando la tasa de cambio no es constante, no puedes multiplicar «base por altura» una sola vez. Divides el intervalo \([a,b]\) en \(n\) subintervalos de ancho \(\Delta x\), aproximas el área de cada franja por un rectángulo \(f(x_i^*)\Delta x\) y sumas. La integral definida \(\int_a^b f(x)\,dx\) es el límite exacto de estas sumas de Riemann cuando \(n\to\infty\) y \(\Delta x\to 0\).
 
-**Solución paso a paso:** Por regla de la cadena, \(\frac{di}{dt} = 2\cos(100\pi t) \cdot (100\pi) = 200\pi\cos(100\pi t)\). Luego \(v_L(t) = 0.05 \cdot 200\pi \cos(100\pi t) = \mathbf{10\pi \cos(100\pi t)\,\text{V}}\).
+#### Problema de apertura
+Una onda senoidal \(V_m\operatorname{sen}(\omega t)\) tiene promedio cero en un ciclo, pero aun así calienta una resistencia. ¿Cómo calculas su valor DC equivalente (RMS)?
 
-### Tema 5: Derivación implícita y derivadas de orden superior · Intermedio · 25 min
+Dividimos \([a, b]\) en \(n\) subintervalos de ancho \(\Delta x = \frac{b-a}{n}\) y sumamos rectángulos de área \(f(x_k)\Delta x\). Al hacer \(n \to \infty\), el error desaparece y obtenemos la **integral definida**:
 
-**Fundamento teórico:** Muchas curvas (como \(x^2+y^2=25\)) vinculan \(x\) e \(y\) sin que puedas despejar \(y\) como una sola función explícita. En derivación implícita asumes localmente que \(y = y(x)\), derivas toda la ecuación respecto a \(x\) aplicando regla de la cadena a cada término con \(y\) (generando un factor \(y'\)) y luego despejas \(y'\). Para \(y''\), derivas \(y'\) de nuevo y sustituyes el \(y'\) ya hallado.
+![Sumas de Riemann](/content/figures/calculo/m06-riemann.svg)
 
-Cuando \(x\) e \(y\) están ligadas sin despejar (p. ej. \(x^2 + y^2 = 25\)), derivamos término a término respecto a \(x\) recordando que \(y\) es función de \(x\) (regla de la cadena): \(2x + 2y\frac{dy}{dx} = 0 \implies \frac{dy}{dx} = -\frac{x}{y}\). La **segunda derivada** \(f''(x) = \frac{d^2 f}{dx^2}\) es simplemente la derivada de \(f'(x)\).
+\[
+\boxed{\,\int_a^b f(x)\,dx = \lim_{n \to \infty} \sum_{k=1}^n f(x_k)\,\Delta x\,}
+\]
 
-### Tema 6: Ejercicios propuestos · Aplicación · 60 min
+### Tema 5: Teorema Fundamental del Cálculo (justificado) · Intermedio · 35 min
+
+**Fundamento teórico:** El Teorema Fundamental del Cálculo (TFC) unifica las dos ramas del cálculo: (1) la tasa a la que crece el área acumulada \(A(x) = \int_a^x f(t)\,dt\) es exactamente la altura actual \(f(x)\); (2) la acumulación neta \(\int_a^b f(x)\,dx\) equivale al cambio neto de cualquier antiderivada \(F(b)-F(a)\), evitando calcular límites de sumas infinitas.
+
+#### De dónde sale \(\int_a^b f(x)\,dx = F(b) - F(a)\)
+Define la función área acumulada \(A(x) = \int_a^x f(t)\,dt\). Cuando \(x\) aumenta un paso pequeño \(h\), el área extra \(A(x+h) - A(x)\) es un rectángulo delgado de ancho \(h\) y altura aproximada \(f(x)\), es decir, \(\frac{A(x+h)-A(x)}{h} \approx f(x)\). Tomando \(h \to 0\), **la derivada del área acumulada es la propia función**: \(A'(x) = f(x)\). Como \(A\) y cualquier antiderivada \(F\) difieren en una constante (\(A(x) = F(x) + C\)) y \(A(a) = 0\), entonces \(C = -F(a)\), y evaluando en \(x = b\):
+
+\[
+\boxed{\,\int_a^b f(x)\,dx = F(b) - F(a)\,}
+\]
+
+### Tema 6: Área entre curvas, valor medio y valor eficaz (RMS) deducidos · Intermedio · 35 min
+
+**Fundamento teórico:** El valor promedio de una función en \([a,b]\) es la altura constante que produciría la misma área: \(\bar{f} = \frac{1}{b-a}\int_a^b f(x)\,dx\). En señales alternas (como corriente sinusoidal), el promedio en un ciclo es cero aunque disipen calor en una resistencia; por eso se define el **valor eficaz (RMS)** como la raíz del promedio del cuadrado: \(X_{\text{RMS}} = \sqrt{\frac{1}{T}\int_0^T x^2(t)\,dt}\).
+
+#### De dónde sale \(V_{\text{rms}} = \dfrac{V_m}{\sqrt{2}}\)
+El **valor eficaz (RMS)** de una señal periódica \(v(t)\) de periodo \(T\) es la corriente continua equivalente que disiparía la **misma potencia media** en una resistencia \(R\): \(\frac{V_{\text{rms}}^2}{R} = \frac{1}{T}\int_0^T \frac{v^2(t)}{R}\,dt\). Para \(v(t) = V_m \operatorname{sen}(\omega t)\) con \(\omega T = 2\pi\), usando \(\operatorname{sen}^2(\omega t) = \frac{1 - \cos(2\omega t)}{2}\):
+
+\[
+\begin{aligned}
+V_{\text{rms}}^2 &= \frac{1}{T} \int_0^T V_m^2 \left(\frac{1 - \cos(2\omega t)}{2}\right) dt \\
+&= \frac{V_m^2}{2T} \left[ t - \frac{\operatorname{sen}(2\omega t)}{2\omega} \right]_0^T = \frac{V_m^2}{2T}(T - 0) = \frac{V_m^2}{2}
+\end{aligned}
+\]
+
+Sacando raíz cuadrada a ambos lados:
+
+\[
+\boxed{\,V_{\text{rms}} = \frac{V_m}{\sqrt{2}} \approx 0.707\,V_m\,}
+\]
+
+## Taller 3: Carga acumulada y valor eficaz sumando rectángulos
+
+> **Qué vas a resolver:** cuánta carga entrega una corriente que decae (integral definida) y el valor eficaz y el valor medio rectificado de la red de 120 V, calculados sumando rectángulos (sumas de Riemann) y comparados con el resultado exacto.
+> **Tiempo:** 45 min · **Probado con:** Python 3, SymPy y NumPy. Las salidas son reales.
+
+[Laboratorio interactivo: sumas de Riemann (Pestaña 4)](/visuals/temas/ingenieria/calculo-lab.html#integral)
+
+### Paso 1. Carga entregada en el primer segundo (a mano)
+
+La corriente de descarga es \(i(t) = 5e^{-2t}\ \text{mA}\). La carga es la integral de la corriente:
+
+\[
+q = \int_0^1 5e^{-2t}\,dt = \left[-\tfrac{5}{2}e^{-2t}\right]_0^1 = \tfrac{5}{2}\left(1 - e^{-2}\right) \approx 2{,}162\ \text{mC}
+\]
+
+Y en todo el tiempo (de 0 a \(\infty\)): \(\frac{5}{2}(1 - 0) = 2{,}5\ \text{mC}\). En el primer segundo ya salió el 86 %.
+
+### Paso 2. Valor eficaz y valor medio de la red (a mano)
+
+Para \(v(t) = 170\operatorname{sen}(377t)\), con periodo \(T = \frac{1}{60}\ \text{s}\):
+
+- **Valor eficaz:** \(V_{\text{rms}} = \sqrt{\frac{1}{T}\int_0^T v^2\,dt} = \frac{170}{\sqrt{2}} \approx 120{,}21\ \text{V}\) (lo demostraste en Matemáticas Base con identidades; aquí es la definición como integral).
+- **Valor medio de \(|v|\)** (lo que da un rectificador de onda completa): \(\frac{1}{T}\int_0^T|v|\,dt = \frac{2\cdot 170}{\pi} \approx 108{,}23\ \text{V}\).
+
+### Paso 3. Hazlo como lo haría una computadora
+
+Un medidor digital no conoce la fórmula: toma muestras y suma rectángulos. Eso es una suma de Riemann. Prueba con 10, 100 y 1000 muestras por ciclo.
+
+**Archivo:** `taller3.py`
+
+```python
+import math
+import numpy as np
+import sympy as sp
+
+t = sp.symbols("t", nonnegative=True)
+i = sp.Rational(5, 1000) * sp.exp(-2 * t)
+q = sp.integrate(i, (t, 0, 1))
+print("1) q = ∫0^1 5e^(-2t) mA dt =", sp.N(q * 1000, 5), "mC")
+print("   carga total (0 a ∞)        =", sp.integrate(i, (t, 0, sp.oo)) * 1000, "mC")
+
+Vp, w = 170, 2 * math.pi * 60
+T = 1 / 60
+v = lambda x: Vp * np.sin(w * x)
+for N in [10, 100, 1000]:
+    x = (np.arange(N) + 0.5) * T / N
+    rms = math.sqrt(np.sum(v(x) ** 2) * (T / N) / T)
+    media = np.sum(np.abs(v(x))) * (T / N) / T
+    print(f"2) N = {N:>4} rectángulos: V_rms ≈ {rms:.3f} V   media de |v| ≈ {media:.3f} V")
+print(f"   exactos: V_rms = {Vp / math.sqrt(2):.3f} V   media de |v| = {2 * Vp / math.pi:.3f} V")
+```
+
+```bash
+python3 taller3.py
+```
+
+**Salida real:**
+```text
+1) q = ∫0^1 5e^(-2t) mA dt = 2.1617 mC
+   carga total (0 a ∞)        = 5/2 mC
+2) N =   10 rectángulos: V_rms ≈ 120.208 V   media de |v| ≈ 110.026 V
+2) N =  100 rectángulos: V_rms ≈ 120.208 V   media de |v| ≈ 108.243 V
+2) N = 1000 rectángulos: V_rms ≈ 120.208 V   media de |v| ≈ 108.226 V
+   exactos: V_rms = 120.208 V   media de |v| = 108.225 V
+```
+
+Dos lecturas interesantes:
+
+- El **valor medio rectificado** converge al exacto a medida que aumentas los rectángulos (110,0 → 108,24 → 108,23): así funciona una suma de Riemann.
+- El **valor eficaz** sale exacto ya con 10 rectángulos. No es casualidad: \(\operatorname{sen}^2\) es \(\frac{1}{2} - \frac{1}{2}\cos 2\omega t\), y la parte con coseno se cancela exactamente al sumar muestras equiespaciadas de un periodo completo. Por eso los multímetros «True RMS» pueden ser precisos con pocas muestras por ciclo.
+
+### Si algo falla
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| \(q = -2{,}16\) | Signo de la antiderivada | \(\int e^{-2t}dt = -\frac{1}{2}e^{-2t}\): evalúa arriba menos abajo con cuidado. |
+| \(V_{\text{rms}} = 0\) | Integraste \(v\) en vez de \(v^2\) | La senoide promedia cero; el eficaz usa el **cuadrado**. |
+| La media rectificada da 0 | Olvidaste el valor absoluto | `np.abs(v(x))`. |
+
+### Retos para afianzar
+
+1. Calcula la energía disipada en una resistencia de \(1\ \text{k}\Omega\) por la corriente del Paso 1 entre 0 e \(\infty\): \(E = \int_0^\infty i^2R\,dt\).
+2. Halla el valor eficaz de una onda cuadrada que vale \(+5\) la mitad del periodo y \(-5\) la otra mitad. ¿Por qué coincide con su pico?
+3. Cambia la suma de rectángulos por la regla del trapecio (`np.trapezoid`) y compara la convergencia del valor medio rectificado.
+
+## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Deriva \(y = x^3 e^x\).
+Calcula \(\int \left(\frac{3}{x^2} + 4\sqrt{x}\right)\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \[y' = 3x^2 e^x + x^3 e^x = \mathbf{x^2(3 + x)e^x}\]
+- **Desarrollo paso a paso:** \[\int (3x^{-2} + 4x^{1/2})\,dx = \mathbf{-\frac{3}{x} + \frac{8}{3}x^{3/2} + C}\]
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Deriva \(f(t) = \dfrac{t^2 + 1}{t - 2}\).
+Calcula \(\int (5e^{-2t} + 3\cos(4t))\,dt\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \[f'(t) = \frac{2t(t-2) - (t^2+1)(1)}{(t-2)^2} = \mathbf{\frac{t^2 - 4t - 1}{(t-2)^2}}\]
+- **Desarrollo paso a paso:** \[\mathbf{-\frac{5}{2}e^{-2t} + \frac{3}{4}\operatorname{sen}(4t) + C}\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 1 · Básico)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-Deriva \(g(t) = e^{-5t}\cos(2t)\).
+Calcula \(\int \dfrac{x^3 - 2x + 5}{x}\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \[g'(t) = -5e^{-5t}\cos(2t) + e^{-5t}(-2\operatorname{sen}(2t)) = \mathbf{-e^{-5t}\bigl(5\cos 2t + 2\operatorname{sen} 2t\bigr)}\]
+- **Desarrollo paso a paso:** Separamos término a término: \(\int (x^2 - 2 + \frac{5}{x})\,dx = \mathbf{\frac{x^3}{3} - 2x + 5\ln\lvert x\rvert + C}\).
 
 </details>
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Deriva \(y = \ln(x^2 + 4x + 5)\).
+Una partícula tiene aceleración \(a(t) = 6t - 2\,\text{m/s}^2\), con \(v(0) = 4\,\text{m/s}\) y \(s(0) = 1\,\text{m}\). Halla \(s(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \[y' = \mathbf{\frac{2x + 4}{x^2 + 4x + 5}}\]
+- **Desarrollo paso a paso:** \[v(t) = 3t^2 - 2t + 4, \qquad s(t) = \mathbf{t^3 - t^2 + 4t + 1}\]
 
 </details>
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-Usa la regla del cociente sobre \(\tan x = \dfrac{\operatorname{sen} x}{\cos x}\) para demostrar su derivada.
+Calcula \(\int (2x + 1)(x - 3)\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \[(\tan x)' = \frac{\cos x\cos x - \operatorname{sen} x(-\operatorname{sen} x)}{\cos^2 x} = \frac{\cos^2 x + \operatorname{sen}^2 x}{\cos^2 x} = \frac{1}{\cos^2 x} = \mathbf{\sec^2 x}\]
+- **Desarrollo paso a paso:** Expandimos: \(\int (2x^2 - 5x - 3)\,dx = \mathbf{\frac{2}{3}x^3 - \frac{5}{2}x^2 - 3x + C}\).
 
 </details>
 
-#### Ejercicio 6 (Nivel 2 · Intermedio)
+#### Ejercicio 6 (Nivel 3 · Examen)
 
-Halla \(\dfrac{dy}{dx}\) en \(x^2 y + y^3 = 10\) en el punto \((1, 2)\).
+Halla \(f(x)\) sabiendo que \(f'(x) = \dfrac{4}{x} - 3e^x\) (\(x>0\)) y \(f(1) = 2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** Derivando respecto a \(x\): \(2xy + x^2 y' + 3y^2 y' = 0\). En \((1, 2)\): \(4 + y' + 12y' = 0 \implies 13y' = -4 \implies \mathbf{y' = -\frac{4}{13}}\).
+- **Mapa de la pregunta — TE DAN:** Halla \(f(x)\) sabiendo que \(f'(x) = \dfrac{4}{x} - 3e^x\) (\(x>0\)) y \(f(1) = 2\).
+- **Desarrollo paso a paso:** \(f(x) = 4\ln x - 3e^x + C\). \(f(1) = 0 - 3e + C = 2 \implies C = 2 + 3e\). **Respuesta:** \(\mathbf{f(x) = 4\ln x - 3e^x + 2 + 3e}\).
 
 </details>
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-Para \(y(t) = e^{-2t}\operatorname{sen}(3t)\), calcula \(y'(t)\) y \(y''(t)\) y verifica que cumple \(y'' + 4y' + 13y = 0\).
+Un inductor de \(L = 0.25\,\text{H}\) con \(i_L(0) = 2\,\text{A}\) recibe \(v_L(t) = 5\cos(10t)\,\text{V}\). Halla \(i_L(t) = \frac{1}{L}\int v_L\,dt\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Mapa de la pregunta — TE DAN:** Un inductor de \(L = 0.25\,\text{H}\) con \(i_L(0) = 2\,\text{A}\) recibe \(v_L(t) = 5\cos(10t)\,\text{V}\). Halla \(i_L(t) = \frac{1}{L}\int v_L\,dt\).
+- **Desarrollo paso a paso:** \[i_L(t) = 4\int 5\cos(10t)\,dt = 2\operatorname{sen}(10t) + C\]\nCon \(i_L(0) = 0 + C = 2\), resulta \(\mathbf{i_L(t) = 2 + 2\operatorname{sen}(10t)\,\text{A}}\).
+
+</details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice la antiderivada de \(x^{-1/2}\) pensando qué potencia al derivar baja a \(-1/2\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(2 x^{1/2} + C\).
+
+</details>
+
+#### Detecta el error
+Un alumno integró \(\int \frac{1}{x^2}\,dx = \ln(x^2) + C\). Corrige el error aplicando la regla de la potencia \(x^{-2}\).
+
+#### Ejercicio 8 (Nivel 1 · Básico)
+
+Calcula \(\int_1^3 (3x^2 - 2x + 1)\,dx\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \(\bigl[x^3 - x^2 + x\bigr]_1^3 = (27 - 9 + 3) - (1 - 1 + 1) = 21 - 1 = \mathbf{20}\).
+
+</details>
+
+#### Ejercicio 9 (Nivel 1 · Básico)
+
+Calcula \(\int_0^2 4e^{-0.5 t}\,dt\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \(\bigl[-8e^{-0.5t}\bigr]_0^2 = -8e^{-1} - (-8) = \mathbf{8(1 - e^{-1}) \approx 5.057}\).
+
+</details>
+
+#### Ejercicio 10 (Nivel 1 · Básico)
+
+Halla el valor medio de \(f(x) = x^2\) en \([0, 3]\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \(f_{\text{med}} = \frac{1}{3-0}\int_0^3 x^2\,dx = \frac{1}{3}\bigl[\frac{x^3}{3}\bigr]_0^3 = \mathbf{3}\).
+
+</details>
+
+#### Ejercicio 11 (Nivel 2 · Intermedio)
+
+Calcula el área encerrada entre \(y = x\) e \(y = x^2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Cortes en \(x=0\) y \(x=1\). \(A = \int_0^1 (x - x^2)\,dx = \bigl[\frac{x^2}{2} - \frac{x^3}{3}\bigr]_0^1 = \mathbf{\frac{1}{6}}\).
+
+</details>
+
+#### Ejercicio 12 (Nivel 2 · Intermedio)
+
+Si la potencia instantánea es \(p(t) = 10\operatorname{sen}(\pi t)\,\text{W}\) para \(t \in [0, 1]\,\text{s}\), calcula la energía total \(E = \int_0^1 p(t)\,dt\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** \(E = \bigl[-\frac{10}{\pi}\cos(\pi t)\bigr]_0^1 = -\frac{10}{\pi}(-1 - 1) = \mathbf{\frac{20}{\pi} \approx 6.366\,\text{J}}\).
+
+</details>
+
+#### Ejercicio 13 (Nivel 2 · Intermedio)
+
+Calcula \(\dfrac{d}{dx}\int_2^x \sqrt{t^3 + 1}\,dt\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Desarrollo paso a paso:** Por el Teorema Fundamental del Cálculo parte 1: \(\mathbf{\sqrt{x^3 + 1}}\).
+
+</details>
+
+#### Ejercicio 14 (Nivel 3 · Examen)
+
+Calcula el valor RMS de una señal que vale \(10\,\text{V}\) durante \(0 \le t < 2\,\text{ms}\) y \(0\,\text{V}\) durante \(2 \le t < 8\,\text{ms}\) (periodo \(T = 8\,\text{ms}\)).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Mapa de la pregunta — TE DAN:** Calcula el valor RMS de una señal que vale \(10\,\text{V}\) durante \(0 \le t < 2\,\text{ms}\) y \(0\,\text{V}\) durante \(2 \le t < 8\,\text{ms}\) (periodo \(T = 8\,\text{ms}\)).
+- **Desarrollo paso a paso:** \[V_{\text{rms}} = \sqrt{\frac{1}{8}\int_0^2 10^2\,dt} = \sqrt{\frac{200}{8}} = \sqrt{25} = \mathbf{5\,\text{V}}\]
+
+</details>
+
+#### Ejercicio 15 (Nivel 3 · Examen)
+
+Calcula el área total (no el valor neto) limitada por \(y = \operatorname{sen} x\) y el eje \(x\) en \([0, 2\pi]\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 - **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
-- **Mapa de la pregunta — TE DAN:** Para \(y(t) = e^{-2t}\operatorname{sen}(3t)\), calcula \(y'(t)\) y \(y''(t)\) y verifica que cumple \(y'' + 4y' + 13y = 0\).
-\[\begin{aligned} y' &= e^{-2t}(3\cos 3t - 2\operatorname{sen} 3t) \\ y'' &= e^{-2t}(-5\operatorname{sen} 3t - 12\cos 3t) \\ y'' + 4y' + 13y &= e^{-2t}[(-5 - 8 + 13)\operatorname{sen} 3t + (-12 + 12)\cos 3t] = \mathbf{0} \end{aligned}\]
+- **Mapa de la pregunta — TE DAN:** Calcula el área total (no el valor neto) limitada por \(y = \operatorname{sen} x\) y el eje \(x\) en \([0, 2\pi]\).
+Como en \([\pi, 2\pi]\) es negativa, \(A = \int_0^\pi \operatorname{sen} x\,dx + \left\lvert\int_\pi^{2\pi} \operatorname{sen} x\,dx\right\rvert = 2 + 2 = \mathbf{4}\).
 - **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
 
 </details>
 
-#### Ejercicio 8 (Nivel 3 · Examen)
-
-Usa \(a^x = e^{x\ln a}\) para deducir \(\dfrac{d}{dx}(a^x)\).
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta — TE DAN:** Usa \(a^x = e^{x\ln a}\) para deducir \(\dfrac{d}{dx}(a^x)\).
-- **Desarrollo paso a paso:** \[\frac{d}{dx}(e^{x\ln a}) = e^{x\ln a}\cdot \ln a = \mathbf{a^x \ln a}\]
-
-</details>
-
 #### Práctica guiada (predice antes de desplegar)
-Predice \((x\cdot x)'\) comparando \(1\cdot 1 = 1\) frente al resultado real \((x^2)' = 2x\).
+Predice si \(V_{\text{rms}}\) de una senoide de pico \(10\,\text{V}\) es \(5\,\text{V}\) o mayor que \(5\,\text{V}\).
 
 <details>
 <summary>Comprobar predicción</summary>
 
-La derivada de un producto es \(f'g + fg'\), nunca \(f'g'\).
+Es mayor: \(10/\sqrt{2} \approx \mathbf{7.07\,\text{V}}\).
 
 </details>
 
 #### Detecta el error
-Un alumno derivó \(\operatorname{sen}(5t)\) como \(\cos(5t)\), olvidando multiplicar por \(5\). Señala qué regla omitió (regla de la cadena).
+Un compañero calculó \(\int_0^{2\pi} \operatorname{sen} x\,dx = 0\) y concluyó que el área geométrica entre \(\operatorname{sen} x\) y el eje \(x\) es cero. Explica la diferencia entre integral neta y área.
 
 ## Resumen de fórmulas
 
-| Fórmula | Significado | Dónde se dedujo |
+| Regla | Significado | Dónde se dedujo |
 |---|---|---|
-| \((fg)' = f'g + fg'\) | Regla del producto | Tema 1 |
-| \((f(g(x)))' = f'(g(x))g'(x)\) | Regla de la cadena | Tema 2 |
-| \((e^x)' = e^x,\; (\ln x)' = 1/x,\; (\operatorname{sen} x)' = \cos x\) | Derivadas trascendentes | Temas 3–4 |
+| Fórmula | Significado | Dónde se dedujo |
+| \(\int x^n\,dx = \frac{x^{n+1}}{n+1} + C\) | Regla de la potencia (\(n \neq -1\)) | Tema 2 |
+| Fórmula | Significado | Dónde se dedujo |
+| \(\int_a^b f(x)\,dx = F(b) - F(a)\) | Teorema Fundamental del Cálculo | Tema 5 |
+| \(V_{\text{rms}} = V_m / \sqrt{2}\) | Valor eficaz senoidal | Tema 6 |
 
 ## Bibliografía
-- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 3.
+
+- Granville, W. A. *Cálculo Diferencial e Integral*, Limusa, pág. 239.
+- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 5.

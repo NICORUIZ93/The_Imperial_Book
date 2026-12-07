@@ -990,33 +990,23 @@
         "fragment": "tema-4-limites-al-infinito-y-asintotas"
       },
       {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
-      }
-    ],
-    "1": [
-      {
         "title": "Definición de continuidad y tipos de discontinuidad",
-        "fragment": "tema-1-definicion-de-continuidad-y-tipos-de-discontinuidad"
+        "fragment": "tema-5-definicion-de-continuidad-y-tipos-de-discontinuidad"
       },
       {
         "title": "Teorema del valor intermedio",
-        "fragment": "tema-2-teorema-del-valor-intermedio"
+        "fragment": "tema-6-teorema-del-valor-intermedio"
       },
       {
         "title": "El límite sen(x)/x = 1 demostrado geométricamente",
-        "fragment": "tema-3-el-limite-sen-x-x-1-demostrado-geometricamente"
+        "fragment": "tema-7-el-limite-sen-x-x-1-demostrado-geometricamente"
       },
       {
         "title": "El límite que define a e y límites exponenciales",
-        "fragment": "tema-4-el-limite-que-define-a-e-y-limites-exponenciales"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "fragment": "tema-8-el-limite-que-define-a-e-y-limites-exponenciales"
       }
     ],
-    "2": [
+    "1": [
       {
         "title": "Pendiente de la recta tangente como límite de secantes",
         "fragment": "tema-1-pendiente-de-la-recta-tangente-como-limite-de-secantes"
@@ -1034,37 +1024,27 @@
         "fragment": "tema-4-la-derivada-como-razon-de-cambio-velocidad-corriente-i-dq-dt"
       },
       {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
-      }
-    ],
-    "3": [
-      {
         "title": "Regla de la suma, producto y cociente (demostradas)",
-        "fragment": "tema-1-regla-de-la-suma-producto-y-cociente-demostradas"
+        "fragment": "tema-5-regla-de-la-suma-producto-y-cociente-demostradas"
       },
       {
         "title": "Regla de la cadena",
-        "fragment": "tema-2-regla-de-la-cadena"
+        "fragment": "tema-6-regla-de-la-cadena"
       },
       {
         "title": "Derivadas de e^x y ln x deducidas",
-        "fragment": "tema-3-derivadas-de-ex-y-ln-x-deducidas"
+        "fragment": "tema-7-derivadas-de-ex-y-ln-x-deducidas"
       },
       {
         "title": "Derivadas de seno y coseno deducidas",
-        "fragment": "tema-4-derivadas-de-seno-y-coseno-deducidas"
+        "fragment": "tema-8-derivadas-de-seno-y-coseno-deducidas"
       },
       {
         "title": "Derivación implícita y derivadas de orden superior",
-        "fragment": "tema-5-derivacion-implicita-y-derivadas-de-orden-superior"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-6-ejercicios-propuestos"
+        "fragment": "tema-9-derivacion-implicita-y-derivadas-de-orden-superior"
       }
     ],
-    "4": [
+    "2": [
       {
         "title": "Tasas relacionadas",
         "fragment": "tema-1-tasas-relacionadas"
@@ -1080,13 +1060,9 @@
       {
         "title": "Aproximación lineal (linealización) y diferenciales",
         "fragment": "tema-4-aproximacion-lineal-linealizacion-y-diferenciales"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
-    "5": [
+    "3": [
       {
         "title": "Antiderivada como operación inversa de la derivada",
         "fragment": "tema-1-antiderivada-como-operacion-inversa-de-la-derivada"
@@ -1100,29 +1076,19 @@
         "fragment": "tema-3-condiciones-iniciales-de-la-aceleracion-a-la-posicion-de-i-t-a-q-t"
       },
       {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-4-ejercicios-propuestos"
-      }
-    ],
-    "6": [
-      {
         "title": "Área bajo la curva y sumas de Riemann",
-        "fragment": "tema-1-area-bajo-la-curva-y-sumas-de-riemann"
+        "fragment": "tema-4-area-bajo-la-curva-y-sumas-de-riemann"
       },
       {
         "title": "Teorema Fundamental del Cálculo (justificado)",
-        "fragment": "tema-2-teorema-fundamental-del-calculo-justificado"
+        "fragment": "tema-5-teorema-fundamental-del-calculo-justificado"
       },
       {
         "title": "Área entre curvas, valor medio y valor eficaz (RMS) deducidos",
-        "fragment": "tema-3-area-entre-curvas-valor-medio-y-valor-eficaz-rms-deducidos"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-4-ejercicios-propuestos"
+        "fragment": "tema-6-area-entre-curvas-valor-medio-y-valor-eficaz-rms-deducidos"
       }
     ],
-    "7": [
+    "4": [
       {
         "title": "Sustitución deducida de la regla de la cadena",
         "fragment": "tema-1-sustitucion-deducida-de-la-regla-de-la-cadena"
@@ -1136,33 +1102,23 @@
         "fragment": "tema-3-integrales-ciclicas-e-at-cos-bt"
       },
       {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-4-ejercicios-propuestos"
-      }
-    ],
-    "8": [
-      {
         "title": "Integrales de potencias de seno y coseno",
-        "fragment": "tema-1-integrales-de-potencias-de-seno-y-coseno"
+        "fragment": "tema-4-integrales-de-potencias-de-seno-y-coseno"
       },
       {
         "title": "Sustitución trigonométrica",
-        "fragment": "tema-2-sustitucion-trigonometrica"
+        "fragment": "tema-5-sustitucion-trigonometrica"
       },
       {
         "title": "Fracciones parciales: factores lineales distintos (método de cubrimiento)",
-        "fragment": "tema-3-fracciones-parciales-factores-lineales-distintos-metodo-de-cubrimiento"
+        "fragment": "tema-6-fracciones-parciales-factores-lineales-distintos-metodo-de-cubrimiento"
       },
       {
         "title": "Factores repetidos y cuadráticos irreducibles",
-        "fragment": "tema-4-factores-repetidos-y-cuadraticos-irreducibles"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "fragment": "tema-7-factores-repetidos-y-cuadraticos-irreducibles"
       }
     ],
-    "9": [
+    "5": [
       {
         "title": "Límites de integración infinitos",
         "fragment": "tema-1-limites-de-integracion-infinitos"
@@ -1176,33 +1132,23 @@
         "fragment": "tema-3-convergencia-de-e-st-f-t-dt-antesala-de-laplace"
       },
       {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-4-ejercicios-propuestos"
-      }
-    ],
-    "10": [
-      {
         "title": "Sucesiones, series y la serie geométrica",
-        "fragment": "tema-1-sucesiones-series-y-la-serie-geometrica"
+        "fragment": "tema-4-sucesiones-series-y-la-serie-geometrica"
       },
       {
         "title": "Criterio de la razón",
-        "fragment": "tema-2-criterio-de-la-razon"
+        "fragment": "tema-5-criterio-de-la-razon"
       },
       {
         "title": "Polinomios y series de Taylor y Maclaurin deducidos",
-        "fragment": "tema-3-polinomios-y-series-de-taylor-y-maclaurin-deducidos"
+        "fragment": "tema-6-polinomios-y-series-de-taylor-y-maclaurin-deducidos"
       },
       {
         "title": "Series de e^x, sen x, cos x y demostración de la fórmula de Euler",
-        "fragment": "tema-4-series-de-ex-sen-x-cos-x-y-demostracion-de-la-formula-de-euler"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "fragment": "tema-7-series-de-ex-sen-x-cos-x-y-demostracion-de-la-formula-de-euler"
       }
     ],
-    "11": [
+    "6": [
       {
         "title": "Funciones de dos variables y derivadas parciales",
         "fragment": "tema-1-funciones-de-dos-variables-y-derivadas-parciales"
@@ -1214,13 +1160,9 @@
       {
         "title": "Linealización de funciones de varias variables (puente a Ogata)",
         "fragment": "tema-3-linealizacion-de-funciones-de-varias-variables-puente-a-ogata"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
-    "12": [
+    "7": [
       {
         "title": "Qué es una ecuación diferencial y ecuaciones separables",
         "fragment": "tema-1-que-es-una-ecuacion-diferencial-y-ecuaciones-separables"
@@ -1234,29 +1176,19 @@
         "fragment": "tema-3-deduccion-de-x-t-x-x-0-x-e-t"
       },
       {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-4-ejercicios-propuestos"
-      }
-    ],
-    "13": [
-      {
         "title": "Ecuación homogénea y de dónde sale la ecuación característica",
-        "fragment": "tema-1-ecuacion-homogenea-y-de-donde-sale-la-ecuacion-caracteristica"
+        "fragment": "tema-4-ecuacion-homogenea-y-de-donde-sale-la-ecuacion-caracteristica"
       },
       {
         "title": "Tres casos: raíces reales distintas, repetidas y complejas",
-        "fragment": "tema-2-tres-casos-raices-reales-distintas-repetidas-y-complejas"
+        "fragment": "tema-5-tres-casos-raices-reales-distintas-repetidas-y-complejas"
       },
       {
         "title": "Ecuación no homogénea: coeficientes indeterminados",
-        "fragment": "tema-3-ecuacion-no-homogenea-coeficientes-indeterminados"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-4-ejercicios-propuestos"
+        "fragment": "tema-6-ecuacion-no-homogenea-coeficientes-indeterminados"
       }
     ],
-    "14": [
+    "8": [
       {
         "title": "Convertir una EDO de orden n en un sistema de primer orden",
         "fragment": "tema-1-convertir-una-edo-de-orden-n-en-un-sistema-de-primer-orden"
@@ -1264,28 +1196,6 @@
       {
         "title": "Solución con autovalores y autovectores (2×2)",
         "fragment": "tema-2-solucion-con-autovalores-y-autovectores-2-2"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-3-ejercicios-propuestos"
-      }
-    ],
-    "15": [
-      {
-        "title": "Problemas combinados de límites y derivadas",
-        "fragment": "tema-1-problemas-combinados-de-limites-y-derivadas"
-      },
-      {
-        "title": "Problemas combinados de integración",
-        "fragment": "tema-2-problemas-combinados-de-integracion"
-      },
-      {
-        "title": "Problemas combinados de ecuaciones diferenciales",
-        "fragment": "tema-3-problemas-combinados-de-ecuaciones-diferenciales"
-      },
-      {
-        "title": "Simulacro de examen con solución",
-        "fragment": "tema-4-simulacro-de-examen-con-solucion"
       }
     ]
   },

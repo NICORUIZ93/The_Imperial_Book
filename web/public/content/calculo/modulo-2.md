@@ -1,168 +1,285 @@
-# Módulo 2: La derivada: definición y significado
+# Módulo 2: Aplicaciones de la derivada
 
-**Vienes de:** [Cálculo, módulo 1](/curso/calculo/1) — ya calculas límites con rigor.
-**Necesitas:** Límites ([Módulo 0](/curso/calculo/0)) y pendiente de la recta ([Matemáticas Base, capítulo 6](/curso/matematicas-base/6)).
+Con la derivada puedes encontrar el mejor valor posible de un diseño (máximos y mínimos), relacionar ritmos de cambio, resolver límites difíciles y aproximar funciones complicadas por rectas. Esta última idea, la linealización, es la que usa Ogata para estudiar sistemas no lineales. Cierra con el **Taller 2**: la máxima transferencia de potencia y una linealización.
+
 **Al terminar podrás:**
-- Interpretar la derivada como pendiente de la recta tangente y como razón de cambio instantánea.
-- Calcular derivadas por definición para constantes, potencias \(x^n\) y raíces.
-- Conectar la derivada con magnitudes físicas e eléctricas (\(v = dx/dt\), \(i = dq/dt\)).
+- Resolver problemas de tasas relacionadas y optimización (incluyendo máxima transferencia de potencia).
+- Aplicar la Regla de L'Hôpital en límites \(0/0\) e \(\infty/\infty\).
+- Aproximar funciones no lineales mediante linealización local (base de linealización en Ogata).
 
-### Tema 1: Pendiente de la recta tangente como límite de secantes · Básico · 25 min
+## Aprende construyendo
 
-**Fundamento teórico:** Una recta secante une dos puntos reales de la curva, \((a,f(a))\) y \((a+h,f(a+h))\), y mide la tasa de cambio *promedio* en el intervalo \([a,a+h]\). Al hacer \(h\to 0\), el segundo punto se desliza sobre la curva hacia el primero y la secante gira hasta volverse la **recta tangente**, cuya pendiente mide la tasa de cambio *instantánea* en \(x=a\).
+### Tema 1: Tasas relacionadas · Básico · 25 min
+
+**Fundamento teórico:** En tasas relacionadas varias magnitudes cambian simultáneamente respecto al tiempo \(t\) porque están atadas por una ley geométrica o física (Pitágoras, volumen de un cono, ley de Ohm). El error fatal es sustituir datos instantáneos *antes* de derivar: primero escribes la ecuación general válida para todo \(t\), luego derivas respecto a \(t\) con regla de la cadena y solo al final evalúas el instante concreto.
 
 #### Problema de apertura
-Tienes la gráfica de la carga \(q(t) = 3t^2 + 2t\). ¿Cómo pasas de la corriente promedio en un intervalo a la corriente instantánea en \(t = 2\,\text{s}\)?
+Tienes una fuente de \(24\,\text{V}\) con resistencia interna \(R_{\text{th}} = 6\,\Omega\). ¿Qué resistencia de carga \(R_L\) extrae la máxima potencia posible?
 
 #### Idea intuitiva
-Una recta secante corta la curva \(y = f(x)\) en dos puntos: \((x, f(x))\) y \((x+h, f(x+h))\). Su pendiente es el cociente \(\frac{f(x+h) - f(x)}{h}\). Cuando acercamos el segundo punto al primero haciendo \(h \to 0\), la secante gira hasta convertirse en la **recta tangente** en \(x\).
+Si dos variables \(x(t)\) e \(y(t)\) están conectadas por una ecuación geométrica o física, derivar ambos lados respecto al tiempo \(t\) mediante la regla de la cadena relaciona sus velocidades de cambio \(\frac{dx}{dt}\) y \(\frac{dy}{dt}\).
 
-![Rectas secantes convergiendo a la tangente](/content/figures/calculo/m02-secante-tangente.svg)
+### Tema 2: Máximos, mínimos y problemas de optimización · Intermedio · 40 min
 
-### Tema 2: Definición formal f'(x) = lim (f(x+h)-f(x))/h · Básico · 30 min
+#### Idea intuitiva
+En un máximo o mínimo suave interior, la recta tangente es horizontal: \(f'(x) = 0\) (**punto crítico**). Si \(f''(x) < 0\) la curva es cóncava hacia abajo (máximo local); si \(f''(x) > 0\) es cóncava hacia arriba (mínimo local).
 
-**Fundamento teórico:** La derivada se define como \(f'(x) = \lim_{h\to 0}\frac{f(x+h)-f(x)}{h}\), siempre que dicho límite exista y sea finito. Observa que siempre parte de una forma indeterminada \(0/0\): el numerador mide el cambio infinitesimal en altura (\(\Delta y\)) y el denominador el paso horizontal (\(\Delta x = h\)). Simplificar algebraicamente el factor \(h\) del denominador antes de evaluar \(h=0\) es el corazón del cálculo diferencial.
+![Máxima transferencia de potencia y linealización](/content/figures/calculo/m04-optimizacion-lineal.svg)
 
-Definimos la **derivada** de \(f\) respecto a \(x\) como:
+#### Ejemplo resuelto 2.1: Máxima transferencia de potencia en una carga \(R_L\)
+Una fuente de voltaje \(V_{\text{th}}\) con resistencia interna \(R_{\text{th}}\) alimenta una carga \(R_L\). La potencia entregada a la carga es \(P(R_L) = \dfrac{V_{\text{th}}^2 R_L}{(R_{\text{th}} + R_L)^2}\). Halla qué valor de \(R_L > 0\) maximiza la potencia.
 
-\[
-\boxed{\,f'(x) = \frac{df}{dx} = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}\,}
-\]
-
-### Tema 3: Derivadas por definición: constante, x^n, raíz · Intermedio · 40 min
-
-#### De dónde sale \(\frac{d}{dx}(x^n) = n\,x^{n-1}\)
-Para una constante \(f(x) = c\), \(f(x+h)-f(x) = c - c = 0\), luego \(c' = 0\). Para \(f(x) = x^n\) (\(n \in \mathbb{N}\)), expandiendo \((x+h)^n = x^n + n x^{n-1} h + \binom{n}{2}x^{n-2}h^2 + \dots + h^n\):
+**Solución paso a paso:** Derivamos \(P(R_L)\) respecto a \(R_L\) con la regla del cociente e igualamos a \(0\):
 
 \[
 \begin{aligned}
-\frac{d}{dx}(x^n) &= \lim_{h \to 0} \frac{\left(x^n + n x^{n-1} h + \text{términos con } h^2\right) - x^n}{h} \\
-&= \lim_{h \to 0} \left(n x^{n-1} + \text{términos con } h\right) = \boxed{\,n\,x^{n-1}\,}
+\frac{dP}{dR_L} &= V_{\text{th}}^2 \frac{1\cdot(R_{\text{th}} + R_L)^2 - R_L \cdot 2(R_{\text{th}} + R_L)}{(R_{\text{th}} + R_L)^4} \\
+&= V_{\text{th}}^2 \frac{(R_{\text{th}} + R_L)\bigl[(R_{\text{th}} + R_L) - 2R_L\bigr]}{(R_{\text{th}} + R_L)^4} = V_{\text{th}}^2 \frac{R_{\text{th}} - R_L}{(R_{\text{th}} + R_L)^3} = 0
 \end{aligned}
 \]
 
-#### Ejemplo resuelto 3.1: Derivada por definición de \(\sqrt{x}\)
-Deduce la derivada de \(f(x) = \sqrt{x}\) (\(x > 0\)) usando la definición.
+Como \(V_{\text{th}} \neq 0\), el numerador se anula únicamente cuando \(\boxed{\,R_L = R_{\text{th}}\,}\). Para \(R_L < R_{\text{th}}\), \(dP/dR_L > 0\) (crece); para \(R_L > R_{\text{th}}\), \(dP/dR_L < 0\) (decrece), confirmando un **máximo absoluto**.
 
-**Solución paso a paso:**
+### Tema 3: Regla de L'Hôpital · Intermedio · 25 min
+
+**Fundamento teórico:** Cuando \(\lim_{x\to a} f(x)/g(x)\) produce \(0/0\) o \(\infty/\infty\), ambas funciones se anulan o divergen juntas; la razón límite depende de qué función cambia más rápido cerca de \(a\), es decir, del cociente de sus pendientes \(f'(x)/g'(x)\). La regla de L'Hôpital es inválida si el cociente inicial no es indeterminado (por ejemplo, aplicarla a \(2/0\) o \(1/1\) da resultados falsos).
+
+Cuando un límite \(\lim_{x\to a} \frac{f(x)}{g(x)}\) produce una forma indeterminada \(\frac{0}{0}\) o \(\frac{\infty}{\infty}\), la razón entre los cambios instantáneos coincide con la razón de derivadas (si el límite derecho existe):
 
 \[
-\begin{aligned}
-f'(x) &= \lim_{h \to 0} \frac{\sqrt{x + h} - \sqrt{x}}{h} \cdot \frac{\sqrt{x + h} + \sqrt{x}}{\sqrt{x + h} + \sqrt{x}} \\
-&= \lim_{h \to 0} \frac{(x + h) - x}{h(\sqrt{x + h} + \sqrt{x})} = \lim_{h \to 0} \frac{1}{\sqrt{x + h} + \sqrt{x}} = \mathbf{\frac{1}{2\sqrt{x}}}
-\end{aligned}
+\boxed{\,\lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)}\,}
 \]
 
-(Observa que coincide con la regla de la potencia \(x^{1/2} \to \frac{1}{2}x^{-1/2}\).)
+### Tema 4: Aproximación lineal (linealización) y diferenciales · Intermedio · 25 min
 
-### Tema 4: La derivada como razón de cambio (velocidad, corriente i = dq/dt) · Básico · 25 min
+**Fundamento teórico:** Toda función derivable en \(x=a\) es localmente plana cuando haces zoom suficiente: su mejor aproximación lineal es la recta tangente \(L(x) = f(a) + f'(a)(x-a)\). Esta misma idea fundamenta los diferenciales \(dy = f'(a)\,dx\) para estimar propagación de errores experimentales y la linealización de sistemas físicos no lineales en Control.
 
-**Fundamento teórico:** En física e ingeniería, la derivada traduce cualquier variación instantánea: la velocidad es \(v(t) = dx/dt\), la aceleración es \(a(t) = dv/dt\) y la corriente eléctrica es \(i(t) = dq/dt\) (cuántos culombios cruzan una sección por segundo). Las unidades de \(dy/dx\) siempre son las unidades de \(y\) divididas entre las de \(x\), lo que permite verificar dimensionalmente cualquier resultado.
+Cerca de un punto de operación \(x_0\), la curva \(f(x)\) se confunde con su recta tangente (**linealización**):
 
-En física e ingeniería eléctrica, la derivada mide **qué tan rápido cambia** una magnitud respecto al tiempo:
-- Velocidad instantánea: \(v(t) = \dfrac{dx}{dt}\) (en \(\text{m/s}\)).
-- Aceleración: \(a(t) = \dfrac{dv}{dt}\) (en \(\text{m/s}^2\)).
-- **Corriente eléctrica:** rapidez con la que fluye la carga \(q(t)\): \(i(t) = \dfrac{dq}{dt}\) (en \(\text{C/s} = \text{A}\)).
+\[
+\boxed{\,f(x) \approx L(x) = f(x_0) + f'(x_0)(x - x_0)\,}
+\]
 
-### Tema 5: Ejercicios propuestos · Aplicación · 60 min
+## Taller 2: Máxima transferencia de potencia y linealización
+
+> **Qué vas a resolver:** el valor de una carga que extrae la **máxima potencia** de una fuente real (una optimización clásica de Circuitos) y la aproximación lineal de una raíz cuadrada, que es exactamente lo que se hace al linealizar un tanque o un péndulo en Control.
+> **Tiempo:** 45–60 min · **Probado con:** Python 3 y SymPy. Las salidas son reales.
+
+[Laboratorio interactivo: potencia en la carga y su máximo (Pestaña 3)](/visuals/temas/ingenieria/calculo-lab.html#optimizar)
+
+### Paso 0. El problema
+
+Una fuente real se modela como una fuente ideal \(V_{th} = 12\ \text{V}\) con una resistencia interna \(R_{th} = 8\ \Omega\). Le conectas una carga \(R_L\). La potencia en la carga es:
+
+\[
+P(R_L) = \frac{V_{th}^2\,R_L}{(R_{th} + R_L)^2}
+\]
+
+Si \(R_L\) es muy pequeña, casi no hay tensión en ella; si es muy grande, casi no hay corriente. En algún punto intermedio la potencia es máxima.
+
+### Paso 1. Deriva con la regla del cociente (a mano)
+
+\[
+P'(R_L) = V_{th}^2\,\frac{(R_{th} + R_L)^2 - R_L\cdot 2(R_{th} + R_L)}{(R_{th} + R_L)^4} = V_{th}^2\,\frac{R_{th} - R_L}{(R_{th} + R_L)^3}
+\]
+
+(Sacaste factor común \((R_{th} + R_L)\) arriba y simplificaste).
+
+### Paso 2. Iguala a cero y clasifica
+
+\(P' = 0 \Rightarrow R_L = R_{th} = 8\ \Omega\). Para \(R_L < 8\) la derivada es positiva (la potencia sube) y para \(R_L > 8\) es negativa (baja): es un **máximo**.
+
+\[
+P_{\max} = \frac{144\cdot 8}{16^2} = \frac{1152}{256} = 4{,}5\ \text{W}
+\]
+
+**Teorema de máxima transferencia de potencia:** la carga debe ser igual a la resistencia interna. Lo acabas de demostrar con una derivada.
+
+### Paso 3. Linealiza \(\sqrt{x}\) cerca de 4 (a mano)
+
+La recta tangente en \(x = 4\) es \(L(x) = f(4) + f'(4)(x - 4)\), con \(f'(x) = \frac{1}{2\sqrt{x}}\):
+
+\[
+L(x) = 2 + \frac{1}{4}(x - 4) = \frac{x}{4} + 1, \qquad \sqrt{4{,}1} \approx 2{,}025
+\]
+
+### Paso 4. Comprueba con SymPy
+
+**Archivo:** `taller2.py`
+
+```python
+import math
+import sympy as sp
+
+RL = sp.symbols("R_L", positive=True)
+Vth, Rth = 12, 8
+P = Vth**2 * RL / (Rth + RL) ** 2
+dP = sp.simplify(sp.diff(P, RL))
+print("1) dP/dR_L =", sp.factor(dP))
+crit = sp.solve(sp.Eq(dP, 0), RL)
+print("   punto crítico R_L =", crit, "  P máx =", P.subs(RL, crit[0]), "W")
+for r in [2, 4, 8, 16, 32]:
+    print(f"   R_L = {r:>2} ohm  ->  P = {float(P.subs(RL, r)):.3f} W")
+
+x = sp.symbols("x")
+f = sp.sqrt(x)
+lin = f.subs(x, 4) + sp.diff(f, x).subs(x, 4) * (x - 4)
+print("2) linealización de sqrt(x) en x=4:", sp.expand(lin))
+for val in [4.1, 4.5, 6]:
+    print(f"   x = {val}: aprox {float(lin.subs(x, val)):.4f}  real {math.sqrt(val):.4f}")
+```
+
+```bash
+python3 taller2.py
+```
+
+**Salida real:**
+```text
+1) dP/dR_L = -144*(R_L - 8)/(R_L + 8)**3
+   punto crítico R_L = [8]   P máx = 9/2 W
+   R_L =  2 ohm  ->  P = 2.880 W
+   R_L =  4 ohm  ->  P = 4.000 W
+   R_L =  8 ohm  ->  P = 4.500 W
+   R_L = 16 ohm  ->  P = 4.000 W
+   R_L = 32 ohm  ->  P = 2.880 W
+2) linealización de sqrt(x) en x=4: x/4 + 1
+   x = 4.1: aprox 2.0250  real 2.0248
+   x = 4.5: aprox 2.1250  real 2.1213
+   x = 6: aprox 2.5000  real 2.4495
+```
+
+Fíjate en dos cosas. La tabla de potencias es **simétrica** alrededor de 8 Ω en escala multiplicativa (2 y 32 dan lo mismo, igual que 4 y 16). Y la linealización es excelente cerca de 4 (error de 0,0002 en 4,1) pero empeora al alejarse (0,05 en 6): un modelo linealizado solo vale **cerca del punto de operación**. Es la advertencia más importante del Control lineal.
+
+### Si algo falla
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| Te sale \(R_L = 0\) | Derivaste solo el numerador | Usa la regla del cociente completa. |
+| \(P_{\max} = 9\ \text{W}\) | Calculaste \(\frac{V^2}{2R}\) sin los cuadrados | Sustituye \(R_L = 8\) en la fórmula original. |
+| La linealización da \(\frac{x}{2}\) | Evaluaste mal la derivada | \(f'(4) = \frac{1}{2\cdot 2} = \frac{1}{4}\). |
+
+### Retos para afianzar
+
+1. Con \(R_L = R_{th}\), ¿qué fracción de la potencia total que entrega la fuente ideal llega a la carga? (Eficiencia).
+2. Linealiza \(e^x\) alrededor de 0 y compara con el valor real en \(x = 0{,}1\) y \(x = 1\).
+3. Un tanque cilíndrico de radio 1 m se llena a \(0{,}2\ \text{m}^3/\text{s}\). ¿A qué ritmo sube el nivel? (Tasa relacionada: \(V = \pi r^2 h\)).
+
+## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Usa la definición de límite para hallar \(f'(x)\) si \(f(x) = 5x - 3\).
+Halla los máximos y mínimos locales de \(f(x) = x^3 - 3x^2 - 9x + 2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \[f'(x) = \lim_{h\to 0} \frac{5(x+h)-3 - (5x-3)}{h} = \lim_{h\to 0} \frac{5h}{h} = \mathbf{5}\]
+- **Desarrollo paso a paso:** \(f'(x) = 3x^2 - 6x - 9 = 3(x-3)(x+1) = 0 \implies x = -1,\; x = 3\). Con \(f''(x) = 6x - 6\): \(f''(-1) = -12 < 0\) (**máximo en \((-1, 7)\)**); \(f''(3) = 12 > 0\) (**mínimo en \((3, -25)\)**).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Calcula \(f'(x)\) por definición para \(f(x) = 2x^2 + 3x\).
+Calcula \(\lim_{x \to 0} \dfrac{e^{2x} - 1 - 2x}{x^2}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \[f'(x) = \lim_{h\to 0} \frac{2(x^2+2xh+h^2)+3x+3h - 2x^2 - 3x}{h} = \lim_{h\to 0} (4x + 2h + 3) = \mathbf{4x + 3}\]
+- **Desarrollo paso a paso:** Forma \(0/0\). L'Hôpital dos veces:
+\[\lim_{x\to 0}\frac{2e^{2x}-2}{2x} = \lim_{x\to 0}\frac{4e^{2x}}{2} = \mathbf{2}\]
 
 </details>
 
 #### Ejercicio 3 (Nivel 1 · Básico)
 
-Halla la ecuación de la recta tangente a \(f(x) = x^2\) en \(x = 3\).
+Linealiza \(f(x) = \sqrt{x}\) alrededor de \(x_0 = 9\) y úsala para estimar \(\sqrt{9.1}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** Pendiente: \(f'(3) = 2(3) = 6\), punto \((3, 9)\). Recta: \(y - 9 = 6(x - 3) \implies \mathbf{y = 6x - 9}\).
+- **Desarrollo paso a paso:** \(f(9)=3\), \(f'(9) = \frac{1}{2(3)} = \frac{1}{6}\). \(L(x) = 3 + \frac{1}{6}(x-9)\). Luego \(\sqrt{9.1} \approx 3 + \frac{0.1}{6} \approx \mathbf{3.0167}\).
 
 </details>
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Deduce por definición la derivada de \(f(x) = \dfrac{1}{x}\).
+Un tanque cilíndrico de radio \(R = 2\,\text{m}\) se llena a razón de \(0.5\,\text{m}^3/\text{min}\). ¿Qué tan rápido sube el nivel \(h\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \[f'(x) = \lim_{h\to 0} \frac{\frac{1}{x+h} - \frac{1}{x}}{h} = \lim_{h\to 0} \frac{-h}{hx(x+h)} = \mathbf{-\frac{1}{x^2}}\]
+- **Desarrollo paso a paso:** \(V = \pi R^2 h = 4\pi h \implies \frac{dV}{dt} = 4\pi \frac{dh}{dt} \implies \frac{dh}{dt} = \frac{0.5}{4\pi} \approx \mathbf{0.0398\,\text{m/min}}\).
 
 </details>
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-La carga que entra a un elemento es \(q(t) = 3t^2 + 2t\,\text{C}\). Calcula la corriente en \(t = 2\,\text{s}\).
+Con una lámina cuadrada de \(12\,\text{cm}\) de lado se recortan cuadrados de lado \(x\) en las esquinas para doblar una caja sin tapa. Halla \(x\) para volumen máximo.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** \[i(t) = \frac{dq}{dt} = 6t + 2 \implies i(2) = 6(2) + 2 = \mathbf{14\,\text{A}}\]
+- **Desarrollo paso a paso:** \(V(x) = x(12 - 2x)^2 = 4x(6-x)^2\). Derivando: \(V'(x) = 4[(6-x)^2 - 2x(6-x)] = 4(6-x)(6-3x) = 0 \implies \mathbf{x = 2\,\text{cm}}\) (\(x=6\) da volumen 0), \(V_{\max} = \mathbf{128\,\text{cm}^3}\).
 
 </details>
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-¿Es derivable \(f(x) = \lvert x \rvert\) en \(x = 0\)? Justifica con límites laterales.
+Calcula \(\lim_{x \to 0^+} x\ln x\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Desarrollo paso a paso:** Es continua en 0, pero el cociente incremental vale \(-1\) por la izquierda y \(+1\) por la derecha. Como no coinciden, **no es derivable en \(x = 0\)** (esquina).
+- **Desarrollo paso a paso:** Reescribimos como \(\frac{\ln x}{1/x}\) (\(-\infty/\infty\)) y aplicamos L'Hôpital:
+\[\lim_{x\to 0^+} \frac{1/x}{-1/x^2} = \lim_{x\to 0^+} (-x) = \mathbf{0}\]
 
 </details>
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-La posición de una partícula es \(s(t) = t^3 - 6t^2 + 9t\,\text{m}\). ¿En qué instantes está en reposo (\(v = 0\))?
+Linealiza \(\tau(\theta) = m g L \operatorname{sen}\theta\) alrededor de \(\theta_0 = 0\) y alrededor de \(\theta_0 = \pi/3\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta — TE DAN:** La posición de una partícula es \(s(t) = t^3 - 6t^2 + 9t\,\text{m}\). ¿En qué instantes está en reposo (\(v = 0\))?
-- **Desarrollo paso a paso:** \(v(t) = s'(t) = 3t^2 - 12t + 9 = 3(t-1)(t-3) = 0 \implies \mathbf{t = 1\,\text{s}}\) y \(\mathbf{t = 3\,\text{s}}\).
+- **Mapa de la pregunta — TE DAN:** Linealiza \(\tau(\theta) = m g L \operatorname{sen}\theta\) alrededor de \(\theta_0 = 0\) y alrededor de \(\theta_0 = \pi/3\).
+- En \(\theta_0 = 0\): \(\tau(0) = 0, \tau'(0) = mgL\cos 0 = mgL \implies \mathbf{\tau \approx mgL\theta}\).
+- En \(\theta_0 = \pi/3\): \(\tau(\pi/3) = \frac{\sqrt{3}}{2}mgL\), \(\tau'(\pi/3) = \frac{1}{2}mgL \implies \mathbf{\tau \approx mgL\left(\frac{\sqrt{3}}{2} + \frac{1}{2}(\theta - \frac{\pi}{3})\right)}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+Si \(V_{\text{th}} = 24\,\text{V}\) y \(R_{\text{th}} = 6\,\Omega\), halla \(R_L\) óptimo y la potencia máxima disipada en la carga.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Mapa de la pregunta — TE DAN:** Si \(V_{\text{th}} = 24\,\text{V}\) y \(R_{\text{th}} = 6\,\Omega\), halla \(R_L\) óptimo y la potencia máxima disipada en la carga.
+- **Desarrollo paso a paso:** \(R_L = R_{\text{th}} = \mathbf{6\,\Omega}\). \(P_{\max} = \frac{V_{\text{th}}^2}{4R_{\text{th}}} = \frac{576}{24} = \mathbf{24\,\text{W}}\).
 
 </details>
 
 #### Práctica guiada (predice antes de desplegar)
-Predice la pendiente de la tangente a \(f(x)=x^2\) en \(x=3\) observando secantes cercanas.
+Predice si conviene hacer \(R_L \to 0\) (corriente máxima, voltaje cero) o \(R_L \to \infty\) (voltaje máximo, corriente cero).
 
 <details>
 <summary>Comprobar predicción</summary>
 
-\(f'(3) = 2(3) = \mathbf{6}\).
+Ningún extremo: el máximo ocurre exactamente en el punto medio \(\mathbf{R_L = R_{\text{th}}}\).
 
 </details>
 
 #### Detecta el error
-Un compañero dijo que \(f(x)=\lvert x\rvert\) es derivable en \(x=0\) porque es continua allí. Demuestra con límites laterales por qué falla.
+Un compañero aplicó L'Hôpital a \(\lim_{x\to 1}\frac{x+2}{x+1}\) derivando arriba y abajo (\(1/1 = 1\)) cuando en realidad da \(3/2\). ¿Por qué no aplicaba L'Hôpital?
 
 ## Resumen de fórmulas
 
-| Fórmula | Significado | Dónde se dedujo |
+| Regla | Significado | Dónde se dedujo |
 |---|---|---|
-| \(f'(x) = \lim_{h\to 0}\frac{f(x+h)-f(x)}{h}\) | Definición formal de derivada | Tema 2 |
-| \(\frac{d}{dx}(x^n) = n x^{n-1}\) | Regla de la potencia | Tema 3 |
+| Fórmula | Significado | Dónde se dedujo |
+| \(R_L = R_{\text{th}}\) | Máxima transferencia de potencia | Tema 2 |
+| \(L(x) = f(x_0) + f'(x_0)(x - x_0)\) | Linealización local | Tema 4 |
 
 ## Bibliografía
-- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 2.7–2.8.
+
+- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 4.

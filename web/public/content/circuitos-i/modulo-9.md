@@ -1,7 +1,7 @@
 # Módulo 9: Teoremas de Thévenin y Norton y máxima transferencia de potencia
 
 **Vienes de:** [Circuitos, módulo 7](/curso/circuitos-i/8) — ya dominas transformación de fuentes.
-**Necesitas:** Transformación de fuentes ([Módulo 7](/curso/circuitos-i/8)) y optimización por derivada ([Cálculo, módulo 4](/curso/calculo/4)).
+**Necesitas:** Transformación de fuentes ([Módulo 7](/curso/circuitos-i/8)) y optimización por derivada ([Cálculo, capítulo 2](/curso/calculo/2)).
 **Al terminar podrás:**
 - Reemplazar cualquier red lineal compleja vista desde dos terminales por su equivalente de Thévenin o Norton.
 - Calcular \(R_{\text{th}}\) cuando existen fuentes dependientes mediante fuente de prueba.
@@ -25,7 +25,7 @@ Una fuente dependiente responde al voltaje o corriente de otra parte del circuit
 
 Si hay fuentes dependientes, no se pueden apagar; para hallar \(R_{\text{th}}\), apagamos solo las fuentes independientes y conectamos una **fuente de prueba** \(V_t = 1\,\text{V}\) en \(a\text{–}b\) para medir \(I_t\): entonces \(R_{\text{th}} = V_t / I_t\).
 
-Conectando una carga \(R_L\) al equivalente de Thévenin, la potencia en la carga es \(P = \frac{V_{\text{th}}^2 R_L}{(R_{\text{th}} + R_L)^2}\). Como demostramos derivando en [Cálculo, módulo 4](/curso/calculo/4):
+Conectando una carga \(R_L\) al equivalente de Thévenin, la potencia en la carga es \(P = \frac{V_{\text{th}}^2 R_L}{(R_{\text{th}} + R_L)^2}\). Como demostramos derivando en [Cálculo, capítulo 2](/curso/calculo/2):
 
 \[
 \boxed{\,R_L = R_{\text{th}} \implies P_{\max} = \frac{V_{\text{th}}^2}{4 R_{\text{th}}}\,}
@@ -174,7 +174,7 @@ Un alumno apagó una fuente dependiente al calcular \(R_{\text{th}}\). Explica p
 | Fórmula | Significado | Dónde se dedujo |
 |---|---|---|
 | \(V_{\text{th}} = V_{ab,\text{oc}},\; I_N = V_{\text{th}}/R_{\text{th}}\) | Equivalentes Thévenin y Norton | Tema 1 |
-| \(P_{\max} = \frac{V_{\text{th}}^2}{4R_{\text{th}}}\) (\(R_L = R_{\text{th}}\)) | Máxima transferencia de potencia | [Cálculo, módulo 4](/curso/calculo/4) |
+| \(P_{\max} = \frac{V_{\text{th}}^2}{4R_{\text{th}}}\) (\(R_L = R_{\text{th}}\)) | Máxima transferencia de potencia | [Cálculo, capítulo 2](/curso/calculo/2) |
 
 ## Bibliografía
 - Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 4.5–4.8.

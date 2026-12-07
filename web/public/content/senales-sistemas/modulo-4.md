@@ -1,7 +1,7 @@
 # Módulo 4: Sistemas descritos por ecuaciones diferenciales
 
 **Vienes de:** [Señales y Sistemas, módulo 3](/curso/senales-sistemas/3).
-**Necesitas:** EDO de 1.er y 2.º orden ([Cálculo, módulos 12 y 13](/curso/calculo/13)).
+**Necesitas:** EDO de 1.er y 2.º orden ([Cálculo, capítulo 7](/curso/calculo/7)).
 **Al terminar podrás:**
 - Separar la respuesta total en respuesta de **entrada cero** + **estado cero** (y natural + forzada).
 - Hallar la respuesta al impulso \(h(t)\) de un sistema LTI de primer orden.

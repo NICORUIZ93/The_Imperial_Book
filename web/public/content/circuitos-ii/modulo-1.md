@@ -1,7 +1,7 @@
 # Módulo 1: Senoides y fasores
 
 **Vienes de:** [Circuitos, módulo 13](/curso/electronica-i/5) — ya dominas respuestas transitorias en el tiempo.
-**Necesitas:** Fórmula de Euler y números complejos ([Matemáticas Base, capítulo 7](/curso/matematicas-base/7)) y derivadas de senoides ([Cálculo, módulo 3](/curso/calculo/3)).
+**Necesitas:** Fórmula de Euler y números complejos ([Matemáticas Base, capítulo 7](/curso/matematicas-base/7)) y derivadas de senoides ([Cálculo, capítulo 1](/curso/calculo/1)).
 **Al terminar podrás:**
 - Justificar por qué la representación fasorial \(v(t) = \operatorname{Re}\{\mathbf{V} e^{j\omega t}\}\) convierte derivadas en multiplicaciones por \(j\omega\).
 - Deducir las impedancias complejas \(Z_R = R\), \(Z_L = j\omega L\) y \(Z_C = \frac{1}{j\omega C} = -j\frac{1}{\omega C}\).

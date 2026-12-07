@@ -1,7 +1,7 @@
 # Módulo 5: Circuitos de segundo orden RLC
 
 **Vienes de:** [Circuitos, módulo 12](/curso/electronica-i/4) — ya dominas transitorios RC y RL de primer orden.
-**Necesitas:** EDO de segundo orden ([Cálculo, módulo 13](/curso/calculo/13)) y complejos ([Matemáticas Base, capítulo 5](/curso/matematicas-base/5)).
+**Necesitas:** EDO de segundo orden ([Cálculo, capítulo 7](/curso/calculo/7)) y complejos ([Matemáticas Base, capítulo 5](/curso/matematicas-base/5)).
 **Al terminar podrás:**
 - Plantear la EDO de un circuito RLC serie y paralelo usando Kirchhoff.
 - **Deducir de dónde salen** \(\alpha = \frac{R}{2L}\) (serie), \(\alpha = \frac{1}{2RC}\) (paralelo) y \(\omega_0 = \frac{1}{\sqrt{LC}}\).
@@ -30,7 +30,7 @@ Como todos están en serie, \(i = C\frac{dv_C}{dt}\) y \(\frac{di}{dt} = C\frac{
 \frac{d^2 v_C}{dt^2} + \frac{R}{L}\frac{dv_C}{dt} + \frac{1}{LC} v_C = 0
 \]
 
-Como demostramos en [Cálculo, módulo 13](/curso/calculo/13), proponemos \(v_C(t) = A e^{st}\) y obtenemos la **ecuación característica**:
+Como demostramos en [Cálculo, capítulo 7](/curso/calculo/7), proponemos \(v_C(t) = A e^{st}\) y obtenemos la **ecuación característica**:
 
 \[
 s^2 + \frac{R}{L} s + \frac{1}{LC} = 0
@@ -65,7 +65,7 @@ Para hallar \(i_C(0^+)\) o \(v_L(0^+)\), dibuja el circuito en \(t = 0^+\) reemp
 
 1. **\(\alpha > \omega_0\) (Sobreamortiguado):** dos raíces reales negativas \(s_1, s_2\): \(v_C(t) = A_1 e^{s_1 t} + A_2 e^{s_2 t}\).
 2. **\(\alpha = \omega_0\) (Críticamente amortiguado):** raíz repetida \(s = -\alpha\): \(v_C(t) = (A_1 + A_2 t)e^{-\alpha t}\).
-3. **\(\alpha < \omega_0\) (Subamortiguado):** raíces complejas \(s = -\alpha \pm j\omega_d\) donde \(\omega_d = \sqrt{\omega_0^2 - \alpha^2}\). Por Euler ([Cálculo, módulo 13](/curso/calculo/13)):
+3. **\(\alpha < \omega_0\) (Subamortiguado):** raíces complejas \(s = -\alpha \pm j\omega_d\) donde \(\omega_d = \sqrt{\omega_0^2 - \alpha^2}\). Por Euler ([Cálculo, capítulo 7](/curso/calculo/7)):
 \[v_C(t) = e^{-\alpha t}\bigl(A\cos\omega_d t + B\operatorname{sen}\omega_d t\bigr)\]
 
 ![Tres regímenes de respuesta natural en un RLC](/content/figures/circuitos/c13-rlc-casos.svg)

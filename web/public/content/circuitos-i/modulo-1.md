@@ -1,7 +1,7 @@
 # Módulo 1: Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía
 
-**Vienes de:** [Cálculo, módulo 15](/curso/calculo/15) — ya dominas derivadas, integrales y ecuaciones diferenciales básicas.
-**Necesitas:** Derivada como razón de cambio ([Cálculo, módulo 2](/curso/calculo/2)) e integral definida ([Cálculo, módulo 6](/curso/calculo/6)).
+**Vienes de:** [Cálculo, capítulo 8](/curso/calculo/8) — ya dominas derivadas, integrales y ecuaciones diferenciales básicas.
+**Necesitas:** Derivada como razón de cambio ([Cálculo, capítulo 1](/curso/calculo/1)) e integral definida ([Cálculo, capítulo 3](/curso/calculo/3)).
 **Al terminar podrás:**
 - Definir carga \(q\), corriente \(i = dq/dt\) y voltaje \(v = dw/dq\) en unidades SI.
 - Deducir \(p = v\,i\) y aplicar la convención pasiva de signos para saber qué elemento entrega o absorbe potencia.
@@ -36,7 +36,7 @@ Para mover una carga \(dq\) desde un punto \(b\) (menor potencial) hasta un punt
 ### Tema 3: Potencia p = v·i deducida y convención pasiva de signos · Básico · 30 min
 
 #### De dónde sale \(p = v \cdot i\)
-La **potencia** \(p(t)\) es la rapidez con la que se entrega o consume energía (\(dw/dt\)). Aplicando la **regla de la cadena** ([Cálculo, módulo 3](/curso/calculo/3)):
+La **potencia** \(p(t)\) es la rapidez con la que se entrega o consume energía (\(dw/dt\)). Aplicando la **regla de la cadena** ([Cálculo, capítulo 1](/curso/calculo/1)):
 
 \[
 \begin{aligned}

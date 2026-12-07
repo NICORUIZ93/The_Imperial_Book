@@ -1,7 +1,7 @@
 # Módulo 11: Muestreo, señales discretas y Transformada Z
 
 **Vienes de:** [Señales y Sistemas, módulo 10](/curso/senales-sistemas/10).
-**Necesitas:** Transformada de Laplace ([Módulo 5](/curso/senales-sistemas/5)) y serie geométrica ([Cálculo, módulo 10](/curso/calculo/10)).
+**Necesitas:** Transformada de Laplace ([Módulo 5](/curso/senales-sistemas/5)) y serie geométrica ([Cálculo, capítulo 5](/curso/calculo/5)).
 **Al terminar podrás:**
 - Aplicar el Teorema de muestreo de Nyquist-Shannon (\(f_s > 2 f_{\max}\)) para evitar aliasing.
 - Calcular la Transformada Z de secuencias discretas y evaluar la estabilidad en el círculo unitario \(\lvert z\rvert < 1\) (vía \(z = e^{sT}\)).
