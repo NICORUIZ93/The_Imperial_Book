@@ -2,25 +2,24 @@
   <rect width="560" height="252" rx="10" fill="#ffffff"/>
 
   <text x="280" y="23" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#7c3aed">Impedancia de entrada AC: Zin = R1 || R2 || rπ ≈ 871 Ω</text>
-  <circle cx="70" cy="115" r="18" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
-  <text x="70" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">vi</text>
-  <line x1="88" y1="115" x2="415" y2="115" stroke="#2563eb" stroke-width="2.2"/>
-  <text x="125" y="102" font-size="11" font-weight="700" fill="#2563eb">Zin →</text>
-  <!-- R1 (a VCC=tierra AC) -->
-  <circle cx="195" cy="115" r="4.5" fill="#2563eb"/>
-  <path d="M 195 115 L 195 130 L 205 135 L 185 143 L 205 151 L 185 159 L 195 164 L 195 178" stroke="#7c3aed" stroke-width="2.2" fill="none"/>
-  <text x="212" y="150" font-size="11" font-weight="700" fill="#7c3aed">R1 = 39 kΩ</text>
-  <!-- R2 -->
-  <circle cx="305" cy="115" r="4.5" fill="#2563eb"/>
-  <path d="M 305 115 L 305 130 L 315 135 L 295 143 L 315 151 L 295 159 L 305 164 L 305 178" stroke="#7c3aed" stroke-width="2.2" fill="none"/>
-  <text x="322" y="150" font-size="11" font-weight="700" fill="#7c3aed">R2 = 8.2 kΩ</text>
-  <!-- r_pi -->
-  <circle cx="415" cy="115" r="4.5" fill="#ea580c"/>
-  <path d="M 415 115 L 415 130 L 425 135 L 405 143 L 425 151 L 405 159 L 415 164 L 415 178" stroke="#ea580c" stroke-width="2.4" fill="none"/>
-  <text x="434" y="150" font-size="11" font-weight="700" fill="#ea580c">rπ = 1 kΩ</text>
-  <line x1="70" y1="133" x2="70" y2="178" stroke="#64748b" stroke-width="2"/>
-  <line x1="70" y1="178" x2="415" y2="178" stroke="#64748b" stroke-width="2"/>
-  <text x="255" y="194" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">En AC, +VCC también está en tierra (0 V)</text>
+  <line x1="70" y1="68" x2="70" y2="96" stroke="#16a34a" stroke-width="2.2"/>
+  <circle cx="70" cy="116" r="20" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+  <text x="70" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">vi</text>
+  <line x1="70" y1="136" x2="70" y2="176" stroke="#64748b" stroke-width="2"/>
+  <line x1="70" y1="68" x2="415" y2="68" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="125" y="56" font-size="11" font-weight="700" fill="#2563eb">Zin →</text>
+  <circle cx="195" cy="68" r="4.5" fill="#2563eb"/>
+  <path d="M 195 68 L 195 92 L 205 97 L 185 105 L 205 113 L 185 121 L 205 129 L 185 137 L 195 142 L 195 176" stroke="#7c3aed" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+  <text x="212" y="118" font-size="11" font-weight="700" fill="#7c3aed">R1 = 39 kΩ</text>
+  <circle cx="305" cy="68" r="4.5" fill="#2563eb"/>
+  <path d="M 305 68 L 305 92 L 315 97 L 295 105 L 315 113 L 295 121 L 315 129 L 295 137 L 305 142 L 305 176" stroke="#7c3aed" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+  <text x="322" y="118" font-size="11" font-weight="700" fill="#7c3aed">R2 = 8.2 kΩ</text>
+  <circle cx="415" cy="68" r="4.5" fill="#ea580c"/>
+  <path d="M 415 68 L 415 92 L 425 97 L 405 105 L 425 113 L 405 121 L 425 129 L 405 137 L 415 142 L 415 176" stroke="#ea580c" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+  <text x="434" y="118" font-size="11" font-weight="700" fill="#ea580c">rπ = 1 kΩ</text>
+  <line x1="70" y1="176" x2="415" y2="176" stroke="#64748b" stroke-width="2.2"/>
+  <text x="305" y="193" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">En AC, +VCC también está en tierra (0 V)</text>
+  <line x1="130" y1="176" x2="130" y2="186" stroke="#64748b" stroke-width="2"/><line x1="118" y1="186" x2="142" y2="186" stroke="#64748b" stroke-width="2"/><line x1="123" y1="191" x2="137" y2="191" stroke="#64748b" stroke-width="2"/><line x1="127" y1="196" x2="133" y2="196" stroke="#64748b" stroke-width="2"/>
 
 
   <rect x="8" y="218" width="544" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
