@@ -1,0 +1,123 @@
+{
+ "schemaVersion": 1,
+ "stackId": "testing",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Anatomía de un test: Arrange-Act-Assert y casos borde · Fundamentos · 1,5 h",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-anatomia-de-un-test-arrange-act-assert-y-casos-borde-fundamentos-1-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Pirámide de pruebas: Unitarias, Integración y E2E · Aplicación · 1,5 h",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-piramide-de-pruebas-unitarias-integracion-y-e2e-aplicacion-1-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Dobles de prueba: Stubs, Fakes, Spies y Mocks sin abuso",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-dobles-de-prueba-stubs-fakes-spies-y-mocks-sin-abuso"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Pruebas de Integración, Contratos y Bases de Datos",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-pruebas-de-integracion-contratos-y-bases-de-datos"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "TDD práctico y pruebas en CI · Integración · 1,5 h",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-tdd-practico-y-pruebas-en-ci-integracion-1-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": []
+}

@@ -1,0 +1,60 @@
+# Módulo 2: Architecture Decision Records (ADRs)
+
+**Objetivo:** Registrar decisiones de diseño con Contexto, Opciones evaluadas, Decisión y Consecuencias.
+
+#### Problema de apertura
+Dentro de 6 meses alguien pregunta por qué eligieron PostgreSQL en vez de DynamoDB.
+
+#### Marco teórico y modelo mental
+Un ADR es un registro inmutable corto (1 página): *Contexto*, *Opciones consideradas*, *Decisión*, *Consecuencias positivas y negativas (trade-offs)*. Si cambia la decisión, creas un nuevo ADR que reemplaza al anterior.
+
+### Tema 1: Architecture Decision Records (ADRs) · Aplicación · 1,5 h
+
+Un ADR es un registro inmutable corto (1 página): *Contexto*, *Opciones consideradas*, *Decisión*, *Consecuencias positivas y negativas (trade-offs)*. Si cambia la decisión, creas un nuevo ADR que reemplaza al anterior.
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+**Paso 1:** Describe restricciones actuales. **Paso 2:** Compara 2–3 opciones con pros/contras reales. **Paso 3:** Documenta qué deuda o costo aceptas.
+
+#### Práctica guiada (predice antes de desplegar)
+¿Un ADR describe *solo* las ventajas de la opción elegida?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+**No.** Toda decisión técnica tiene compromisos (*trade-offs*) negativos que deben quedar explícitos.
+
+</details>
+
+#### Detecta el error
+Un equipo borra y sobrescribe el ADR viejo en lugar de marcarlo como *Superseded by ADR-009*.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Base)
+Resuelve el caso de *Práctica guiada* sobre **Architecture Decision Records (ADRs)** justificando cada paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** **No.** Toda decisión técnica tiene compromisos (*trade-offs*) negativos que deben quedar explícitos.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Análisis de error)
+Identifica la falla lógica o técnica y corrígela: Un equipo borra y sobrescribe el ADR viejo en lugar de marcarlo como *Superseded by ADR-009*.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Architecture Decision Records (ADRs)** y aplica la regla correcta.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Explico el modelo mental de **Architecture Decision Records (ADRs)** con mis palabras? — Si fallas, relee *Marco teórico y modelo mental*.
+2. **Criterio 2:** ¿Completé el procedimiento paso a paso y el Ejercicio 1 sin ver la solución? — Si fallas, repite el *Ejemplo resuelto*.
+3. **Criterio 3:** ¿Corregí el error típico del Ejercicio 2? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Architecture Decision Records (ADRs)** dominado, cuentas con la base exacta para avanzar al siguiente módulo.

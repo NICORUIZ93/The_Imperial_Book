@@ -1,0 +1,123 @@
+{
+ "schemaVersion": 1,
+ "stackId": "escritura-tecnica",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Orientación y Diagnóstico de Comunicación Técnica · Fundamentos · 0,5 h",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-orientacion-y-diagnostico-de-comunicacion-tecnica-fundamentos-0-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "READMEs reproducibles y guías operativas (Runbooks) · Fundamentos · 1,5 h",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-readmes-reproducibles-y-guias-operativas-runbooks-fundamentos-1-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Architecture Decision Records (ADRs) · Aplicación · 1,5 h",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-architecture-decision-records-adrs-aplicacion-1-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Informes de Pentest y Auditoría de Seguridad",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-informes-de-pentest-y-auditoria-de-seguridad"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Postmortems sin culpables (Blameless Postmortems) · Integración · 1,5 h",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-postmortems-sin-culpables-blameless-postmortems-integracion-1-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Especificaciones técnicas (RFC internos) y síntesis ejecutiva · Integración · 1,5 h",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-especificaciones-tecnicas-rfc-internos-y-sintesis-ejecutiva-integracion-1-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": []
+}

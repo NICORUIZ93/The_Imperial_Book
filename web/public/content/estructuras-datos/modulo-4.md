@@ -1,0 +1,60 @@
+# Módulo 4: Recursión, Búsqueda Binaria y Ordenamiento eficiente
+
+**Objetivo:** Divide y vencerás, búsqueda binaria \(O(\log n)\), MergeSort y QuickSort \(O(n\log n)\).
+
+#### Problema de apertura
+¿Por qué la búsqueda binaria falla si el arreglo no está previamente ordenado?
+
+#### Marco teórico y modelo mental
+Divide y vencerás parte el problema a la mitad en cada nivel formando un árbol de profundidad \(\log_2 n\), reduciendo drásticamente el trabajo total.
+
+### Tema 1: Recursión, Búsqueda Binaria y Ordenamiento eficiente · Integración · 2,5 h
+
+Divide y vencerás parte el problema a la mitad en cada nivel formando un árbol de profundidad \(\log_2 n\), reduciendo drásticamente el trabajo total.
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+Porque al comparar con el punto medio, asume que todos los menores están a la izquierda y los mayores a la derecha.
+
+#### Práctica guiada (predice antes de desplegar)
+¿Cuál es la complejidad promedio de MergeSort?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(O(n\log n)\) en tiempo y \(O(n)\) en espacio.
+
+</details>
+
+#### Detecta el error
+Un estudiante escribe una función recursiva sin caso base, causando `StackOverflowError` / `RecursionError`.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Base)
+Resuelve el caso de *Práctica guiada* sobre **Recursión, Búsqueda Binaria y Ordenamiento eficiente** justificando cada paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** \(O(n\log n)\) en tiempo y \(O(n)\) en espacio.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Análisis de error)
+Identifica la falla lógica o técnica y corrígela: Un estudiante escribe una función recursiva sin caso base, causando `StackOverflowError` / `RecursionError`.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Recursión, Búsqueda Binaria y Ordenamiento eficiente** y aplica la regla correcta.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Explico el modelo mental de **Recursión, Búsqueda Binaria y Ordenamiento eficiente** con mis palabras? — Si fallas, relee *Marco teórico y modelo mental*.
+2. **Criterio 2:** ¿Completé el procedimiento paso a paso y el Ejercicio 1 sin ver la solución? — Si fallas, repite el *Ejemplo resuelto*.
+3. **Criterio 3:** ¿Corregí el error típico del Ejercicio 2? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Recursión, Búsqueda Binaria y Ordenamiento eficiente** dominado, cuentas con la base exacta para avanzar al siguiente módulo.

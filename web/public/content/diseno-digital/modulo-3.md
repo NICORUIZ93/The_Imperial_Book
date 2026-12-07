@@ -1,0 +1,60 @@
+# Módulo 3: Mapas de Karnaugh y minimización combinacional
+
+**Objetivo:** Código Gray en ejes, agrupación en potencias de 2 (1, 2, 4, 8) y condiciones *don't care* (`X`).
+
+#### Problema de apertura
+¿Por qué el encabezado de un mapa de Karnaugh de 2 variables sigue el orden `00, 01, 11, 10` y no `00, 01, 10, 11`?
+
+#### Marco teórico y modelo mental
+Un Mapa de Karnaugh ordena las combinaciones en Código Gray para que celdas adyacentes difieran en un solo bit, haciendo visual la cancelación \(B + \overline{B} = 1\).
+
+### Tema 1: Mapas de Karnaugh y minimización combinacional · Aplicación · 2 h
+
+Un Mapa de Karnaugh ordena las combinaciones en Código Gray para que celdas adyacentes difieran en un solo bit, haciendo visual la cancelación \(B + \overline{B} = 1\).
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+Para que entre columnas vecinas (incluyendo los bordes izquierdo y derecho) cambie **exactamente 1 bit**.
+
+#### Práctica guiada (predice antes de desplegar)
+¿De cuántos unos pueden ser los grupos en un mapa de Karnaugh?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Únicamente potencias de 2: `1, 2, 4, 8, 16`.
+
+</details>
+
+#### Detecta el error
+Un estudiante forma un grupo de 3 unos en un mapa de Karnaugh.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Base)
+Resuelve el caso de *Práctica guiada* sobre **Mapas de Karnaugh y minimización combinacional** justificando cada paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Únicamente potencias de 2: `1, 2, 4, 8, 16`.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Análisis de error)
+Identifica la falla lógica o técnica y corrígela: Un estudiante forma un grupo de 3 unos en un mapa de Karnaugh.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Mapas de Karnaugh y minimización combinacional** y aplica la regla correcta.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Explico el modelo mental de **Mapas de Karnaugh y minimización combinacional** con mis palabras? — Si fallas, relee *Marco teórico y modelo mental*.
+2. **Criterio 2:** ¿Completé el procedimiento paso a paso y el Ejercicio 1 sin ver la solución? — Si fallas, repite el *Ejemplo resuelto*.
+3. **Criterio 3:** ¿Corregí el error típico del Ejercicio 2? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Mapas de Karnaugh y minimización combinacional** dominado, cuentas con la base exacta para avanzar al siguiente módulo.

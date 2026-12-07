@@ -1,0 +1,60 @@
+# Módulo 3: Identidades trigonométricas fundamentales
+
+**Objetivo:** Identidad pitagórica \(\sin^2\theta + \cos^2\theta = 1\), suma de ángulos y ángulo doble/mitad.
+
+#### Problema de apertura
+Expresa \(\cos^2(\omega t)\) en función de \(\cos(2\omega t)\) para calcular potencia promedio AC.
+
+#### Marco teórico y modelo mental
+Las identidades permiten convertir productos de senoides en sumas de frecuencias (modulación en comunicaciones e integrales trigonométricas).
+
+### Tema 1: Identidades trigonométricas fundamentales · Aplicación · 2 h
+
+Las identidades permiten convertir productos de senoides en sumas de frecuencias (modulación en comunicaciones e integrales trigonométricas).
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+**Paso 1:** Usa \(\cos(2\theta) = 2\cos^2\theta - 1\). **Paso 2:** Despeja: \(\cos^2(\omega t) = \frac{1 + \cos(2\omega t)}{2}\), mostrando componente DC de \(1/2\) más doble frecuencia.
+
+#### Práctica guiada (predice antes de desplegar)
+¿Cuánto vale el promedio en un periodo completo de \(\cos(2\omega t)\)?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Cero (por simetría positiva y negativa).
+
+</details>
+
+#### Detecta el error
+Un estudiante escribe \(\sin(a+b) = \sin a + \sin b\). Corrige con la identidad real de suma.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Base)
+Resuelve el caso de *Práctica guiada* sobre **Identidades trigonométricas fundamentales** justificando cada paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Cero (por simetría positiva y negativa).
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Análisis de error)
+Identifica la falla lógica o técnica y corrígela: Un estudiante escribe \(\sin(a+b) = \sin a + \sin b\). Corrige con la identidad real de suma.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Identidades trigonométricas fundamentales** y aplica la regla correcta.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Explico el modelo mental de **Identidades trigonométricas fundamentales** con mis palabras? — Si fallas, relee *Marco teórico y modelo mental*.
+2. **Criterio 2:** ¿Completé el procedimiento paso a paso y el Ejercicio 1 sin ver la solución? — Si fallas, repite el *Ejemplo resuelto*.
+3. **Criterio 3:** ¿Corregí el error típico del Ejercicio 2? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Identidades trigonométricas fundamentales** dominado, cuentas con la base exacta para avanzar al siguiente módulo.

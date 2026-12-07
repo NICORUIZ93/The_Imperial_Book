@@ -1,0 +1,60 @@
+# Módulo 3: Tablas Hash (Diccionarios y Sets)
+
+**Objetivo:** Función hash, cubetas, resolución de colisiones y factor de carga.
+
+#### Problema de apertura
+Dado un arreglo de enteros y un objetivo `target`, encuentra dos números que sumen `target` en \(O(n)\).
+
+#### Marco teórico y modelo mental
+Una tabla hash transforma una clave en un índice numérico en \(O(1)\) promedio, convirtiendo búsquedas cuadráticas en lineales.
+
+### Tema 1: Tablas Hash (Diccionarios y Sets) · Aplicación · 2 h
+
+Una tabla hash transforma una clave en un índice numérico en \(O(1)\) promedio, convirtiendo búsquedas cuadráticas en lineales.
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+**Paso 1:** Crea un diccionario `vistos`. **Paso 2:** Para cada `x`, busca si `target - x` está en `vistos` (\(O(1)\)); si no, guarda `x`.
+
+#### Práctica guiada (predice antes de desplegar)
+¿Qué ocurre en el peor caso teórico si todas las claves colisionan en la misma cubeta?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+La búsqueda se degrada a \(O(n)\).
+
+</details>
+
+#### Detecta el error
+Un desarrollador usa un objeto mutable como clave de hash.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Base)
+Resuelve el caso de *Práctica guiada* sobre **Tablas Hash (Diccionarios y Sets)** justificando cada paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** La búsqueda se degrada a \(O(n)\).
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Análisis de error)
+Identifica la falla lógica o técnica y corrígela: Un desarrollador usa un objeto mutable como clave de hash.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Tablas Hash (Diccionarios y Sets)** y aplica la regla correcta.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Explico el modelo mental de **Tablas Hash (Diccionarios y Sets)** con mis palabras? — Si fallas, relee *Marco teórico y modelo mental*.
+2. **Criterio 2:** ¿Completé el procedimiento paso a paso y el Ejercicio 1 sin ver la solución? — Si fallas, repite el *Ejemplo resuelto*.
+3. **Criterio 3:** ¿Corregí el error típico del Ejercicio 2? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Tablas Hash (Diccionarios y Sets)** dominado, cuentas con la base exacta para avanzar al siguiente módulo.

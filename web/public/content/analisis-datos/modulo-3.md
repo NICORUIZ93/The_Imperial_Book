@@ -1,0 +1,62 @@
+# Módulo 3: Agrupaciones (GroupBy), pivotes y cruces (Merge)
+
+**Objetivo:** Split-Apply-Combine (`groupby`), tablas dinámicas y uniones tipo SQL (`merge`).
+
+#### Problema de apertura
+Calcula total de ventas y número de pedidos por categoría.
+
+#### Marco teórico y modelo mental
+`groupby` replica exactamente `GROUP BY` de SQL en memoria: parte los datos por categoría, aplica agregaciones (`sum`, `mean`, `quantile`) y combina el resultado.
+
+### Tema 1: Agrupaciones (GroupBy), pivotes y cruces (Merge) · Aplicación · 2 h
+
+`groupby` replica exactamente `GROUP BY` de SQL en memoria: parte los datos por categoría, aplica agregaciones (`sum`, `mean`, `quantile`) y combina el resultado.
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+```python
+resumen = df.groupby('categoria').agg(total=('monto', 'sum'), pedidos=('id', 'count'))
+```
+
+#### Práctica guiada (predice antes de desplegar)
+¿Qué ocurre si haces `merge` entre dos tablas con claves duplicadas en ambos lados?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Multiplicación cartesiana de filas (inflando totales).
+
+</details>
+
+#### Detecta el error
+Un análisis suma totales después de un `LEFT JOIN` sin validar cardinalidad 1:N.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Base)
+Resuelve el caso de *Práctica guiada* sobre **Agrupaciones (GroupBy), pivotes y cruces (Merge)** justificando cada paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Multiplicación cartesiana de filas (inflando totales).
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Análisis de error)
+Identifica la falla lógica o técnica y corrígela: Un análisis suma totales después de un `LEFT JOIN` sin validar cardinalidad 1:N.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Agrupaciones (GroupBy), pivotes y cruces (Merge)** y aplica la regla correcta.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Explico el modelo mental de **Agrupaciones (GroupBy), pivotes y cruces (Merge)** con mis palabras? — Si fallas, relee *Marco teórico y modelo mental*.
+2. **Criterio 2:** ¿Completé el procedimiento paso a paso y el Ejercicio 1 sin ver la solución? — Si fallas, repite el *Ejemplo resuelto*.
+3. **Criterio 3:** ¿Corregí el error típico del Ejercicio 2? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Agrupaciones (GroupBy), pivotes y cruces (Merge)** dominado, cuentas con la base exacta para avanzar al siguiente módulo.

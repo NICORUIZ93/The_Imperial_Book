@@ -1,0 +1,62 @@
+# Módulo 1: Anatomía de un Stack Trace y mensajes de error
+
+**Objetivo:** Lectura rápida de excepciones, códigos de salida, causas raíz y falsos cognados en consola.
+
+#### Problema de apertura
+Tienes 80 líneas rojas de traceback en terminal. ¿Qué dos líneas lees primero para no perder 15 minutos?
+
+#### Marco teórico y modelo mental
+En un stack trace o log de error, el orden varía según el lenguaje: Java/JS muestran primero el error arriba y la pila debajo; Python muestra la pila arriba y el error real en la **última línea**.
+
+### Tema 1: Anatomía de un Stack Trace y mensajes de error · Fundamentos · 1,5 h
+
+En un stack trace o log de error, el orden varía según el lenguaje: Java/JS muestran primero el error arriba y la pila debajo; Python muestra la pila arriba y el error real en la **última línea**.
+
+![Diagrama conceptual de ingles-tecnico](/content/figures/fundamentos/gap-ingles.svg)
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+**Paso 1:** Ubica la clase de error (`NullPointerException`, `KeyError`, `ECONNREFUSED`). **Paso 2:** Lee el mensaje literal (`connection refused on port 5432`). **Paso 3:** Busca la primera línea que apunta a *tu propio código*, no a librerías.
+
+#### Práctica guiada (predice antes de desplegar)
+¿Qué significa `EADDRINUSE` al levantar un servidor?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Que otro proceso ya está ocupando ese mismo puerto TCP.
+
+</details>
+
+#### Detecta el error
+Un alumno intenta arreglar un error leyendo solo la línea del framework interno en vez de buscar su archivo en la traza.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Base)
+Resuelve el caso de *Práctica guiada* sobre **Anatomía de un Stack Trace y mensajes de error** justificando cada paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Que otro proceso ya está ocupando ese mismo puerto TCP.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Análisis de error)
+Identifica la falla lógica o técnica y corrígela: Un alumno intenta arreglar un error leyendo solo la línea del framework interno en vez de buscar su archivo en la traza.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Anatomía de un Stack Trace y mensajes de error** y aplica la regla correcta.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Explico el modelo mental de **Anatomía de un Stack Trace y mensajes de error** con mis palabras? — Si fallas, relee *Marco teórico y modelo mental*.
+2. **Criterio 2:** ¿Completé el procedimiento paso a paso y el Ejercicio 1 sin ver la solución? — Si fallas, repite el *Ejemplo resuelto*.
+3. **Criterio 3:** ¿Corregí el error típico del Ejercicio 2? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Anatomía de un Stack Trace y mensajes de error** dominado, cuentas con la base exacta para avanzar al siguiente módulo.

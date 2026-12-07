@@ -12,19 +12,24 @@ export interface AcademyStage {
  */
 export const ACADEMY_STAGES: AcademyStage[] = [
   {
+    id: 'transversal', number: '00', title: 'Capa 0 · Transversal (Lectura, Escritura y Comunicación)',
+    description: 'Inglés técnico para leer documentación/RFCs y escritura técnica para ADRs, informes de pentest y postmortems.',
+    trackIds: ['ingles-tecnico', 'escritura-tecnica'],
+  },
+  {
     id: 'math', number: '01', title: 'Capa 1 · Matemáticas y Fundamentos Cuantitativos',
     description: 'Base deductiva lineal: aritmética/álgebra, álgebra lineal (matrices y autovalores), cálculo diferencial/integral/EDOs y probabilidad/estadística.',
-    trackIds: ['matematicas-base', 'algebra-lineal', 'calculo', 'probabilidad-estadistica'],
+    trackIds: ['matematicas-base', 'trigonometria', 'matematicas-discretas', 'algebra-lineal', 'calculo', 'fisica-em', 'probabilidad-estadistica'],
   },
   {
     id: 'start', number: '02', title: 'Capa 2 · Herramientas, Python, Terminal y Datos',
     description: 'Entorno, programación, Python, Git, terminal Linux y bases de datos SQL: la caja de herramientas común de todo ingeniero.',
-    trackIds: ['foundations', 'python', 'git', 'linux', 'sql'],
+    trackIds: ['foundations', 'python', 'git', 'linux', 'redes', 'sql', 'estructuras-datos', 'testing', 'analisis-datos', 'metodos-numericos'],
   },
   {
     id: 'engineering', number: '03', title: 'Capa 3 · Sistemas Físicos, Señales y Control',
     description: 'Secuencia lineal de ingeniería: circuitos DC/AC y electrónica, señales/sistemas (dueño de Laplace) y control clásico y moderno.',
-    trackIds: ['circuitos-electronica', 'senales-sistemas', 'control-1'],
+    trackIds: ['diseno-digital', 'circuitos-electronica', 'senales-sistemas', 'control-1'],
   },
   {
     id: 'languages', number: '04', title: 'Capa 4A · Lenguajes de Software',
@@ -54,6 +59,17 @@ export const ACADEMY_STAGES: AcademyStage[] = [
 ];
 
 export const TRACK_PREREQUISITES: Record<string, string[]> = {
+  'ingles-tecnico': [],
+  'escritura-tecnica': ['ingles-tecnico'],
+  trigonometria: ['matematicas-base'],
+  'matematicas-discretas': ['matematicas-base'],
+  'fisica-em': ['calculo', 'trigonometria'],
+  'metodos-numericos': ['calculo', 'algebra-lineal', 'python'],
+  redes: ['linux'],
+  'estructuras-datos': ['foundations', 'matematicas-discretas'],
+  testing: ['foundations'],
+  'analisis-datos': ['python', 'probabilidad-estadistica'],
+  'diseno-digital': ['matematicas-base', 'matematicas-discretas'],
   'matematicas-base': [],
   'algebra-lineal': ['matematicas-base'],
   calculo: ['matematicas-base'],
@@ -63,7 +79,7 @@ export const TRACK_PREREQUISITES: Record<string, string[]> = {
   git: ['foundations'],
   linux: ['foundations'],
   sql: ['foundations'],
-  'circuitos-electronica': ['matematicas-base', 'calculo'],
+  'circuitos-electronica': ['matematicas-base', 'trigonometria', 'calculo', 'fisica-em', 'diseno-digital'],
   'senales-sistemas': ['calculo', 'circuitos-electronica'],
   'control-1': ['senales-sistemas', 'algebra-lineal', 'circuitos-electronica'],
   java: ['foundations'],
@@ -89,7 +105,7 @@ export const TRACK_PREREQUISITES: Record<string, string[]> = {
   observabilidad: ['docker', 'probabilidad-estadistica'],
   cloud: ['linux', 'docker'],
   seguridad: ['foundations', 'linux'],
-  ciberseguridad: ['linux', 'python'],
+  ciberseguridad: ['linux', 'python', 'redes'],
 };
 
 /** Rutas: recorridos que encadenan cursos en orden. No tienen contenido propio. */

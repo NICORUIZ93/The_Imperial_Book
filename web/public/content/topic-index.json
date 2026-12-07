@@ -43,6 +43,44 @@
       }
     ]
   },
+  "analisis-datos": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Tablas y DataFrames: selección, filtros e inspección",
+        "fragment": "tema-1-tablas-y-dataframes-seleccion-filtros-e-inspeccion"
+      }
+    ],
+    "2": [
+      {
+        "title": "Limpieza de datos: nulos, duplicados y tipos",
+        "fragment": "tema-1-limpieza-de-datos-nulos-duplicados-y-tipos"
+      }
+    ],
+    "3": [
+      {
+        "title": "Agrupaciones (GroupBy), pivotes y cruces (Merge)",
+        "fragment": "tema-1-agrupaciones-groupby-pivotes-y-cruces-merge"
+      }
+    ],
+    "4": [
+      {
+        "title": "Series temporales y ventanas móviles",
+        "fragment": "tema-1-series-temporales-y-ventanas-moviles"
+      }
+    ],
+    "5": [
+      {
+        "title": "Visualización efectiva y detección de sesgos · Integración · 1,5 h",
+        "fragment": "tema-1-visualizacion-efectiva-y-deteccion-de-sesgos-integracion-1-5-h"
+      }
+    ]
+  },
   "android": {
     "0": [
       {
@@ -3167,6 +3205,44 @@
       }
     ]
   },
+  "diseno-digital": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Sistemas numéricos: Binario, Hexadecimal y Complemento a 2",
+        "fragment": "tema-1-sistemas-numericos-binario-hexadecimal-y-complemento-a-2"
+      }
+    ],
+    "2": [
+      {
+        "title": "Puertas lógicas y Álgebra de Boole",
+        "fragment": "tema-1-puertas-logicas-y-algebra-de-boole"
+      }
+    ],
+    "3": [
+      {
+        "title": "Mapas de Karnaugh y minimización combinacional",
+        "fragment": "tema-1-mapas-de-karnaugh-y-minimizacion-combinacional"
+      }
+    ],
+    "4": [
+      {
+        "title": "Bloques combinacionales: Multiplexores, Decodificadores y Sumadores",
+        "fragment": "tema-1-bloques-combinacionales-multiplexores-decodificadores-y-sumadores"
+      }
+    ],
+    "5": [
+      {
+        "title": "Lógica secuencial: Flip-Flops D, Reloj y Máquinas de Estados (FSM) · Integración · 2,5 h",
+        "fragment": "tema-1-logica-secuencial-flip-flops-d-reloj-y-maquinas-de-estados-fsm-integracion-2-5-h"
+      }
+    ]
+  },
   "docker": {
     "0": [
       {
@@ -3362,6 +3438,120 @@
       {
         "title": "Auditoría final de portafolio y documentación reproducible",
         "fragment": "tema-3-auditoria-final-de-portafolio-y-documentacion-reproducible"
+      }
+    ]
+  },
+  "escritura-tecnica": {
+    "0": [
+      {
+        "title": "Orientación y Diagnóstico de Comunicación Técnica · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-diagnostico-de-comunicacion-tecnica-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "READMEs reproducibles y guías operativas (Runbooks) · Fundamentos · 1,5 h",
+        "fragment": "tema-1-readmes-reproducibles-y-guias-operativas-runbooks-fundamentos-1-5-h"
+      }
+    ],
+    "2": [
+      {
+        "title": "Architecture Decision Records (ADRs) · Aplicación · 1,5 h",
+        "fragment": "tema-1-architecture-decision-records-adrs-aplicacion-1-5-h"
+      }
+    ],
+    "3": [
+      {
+        "title": "Informes de Pentest y Auditoría de Seguridad",
+        "fragment": "tema-1-informes-de-pentest-y-auditoria-de-seguridad"
+      }
+    ],
+    "4": [
+      {
+        "title": "Postmortems sin culpables (Blameless Postmortems) · Integración · 1,5 h",
+        "fragment": "tema-1-postmortems-sin-culpables-blameless-postmortems-integracion-1-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Especificaciones técnicas (RFC internos) y síntesis ejecutiva · Integración · 1,5 h",
+        "fragment": "tema-1-especificaciones-tecnicas-rfc-internos-y-sintesis-ejecutiva-integracion-1-5-h"
+      }
+    ]
+  },
+  "estructuras-datos": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Análisis asintótico: Notación Big-O (Tiempo y Espacio)",
+        "fragment": "tema-1-analisis-asintotico-notacion-big-o-tiempo-y-espacio"
+      }
+    ],
+    "2": [
+      {
+        "title": "Arreglos, Listas Enlazadas, Pilas y Colas",
+        "fragment": "tema-1-arreglos-listas-enlazadas-pilas-y-colas"
+      }
+    ],
+    "3": [
+      {
+        "title": "Tablas Hash (Diccionarios y Sets)",
+        "fragment": "tema-1-tablas-hash-diccionarios-y-sets"
+      }
+    ],
+    "4": [
+      {
+        "title": "Recursión, Búsqueda Binaria y Ordenamiento eficiente · Integración · 2,5 h",
+        "fragment": "tema-1-recursion-busqueda-binaria-y-ordenamiento-eficiente-integracion-2-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Árboles, Heaps y Grafos (BFS y DFS) · Experto · 2,5 h",
+        "fragment": "tema-1-arboles-heaps-y-grafos-bfs-y-dfs-experto-2-5-h"
+      }
+    ]
+  },
+  "fisica-em": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Carga eléctrica, Ley de Coulomb y Campo Eléctrico",
+        "fragment": "tema-1-carga-electrica-ley-de-coulomb-y-campo-electrico"
+      }
+    ],
+    "2": [
+      {
+        "title": "Potencial eléctrico y Capacitancia (origen de i = C dv/dt)",
+        "fragment": "tema-1-potencial-electrico-y-capacitancia-origen-de-i-c-dv-dt"
+      }
+    ],
+    "3": [
+      {
+        "title": "Corriente, densidad de corriente y campo magnético (Biot-Savart)",
+        "fragment": "tema-1-corriente-densidad-de-corriente-y-campo-magnetico-biot-savart"
+      }
+    ],
+    "4": [
+      {
+        "title": "Ley de Faraday, Ley de Lenz e Inductancia (origen de v = L di/dt) · Integración · 2,5 h",
+        "fragment": "tema-1-ley-de-faraday-ley-de-lenz-e-inductancia-origen-de-v-l-di-dt-integracion-2-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Ondas electromagnéticas, ruido EMI y líneas de transmisión · Integración · 1,5 h",
+        "fragment": "tema-1-ondas-electromagneticas-ruido-emi-y-lineas-de-transmision-integracion-1-5-h"
       }
     ]
   },
@@ -4228,6 +4418,44 @@
       {
         "title": "Checklist de madurez IaC de Cero a Master",
         "fragment": "tema-3-checklist-de-madurez-iac-de-cero-a-master"
+      }
+    ]
+  },
+  "ingles-tecnico": {
+    "0": [
+      {
+        "title": "Orientación y Diagnóstico de Lectura Técnica · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-diagnostico-de-lectura-tecnica-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Anatomía de un Stack Trace y mensajes de error · Fundamentos · 1,5 h",
+        "fragment": "tema-1-anatomia-de-un-stack-trace-y-mensajes-de-error-fundamentos-1-5-h"
+      }
+    ],
+    "2": [
+      {
+        "title": "Lectura eficiente de Documentación Oficial y APIs · Aplicación · 1,5 h",
+        "fragment": "tema-1-lectura-eficiente-de-documentacion-oficial-y-apis-aplicacion-1-5-h"
+      }
+    ],
+    "3": [
+      {
+        "title": "Datasheets, RFCs y palabras clave normativas (MUST, SHOULD, MAY) · Aplicación · 1,5 h",
+        "fragment": "tema-1-datasheets-rfcs-y-palabras-clave-normativas-must-should-may-aplicacion-1-5-h"
+      }
+    ],
+    "4": [
+      {
+        "title": "Verbos técnicos y redacción concisa en Pull Requests e Issues · Integración · 1,5 h",
+        "fragment": "tema-1-verbos-tecnicos-y-redaccion-concisa-en-pull-requests-e-issues-integracion-1-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Vocabulario de Arquitectura, Cloud y Seguridad · Integración · 1,5 h",
+        "fragment": "tema-1-vocabulario-de-arquitectura-cloud-y-seguridad-integracion-1-5-h"
       }
     ]
   },
@@ -6157,6 +6385,44 @@
       }
     ]
   },
+  "matematicas-discretas": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Lógica proposicional, equivalencias y cuantificadores",
+        "fragment": "tema-1-logica-proposicional-equivalencias-y-cuantificadores"
+      }
+    ],
+    "2": [
+      {
+        "title": "Conjuntos, relaciones y funciones discretas",
+        "fragment": "tema-1-conjuntos-relaciones-y-funciones-discretas"
+      }
+    ],
+    "3": [
+      {
+        "title": "Inducción matemática y demostración de invariantes",
+        "fragment": "tema-1-induccion-matematica-y-demostracion-de-invariantes"
+      }
+    ],
+    "4": [
+      {
+        "title": "Combinatoria: permutaciones, combinaciones y Principio del Palomar",
+        "fragment": "tema-1-combinatoria-permutaciones-combinaciones-y-principio-del-palomar"
+      }
+    ],
+    "5": [
+      {
+        "title": "Teoría de grafos y recurrencias de algoritmos",
+        "fragment": "tema-1-teoria-de-grafos-y-recurrencias-de-algoritmos"
+      }
+    ]
+  },
   "mensajeria": {
     "0": [
       {
@@ -6310,6 +6576,44 @@
       {
         "title": "Cierre del curso: README.md y próximos pasos hacia sistemas distribuidos",
         "fragment": "tema-3-cierre-del-curso-readme-md-y-proximos-pasos-hacia-sistemas-distribuidos"
+      }
+    ]
+  },
+  "metodos-numericos": {
+    "0": [
+      {
+        "title": "Orientación, Punto Flotante y Diagnóstico · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-punto-flotante-y-diagnostico-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Búsqueda de raíces: Bisección y Newton-Raphson",
+        "fragment": "tema-1-busqueda-de-raices-biseccion-y-newton-raphson"
+      }
+    ],
+    "2": [
+      {
+        "title": "Sistemas lineales numéricos y condicionamiento",
+        "fragment": "tema-1-sistemas-lineales-numericos-y-condicionamiento"
+      }
+    ],
+    "3": [
+      {
+        "title": "Integración numérica: Trapecios y Regla de Simpson",
+        "fragment": "tema-1-integracion-numerica-trapecios-y-regla-de-simpson"
+      }
+    ],
+    "4": [
+      {
+        "title": "Simulación de EDOs: Método de Euler y Runge-Kutta (RK4) · Integración · 2,5 h",
+        "fragment": "tema-1-simulacion-de-edos-metodo-de-euler-y-runge-kutta-rk4-integracion-2-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Ajuste de curvas e interpolación por mínimos cuadrados · Integración · 1,5 h",
+        "fragment": "tema-1-ajuste-de-curvas-e-interpolacion-por-minimos-cuadrados-integracion-1-5-h"
       }
     ]
   },
@@ -7377,6 +7681,44 @@
       }
     ]
   },
+  "redes": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Capas TCP/IP, Direccionamiento IP y Subredes CIDR",
+        "fragment": "tema-1-capas-tcp-ip-direccionamiento-ip-y-subredes-cidr"
+      }
+    ],
+    "2": [
+      {
+        "title": "TCP vs UDP y ciclo de vida de sockets",
+        "fragment": "tema-1-tcp-vs-udp-y-ciclo-de-vida-de-sockets"
+      }
+    ],
+    "3": [
+      {
+        "title": "DNS: Resolución de nombres y registros clave · Aplicación · 1,5 h",
+        "fragment": "tema-1-dns-resolucion-de-nombres-y-registros-clave-aplicacion-1-5-h"
+      }
+    ],
+    "4": [
+      {
+        "title": "HTTP/1.1, HTTP/2 y el Handshake TLS (HTTPS)",
+        "fragment": "tema-1-http-1-1-http-2-y-el-handshake-tls-https"
+      }
+    ],
+    "5": [
+      {
+        "title": "NAT, Firewalls, Proxies Inversos y Diagnóstico · Integración · 1,5 h",
+        "fragment": "tema-1-nat-firewalls-proxies-inversos-y-diagnostico-integracion-1-5-h"
+      }
+    ]
+  },
   "seguridad": {
     "0": [
       {
@@ -8356,6 +8698,82 @@
       {
         "title": "Auditoría final de rendimiento, integridad y cierre del proyecto SQL",
         "fragment": "tema-3-auditoria-final-de-rendimiento-integridad-y-cierre-del-proyecto-sql"
+      }
+    ]
+  },
+  "testing": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Anatomía de un test: Arrange-Act-Assert y casos borde · Fundamentos · 1,5 h",
+        "fragment": "tema-1-anatomia-de-un-test-arrange-act-assert-y-casos-borde-fundamentos-1-5-h"
+      }
+    ],
+    "2": [
+      {
+        "title": "Pirámide de pruebas: Unitarias, Integración y E2E · Aplicación · 1,5 h",
+        "fragment": "tema-1-piramide-de-pruebas-unitarias-integracion-y-e2e-aplicacion-1-5-h"
+      }
+    ],
+    "3": [
+      {
+        "title": "Dobles de prueba: Stubs, Fakes, Spies y Mocks sin abuso",
+        "fragment": "tema-1-dobles-de-prueba-stubs-fakes-spies-y-mocks-sin-abuso"
+      }
+    ],
+    "4": [
+      {
+        "title": "Pruebas de Integración, Contratos y Bases de Datos",
+        "fragment": "tema-1-pruebas-de-integracion-contratos-y-bases-de-datos"
+      }
+    ],
+    "5": [
+      {
+        "title": "TDD práctico y pruebas en CI · Integración · 1,5 h",
+        "fragment": "tema-1-tdd-practico-y-pruebas-en-ci-integracion-1-5-h"
+      }
+    ]
+  },
+  "trigonometria": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Radianes y el Círculo Unitario",
+        "fragment": "tema-1-radianes-y-el-circulo-unitario"
+      }
+    ],
+    "2": [
+      {
+        "title": "Ondas senoidales: amplitud, frecuencia y desfase",
+        "fragment": "tema-1-ondas-senoidales-amplitud-frecuencia-y-desfase"
+      }
+    ],
+    "3": [
+      {
+        "title": "Identidades trigonométricas fundamentales",
+        "fragment": "tema-1-identidades-trigonometricas-fundamentales"
+      }
+    ],
+    "4": [
+      {
+        "title": "Rectas, pendientes y distancia en geometría analítica · Aplicación · 1,5 h",
+        "fragment": "tema-1-rectas-pendientes-y-distancia-en-geometria-analitica-aplicacion-1-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Cónicas: circunferencia, elipse, parábola e hipérbola",
+        "fragment": "tema-1-conicas-circunferencia-elipse-parabola-e-hiperbola"
       }
     ]
   },

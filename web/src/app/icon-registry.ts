@@ -40,6 +40,17 @@ export const SHARED_ICONS = {
 /** Marcas tipográficas compactas y accesibles. Complementan a Lucide con una
  * identidad reconocible sin depender de fuentes de iconos o CDN externos. */
 export const TRACK_MARKS: Record<string, string> = {
+  'ingles-tecnico': 'EN',
+  'escritura-tecnica': 'DOC',
+  'trigonometria': 'sin',
+  'matematicas-discretas': '∀∃',
+  'fisica-em': 'ΦB',
+  'metodos-numericos': 'RK4',
+  'redes': 'TCP',
+  'estructuras-datos': 'O(n)',
+  'testing': 'TDD',
+  'analisis-datos': 'Data',
+  'diseno-digital': '0/1',
   'foundations': '</>',
   'git': 'git',
   'linux': '>_',

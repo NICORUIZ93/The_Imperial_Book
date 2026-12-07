@@ -1,0 +1,60 @@
+# Módulo 2: Pirámide de pruebas: Unitarias, Integración y E2E
+
+**Objetivo:** Velocidad, costo de mantenimiento y qué probar en cada nivel sin duplicar esfuerzos.
+
+#### Problema de apertura
+¿Dónde pruebas las 20 reglas fiscales de un carrito: en 20 tests E2E con navegador o en 20 tests unitarios?
+
+#### Marco teórico y modelo mental
+La base son pruebas unitarias rápidas en memoria (reglas de negocio puras); la capa media valida integración real con BD/HTTP (p. ej. Testcontainers); la punta E2E valida flujos críticos de punta a punta.
+
+### Tema 1: Pirámide de pruebas: Unitarias, Integración y E2E · Aplicación · 1,5 h
+
+La base son pruebas unitarias rápidas en memoria (reglas de negocio puras); la capa media valida integración real con BD/HTTP (p. ej. Testcontainers); la punta E2E valida flujos críticos de punta a punta.
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+En **20 tests unitarios** (corren en milisegundos) y solo 1–2 flujos E2E para verificar que UI + API + BD conectan bien.
+
+#### Práctica guiada (predice antes de desplegar)
+¿Qué problema causa el anti-patrón «cono de helado» (casi todo E2E)?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Suites lentas, frágiles ante cambios de CSS/DOM y difíciles de diagnosticar.
+
+</details>
+
+#### Detecta el error
+Un equipo levanta Docker y navegador real solo para probar una función matemática pura.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Base)
+Resuelve el caso de *Práctica guiada* sobre **Pirámide de pruebas: Unitarias, Integración y E2E** justificando cada paso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Suites lentas, frágiles ante cambios de CSS/DOM y difíciles de diagnosticar.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Análisis de error)
+Identifica la falla lógica o técnica y corrígela: Un equipo levanta Docker y navegador real solo para probar una función matemática pura.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Pirámide de pruebas: Unitarias, Integración y E2E** y aplica la regla correcta.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Explico el modelo mental de **Pirámide de pruebas: Unitarias, Integración y E2E** con mis palabras? — Si fallas, relee *Marco teórico y modelo mental*.
+2. **Criterio 2:** ¿Completé el procedimiento paso a paso y el Ejercicio 1 sin ver la solución? — Si fallas, repite el *Ejemplo resuelto*.
+3. **Criterio 3:** ¿Corregí el error típico del Ejercicio 2? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Pirámide de pruebas: Unitarias, Integración y E2E** dominado, cuentas con la base exacta para avanzar al siguiente módulo.

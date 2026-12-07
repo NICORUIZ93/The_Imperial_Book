@@ -35,6 +35,17 @@ import { CLOUD_MODULES } from './tracks/cloud.track';
 import { ALGEBRA_LINEAL_MODULES } from './tracks/algebra-lineal.track';
 import { PYTHON_MODULES } from './tracks/python.track';
 import { PROBABILIDAD_ESTADISTICA_MODULES } from './tracks/probabilidad-estadistica.track';
+import { INGLES_TECNICO_MODULES } from './tracks/ingles-tecnico.track';
+import { ESCRITURA_TECNICA_MODULES } from './tracks/escritura-tecnica.track';
+import { TRIGONOMETRIA_MODULES } from './tracks/trigonometria.track';
+import { MATEMATICAS_DISCRETAS_MODULES } from './tracks/matematicas-discretas.track';
+import { FISICA_EM_MODULES } from './tracks/fisica-em.track';
+import { METODOS_NUMERICOS_MODULES } from './tracks/metodos-numericos.track';
+import { REDES_MODULES } from './tracks/redes.track';
+import { ESTRUCTURAS_DATOS_MODULES } from './tracks/estructuras-datos.track';
+import { TESTING_MODULES } from './tracks/testing.track';
+import { ANALISIS_DATOS_MODULES } from './tracks/analisis-datos.track';
+import { DISENO_DIGITAL_MODULES } from './tracks/diseno-digital.track';
 
 export type { CourseModule, Track };
 export { createModule };
@@ -168,6 +179,17 @@ export const TRACKS: Track[] = [
   { id: 'circuitos-electronica', name: 'Circuitos Eléctricos y Electrónica', shortName: 'Circuitos y Electrónica', tagline: 'DC, Kirchhoff, Thévenin, transitorios RC/RL/RLC, AC, fasores, diodos, BJT, MOSFET, Op-Amps y digital.', color: '#0f766e', icon: 'gauge', modules: CIRCUITOS_ELECTRONICA_MODULES },
   { id: 'senales-sistemas', name: 'Señales, Sistemas y Automatización', shortName: 'Señales y PLC', tagline: 'Sistemas LTI, Laplace, Fourier, muestreo, Transformada Z, modelado físico, GRAFCET, PLC y SCADA/DCS.', color: '#4f46e5', icon: 'workflow', modules: SENALES_SISTEMAS_MODULES },
   { id: 'control-1', name: 'Control 1 — Sistemas de control desde cero', shortName: 'Control 1', tagline: 'Laplace, funciones de transferencia, respuesta temporal, estabilidad, PID y diseño, con cada fórmula demostrada.', color: '#1d4ed8', icon: 'activity', modules: CONTROL_1_MODULES },
+  { id: 'ingles-tecnico', name: 'Inglés Técnico para Ingeniería y Software', shortName: 'Inglés Técnico', tagline: 'Lectura fluida de documentación oficial, RFCs, datasheets, mensajes de error y trazas en inglés.', color: '#0f766e', icon: 'book-open', modules: INGLES_TECNICO_MODULES },
+  { id: 'escritura-tecnica', name: 'Escritura Técnica: ADRs, Informes y Postmortems', shortName: 'Escritura Técnica', tagline: 'Documentar decisiones arquitectónicas (ADRs), informes de pentest, READMEs reproducibles y postmortems.', color: '#b45309', icon: 'file-code', modules: ESCRITURA_TECNICA_MODULES },
+  { id: 'trigonometria', name: 'Trigonometría y Geometría Analítica', shortName: 'Trigonometría', tagline: 'Círculo unitario, radianes, funciones senoidales, identidades, cónicas y geometría analítica para AC y Señales.', color: '#0284c7', icon: 'activity', modules: TRIGONOMETRIA_MODULES },
+  { id: 'matematicas-discretas', name: 'Matemáticas Discretas para Computación', shortName: 'Discretas', tagline: 'Lógica proposicional, conjuntos, inducción, conteo, grafos y recurrencias para algoritmos y SQL.', color: '#6d28d9', icon: 'network', modules: MATEMATICAS_DISCRETAS_MODULES },
+  { id: 'fisica-em', name: 'Física: Electricidad y Magnetismo para Circuitos', shortName: 'Física E&M', tagline: 'Ley de Coulomb, campo eléctrico, potencial, capacitancia, campo magnético, Biot-Savart y Ley de Faraday.', color: '#0f766e', icon: 'gauge', modules: FISICA_EM_MODULES },
+  { id: 'metodos-numericos', name: 'Métodos Numéricos y Simulación para Ingeniería', shortName: 'Métodos Numéricos', tagline: 'Error de redondeo, bisección, Newton-Raphson, integración numérica (Simpson) y EDOs (Euler y RK4).', color: '#2563eb', icon: 'activity', modules: METODOS_NUMERICOS_MODULES },
+  { id: 'redes', name: 'Redes de Computadores y Protocolos desde Cero', shortName: 'Redes', tagline: 'TCP/IP, subredes, DNS, HTTP/HTTPS, TLS, puertos, firewalls y diagnóstico con herramientas reales.', color: '#0e7490', icon: 'network', modules: REDES_MODULES },
+  { id: 'estructuras-datos', name: 'Estructuras de Datos y Algoritmos', shortName: 'Estructuras y Algoritmos', tagline: 'Notación Big-O, arreglos dinámicos, pilas, colas, tablas hash, árboles binarios, grafos y algoritmos clásicos.', color: '#92400e', icon: 'layers', modules: ESTRUCTURAS_DATOS_MODULES },
+  { id: 'testing', name: 'Testing y Calidad de Software (Fuente Única)', shortName: 'Testing', tagline: 'Pirámide de pruebas, diseño de casos borde, dobles de prueba (mocks/fakes), contratos y pruebas E2E.', color: '#15803d', icon: 'shield-check', modules: TESTING_MODULES },
+  { id: 'analisis-datos', name: 'Análisis de Datos Práctico con Python', shortName: 'Análisis de Datos', tagline: 'Tablas (DataFrames), limpieza de datos sucios, agregaciones, series temporales y visualización clara.', color: '#0284c7', icon: 'gauge', modules: ANALISIS_DATOS_MODULES },
+  { id: 'diseno-digital', name: 'Diseño Digital y Álgebra de Boole desde Cero', shortName: 'Diseño Digital', tagline: 'Binario/hexadecimal, puertas lógicas, Álgebra de Boole, Mapas de Karnaugh, combinacional, flip-flops y FSM.', color: '#4f46e5', icon: 'workflow', modules: DISENO_DIGITAL_MODULES },
 ];
 
 export const findTrack = (trackId: string): Track | undefined => TRACKS.find(t => t.id === trackId);
