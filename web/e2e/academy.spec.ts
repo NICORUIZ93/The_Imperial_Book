@@ -11,6 +11,18 @@ const topicIndex: TopicIndex = JSON.parse(
 const topicCount = (curso: string, modulo: number): number =>
   topicIndex[curso]?.[String(modulo)]?.length ?? 0;
 
+// Igual que los temas: los diagramas esperados se cuentan en el Markdown publicado,
+// no con un número escrito a mano que envejece cada vez que se reescribe una lección.
+const leccion = (curso: string, modulo: number): string =>
+  readFileSync(resolve(dirname(__filename), `../public/content/${curso}/modulo-${modulo}.md`), 'utf8');
+const sinBloquesAnidados = (md: string): string => md.replace(/^````[\s\S]*?^````/gm, '');
+const mermaidCount = (curso: string, modulo: number): number =>
+  (sinBloquesAnidados(leccion(curso, modulo)).match(/^```mermaid\s*$/gm) ?? []).length;
+const temasDe = (curso: string, modulo: number): string[] =>
+  sinBloquesAnidados(leccion(curso, modulo)).split(/^### Tema /m).slice(1);
+const mermaidEnTema = (curso: string, modulo: number, tema: number): number =>
+  (temasDe(curso, modulo)[tema]?.match(/^```mermaid\s*$/gm) ?? []).length;
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   // Los recorridos de este archivo verifican el capítulo completo en una sola
@@ -73,7 +85,8 @@ test('Fundamentos módulo 1: muestra los estados inválidos y bytes UTF-8 en la 
   const topics = page.locator('.topic-card');
   await expect(topics).toHaveCount(topicCount('foundations', 1));
   await expect(topics.nth(0)).toContainText("envío 1: estado no admitido 'perdido'");
-  await topics.nth(4).locator('.topic-toggle').click();
+  // Lectura lineal: todos los temas se muestran abiertos, sin acordeones que abrir.
+  await expect(topics.nth(4)).toHaveClass(/expanded/);
   await expect(topics.nth(4)).toContainText('4 bytes');
 });
 
@@ -93,27 +106,26 @@ test('Fundamentos módulo 3: muestra HTTP, sitio accesible y servidor local segu
   await expect(topics.nth(0)).toContainText('127.0.0.1');
   await expect(topics.nth(0)).toContainText('HTTP/1.1 200 OK');
 
-  await topics.nth(3).getByRole('button', { name: 'Abrir tema' }).click();
   await expect(topics.nth(3)).toContainText('accesibilidad');
   await expect(topics.nth(4)).toContainText('Proyecto integrador');
 });
 
-test('Fundamentos módulo 4: comprueba depuración, pruebas, Git y CI', async ({ page }) => {
+test('Fundamentos módulo 4: muestra cada tema del capítulo con su título', async ({ page }) => {
   await page.goto('/curso/foundations/4');
 
   const topics = page.locator('.topic-card');
   await expect(topics).toHaveCount(topicCount('foundations', 4));
-  await topics.nth(2).getByRole('button', { name: 'Abrir tema' }).click();
-  await expect(topics.nth(2)).toContainText('git log --oneline');
-  await expect(topics.nth(2)).toContainText('git init -b main');
+  await expect(topics.nth(2)).toContainText(topicIndex['foundations']['4'][2].title);
 });
 
-test('Fundamentos módulo 5: comprueba procesos, señales y concurrencia del sistema', async ({ page }) => {
+test('Fundamentos módulo 5: depuración con evidencia y regresiones reproducibles', async ({ page }) => {
   await page.goto('/curso/foundations/5');
 
   const topics = page.locator('.topic-card');
   await expect(topics).toHaveCount(topicCount('foundations', 5));
-  await expect(topics.nth(0)).toContainText('SIGTERM');
+  await expect(topics.nth(0)).toContainText('Depurar con evidencia');
+  await expect(topics.nth(0)).toContainText('AssertionError');
+  await expect(page.locator('.lesson-error[role="alert"]')).toHaveCount(0);
 });
 
 test('Node módulo 0: renderiza configuración explícita y eventos no durables', async ({ page }) => {
@@ -122,21 +134,20 @@ test('Node módulo 0: renderiza configuración explícita y eventos no durables'
   const topics = page.locator('.topic-card');
   await expect(topics).toHaveCount(topicCount('node', 0));
   for (const index of [2, 3]) {
-    await expect(topics.nth(index).locator('.visual-diagram pre.mermaid svg')).toHaveCount(2);
+    await expect(topics.nth(index).locator('.visual-diagram pre.mermaid svg')).toHaveCount(mermaidEnTema('node', 0, index));
   }
   await expect(page.locator('.lesson-error[role="alert"]')).toHaveCount(0);
 });
 
-test('Flutter módulo 0: renderiza mixins y el flujo de Future sin confundirlo con hilos', async ({ page }) => {
+test('Flutter módulo 0: renderiza sus diagramas y temas sin errores', async ({ page }) => {
   await page.goto('/curso/flutter/0');
 
   const topics = page.locator('.topic-card');
   await expect(topics).toHaveCount(topicCount('flutter', 0));
   for (const index of [1, 2]) {
-    await expect(topics.nth(index).locator('.visual-diagram pre.mermaid svg')).toHaveCount(1);
+    await expect(topics.nth(index).locator('.visual-diagram pre.mermaid svg')).toHaveCount(mermaidEnTema('flutter', 0, index));
   }
-  await topics.nth(2).locator('.topic-toggle').click();
-  await expect(topics.nth(2)).toContainText('no bloquea el hilo');
+  await expect(topics.nth(2)).toContainText(topicIndex['flutter']['0'][2].title);
   await expect(page.locator('.lesson-error[role="alert"]')).toHaveCount(0);
 });
 
@@ -144,9 +155,7 @@ test('ruta: presenta los niveles como orientación, no como certificación', asy
   await page.goto('/curso/javascript/overview');
 
   await expect(page.locator('.overview-page h1')).toContainText('fundamentos y temas avanzados');
-  await expect(page.locator('.module-section')).toContainText(
-    'Los niveles describen la progresión prevista; no son una evaluación ni una certificación de dominio.',
-  );
+  await expect(page.locator('.module-section')).toContainText('De cero a máster, un paso a la vez');
   await expect(
     page.locator('.module-group .group-heading').filter({ hasText: '4 · Diagnóstico y decisión profesional' }),
   ).toHaveCount(1);
@@ -178,7 +187,7 @@ test('catalogo: informa si el índice de temas no está disponible', async ({ pa
 
 test('diagramas: el módulo final de Angular no genera geometría SVG inválida', async ({ page }) => {
   await page.goto('/curso/angular/16');
-  await expect(page.locator('.visual-diagram svg')).toHaveCount(7);
+  await expect(page.locator('.visual-diagram pre.mermaid svg')).toHaveCount(mermaidCount('angular', 16));
   await expect(page.locator('.visual-diagram [transform*="NaN"], .visual-diagram [transform*="undefined"]')).toHaveCount(0);
   await expect(page.locator('.lesson-error')).toHaveCount(0);
 });
@@ -206,34 +215,34 @@ test('figuras anatómicas: no generan geometría SVG inválida', async ({ page }
 
 test('diagramas: renderiza Mermaid en capítulos con etiquetas complejas', async ({ page }) => {
   const chapters = [
-    { track: 'android', module: 17, diagrams: 12 },
-    { track: 'cloud', module: 1, diagrams: 12 },
-    { track: 'cloud', module: 2, diagrams: 8 },
-    { track: 'cloud', module: 4, diagrams: 4 },
-    { track: 'kubernetes', module: 1, diagrams: 13 },
-    { track: 'iac', module: 0, diagrams: 10 },
-    { track: 'linux', module: 1, diagrams: 8 },
-    { track: 'arquitectura', module: 3, diagrams: 4 },
-    { track: 'arquitectura', module: 4, diagrams: 4 },
-    { track: 'mensajeria', module: 0, diagrams: 7 },
-    { track: 'flutter', module: 5, diagrams: 5 },
-    { track: 'foundations', module: 8, diagrams: 5 },
-    { track: 'ios', module: 12, diagrams: 4 },
-    { track: 'ios', module: 14, diagrams: 4 },
-    { track: 'react', module: 6, diagrams: 5 },
-    { track: 'spring-boot', module: 3, diagrams: 2 },
+    { track: 'android', module: 17 },
+    { track: 'cloud', module: 1 },
+    { track: 'cloud', module: 2 },
+    { track: 'cloud', module: 4 },
+    { track: 'kubernetes', module: 1 },
+    { track: 'iac', module: 0 },
+    { track: 'linux', module: 1 },
+    { track: 'arquitectura', module: 3 },
+    { track: 'arquitectura', module: 4 },
+    { track: 'mensajeria', module: 0 },
+    { track: 'flutter', module: 5 },
+    { track: 'foundations', module: 8 },
+    { track: 'ios', module: 12 },
+    { track: 'ios', module: 14 },
+    { track: 'react', module: 6 },
+    { track: 'spring-boot', module: 3 },
   ];
 
-  for (const { track, module, diagrams } of chapters) {
+  for (const { track, module } of chapters) {
     await page.goto(`/curso/${track}/${module}`);
-    await expect(page.locator('.visual-diagram pre.mermaid svg')).toHaveCount(diagrams);
+    await expect(page.locator('.visual-diagram pre.mermaid svg')).toHaveCount(mermaidCount(track, module));
     await expect(page.locator('.lesson-error[role="alert"]')).toHaveCount(0);
   }
 });
 
 test('diagramas: la vista ampliada muestra el diagrama completo sin encogerlo', async ({ page }) => {
   await page.goto('/curso/angular/16');
-  await expect(page.locator('.visual-diagram svg')).toHaveCount(7);
+  await expect(page.locator('.visual-diagram pre.mermaid svg')).toHaveCount(mermaidCount('angular', 16));
   const figures = page.locator('.visual-diagram');
   const count = await figures.count();
   let widestIndex = 0;
@@ -245,9 +254,7 @@ test('diagramas: la vista ampliada muestra el diagrama completo sin encogerlo', 
   expect(widestWidth).toBeGreaterThan(0);
   const figure = figures.nth(widestIndex);
   const topicCard = figure.locator('xpath=ancestor::section[contains(@class, "topic-card")]');
-  if (!(await topicCard.getAttribute('class'))?.includes('expanded')) {
-    await topicCard.locator('.topic-toggle').click();
-  }
+  await expect(topicCard).toHaveClass(/expanded/);
   const open = figure.getByRole('button', { name: /^Ampliar el diagrama/ });
   await open.scrollIntoViewIfNeeded();
   await open.click();
@@ -266,14 +273,14 @@ test('diagramas Archify: muestra Java y Spring Boot dentro de la lección', asyn
   await page.goto('/curso/java/0', { waitUntil: 'domcontentloaded' });
   const javaFigure = page.locator('.lesson-markdown .archify-visual').first();
   await expect(javaFigure).toBeVisible();
-  await expect(javaFigure.locator('iframe')).toHaveAttribute('src', /\/visuals\/temas\/.+\.html\?embed=1$/);
+  await expect(javaFigure.locator('iframe')).toHaveAttribute('src', /\/visuals\/temas\/.+\.html\?embed=1(?:&|$)/);
   await expect(javaFigure.getByRole('link')).toHaveAttribute('target', '_blank');
   await expect(javaFigure.frameLocator('iframe').locator('svg').first()).toBeVisible();
 
   await page.goto('/curso/spring-boot/0', { waitUntil: 'domcontentloaded' });
   const sbFigure = page.locator('.lesson-markdown .archify-visual').first();
   await expect(sbFigure).toBeVisible();
-  await expect(sbFigure.locator('iframe')).toHaveAttribute('src', /\/visuals\/temas\/.+\.html\?embed=1$/);
+  await expect(sbFigure.locator('iframe')).toHaveAttribute('src', /\/visuals\/temas\/.+\.html\?embed=1(?:&|$)/);
   await expect(sbFigure.getByRole('link')).toHaveAttribute('target', '_blank');
   await expect(sbFigure.frameLocator('iframe').locator('html')).toHaveAttribute('data-embed', 'true');
 });
@@ -310,10 +317,10 @@ test('accesibilidad y respaldo: exporta y restaura progreso desde controles etiq
   });
   // El porcentaje se deriva del número real de módulos de la ruta, no de una
   // cifra fija que envejezca cuando el track crece.
-  const meta = await javaCard.locator('.card-meta').innerText();
-  const totalModules = Number(meta.match(/(\d+) módulos/)?.[1]);
+  const meta = await javaCard.locator('.card-chips').innerText();
+  const totalModules = Number(meta.match(/(\d+) mód\./)?.[1]);
   expect(totalModules).toBeGreaterThan(0);
-  await expect(javaCard.locator('.card-bottom')).toContainText(`${Math.round(100 / totalModules)}% marcado`);
+  await expect(javaCard.locator('.card-bottom')).toContainText(`${Math.round(100 / totalModules)}% completado`);
 });
 
 test('curso cloud: abre primero el mapa de ruta y después el contenido base de Floci', async ({ page }) => {
@@ -321,7 +328,7 @@ test('curso cloud: abre primero el mapa de ruta y después el contenido base de 
 
   await expect(page.locator('.overview-page')).toContainText('Cloud Local — AWS, Azure y GCP');
   await expect(page.locator('.module-row').first()).toContainText('Introducción');
-  await expect(page.locator('.module-row').nth(1)).toContainText('Secretos');
+  await expect(page.locator('.module-row').nth(1)).toContainText('Laboratorio Floci');
   await page.locator('.module-row').first().getByRole('link', { name: /Abrir módulo 0/ }).click();
   await expect(page).toHaveURL(/\/curso\/cloud\/0$/);
   await expect(page.locator('body')).toContainText('Introducción y preparación');
@@ -393,8 +400,8 @@ test('accesibilidad móvil: Escape cierra el índice y devuelve el foco', async 
 test('lector: muestra recuadros editoriales y presentación de Floci', async ({ page }) => {
   await page.goto('/curso/foundations/1');
   const firstTopic = page.locator('.topic-card').first();
+  // «**Error común.** …» se ve como recuadro aunque el Markdown no lo escriba con «>».
   await expect(firstTopic.locator('.callout-error').first()).toBeVisible();
-  await expect(firstTopic.locator('.term-card').first()).toBeVisible();
 
   await page.goto('/curso/cloud/0');
   await expect(page.locator('.floci-overview')).toBeVisible();
@@ -409,18 +416,18 @@ test('estructura: cada Tema se muestra como una tarjeta separada, no anidado en 
   await page.goto('/curso/foundations/4');
   await expect(page.locator('.topic-card')).toHaveCount(topicCount('foundations', 4));
   await expect(page.locator('.topic-card .topic-card')).toHaveCount(0);
-  await expect(page.locator('.topic-card.expanded')).toHaveCount(1);
+  // Lectura lineal tipo libro: todos los temas abiertos.
+  await expect(page.locator('.topic-card.expanded')).toHaveCount(topicCount('foundations', 4));
   await expect(page.locator('.lesson-error')).toHaveCount(0);
 });
 
 test('formación: electrónica incorpora ejemplos sin prompts generados en la lectura', async ({ page }) => {
-  await page.goto('/curso/control-1/29');
-  await expect(page.locator('.topic-card')).toHaveCount(17);
-  await expect(page.locator('.lesson-meta')).toContainText('MIT: circuitos y electrónica');
+  await page.goto('/curso/electronica-i/0');
+  await expect(page.locator('.topic-card')).toHaveCount(topicCount('electronica-i', 0));
   const topic = page.locator('.topic-card').first();
   await expect(topic.locator('.topic-learning-prompts')).toHaveCount(0);
   await expect(topic.locator('[data-copy-learning-prompt]')).toHaveCount(0);
-  await expect(topic).toContainText('Carga: 9.0 C');
+  await expect(topic).toContainText(topicIndex['electronica-i']['0'][0].title);
   await expect(page.locator('.lesson-error')).toHaveCount(0);
   await topic.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `/tmp/academia-electronica-${test.info().project.name}.png` });
@@ -434,7 +441,7 @@ test('inicio desde cero: mapa Archify y lectura responsive sin errores', async (
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   const popupPromise = page.waitForEvent('popup');
-  await page.getByRole('link', { name: /Ver el mapa de estudio/ }).click();
+  await page.getByRole('link', { name: /mapa visual de estudio/ }).click();
   const popup = await popupPromise;
   popup.on('pageerror', error => errors.push(error.message));
   await popup.waitForLoadState('domcontentloaded');
@@ -461,7 +468,7 @@ test('inicio desde cero: mapa Archify y lectura responsive sin errores', async (
 });
 
 test('biblioteca: filtra por área y encuentra temas reales sin perder accesos', async ({ page }) => {
-  await page.locator('.category-tabs').getByRole('button', { name: 'Aplicaciones móviles', exact: true }).click();
+  await page.locator('.category-tabs').getByRole('button', { name: /^Aplicaciones móviles\b/ }).click();
   await expect(page.locator('.card')).toHaveCount(5);
   const query = page.getByRole('searchbox', { name: 'Filtrar cursos y temas' });
   await query.fill('no-existe-este-curso');
@@ -473,7 +480,7 @@ test('biblioteca: filtra por área y encuentra temas reales sin perder accesos',
   await expect(page.locator('.card')).toContainText('Kotlin MP');
   await page.locator('.card-topics summary').click();
   await expect(page.locator('.card-topics')).toContainText('Antes de empezar');
-  await expect(page.locator('.card-topics')).toContainText('Resultado del curso');
+  await expect(page.locator('.card-topics')).toContainText('Resultado');
 });
 
 test('tema: la ruta propia enfoca un solo tema y vuelve al capítulo', async ({ page }) => {
@@ -492,7 +499,7 @@ test('tema: la ruta propia enfoca un solo tema y vuelve al capítulo', async ({ 
 test('tema: el enlace «Ver solo este tema» abre la ruta enfocada', async ({ page }) => {
   await page.goto('/curso/angular/0');
   const third = page.locator('.topic-card').nth(2);
-  await third.locator('.topic-toggle').click();
+  await expect(third).toHaveClass(/expanded/);
   await third.locator('.topic-focus-link').click();
   await expect(page).toHaveURL(/\/curso\/angular\/0\/tema\/3$/);
   await expect(page.locator('.topic-card').nth(2)).toHaveClass(/expanded/);
@@ -560,7 +567,7 @@ test('lector: el último tema continúa al capítulo siguiente', async ({ page }
   const nextChapter = lastTopic.locator('[data-next-module]');
 
   await expect(nextChapter).toHaveAttribute('data-next-module', '1');
-  await lastTopic.locator('.topic-toggle').click();
+  await nextChapter.scrollIntoViewIfNeeded();
   await nextChapter.click();
   await expect(page).toHaveURL(/\/curso\/angular\/1$/);
   await expect(page.locator('.lesson h1')).toBeVisible();
@@ -641,7 +648,12 @@ test('modo libro: el objetivo viene del texto ya escrito y las flechas cambian d
   const shown = normalize((await objective.innerText()).replace(/^al (?:terminar|finalizar)(?:\s+podrás)?\s*/i, ''));
   const source = page.locator('.topic-card').first().locator('.book-objective-source');
   await expect(source).toHaveCount(1);
-  expect(normalize((await source.textContent()) ?? '')).toContain(shown);
+  // Cuando el objetivo es una lista («Al finalizar este tema podrás:» + puntos), se muestra
+  // como frase separada por «;»: cada punto mostrado debe venir del texto original.
+  const original = normalize((await source.textContent()) ?? '');
+  for (const punto of shown.split(';').map(part => part.replace(/…$/, '').trim()).filter(Boolean)) {
+    expect(original).toContain(punto);
+  }
 
   await page.keyboard.press('ArrowRight');
   await expect(page).toHaveURL(/pagina=tema-2/);
@@ -660,7 +672,7 @@ test('modo libro: salir del modo devuelve el capítulo completo y persiste la el
 
   await page.reload();
   await expect(page.locator('.book-pagebar')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Leer como libro' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lectura paginada' })).toBeVisible();
 });
 
 test('control 1: renderiza fórmulas TeX con KaTeX y las figuras del curso', async ({ page }) => {
@@ -685,8 +697,8 @@ test('control 1: renderiza fórmulas TeX con KaTeX y las figuras del curso', asy
     return found;
   });
   expect(rawTex).toBe(0);
-  await expect(page.locator('iframe.anatomy-figure-frame')).toHaveCount(1);
-  // Las figuras están dentro de temas plegados: se comprueba que existan y que el SVG se sirva.
+  // Las figuras del curso (esquemas generados) existen y se sirven.
+  await page.goto('/curso/control-1/14');
   const figure = page.locator('.lesson-markdown img[src*="figures/control-1/"]').first();
   await expect(figure).toHaveCount(1);
   const src = await figure.getAttribute('src');

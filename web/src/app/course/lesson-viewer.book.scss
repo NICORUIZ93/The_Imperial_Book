@@ -155,7 +155,8 @@
 .lesson-panel ::ng-deep .book-page-hidden { display: none !important; }
 .lesson-panel ::ng-deep .book-paged .topic-card > .topic-heading,
 .lesson-panel ::ng-deep .book-paged .topic-focus-link,
-.lesson-panel ::ng-deep .book-paged .book-objective-source { display: none; }
+.lesson-panel ::ng-deep .book-paged .book-objective-source,
+.lesson-panel ::ng-deep .book-paged .book-objective-lead { display: none; }
 .lesson-panel ::ng-deep .book-paged .topic-body { padding-bottom: 0; border-bottom: 0; }
 
 // Cierre del capítulo

@@ -91,7 +91,8 @@ const CLOUD_MODULE_SOURCES: Record<number, { label: string; url: string }> = {
 
 // El objetivo puede abrir el párrafo o seguir a los prerrequisitos dentro del
 // mismo párrafo; en ambos casos empieza una oración después de un punto.
-const TOPIC_OBJECTIVE = /(^|[.!?]\s+)(?:Al finalizar\s+(?:vas a|podrás)|Al terminar\s+podrás|Objetivo(?:\s+del\s+tema)?)\b/i;
+// Acepta también «Al finalizar este tema podrás:», la forma que usa la plantilla académica.
+const TOPIC_OBJECTIVE = /(^|[.!?]\s+)(?:Al (?:finalizar|terminar)(?:\s+est[ea]\s+(?:tema|módulo|capítulo))?\s+(?:vas a|podrás)|Objetivo(?:\s+del\s+tema)?)\b/i;
 // Variante escrita en futuro ("Al finalizar construirás…"). Se reconoce solo en
 // el Paso 1, donde el primer párrafo es el objetivo por construcción.
 const TOPIC_OBJECTIVE_FUTURE = /^Al finalizar\s+/i;
@@ -986,6 +987,20 @@ export class LessonViewerComponent implements OnDestroy {
       'Sí vs No': 'compare',
       'De dónde venimos': 'bridge-prev', 'Origen del ejemplo': 'origin', 'Hacia dónde vamos': 'bridge-next',
     };
+    // Parte del contenido escribe los recuadros sin «>» («**Error común.** …» como párrafo suelto).
+    // Se envuelven en un blockquote para que reciban el mismo estilo que los recuadros citados.
+    container.querySelectorAll<HTMLParagraphElement>('p').forEach(paragraph => {
+      if (paragraph.closest('blockquote, li, td, .term-card')) return;
+      const strong = paragraph.firstElementChild;
+      if (!strong || strong.tagName !== 'STRONG' || paragraph.firstChild !== strong) return;
+      const key = (strong.textContent ?? '').trim().replace(/[.:]+$/, '');
+      if (!callouts[key]) return;
+      // Un rótulo solo («**Salida esperada:**» antes de un bloque de código) no es un recuadro.
+      if ((paragraph.textContent ?? '').trim().length <= (strong.textContent ?? '').trim().length + 1) return;
+      const quote = document.createElement('blockquote');
+      paragraph.replaceWith(quote);
+      quote.append(paragraph);
+    });
     container.querySelectorAll<HTMLQuoteElement>('blockquote').forEach(quote => {
       const strong = quote.querySelector(':scope > p:first-child > strong:first-child');
       const rawKey = strong?.textContent?.trim() ?? '';
@@ -1593,7 +1608,7 @@ export class LessonViewerComponent implements OnDestroy {
       '.session-steps li[data-step="1"] .step-body p',
     ));
     const bodyParagraphs = Array.from(card.querySelectorAll<HTMLParagraphElement>(
-      '.topic-body > p, .topic-body .editorial-layer-reading > p',
+      '.topic-body > p, .topic-body .editorial-layer-reading > p, .topic-body .editorial-layer-section > div > p',
     ));
     const candidates = [...stepParagraphs, ...bodyParagraphs];
     let source: HTMLParagraphElement | undefined;
@@ -1621,11 +1636,24 @@ export class LessonViewerComponent implements OnDestroy {
     // así que el resto del párrafo se separa para no perder esa información.
     const boundary = /(?:Prerrequisitos?|Conocimiento previo)\s*:/i.exec(text)?.index ?? -1;
     if (boundary > 0) this.splitObjectiveParagraph(source, boundary);
+    let raw = (boundary > 0 ? text.slice(0, boundary) : text).trim();
+    // «Al finalizar este tema podrás:» seguido de una lista: el objetivo real son los puntos de la lista.
+    const list = source.nextElementSibling;
+    if (raw.endsWith(':') && list && (list.tagName === 'UL' || list.tagName === 'OL')) {
+      const items = Array.from(list.querySelectorAll(':scope > li'))
+        .map(item => (item.textContent ?? '').replace(/\s+/g, ' ').trim().replace(/[;.]$/, ''))
+        .filter(Boolean);
+      if (items.length) {
+        source.classList.add('book-objective-lead');
+        list.classList.add('book-objective-source');
+        raw = items.join('; ');
+        return { label: 'Al terminar podrás', text: this.clipSentence(raw, 280) };
+      }
+    }
     source.classList.add('book-objective-source');
-    const raw = (boundary > 0 ? text.slice(0, boundary) : text).trim();
     const lead = label === 'Al finalizar'
       ? /^Al finalizar\s*:?\s*/i
-      : /^(?:Al finalizar\s+(?:vas a|podrás)|Al terminar\s+podrás|Objetivo(?:\s+del\s+tema)?)\s*:?\s*/i;
+      : /^(?:Al (?:finalizar|terminar)(?:\s+est[ea]\s+(?:tema|módulo|capítulo))?\s+(?:vas a|podrás)|Objetivo(?:\s+del\s+tema)?)\s*:?\s*/i;
     return {
       label,
       text: this.clipSentence(raw.replace(lead, ''), 280),
@@ -1684,8 +1712,11 @@ export class LessonViewerComponent implements OnDestroy {
 
   /** Da ancla a la sección de práctica del capítulo cuando el autor la escribió. */
   private markChapterPractice(container: HTMLElement): boolean {
-    const heading = Array.from(container.querySelectorAll<HTMLHeadingElement>('h3'))
-      .find(item => !item.classList.contains('topic-heading') && /^Comprueba lo construido\b/i.test(item.textContent?.trim() ?? ''));
+    // La práctica del capítulo es el bloque final que no es un tema: «Comprueba lo construido»
+    // o «Ejercicios propuestos», que es como lo titula el formato actual de los cursos.
+    const heading = Array.from(container.querySelectorAll<HTMLHeadingElement>('h2, h3'))
+      .find(item => !item.classList.contains('topic-heading')
+        && /^(?:Comprueba lo construido|Ejercicios propuestos)\b/i.test(item.textContent?.trim() ?? ''));
     if (!heading) return false;
     heading.id = LessonViewerComponent.PRACTICE_ANCHOR;
     return true;

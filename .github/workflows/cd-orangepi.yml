@@ -13,10 +13,6 @@ on:
       - ".github/workflows/cd-orangepi.yml"
   workflow_dispatch:
 
-concurrency:
-  group: orangepi-deploy
-  cancel-in-progress: false
-
 env:
   IMAGEN: ghcr.io/${{ github.repository_owner }}/the-imperial-book-web
 
@@ -77,6 +73,11 @@ jobs:
     name: Desplegar en la Orange Pi
     needs: imagen
     runs-on: [self-hosted, linux, arm64, orangepi]
+    # El bloqueo va solo aquí: si la placa está apagada, GitHub igual compila y publica la imagen,
+    # y los despliegues se aplican de uno en uno cuando la placa vuelve.
+    concurrency:
+      group: orangepi-deploy
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: read
