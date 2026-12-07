@@ -291,7 +291,7 @@ console.log(
 );
 
 // 6. Cobertura de instalación desde cero (solo cursos de software/herramientas) y visuales interactivos
-const PURE_THEORY_COURSES = new Set(['matematicas-base', 'calculo', 'circuitos-electronica', 'senales-sistemas']);
+const PURE_THEORY_COURSES = new Set(['matematicas-base', 'trigonometria', 'algebra-lineal', 'calculo', 'fisica-em', 'probabilidad-estadistica', 'circuitos-i', 'circuitos-ii', 'electronica-i', 'electronica-analogica', 'electronica-potencia', 'maquinas-electricas', 'accionamientos-electricos', 'senales-sistemas', 'control-2']);
 let coursesWithOsGuide = 0;
 let osEligibleCourses = 0;
 let coursesWithVisuals = 0;

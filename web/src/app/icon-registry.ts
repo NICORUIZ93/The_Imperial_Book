@@ -40,6 +40,18 @@ export const SHARED_ICONS = {
 /** Marcas tipográficas compactas y accesibles. Complementan a Lucide con una
  * identidad reconocible sin depender de fuentes de iconos o CDN externos. */
 export const TRACK_MARKS: Record<string, string> = {
+  'circuitos-i': 'DC',
+  'circuitos-ii': 'AC',
+  'electronica-i': 'e⁻',
+  'control-2': 'C2',
+  'electronica-analogica': 'A(f)',
+  'electronica-potencia': 'PWM',
+  'maquinas-electricas': 'M~',
+  'accionamientos-electricos': 'VFD',
+  'instrumentacion-industrial': '4-20',
+  'automatizacion-industrial': 'PLC',
+  'redes-industriales': 'BUS',
+  'scada-hmi': 'HMI',
   'ingles-tecnico': 'EN',
   'escritura-tecnica': 'DOC',
   'trigonometria': 'sin',
@@ -84,7 +96,6 @@ export const TRACK_MARKS: Record<string, string> = {
   'calculo': '∫',
   'probabilidad-estadistica': 'P(X)',
   'python': 'Py',
-  'circuitos-electronica': 'Ω',
   'senales-sistemas': '∿',
   'control-1': 'Σ',
 };

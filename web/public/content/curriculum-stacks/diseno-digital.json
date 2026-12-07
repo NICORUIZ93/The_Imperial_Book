@@ -115,6 +115,82 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Arquitectura de FPGAs: LUTs, Flip-Flops y BRAM",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-arquitectura-de-fpgas-luts-flip-flops-y-bram"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Verilog HDL: Modelado Combinacional · Integración · 2,5 h",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-verilog-hdl-modelado-combinacional-integracion-2-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Verilog HDL: Lógica Secuencial y Máquinas de Estados · Experto · 2,5 h",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-verilog-hdl-logica-secuencial-y-maquinas-de-estados-experto-2-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Síntesis, Análisis de Timing (Setup/Hold) y Testbench · Experto · 2,5 h",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-sintesis-analisis-de-timing-setup-hold-y-testbench-experto-2-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

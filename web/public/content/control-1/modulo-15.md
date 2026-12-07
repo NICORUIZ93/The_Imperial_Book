@@ -1,252 +1,252 @@
-# Módulo 15: Estabilidad y criterio de Routh-Hurwitz
+# Módulo 15: Compensadores de adelanto y atraso
 
-Vas a decidir si un lazo es estable sin calcular sus raíces, y a encontrar el rango de ganancia \(K\) que lo mantiene estable.
+Vas a diseñar compensadores con la condición de ángulo del lugar de raíces y a implementarlos con redes RC y op-amps.
 
-**Objetivo:** Aplicar el criterio de Routh-Hurwitz (incluidos los casos especiales de cero en primera columna y fila completa de ceros) para acotar ganancias estables.
+**Objetivo:** Diseñar compensadores de adelanto y atraso de fase en el plano \(s\) para corregir el régimen transitorio o el error en estado estacionario.
 
 #### Problema de apertura
-Tienes un polinomio característico de grado 5 con una ganancia variable \(K\). No puedes factorizar raíces de grado 5 a mano, pero necesitas el rango exacto de \(K\) para que no haya polos en el semiplano derecho.
+El lugar de las raíces actual ni siquiera pasa por tu zona de polos deseada. ¿Cómo añades un polo y un cero para doblar las ramas hacia el semiplano izquierdo (adelanto) o multiplicar \(K_v\) sin arruinar los polos dominantes (atraso)?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Estabilidad y criterio de Routh-Hurwitz**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Compensadores de adelanto y atraso**.
 
-### Tema 1: Estabilidad BIBO y polos
+### Tema 1: Compensador de adelanto
 
-**Fundamento teórico:** En **Estabilidad BIBO y polos**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-Un sistema es **BIBO estable** si toda entrada acotada produce una salida acotada. Para un sistema LTI con función de transferencia propia, eso equivale a que todos los polos estén en el semiplano izquierdo:
+Un adelanto tiene la forma
 
 \[
 \begin{aligned}
-\operatorname{Re}(s_i)<0 \quad \forall i &\iff \text{BIBO estable}
+C(s) &= K_c\frac{s+z}{s+p}, \qquad p>z
 \end{aligned}
 \]
 
-**Por qué.** Cada polo aporta \(e^{s_i t}=e^{\sigma_i t}e^{j\omega_i t}\). Si \(\sigma_i<0\), el término decae; si \(\sigma_i>0\), crece sin límite; si \(\sigma_i=0\), no decae (marginal).
-
-**Coeficientes positivos no bastan.** \(s^3+s^2+s+6\) tiene todos los coeficientes positivos y es inestable: sus raíces incluyen una con parte real positiva. Hay que examinar las raíces o usar Routh.
-
-#### Procedimiento y ejemplo resuelto paso a paso (Estabilidad BIBO y polos)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Estabilidad BIBO y polos**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 2: El arreglo de Routh
-
-Para el polinomio
+El cero está más cerca del origen que el polo. Su aporte de fase es positivo:
 
 \[
 \begin{aligned}
-a_n s^n+a_{n-1}s^{n-1}+\cdots+a_0
+\phi(\omega) &= \arctan\frac{\omega}{z}-\arctan\frac{\omega}{p} > 0
 \end{aligned}
 \]
 
-se construye la tabla:
+**Para qué sirve.** Agrega fase en la zona del cruce, aumenta el margen de fase y permite más ganancia. Acelera la respuesta.
+
+**Diseño por condición de ángulo.** Se elige el polo deseado \(s_d\) del lazo cerrado. La planta debe cumplir:
 
 \[
 \begin{aligned}
-s^n &: a_n \quad a_{n-2} \quad a_{n-4} \quad \cdots \\
-s^{n-1} &: a_{n-1} \quad a_{n-3} \quad a_{n-5} \quad \cdots \\
-s^{n-2} &: b_1 \quad b_2 \quad \cdots \\
-s^{n-3} &: c_1 \quad c_2 \quad \cdots \\
-\vdots & \\
-s^0 &: a_0
+\angle G(s_d)+\angle C(s_d) &= -180^\circ
 \end{aligned}
 \]
 
-con
+Si \(\angle G(s_d)\) no llega a \(-180^\circ\), el compensador aporta el déficit \(\phi_c\).
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s(s+2)}\). Se desea \(\zeta=0.5\), \(\omega_n=6\), es decir, \(s_d=-3\pm j5.196\).
 
 \[
 \begin{aligned}
-b_1 &= \frac{a_{n-1}a_{n-2}-a_n a_{n-3}}{a_{n-1}}, \qquad
-b_2 = \frac{a_{n-1}a_{n-4}-a_n a_{n-5}}{a_{n-1}}
+\angle G(s_d) &= -\angle s_d-\angle(s_d+2) \\
+&= -120^\circ-100.9^\circ=-220.9^\circ \equiv 139.1^\circ
 \end{aligned}
 \]
 
-**Criterio.** El número de raíces en el semiplano derecho es igual al número de cambios de signo en la primera columna. Estable si no hay ningún cambio.
-
-**Ejemplo resuelto.** \(s^3+4s^2+5s+2\):
+Faltan \(40.9^\circ\) para \(-180^\circ\). Se elige el cero en \(z=3\) (sobre la parte real del polo deseado). Ese cero aporta \(\angle(s_d+3)=90^\circ\). El polo debe aportar:
 
 \[
 \begin{aligned}
-s^3 &: 1 \quad 5 \\
-s^2 &: 4 \quad 2 \\
-s^1 &: \frac{4(5)-1(2)}{4}=4.5 \quad 0 \\
-s^0 &: 2
+90^\circ-\angle(s_d+p) &= 40.9^\circ \implies \angle(s_d+p)=49.1^\circ \\
+\tan 49.1^\circ &= \frac{5.196}{p-3} \implies p=3+\frac{5.196}{1.154}=7.5
 \end{aligned}
 \]
 
-Primera columna: \(1,4,4.5,2\), todos positivos. **Estable.** De hecho \(s^3+4s^2+5s+2=(s+1)^2(s+2)\).
+\[
+\begin{aligned}
+C(s) &= K_c\frac{s+3}{s+7.5}
+\end{aligned}
+\]
+
+La ganancia \(K_c\) se ajusta con la condición de magnitud: \(|C(s_d)G(s_d)|=1\).
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Aplica Routh a \(s^3+3s^2+2s+1\).
+¿Qué signo tiene la fase de un adelanto? ¿Y la de un atraso?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-s^3 &: 1 \quad 2 \\
-s^2 &: 3 \quad 1 \\
-s^1 &: \frac{6-1}{3}=1.667 \\
-s^0 &: 1
-\end{aligned}
-\]
-
-Sin cambios de signo: estable.
+Adelanto: fase positiva (el cero actúa antes que el polo). Atraso: fase negativa (el polo actúa antes que el cero).
 
 </details>
-
-### Tema 3: Casos especiales
-
-**Fila de ceros.** Si una fila se anula completa, hay raíces simétricas respecto al origen (sobre el eje \(j\omega\) o pares \(\pm\sigma\)). Se reemplaza la fila por la derivada del polinomio auxiliar de la fila anterior.
-
-**Ejemplo resuelto.** \(s^4+2s^3+3s^2+4s+2\):
-
-\[
-\begin{aligned}
-s^4 &: 1 \quad 3 \quad 2 \\
-s^3 &: 2 \quad 4 \quad 0 \\
-s^2 &: 1 \quad 2 \\
-s^1 &: 0 \quad 0
-\end{aligned}
-\]
-
-Polinomio auxiliar de \(s^2\): \(s^2+2\). Su derivada: \(2s\). Se reemplaza la fila \(s^1\) por \(2\):
-
-\[
-\begin{aligned}
-s^1 &: 2 \\
-s^0 &: 2
-\end{aligned}
-\]
-
-No hay cambios de signo, pero la fila de ceros delata raíces en \(\pm j\sqrt2\): el sistema es **marginal**, no asintóticamente estable. Factorizando: \((s^2+2)(s+1)^2\).
-
-**Primer elemento cero.** Se sustituye por un \(\varepsilon>0\) pequeño y se toma el límite. Si el signo no cambia al pasar por \(\varepsilon\), no hay raíces en el semiplano derecho.
 
 #### Ejercicio 2 (Nivel 2 · Aplicación)
 
-¿Qué indica una fila completa de ceros?
+Para el ejemplo, calcula \(K_c\) con \(s_d=-3+j5.196\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Que existen raíces en el eje imaginario o pares simétricos \(\pm\sigma\). El sistema no es asintóticamente estable; puede ser marginal o inestable. Hay que examinar el polinomio auxiliar.
+\[
+\begin{aligned}
+|G(s_d)| &= \frac{1}{|s_d||s_d+2|} = \frac{1}{(6)(5.292)}=0.0315 \\
+|C(s_d)| &= K_c\frac{|s_d+3|}{|s_d+7.5|} = K_c\frac{5.196}{6.874}=0.756K_c \\
+|C G| &= 1 \implies 0.756K_c(0.0315)=1 \implies K_c=42.0
+\end{aligned}
+\]
 
 </details>
 
-### Tema 4: Rango de \(K\) para estabilidad
+### Tema 2: Compensador de atraso
 
-**Ejemplo resuelto.** Lazo con \(G(s)=\dfrac{K}{s(s+1)(s+5)}\), realimentación unitaria.
-
-\[
-\begin{aligned}
-1+G &= 1+\frac{K}{s(s+1)(s+5)} = \frac{s^3+6s^2+5s+K}{s(s+1)(s+5)}
-\end{aligned}
-\]
-
-Routh sobre \(s^3+6s^2+5s+K\):
+Un atraso tiene
 
 \[
 \begin{aligned}
-s^3 &: 1 \quad 5 \\
-s^2 &: 6 \quad K \\
-s^1 &: \frac{30-K}{6} \\
-s^0 &: K
+C(s) &= K_c\frac{s+z}{s+p}, \qquad p<z
 \end{aligned}
 \]
 
-Condiciones: \(K>0\) y \(30-K>0\). Por tanto,
+El polo está más cerca del origen. Aporta fase negativa, pero **aumenta la ganancia de baja frecuencia**, que es lo que reduce el error estacionario.
+
+**Para qué sirve.** Mejora la precisión sin mover mucho el cruce de ganancia. Se coloca el cero una década por debajo del cruce y el polo una década más abajo.
+
+**Diseño típico.** Si se necesita multiplicar \(K_v\) por \(\beta\):
 
 \[
 \begin{aligned}
-0<K<30
+C(s) &= K_c\frac{s+z}{s+z/\beta}, \qquad \beta>1
 \end{aligned}
 \]
 
-En \(K=30\) el sistema es marginal (oscila); para \(K>30\), inestable.
+En baja frecuencia, \(C(0)=K_c\beta\). En alta, \(C(\infty)=K_c\).
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s(s+1)}\), se quiere \(K_v=20\) con poco cambio de fase en el cruce. El atraso con \(z=0.1\), \(p=0.01\) da \(\beta=10\). Para llegar a \(K_v=20\) hace falta \(K_c=2\):
+
+\[
+\begin{aligned}
+C(s) &= 2\frac{s+0.1}{s+0.01}
+\end{aligned}
+\]
+
+En continua vale \(2(0.1/0.01)=20\); en alta frecuencia, 2. El cero y el polo están muy por debajo del cruce (\(\approx4.5\,\text{rad/s}\)), así que su fase en el cruce es pequeña.
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Halla el rango de \(K\) para \(s^3+2s^2+4s+K\).
+Diseña un atraso con \(\beta=5\), cero en \(0.2\), y escribe \(C(s)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-s^3 &: 1 \quad 4 \\
-s^2 &: 2 \quad K \\
-s^1 &: \frac{8-K}{2} \\
-s^0 &: K
+p &= \frac{z}{\beta}=\frac{0.2}{5}=0.04 \\
+C(s) &= K_c\frac{s+0.2}{s+0.04}
 \end{aligned}
 \]
 
-Estable si \(0<K<8\).
+En continua, el factor es \(0.2/0.04=5\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 3 · Tipo Parcial)
+### Tema 3: Implementación con RC y op-amps
 
-Un lazo tiene \(G(s)=\dfrac{K(s+1)}{s(s+2)(s+3)}\). Halla el rango de \(K\) para estabilidad.
+**Red pasiva de adelanto.** \(R_1\) en serie, \(R_2\) en paralelo con \(C\):
+
+\[
+\begin{aligned}
+\frac{V_o}{V_i} &= \frac{R_2}{R_1+R_2}\cdot\frac{1+sR_1C}{1+s(R_1\parallel R_2)C}
+\end{aligned}
+\]
+
+El cero está en \(-1/(R_1C)\) y el polo en \(-1/((R_1\parallel R_2)C)\). Como \(R_1\parallel R_2<R_1\), el polo está más a la izquierda: adelanto.
+
+**Red pasiva de atraso.** \(R_1\) en serie con la entrada y el paralelo \(R_2\parallel C\) a la salida:
+
+\[
+\begin{aligned}
+\frac{V_o}{V_i} &= \frac{1+sR_2C}{1+s(R_1+R_2)C}
+\end{aligned}
+\]
+
+El cero está en \(-1/(R_2C)\) y el polo en \(-1/((R_1+R_2)C)\). Como \(R_1+R_2>R_2\), el polo está más cerca del origen: atraso.
+
+**Con op-amp inversor.** La forma general es
+
+\[
+\begin{aligned}
+C(s) &= -\frac{Z_2(s)}{Z_1(s)}
+\end{aligned}
+\]
+
+Para un atraso, \(Z_1=R_1\), \(Z_2=R_2\parallel\frac{1}{sC}\):
+
+\[
+\begin{aligned}
+C(s) &= -\frac{R_2}{R_1}\cdot\frac{1}{1+sR_2C}
+\end{aligned}
+\]
+
+Para un adelanto, \(Z_1=R_1\parallel\frac{1}{sC}\), \(Z_2=R_2\):
+
+\[
+\begin{aligned}
+C(s) &= -\frac{R_2}{R_1}\left(1+sR_1C\right)
+\end{aligned}
+\]
+
+Algebraicamente es un cero, pero en la práctica se agrega un polo lejano para limitar el ruido.
+
+**Ejemplo resuelto.** Adelanto pasivo con \(R_1=10\,\text{k}\Omega\), \(R_2=10\,\text{k}\Omega\), \(C=1\,\mu\text{F}\).
+
+\[
+\begin{aligned}
+z &= \frac{1}{R_1C}=\frac{1}{(10^4)(10^{-6})}=100\,\text{rad/s} \\
+p &= \frac{1}{(R_1\parallel R_2)C}=\frac{1}{(5000)(10^{-6})}=200\,\text{rad/s} \\
+\frac{V_o}{V_i} &= 0.5\cdot\frac{1+s/100}{1+s/200}
+\end{aligned}
+\]
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Halla cero y polo de un atraso con \(R_1=100\,\text{k}\Omega\), \(R_2=10\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) en la red pasiva de atraso.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-1+G &= \frac{s(s+2)(s+3)+K(s+1)}{s(s+2)(s+3)} \\
-&= \frac{s^3+5s^2+(6+K)s+K}{s(s+2)(s+3)}
-\end{aligned}
-\]
-
-Routh:
+En la red de atraso, el polo está en \(-1/((R_1+R_2)C)\) y el cero en \(-1/(R_2C)\):
 
 \[
 \begin{aligned}
-s^3 &: 1 \quad 6+K \\
-s^2 &: 5 \quad K \\
-s^1 &: \frac{5(6+K)-K}{5}=\frac{30+4K}{5} \\
-s^0 &: K
+p &= -\frac{1}{(1.1\times10^5)(10^{-6})}=-9.09\,\text{rad/s} \\
+z &= -\frac{1}{(10^4)(10^{-6})}=-100\,\text{rad/s}
 \end{aligned}
 \]
 
-Condiciones: \(K>0\) y \(30+4K>0\). El segundo se cumple para todo \(K>0\). Rango: \(K>0\). El cero en \(-1\) estabiliza el lazo para cualquier ganancia positiva.
+El polo está más cerca del origen: atraso.
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-¿Puede ser estable \(s^4+2s^3+3s^2+4s+5\)? Usa Routh.
+Un adelanto debe aportar \(30^\circ\) en \(\omega=10\,\text{rad/s}\). Elige \(z=10\) y calcula el polo \(p\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-s^4 &: 1 \quad 3 \quad 5 \\
-s^3 &: 2 \quad 4 \quad 0 \\
-s^2 &: \frac{6-4}{2}=1 \quad 5 \\
-s^1 &: \frac{4-10}{1}=-6 \\
-s^0 &: 5
+30^\circ &= \arctan\frac{10}{10}-\arctan\frac{10}{p} \\
+45^\circ-\arctan\frac{10}{p} &= 30^\circ \implies \arctan\frac{10}{p}=15^\circ \\
+\frac{10}{p} &= \tan15^\circ=0.268 \implies p=37.3\,\text{rad/s}
 \end{aligned}
 \]
 
-La primera columna cambia de signo dos veces (\(1,2,1,-6,5\)): dos raíces en el semiplano derecho. **Inestable.**
-
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 5; Nise, *Sistemas de control moderno*, Cap. 6.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 9.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 14](/curso/control-1/14) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 18](/curso/control-1/18) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 16](/curso/control-1/16).
+Continúa ahora con el [Módulo 20](/curso/control-1/20).

@@ -1,271 +1,252 @@
-# Módulo 8: Modelado de sistemas físicos
+# Módulo 8: Sistemas de segundo orden
 
-Vas a obtener funciones de transferencia de sistemas mecánicos, eléctricos, térmicos e hidráulicos a partir de sus leyes, y a reconocer cuándo dos sistemas son el mismo modelo.
+Vas a deducir de dónde salen \(M_p\), \(t_p\), \(t_s\) y \(t_r\), y a diseñar un segundo orden a partir de las especificaciones del examen.
 
-**Objetivo:** Escribir ecuaciones diferenciales y funciones de transferencia de sistemas mecánicos traslacionales, rotacionales y electromecánicos acoplados.
+**Objetivo:** Relacionar los parámetros \(\zeta\) y \(\omega_n\) de un sistema de segundo orden con el sobreimpulso \(M_p\), tiempo pico \(t_p\) y tiempo de establecimiento \(t_s\).
 
 #### Problema de apertura
-Un servo motor mueve un brazo robótico a través de una caja reductora de relación \(N\). ¿Cómo se refleja la inercia de la carga en el eje del motor cuando diseñas el lazo eléctrico?
+El pliego técnico de un dron exige sobreimpulso menor al \(10\%\) y tiempo de establecimiento al \(2\%\) menor a \(1.5\,\text{s}\). ¿En qué región exacta del plano \(s\) debes ubicar sus polos dominantes?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Modelado de sistemas físicos**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas de segundo orden**.
 
-### Tema 1: Mecánico de traslación
+### Tema 1: Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)
 
-**Fundamento teórico:** En **Mecánico de traslación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+**Fundamento teórico:** En **Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
-Para una masa \(m\) sobre un resorte \(k\) y un amortiguador \(b\), la segunda ley de Newton da
-
-\[
-\begin{aligned}
-m\ddot x &= F(t)-b\dot x-kx \\
-m\ddot x+b\dot x+kx &= F(t)
-\end{aligned}
-\]
-
-Con condiciones iniciales nulas y \(X(s)\), \(F(s)\):
+Un segundo orden se normaliza así:
 
 \[
 \begin{aligned}
-(ms^2+bs+k)X(s) &= F(s) \implies \frac{X}{F} = \frac{1}{ms^2+bs+k}
+G(s) &= \frac{K\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}
 \end{aligned}
 \]
 
-Forma estándar: \(\omega_n=\sqrt{k/m}\), \(2\zeta\omega_n=b/m\).
+- \(K=G(0)\): ganancia de continua.
+- \(\omega_n\): frecuencia natural (rad/s), la distancia del polo al origen.
+- \(\zeta\): amortiguamiento, adimensional.
 
-**Ejemplo resuelto.** Suspensión con \(m=250\,\text{kg}\), \(b=1000\,\text{N·s/m}\), \(k=25000\,\text{N/m}\).
+Los polos salen de la fórmula cuadrática:
 
 \[
 \begin{aligned}
-\omega_n &= \sqrt{\frac{25000}{250}} = 10\,\text{rad/s} \\
-\zeta &= \frac{b}{2m\omega_n} = \frac{1000}{2(250)(10)} = 0.2 \\
-M_p &= e^{-\pi(0.2)/\sqrt{1-0.04}} = e^{-0.641} = 0.527 = 52.7\%
+s_{1,2} &= -\zeta\omega_n \pm j\omega_n\sqrt{1-\zeta^2}
 \end{aligned}
 \]
 
-Un bache produce un rebote del 52.7%: suspensión blanda y subamortiguada.
+**Cómo normalizar.** Para \(G(s)=\dfrac{100}{s^2+10s+100}\), se divide el denominador por 100 para que el término independiente sea 1:
+
+\[
+\begin{aligned}
+G(s) &= \frac{100}{100\left(\frac{s^2}{100}+\frac{10}{100}s+1\right)} = \frac{1}{\frac{s^2}{100}+0.1s+1}
+\end{aligned}
+\]
+
+Comparando: \(\omega_n^2=100 \implies \omega_n=10\); \(2\zeta\omega_n=10 \implies \zeta=0.5\).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Forma estándar: \(K\), \(\omega_n\) y \(\zeta\))
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
+### Tema 2: Los cuatro casos según \(\zeta\)
+
+**Fundamento teórico:** En **Los cuatro casos según \(\zeta\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
+| \(\zeta\) | Polos | Respuesta |
+|---|---|---|
+| \(\zeta=0\) | \(\pm j\omega_n\) | Oscila sin decaer (marginal) |
+| \(0<\zeta<1\) | complejos conjugados | Subamortiguada: sobrepico y oscilación |
+| \(\zeta=1\) | reales iguales \(-\omega_n\) | Crítica: la más rápida sin sobrepico |
+| \(\zeta>1\) | reales distintos | Sobreamortiguada: lenta, sin oscilar |
+
+**Por qué el caso crítico es el límite.** Para \(\zeta<1\) hay oscilación; para \(\zeta>1\), dos exponenciales de distinta velocidad. En \(\zeta=1\) se funden en una sola \(e^{-\omega_n t}(1+\omega_n t)\).
+
+![Respuesta al escalón para distintos valores de \(\zeta\)](/content/figures/control-1/segundo-orden-zetas.svg)
+
+[Simulador: mueve \(\zeta\) y \(\omega_n\) y observa el escalón (Pestaña 2)](/visuals/temas/ingenieria/control-lab.html)
+
+#### Procedimiento y ejemplo resuelto paso a paso (Los cuatro casos según \(\zeta\))
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Los cuatro casos según \(\zeta\)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
+### Tema 3: Fórmulas del caso subamortiguado
+
+La respuesta al escalón unitario, con \(K=1\), es
+
+\[
+\begin{aligned}
+y(t) &= 1-\frac{e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}}\sin\left(\omega_d t+\varphi\right), \qquad
+\omega_d=\omega_n\sqrt{1-\zeta^2}, \quad \varphi=\arccos\zeta
+\end{aligned}
+\]
+
+**Sobrepico \(M_p\).** El máximo ocurre cuando la derivada se anula por primera vez:
+
+\[
+\begin{aligned}
+\frac{dy}{dt}=0 &\implies \omega_d t=\pi \implies t_p=\frac{\pi}{\omega_d}
+\end{aligned}
+\]
+
+Sustituyendo \(t_p\) en \(y(t)\) y simplificando:
+
+\[
+\begin{aligned}
+M_p &= e^{-\pi\zeta/\sqrt{1-\zeta^2}}
+\end{aligned}
+\]
+
+\(M_p\) solo depende de \(\zeta\), no de \(\omega_n\). Es un porcentaje sobre el valor final.
+
+**Tiempo de establecimiento \(t_s\) (criterio del 2%).** La envolvente es \(e^{-\zeta\omega_n t}\). Se pide que baje a 0.02:
+
+\[
+\begin{aligned}
+e^{-\zeta\omega_n t_s} &= 0.02 \implies \zeta\omega_n t_s=\ln 50 \approx 3.912 \implies t_s\approx\frac{4}{\zeta\omega_n}
+\end{aligned}
+\]
+
+**Tiempo de subida \(t_r\) (0 al 100%).** Ocurre en el primer cruce de \(y=1\):
+
+\[
+\begin{aligned}
+t_r &= \frac{\pi-\varphi}{\omega_d}
+\end{aligned}
+\]
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{100}{s^2+10s+100}\). Ya se obtuvo \(\omega_n=10\), \(\zeta=0.5\).
+
+\[
+\begin{aligned}
+\omega_d &= 10\sqrt{1-0.25}=8.660 \\
+M_p &= e^{-\pi(0.5)/\sqrt{0.75}} = e^{-1.814} = 0.163 = 16.3\% \\
+t_p &= \frac{\pi}{8.660}=0.363\,\text{s}, \qquad t_s\approx\frac{4}{5}=0.8\,\text{s} \\
+t_r &= \frac{\pi-\arccos(0.5)}{8.660} = \frac{3.1416-1.0472}{8.660}=0.242\,\text{s}
+\end{aligned}
+\]
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Para \(m=2\,\text{kg}\), \(b=4\,\text{N·s/m}\), \(k=20\,\text{N/m}\), halla \(\omega_n\) y \(\zeta\).
+Para \(G(s)=\dfrac{25}{s^2+4s+25}\), halla \(\omega_n\), \(\zeta\) y clasifica el caso.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-\omega_n &= \sqrt{\frac{20}{2}} = 3.162\,\text{rad/s} \\
-\zeta &= \frac{4}{2(2)(3.162)} = 0.316
+\omega_n &= 5, \qquad 2\zeta\omega_n=4 \implies \zeta=0.4
 \end{aligned}
 \]
+
+Subamortiguado (\(0<\zeta<1\)).
 
 </details>
-
-### Tema 2: Mecánico de rotación
-
-**Fundamento teórico:** En **Mecánico de rotación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-Para un eje con inercia \(J\), fricción viscosa \(b\) y resorte torsional \(k\):
-
-\[
-\begin{aligned}
-J\ddot\theta+b\dot\theta+k\theta &= \tau(t) \\
-\frac{\Theta(s)}{T(s)} &= \frac{1}{Js^2+bs+k}
-\end{aligned}
-\]
-
-La estructura es idéntica a la traslación: cambian los nombres, no la matemática.
-
-#### Procedimiento y ejemplo resuelto paso a paso (Mecánico de rotación)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Mecánico de rotación**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 3: Motor DC
-
-Dos ecuaciones acopladas: la eléctrica y la mecánica.
-
-\[
-\begin{aligned}
-v &= Ri+L\frac{di}{dt}+e, \qquad e=K_b\omega \\
-J\frac{d\omega}{dt} &= K_t i-b\omega
-\end{aligned}
-\]
-
-**Derivación de \(\Omega/V\).** En Laplace, con condiciones iniciales nulas:
-
-\[
-\begin{aligned}
-V &= (Ls+R)I+K_b\Omega \\
-(K_t)I &= (Js+b)\Omega \implies I=\frac{Js+b}{K_t}\Omega
-\end{aligned}
-\]
-
-Sustituyendo \(I\):
-
-\[
-\begin{aligned}
-V &= \left[\frac{(Ls+R)(Js+b)}{K_t}+K_b\right]\Omega \\
-\frac{\Omega}{V} &= \frac{K_t}{(Ls+R)(Js+b)+K_tK_b}
-\end{aligned}
-\]
-
-El término \(K_tK_b\) es la **fuerza contraelectromotriz**: frena el motor cuando gira y aparece naturalmente del acople, no se agrega a mano.
-
-**Versión simplificada** (inductancia despreciable, \(L\approx0\)):
-
-\[
-\begin{aligned}
-\frac{\Omega}{V} &= \frac{K_t}{R(Js+b)+K_tK_b} = \frac{K}{Ts+1}
-\end{aligned}
-\]
-
-**Ejemplo resuelto.** \(R=1\,\Omega\), \(L=0.01\,\text{H}\), \(J=0.01\), \(b=0.1\), \(K_t=K_b=0.1\).
-
-\[
-\begin{aligned}
-(Ls+R)(Js+b) &= (0.01s+1)(0.01s+0.1) = 10^{-4}s^2+0.011s+0.1 \\
-K_tK_b &= 0.01 \\
-\frac{\Omega}{V} &= \frac{0.1}{10^{-4}s^2+0.011s+0.11} = \frac{1000}{s^2+110s+1100}
-\end{aligned}
-\]
-
-\(\omega_n=\sqrt{1100}=33.17\,\text{rad/s}\), \(\zeta=110/(2\cdot33.17)=1.66\): el motor es **sobreamortiguado**. Ganancia de continua: \(1000/1100=0.909\,\text{rad/s per V}\).
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿Qué pasa con \(\Omega/V\) en continua (\(s=0\))?
+Calcula \(M_p\) y \(t_p\) del ejercicio anterior.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-\frac{\Omega}{V}(0) &= \frac{K_t}{Rb+K_tK_b}
+M_p &= e^{-\pi(0.4)/\sqrt{0.84}} = e^{-1.371}=0.254=25.4\% \\
+\omega_d &= 5\sqrt{0.84}=4.583, \qquad t_p=\frac{\pi}{4.583}=0.686\,\text{s}
 \end{aligned}
 \]
 
-En continua el motor gira a velocidad proporcional al voltaje, limitada por la fricción y la contraelectromotriz.
-
 </details>
+
+### Tema 4: De las especificaciones a la función de transferencia
+
+El procedimiento inverso:
+
+1. De \(M_p\), despejar \(\zeta\).
+2. De \(t_s\), despejar \(\zeta\omega_n\) y luego \(\omega_n\).
+3. Armar el denominador \(s^2+2\zeta\omega_n s+\omega_n^2\).
+4. El numerador es \(K\omega_n^2\); si se pide ganancia unitaria, \(K=1\).
+
+**De \(M_p\) a \(\zeta\).**
+
+\[
+\begin{aligned}
+M_p &= e^{-\pi\zeta/\sqrt{1-\zeta^2}} \implies \ln M_p = -\frac{\pi\zeta}{\sqrt{1-\zeta^2}} \\
+\zeta &= \frac{|\ln M_p|}{\sqrt{\pi^2+\ln^2 M_p}}
+\end{aligned}
+\]
+
+**Ejemplo resuelto.** Diseña \(G(s)\) con \(M_p=10\%\) y \(t_s=2\,\text{s}\) (criterio 2%).
+
+\[
+\begin{aligned}
+\zeta &= \frac{2.3026}{\sqrt{9.8696+5.302}} = \frac{2.3026}{3.897}=0.591 \\
+\zeta\omega_n &= \frac{4}{2}=2 \implies \omega_n=\frac{2}{0.591}=3.384 \\
+\omega_n^2 &= 11.45, \qquad 2\zeta\omega_n=4 \\
+G(s) &= \frac{11.45}{s^2+4s+11.45}
+\end{aligned}
+\]
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Con los datos del ejemplo, ¿qué ganancia de continua tendría el motor si \(b=0\)?
+Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-\frac{\Omega}{V}(0) &= \frac{0.1}{0+0.01} = 10\,\text{rad/s per V}
+\zeta &= \frac{2.9957}{\sqrt{9.8696+8.974}} = \frac{2.9957}{4.342}=0.690 \\
+\zeta\omega_n &= 4 \implies \omega_n=5.797, \quad \omega_n^2=33.61 \\
+G(s) &= \frac{33.61}{s^2+8s+33.61}
 \end{aligned}
 \]
-
-Sin fricción, la única limitación es la contraelectromotriz; la velocidad de continua sería mucho mayor (y el modelo más idealizado).
 
 </details>
-
-### Tema 4: Sistemas térmicos e hidráulicos
-
-**Fundamento teórico:** En **Sistemas térmicos e hidráulicos**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-**Térmico.** Balance de energía: calor que entra menos calor que sale.
-
-\[
-\begin{aligned}
-C_t\frac{dT}{dt} &= q_{in}-\frac{T-T_a}{R_t} \\
-\frac{T(s)}{Q_{in}(s)} &= \frac{R_t}{R_tC_t s+1}
-\end{aligned}
-\]
-
-\(\tau=R_tC_t\): masa térmica por resistencia térmica. Es un primer orden.
-
-**Hidráulico (tanque).** Con área \(A\), entrada \(q_{in}\) y salida por válvula \(q_{out}=h/R\):
-
-\[
-\begin{aligned}
-A\frac{dh}{dt} &= q_{in}-\frac{h}{R} \\
-\frac{H(s)}{Q_{in}(s)} &= \frac{R}{RAs+1}
-\end{aligned}
-\]
-
-\(\tau=RA\). Cuanto más grande el tanque o más estrecha la salida, más lento responde.
-
-**Ejemplo resuelto.** Tanque con \(A=2\,\text{m}^2\), \(R=0.5\,\text{s/m}^2\).
-
-\[
-\begin{aligned}
-\tau &= RA = (0.5)(2) = 1\,\text{s}, \qquad G(s)=\frac{0.5}{s+1}
-\end{aligned}
-\]
-
-Ante un escalón de \(0.2\,\text{m}^3/\text{s}\), el nivel final es \(0.5(0.2)=0.1\,\text{m}\).
 
 #### Ejercicio 4 (Nivel 2 · Aplicación)
 
-Un horno tiene \(R_t=0.02\,\text{K/W}\) y \(C_t=5000\,\text{J/K}\). Halla \(\tau\) y el valor final ante \(1000\,\text{W}\).
+¿Qué \(\zeta\) da \(M_p=0\%\)? ¿Y \(M_p=100\%\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\tau &= R_tC_t = (0.02)(5000) = 100\,\text{s} \\
-\Delta T_{\infty} &= R_t(1000) = 20\,\text{K}
-\end{aligned}
-\]
-
-Tarda unos \(300\,\text{s}\) (3τ) en llegar al 95% del aumento de \(20\,\text{K}\).
+\(M_p=0\) exige \(\zeta\ge1\) (sin sobrepico). \(M_p=100\%\) exige \(e^{-\pi\zeta/\sqrt{1-\zeta^2}}=1\), es decir, \(\zeta=0\): oscilación sostenida.
 
 </details>
-
-### Tema 5: Analogías entre dominios
-
-| Concepto | Eléctrico | Mecánico traslación | Térmico | Hidráulico |
-|---|---|---|---|---|
-| Variable de flujo | Corriente \(i\) | Fuerza \(F\) | Calor \(q\) | Caudal \(q\) |
-| Variable de esfuerzo | Voltaje \(v\) | Velocidad \(\dot x\) | Temperatura \(T\) | Nivel \(h\) |
-| Almacenamiento | \(C\), \(L\) | \(m\), \(k\) | \(C_t\) | \(A\) |
-| Disipación | \(R\) | \(b\) | \(R_t\) | \(R\) |
-
-La analogía permite reutilizar la intuición: un tanque grande es un condensador grande; una válvula estrecha es una resistencia grande.
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Un motor DC tiene \(R=2\,\Omega\), \(L=0\), \(J=0.02\), \(b=0.02\), \(K_t=K_b=0.5\). Halla \(\Omega/V\), \(\tau\) y la ganancia de continua.
+Para \(G(s)=\dfrac{K}{s(s+2)}\) en lazo cerrado unitario, halla \(K\) para \(\zeta=0.5\) y calcula \(M_p\), \(t_p\) y \(t_s\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-\frac{\Omega}{V} &= \frac{0.5}{2(0.02s+0.02)+0.25} = \frac{0.5}{0.04s+0.29} \\
-&= \frac{12.5}{s+7.25} \implies \tau = \frac{1}{7.25} = 0.138\,\text{s} \\
-G(0) &= \frac{12.5}{7.25} = 1.724\,\text{rad/s per V}
+T(s) &= \frac{K}{s^2+2s+K} \implies \omega_n=\sqrt K, \quad \zeta=\frac{1}{\sqrt K} \\
+\zeta=0.5 &\implies \sqrt K=2 \implies K=4 \\
+\omega_n &= 2, \quad \omega_d=2\sqrt{0.75}=1.732 \\
+M_p &= 16.3\%, \qquad t_p=\frac{\pi}{1.732}=1.814\,\text{s}, \qquad t_s=\frac{4}{1}=4\,\text{s}
 \end{aligned}
 \]
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Nise, *Sistemas de control moderno*, Cap. 2.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 5; Nise, *Sistemas de control moderno*, Cap. 4.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 7](/curso/control-1/7) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 11](/curso/control-1/11) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 9](/curso/control-1/9).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Analogías entre dominios)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Analogías entre dominios**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
+Continúa ahora con el [Módulo 13](/curso/control-1/13).

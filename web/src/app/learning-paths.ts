@@ -27,9 +27,29 @@ export const ACADEMY_STAGES: AcademyStage[] = [
     trackIds: ['foundations', 'python', 'git', 'linux', 'redes', 'sql', 'estructuras-datos', 'testing', 'analisis-datos', 'metodos-numericos'],
   },
   {
-    id: 'engineering', number: '03', title: 'Capa 3 · Sistemas Físicos, Señales y Control',
-    description: 'Secuencia lineal de ingeniería: circuitos DC/AC y electrónica, señales/sistemas (dueño de Laplace) y control clásico y moderno.',
-    trackIds: ['diseno-digital', 'circuitos-electronica', 'senales-sistemas', 'control-1'],
+    id: 'engineering-elec', number: '03A', title: 'Capa 3A · Circuitos y Electrónica',
+    description: 'Circuitos I (DC), Circuitos II (AC), Electrónica I, Analógica Avanzada y Electrónica de Potencia.',
+    trackIds: ['circuitos-i', 'circuitos-ii', 'electronica-i', 'electronica-analogica', 'electronica-potencia'],
+  },
+  {
+    id: 'engineering-dig', number: '03B', title: 'Capa 3B · Diseño Digital y FPGAs',
+    description: 'Boole, Karnaugh, FSM, arquitectura FPGA, Verilog HDL combinacional/secuencial y análisis de timing.',
+    trackIds: ['diseno-digital'],
+  },
+  {
+    id: 'engineering-mach', number: '03C', title: 'Capa 3C · Máquinas y Accionamientos Eléctricos',
+    description: 'Transformadores, motores DC/inducción/síncronos y accionamientos VFD, Stepper y FOC.',
+    trackIds: ['maquinas-electricas', 'accionamientos-electricos'],
+  },
+  {
+    id: 'engineering-ctrl', number: '03D', title: 'Capa 3D · Señales y Control Clásico/Moderno',
+    description: 'Señales/Sistemas (dueño de Laplace), Control 1 clásico y Control 2 digital, LQR y Kalman.',
+    trackIds: ['senales-sistemas', 'control-1', 'control-2'],
+  },
+  {
+    id: 'engineering-auto', number: '03E', title: 'Capa 3E · Instrumentación, PLC, Redes OT y SCADA',
+    description: 'Lazos 4-20 mA, automatización industrial con PLC, buses Modbus/Profinet/EtherCAT/OPC-UA y SCADA/HMI.',
+    trackIds: ['instrumentacion-industrial', 'automatizacion-industrial', 'redes-industriales', 'scada-hmi'],
   },
   {
     id: 'languages', number: '04', title: 'Capa 4A · Lenguajes de Software',
@@ -59,6 +79,20 @@ export const ACADEMY_STAGES: AcademyStage[] = [
 ];
 
 export const TRACK_PREREQUISITES: Record<string, string[]> = {
+  'circuitos-i': ['matematicas-base'],
+  'circuitos-ii': ['circuitos-i', 'trigonometria', 'matematicas-base'],
+  'electronica-i': ['circuitos-i', 'fisica-em', 'calculo'],
+  'electronica-analogica': ['electronica-i', 'circuitos-ii'],
+  'electronica-potencia': ['electronica-analogica', 'circuitos-ii'],
+  'maquinas-electricas': ['fisica-em', 'circuitos-ii'],
+  'accionamientos-electricos': ['maquinas-electricas', 'electronica-potencia'],
+  'senales-sistemas': ['calculo', 'circuitos-ii', 'electronica-i'],
+  'control-1': ['senales-sistemas', 'electronica-i'],
+  'control-2': ['control-1', 'algebra-lineal'],
+  'instrumentacion-industrial': ['electronica-analogica'],
+  'automatizacion-industrial': ['instrumentacion-industrial', 'diseno-digital'],
+  'redes-industriales': ['redes', 'automatizacion-industrial'],
+  'scada-hmi': ['automatizacion-industrial', 'redes-industriales'],
   'ingles-tecnico': [],
   'escritura-tecnica': ['ingles-tecnico'],
   trigonometria: ['matematicas-base'],
@@ -79,9 +113,6 @@ export const TRACK_PREREQUISITES: Record<string, string[]> = {
   git: ['foundations'],
   linux: ['foundations'],
   sql: ['foundations'],
-  'circuitos-electronica': ['matematicas-base', 'trigonometria', 'calculo', 'fisica-em', 'diseno-digital'],
-  'senales-sistemas': ['calculo', 'circuitos-electronica'],
-  'control-1': ['senales-sistemas', 'algebra-lineal', 'circuitos-electronica'],
   java: ['foundations'],
   javascript: ['foundations'],
   typescript: ['javascript'],
@@ -124,7 +155,7 @@ export const LEARNING_ROUTES: LearningRoute[] = [
   { id: 'movil', title: 'Desarrollo Móvil', description: 'Elige ruta nativa (Kotlin/Android o Swift/iOS) o multiplataforma (KMP o Flutter).', trackIds: ['foundations', 'git', 'kotlin', 'android', 'kotlin-multiplatform', 'flutter', 'ios'] },
   { id: 'devops', title: 'DevOps, Plataforma y Cloud', description: 'De la terminal a servicios desplegados, observados y recuperables con Cloud Local.', trackIds: ['foundations', 'linux', 'git', 'probabilidad-estadistica', 'docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'cloud'] },
   { id: 'seguridad-ruta', title: 'Seguridad y Ciberseguridad', description: 'De fundamentos, Linux y Python a AppSec (OWASP), Red Team, Blue Team (SOC) y respuesta a incidentes.', trackIds: ['foundations', 'linux', 'python', 'git', 'seguridad', 'ciberseguridad', 'docker', 'observabilidad'] },
-  { id: 'control', title: 'Ingeniería: De cero a Ogata', description: 'Secuencia lineal completa: matemáticas base, álgebra lineal, cálculo, circuitos/electrónica, señales y Control Ogata.', trackIds: ['matematicas-base', 'algebra-lineal', 'calculo', 'circuitos-electronica', 'senales-sistemas', 'control-1'] },
+    { id: 'control', title: 'Ingeniería: Electrónica, Automatización y Control', description: 'Secuencia lineal completa: matemáticas, física E&M, circuitos DC/AC, electrónica, máquinas, PLC/SCADA, señales y Control 1–2.', trackIds: ['matematicas-base', 'trigonometria', 'algebra-lineal', 'calculo', 'fisica-em', 'circuitos-i', 'circuitos-ii', 'electronica-i', 'electronica-analogica', 'maquinas-electricas', 'senales-sistemas', 'control-1', 'control-2', 'instrumentacion-industrial', 'automatizacion-industrial', 'redes-industriales', 'scada-hmi'] },
 ];
 
 const ORDER = ACADEMY_STAGES.flatMap(stage => stage.trackIds);

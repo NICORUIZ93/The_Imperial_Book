@@ -1,244 +1,205 @@
-# Módulo 18: Acciones básicas de control: P, I, D
+# Módulo 18: Compensación en el dominio de la frecuencia
 
-Vas a deducir qué hace cada acción sobre el error, cuándo aparece el error estacionario y cómo sintonizar un PID con Ziegler-Nichols.
+Vas a diseñar adelantos y atrasos con Bode a partir del margen de fase y de \(K_v\), y a medir la robustez con la sensibilidad.
 
-**Objetivo:** Diagnosticar el efecto individual de las acciones Proporcional (P), Integral (I) y Derivativa (D) sobre el error estacionario, la estabilidad y la respuesta transitoria.
+**Objetivo:** Calcular márgenes de ganancia y fase en Bode y diseñar compensadores de adelanto o atraso en frecuencia para cumplir especificaciones de estabilidad relativa y \(K_v\).
 
 #### Problema de apertura
-Un controlador puramente proporcional deja un error permanente del \(8\%\) y si subes \(K_p\) el sistema empieza a oscilar violentamente. ¿Qué hace cada término del PID para eliminar el error sin perder amortiguamiento?
+Te piden simultáneamente \(K_v \ge 20\,\text{s}^{-1}\) y un margen de fase de al menos \(50^\circ\). Subir la ganancia para lograr \(K_v\) reduce el margen de fase a \(15^\circ\): ¿cómo recuperas fase en la frecuencia de cruce?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Acciones básicas de control: P, I, D**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Compensación en el dominio de la frecuencia**.
 
-### Tema 1: La idea: presente, pasado y tendencia
+### Tema 1: Adelanto por margen de fase
 
-**Fundamento teórico:** En **La idea: presente, pasado y tendencia**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-El controlador PID combina tres miradas sobre el error \(e(t)=r(t)-y(t)\):
+Forma del adelanto:
 
 \[
 \begin{aligned}
-u(t) &= K_p e(t)+K_i\int_0^t e(\tau)d\tau+K_d\frac{de(t)}{dt}
+C(s) &= \frac{1+\alpha Ts}{1+Ts}, \qquad \alpha>1
 \end{aligned}
 \]
 
-En forma de función de transferencia:
+El cero está en \(-1/(\alpha T)\) y el polo en \(-1/T\). La fase máxima ocurre en la media geométrica:
 
 \[
 \begin{aligned}
-C(s) &= K_p+\frac{K_i}{s}+K_d s = K_p\left(1+\frac{1}{T_i s}+T_d s\right)
+\omega_m &= \frac{1}{T\sqrt\alpha}, \qquad \sin\phi_{\max}=\frac{\alpha-1}{\alpha+1}
 \end{aligned}
 \]
 
-con \(T_i=K_p/K_i\) (tiempo integral) y \(T_d=K_d/K_p\) (tiempo derivativo).
+**Procedimiento.**
 
-- **P** mira el presente: corrige proporcional al error.
-- **I** mira el pasado: acumula el error y lo elimina en régimen.
-- **D** mira la tendencia: frena si el error cambia rápido.
+1. Calcula el margen de fase actual y el déficit \(\phi_d=\text{MF}_{d}-(\text{MF}_{actual})+5^\circ\) de seguridad.
+2. Despeja \(\alpha=\dfrac{1+\sin\phi_d}{1-\sin\phi_d}\).
+3. Encuentra el nuevo cruce \(\omega_m\) donde \(|G(j\omega_m)|=1/\sqrt\alpha\).
+4. Calcula \(T=\dfrac{1}{\omega_m\sqrt\alpha}\).
+5. Verifica el margen resultante.
 
-#### Procedimiento y ejemplo resuelto paso a paso (La idea: presente, pasado y tendencia)
+**Ejemplo resuelto.** \(G(s)=\dfrac{10}{s(s+1)}\), objetivo \(\text{MF}\ge50^\circ\).
 
-- **Paso 1 — Reduce al formato estándar del dominio:** En **La idea: presente, pasado y tendencia**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 2: Error en estado estacionario
-
-**Solo P.** Para una planta de continua \(G(0)=K_0\):
+Cruce actual: \(|G|=1\) en \(\omega=3.084\), fase \(-162^\circ\), MF \(=18^\circ\). Déficit: \(50-18+5=37^\circ\).
 
 \[
 \begin{aligned}
-e_{ss} &= \frac{1}{1+K_pK_0}
+\alpha &= \frac{1+\sin37^\circ}{1-\sin37^\circ} = \frac{1.602}{0.398}=4.03 \\
+\omega_m &: \frac{10}{\omega\sqrt{\omega^2+1}}=\frac{1}{\sqrt{4.03}}=0.498 \implies \omega_m=4.43 \\
+T &= \frac{1}{4.43\sqrt{4.03}}=0.112\,\text{s} \\
+C(s) &= \frac{1+0.451s}{1+0.112s}
 \end{aligned}
 \]
 
-Nunca llega a cero con ganancia finita. Subir \(K_p\) reduce el error, pero acerca la inestabilidad.
+Fase aportada en \(\omega_m\): \(37^\circ\). Fase de \(G\): \(-90^\circ-\arctan(4.43)=-167.3^\circ\). Total \(-130.3^\circ\): MF \(=49.7^\circ\). \(\checkmark\)
 
-**PI.** El integrador agrega un polo en \(s=0\) a lazo abierto: el sistema pasa a tipo 1. Ante escalón, \(K_p\to\infty\) y \(e_{ss}=0\).
-
-\[
-\begin{aligned}
-e_{ss} &= \lim_{s\to0}\frac{s(1/s)}{1+C(s)G(s)} = 0 \quad (\text{si el lazo es estable})
-\end{aligned}
-\]
-
-**Por qué la I elimina el error.** Si quedara un error constante, el integrador seguiría acumulando y la salida seguiría cambiando: no habría equilibrio. El único equilibrio posible es \(e=0\).
-
-**D no cambia el error estacionario.** La derivada de un error constante es cero: en régimen, la acción D desaparece.
-
-**Ejemplo resuelto.** \(G(s)=\dfrac{2}{s+1}\), \(C=K_p=4\).
-
-\[
-\begin{aligned}
-e_{ss} &= \frac{1}{1+4(2)} = \frac{1}{9}=0.111
-\end{aligned}
-\]
-
-Con \(K_p=9\), \(e_{ss}=1/19=0.0526\); con \(K_p=49\), \(0.0101\). Se reduce, no se anula.
-
-![Efecto de subir \(K_p\): menos error y más sobrepico](/content/figures/control-1/efecto-kp.svg)
+![Bode del lazo antes y después del adelanto](/content/figures/control-1/adelanto-bode.svg)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-¿Qué acción elimina el error ante escalón? ¿Por qué?
+¿Qué hace un adelanto con la ganancia de continua?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-La integral. Agrega un polo en el origen (tipo 1) y acumula el error mientras sea distinto de cero. En régimen, el sistema solo se equilibra con \(e=0\).
+No la cambia: \(C(0)=1\). El adelanto modifica la fase y la ganancia en la zona del cruce, no el error estacionario.
 
 </details>
 
-### Tema 3: Cada acción, con números
+### Tema 2: Atraso por margen de fase y \(K_v\)
 
-| Acción | Efecto en la respuesta | Ventaja | Riesgo |
-|---|---|---|---|
-| P | Más rápida al subir \(K_p\) | Simple, predecible | Deja error; más sobrepico |
-| I | Elimina error; más lenta | Precisión en régimen | Oscilación e integrador windup |
-| D | Adelanta, frena el sobrepico | Estabiliza y acelera | Amplifica ruido; sensible al muestreo |
-
-**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s(s+1)}\).
-
-Con P, \(K_p=4\): lazo \(s^2+s+4\), \(\zeta=0.25\), \(M_p=44.4\%\). Ante escalón el error es 0 (tipo 1); ante rampa vale \(1/K_v=1\), el 100% de la pendiente. El P no cambia el tipo, así que no reduce ese error de rampa.
-
-Con PI, \(C=K_p(1+1/(T_i s))\): el lazo pasa a tipo 2 y anula el error de rampa, pero agrega fase negativa y reduce el margen.
-
-Con PD, \(C=K_p(1+T_d s)\): el cero en \(-1/T_d\) atrae el lugar hacia la izquierda y permite más \(K_p\) antes de oscilar.
-
-### Tema 4: Sintonía de Ziegler-Nichols
-
-**Método de ganancia crítica (lazo cerrado).** Se sube \(K_p\) con I y D en cero hasta que el sistema oscile sin decaer. Esa ganancia es \(K_u\) y el periodo, \(T_u\).
+Forma del atraso:
 
 \[
 \begin{aligned}
-\text{PID: } K_p &= 0.6K_u, \qquad T_i=\frac{T_u}{2}, \qquad T_d=\frac{T_u}{8}
+C(s) &= \frac{s+z}{s+p}, \qquad z=\beta p, \quad \beta>1
 \end{aligned}
 \]
 
-En forma paralela:
+En continua, \(C(0)=\beta\): multiplica \(K_v\) por \(\beta\). En alta frecuencia, \(C(\infty)=1\): no mueve el cruce si se coloca muy abajo.
+
+**Procedimiento.**
+
+1. Calcula el \(\beta\) necesario para el \(K_v\) pedido.
+2. Coloca el cero una década por debajo del cruce: \(z=\omega_{gc}/10\).
+3. Coloca el polo en \(p=z/\beta\).
+4. Verifica que la pérdida de fase en el cruce sea pequeña (5–10°).
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s(s+1)}\), se quiere \(K_v=10\) conservando MF \(\ge45^\circ\).
+
+El cruce actual es \(\omega_{gc}=0.786\), MF \(=51.8^\circ\). Se necesita \(\beta=10\).
 
 \[
 \begin{aligned}
-K_i &= \frac{K_p}{T_i} = \frac{1.2K_u}{T_u}, \qquad K_d=K_pT_d=\frac{0.075K_uT_u}{1}
+z &= \frac{0.786}{10}=0.0786, \qquad p=\frac{0.0786}{10}=0.00786 \\
+C(s) &= \frac{s+0.0786}{s+0.00786}
 \end{aligned}
 \]
 
-**Método de la curva de reacción (lazo abierto).** Se aproxima la planta a \(G\approx\dfrac{K e^{-Ls}}{\tau s+1}\) y se leen \(K\), \(\tau\), \(L\):
+Pérdida de fase en el cruce:
 
 \[
 \begin{aligned}
-\text{PID: } K_p &= \frac{1.2\tau}{KL}, \qquad T_i=2L, \qquad T_d=0.5L
+\phi &= \arctan\frac{0.786}{0.0786}-\arctan\frac{0.786}{0.00786} \\
+&= 84.3^\circ-89.4^\circ=-5.1^\circ
 \end{aligned}
 \]
 
-**Ejemplo resuelto.** Ensayo de ganancia crítica: \(K_u=8\), \(T_u=2\,\text{s}\).
+Nuevo MF: \(51.8-5.1=46.7^\circ\). \(\checkmark\) Y \(K_v=10\).
 
-\[
-\begin{aligned}
-K_p &= 0.6(8)=4.8, \qquad T_i=1\,\text{s}, \qquad T_d=0.25\,\text{s} \\
-K_i &= \frac{4.8}{1}=4.8, \qquad K_d=4.8(0.25)=1.2
-\end{aligned}
-\]
+#### Ejercicio 2 (Nivel 2 · Aplicación)
 
-**Advertencia.** Ziegler-Nichols da una sintonía agresiva, con sobrepico típico del 25–50%. Es un punto de partida, no un diseño final.
-
-#### Ejercicio 2 (Nivel 1 · Básico)
-
-Con \(K_u=10\), \(T_u=4\,\text{s}\), calcula los parámetros PID de Ziegler-Nichols.
+Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+\(K_v\) actual \(=2\). Se necesita \(\beta=10\). El cruce actual: \(2/[\omega\sqrt{\omega^2+1}]=1\) implica \(\omega=1.250\). \(z=0.1250\), \(p=0.01250\):
+
 \[
 \begin{aligned}
-K_p &= 6, \qquad T_i=2\,\text{s}, \qquad T_d=0.5\,\text{s} \\
-K_i &= 3, \qquad K_d=3
+C(s) &= \frac{s+0.1272}{s+0.01272}
 \end{aligned}
 \]
 
 </details>
+
+### Tema 3: Atraso-adelanto y sensibilidad
+
+**Atraso-adelanto.** Combina las dos ideas: el atraso mejora el régimen y el adelanto el margen. Se diseña primero el atraso para \(K_v\) y después el adelanto para el MF, verificando que las fases no se cancelen.
+
+**Sensibilidad.** La función de sensibilidad mide cuánto cambia la salida ante un cambio de la planta:
+
+\[
+\begin{aligned}
+S(s) &= \frac{1}{1+L(s)}
+\end{aligned}
+\]
+
+Su valor máximo \(M_s=\max|S(j\omega)|\) indica robustez. Valores típicos:
+
+| \(M_s\) | Interpretación |
+|---|---|
+| 1.2–1.5 | Robusto, conservador |
+| 1.5–2.0 | Aceptable, poco margen |
+| \(>2\) | Frágil, oscilatorio |
+
+**Relación con los márgenes.** Un MF pequeño implica \(M_s\) grande: el pico de sensibilidad crece cuando el diagrama pasa cerca de \(-1\).
+
+**Ejemplo resuelto.** \(L=\dfrac{10}{s(s+1)}\). En el cruce \(\omega=3.084\),
+
+\[
+\begin{aligned}
+L(j3.084) &= -0.951-j0.308 \\
+1+L &= 0.049-j0.308 \\
+|S| &= \frac{1}{|1+L|}=\frac{1}{0.312}=3.20
+\end{aligned}
+\]
+
+El máximo es \(M_s\approx3.35\) cerca de \(\omega=3.24\). Un margen de fase de \(18^\circ\) ya anuncia esa fragilidad: el diagrama pasa muy cerca de \(-1\).
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Una planta tiene \(K=2\), \(\tau=6\,\text{s}\), \(L=1.5\,\text{s}\). Calcula el PID por curva de reacción.
+¿Qué indica \(M_s=3\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Un pico de sensibilidad muy alto: el lazo amplifica perturbaciones y cambios de planta casi al triple en alguna frecuencia. Es un diseño frágil, con poco margen de fase y sobrepico grande.
+
+</details>
+
+#### Ejercicio 4 (Nivel 3 · Tipo Parcial)
+
+Un adelanto tiene \(\alpha=9\). Calcula la fase máxima que aporta y la frecuencia donde ocurre si \(T=0.05\,\text{s}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-K_p &= \frac{1.2(6)}{2(1.5)} = \frac{7.2}{3}=2.4 \\
-T_i &= 3\,\text{s}, \qquad T_d=0.75\,\text{s} \\
-K_i &= \frac{2.4}{3}=0.8, \qquad K_d=2.4(0.75)=1.8
+\sin\phi_{\max} &= \frac{9-1}{9+1}=0.8 \implies \phi_{\max}=53.13^\circ \\
+\omega_m &= \frac{1}{0.05\sqrt9}=\frac{1}{0.15}=6.667\,\text{rad/s}
 \end{aligned}
 \]
-
-</details>
-
-### Tema 5: Ventajas y desventajas (punto de examen)
-
-**P.** Ventaja: respuesta inmediata y fácil de entender. Desventaja: deja error y, si se sube demasiado, reduce el margen de fase.
-
-**I.** Ventaja: error cero ante escalón y rechazo de perturbaciones constantes. Desventaja: agrega retraso de fase (\(-90^\circ\)), puede oscilar y sufre windup cuando el actuador satura.
-
-**D.** Ventaja: anticipa y amortigua, mejora el margen de fase. Desventaja: amplifica ruido de alta frecuencia, no debe usarse con señales ruidosas sin filtro, y en sistemas con retardo grande puede empeorar.
-
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-¿Por qué un PID con D puede empeorar una señal de sensor ruidosa?
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-Porque la derivada de un ruido de alta frecuencia es grande: \(d/dt\) multiplica la amplitud por \(\omega\). El término D responde a ese ruido y satura el actuador. Se soluciona filtrando la derivada o usando \(T_d\) pequeño.
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Diseña un PI para \(G(s)=\dfrac{1}{s+1}\) que elimine el error ante escalón y mantenga \(\zeta\ge0.7\). Usa \(T_i=0.5\,\text{s}\) y calcula el \(K_p\) máximo aproximado.
+¿Por qué no conviene poner el polo del atraso justo en el cruce?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-C(s) &= K_p\left(1+\frac{1}{0.5s}\right)=K_p\frac{s+2}{s} \\
-L(s) &= \frac{K_p(s+2)}{s(s+1)}
-\end{aligned}
-\]
-
-El lazo cerrado es \(s^2+(1+K_p)s+2K_p=0\). Igualando a \(s^2+2\zeta\omega_n s+\omega_n^2\):
-
-\[
-\begin{aligned}
-\omega_n &= \sqrt{2K_p}, \qquad \zeta=\frac{1+K_p}{2\sqrt{2K_p}} \\
-\zeta\ge0.7 &\implies (1+K_p)^2 \ge 3.92K_p \\
-K_p^2-1.92K_p+1 &\ge0
-\end{aligned}
-\]
-
-El discriminante es negativo: la desigualdad se cumple para todo \(K_p>0\). Cualquier ganancia positiva mantiene \(\zeta>0.7\). \(\checkmark\)
+Porque el polo aporta \(-45^\circ\) exactamente en su frecuencia y más retraso por encima. En el cruce, esa fase negativa reduce el margen de fase y puede desestabilizar. Por eso el polo se coloca una década o más por debajo del cruce.
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 8; Nise, *Sistemas de control moderno*, Cap. 9.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 9.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 17](/curso/control-1/17) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 23](/curso/control-1/17) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 19](/curso/control-1/19).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Ventajas y desventajas (punto de examen))
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Ventajas y desventajas (punto de examen)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
+Continúa ahora con el [Módulo 25](/curso/control-2/6).

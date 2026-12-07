@@ -1,0 +1,86 @@
+import { CourseModule, createModule } from '../course-module.model';
+
+const m = createModule;
+
+export const CIRCUITOS_I_MODULES: CourseModule[] = [
+  m(0, 'Orientación y Puerta de Entrada', 'Orientación', 'Fundamentos', '0,5 h', '#0f766e',
+    'Diagnóstico inicial de circuitos DC.',
+    ['Orientación y Puerta de Entrada'],
+    ['Resolver ejemplos y ejercicios paso a paso de Orientación'],
+    ['¿Qué ley física sustenta Orientación?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Orientación verificados.'
+  ),
+  m(1, 'Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía', 'Magnitudes eléctricas: c', 'Fundamentos', '2 h', '#0f766e',
+    'Análisis lineal DC: Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía.',
+    ['Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía'],
+    ['Resolver ejemplos y ejercicios paso a paso de Magnitudes eléctricas: c'],
+    ['¿Qué ley física sustenta Magnitudes eléctricas: c?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Magnitudes eléctricas: c verificados.'
+  ),
+  m(2, 'Elementos de circuito: resistencia, Ley de Ohm y fuentes', 'Elementos de circuito: r', 'Fundamentos', '2 h', '#0f766e',
+    'Análisis lineal DC: Elementos de circuito: resistencia, Ley de Ohm y fuentes.',
+    ['Elementos de circuito: resistencia, Ley de Ohm y fuentes'],
+    ['Resolver ejemplos y ejercicios paso a paso de Elementos de circuito: r'],
+    ['¿Qué ley física sustenta Elementos de circuito: r?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Elementos de circuito: r verificados.'
+  ),
+  m(3, 'Resistencias en serie y divisor de voltaje', 'Resistencias en serie y ', 'Fundamentos', '2 h', '#0f766e',
+    'Análisis lineal DC: Resistencias en serie y divisor de voltaje.',
+    ['Resistencias en serie y divisor de voltaje'],
+    ['Resolver ejemplos y ejercicios paso a paso de Resistencias en serie y '],
+    ['¿Qué ley física sustenta Resistencias en serie y ?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Resistencias en serie y  verificados.'
+  ),
+  m(4, 'Resistencias en paralelo, divisor de corriente y redes mixtas', 'Resistencias en paralelo', 'Aplicación', '2 h', '#0f766e',
+    'Análisis lineal DC: Resistencias en paralelo, divisor de corriente y redes mixtas.',
+    ['Resistencias en paralelo, divisor de corriente y redes mixtas'],
+    ['Resolver ejemplos y ejercicios paso a paso de Resistencias en paralelo'],
+    ['¿Qué ley física sustenta Resistencias en paralelo?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Resistencias en paralelo verificados.'
+  ),
+  m(5, 'Leyes de Kirchhoff', 'Leyes de Kirchhoff', 'Aplicación', '2 h', '#0f766e',
+    'Análisis lineal DC: Leyes de Kirchhoff.',
+    ['Leyes de Kirchhoff'],
+    ['Resolver ejemplos y ejercicios paso a paso de Leyes de Kirchhoff'],
+    ['¿Qué ley física sustenta Leyes de Kirchhoff?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Leyes de Kirchhoff verificados.'
+  ),
+  m(6, 'Análisis nodal', 'Análisis nodal', 'Aplicación', '2 h', '#0f766e',
+    'Análisis lineal DC: Análisis nodal.',
+    ['Análisis nodal'],
+    ['Resolver ejemplos y ejercicios paso a paso de Análisis nodal'],
+    ['¿Qué ley física sustenta Análisis nodal?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Análisis nodal verificados.'
+  ),
+  m(7, 'Análisis de mallas', 'Análisis de mallas', 'Integración', '2 h', '#0f766e',
+    'Análisis lineal DC: Análisis de mallas.',
+    ['Análisis de mallas'],
+    ['Resolver ejemplos y ejercicios paso a paso de Análisis de mallas'],
+    ['¿Qué ley física sustenta Análisis de mallas?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Análisis de mallas verificados.'
+  ),
+  m(8, 'Linealidad, superposición y transformación de fuentes', 'Linealidad, superposició', 'Integración', '2 h', '#0f766e',
+    'Análisis lineal DC: Linealidad, superposición y transformación de fuentes.',
+    ['Linealidad, superposición y transformación de fuentes'],
+    ['Resolver ejemplos y ejercicios paso a paso de Linealidad, superposició'],
+    ['¿Qué ley física sustenta Linealidad, superposició?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Linealidad, superposició verificados.'
+  ),
+  m(9, 'Teoremas de Thévenin y Norton y máxima transferencia de potencia', 'Teoremas de Thévenin y N', 'Integración', '2 h', '#0f766e',
+    'Análisis lineal DC: Teoremas de Thévenin y Norton y máxima transferencia de potencia.',
+    ['Teoremas de Thévenin y Norton y máxima transferencia de potencia'],
+    ['Resolver ejemplos y ejercicios paso a paso de Teoremas de Thévenin y N'],
+    ['¿Qué ley física sustenta Teoremas de Thévenin y N?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Teoremas de Thévenin y N verificados.'
+  ),
+];

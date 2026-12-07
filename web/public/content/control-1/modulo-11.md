@@ -1,248 +1,252 @@
-# Módulo 11: Sistemas de primer orden y retardo
+# Módulo 11: Estabilidad y criterio de Routh-Hurwitz
 
-Vas a deducir la respuesta al escalón, la rampa y el impulso de un primer orden, y a leer \(K\), \(\tau\) y el retardo directamente de una gráfica.
+Vas a decidir si un lazo es estable sin calcular sus raíces, y a encontrar el rango de ganancia \(K\) que lo mantiene estable.
 
-**Objetivo:** Calcular ganancia DC, constante de tiempo \(\tau\), tiempo de establecimiento y efecto de retardos de transporte en sistemas de primer orden.
+**Objetivo:** Aplicar el criterio de Routh-Hurwitz (incluidos los casos especiales de cero en primera columna y fila completa de ceros) para acotar ganancias estables.
 
 #### Problema de apertura
-Mides la respuesta al escalón de un tanque térmico: tarda \(12\,\text{s}\) en alcanzar el \(63.2\%\) de su cambio final. ¿Cuánto tiempo tardará en estabilizarse dentro del \(2\%\) y qué cambia si la tubería agrega un retardo puro?
+Tienes un polinomio característico de grado 5 con una ganancia variable \(K\). No puedes factorizar raíces de grado 5 a mano, pero necesitas el rango exacto de \(K\) para que no haya polos en el semiplano derecho.
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas de primer orden y retardo**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Estabilidad y criterio de Routh-Hurwitz**.
 
-### Tema 1: Forma estándar: \(K\) y \(\tau\)
+### Tema 1: Estabilidad BIBO y polos
 
-**Fundamento teórico:** En **Forma estándar: \(K\) y \(\tau\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+**Fundamento teórico:** En **Estabilidad BIBO y polos**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
-Todo primer orden se escribe
-
-\[
-\begin{aligned}
-G(s) &= \frac{K}{\tau s+1}
-\end{aligned}
-\]
-
-**De dónde sale.** La ecuación diferencial \(\tau\dot y+y=Ku\) se transforma:
+Un sistema es **BIBO estable** si toda entrada acotada produce una salida acotada. Para un sistema LTI con función de transferencia propia, eso equivale a que todos los polos estén en el semiplano izquierdo:
 
 \[
 \begin{aligned}
-(\tau s+1)Y(s) &= KU(s) \implies G(s)=\frac{Y}{U}=\frac{K}{\tau s+1}
+\operatorname{Re}(s_i)<0 \quad \forall i &\iff \text{BIBO estable}
 \end{aligned}
 \]
 
-- \(K=G(0)\): ganancia de continua (valor final por unidad de entrada).
-- \(\tau\): constante de tiempo, en segundos. Polo en \(s=-1/\tau\).
+**Por qué.** Cada polo aporta \(e^{s_i t}=e^{\sigma_i t}e^{j\omega_i t}\). Si \(\sigma_i<0\), el término decae; si \(\sigma_i>0\), crece sin límite; si \(\sigma_i=0\), no decae (marginal).
 
-**Ejemplo.** \(G(s)=\dfrac{8}{4s+2}\). Se normaliza dividiendo por 2:
+**Coeficientes positivos no bastan.** \(s^3+s^2+s+6\) tiene todos los coeficientes positivos y es inestable: sus raíces incluyen una con parte real positiva. Hay que examinar las raíces o usar Routh.
 
-\[
-\begin{aligned}
-G(s) &= \frac{4}{2s+1} \implies K=4, \quad \tau=2\,\text{s}, \quad \text{polo en } -0.5
-\end{aligned}
-\]
+#### Procedimiento y ejemplo resuelto paso a paso (Estabilidad BIBO y polos)
 
-#### Procedimiento y ejemplo resuelto paso a paso (Forma estándar: \(K\) y \(\tau\))
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Forma estándar: \(K\) y \(\tau\)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Estabilidad BIBO y polos**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
 - **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
 - **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
 
 *Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
-### Tema 2: Respuestas al escalón, la rampa y el impulso
+### Tema 2: El arreglo de Routh
 
-**Escalón de amplitud \(A\).** \(U(s)=A/s\):
-
-\[
-\begin{aligned}
-Y(s) &= \frac{AK}{s(\tau s+1)} = AK\left(\frac{1}{s}-\frac{\tau}{\tau s+1}\right) \\
-y(t) &= AK\left(1-e^{-t/\tau}\right), \qquad t\ge0
-\end{aligned}
-\]
-
-**Por qué en \(t=\tau\) se llega al 63.2%.** Evaluando:
+Para el polinomio
 
 \[
 \begin{aligned}
-y(\tau) &= AK(1-e^{-1}) = AK(0.6321)
+a_n s^n+a_{n-1}s^{n-1}+\cdots+a_0
 \end{aligned}
 \]
 
-Es una propiedad de la exponencial, no una regla empírica. A \(3\tau\) se alcanza el 95.0%; a \(4\tau\), el 98.2% (criterio de establecimiento al 2%).
-
-**Rampa.** \(U(s)=A/s^2\):
+se construye la tabla:
 
 \[
 \begin{aligned}
-Y(s) &= \frac{AK}{s^2(\tau s+1)} \implies y(t)=AK\left(t-\tau+\tau e^{-t/\tau}\right)
+s^n &: a_n \quad a_{n-2} \quad a_{n-4} \quad \cdots \\
+s^{n-1} &: a_{n-1} \quad a_{n-3} \quad a_{n-5} \quad \cdots \\
+s^{n-2} &: b_1 \quad b_2 \quad \cdots \\
+s^{n-3} &: c_1 \quad c_2 \quad \cdots \\
+\vdots & \\
+s^0 &: a_0
 \end{aligned}
 \]
 
-En régimen, el sistema sigue la rampa con un retraso constante \(AK\tau\) y un error \(A\tau\).
-
-**Impulso.** \(U(s)=A\):
+con
 
 \[
 \begin{aligned}
-Y(s) &= \frac{AK}{\tau s+1} \implies y(t)=\frac{AK}{\tau}e^{-t/\tau}
+b_1 &= \frac{a_{n-1}a_{n-2}-a_n a_{n-3}}{a_{n-1}}, \qquad
+b_2 = \frac{a_{n-1}a_{n-4}-a_n a_{n-5}}{a_{n-1}}
 \end{aligned}
 \]
 
-![Respuesta al escalón de un primer orden: \(63.2\%\) en \(t=\tau\)](/content/figures/control-1/primer-orden-escalon.svg)
+**Criterio.** El número de raíces en el semiplano derecho es igual al número de cambios de signo en la primera columna. Estable si no hay ningún cambio.
 
-**Ejemplo resuelto.** Para \(G(s)=\dfrac{4}{2s+1}\), halla \(y(t)\) ante un escalón de 3 y el valor en \(t=2\,\text{s}\).
+**Ejemplo resuelto.** \(s^3+4s^2+5s+2\):
 
 \[
 \begin{aligned}
-y(t) &= 3(4)\left(1-e^{-t/2}\right) = 12\left(1-e^{-t/2}\right) \\
-y(2) &= 12(1-e^{-1}) = 12(0.6321) = 7.585
+s^3 &: 1 \quad 5 \\
+s^2 &: 4 \quad 2 \\
+s^1 &: \frac{4(5)-1(2)}{4}=4.5 \quad 0 \\
+s^0 &: 2
 \end{aligned}
 \]
 
-El valor final es 12; en una constante de tiempo ya se recorrió el 63.2%.
+Primera columna: \(1,4,4.5,2\), todos positivos. **Estable.** De hecho \(s^3+4s^2+5s+2=(s+1)^2(s+2)\).
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Escribe \(K\) y \(\tau\) de \(G(s)=\dfrac{10}{5s+1}\).
+Aplica Routh a \(s^3+3s^2+2s+1\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-K=10, \qquad \tau=5\,\text{s}, \qquad \text{polo en } s=-0.2
+s^3 &: 1 \quad 2 \\
+s^2 &: 3 \quad 1 \\
+s^1 &: \frac{6-1}{3}=1.667 \\
+s^0 &: 1
 \end{aligned}
 \]
 
+Sin cambios de signo: estable.
+
 </details>
 
-#### Ejercicio 2 (Nivel 1 · Básico)
+### Tema 3: Casos especiales
 
-¿Qué porcentaje del valor final se alcanza a \(2\tau\)?
+**Fila de ceros.** Si una fila se anula completa, hay raíces simétricas respecto al origen (sobre el eje \(j\omega\) o pares \(\pm\sigma\)). Se reemplaza la fila por la derivada del polinomio auxiliar de la fila anterior.
+
+**Ejemplo resuelto.** \(s^4+2s^3+3s^2+4s+2\):
+
+\[
+\begin{aligned}
+s^4 &: 1 \quad 3 \quad 2 \\
+s^3 &: 2 \quad 4 \quad 0 \\
+s^2 &: 1 \quad 2 \\
+s^1 &: 0 \quad 0
+\end{aligned}
+\]
+
+Polinomio auxiliar de \(s^2\): \(s^2+2\). Su derivada: \(2s\). Se reemplaza la fila \(s^1\) por \(2\):
+
+\[
+\begin{aligned}
+s^1 &: 2 \\
+s^0 &: 2
+\end{aligned}
+\]
+
+No hay cambios de signo, pero la fila de ceros delata raíces en \(\pm j\sqrt2\): el sistema es **marginal**, no asintóticamente estable. Factorizando: \((s^2+2)(s+1)^2\).
+
+**Primer elemento cero.** Se sustituye por un \(\varepsilon>0\) pequeño y se toma el límite. Si el signo no cambia al pasar por \(\varepsilon\), no hay raíces en el semiplano derecho.
+
+#### Ejercicio 2 (Nivel 2 · Aplicación)
+
+¿Qué indica una fila completa de ceros?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-1-e^{-2} &= 1-0.1353 = 0.8647 = 86.5\%
-\end{aligned}
-\]
+Que existen raíces en el eje imaginario o pares simétricos \(\pm\sigma\). El sistema no es asintóticamente estable; puede ser marginal o inestable. Hay que examinar el polinomio auxiliar.
 
 </details>
 
-### Tema 3: Retardo o tiempo muerto
+### Tema 4: Rango de \(K\) para estabilidad
 
-Un retardo de transporte \(T\) no cambia la forma de la respuesta: la desplaza.
-
-\[
-\begin{aligned}
-G(s) &= \frac{K e^{-Ts}}{\tau s+1}
-\end{aligned}
-\]
-
-Ante un escalón:
+**Ejemplo resuelto.** Lazo con \(G(s)=\dfrac{K}{s(s+1)(s+5)}\), realimentación unitaria.
 
 \[
 \begin{aligned}
-y(t) &= 0 \quad (t<T), \qquad y(t)=AK\left(1-e^{-(t-T)/\tau}\right) \quad (t\ge T)
+1+G &= 1+\frac{K}{s(s+1)(s+5)} = \frac{s^3+6s^2+5s+K}{s(s+1)(s+5)}
 \end{aligned}
 \]
 
-**Por qué no es un polo.** Un polo en \(-1/T\) produce una exponencial; el retardo produce un desplazamiento puro. En fase, el retardo aporta \(-ωT\) radianes, que crece sin límite; un polo se satura en \(-90^\circ\). A baja frecuencia se parecen; en estabilidad, no.
-
-**Aproximación de Padé (primer orden).** Para analizar en frecuencia se usa
+Routh sobre \(s^3+6s^2+5s+K\):
 
 \[
 \begin{aligned}
-e^{-Ts} &\approx \frac{1-Ts/2}{1+Ts/2}
+s^3 &: 1 \quad 5 \\
+s^2 &: 6 \quad K \\
+s^1 &: \frac{30-K}{6} \\
+s^0 &: K
 \end{aligned}
 \]
 
-Es una aproximación: introduce un cero en \(2/T\) que no existe físicamente.
-
-**Ejemplo resuelto.** \(G(s)=\dfrac{3e^{-2s}}{s+3}\). Se normaliza: \(G=\dfrac{1\cdot e^{-2s}}{s/3+1}\), \(K=1\), \(\tau=1/3\,\text{s}\), \(T=2\,\text{s}\).
+Condiciones: \(K>0\) y \(30-K>0\). Por tanto,
 
 \[
 \begin{aligned}
-y(t) &= 1-e^{-3(t-2)}, \qquad t\ge2
+0<K<30
 \end{aligned}
 \]
+
+En \(K=30\) el sistema es marginal (oscila); para \(K>30\), inestable.
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Para el ejemplo, calcula \(y(2.5)\) ante un escalón unitario.
+Halla el rango de \(K\) para \(s^3+2s^2+4s+K\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-y(2.5) &= 1-e^{-3(0.5)} = 1-e^{-1.5} = 1-0.2231 = 0.7769
+s^3 &: 1 \quad 4 \\
+s^2 &: 2 \quad K \\
+s^1 &: \frac{8-K}{2} \\
+s^0 &: K
 \end{aligned}
 \]
+
+Estable si \(0<K<8\).
 
 </details>
 
-### Tema 4: Identificación desde una gráfica
+#### Ejercicio 4 (Nivel 3 · Tipo Parcial)
 
-Para identificar un primer orden con retardo:
-
-1. **Valor final** \(y_\infty\): da \(K=y_\infty/A\).
-2. **Inicio del movimiento** \(T\): el retardo.
-3. **63.2% de \(y_\infty\)**: ocurre en \(t=T+\tau\), así que \(\tau=t_{63.2}-T\).
-4. **Verificación**: a \(T+3\tau\) debe estar en el 95%.
-
-**Ejemplo resuelto.** Un escalón de amplitud 2 produce una salida que arranca en \(t=0.4\,\text{s}\), llega a 10 y pasa por 6.32 en \(t=1.5\,\text{s}\).
-
-\[
-\begin{aligned}
-K &= \frac{10}{2}=5, \qquad T=0.4\,\text{s} \\
-\tau &= 1.5-0.4 = 1.1\,\text{s} \\
-G(s) &= \frac{5e^{-0.4s}}{1.1s+1}
-\end{aligned}
-\]
-
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\tau=0.8\,\text{s}\). Escribe \(G(s)\) y calcula \(y(2\,\text{s})\).
+Un lazo tiene \(G(s)=\dfrac{K(s+1)}{s(s+2)(s+3)}\). Halla el rango de \(K\) para estabilidad.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-K &= \frac{20}{4}=5, \qquad G(s)=\frac{5e^{-0.2s}}{0.8s+1} \\
-y(2) &= 20\left(1-e^{-(2-0.2)/0.8}\right) = 20\left(1-e^{-2.25}\right) = 20(0.8946)=17.89
+1+G &= \frac{s(s+2)(s+3)+K(s+1)}{s(s+2)(s+3)} \\
+&= \frac{s^3+5s^2+(6+K)s+K}{s(s+2)(s+3)}
 \end{aligned}
 \]
+
+Routh:
+
+\[
+\begin{aligned}
+s^3 &: 1 \quad 6+K \\
+s^2 &: 5 \quad K \\
+s^1 &: \frac{5(6+K)-K}{5}=\frac{30+4K}{5} \\
+s^0 &: K
+\end{aligned}
+\]
+
+Condiciones: \(K>0\) y \(30+4K>0\). El segundo se cumple para todo \(K>0\). Rango: \(K>0\). El cero en \(-1\) estabiliza el lazo para cualquier ganancia positiva.
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Un horno se modela como \(G(s)=\dfrac{2e^{-5s}}{10s+1}\). Se aplica un escalón de \(50\,^\circ\text{C}\). ¿Cuándo llega al 95% del valor final?
+¿Puede ser estable \(s^4+2s^3+3s^2+4s+5\)? Usa Routh.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-y_\infty &= 2(50)=100\,^\circ\text{C} \\
-95\% &: t = T+3\tau = 5+30 = 35\,\text{s}
+s^4 &: 1 \quad 3 \quad 5 \\
+s^3 &: 2 \quad 4 \quad 0 \\
+s^2 &: \frac{6-4}{2}=1 \quad 5 \\
+s^1 &: \frac{4-10}{1}=-6 \\
+s^0 &: 5
 \end{aligned}
 \]
 
-A los \(35\,\text{s}\) del escalón, no a los \(30\): el retardo se suma.
+La primera columna cambia de signo dos veces (\(1,2,1,-6,5\)): dos raíces en el semiplano derecho. **Inestable.**
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 4; Nise, *Sistemas de control moderno*, Cap. 4.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 5; Nise, *Sistemas de control moderno*, Cap. 6.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 10](/curso/control-1/10) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 14](/curso/control-1/14) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 12](/curso/control-1/12).
+Continúa ahora con el [Módulo 16](/curso/control-1/16).

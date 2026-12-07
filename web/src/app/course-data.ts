@@ -11,9 +11,20 @@ import { IOS_MODULES } from './tracks/ios.track';
 import { FLUTTER_MODULES } from './tracks/flutter.track';
 import { FOUNDATIONS_MODULES } from './tracks/foundations.track';
 import { CONTROL_1_MODULES } from './tracks/control-1.track';
+import { CIRCUITOS_I_MODULES } from './tracks/circuitos-i.track';
+import { CIRCUITOS_II_MODULES } from './tracks/circuitos-ii.track';
+import { ELECTRONICA_I_MODULES } from './tracks/electronica-i.track';
+import { CONTROL_2_MODULES } from './tracks/control-2.track';
+import { ELECTRONICA_ANALOGICA_MODULES } from './tracks/electronica-analogica.track';
+import { ELECTRONICA_POTENCIA_MODULES } from './tracks/electronica-potencia.track';
+import { MAQUINAS_ELECTRICAS_MODULES } from './tracks/maquinas-electricas.track';
+import { ACCIONAMIENTOS_ELECTRICOS_MODULES } from './tracks/accionamientos-electricos.track';
+import { INSTRUMENTACION_INDUSTRIAL_MODULES } from './tracks/instrumentacion-industrial.track';
+import { AUTOMATIZACION_INDUSTRIAL_MODULES } from './tracks/automatizacion-industrial.track';
+import { REDES_INDUSTRIALES_MODULES } from './tracks/redes-industriales.track';
+import { SCADA_HMI_MODULES } from './tracks/scada-hmi.track';
 import { CALCULO_MODULES } from './tracks/calculo.track';
 import { MATEMATICAS_BASE_MODULES } from './tracks/matematicas-base.track';
-import { CIRCUITOS_ELECTRONICA_MODULES } from './tracks/circuitos-electronica.track';
 import { SENALES_SISTEMAS_MODULES } from './tracks/senales-sistemas.track';
 import { GIT_MODULES } from './tracks/git.track';
 import { LINUX_MODULES } from './tracks/linux.track';
@@ -176,7 +187,6 @@ export const TRACKS: Track[] = [
   { id: 'algebra-lineal', name: 'Álgebra Lineal para Ingeniería y Software', shortName: 'Álgebra Lineal', tagline: 'Vectores, matrices, sistemas, rango, determinantes, autovalores y diagonalización sin saltos.', color: '#0284c7', icon: 'activity', modules: ALGEBRA_LINEAL_MODULES },
   { id: 'calculo', name: 'Cálculo — de cero a experto', shortName: 'Cálculo', tagline: 'Límites, derivadas, técnicas completas de integración, EDOs de 1.º/2.º orden, multivariable y Fourier.', color: '#2563eb', icon: 'activity', modules: CALCULO_MODULES },
   { id: 'probabilidad-estadistica', name: 'Probabilidad y Estadística Aplicada', shortName: 'Probabilidad y Estadística', tagline: 'Axiomas, Bayes, distribuciones, percentiles p95/p99 (SLOs), muestreo y pruebas de hipótesis.', color: '#7c3aed', icon: 'gauge', modules: PROBABILIDAD_ESTADISTICA_MODULES },
-  { id: 'circuitos-electronica', name: 'Circuitos Eléctricos y Electrónica', shortName: 'Circuitos y Electrónica', tagline: 'DC, Kirchhoff, Thévenin, transitorios RC/RL/RLC, AC, fasores, diodos, BJT, MOSFET, Op-Amps y digital.', color: '#0f766e', icon: 'gauge', modules: CIRCUITOS_ELECTRONICA_MODULES },
   { id: 'senales-sistemas', name: 'Señales, Sistemas y Automatización', shortName: 'Señales y PLC', tagline: 'Sistemas LTI, Laplace, Fourier, muestreo, Transformada Z, modelado físico, GRAFCET, PLC y SCADA/DCS.', color: '#4f46e5', icon: 'workflow', modules: SENALES_SISTEMAS_MODULES },
   { id: 'control-1', name: 'Control 1 — Sistemas de control desde cero', shortName: 'Control 1', tagline: 'Laplace, funciones de transferencia, respuesta temporal, estabilidad, PID y diseño, con cada fórmula demostrada.', color: '#1d4ed8', icon: 'activity', modules: CONTROL_1_MODULES },
   { id: 'ingles-tecnico', name: 'Inglés Técnico para Ingeniería y Software', shortName: 'Inglés Técnico', tagline: 'Lectura fluida de documentación oficial, RFCs, datasheets, mensajes de error y trazas en inglés.', color: '#0f766e', icon: 'book-open', modules: INGLES_TECNICO_MODULES },
@@ -190,6 +200,18 @@ export const TRACKS: Track[] = [
   { id: 'testing', name: 'Testing y Calidad de Software (Fuente Única)', shortName: 'Testing', tagline: 'Pirámide de pruebas, diseño de casos borde, dobles de prueba (mocks/fakes), contratos y pruebas E2E.', color: '#15803d', icon: 'shield-check', modules: TESTING_MODULES },
   { id: 'analisis-datos', name: 'Análisis de Datos Práctico con Python', shortName: 'Análisis de Datos', tagline: 'Tablas (DataFrames), limpieza de datos sucios, agregaciones, series temporales y visualización clara.', color: '#0284c7', icon: 'gauge', modules: ANALISIS_DATOS_MODULES },
   { id: 'diseno-digital', name: 'Diseño Digital y Álgebra de Boole desde Cero', shortName: 'Diseño Digital', tagline: 'Binario/hexadecimal, puertas lógicas, Álgebra de Boole, Mapas de Karnaugh, combinacional, flip-flops y FSM.', color: '#4f46e5', icon: 'workflow', modules: DISENO_DIGITAL_MODULES },
+  { id: 'circuitos-i', name: 'Circuitos Eléctricos I (DC)', shortName: 'Circuitos I', tagline: 'Magnitudes, Ley de Ohm, serie/paralelo, Kirchhoff, nodos, mallas, superposición y Thévenin/Norton.', color: '#0f766e', icon: 'gauge', modules: CIRCUITOS_I_MODULES },
+  { id: 'circuitos-ii', name: 'Circuitos Eléctricos II (AC y Potencia)', shortName: 'Circuitos II', tagline: 'Senoides, fasores, impedancias AC, potencia P/Q/S, trifásica, resonancia y filtros pasivos.', color: '#0284c7', icon: 'gauge', modules: CIRCUITOS_II_MODULES },
+  { id: 'electronica-i', name: 'Electrónica I: Transitorios, Op-Amps y Semiconductores', shortName: 'Electrónica I', tagline: 'Op-Amp ideal, capacitores, inductores, RC/RL/RLC, diodos, BJT y MOSFET.', color: '#0f766e', icon: 'gauge', modules: ELECTRONICA_I_MODULES },
+  { id: 'control-2', name: 'Control 2 — Control Digital y Moderno', shortName: 'Control 2', tagline: 'Muestreo ZOH, plano z, Jury, PID digital, espacio de estados, LQR y Filtro de Kalman.', color: '#4338ca', icon: 'activity', modules: CONTROL_2_MODULES },
+  { id: 'electronica-analogica', name: 'Electrónica Analógica Avanzada', shortName: 'Electrónica Analógica', tagline: 'Op-amps reales (GBWP, slew rate, offset), respuesta en frecuencia de BJT/MOSFET, realimentación, osciladores y reguladores lineales.', color: '#0f766e', icon: 'gauge', modules: ELECTRONICA_ANALOGICA_MODULES },
+  { id: 'electronica-potencia', name: 'Electrónica de Potencia y Conversión', shortName: 'Potencia', tagline: 'Interruptores de potencia (MOSFET/IGBT/SiC), rectificadores, convertidores DC-DC (Buck, Boost, Buck-Boost), PWM e inversores.', color: '#b45309', icon: 'gauge', modules: ELECTRONICA_POTENCIA_MODULES },
+  { id: 'maquinas-electricas', name: 'Máquinas Eléctricas y Transformadores', shortName: 'Máquinas Eléc.', tagline: 'Circuitos magnéticos, transformadores monofásicos/trifásicos, máquinas DC, motor de inducción y máquina síncrona.', color: '#0e7490', icon: 'gauge', modules: MAQUINAS_ELECTRICAS_MODULES },
+  { id: 'accionamientos-electricos', name: 'Accionamientos Eléctricos (VFD, Servo y Stepper)', shortName: 'Accionamientos', tagline: 'Dinámica de carga mecánica, control escalar V/f en VFD, control vectorial FOC, motores paso a paso y servomotores.', color: '#1d4ed8', icon: 'gauge', modules: ACCIONAMIENTOS_ELECTRICOS_MODULES },
+  { id: 'instrumentacion-industrial', name: 'Instrumentación Industrial y Lazos 4-20 mA', shortName: 'Instrumentación Ind.', tagline: 'Transmisores de presión/nivel/flujo/temperatura (RTD/Termopares), lazos 4-20 mA, HART, calibración y P&ID.', color: '#0f766e', icon: 'gauge', modules: INSTRUMENTACION_INDUSTRIAL_MODULES },
+  { id: 'automatizacion-industrial', name: 'Automatización Industrial con PLC (IEC 61131-3)', shortName: 'PLC y Autom.', tagline: 'Arquitectura de PLC, ciclo de scan, Ladder (LD), Texto Estructurado (ST), GRAFCET, contadores, analógicas y PID en PLC.', color: '#2563eb', icon: 'gauge', modules: AUTOMATIZACION_INDUSTRIAL_MODULES },
+  { id: 'redes-industriales', name: 'Redes Industriales y Buses de Campo', shortName: 'Redes Ind.', tagline: 'Capa física RS-485, Modbus RTU/TCP, Profinet, EtherCAT, CAN/CANopen y OPC-UA para interoperabilidad.', color: '#0e7490', icon: 'gauge', modules: REDES_INDUSTRIALES_MODULES },
+  { id: 'scada-hmi', name: 'SCADA, HMI e Historiadores de Planta', shortName: 'SCADA / HMI', tagline: 'Diseño ergonómico de pantallas HMI (ISA-101), gestión de alarmas (ISA-18.2), historiadores, OEE y conexión con MES.', color: '#6d28d9', icon: 'gauge', modules: SCADA_HMI_MODULES },
 ];
 
 export const findTrack = (trackId: string): Track | undefined => TRACKS.find(t => t.id === trackId);

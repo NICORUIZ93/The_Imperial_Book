@@ -1,252 +1,217 @@
-# Módulo 19: Compensadores de adelanto y atraso
+# Módulo 19: Anexo de evaluación — Parciales resueltos
 
-Vas a diseñar compensadores con la condición de ángulo del lugar de raíces y a implementarlos con redes RC y op-amps.
+Dos parciales completos, con el mismo formato del examen. Resuelve cada punto en papel antes de abrir la solución.
 
-**Objetivo:** Diseñar compensadores de adelanto y atraso de fase en el plano \(s\) para corregir el régimen transitorio o el error en estado estacionario.
+## Parcial 1
+
+**Objetivo:** Resolver ejercicios integradores de nivel parcial combinando modelado, reducción de bloques, Routh-Hurwitz, error estacionario y lugar de raíces.
 
 #### Problema de apertura
-El lugar de las raíces actual ni siquiera pasa por tu zona de polos deseada. ¿Cómo añades un polo y un cero para doblar las ramas hacia el semiplano izquierdo (adelanto) o multiplicar \(K_v\) sin arruinar los polos dominantes (atraso)?
+En un parcial no te preguntan un tema aislado: te dan un diagrama físico, te piden estabilidad por Routh, luego error a rampa y finalmente el ajuste de ganancia para un \(M_p\) dado.
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Compensadores de adelanto y atraso**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Parciales resueltos**.
 
-### Tema 1: Compensador de adelanto
+### Tema 1: Parcial 1 resuelto paso a paso
 
-Un adelanto tiene la forma
+#### Ejercicio 1 (Nivel 3 · Tipo Parcial) — Elementos del lazo
 
-\[
-\begin{aligned}
-C(s) &= K_c\frac{s+z}{s+p}, \qquad p>z
-\end{aligned}
-\]
+**Enunciado.** Un tanque se llena por una válvula motorizada. Un sensor de presión mide el nivel y un PLC compara con la consigna de \(1.5\,\text{m}\). Describe los elementos del lazo y explica por qué es de lazo cerrado.
 
-El cero está más cerca del origen que el polo. Su aporte de fase es positivo:
-
-\[
-\begin{aligned}
-\phi(\omega) &= \arctan\frac{\omega}{z}-\arctan\frac{\omega}{p} > 0
-\end{aligned}
-\]
-
-**Para qué sirve.** Agrega fase en la zona del cruce, aumenta el margen de fase y permite más ganancia. Acelera la respuesta.
-
-**Diseño por condición de ángulo.** Se elige el polo deseado \(s_d\) del lazo cerrado. La planta debe cumplir:
-
-\[
-\begin{aligned}
-\angle G(s_d)+\angle C(s_d) &= -180^\circ
-\end{aligned}
-\]
-
-Si \(\angle G(s_d)\) no llega a \(-180^\circ\), el compensador aporta el déficit \(\phi_c\).
-
-**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s(s+2)}\). Se desea \(\zeta=0.5\), \(\omega_n=6\), es decir, \(s_d=-3\pm j5.196\).
-
-\[
-\begin{aligned}
-\angle G(s_d) &= -\angle s_d-\angle(s_d+2) \\
-&= -120^\circ-100.9^\circ=-220.9^\circ \equiv 139.1^\circ
-\end{aligned}
-\]
-
-Faltan \(40.9^\circ\) para \(-180^\circ\). Se elige el cero en \(z=3\) (sobre la parte real del polo deseado). Ese cero aporta \(\angle(s_d+3)=90^\circ\). El polo debe aportar:
-
-\[
-\begin{aligned}
-90^\circ-\angle(s_d+p) &= 40.9^\circ \implies \angle(s_d+p)=49.1^\circ \\
-\tan 49.1^\circ &= \frac{5.196}{p-3} \implies p=3+\frac{5.196}{1.154}=7.5
-\end{aligned}
-\]
-
-\[
-\begin{aligned}
-C(s) &= K_c\frac{s+3}{s+7.5}
-\end{aligned}
-\]
-
-La ganancia \(K_c\) se ajusta con la condición de magnitud: \(|C(s_d)G(s_d)|=1\).
-
-#### Ejercicio 1 (Nivel 1 · Básico)
-
-¿Qué signo tiene la fase de un adelanto? ¿Y la de un atraso?
+![Lazo cerrado: referencia, comparador, controlador, planta y sensor](/content/figures/control-1/lazo-cerrado.svg)
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Adelanto: fase positiva (el cero actúa antes que el polo). Atraso: fase negativa (el polo actúa antes que el cero).
+- **Referencia \(r\):** nivel deseado, \(1.5\,\text{m}\).
+- **Sensor \(H\):** transductor de presión que entrega una señal proporcional al nivel.
+- **Comparador:** resta \(e=r-y\) en el PLC.
+- **Controlador \(C\):** algoritmo PI/PID que decide la apertura.
+- **Actuador:** motor de la válvula.
+- **Planta \(G_p\):** tanque, tubería y válvula.
+- **Perturbación:** fuga o cambio de demanda aguas abajo.
+
+Es lazo cerrado porque la salida medida \(y\) se resta de la referencia y el resultado modifica la acción. Sin el sensor sería lazo abierto: la válvula se abriría siempre lo mismo.
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Aplicación)
+#### Ejercicio 2 (Nivel 3 · Tipo Parcial) — Circuito con op-amp
 
-Para el ejemplo, calcula \(K_c\) con \(s_d=-3+j5.196\).
+**Enunciado.** Op-amp inversor con \(R_1=10\,\text{k}\Omega\) de entrada, \(R_2=100\,\text{k}\Omega\) y \(C=1\,\mu\text{F}\) en paralelo con \(R_2\) en la realimentación. Halla \(G(s)\), la ganancia de continua, el polo y el tipo de acción.
+
+![Op-amp inversor con impedancia de entrada y realimentación](/content/figures/control-1/opamp-inversor.svg)
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-|G(s_d)| &= \frac{1}{|s_d||s_d+2|} = \frac{1}{(6)(5.292)}=0.0315 \\
-|C(s_d)| &= K_c\frac{|s_d+3|}{|s_d+7.5|} = K_c\frac{5.196}{6.874}=0.756K_c \\
-|C G| &= 1 \implies 0.756K_c(0.0315)=1 \implies K_c=42.0
+Z_1 &= R_1 = 10\,\text{k}\Omega \\
+Z_2 &= R_2\parallel\frac{1}{sC} = \frac{R_2}{1+sR_2C} \\
+G(s) &= -\frac{Z_2}{Z_1} = -\frac{R_2}{R_1(1+sR_2C)} = -\frac{10}{1+0.1s}
 \end{aligned}
 \]
+
+- Ganancia de continua: \(G(0)=-10\).
+- Polo: \(s=-1/(R_2C)=-10\,\text{rad/s}\).
+- Acción: proporcional con filtro de primer orden (no es integrador puro).
+
+Verificación en continua: el condensador se abre, \(Z_2=R_2=100\,\text{k}\Omega\), \(G=-100/10=-10\). \(\checkmark\)
 
 </details>
 
-### Tema 2: Compensador de atraso
+#### Ejercicio 3 (Nivel 3 · Tipo Parcial) — Primer orden con retardo
 
-Un atraso tiene
+**Enunciado.** Un horno responde a \(G(s)=\dfrac{2e^{-5s}}{10s+1}\). Se aplica un escalón de \(50\,^\circ\text{C}\). Halla el valor final, el tiempo al 95% y la temperatura en \(t=20\,\text{s}\).
 
-\[
-\begin{aligned}
-C(s) &= K_c\frac{s+z}{s+p}, \qquad p<z
-\end{aligned}
-\]
-
-El polo está más cerca del origen. Aporta fase negativa, pero **aumenta la ganancia de baja frecuencia**, que es lo que reduce el error estacionario.
-
-**Para qué sirve.** Mejora la precisión sin mover mucho el cruce de ganancia. Se coloca el cero una década por debajo del cruce y el polo una década más abajo.
-
-**Diseño típico.** Si se necesita multiplicar \(K_v\) por \(\beta\):
-
-\[
-\begin{aligned}
-C(s) &= K_c\frac{s+z}{s+z/\beta}, \qquad \beta>1
-\end{aligned}
-\]
-
-En baja frecuencia, \(C(0)=K_c\beta\). En alta, \(C(\infty)=K_c\).
-
-**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s(s+1)}\), se quiere \(K_v=20\) con poco cambio de fase en el cruce. El atraso con \(z=0.1\), \(p=0.01\) da \(\beta=10\). Para llegar a \(K_v=20\) hace falta \(K_c=2\):
-
-\[
-\begin{aligned}
-C(s) &= 2\frac{s+0.1}{s+0.01}
-\end{aligned}
-\]
-
-En continua vale \(2(0.1/0.01)=20\); en alta frecuencia, 2. El cero y el polo están muy por debajo del cruce (\(\approx4.5\,\text{rad/s}\)), así que su fase en el cruce es pequeña.
-
-#### Ejercicio 3 (Nivel 2 · Aplicación)
-
-Diseña un atraso con \(\beta=5\), cero en \(0.2\), y escribe \(C(s)\).
+![Respuesta al escalón de un primer orden](/content/figures/control-1/primer-orden-escalon.svg)
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-p &= \frac{z}{\beta}=\frac{0.2}{5}=0.04 \\
-C(s) &= K_c\frac{s+0.2}{s+0.04}
+K &= 2, \quad \tau=10\,\text{s}, \quad T=5\,\text{s} \\
+y_\infty &= 2(50)=100\,^\circ\text{C} \\
+95\% &: t=T+3\tau=5+30=35\,\text{s} \\
+y(20) &= 100\left(1-e^{-(20-5)/10}\right) = 100\left(1-e^{-1.5}\right) \\
+&= 100(1-0.2231)=77.69\,^\circ\text{C}
 \end{aligned}
 \]
 
-En continua, el factor es \(0.2/0.04=5\).
+El retardo se suma al tiempo de subida; no se multiplica por \(\tau\).
 
 </details>
 
-### Tema 3: Implementación con RC y op-amps
+#### Ejercicio 4 (Nivel 3 · Tipo Parcial) — Acciones de control
 
-**Red pasiva de adelanto.** \(R_1\) en serie, \(R_2\) en paralelo con \(C\):
-
-\[
-\begin{aligned}
-\frac{V_o}{V_i} &= \frac{R_2}{R_1+R_2}\cdot\frac{1+sR_1C}{1+s(R_1\parallel R_2)C}
-\end{aligned}
-\]
-
-El cero está en \(-1/(R_1C)\) y el polo en \(-1/((R_1\parallel R_2)C)\). Como \(R_1\parallel R_2<R_1\), el polo está más a la izquierda: adelanto.
-
-**Red pasiva de atraso.** \(R_1\) en serie con la entrada y el paralelo \(R_2\parallel C\) a la salida:
-
-\[
-\begin{aligned}
-\frac{V_o}{V_i} &= \frac{1+sR_2C}{1+s(R_1+R_2)C}
-\end{aligned}
-\]
-
-El cero está en \(-1/(R_2C)\) y el polo en \(-1/((R_1+R_2)C)\). Como \(R_1+R_2>R_2\), el polo está más cerca del origen: atraso.
-
-**Con op-amp inversor.** La forma general es
-
-\[
-\begin{aligned}
-C(s) &= -\frac{Z_2(s)}{Z_1(s)}
-\end{aligned}
-\]
-
-Para un atraso, \(Z_1=R_1\), \(Z_2=R_2\parallel\frac{1}{sC}\):
-
-\[
-\begin{aligned}
-C(s) &= -\frac{R_2}{R_1}\cdot\frac{1}{1+sR_2C}
-\end{aligned}
-\]
-
-Para un adelanto, \(Z_1=R_1\parallel\frac{1}{sC}\), \(Z_2=R_2\):
-
-\[
-\begin{aligned}
-C(s) &= -\frac{R_2}{R_1}\left(1+sR_1C\right)
-\end{aligned}
-\]
-
-Algebraicamente es un cero, pero en la práctica se agrega un polo lejano para limitar el ruido.
-
-**Ejemplo resuelto.** Adelanto pasivo con \(R_1=10\,\text{k}\Omega\), \(R_2=10\,\text{k}\Omega\), \(C=1\,\mu\text{F}\).
-
-\[
-\begin{aligned}
-z &= \frac{1}{R_1C}=\frac{1}{(10^4)(10^{-6})}=100\,\text{rad/s} \\
-p &= \frac{1}{(R_1\parallel R_2)C}=\frac{1}{(5000)(10^{-6})}=200\,\text{rad/s} \\
-\frac{V_o}{V_i} &= 0.5\cdot\frac{1+s/100}{1+s/200}
-\end{aligned}
-\]
-
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Halla cero y polo de un atraso con \(R_1=100\,\text{k}\Omega\), \(R_2=10\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) en la red pasiva de atraso.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-En la red de atraso, el polo está en \(-1/((R_1+R_2)C)\) y el cero en \(-1/(R_2C)\):
-
-\[
-\begin{aligned}
-p &= -\frac{1}{(1.1\times10^5)(10^{-6})}=-9.09\,\text{rad/s} \\
-z &= -\frac{1}{(10^4)(10^{-6})}=-100\,\text{rad/s}
-\end{aligned}
-\]
-
-El polo está más cerca del origen: atraso.
-
-</details>
-
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
-
-Un adelanto debe aportar \(30^\circ\) en \(\omega=10\,\text{rad/s}\). Elige \(z=10\) y calcula el polo \(p\).
+**Enunciado.** Para \(G(s)=\dfrac{2}{s+1}\), un control P con \(K_p=4\). Calcula el error ante escalón. Explica qué cambia con I y con D, con un número en cada caso.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-30^\circ &= \arctan\frac{10}{10}-\arctan\frac{10}{p} \\
-45^\circ-\arctan\frac{10}{p} &= 30^\circ \implies \arctan\frac{10}{p}=15^\circ \\
-\frac{10}{p} &= \tan15^\circ=0.268 \implies p=37.3\,\text{rad/s}
+e_{ss} &= \frac{1}{1+K_pG(0)} = \frac{1}{1+4(2)}=\frac{1}{9}=0.111
 \end{aligned}
 \]
 
+Queda un \(11.1\%\) del escalón sin corregir.
+
+- **I:** agrega un polo en \(s=0\); el lazo pasa a tipo 1 y \(e_{ss}=0\) ante escalón. El costo es fase negativa y posible oscilación.
+- **D:** con \(T_d=0.1\,\text{s}\) agrega un cero en \(-10\). No cambia el error estacionario (la derivada de un error constante es cero), pero reduce el sobrepico y adelanta la respuesta.
+- **Ruido:** D amplifica el ruido \(\omega\) veces; con sensor ruidoso hay que filtrarlo.
+
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 9.
+## Parcial 2
+
+#### Procedimiento y ejemplo resuelto paso a paso (Parcial 1 resuelto paso a paso)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Parcial 1 resuelto paso a paso**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
+### Tema 2: Parcial 2 resuelto paso a paso
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial) — Lugar de las raíces
+
+**Enunciado.** Para \(G(s)=\dfrac{K}{s(s+2)}\) con realimentación unitaria, halla \(K\) para \(\zeta=0.5\), los polos y el quiebre del lugar.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+T(s) &= \frac{K}{s^2+2s+K} \\
+\omega_n &= \sqrt K, \qquad 2\zeta\omega_n=2 \\
+\zeta=0.5 &\implies \omega_n=2 \implies K=4 \\
+s &= -1\pm j\sqrt3
+\end{aligned}
+\]
+
+Quiebre: \(K=-s(s+2)=-s^2-2s\), \(dK/ds=-2s-2=0 \implies s=-1\), \(K=1\). Las ramas salen de \(0\) y \(-2\), se juntan en \(-1\) y suben verticales.
+
+</details>
+
+#### Ejercicio 6 (Nivel 3 · Tipo Parcial) — Bode y márgenes
+
+**Enunciado.** Para \(L(s)=\dfrac{10}{s(0.1s+1)}\), halla \(\omega_{gc}\), el margen de fase y el margen de ganancia.
+
+![Bode de magnitud con asíntotas](/content/figures/control-1/bode-magnitud.svg)
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+|L(j\omega)| &= \frac{10}{\omega\sqrt{1+0.01\omega^2}}=1 \\
+100 &= \omega^2(1+0.01\omega^2) \implies \omega_{gc}=7.862\,\text{rad/s} \\
+\angle L &= -90^\circ-\arctan(0.7862)=-128.17^\circ \\
+\text{MF} &= 180-128.17=51.83^\circ
+\end{aligned}
+\]
+
+La fase tiende a \(-180^\circ\) pero no lo alcanza en frecuencia finita: \(\text{MG}=\infty\). El lazo es estable y con buen margen.
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Tipo Parcial) — Sintonía PID
+
+**Enunciado.** Un ensayo de ganancia crítica da \(K_u=8\) y \(T_u=2\,\text{s}\). Calcula los parámetros PID de Ziegler-Nichols en forma estándar y paralela.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+K_p &= 0.6K_u=4.8 \\
+T_i &= \frac{T_u}{2}=1\,\text{s}, \qquad T_d=\frac{T_u}{8}=0.25\,\text{s} \\
+K_i &= \frac{K_p}{T_i}=4.8, \qquad K_d=K_pT_d=1.2
+\end{aligned}
+\]
+
+Forma paralela: \(C(s)=4.8+\dfrac{4.8}{s}+1.2s\). Es una sintonía agresiva: verifica el sobrepico y el límite del actuador.
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Tipo Parcial) — Espacio de estados
+
+**Enunciado.** Para \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\), \(D=0\), halla \(G(s)\), sus polos y la ganancia de continua.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\det(sI-A) &= \begin{vmatrix}s&-1\\2&s+3\end{vmatrix}=s(s+3)+2=s^2+3s+2 \\
+(sI-A)^{-1} &= \frac{1}{s^2+3s+2}\begin{bmatrix}s+3&1\\-2&s\end{bmatrix} \\
+G(s) &= C(sI-A)^{-1}B = \frac{1}{s^2+3s+2} \\
+\text{polos} &= -1,\,-2, \qquad G(0)=\frac{1}{2}
+\end{aligned}
+\]
+
+Verificación: \(C(-A)^{-1}B=1/2\). \(\checkmark\)
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), caps. 2–8; los módulos 1–20 de este curso.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 18](/curso/control-1/18) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 20](/curso/control-1/20) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 20](/curso/control-1/20).
+Continúa ahora con el [Módulo 22](/curso/control-1/20).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Parcial 2 resuelto paso a paso)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Parcial 2 resuelto paso a paso**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+

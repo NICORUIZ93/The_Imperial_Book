@@ -1,0 +1,86 @@
+import { CourseModule, createModule } from '../course-module.model';
+
+const m = createModule;
+
+export const ELECTRONICA_POTENCIA_MODULES: CourseModule[] = [
+  m(0, 'Orientación y Puerta de Entrada', 'Orientación', 'Fundamentos', '0,5 h', '#b45309',
+    'Módulo 0 de orientación y diagnóstico sobre AC/DC, inductores y semiconductores.',
+    ['Orientación y Puerta de Entrada'],
+    ['Resolver procedimiento paso a paso de Orientación'],
+    ['¿Qué límite físico o normativo rige Orientación?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Orientación verificados.'
+  ),
+  m(1, 'Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN', 'Dispositivos', 'Fundamentos', '2 h', '#b45309',
+    'Pérdidas de conducción vs conmutación, área de operación segura (SOA) y recuperación inversa.',
+    ['Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN'],
+    ['Resolver procedimiento paso a paso de Dispositivos'],
+    ['¿Qué límite físico o normativo rige Dispositivos?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Dispositivos verificados.'
+  ),
+  m(2, 'Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)', 'Térmica y Drivers', 'Aplicación', '2 h', '#b45309',
+    'Resistencias térmicas \(R_{\theta JA}\), bootstrap de lado alto y tiempo muerto (*dead-time*).',
+    ['Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)'],
+    ['Resolver procedimiento paso a paso de Térmica y Drivers'],
+    ['¿Qué límite físico o normativo rige Térmica y Drivers?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Térmica y Drivers verificados.'
+  ),
+  m(3, 'Rectificadores no controlados y controlados (Tiristores/SCR)', 'Rectificadores', 'Aplicación', '2 h', '#b45309',
+    'Puentes monofásicos/trifásicos, rizado, filtrado capacitivo y ángulo de disparo \(\alpha\).',
+    ['Rectificadores no controlados y controlados (Tiristores/SCR)'],
+    ['Resolver procedimiento paso a paso de Rectificadores'],
+    ['¿Qué límite físico o normativo rige Rectificadores?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Rectificadores verificados.'
+  ),
+  m(4, 'Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo', 'Convertidor Buck', 'Aplicación', '2,5 h', '#b45309',
+    'Balance volt-segundo en el inductor, ciclo útil \(D = V_o/V_i\) y dimensionado de \(L\) y \(C\).',
+    ['Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo'],
+    ['Resolver procedimiento paso a paso de Convertidor Buck'],
+    ['¿Qué límite físico o normativo rige Convertidor Buck?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Convertidor Buck verificados.'
+  ),
+  m(5, 'Convertidor DC-DC Elevador (Boost) y Buck-Boost', 'Boost/Buck-Boost', 'Integración', '2,5 h', '#b45309',
+    'Ecuación \(V_o = V_i/(1-D)\), polo en semiplano derecho y límites de eficiencia.',
+    ['Convertidor DC-DC Elevador (Boost) y Buck-Boost'],
+    ['Resolver procedimiento paso a paso de Boost/Buck-Boost'],
+    ['¿Qué límite físico o normativo rige Boost/Buck-Boost?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Boost/Buck-Boost verificados.'
+  ),
+  m(6, 'Convertidores aislados: Flyback y Forward', 'Flyback/Forward', 'Integración', '2 h', '#b45309',
+    'Transformadores de alta frecuencia, relación de espiras y redes snubber RCD.',
+    ['Convertidores aislados: Flyback y Forward'],
+    ['Resolver procedimiento paso a paso de Flyback/Forward'],
+    ['¿Qué límite físico o normativo rige Flyback/Forward?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Flyback/Forward verificados.'
+  ),
+  m(7, 'Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente', 'PWM y Control', 'Integración', '2 h', '#b45309',
+    'Generación de portadora triangular, armónicos y lazo cerrado en fuentes conmutadas.',
+    ['Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente'],
+    ['Resolver procedimiento paso a paso de PWM y Control'],
+    ['¿Qué límite físico o normativo rige PWM y Control?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de PWM y Control verificados.'
+  ),
+  m(8, 'Inversores monofásicos y trifásicos (SPWM y SVPWM)', 'Inversores', 'Experto', '2,5 h', '#b45309',
+    'Puente H, modulación senoidal SPWM, espacio vectorial SVPWM y distorsión armónica (THD).',
+    ['Inversores monofásicos y trifásicos (SPWM y SVPWM)'],
+    ['Resolver procedimiento paso a paso de Inversores'],
+    ['¿Qué límite físico o normativo rige Inversores?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Inversores verificados.'
+  ),
+  m(9, 'Proyecto integrador: etapa Buck regulada y puente inversor', 'Proyecto Potencia', 'Experto', '2,5 h', '#b45309',
+    'Dimensionamiento completo de convertidor con verificación térmica y de rizado.',
+    ['Proyecto integrador: etapa Buck regulada y puente inversor'],
+    ['Resolver procedimiento paso a paso de Proyecto Potencia'],
+    ['¿Qué límite físico o normativo rige Proyecto Potencia?'],
+    ['Cuaderno', 'Python 3'],
+    'Ejercicios de Proyecto Potencia verificados.'
+  ),
+];

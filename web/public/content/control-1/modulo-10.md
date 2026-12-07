@@ -1,201 +1,190 @@
-# Módulo 10: Introducción al espacio de estados
+# Módulo 10: Error en estado estacionario
 
-La función de transferencia dice qué sale para qué entra, pero no qué guarda el sistema por dentro. El espacio de estados sí: cada estado es una variable con memoria.
+Vas a deducir la fórmula del error con el teorema del valor final, clasificar sistemas por tipo y elegir la ganancia que cumple un error máximo.
 
-**Objetivo:** Representar sistemas lineales en matrices de estado \((A,B,C,D)\) y convertir entre espacio de estados y función de transferencia.
+**Objetivo:** Determinar el tipo de sistema y calcular las constantes de error \(K_p, K_v, K_a\) para escalón, rampa y parábola.
 
 #### Problema de apertura
-Para un sistema MIMO o con variables internas importantes (como corriente y velocidad a la vez), la función de transferencia esconde estados internos. ¿Cómo escribes todas las dinámicas de primer orden en forma matricial compacta?
+Un radar debe seguir un avión que se mueve a velocidad constante sin acumular error de seguimiento infinito. ¿Cuántos integradores puros como mínimo necesita el lazo abierto \(G(s)H(s)\)?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Introducción al espacio de estados**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Error en estado estacionario**.
 
-### Tema 1: La forma de espacio de estados
+### Tema 1: Fórmula general del error
 
-Un sistema lineal se escribe como un sistema de ecuaciones de primer orden:
+**Fundamento teórico:** En **Fórmula general del error**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
-\[
-\begin{aligned}
-\dot{\mathbf x} &= A\mathbf x+B u \\
-y &= C\mathbf x+D u
-\end{aligned}
-\]
-
-- \(\mathbf x\in\mathbb R^n\): vector de estados (la memoria del sistema).
-- \(A\): cómo evolucionan los estados sin entrada.
-- \(B\): cómo entra \(u\) a los estados.
-- \(C\): qué combinación de estados se mide.
-- \(D\): transmisión directa (cero en la mayoría de sistemas físicos).
-
-**Por qué sirve.** Permite describir sistemas con varias entradas y salidas, acoplar subsistemas y diseñar controladores por realimentación de estados. Una ecuación de orden \(n\) se convierte en \(n\) ecuaciones de primer orden.
-
-**Paso de una ecuación diferencial a estados.** Para \(\ddot y+3\dot y+2y=4u\), se eligen
+Con realimentación unitaria, el error es \(E(s)=R(s)-Y(s)\). Como \(Y=GE\),
 
 \[
 \begin{aligned}
-x_1 &= y, \qquad x_2=\dot y
+E &= R-GE \implies E(1+G)=R \implies E(s)=\frac{R(s)}{1+G(s)}
 \end{aligned}
 \]
 
-Derivando:
+Si el sistema es estable, el teorema del valor final da el error en régimen:
 
 \[
 \begin{aligned}
-\dot x_1 &= x_2 \\
-\dot x_2 &= \ddot y = -2x_1-3x_2+4u
+e_{ss} &= \lim_{t\to\infty}e(t) = \lim_{s\to0}sE(s) = \lim_{s\to0}\frac{sR(s)}{1+G(s)}
 \end{aligned}
 \]
 
-En matrices:
+**Condición de validez.** Todos los polos de \(sE(s)\) deben estar en el semiplano izquierdo. Si el lazo es inestable, el "error final" no existe: la salida diverge.
 
-\[
-\begin{aligned}
-A &= \begin{bmatrix}0&1\\-2&-3\end{bmatrix}, \quad
-B = \begin{bmatrix}0\\4\end{bmatrix}, \quad
-C = \begin{bmatrix}1&0\end{bmatrix}, \quad D=0
-\end{aligned}
-\]
+#### Procedimiento y ejemplo resuelto paso a paso (Fórmula general del error)
 
-**La elección no es única.** Otra base de estados da otras matrices, pero la misma \(G(s)\) y los mismos polos.
-
-![Plano \(s\): los valores propios de \(A\) son los polos del sistema](/content/figures/control-1/geometria-polo.svg)
-
-#### Procedimiento y ejemplo resuelto paso a paso (La forma de espacio de estados)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **La forma de espacio de estados**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Fórmula general del error**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
 - **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
 - **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
 
 *Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
-### Tema 2: De estados a función de transferencia
+### Tema 2: Tipo de sistema y constantes
 
-Transformando las ecuaciones de estado con condiciones iniciales nulas:
-
-\[
-\begin{aligned}
-sX(s) &= AX(s)+BU(s) \implies (sI-A)X(s)=BU(s) \\
-X(s) &= (sI-A)^{-1}BU(s) \\
-Y(s) &= CX(s)+DU(s)
-\end{aligned}
-\]
-
-Por tanto,
+El **tipo** es el número de integradores (polos en \(s=0\)) de \(G(s)\) en lazo abierto. Define el error para cada entrada:
 
 \[
 \begin{aligned}
-G(s) &= C(sI-A)^{-1}B+D
+K_p &= \lim_{s\to0}G(s) \\
+K_v &= \lim_{s\to0}sG(s) \\
+K_a &= \lim_{s\to0}s^2G(s)
 \end{aligned}
 \]
 
-**Por qué los polos son los valores propios de \(A\).** El denominador de \((sI-A)^{-1}\) es \(\det(sI-A)\), el polinomio característico de \(A\). Sus raíces son los valores propios y también los polos de \(G(s)\). Salvo cancelaciones polo-cero, ambos conjuntos coinciden.
+| Tipo | Escalón \(1/s\) | Rampa \(1/s^2\) | Parábola \(1/s^3\) |
+|---|---|---|---|
+| 0 | \(\dfrac{1}{1+K_p}\) | \(\infty\) | \(\infty\) |
+| 1 | \(0\) | \(\dfrac{1}{K_v}\) | \(\infty\) |
+| 2 | \(0\) | \(0\) | \(\dfrac{1}{K_a}\) |
 
-**Ejemplo resuelto.** Para el sistema anterior:
+**Por qué un tipo 1 no tiene error ante escalón.** El integrador hace \(G(0)\to\infty\), así que \(1/(1+K_p)=0\). El integrador acumula el error hasta anularlo.
+
+**Por qué el tipo 0 no puede seguir una rampa.** Su salida tiende a un valor constante, pero la rampa crece sin límite: el error crece indefinidamente.
+
+**Ejemplo resuelto 1.** \(G(s)=\dfrac{50}{(s+5)(s+10)}\), realimentación unitaria, escalón unitario.
 
 \[
 \begin{aligned}
-sI-A &= \begin{bmatrix}s&-1\\2&s+3\end{bmatrix}, \qquad
-\det(sI-A)=s(s+3)+2=s^2+3s+2 \\
-(sI-A)^{-1} &= \frac{1}{s^2+3s+2}\begin{bmatrix}s+3&1\\-2&s\end{bmatrix} \\
-C(sI-A)^{-1}B &= \begin{bmatrix}1&0\end{bmatrix}\frac{1}{s^2+3s+2}\begin{bmatrix}s+3&1\\-2&s\end{bmatrix}\begin{bmatrix}0\\4\end{bmatrix} \\
-&= \frac{4}{s^2+3s+2}
+K_p &= G(0)=\frac{50}{50}=1 \\
+e_{ss} &= \frac{1}{1+1}=0.5
 \end{aligned}
 \]
 
-Los polos son \(-1\) y \(-2\), igual que los valores propios de \(A\).
+Queda la mitad del escalón sin corregir: es un tipo 0.
+
+**Ejemplo resuelto 2.** \(G(s)=\dfrac{20}{s(s+5)(s+1)}\), rampa unitaria.
+
+\[
+\begin{aligned}
+K_v &= \lim_{s\to0}sG(s) = \frac{20}{(5)(1)}=4 \\
+e_{ss} &= \frac{1}{K_v}=0.25
+\end{aligned}
+\]
+
+**Ejemplo resuelto 3.** Diseña \(K\) para que \(G(s)=\dfrac{K}{s(s+1)}\) tenga error \(5\%\) ante rampa.
+
+\[
+\begin{aligned}
+K_v &= K, \qquad e_{ss}=\frac{1}{K}=0.05 \implies K=20
+\end{aligned}
+\]
+
+Antes de aceptar el diseño hay que verificar estabilidad: el lazo cerrado es \(s^2+s+20\), con \(\zeta=1/(2\sqrt{20})=0.112\). Es estable pero muy oscilatorio.
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Escribe en espacio de estados \(\ddot y+5\dot y+6y=2u\).
+Clasifica el tipo de \(G(s)=\dfrac{10}{s^2(s+1)}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-x_1=y, \quad x_2=\dot y \\
-A &= \begin{bmatrix}0&1\\-6&-5\end{bmatrix}, \quad
-B=\begin{bmatrix}0\\2\end{bmatrix}, \quad
-C=\begin{bmatrix}1&0\end{bmatrix}
-\end{aligned}
-\]
+Tipo 2: hay dos polos en \(s=0\). Tendrá error cero ante escalón y rampa, y error finito ante parábola.
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿Cuántos estados necesita una ecuación de orden 4?
+Para \(G(s)=\dfrac{100}{(s+2)(s+5)}\), calcula el error ante escalón unitario.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Cuatro: \(y,\dot y,\ddot y,y^{(3)}\). Cada estado guarda una derivada y el sistema de primer orden queda de dimensión 4.
+\[
+\begin{aligned}
+K_p &= \frac{100}{10}=10, \qquad e_{ss}=\frac{1}{11}=0.0909
+\end{aligned}
+\]
 
 </details>
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Para \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\), calcula \(G(s)\).
+Para \(G(s)=\dfrac{8}{s(s+2)}\), calcula el error ante rampa unitaria.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-\det(sI-A) &= s(s+5)+6 = s^2+5s+6 \\
-G(s) &= \frac{1}{s^2+5s+6}
+K_v &= \lim_{s\to0}\frac{8}{s+2}=4, \qquad e_{ss}=\frac{1}{4}=0.25
 \end{aligned}
 \]
-
-Polos en \(-2\) y \(-3\).
 
 </details>
 
 #### Ejercicio 4 (Nivel 2 · Aplicación)
 
-Verifica la ganancia de continua del ejercicio anterior con \(G(0)\) y con \(C(-A)^{-1}B\).
+¿Qué error tiene \(G(s)=\dfrac{10}{s^2+3s+2}\) ante una rampa? ¿Y ante un escalón?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+Tipo 0: ante rampa, error infinito. Ante escalón:
+
 \[
 \begin{aligned}
-G(0) &= \frac{1}{6} \\
--A &= \begin{bmatrix}0&-1\\6&5\end{bmatrix}, \qquad
-(-A)^{-1} = \frac{1}{6}\begin{bmatrix}5&1\\-6&0\end{bmatrix} \\
-C(-A)^{-1}B &= \begin{bmatrix}1&0\end{bmatrix}\frac{1}{6}\begin{bmatrix}5&-1\\6&0\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix} = \frac{1}{6}
+K_p &= \frac{10}{2}=5, \qquad e_{ss}=\frac{1}{6}=0.1667
 \end{aligned}
 \]
-
-Coincide. \(\checkmark\)
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Un sistema tiene \(A=\begin{bmatrix}-2&0\\0&-5\end{bmatrix}\), \(B=\begin{bmatrix}1\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&1\end{bmatrix}\). Halla \(G(s)\), sus polos y su ganancia de continua.
+Un lazo tiene \(G(s)=\dfrac{K}{s(s+2)(s+5)}\). Halla \(K\) para error \(2\%\) ante rampa y verifica que el lazo sea estable.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-(sI-A)^{-1} &= \begin{bmatrix}\frac{1}{s+2}&0\\0&\frac{1}{s+5}\end{bmatrix} \\
-G(s) &= \frac{1}{s+2}+\frac{1}{s+5} = \frac{2s+7}{(s+2)(s+5)} \\
-G(0) &= \frac{7}{10}=0.7
+K_v &= \lim_{s\to0}\frac{K}{(s+2)(s+5)}=\frac{K}{10} \\
+e_{ss} &= \frac{10}{K}=0.02 \implies K=500
 \end{aligned}
 \]
 
-Polos en \(-2\) y \(-5\): ambos estables.
+Lazo cerrado: \(s(s+2)(s+5)+500=s^3+7s^2+10s+500\). Routh:
+
+\[
+\begin{aligned}
+s^3 &: 1 \quad 10 \\
+s^2 &: 7 \quad 500 \\
+s^1 &: \frac{70-500}{7}=-61.4 \\
+s^0 &: 500
+\end{aligned}
+\]
+
+Hay un cambio de signo: **inestable**. El error del \(2\%\) no se puede lograr con esa estructura sin compensar.
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Nise, *Sistemas de control moderno*, Cap. 3.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 5; Nise, *Sistemas de control moderno*, Cap. 7.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 9](/curso/control-1/9) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 13](/curso/control-1/13) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 11](/curso/control-1/11).
+Continúa ahora con el [Módulo 15](/curso/control-1/15).

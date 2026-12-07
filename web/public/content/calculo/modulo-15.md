@@ -4,7 +4,7 @@
 **Necesitas:** Módulos 0 al 14 de Cálculo.
 **Al terminar podrás:**
 - Resolver con agilidad problemas de examen de límites, derivación, optimización, integración y EDO.
-- Pasar directamente a [Circuitos y Electrónica, módulo 0](/curso/circuitos-electronica/0).
+- Pasar directamente a [Circuitos y Electrónica, módulo 0](/curso/circuitos-i/1).
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
@@ -249,10 +249,10 @@ Revisa en los problemas siguientes dónde suelen perderse signos en L'Hôpital, 
 3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
 
 #### Puente a la siguiente unidad
-Continúa ahora con [Circuitos y Electrónica, módulo 0](/curso/circuitos-electronica/0).
+Continúa ahora con [Circuitos y Electrónica, módulo 0](/curso/circuitos-i/1).
 
 ## Resumen de fórmulas
-Continúa con el siguiente curso: [Circuitos y Electrónica, módulo 0: Magnitudes eléctricas](/curso/circuitos-electronica/0).
+Continúa con el siguiente curso: [Circuitos y Electrónica, módulo 0: Magnitudes eléctricas](/curso/circuitos-i/1).
 
 ## Bibliografía
 - Stewart, J. *Cálculo de una variable*, Cengage.

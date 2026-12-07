@@ -1,246 +1,200 @@
-# Módulo 2: Transformada de Laplace
+# Módulo 2: Sistemas de control y diagramas de bloques
 
-Vas a entender qué hace la transformada, de dónde sale la regla \(d/dt \to s\), y a usarla para resolver ecuaciones diferenciales sin integrar.
+Vas a deducir la fórmula del lazo cerrado, identificar los elementos de un lazo real y reducir diagramas sin equivocarte con los signos.
 
-**Objetivo:** Transformar ecuaciones diferenciales lineales con condiciones iniciales no nulas al dominio \(s\) y aplicar los teoremas de valor inicial y final.
+**Objetivo:** Reducir lazos de retroalimentación simples y calcular el efecto de perturbaciones y ruido de sensor mediante álgebra de bloques.
 
 #### Problema de apertura
-Necesitas resolver \(\ddot{y} + 5\dot{y} + 6y = 2u(t)\) con \(y(0^-)=1\) y \(\dot{y}(0^-)=0\) sin adivinar soluciones particulares. ¿Qué herramienta convierte derivadas en multiplicaciones por \(s\) incorporando las condiciones iniciales en un solo paso?
+Un horno industrial tiene una planta \(G_p(s)\), un controlador \(G_c(s)\), un sensor \(H(s)\) y la apertura de la puerta como perturbación \(D(s)\). ¿Cómo calculas la temperatura final cuando actúan la referencia y la perturbación al mismo tiempo?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Transformada de Laplace**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas de control y diagramas de bloques**.
 
-### Tema 1: La idea de la transformada de Laplace: del tiempo al dominio s
+### Tema 1: Lazo abierto y lazo cerrado
 
-**Qué es.** La transformada de Laplace convierte una función del tiempo \(f(t)\) en una función de una variable compleja \(s\):
+**Fundamento teórico:** En **Lazo abierto y lazo cerrado**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
-\[
-\begin{aligned}
-F(s) &= \mathcal{L}\{f(t)\} = \int_{0}^{\infty} f(t)\,e^{-st}\,dt
-\end{aligned}
-\]
+**Lazo abierto.** El controlador actúa sin medir la salida. Un temporizador que riega 5 minutos siempre riega igual en verano y en invierno: no corrige.
 
-La integral converge solo en una región del plano \(s\) (normalmente \(\operatorname{Re}(s)>\sigma_0\)). En control se trabaja con la transformada **unilateral** (desde \(0^-\)), que resume el pasado en las condiciones iniciales.
-
-**Por qué sirve: derivar se vuelve multiplicar por \(s\).** Partiendo de la definición e integrando por partes:
+**Lazo cerrado.** Se mide la salida, se compara con la referencia y se actúa sobre el error:
 
 \[
 \begin{aligned}
-\mathcal{L}\{f'(t)\} &= \int_0^\infty f'(t)e^{-st}dt \\
-&= \left[f(t)e^{-st}\right]_0^\infty + s\int_0^\infty f(t)e^{-st}dt \\
-&= sF(s) - f(0^-)
+e(t) &= r(t)-y(t)
 \end{aligned}
 \]
 
-Esa sola regla convierte una ecuación diferencial en álgebra. Para derivadas sucesivas:
+**Por qué la realimentación reduce el error.** Si la planta tiene ganancia \(G\) y el sensor mide perfecto (\(H=1\)), la salida es
 
 \[
 \begin{aligned}
-\mathcal{L}\{f''(t)\} &= s^2F(s) - s f(0^-) - f'(0^-)
+y &= G(r-y) \implies y(1+G)=Gr \implies \frac{y}{r} = \frac{G}{1+G}
 \end{aligned}
 \]
 
-**Qué significa \(s\).** \(s=\sigma+j\omega\): la parte real \(\sigma\) fija crecimiento/decaimiento; la imaginaria \(\omega\), la oscilación. Un polo en \(s=-2\) es una exponencial \(e^{-2t}\); un polo en \(s=+2\), una exponencial que crece (inestable).
+El error relativo queda \(e/r = 1/(1+G)\). Con \(G=100\), el error baja al \(1\%\); en lazo abierto sería del \(100\%\). El precio: más ganancia puede desestabilizar (módulos 15–17).
 
-#### Ejemplo resuelto. Transforma \(f(t)=e^{-2t}\) desde la definición:
+![Lazo cerrado con referencia, error, controlador, planta y sensor](/content/figures/control-1/lazo-cerrado.svg)
+
+#### Procedimiento y ejemplo resuelto paso a paso (Lazo abierto y lazo cerrado)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Lazo abierto y lazo cerrado**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
+### Tema 2: Los elementos de un lazo de control
+
+| Elemento | Función | Ejemplo en un tanque |
+|---|---|---|
+| Referencia \(r\) | Valor deseado | Nivel de \(1.5\,\text{m}\) |
+| Comparador | Calcula \(e=r-y\) | Resta flotador vs consigna |
+| Controlador \(C\) | Decide la acción | Abre más o menos la válvula |
+| Actuador | Convierte la señal en acción física | Motor de la válvula |
+| Planta \(G_p\) | Proceso a controlar | Tanque y tuberías |
+| Sensor \(H\) | Mide la salida | Flotador o transductor de presión |
+| Perturbación \(d\) | Entrada no deseada | Fuga o cambio de demanda |
+
+**Controlador no es actuador.** El controlador calcula (electrónica o software); el actuador ejecuta (válvula, motor, resistencia). Confundirlos es el error más común al describir un lazo.
+
+**Sensor no es planta.** El sensor mide; si tiene retardo o ruido, aparece en \(H(s)\), no en \(G_p(s)\).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Los elementos de un lazo de control)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Los elementos de un lazo de control**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
+### Tema 3: Álgebra de bloques
+
+**Serie.** Dos bloques encadenados multiplican:
 
 \[
 \begin{aligned}
-F(s) &= \int_0^\infty e^{-2t}e^{-st}dt = \int_0^\infty e^{-(s+2)t}dt \\
-&= \left[-\frac{e^{-(s+2)t}}{s+2}\right]_0^\infty = \frac{1}{s+2}, \qquad \operatorname{Re}(s)>-2
+Y &= G_2(G_1U) \implies \frac{Y}{U}=G_1G_2
 \end{aligned}
 \]
+
+**Paralelo.** Dos bloques que reciben la misma entrada y se suman:
+
+\[
+\begin{aligned}
+Y &= (G_1\pm G_2)U
+\end{aligned}
+\]
+
+**Realimentación negativa.** Con entrada \(R\), salida \(Y\), planta \(G\) y sensor \(H\):
+
+\[
+\begin{aligned}
+E &= R-HY \\
+Y &= GE \\
+Y &= G(R-HY) \implies Y(1+GH)=GR \\
+T(s) &= \frac{Y}{R} = \frac{G}{1+GH}
+\end{aligned}
+\]
+
+**Regla de signos.** Si la realimentación es positiva, el denominador es \(1-GH\). Un signo mal puesto convierte un sistema estable en inestable en el papel.
+
+**Perturbación a la entrada de la planta.** Si \(D\) entra después del controlador:
+
+\[
+\begin{aligned}
+Y &= G(D+C(R-HY)) \\
+\frac{Y}{D}\bigg|_{R=0} &= \frac{G}{1+GCH}
+\end{aligned}
+\]
+
+La realimentación también atenúa la perturbación por el mismo factor \(1+GCH\).
+
+**Ejemplo resuelto.** Reduce el lazo \(G(s)=\dfrac{4}{s(s+1)}\), \(H=1\).
+
+\[
+\begin{aligned}
+T(s) &= \frac{\frac{4}{s(s+1)}}{1+\frac{4}{s(s+1)}} = \frac{4}{s^2+s+4}
+\end{aligned}
+\]
+
+Polos: \(s=-0.5\pm j1.936\). \(\omega_n=2\), \(\zeta=0.25\): subamortiguado y estable.
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Transforma \(f(t)=3e^{-2t}\) usando linealidad e indica dónde está su polo.
+Identifica los elementos del lazo en un horno controlado por termostato.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\mathcal{L}\{3e^{-2t}\} &= 3\,\mathcal{L}\{e^{-2t}\} = \frac{3}{s+2}
-\end{aligned}
-\]
-
-El polo sigue en \(s=-2\); el factor 3 cambia la amplitud, no la posición del polo.
+Referencia: temperatura deseada. Sensor: termopar. Comparador: electrónica del termostato. Controlador: relé o PID. Actuador: resistencia o válvula de gas. Planta: horno. Perturbación: puerta abierta o temperatura ambiente.
 
 </details>
-
-### Tema 2: La tabla de transformadas de Laplace
-
-**Fundamento teórico:** En **La tabla de transformadas de Laplace**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-**De dónde salen las filas de la tabla.** Todas se deducen de la definición. Las tres básicas:
-
-\[
-\begin{aligned}
-\mathcal{L}\{1\} &= \int_0^\infty e^{-st}dt = \frac{1}{s}, && \operatorname{Re}(s)>0 \\
-\mathcal{L}\{t\} &= \int_0^\infty t e^{-st}dt = \frac{1}{s^2}, && \operatorname{Re}(s)>0 \\
-\mathcal{L}\{e^{-at}\} &= \int_0^\infty e^{-(s+a)t}dt = \frac{1}{s+a}, && \operatorname{Re}(s)>-a
-\end{aligned}
-\]
-
-**Las senoidales (de Euler).** Con \(e^{j\omega t}=\cos\omega t+j\sin\omega t\):
-
-\[
-\begin{aligned}
-\mathcal{L}\{\cos\omega t\} &= \frac{s}{s^2+\omega^2}, \qquad
-\mathcal{L}\{\sin\omega t\} = \frac{\omega}{s^2+\omega^2} \\
-\mathcal{L}\{e^{-at}\cos\omega t\} &= \frac{s+a}{(s+a)^2+\omega^2}, \qquad
-\mathcal{L}\{e^{-at}\sin\omega t\} = \frac{\omega}{(s+a)^2+\omega^2}
-\end{aligned}
-\]
-
-#### Ejemplo resuelto. Transforma \(f(t)=4-3e^{-5t}\).
-
-\[
-\begin{aligned}
-F(s) &= \mathcal{L}\{4\} - 3\mathcal{L}\{e^{-5t}\} = \frac{4}{s} - \frac{3}{s+5}
-\end{aligned}
-\]
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Transforma \(f(t)=e^{-2t}\sin 3t\).
+Reduce \(G_1=\frac{1}{s+1}\) en serie con \(G_2=\frac{2}{s+2}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-\mathcal{L}\{e^{-at}\sin\omega t\} &= \frac{\omega}{(s+a)^2+\omega^2} \\
-a=2,\;\omega=3 &\implies F(s) = \frac{3}{(s+2)^2+9}
+G_1G_2 &= \frac{2}{(s+1)(s+2)} = \frac{2}{s^2+3s+2}
 \end{aligned}
 \]
 
 </details>
-
-### Tema 3: Propiedades de la transformada de Laplace
-
-**Fundamento teórico:** En **Propiedades de la transformada de Laplace**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-**Linealidad.** \(\mathcal{L}\{af+bg\}=aF+bG\).
-
-**Desplazamiento en \(s\).** Multiplicar en el tiempo por \(e^{-at}\) desplaza la transformada:
-
-\[
-\begin{aligned}
-\mathcal{L}\{e^{-at}f(t)\} &= F(s+a)
-\end{aligned}
-\]
-
-**Retardo en el tiempo.** Un retardo \(t_0\) multiplica por \(e^{-st_0}\):
-
-\[
-\begin{aligned}
-\mathcal{L}\{f(t-t_0)u(t-t_0)\} &= e^{-st_0}F(s)
-\end{aligned}
-\]
-
-**Derivada e integral.** Ya derivamos la derivada. Para la integral:
-
-\[
-\begin{aligned}
-\mathcal{L}\left\{\int_0^t f(\tau)d\tau\right\} &= \frac{F(s)}{s}
-\end{aligned}
-\]
-
-#### Ejemplo resuelto. Transforma \(f(t)=e^{-2t}\cos 3t\) usando desplazamiento.
-
-\[
-\begin{aligned}
-\mathcal{L}\{\cos 3t\} &= \frac{s}{s^2+9} \\
-\mathcal{L}\{e^{-2t}\cos 3t\} &= \frac{s+2}{(s+2)^2+9}
-\end{aligned}
-\]
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Resuelve la ecuación diferencial \(\dot y + 2y = 0\), \(y(0)=3\).
+Para \(G=\frac{10}{s+1}\), \(C=2\), \(H=1\), calcula \(T(s)\) y la ganancia de continua.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-&\text{Transformo: } sY(s)-y(0) + 2Y(s) = 0 \\
-&(s+2)Y(s) = 3 \implies Y(s) = \frac{3}{s+2} \\
-&\text{Inversa: } y(t) = 3e^{-2t}, \quad t\ge 0
+T(s) &= \frac{CG}{1+CGH} = \frac{\frac{20}{s+1}}{1+\frac{20}{s+1}} = \frac{20}{s+21} \\
+T(0) &= \frac{20}{21} = 0.952
 \end{aligned}
 \]
-
-Verificación: \(y(0)=3\) y \(\dot y=-6e^{-2t}=-2y\). \(\checkmark\)
 
 </details>
 
-### Tema 4: Valor final y valor inicial
-
-**Teorema del valor inicial.**
-
-\[
-\begin{aligned}
-f(0^+) &= \lim_{s\to\infty} sF(s)
-\end{aligned}
-\]
-
-**Teorema del valor final.**
-
-\[
-\begin{aligned}
-f(\infty) &= \lim_{s\to 0} sF(s)
-\end{aligned}
-\]
-
-**Cuándo NO se puede usar el valor final.** Solo si \(sF(s)\) tiene todos sus polos en el semiplano izquierdo (sistema estable). Si hay polos en el eje imaginario o en la derecha, el límite no representa un valor final finito.
-
-#### Ejemplo resuelto. Para \(F(s)=\frac{12}{s^2+5s+4}\), halla \(f(\infty)\) ante un escalón de amplitud 2.
-
-\[
-\begin{aligned}
-Y(s) &= \frac{2}{s}\cdot\frac{12}{s^2+5s+4} \\
-sY(s) &= \frac{24}{s^2+5s+4} \xrightarrow{s\to0} \frac{24}{4} = 6 \\
-&\text{Polos de }s^2+5s+4: -1,-4 \;(\text{estables}) \implies f(\infty)=6
-\end{aligned}
-\]
-
 #### Ejercicio 4 (Nivel 2 · Aplicación)
 
-Para \(F(s)=\frac{10}{s(s+2)}\), calcula \(f(0^+)\) y \(f(\infty)\).
+Con los datos anteriores, calcula el efecto de una perturbación \(D\) que entra en la planta: \(Y/D\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-f(0^+) &= \lim_{s\to\infty} sF(s) = \lim_{s\to\infty}\frac{10}{s+2} = 0 \\
-f(\infty) &= \lim_{s\to0} sF(s) = \frac{10}{2} = 5
+\frac{Y}{D} &= \frac{G}{1+CGH} = \frac{\frac{10}{s+1}}{1+\frac{20}{s+1}} = \frac{10}{s+21}
 \end{aligned}
 \]
 
-Los polos de \(sF(s)=10/(s+2)\) están en \(s=-2\) (estable), así que el valor final es válido.
+En continua vale \(10/21=0.476\). Sin realimentación sería \(G(0)=10\): la perturbación se reduce más de 20 veces.
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Resuelve \(\ddot y + 3\dot y + 2y = 0\) con \(y(0)=1\), \(\dot y(0)=0\), y verifica el valor final.
+Un lazo tiene \(G=\frac{K}{s(s+2)}\), \(H=1\). Halla \(K\) para que \(\zeta=0.5\) y explica qué pasa si \(K\) crece demasiado.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-&\text{Transformo: } s^2Y - s(1) - 0 + 3(sY-1) + 2Y = 0 \\
-&(s^2+3s+2)Y = s+3 \implies Y(s) = \frac{s+3}{(s+1)(s+2)} \\[4pt]
-&\text{Fracciones parciales: } \frac{s+3}{(s+1)(s+2)} = \frac{A}{s+1}+\frac{B}{s+2} \\
-&A = \left.\frac{s+3}{s+2}\right|_{s=-1} = \frac{2}{1}=2, \qquad
-B = \left.\frac{s+3}{s+1}\right|_{s=-2} = \frac{1}{-1}=-1 \\
-&Y(s) = \frac{2}{s+1}-\frac{1}{s+2} \implies y(t) = 2e^{-t}-e^{-2t} \\[4pt]
-&\text{Verificación: } y(0)=2-1=1 \;\checkmark,\qquad y(\infty)=0 \;\checkmark
+T(s) &= \frac{K}{s^2+2s+K} \\
+2\zeta\omega_n &= 2, \qquad \omega_n^2=K \\
+\zeta=0.5 &\implies \omega_n=2 \implies K=4
 \end{aligned}
 \]
+
+Con \(K=4\), polos en \(-1\pm j1.732\). Al crecer \(K\), \(\zeta=1/\sqrt K\) baja y el sobrepico aumenta; la parte real sigue en \(-1\), así que el sistema no se vuelve inestable para ningún \(K\) finito. El límite \(K\to\infty\) es una oscilación ideal de frecuencia infinita, no un caso físico.
 
 </details>
 
@@ -248,8 +202,8 @@ B = \left.\frac{s+3}{s+1}\right|_{s=-2} = \frac{1}{-1}=-1 \\
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 1](/curso/control-1/1) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 4](/curso/control-1/4) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 3](/curso/control-1/3).
+Continúa ahora con el [Módulo 6](/curso/control-1/6).

@@ -53,7 +53,7 @@ const TRACK_OFFICIAL_SOURCES: Record<string, { label: string; url: string }> = {
   cloud: { label: 'Documentación oficial de AWS', url: 'https://docs.aws.amazon.com/' },
   'matematicas-base': { label: 'OpenStax Precalculus 2e', url: 'https://openstax.org/details/books/precalculus-2e' },
   calculo: { label: 'OpenStax Calculus Volume 1', url: 'https://openstax.org/details/books/calculus-volume-1' },
-  'circuitos-electronica': { label: 'MIT OCW — Circuits & Electronics', url: 'https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/' },
+  'circuitos-i': { label: 'MIT OCW — Circuits & Electronics', url: 'https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/' },
   'senales-sistemas': { label: 'MIT OCW — Signals & Systems', url: 'https://ocw.mit.edu/resources/res-6-007-signals-and-systems-spring-2011/' },
   'control-1': { label: 'Control Tutorials (Universidad de Michigan)', url: 'https://ctms.engin.umich.edu/CTMS/index.php?aux=Home' },
 };

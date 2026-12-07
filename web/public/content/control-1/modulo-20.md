@@ -1,221 +1,233 @@
-# Módulo 20: Respuesta en frecuencia y diagramas de Bode
+# Módulo 20: Anexo de evaluación — Simulacro de examen final
 
-Vas a leer ganancia y fase de un sistema senoidal, dibujar Bode por factores y calcular los márgenes de estabilidad.
+Seis puntos de frecuencia, Nyquist, compensación, estado y método algebraico. Cronométrate: 90 minutos.
 
-**Objetivo:** Construir diagramas asintóticos de Bode de magnitud y fase e identificar la función de transferencia a partir de una gráfica experimental.
+**Objetivo:** Resolver un simulacro integral de examen final que articula frecuencia, Nyquist, compensación frecuencial y diseño en espacio de estados.
 
 #### Problema de apertura
-En laboratorio no tienes las ecuaciones del motor, pero puedes inyectar senoides a distintas frecuencias y medir amplitud y desfase. ¿Cómo graficas y lees en escala logarítmica la dinámica completa del sistema?
+Estás frente al examen final completo: debes diagnosticar primero estabilidad en frecuencia, luego compensar márgenes y finalmente verificar controlabilidad y observador en espacio de estados.
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Respuesta en frecuencia y diagramas de Bode**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Simulacro de examen final**.
 
-### Tema 1: Qué es la respuesta en frecuencia
+### Tema 1: Bloque A — Frecuencia, Nyquist y compensación
 
-**Fundamento teórico:** En **Qué es la respuesta en frecuencia**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+**Fundamento teórico:** En **Bloque A — Frecuencia, Nyquist y compensación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
-Si a un sistema LTI estable se le aplica \(u(t)=A\sin\omega t\), en régimen la salida es otra senoidal de la misma frecuencia:
+#### Ejercicio 1 (Nivel 3 · Tipo Parcial)
+
+Para \(L_1(s)=\dfrac{8}{s(s^2+6s+8)}\), halla \(\omega_{pc}\), el margen de ganancia, \(\omega_{gc}\) y el margen de fase.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Factorizando: \(L_1=\dfrac{8}{s(s+2)(s+4)}\).
+
+**Cruce de fase.** \(\angle L=-90^\circ-\arctan(\omega/2)-\arctan(\omega/4)=-180^\circ\). La suma de arcos debe ser \(90^\circ\), lo que ocurre cuando su producto es 1:
 
 \[
 \begin{aligned}
-y(t) &= A|G(j\omega)|\sin\left(\omega t+\angle G(j\omega)\right)
+\frac{\omega}{2}\cdot\frac{\omega}{4}=1 \implies \omega_{pc}=\sqrt8=2.828\,\text{rad/s}
 \end{aligned}
 \]
 
-**Por qué la frecuencia no cambia.** Una exponencial \(e^{j\omega t}\) es función propia de un sistema LTI: \(G(j\omega)e^{j\omega t}\). La salida solo se escala y se desfasa. La linealidad impide crear frecuencias nuevas.
+\[
+\begin{aligned}
+|L(j2.828)| &= \frac{8}{2.828\sqrt{(8+4)(8+16)}} = \frac{8}{2.828(16.97)}=0.1667 \\
+\text{MG} &= -20\log(0.1667)=15.56\,\text{dB}
+\end{aligned}
+\]
 
-\(|G(j\omega)|\) es la ganancia a esa frecuencia y \(\angle G(j\omega)\) el desfase.
+**Cruce de ganancia.** \(|L|=1\):
 
-#### Procedimiento y ejemplo resuelto paso a paso (Qué es la respuesta en frecuencia)
+\[
+\begin{aligned}
+64 &= \omega^2\left[(8-\omega^2)^2+36\omega^2\right]
+\end{aligned}
+\]
 
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Qué es la respuesta en frecuencia**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+Con \(x=\omega^2\): \(x^3+20x^2+64x-64=0\). La raíz positiva es \(x=0.7947\), \(\omega_{gc}=0.891\,\text{rad/s}\).
+
+\[
+\begin{aligned}
+\angle L(j0.891) &= -90^\circ-\arctan(0.446)-\arctan(0.223) \\
+&= -90-24.03-12.57=-126.6^\circ \\
+\text{MF} &= 53.4^\circ
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 2 (Nivel 3 · Tipo Parcial)
+
+Para \(L_2(s)=\dfrac{K(s+3)}{s(s-1)}\), evalúa \(Z=N+P\) para \(K=0.5\) y \(K=2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Polo inestable en \(s=+1\): \(P=1\). El lazo cerrado tiene
+
+\[
+\begin{aligned}
+s(s-1)+K(s+3) &= s^2+(K-1)s+3K
+\end{aligned}
+\]
+
+**K=0.5:** \(s^2-0.5s+1.5=0\), raíces \(0.25\pm j1.199\): dos polos en el semiplano derecho, \(Z=2\). Entonces \(N=Z-P=1\): una vuelta horaria alrededor de \(-1\).
+
+**K=2:** \(s^2+s+6=0\), raíces \(-0.5\pm j2.398\): \(Z=0\). Entonces \(N=-1\): una vuelta antihoraria. El lazo es estable para \(K>1\).
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Tipo Parcial)
+
+Para \(G_3(s)=\dfrac{1}{s(s+3)}\), diseña un adelanto con \(K_v\ge15\) y \(\text{MF}\ge50^\circ\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Ganancia para \(K_v=15\):**
+
+\[
+\begin{aligned}
+K_v &= \lim_{s\to0}s\frac{K}{s(s+3)}=\frac{K}{3}=15 \implies K=45
+\end{aligned}
+\]
+
+**MF actual.** Cruce: \(45/[\omega\sqrt{\omega^2+9}]=1 \implies \omega=6.381\). Fase \(-154.8^\circ\), MF \(=25.2^\circ\).
+
+**Déficit:** \(50-25.2+5=29.8^\circ\).
+
+\[
+\begin{aligned}
+\alpha &= \frac{1+\sin29.8^\circ}{1-\sin29.8^\circ}=2.976 \\
+\omega_m &: \frac{45}{\omega\sqrt{\omega^2+9}}=0.580 \implies \omega_m=8.56 \\
+T &= \frac{1}{8.56\sqrt{2.976}}=0.0677 \\
+C(s) &= \frac{1+0.201s}{1+0.0677s}
+\end{aligned}
+\]
+
+Verificación: fase del adelanto \(29.7^\circ\), fase de \(G\) \(-160.7^\circ\), total \(-131^\circ\): MF \(=49^\circ\), cercano a \(50^\circ\). \(K_v\) no cambia porque \(C(0)=1\).
+
+</details>
+
+#### Procedimiento y ejemplo resuelto paso a paso (Bloque A — Frecuencia, Nyquist y compensación)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Bloque A — Frecuencia, Nyquist y compensación**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
 - **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
 - **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
 
 *Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
-### Tema 2: Decibeles y escala logarítmica
+### Tema 2: Bloque B — Estado y método algebraico
 
-**Fundamento teórico:** En **Decibeles y escala logarítmica**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+#### Ejercicio 4 (Nivel 3 · Tipo Parcial)
 
-La ganancia se expresa en decibeles:
-
-\[
-\begin{aligned}
-|G|_{\text{dB}} &= 20\log_{10}|G|
-\end{aligned}
-\]
-
-| Ganancia | dB |
-|---|---|
-| 1 | 0 |
-| 0.707 | \(-3.01\) |
-| 0.1 | \(-20\) |
-| 10 | \(+20\) |
-| 100 | \(+40\) |
-
-**Por qué se usa.** Un producto de ganancias se vuelve una suma de dB, y un rango enorme se comprime en una gráfica manejable. Una década (×10) son 20 dB.
-
-En fase, una década no cambia la escala: se grafica lineal en grados.
-
-#### Procedimiento y ejemplo resuelto paso a paso (Decibeles y escala logarítmica)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Decibeles y escala logarítmica**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 3: Los bloques básicos del Bode
-
-| Factor | Magnitud | Fase |
-|---|---|---|
-| \(K\) | \(20\log K\) | \(0^\circ\) |
-| \(j\omega\) | \(+20\) dB/dec | \(+90^\circ\) |
-| \(\dfrac{1}{j\omega}\) | \(-20\) dB/dec | \(-90^\circ\) |
-| \(1+j\omega/\omega_c\) | \(0\) dB hasta \(\omega_c\), luego \(+20\) dB/dec | \(0^\circ\to+90^\circ\) |
-| \(\dfrac{1}{1+j\omega/\omega_c}\) | \(0\) dB hasta \(\omega_c\), luego \(-20\) dB/dec | \(0^\circ\to-90^\circ\) |
-| Segundo orden | \(-40\) dB/dec tras \(\omega_n\) | \(0^\circ\to-180^\circ\) |
-
-**Ejemplo resuelto.** Traza el Bode asintótico de
-
-\[
-\begin{aligned}
-L(s) &= \frac{10}{s(0.1s+1)}
-\end{aligned}
-\]
-
-- En \(\omega=1\): la ganancia \(K=10\) aporta \(20\log10=20\) dB; el integrador \(1/s\) aporta \(0\) dB porque \(|1/j|=1\). El polo está en \(\omega_c=10\) y todavía no actúa: magnitud \(\approx20\) dB.
-- Entre \(\omega=1\) y \(10\): pendiente \(-20\) dB/dec.
-- Después de \(10\): pendiente \(-40\) dB/dec.
-- Fase: \(-90^\circ\) a baja frecuencia; en \(\omega=10\), \(-90^\circ-45^\circ=-135^\circ\); en alta, \(-180^\circ\).
-
-![Diagrama de Bode de magnitud con asíntotas](/content/figures/control-1/bode-magnitud.svg)
-
-#### Ejercicio 1 (Nivel 1 · Básico)
-
-Convierte a dB: \(|G|=2\), \(0.5\), \(1000\).
+Para \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(C=\begin{bmatrix}c&1\end{bmatrix}\), halla los valores de \(c\) que hacen el sistema no observable.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-20\log2 &= 6.02\,\text{dB} \\
-20\log0.5 &= -6.02\,\text{dB} \\
-20\log1000 &= 60\,\text{dB}
+CA &= \begin{bmatrix}-6&c-5\end{bmatrix} \\
+\mathcal O &= \begin{bmatrix}c&1\\-6&c-5\end{bmatrix} \\
+\det\mathcal O &= c(c-5)+6 = c^2-5c+6=(c-2)(c-3)
 \end{aligned}
 \]
 
-</details>
-
-#### Ejercicio 2 (Nivel 1 · Básico)
-
-¿Qué pendiente tiene \(1/s^2\)?
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-\(-40\) dB/dec (\(-20\) por cada integrador) y fase \(-180^\circ\).
-
-</details>
-
-### Tema 4: Márgenes de estabilidad
-
-**Frecuencia de cruce de ganancia \(\omega_{gc}\).** Donde \(|L(j\omega)|=1\) (0 dB).
-
-**Margen de fase (MF).**
-
-\[
-\begin{aligned}
-\text{MF} &= 180^\circ+\angle L(j\omega_{gc})
-\end{aligned}
-\]
-
-Es cuánto falta para que la fase llegue a \(-180^\circ\) cuando la ganancia es 1. MF positivo: estable.
-
-**Frecuencia de cruce de fase \(\omega_{pc}\).** Donde \(\angle L=-180^\circ\).
-
-**Margen de ganancia (MG).**
-
-\[
-\begin{aligned}
-\text{MG} &= -20\log_{10}|L(j\omega_{pc})| \quad \text{(en dB)}
-\end{aligned}
-\]
-
-Es cuántos dB se puede subir la ganancia antes de desestabilizar.
-
-**Relación con \(\zeta\).** Para un segundo orden subamortiguado, \(\text{MF}\approx100\zeta\) con MF en grados. Con \(\zeta=0.5\), MF \(\approx50^\circ\).
-
-**Ejemplo resuelto.** \(L(s)=\dfrac{10}{s(0.1s+1)}\).
-
-\[
-\begin{aligned}
-|L(j\omega)| &= \frac{10}{\omega\sqrt{1+0.01\omega^2}}=1 \\
-100 &= \omega^2(1+0.01\omega^2) \implies \omega_{gc}=7.862\,\text{rad/s} \\
-\angle L(j\omega_{gc}) &= -90^\circ-\arctan(0.7862)=-128.17^\circ \\
-\text{MF} &= 180-128.17=51.83^\circ
-\end{aligned}
-\]
-
-La fase nunca llega a \(-180^\circ\) (solo en \(\omega\to\infty\)), así que \(\text{MG}=\infty\).
-
-#### Ejercicio 3 (Nivel 2 · Aplicación)
-
-Para \(L(s)=\dfrac{4}{s(s+2)}\), halla \(\omega_{gc}\) y el margen de fase.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-\[
-\begin{aligned}
-|L| &= \frac{4}{\omega\sqrt{\omega^2+4}}=1 \implies \omega^4+4\omega^2-16=0 \\
-\omega^2 &= \frac{-4+\sqrt{16+64}}{2}=2.472 \implies \omega_{gc}=1.572 \\
-\angle L &= -90^\circ-\arctan(1.572/2)=-90^\circ-38.17^\circ=-128.17^\circ \\
-\text{MF} &= 51.83^\circ
-\end{aligned}
-\]
-
-Este lazo tiene \(\zeta=0.5\) (\(\omega_n=2\)). Se cumple la regla \(\text{MF}\approx100\zeta\): \(100(0.5)=50^\circ\), muy cerca de \(51.8^\circ\).
-
-</details>
-
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-¿Qué significa un margen de fase de \(0^\circ\)? ¿Y uno negativo?
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-MF \(=0^\circ\): la fase ya está en \(-180^\circ\) cuando la ganancia es 1; el lazo está en el límite de estabilidad (oscila). MF negativo: la fase pasó de \(-180^\circ\) con ganancia mayor que 1; el lazo es inestable.
+No observable para \(c=2\) y \(c=3\).
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Un lazo tiene MF \(=30^\circ\). Estima \(\zeta\) y el sobrepico.
+Con \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\): coloca el controlador en \(-4\pm j4\), el observador en \(-16,-16\) y halla \(N\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+**Controlador.** \((s+4)^2+16=s^2+8s+32\).
+
 \[
 \begin{aligned}
-\zeta &\approx \frac{30}{100}=0.3 \\
-M_p &= e^{-\pi(0.3)/\sqrt{1-0.09}}=e^{-0.988}=0.372=37.2\%
+A-BK &= \begin{bmatrix}0&1\\-6-k_1&-5-k_2\end{bmatrix} \\
+5+k_2 &= 8 \implies k_2=3 \\
+6+k_1 &= 32 \implies k_1=26 \\
+K &= \begin{bmatrix}26&3\end{bmatrix}
 \end{aligned}
 \]
 
-Es una estimación para segundo orden; con retardos o polos adicionales, el sobrepico real puede ser mayor.
+**Observador.** \((s+16)^2=s^2+32s+256\).
+
+\[
+\begin{aligned}
+A-LC &= \begin{bmatrix}-l_1&1\\-6-l_2&-5\end{bmatrix} \\
+5+l_1 &= 32 \implies l_1=27 \\
+5(27)+6+l_2 &= 256 \implies l_2=115 \\
+L &= \begin{bmatrix}27\\115\end{bmatrix}
+\end{aligned}
+\]
+
+**Ganancia de referencia.**
+
+\[
+\begin{aligned}
+A-BK &= \begin{bmatrix}0&1\\-32&-8\end{bmatrix}, \qquad
+-A+BK=\begin{bmatrix}0&-1\\32&8\end{bmatrix} \\
+(-A+BK)^{-1} &= \frac{1}{32}\begin{bmatrix}8&1\\-32&0\end{bmatrix} \\
+C(-A+BK)^{-1}B &= \frac{1}{32} \implies N=32
+\end{aligned}
+\]
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 10.
+#### Ejercicio 6 (Nivel 3 · Tipo Parcial)
+
+Para \(G=\dfrac{1}{s+1}\), diseña \(T_d=\dfrac{16}{s^2+4s+16}\) con uno y con dos parámetros. Compara el numerador.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Un parámetro.** Se resuelve \(AP+BQ=D\) con \(P=s\). Para \(A=s+1\), \(B=1\), \(D=s^2+4s+16\):
+
+\[
+\begin{aligned}
+s(s+1)+Q &= s^2+4s+16 \implies Q=3s+16 \\
+C(s) &= \frac{3s+16}{s}
+\end{aligned}
+\]
+
+El lazo queda \(T=(3s+16)/(s^2+4s+16)\): el cero en \(-5.33\) aumenta el sobrepico.
+
+**Dos parámetros.** \(Q=16\), \(P=s\), \(R_c=3s+16\):
+
+\[
+\begin{aligned}
+U &= \frac{16}{s}R-\frac{3s+16}{s}Y \\
+T &= \frac{16}{s^2+4s+16}
+\end{aligned}
+\]
+
+Sin cero en el numerador: la respuesta es la del modelo deseado. El integrador en \(P\) mantiene error cero ante escalón y rechazo de perturbaciones.
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), caps. 7–9; Nise, *Sistemas de control moderno*, caps. 10 y 12.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 19](/curso/control-1/19) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 27](/curso/control-2/10) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 21](/curso/control-1/21).
+Continúa ahora con el [Módulo 29](/curso/control-1/20).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Bloque B — Estado y método algebraico)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Bloque B — Estado y método algebraico**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+

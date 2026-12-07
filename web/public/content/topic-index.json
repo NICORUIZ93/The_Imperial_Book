@@ -1,4 +1,54 @@
 {
+  "accionamientos-electricos": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Dinámica de cargas mecánicas: par constante, cuadrático y potencia constante",
+        "fragment": "tema-1-dinamica-de-cargas-mecanicas-par-constante-cuadratico-y-potencia-constante"
+      }
+    ],
+    "2": [
+      {
+        "title": "Motores paso a paso (Stepper): micropasos y resonancia",
+        "fragment": "tema-1-motores-paso-a-paso-stepper-micropasos-y-resonancia"
+      }
+    ],
+    "3": [
+      {
+        "title": "Variadores de frecuencia (VFD): control escalar V/f constante · Aplicación · 2,5 h",
+        "fragment": "tema-1-variadores-de-frecuencia-vfd-control-escalar-v-f-constante-aplicacion-2-5-h"
+      }
+    ],
+    "4": [
+      {
+        "title": "Transformadas de Clarke (αβ) y Park (dq0) para motores AC · Integración · 2,5 h",
+        "fragment": "tema-1-transformadas-de-clarke-y-park-dq0-para-motores-ac-integracion-2-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Control Vectorial Orientado al Campo (FOC) en PMSM e inducción · Experto · 2,5 h",
+        "fragment": "tema-1-control-vectorial-orientado-al-campo-foc-en-pmsm-e-induccion-experto-2-5-h"
+      }
+    ],
+    "6": [
+      {
+        "title": "Sensores de posición (Encoders, Resolvers) y control Sensorless",
+        "fragment": "tema-1-sensores-de-posicion-encoders-resolvers-y-control-sensorless"
+      }
+    ],
+    "7": [
+      {
+        "title": "Dimensionamiento, protecciones y puesta en marcha de un accionamiento",
+        "fragment": "tema-1-dimensionamiento-protecciones-y-puesta-en-marcha-de-un-accionamiento"
+      }
+    ]
+  },
   "algebra-lineal": {
     "0": [
       {
@@ -903,6 +953,68 @@
       }
     ]
   },
+  "automatizacion-industrial": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Arquitectura hardware de un PLC y el ciclo de Scan",
+        "fragment": "tema-1-arquitectura-hardware-de-un-plc-y-el-ciclo-de-scan"
+      }
+    ],
+    "2": [
+      {
+        "title": "Lenguaje Ladder (LD): contactos, bobinas, enclavamiento y flancos · Fundamentos · 2,5 h",
+        "fragment": "tema-1-lenguaje-ladder-ld-contactos-bobinas-enclavamiento-y-flancos-fundamentos-2-5-h"
+      }
+    ],
+    "3": [
+      {
+        "title": "Temporizadores (TON, TOF, TP) y Contadores (CTU, CTD)",
+        "fragment": "tema-1-temporizadores-ton-tof-tp-y-contadores-ctu-ctd"
+      }
+    ],
+    "4": [
+      {
+        "title": "Metodología GRAFCET / SFC para secuencias industriales · Aplicación · 2,5 h",
+        "fragment": "tema-1-metodologia-grafcet-sfc-para-secuencias-industriales-aplicacion-2-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Texto Estructurado (ST): estructuras, bucles y funciones",
+        "fragment": "tema-1-texto-estructurado-st-estructuras-bucles-y-funciones"
+      }
+    ],
+    "6": [
+      {
+        "title": "Procesamiento de entradas/salidas analógicas (escalado NORM_X/SCALE_X)",
+        "fragment": "tema-1-procesamiento-de-entradas-salidas-analogicas-escalado-norm-x-scale-x"
+      }
+    ],
+    "7": [
+      {
+        "title": "Bloques PID industriales en PLC y modo Manual/Automático (Bumpless) · Experto · 2,5 h",
+        "fragment": "tema-1-bloques-pid-industriales-en-plc-y-modo-manual-automatico-bumpless-experto-2-5-h"
+      }
+    ],
+    "8": [
+      {
+        "title": "Seguridad funcional básica: relés de seguridad, paros y enclavamientos",
+        "fragment": "tema-1-seguridad-funcional-basica-reles-de-seguridad-paros-y-enclavamientos"
+      }
+    ],
+    "9": [
+      {
+        "title": "Proyecto integrador: planta embotelladora o estación de bombeo automatizada · Experto · 2,5 h",
+        "fragment": "tema-1-proyecto-integrador-planta-embotelladora-o-estacion-de-bombeo-automatizada-experto-2-5-h"
+      }
+    ]
+  },
   "calculo": {
     "0": [
       {
@@ -1529,8 +1641,14 @@
       }
     ]
   },
-  "circuitos-electronica": {
+  "circuitos-i": {
     "0": [
+      {
+        "title": "Puerta de entrada (Diagnóstico de 10 preguntas)",
+        "fragment": "tema-1-puerta-de-entrada-diagnostico-de-10-preguntas"
+      }
+    ],
+    "1": [
       {
         "title": "Carga eléctrica y corriente i = dq/dt",
         "fragment": "tema-1-carga-electrica-y-corriente-i-dq-dt"
@@ -1552,7 +1670,7 @@
         "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
-    "1": [
+    "2": [
       {
         "title": "Resistencia y resistividad: R = ρL/A",
         "fragment": "tema-1-resistencia-y-resistividad-r-l-a"
@@ -1574,7 +1692,7 @@
         "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
-    "2": [
+    "3": [
       {
         "title": "Por qué en serie la corriente es la misma",
         "fragment": "tema-1-por-que-en-serie-la-corriente-es-la-misma"
@@ -1592,7 +1710,7 @@
         "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
-    "3": [
+    "4": [
       {
         "title": "Por qué en paralelo el voltaje es el mismo",
         "fragment": "tema-1-por-que-en-paralelo-el-voltaje-es-el-mismo"
@@ -1614,7 +1732,7 @@
         "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
-    "4": [
+    "5": [
       {
         "title": "Ley de corrientes (LKC) desde la conservación de la carga",
         "fragment": "tema-1-ley-de-corrientes-lkc-desde-la-conservacion-de-la-carga"
@@ -1632,7 +1750,7 @@
         "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
-    "5": [
+    "6": [
       {
         "title": "Método de nodos paso a paso",
         "fragment": "tema-1-metodo-de-nodos-paso-a-paso"
@@ -1650,7 +1768,7 @@
         "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
-    "6": [
+    "7": [
       {
         "title": "Corrientes de malla y método paso a paso",
         "fragment": "tema-1-corrientes-de-malla-y-metodo-paso-a-paso"
@@ -1668,7 +1786,7 @@
         "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
-    "7": [
+    "8": [
       {
         "title": "Principio de superposición paso a paso",
         "fragment": "tema-1-principio-de-superposicion-paso-a-paso"
@@ -1682,7 +1800,7 @@
         "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
-    "8": [
+    "9": [
       {
         "title": "Teorema de Thévenin y Norton",
         "fragment": "tema-1-teorema-de-thevenin-y-norton"
@@ -1695,86 +1813,16 @@
         "title": "Ejercicios propuestos",
         "fragment": "tema-3-ejercicios-propuestos"
       }
-    ],
-    "9": [
+    ]
+  },
+  "circuitos-ii": {
+    "0": [
       {
-        "title": "Modelo del op-amp y por qué v+ = v- e i = 0",
-        "fragment": "tema-1-modelo-del-op-amp-y-por-que-v-v-e-i-0"
-      },
-      {
-        "title": "Amplificador inversor y no inversor deducidos",
-        "fragment": "tema-2-amplificador-inversor-y-no-inversor-deducidos"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-3-ejercicios-propuestos"
+        "title": "Puerta de entrada (Diagnóstico de 10 preguntas)",
+        "fragment": "tema-1-puerta-de-entrada-diagnostico-de-10-preguntas"
       }
     ],
-    "10": [
-      {
-        "title": "De dónde sale C = εA/d e i = C dv/dt",
-        "fragment": "tema-1-de-donde-sale-c-a-d-e-i-c-dv-dt"
-      },
-      {
-        "title": "Energía w = ½Cv² deducida y continuidad de v_C",
-        "fragment": "tema-2-energia-w-cv-deducida-y-continuidad-de-v-c"
-      },
-      {
-        "title": "Capacitores en serie y en paralelo",
-        "fragment": "tema-3-capacitores-en-serie-y-en-paralelo"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-4-ejercicios-propuestos"
-      }
-    ],
-    "11": [
-      {
-        "title": "Campo magnético de una corriente: ley de Biot-Savart",
-        "fragment": "tema-1-campo-magnetico-de-una-corriente-ley-de-biot-savart"
-      },
-      {
-        "title": "Ley de Faraday, Lenz y deducción de v = L di/dt",
-        "fragment": "tema-2-ley-de-faraday-lenz-y-deduccion-de-v-l-di-dt"
-      },
-      {
-        "title": "Energía w = ½Li², continuidad y DC estable",
-        "fragment": "tema-3-energia-w-li-continuidad-y-dc-estable"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-4-ejercicios-propuestos"
-      }
-    ],
-    "12": [
-      {
-        "title": "Respuesta natural y de escalón deducidas (RC y RL)",
-        "fragment": "tema-1-respuesta-natural-y-de-escalon-deducidas-rc-y-rl"
-      },
-      {
-        "title": "Circuitos con interruptores: x(0⁻), x(0⁺) y x(∞)",
-        "fragment": "tema-2-circuitos-con-interruptores-x-0-x-0-y-x"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-3-ejercicios-propuestos"
-      }
-    ],
-    "13": [
-      {
-        "title": "RLC serie sin fuente: EDO y deducción de α y ω₀",
-        "fragment": "tema-1-rlc-serie-sin-fuente-edo-y-deduccion-de-y"
-      },
-      {
-        "title": "Sobreamortiguado, crítico, subamortiguado y RLC paralelo",
-        "fragment": "tema-2-sobreamortiguado-critico-subamortiguado-y-rlc-paralelo"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-3-ejercicios-propuestos"
-      }
-    ],
-    "14": [
+    "1": [
       {
         "title": "Por qué funcionan los fasores: Euler y Re{V e^(jωt)}",
         "fragment": "tema-1-por-que-funcionan-los-fasores-euler-y-re-v-e-j-t"
@@ -1788,7 +1836,7 @@
         "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
-    "15": [
+    "2": [
       {
         "title": "Nodos, mallas y Thévenin con fasores",
         "fragment": "tema-1-nodos-mallas-y-thevenin-con-fasores"
@@ -1798,7 +1846,7 @@
         "fragment": "tema-2-ejercicios-propuestos"
       }
     ],
-    "16": [
+    "3": [
       {
         "title": "Potencia instantánea, media y triángulo de potencias deducidos",
         "fragment": "tema-1-potencia-instantanea-media-y-triangulo-de-potencias-deducidos"
@@ -1812,7 +1860,7 @@
         "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
-    "17": [
+    "4": [
       {
         "title": "Conexión estrella (Y) y deducción de √3∠30°",
         "fragment": "tema-1-conexion-estrella-y-y-deduccion-de-3-30"
@@ -1822,7 +1870,7 @@
         "fragment": "tema-2-ejercicios-propuestos"
       }
     ],
-    "18": [
+    "5": [
       {
         "title": "Función de transferencia H(jω) y diagramas de Bode",
         "fragment": "tema-1-funcion-de-transferencia-h-j-y-diagramas-de-bode"
@@ -1836,100 +1884,10 @@
         "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
-    "19": [
+    "6": [
       {
-        "title": "Semiconductores, unión PN y modelos del diodo",
-        "fragment": "tema-1-semiconductores-union-pn-y-modelos-del-diodo"
-      },
-      {
-        "title": "Diodo Zener como regulador y rectificadores",
-        "fragment": "tema-2-diodo-zener-como-regulador-y-rectificadores"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-3-ejercicios-propuestos"
-      }
-    ],
-    "20": [
-      {
-        "title": "Cómo funciona el BJT, recta de carga y punto Q",
-        "fragment": "tema-1-como-funciona-el-bjt-recta-de-carga-y-punto-q"
-      },
-      {
-        "title": "Problemas de polarización resueltos paso a paso",
-        "fragment": "tema-2-problemas-de-polarizacion-resueltos-paso-a-paso"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-3-ejercicios-propuestos"
-      }
-    ],
-    "21": [
-      {
-        "title": "Modelo de pequeña señal r_π y g_m deducidos",
-        "fragment": "tema-1-modelo-de-pequena-senal-r-y-g-m-deducidos"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-2-ejercicios-propuestos"
-      }
-    ],
-    "22": [
-      {
-        "title": "Regiones de corte, triodo y saturación e interruptor",
-        "fragment": "tema-1-regiones-de-corte-triodo-y-saturacion-e-interruptor"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-2-ejercicios-propuestos"
-      }
-    ],
-    "23": [
-      {
-        "title": "Integrador, derivador y controlador PI con op-amps",
-        "fragment": "tema-1-integrador-derivador-y-controlador-pi-con-op-amps"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-2-ejercicios-propuestos"
-      }
-    ],
-    "24": [
-      {
-        "title": "Sistemas numéricos, Boole, De Morgan y Mapas de Karnaugh",
-        "fragment": "tema-1-sistemas-numericos-boole-de-morgan-y-mapas-de-karnaugh"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-2-ejercicios-propuestos"
-      }
-    ],
-    "25": [
-      {
-        "title": "Flip-flops D y JK, reloj y máquinas de estado",
-        "fragment": "tema-1-flip-flops-d-y-jk-reloj-y-maquinas-de-estado"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-2-ejercicios-propuestos"
-      }
-    ],
-    "26": [
-      {
-        "title": "Problemas tipo parcial de DC y teoremas",
-        "fragment": "tema-1-problemas-tipo-parcial-de-dc-y-teoremas"
-      },
-      {
-        "title": "Problemas tipo parcial de transitorios y AC",
-        "fragment": "tema-2-problemas-tipo-parcial-de-transitorios-y-ac"
-      },
-      {
-        "title": "Problemas tipo parcial de electrónica analógica",
-        "fragment": "tema-3-problemas-tipo-parcial-de-electronica-analogica"
-      },
-      {
-        "title": "Simulacro de examen con solución",
-        "fragment": "tema-4-simulacro-de-examen-con-solucion"
+        "title": "Corrección del factor de potencia e integración AC · Experto · 2,5 h",
+        "fragment": "tema-1-correccion-del-factor-de-potencia-e-integracion-ac-experto-2-5-h"
       }
     ]
   },
@@ -2724,65 +2682,11 @@
     ],
     "1": [
       {
-        "title": "De dónde salen los números complejos",
-        "fragment": "tema-1-de-donde-salen-los-numeros-complejos"
-      },
-      {
-        "title": "Operaciones, módulo y forma polar",
-        "fragment": "tema-2-operaciones-modulo-y-forma-polar"
-      },
-      {
-        "title": "Raíces de \\(s^2+bs+c\\)",
-        "fragment": "tema-3-raices-de-s2-bs-c"
-      },
-      {
-        "title": "Evaluar \\(G(j\\omega)\\)",
-        "fragment": "tema-4-evaluar-g-j-omega"
-      }
-    ],
-    "2": [
-      {
-        "title": "La idea de la transformada de Laplace: del tiempo al dominio s",
-        "fragment": "tema-1-la-idea-de-la-transformada-de-laplace-del-tiempo-al-dominio-s"
-      },
-      {
-        "title": "La tabla de transformadas de Laplace",
-        "fragment": "tema-2-la-tabla-de-transformadas-de-laplace"
-      },
-      {
-        "title": "Propiedades de la transformada de Laplace",
-        "fragment": "tema-3-propiedades-de-la-transformada-de-laplace"
-      },
-      {
-        "title": "Valor final y valor inicial",
-        "fragment": "tema-4-valor-final-y-valor-inicial"
-      }
-    ],
-    "3": [
-      {
-        "title": "Polos reales distintos y el método del tapado",
-        "fragment": "tema-1-polos-reales-distintos-y-el-metodo-del-tapado"
-      },
-      {
-        "title": "Polos repetidos",
-        "fragment": "tema-2-polos-repetidos"
-      },
-      {
-        "title": "Polos complejos: completar el cuadrado",
-        "fragment": "tema-3-polos-complejos-completar-el-cuadrado"
-      },
-      {
-        "title": "Resolver una ecuación diferencial completa",
-        "fragment": "tema-4-resolver-una-ecuacion-diferencial-completa"
-      }
-    ],
-    "4": [
-      {
         "title": "Qué es la función de transferencia",
         "fragment": "tema-1-que-es-la-funcion-de-transferencia"
       }
     ],
-    "5": [
+    "2": [
       {
         "title": "Lazo abierto y lazo cerrado",
         "fragment": "tema-1-lazo-abierto-y-lazo-cerrado"
@@ -2796,7 +2700,7 @@
         "fragment": "tema-3-algebra-de-bloques"
       }
     ],
-    "6": [
+    "3": [
       {
         "title": "Reglas para mover bloques",
         "fragment": "tema-1-reglas-para-mover-bloques"
@@ -2810,7 +2714,7 @@
         "fragment": "tema-3-regla-de-mason"
       }
     ],
-    "7": [
+    "4": [
       {
         "title": "Impedancias de resistencia, bobina y condensador en \\(s\\)",
         "fragment": "tema-1-impedancias-de-resistencia-bobina-y-condensador-en-s"
@@ -2828,7 +2732,7 @@
         "fragment": "tema-4-no-inversor-y-acciones-p-i-d"
       }
     ],
-    "8": [
+    "5": [
       {
         "title": "Mecánico de traslación",
         "fragment": "tema-1-mecanico-de-traslacion"
@@ -2850,7 +2754,7 @@
         "fragment": "tema-5-analogias-entre-dominios"
       }
     ],
-    "9": [
+    "6": [
       {
         "title": "La recta tangente como modelo",
         "fragment": "tema-1-la-recta-tangente-como-modelo"
@@ -2864,17 +2768,7 @@
         "fragment": "tema-3-pendulo-y-linealizacion-alrededor-de-dos-equilibrios"
       }
     ],
-    "10": [
-      {
-        "title": "La forma de espacio de estados",
-        "fragment": "tema-1-la-forma-de-espacio-de-estados"
-      },
-      {
-        "title": "De estados a función de transferencia",
-        "fragment": "tema-2-de-estados-a-funcion-de-transferencia"
-      }
-    ],
-    "11": [
+    "7": [
       {
         "title": "Forma estándar: \\(K\\) y \\(\\tau\\)",
         "fragment": "tema-1-forma-estandar-k-y-tau"
@@ -2892,7 +2786,7 @@
         "fragment": "tema-4-identificacion-desde-una-grafica"
       }
     ],
-    "12": [
+    "8": [
       {
         "title": "Forma estándar: \\(K\\), \\(\\omega_n\\) y \\(\\zeta\\)",
         "fragment": "tema-1-forma-estandar-k-omega-n-y-zeta"
@@ -2910,7 +2804,7 @@
         "fragment": "tema-4-de-las-especificaciones-a-la-funcion-de-transferencia"
       }
     ],
-    "13": [
+    "9": [
       {
         "title": "Polos dominantes",
         "fragment": "tema-1-polos-dominantes"
@@ -2924,7 +2818,7 @@
         "fragment": "tema-3-efecto-de-un-cero"
       }
     ],
-    "14": [
+    "10": [
       {
         "title": "Fórmula general del error",
         "fragment": "tema-1-formula-general-del-error"
@@ -2934,7 +2828,7 @@
         "fragment": "tema-2-tipo-de-sistema-y-constantes"
       }
     ],
-    "15": [
+    "11": [
       {
         "title": "Estabilidad BIBO y polos",
         "fragment": "tema-1-estabilidad-bibo-y-polos"
@@ -2952,7 +2846,7 @@
         "fragment": "tema-4-rango-de-k-para-estabilidad"
       }
     ],
-    "16": [
+    "12": [
       {
         "title": "Geometría de un polo en el plano s",
         "fragment": "tema-1-geometria-de-un-polo-en-el-plano-s"
@@ -2966,7 +2860,7 @@
         "fragment": "tema-3-la-zona-de-diseno"
       }
     ],
-    "17": [
+    "13": [
       {
         "title": "Las dos condiciones",
         "fragment": "tema-1-las-dos-condiciones"
@@ -2976,7 +2870,7 @@
         "fragment": "tema-2-reglas-de-construccion"
       }
     ],
-    "18": [
+    "14": [
       {
         "title": "La idea: presente, pasado y tendencia",
         "fragment": "tema-1-la-idea-presente-pasado-y-tendencia"
@@ -2998,7 +2892,7 @@
         "fragment": "tema-5-ventajas-y-desventajas-punto-de-examen"
       }
     ],
-    "19": [
+    "15": [
       {
         "title": "Compensador de adelanto",
         "fragment": "tema-1-compensador-de-adelanto"
@@ -3012,7 +2906,7 @@
         "fragment": "tema-3-implementacion-con-rc-y-op-amps"
       }
     ],
-    "20": [
+    "16": [
       {
         "title": "Qué es la respuesta en frecuencia",
         "fragment": "tema-1-que-es-la-respuesta-en-frecuencia"
@@ -3030,7 +2924,7 @@
         "fragment": "tema-4-margenes-de-estabilidad"
       }
     ],
-    "21": [
+    "17": [
       {
         "title": "Del Bode al diagrama polar",
         "fragment": "tema-1-del-bode-al-diagrama-polar"
@@ -3044,7 +2938,7 @@
         "fragment": "tema-3-polos-en-el-origen-y-estabilidad-relativa"
       }
     ],
-    "22": [
+    "18": [
       {
         "title": "Adelanto por margen de fase",
         "fragment": "tema-1-adelanto-por-margen-de-fase"
@@ -3058,123 +2952,7 @@
         "fragment": "tema-3-atraso-adelanto-y-sensibilidad"
       }
     ],
-    "23": [
-      {
-        "title": "Controlabilidad",
-        "fragment": "tema-1-controlabilidad"
-      },
-      {
-        "title": "Observabilidad",
-        "fragment": "tema-2-observabilidad"
-      },
-      {
-        "title": "Ubicación de polos por realimentación de estados",
-        "fragment": "tema-3-ubicacion-de-polos-por-realimentacion-de-estados"
-      }
-    ],
-    "24": [
-      {
-        "title": "El observador de orden completo",
-        "fragment": "tema-1-el-observador-de-orden-completo"
-      },
-      {
-        "title": "Elegir la velocidad del observador",
-        "fragment": "tema-2-elegir-la-velocidad-del-observador"
-      },
-      {
-        "title": "Controlador con observador",
-        "fragment": "tema-3-controlador-con-observador"
-      }
-    ],
-    "25": [
-      {
-        "title": "Igualación de modelos",
-        "fragment": "tema-1-igualacion-de-modelos"
-      },
-      {
-        "title": "Ubicación de polos con la ecuación diofántica",
-        "fragment": "tema-2-ubicacion-de-polos-con-la-ecuacion-diofantica"
-      },
-      {
-        "title": "Compensador de dos parámetros",
-        "fragment": "tema-3-compensador-de-dos-parametros"
-      }
-    ],
-    "26": [
-      {
-        "title": "Matemáticas aplicadas: derivada, integral y modelos",
-        "fragment": "tema-1-matematicas-aplicadas-derivada-integral-y-modelos"
-      },
-      {
-        "title": "Circuitos DC y AC: Kirchhoff, Thévenin y Norton",
-        "fragment": "tema-2-circuitos-dc-y-ac-kirchhoff-thevenin-y-norton"
-      },
-      {
-        "title": "Electrónica analógica: diodos, transistores y amplificadores",
-        "fragment": "tema-3-electronica-analogica-diodos-transistores-y-amplificadores"
-      },
-      {
-        "title": "Electrónica digital: lógica y máquinas de estados",
-        "fragment": "tema-4-electronica-digital-logica-y-maquinas-de-estados"
-      },
-      {
-        "title": "Microcontroladores: GPIO, ADC, PWM e interrupciones",
-        "fragment": "tema-5-microcontroladores-gpio-adc-pwm-e-interrupciones"
-      },
-      {
-        "title": "Comunicaciones: modulación y detección de errores",
-        "fragment": "tema-6-comunicaciones-modulacion-y-deteccion-de-errores"
-      },
-      {
-        "title": "Señales y sistemas: muestreo, Fourier y convolución",
-        "fragment": "tema-7-senales-y-sistemas-muestreo-fourier-y-convolucion"
-      },
-      {
-        "title": "DSP: filtros digitales y compresión",
-        "fragment": "tema-8-dsp-filtros-digitales-y-compresion"
-      },
-      {
-        "title": "Instrumentación: calibración, DAQ e incertidumbre",
-        "fragment": "tema-9-instrumentacion-calibracion-daq-e-incertidumbre"
-      },
-      {
-        "title": "Control automático: realimentación, PID y estabilidad",
-        "fragment": "tema-10-control-automatico-realimentacion-pid-y-estabilidad"
-      },
-      {
-        "title": "Potencia: conversión, eficiencia y disipación",
-        "fragment": "tema-11-potencia-conversion-eficiencia-y-disipacion"
-      },
-      {
-        "title": "PCB: esquemático, ERC, DRC y fabricación",
-        "fragment": "tema-12-pcb-esquematico-erc-drc-y-fabricacion"
-      },
-      {
-        "title": "Sistemas embebidos: RTOS, buses y firmware",
-        "fragment": "tema-13-sistemas-embebidos-rtos-buses-y-firmware"
-      },
-      {
-        "title": "Programación de bajo nivel: C, memoria y depuración",
-        "fragment": "tema-14-programacion-de-bajo-nivel-c-memoria-y-depuracion"
-      },
-      {
-        "title": "Electromagnetismo: Faraday y líneas de transmisión",
-        "fragment": "tema-15-electromagnetismo-faraday-y-lineas-de-transmision"
-      },
-      {
-        "title": "Gestión profesional: requisitos, riesgos y evidencia",
-        "fragment": "tema-16-gestion-profesional-requisitos-riesgos-y-evidencia"
-      },
-      {
-        "title": "PLC y control industrial: ciclo de scan e IEC 61131-3",
-        "fragment": "tema-17-plc-y-control-industrial-ciclo-de-scan-e-iec-61131-3"
-      },
-      {
-        "title": "Ejercicios integradores",
-        "fragment": "tema-18-ejercicios-integradores"
-      }
-    ],
-    "27": [
+    "19": [
       {
         "title": "Parcial 1 resuelto paso a paso",
         "fragment": "tema-1-parcial-1-resuelto-paso-a-paso"
@@ -3184,17 +2962,7 @@
         "fragment": "tema-2-parcial-2-resuelto-paso-a-paso"
       }
     ],
-    "28": [
-      {
-        "title": "Simulacro con solución",
-        "fragment": "tema-1-simulacro-con-solucion"
-      },
-      {
-        "title": "Formulario completo",
-        "fragment": "tema-2-formulario-completo"
-      }
-    ],
-    "29": [
+    "20": [
       {
         "title": "Bloque A — Frecuencia, Nyquist y compensación",
         "fragment": "tema-1-bloque-a-frecuencia-nyquist-y-compensacion"
@@ -3202,6 +2970,80 @@
       {
         "title": "Bloque B — Estado y método algebraico",
         "fragment": "tema-2-bloque-b-estado-y-metodo-algebraico"
+      }
+    ]
+  },
+  "control-2": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada (Control Digital y Moderno) · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-control-digital-y-moderno-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Muestreo, retención ZOH y función de transferencia discreta G(z) · Fundamentos · 2,5 h",
+        "fragment": "tema-1-muestreo-retencion-zoh-y-funcion-de-transferencia-discreta-g-z-fundamentos-2-5-h"
+      }
+    ],
+    "2": [
+      {
+        "title": "Estabilidad en el plano z y Criterio de Jury",
+        "fragment": "tema-1-estabilidad-en-el-plano-z-y-criterio-de-jury"
+      }
+    ],
+    "3": [
+      {
+        "title": "Discretización (Euler, Tustin) y PID digital con Anti-Windup · Aplicación · 2,5 h",
+        "fragment": "tema-1-discretizacion-euler-tustin-y-pid-digital-con-anti-windup-aplicacion-2-5-h"
+      }
+    ],
+    "4": [
+      {
+        "title": "Espacio de estados continuo y discreto (A, B, C, D) · Aplicación · 2,5 h",
+        "fragment": "tema-1-espacio-de-estados-continuo-y-discreto-a-b-c-d-aplicacion-2-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Solución temporal y matriz de transición de estados e^{At}",
+        "fragment": "tema-1-solucion-temporal-y-matriz-de-transicion-de-estados-e-at"
+      }
+    ],
+    "6": [
+      {
+        "title": "Controlabilidad, observabilidad y ubicación de polos (Ackermann) · Integración · 2,5 h",
+        "fragment": "tema-1-controlabilidad-observabilidad-y-ubicacion-de-polos-ackermann-integracion-2-5-h"
+      }
+    ],
+    "7": [
+      {
+        "title": "Observadores de estado y Principio de Separación · Integración · 2,5 h",
+        "fragment": "tema-1-observadores-de-estado-y-principio-de-separacion-integracion-2-5-h"
+      }
+    ],
+    "8": [
+      {
+        "title": "Control Óptimo Cuadrático (LQR) · Experto · 2,5 h",
+        "fragment": "tema-1-control-optimo-cuadratico-lqr-experto-2-5-h"
+      }
+    ],
+    "9": [
+      {
+        "title": "Estimación Óptima y Filtro de Kalman · Experto · 2,5 h",
+        "fragment": "tema-1-estimacion-optima-y-filtro-de-kalman-experto-2-5-h"
+      }
+    ],
+    "10": [
+      {
+        "title": "Método algebraico y asignación polinomial (Ecuación Diofántica)",
+        "fragment": "tema-1-metodo-algebraico-y-asignacion-polinomial-ecuacion-diofantica"
+      }
+    ],
+    "11": [
+      {
+        "title": "Proyecto integrador de Control Digital y Moderno",
+        "fragment": "tema-1-proyecto-integrador-de-control-digital-y-moderno"
       }
     ]
   },
@@ -3240,6 +3082,30 @@
       {
         "title": "Lógica secuencial: Flip-Flops D, Reloj y Máquinas de Estados (FSM) · Integración · 2,5 h",
         "fragment": "tema-1-logica-secuencial-flip-flops-d-reloj-y-maquinas-de-estados-fsm-integracion-2-5-h"
+      }
+    ],
+    "6": [
+      {
+        "title": "Arquitectura de FPGAs: LUTs, Flip-Flops y BRAM",
+        "fragment": "tema-1-arquitectura-de-fpgas-luts-flip-flops-y-bram"
+      }
+    ],
+    "7": [
+      {
+        "title": "Verilog HDL: Modelado Combinacional · Integración · 2,5 h",
+        "fragment": "tema-1-verilog-hdl-modelado-combinacional-integracion-2-5-h"
+      }
+    ],
+    "8": [
+      {
+        "title": "Verilog HDL: Lógica Secuencial y Máquinas de Estados · Experto · 2,5 h",
+        "fragment": "tema-1-verilog-hdl-logica-secuencial-y-maquinas-de-estados-experto-2-5-h"
+      }
+    ],
+    "9": [
+      {
+        "title": "Síntesis, Análisis de Timing (Setup/Hold) y Testbench · Experto · 2,5 h",
+        "fragment": "tema-1-sintesis-analisis-de-timing-setup-hold-y-testbench-experto-2-5-h"
       }
     ]
   },
@@ -3438,6 +3304,274 @@
       {
         "title": "Auditoría final de portafolio y documentación reproducible",
         "fragment": "tema-3-auditoria-final-de-portafolio-y-documentacion-reproducible"
+      }
+    ]
+  },
+  "electronica-analogica": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Imperfecciones del Op-Amp real: Offset, Bias, GBWP y Slew Rate",
+        "fragment": "tema-1-imperfecciones-del-op-amp-real-offset-bias-gbwp-y-slew-rate"
+      }
+    ],
+    "2": [
+      {
+        "title": "Amplificadores multietapa y espejos de corriente · Aplicación · 2,5 h",
+        "fragment": "tema-1-amplificadores-multietapa-y-espejos-de-corriente-aplicacion-2-5-h"
+      }
+    ],
+    "3": [
+      {
+        "title": "Respuesta en frecuencia de amplificadores BJT y MOSFET · Aplicación · 2,5 h",
+        "fragment": "tema-1-respuesta-en-frecuencia-de-amplificadores-bjt-y-mosfet-aplicacion-2-5-h"
+      }
+    ],
+    "4": [
+      {
+        "title": "Topologías de realimentación negativa · Integración · 2,5 h",
+        "fragment": "tema-1-topologias-de-realimentacion-negativa-integracion-2-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Estabilidad en amplificadores y compensación dominante",
+        "fragment": "tema-1-estabilidad-en-amplificadores-y-compensacion-dominante"
+      }
+    ],
+    "6": [
+      {
+        "title": "Filtros activos de orden superior (Sallen-Key y MFB)",
+        "fragment": "tema-1-filtros-activos-de-orden-superior-sallen-key-y-mfb"
+      }
+    ],
+    "7": [
+      {
+        "title": "Osciladores senoidales y de relajación (Wien, Colpitts, 555)",
+        "fragment": "tema-1-osciladores-senoidales-y-de-relajacion-wien-colpitts-555"
+      }
+    ],
+    "8": [
+      {
+        "title": "Ruido térmico/shot y relación señal-ruido (SNR)",
+        "fragment": "tema-1-ruido-termico-shot-y-relacion-senal-ruido-snr"
+      }
+    ],
+    "9": [
+      {
+        "title": "Reguladores lineales, LDOs y diseño integrador analógico · Experto · 2,5 h",
+        "fragment": "tema-1-reguladores-lineales-ldos-y-diseno-integrador-analogico-experto-2-5-h"
+      }
+    ]
+  },
+  "electronica-i": {
+    "0": [
+      {
+        "title": "Puerta de entrada (Diagnóstico de 10 preguntas)",
+        "fragment": "tema-1-puerta-de-entrada-diagnostico-de-10-preguntas"
+      }
+    ],
+    "1": [
+      {
+        "title": "Modelo del op-amp y por qué v+ = v- e i = 0",
+        "fragment": "tema-1-modelo-del-op-amp-y-por-que-v-v-e-i-0"
+      },
+      {
+        "title": "Amplificador inversor y no inversor deducidos",
+        "fragment": "tema-2-amplificador-inversor-y-no-inversor-deducidos"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
+      }
+    ],
+    "2": [
+      {
+        "title": "De dónde sale C = εA/d e i = C dv/dt",
+        "fragment": "tema-1-de-donde-sale-c-a-d-e-i-c-dv-dt"
+      },
+      {
+        "title": "Energía w = ½Cv² deducida y continuidad de v_C",
+        "fragment": "tema-2-energia-w-cv-deducida-y-continuidad-de-v-c"
+      },
+      {
+        "title": "Capacitores en serie y en paralelo",
+        "fragment": "tema-3-capacitores-en-serie-y-en-paralelo"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
+      }
+    ],
+    "3": [
+      {
+        "title": "Campo magnético de una corriente: ley de Biot-Savart",
+        "fragment": "tema-1-campo-magnetico-de-una-corriente-ley-de-biot-savart"
+      },
+      {
+        "title": "Ley de Faraday, Lenz y deducción de v = L di/dt",
+        "fragment": "tema-2-ley-de-faraday-lenz-y-deduccion-de-v-l-di-dt"
+      },
+      {
+        "title": "Energía w = ½Li², continuidad y DC estable",
+        "fragment": "tema-3-energia-w-li-continuidad-y-dc-estable"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
+      }
+    ],
+    "4": [
+      {
+        "title": "Respuesta natural y de escalón deducidas (RC y RL)",
+        "fragment": "tema-1-respuesta-natural-y-de-escalon-deducidas-rc-y-rl"
+      },
+      {
+        "title": "Circuitos con interruptores: x(0⁻), x(0⁺) y x(∞)",
+        "fragment": "tema-2-circuitos-con-interruptores-x-0-x-0-y-x"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
+      }
+    ],
+    "5": [
+      {
+        "title": "RLC serie sin fuente: EDO y deducción de α y ω₀",
+        "fragment": "tema-1-rlc-serie-sin-fuente-edo-y-deduccion-de-y"
+      },
+      {
+        "title": "Sobreamortiguado, crítico, subamortiguado y RLC paralelo",
+        "fragment": "tema-2-sobreamortiguado-critico-subamortiguado-y-rlc-paralelo"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
+      }
+    ],
+    "6": [
+      {
+        "title": "Semiconductores, unión PN y modelos del diodo",
+        "fragment": "tema-1-semiconductores-union-pn-y-modelos-del-diodo"
+      },
+      {
+        "title": "Diodo Zener como regulador y rectificadores",
+        "fragment": "tema-2-diodo-zener-como-regulador-y-rectificadores"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
+      }
+    ],
+    "7": [
+      {
+        "title": "Cómo funciona el BJT, recta de carga y punto Q",
+        "fragment": "tema-1-como-funciona-el-bjt-recta-de-carga-y-punto-q"
+      },
+      {
+        "title": "Problemas de polarización resueltos paso a paso",
+        "fragment": "tema-2-problemas-de-polarizacion-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
+      }
+    ],
+    "8": [
+      {
+        "title": "Modelo de pequeña señal r_π y g_m deducidos",
+        "fragment": "tema-1-modelo-de-pequena-senal-r-y-g-m-deducidos"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
+      }
+    ],
+    "9": [
+      {
+        "title": "Regiones de corte, triodo y saturación e interruptor",
+        "fragment": "tema-1-regiones-de-corte-triodo-y-saturacion-e-interruptor"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
+      }
+    ],
+    "10": [
+      {
+        "title": "Integrador, derivador y controlador PI con op-amps",
+        "fragment": "tema-1-integrador-derivador-y-controlador-pi-con-op-amps"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
+      }
+    ]
+  },
+  "electronica-potencia": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN",
+        "fragment": "tema-1-semiconductores-de-potencia-diodos-rapidos-mosfet-igbt-y-sic-gan"
+      }
+    ],
+    "2": [
+      {
+        "title": "Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)",
+        "fragment": "tema-1-calculo-termico-disipadores-y-circuitos-de-disparo-gate-drivers"
+      }
+    ],
+    "3": [
+      {
+        "title": "Rectificadores no controlados y controlados (Tiristores/SCR)",
+        "fragment": "tema-1-rectificadores-no-controlados-y-controlados-tiristores-scr"
+      }
+    ],
+    "4": [
+      {
+        "title": "Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo · Aplicación · 2,5 h",
+        "fragment": "tema-1-convertidor-dc-dc-reductor-buck-en-modo-continuo-y-discontinuo-aplicacion-2-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Convertidor DC-DC Elevador (Boost) y Buck-Boost · Integración · 2,5 h",
+        "fragment": "tema-1-convertidor-dc-dc-elevador-boost-y-buck-boost-integracion-2-5-h"
+      }
+    ],
+    "6": [
+      {
+        "title": "Convertidores aislados: Flyback y Forward",
+        "fragment": "tema-1-convertidores-aislados-flyback-y-forward"
+      }
+    ],
+    "7": [
+      {
+        "title": "Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente",
+        "fragment": "tema-1-modulacion-por-ancho-de-pulso-pwm-y-control-modo-voltaje-corriente"
+      }
+    ],
+    "8": [
+      {
+        "title": "Inversores monofásicos y trifásicos (SPWM y SVPWM) · Experto · 2,5 h",
+        "fragment": "tema-1-inversores-monofasicos-y-trifasicos-spwm-y-svpwm-experto-2-5-h"
+      }
+    ],
+    "9": [
+      {
+        "title": "Proyecto integrador: etapa Buck regulada y puente inversor · Experto · 2,5 h",
+        "fragment": "tema-1-proyecto-integrador-etapa-buck-regulada-y-puente-inversor-experto-2-5-h"
       }
     ]
   },
@@ -4456,6 +4590,50 @@
       {
         "title": "Vocabulario de Arquitectura, Cloud y Seguridad · Integración · 1,5 h",
         "fragment": "tema-1-vocabulario-de-arquitectura-cloud-y-seguridad-integracion-1-5-h"
+      }
+    ]
+  },
+  "instrumentacion-industrial": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Estándar 4-20 mA: por qué corriente y cero vivo",
+        "fragment": "tema-1-estandar-4-20-ma-por-que-corriente-y-cero-vivo"
+      }
+    ],
+    "2": [
+      {
+        "title": "Medición de temperatura: RTD (Pt100), Termopares y compensación de unión fría",
+        "fragment": "tema-1-medicion-de-temperatura-rtd-pt100-termopares-y-compensacion-de-union-fria"
+      }
+    ],
+    "3": [
+      {
+        "title": "Medición de presión, nivel y caudal (DP, Coriolis, ultrasónico)",
+        "fragment": "tema-1-medicion-de-presion-nivel-y-caudal-dp-coriolis-ultrasonico"
+      }
+    ],
+    "4": [
+      {
+        "title": "Válvulas de control, actuadores neumáticos e I/P (4-20 mA a 3-15 psi)",
+        "fragment": "tema-1-valvulas-de-control-actuadores-neumaticos-e-i-p-4-20-ma-a-3-15-psi"
+      }
+    ],
+    "5": [
+      {
+        "title": "Lectura de diagramas P&ID (Norma ISA-5.1) y protocolo HART",
+        "fragment": "tema-1-lectura-de-diagramas-p-id-norma-isa-5-1-y-protocolo-hart"
+      }
+    ],
+    "6": [
+      {
+        "title": "Calibración de transmisores: cero, span, histéresis e incertidumbre",
+        "fragment": "tema-1-calibracion-de-transmisores-cero-span-histeresis-e-incertidumbre"
       }
     ]
   },
@@ -6183,6 +6361,62 @@
       }
     ]
   },
+  "maquinas-electricas": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Circuitos magnéticos, histéresis y pérdidas en el núcleo",
+        "fragment": "tema-1-circuitos-magneticos-histeresis-y-perdidas-en-el-nucleo"
+      }
+    ],
+    "2": [
+      {
+        "title": "Transformador monofásico ideal y real (circuito equivalente) · Aplicación · 2,5 h",
+        "fragment": "tema-1-transformador-monofasico-ideal-y-real-circuito-equivalente-aplicacion-2-5-h"
+      }
+    ],
+    "3": [
+      {
+        "title": "Transformadores trifásicos, grupos de conexión y autotransformadores",
+        "fragment": "tema-1-transformadores-trifasicos-grupos-de-conexion-y-autotransformadores"
+      }
+    ],
+    "4": [
+      {
+        "title": "Principios de conversión electromecánica (par y fuerza contra-FEM)",
+        "fragment": "tema-1-principios-de-conversion-electromecanica-par-y-fuerza-contra-fem"
+      }
+    ],
+    "5": [
+      {
+        "title": "Máquinas de corriente continua (DC): derivación, serie e imán permanente · Integración · 2,5 h",
+        "fragment": "tema-1-maquinas-de-corriente-continua-dc-derivacion-serie-e-iman-permanente-integracion-2-5-h"
+      }
+    ],
+    "6": [
+      {
+        "title": "Motor de inducción trifásico: deslizamiento y circuito equivalente · Integración · 2,5 h",
+        "fragment": "tema-1-motor-de-induccion-trifasico-deslizamiento-y-circuito-equivalente-integracion-2-5-h"
+      }
+    ],
+    "7": [
+      {
+        "title": "Arranque, frenado y curvas par-velocidad de motores de inducción",
+        "fragment": "tema-1-arranque-frenado-y-curvas-par-velocidad-de-motores-de-induccion"
+      }
+    ],
+    "8": [
+      {
+        "title": "Máquina síncrona (generadores y motores de imán permanente PMSM)",
+        "fragment": "tema-1-maquina-sincrona-generadores-y-motores-de-iman-permanente-pmsm"
+      }
+    ]
+  },
   "matematicas-base": {
     "0": [
       {
@@ -7716,6 +7950,100 @@
       {
         "title": "NAT, Firewalls, Proxies Inversos y Diagnóstico · Integración · 1,5 h",
         "fragment": "tema-1-nat-firewalls-proxies-inversos-y-diagnostico-integracion-1-5-h"
+      }
+    ]
+  },
+  "redes-industriales": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Pirámide de automatización y determinismo en tiempo real · Fundamentos · 1,5 h",
+        "fragment": "tema-1-piramide-de-automatizacion-y-determinismo-en-tiempo-real-fundamentos-1-5-h"
+      }
+    ],
+    "2": [
+      {
+        "title": "Capa física RS-485 diferencial y protocolo Modbus RTU · Aplicación · 2,5 h",
+        "fragment": "tema-1-capa-fisica-rs-485-diferencial-y-protocolo-modbus-rtu-aplicacion-2-5-h"
+      }
+    ],
+    "3": [
+      {
+        "title": "Modbus TCP: encapsulación Ethernet y mapeo de registros",
+        "fragment": "tema-1-modbus-tcp-encapsulacion-ethernet-y-mapeo-de-registros"
+      }
+    ],
+    "4": [
+      {
+        "title": "Bus CAN y CANopen en maquinaria móvil y robótica",
+        "fragment": "tema-1-bus-can-y-canopen-en-maquinaria-movil-y-robotica"
+      }
+    ],
+    "5": [
+      {
+        "title": "Ethernet Industrial en tiempo real: Profinet y EtherCAT · Integración · 2,5 h",
+        "fragment": "tema-1-ethernet-industrial-en-tiempo-real-profinet-y-ethercat-integracion-2-5-h"
+      }
+    ],
+    "6": [
+      {
+        "title": "OPC-UA: modelado semántico de datos y seguridad OT",
+        "fragment": "tema-1-opc-ua-modelado-semantico-de-datos-y-seguridad-ot"
+      }
+    ],
+    "7": [
+      {
+        "title": "Segmentación OT/IT y diagnóstico de tráfico industrial",
+        "fragment": "tema-1-segmentacion-ot-it-y-diagnostico-de-trafico-industrial"
+      }
+    ]
+  },
+  "scada-hmi": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Arquitectura SCADA vs HMI local: tags, drivers y polling",
+        "fragment": "tema-1-arquitectura-scada-vs-hmi-local-tags-drivers-y-polling"
+      }
+    ],
+    "2": [
+      {
+        "title": "Diseño HMI de alto rendimiento (Norma ISA-101)",
+        "fragment": "tema-1-diseno-hmi-de-alto-rendimiento-norma-isa-101"
+      }
+    ],
+    "3": [
+      {
+        "title": "Gestión de alarmas industriales sin fatiga (Norma ISA-18.2)",
+        "fragment": "tema-1-gestion-de-alarmas-industriales-sin-fatiga-norma-isa-18-2"
+      }
+    ],
+    "4": [
+      {
+        "title": "Historiadores de series temporales y trazabilidad de lotes",
+        "fragment": "tema-1-historiadores-de-series-temporales-y-trazabilidad-de-lotes"
+      }
+    ],
+    "5": [
+      {
+        "title": "KPIs de producción: cálculo de OEE (Disponibilidad × Rendimiento × Calidad)",
+        "fragment": "tema-1-kpis-de-produccion-calculo-de-oee-disponibilidad-rendimiento-calidad"
+      }
+    ],
+    "6": [
+      {
+        "title": "Proyecto integrador: pantalla SCADA completa con alarmas y OEE · Experto · 2,5 h",
+        "fragment": "tema-1-proyecto-integrador-pantalla-scada-completa-con-alarmas-y-oee-experto-2-5-h"
       }
     ]
   },

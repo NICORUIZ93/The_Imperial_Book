@@ -15,6 +15,12 @@ Tienes un motor de corriente continua cuya velocidad cae cada vez que aplicas un
 #### Marco teórico y modelo mental
 Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Cómo estudiar Control 1**.
 
+
+### Repaso previo por enlace (Fuente Única de Verdad)
+- **Números complejos y forma polar/Euler:** consulta `matematicas-base` (Módulos 15 y 19).
+- **Transformada de Laplace e inversa por fracciones parciales:** consulta `senales-sistemas` (Módulos 5–8).
+- **Espacio de estados, controlabilidad, LQR y control digital:** continúa después en `control-2`.
+
 ### Tema 1: El mapa del curso
 
 El curso está ordenado por dependencia matemática, no por capítulos del libro:

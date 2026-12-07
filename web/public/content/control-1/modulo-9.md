@@ -1,232 +1,154 @@
-# Módulo 9: Linealización
+# Módulo 9: Polos dominantes, polos adicionales y ceros
 
-Casi ningún sistema real es lineal. Aquí deduces cómo reemplazar una curva por su recta tangente en un punto de operación y por qué el modelo solo vale cerca de ese punto.
+Un sistema de tercer orden no siempre necesita análisis de tercer orden. Aquí aprendes cuándo se puede aproximar por un segundo orden y cómo un polo o un cero cambian la respuesta.
 
-**Objetivo:** Linealizar sistemas no lineales alrededor de un punto de equilibrio mediante expansión de Taylor de primer orden en variables incrementales.
+**Objetivo:** Evaluar cuándo un par de polos complejos es dominante y predecir cualitativamente cómo un polo o cero adicional altera el sobreimpulso y la rapidez.
 
 #### Problema de apertura
-Un levitador magnético o un péndulo invertido tiene términos con \(\sin\theta\) o \(1/x^2\), por lo que no admite función de transferencia global. ¿Cómo obtienes un modelo lineal válido cerca del punto de operación?
+Agregaste un compensador que introduce un cero cerca del origen o un tercer polo en \(s = -15\) frente a tus polos dominantes en \(-1 \pm j2\). ¿Cuál de los dos elementos puede disparar el sobreimpulso aunque \(\zeta\) no haya cambiado?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Linealización**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Polos dominantes, polos adicionales y ceros**.
 
-### Tema 1: La recta tangente como modelo
+### Tema 1: Polos dominantes
 
-Para una función de una variable, la aproximación de Taylor de primer orden alrededor de \(x_0\) es
+En la descomposición en fracciones parciales, cada polo aporta un término \(A_i e^{s_i t}\). El que decae más lento domina la respuesta.
 
-\[
-\begin{aligned}
-f(x) &\approx f(x_0) + \left.\frac{df}{dx}\right|_{x_0}(x-x_0)
-\end{aligned}
-\]
-
-Si se define la desviación \(\Delta x=x-x_0\), el modelo lineal es
+**Criterio práctico.** Un polo \(s_1\) domina sobre \(s_2\) si su parte real es al menos 5 veces menor en magnitud:
 
 \[
 \begin{aligned}
-\Delta f &= f(x)-f(x_0) \approx K\,\Delta x, \qquad K=\left.\frac{df}{dx}\right|_{x_0}
+\frac{|\operatorname{Re}(s_2)|}{|\operatorname{Re}(s_1)|} \ge 5
 \end{aligned}
 \]
 
-**Por qué se usa.** Un sistema lineal permite hablar de función de transferencia, polos y estabilidad. Un sistema no lineal no tiene \(G(s)\) global; solo tiene un modelo lineal válido alrededor de un punto.
+Entonces \(e^{\operatorname{Re}(s_2)t}\) se extingue mucho antes y el sistema se aproxima por el polo dominante.
 
-**Cuándo falla.** Cuando la desviación es grande y la curva se aleja de la tangente. La linealización no es una verdad global: es una aproximación local.
+**Por qué 5 y no 2.** Con una relación de 5, el término rápido decae a \(e^{-5}=0.0067\) cuando el lento aún vale \(e^{-1}=0.368\): aporta menos del 2%. Con relación 2, todavía pesa.
 
-**Caso multivariable.** Si \(f(x_1,\dots,x_n)\), cada derivada parcial aporta su coeficiente:
+**Ejemplo resuelto.** \(G(s)=\dfrac{100}{(s+10)(s^2+2s+100)}\). Los polos del segundo orden están en \(-1\pm j9.95\); el polo adicional, en \(-10\). Relación \(10/1=10\): el polo de \(-10\) es no dominante.
+
+Aproximación:
 
 \[
 \begin{aligned}
-\Delta f &\approx \frac{\partial f}{\partial x_1}\Delta x_1+\cdots+\frac{\partial f}{\partial x_n}\Delta x_n
+G(s) &\approx \frac{100}{10(s^2+2s+100)} = \frac{10}{s^2+2s+100}
 \end{aligned}
 \]
 
-#### Procedimiento y ejemplo resuelto paso a paso (La recta tangente como modelo)
+El factor 10 sale de evaluar el polo adicional en \(s=0\): \((0+10)=10\). La ganancia de continua se conserva.
 
-- **Paso 1 — Reduce al formato estándar del dominio:** En **La recta tangente como modelo**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 2: Tanque de Torricelli
-
-El balance de volumen con salida por gravedad es
-
-\[
-\begin{aligned}
-A\frac{dh}{dt} &= q_{in}-k\sqrt{h}
-\end{aligned}
-\]
-
-**Punto de operación.** En equilibrio, \(\dot h=0\):
-
-\[
-\begin{aligned}
-q_{in,0} &= k\sqrt{h_0}
-\end{aligned}
-\]
-
-**Linealización.** Sea \(f(h,q)=q/A-(k/A)\sqrt h\). Las derivadas:
-
-\[
-\begin{aligned}
-\left.\frac{\partial f}{\partial h}\right|_0 &= -\frac{k}{2A\sqrt{h_0}}, \qquad
-\left.\frac{\partial f}{\partial q}\right|_0 = \frac{1}{A}
-\end{aligned}
-\]
-
-Entonces
-
-\[
-\begin{aligned}
-\frac{d\Delta h}{dt} &= -\frac{k}{2A\sqrt{h_0}}\Delta h+\frac{1}{A}\Delta q \\
-\frac{\Delta H(s)}{\Delta Q(s)} &= \frac{1/A}{s+\frac{k}{2A\sqrt{h_0}}} = \frac{R}{RAs+1}
-\end{aligned}
-\]
-
-con \(R=\dfrac{2\sqrt{h_0}}{k}\) y \(\tau=RA=\dfrac{2A\sqrt{h_0}}{k}\).
-
-**Ejemplo resuelto.** \(A=1\,\text{m}^2\), \(k=0.5\,\text{m}^{5/2}/\text{s}\), \(h_0=4\,\text{m}\).
-
-\[
-\begin{aligned}
-\tau &= \frac{2(1)(2)}{0.5} = 8\,\text{s} \\
-G(s) &= \frac{1}{s+0.125}, \qquad G(0)=8
-\end{aligned}
-\]
-
-Un aumento de \(0.01\,\text{m}^3/\text{s}\) en el caudal sube el nivel, en régimen, \(0.08\,\text{m}\).
+![Polos dominantes y polo adicional en el plano \(s\)](/content/figures/control-1/polos-dominantes.svg)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Linealiza \(f(x)=x^2\) alrededor de \(x_0=3\).
+¿Se puede aproximar \(G(s)=\dfrac{20}{(s+2)(s^2+4s+20)}\) por su segundo orden?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-f(3) &= 9, \qquad f'(3)=6 \\
-f(x) &\approx 9+6(x-3) = 6x-9
-\end{aligned}
-\]
-
-En \(x=3.1\), el modelo da \(9.6\); el valor real, \(9.61\). El error es \(0.01\).
+Los polos del segundo orden tienen parte real \(-2\), igual que el polo adicional. La relación es 1: el polo adicional no es despreciable. La aproximación fallaría.
 
 </details>
 
-#### Ejercicio 2 (Nivel 1 · Básico)
+#### Ejercicio 2 (Nivel 2 · Aplicación)
 
-¿Por qué la linealización de \(\sqrt h\) no vale para \(h_0=0\)?
+Aproxima \(G(s)=\dfrac{50}{(s+20)(s^2+2s+50)}\) y calcula \(M_p\) del modelo reducido.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Porque la derivada \(k/(2A\sqrt{h_0})\) tiende a infinito. En \(h=0\) la tangente es vertical: el sistema pierde sensibilidad finita y el modelo lineal no existe. Físicamente, el tanque vacío tarda mucho en empezar a llenarse.
+Relación \(20/1=20\): se desprecia el polo de \(-20\).
+
+\[
+\begin{aligned}
+G(s) &\approx \frac{50}{20(s^2+2s+50)} = \frac{2.5}{s^2+2s+50} \\
+\omega_n &= \sqrt{50}=7.071, \qquad \zeta=\frac{2}{2(7.071)}=0.141 \\
+M_p &= e^{-\pi(0.141)/\sqrt{0.98}} = e^{-0.447}=0.639=63.9\%
+\end{aligned}
+\]
 
 </details>
 
-### Tema 3: Péndulo y linealización alrededor de dos equilibrios
+### Tema 2: Efecto de un polo adicional
 
-La ecuación del péndulo es
+Un polo adicional en \(-p\) agrega una exponencial rápida y **reduce** el sobrepico, porque suaviza el arranque. Su efecto es notable si \(p\) no está mucho más a la izquierda que los polos dominantes.
 
-\[
-\begin{aligned}
-\ddot\theta+\frac{g}{L}\sin\theta &= 0
-\end{aligned}
-\]
+**Regla de ingeniería.** Si \(p\ge 5|\operatorname{Re}(s_{\text{dom}})|\), el polo se ignora. Si está entre 2 y 5 veces, se nota pero se puede corregir. Si está cerca, hay que analizar el sistema completo.
 
-**Alrededor de \(\theta_0=0\)** (péndulo colgando). Con \(\sin\theta\approx\theta\):
+**Ejemplo resuelto.** Compara el sobrepico de \(G_2=\dfrac{100}{s^2+2s+100}\) con \(G_3=\dfrac{100\cdot10}{(s+10)(s^2+2s+100)}\).
 
-\[
-\begin{aligned}
-\ddot\theta+\frac{g}{L}\theta &= 0 \implies \omega_n=\sqrt{\frac{g}{L}}
-\end{aligned}
-\]
+Para \(G_2\): \(\zeta=0.1\), \(M_p=e^{-\pi(0.1)/\sqrt{0.99}}=e^{-0.3157}=72.9\%\).
 
-Polos en \(\pm j\omega_n\): marginalmente estable, oscila sin decaer (sin fricción).
-
-**Alrededor de \(\theta_0=\pi\)** (péndulo invertido). Sea \(\theta=\pi+\Delta\theta\). Como \(\sin(\pi+\Delta\theta)\approx-\Delta\theta\):
-
-\[
-\begin{aligned}
-\Delta\ddot\theta-\frac{g}{L}\Delta\theta &= 0 \implies s^2-\frac{g}{L}=0 \implies s=\pm\sqrt{\frac{g}{L}}
-\end{aligned}
-\]
-
-Un polo positivo: **inestable**. Cualquier desviación crece. Por eso el péndulo invertido necesita control activo.
+Para \(G_3\), el polo en \(-10\) reduce el sobrepico real a aproximadamente \(48\%\). No se calcula con la fórmula de segundo orden: se simula o se obtiene la respuesta completa.
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Para \(L=1\,\text{m}\), \(g=9.81\,\text{m/s}^2\), calcula la frecuencia de oscilación del péndulo colgando.
+¿Qué pasa con el sobrepico si el polo adicional se mueve de \(-10\) a \(-2\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\omega_n &= \sqrt{9.81} = 3.132\,\text{rad/s} \\
-f &= \frac{\omega_n}{2\pi} = 0.498\,\text{Hz}
-\end{aligned}
-\]
-
-Periodo \(T=2\pi/\omega_n=2.006\,\text{s}\).
+Al acercarse a los polos dominantes, el polo adicional pesa más y reduce aún más el sobrepico, pero también hace más lenta la respuesta. Ya no se puede aproximar por segundo orden.
 
 </details>
 
+### Tema 3: Efecto de un cero
+
+Un cero en \(-z\) agrega un término derivativo en la respuesta: adelanta y **aumenta** el sobrepico si está cerca del origen.
+
+Forma normalizada con ganancia de continua 1:
+
+\[
+\begin{aligned}
+G(s) &= \frac{s+z}{z}\cdot\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}
+\end{aligned}
+\]
+
+**Por qué aumenta el sobrepico.** El cero aporta \((s+z)/z=1+s/z\): una componente proporcional a la derivada. La derivada de la salida es máxima justo antes del pico, así que el cero refuerza el pico.
+
+**Cero de fase no mínima.** Un cero en el semiplano derecho (\(s=+z\)) produce una respuesta inversa al inicio: la salida primero va en dirección contraria y luego corrige. Es el comportamiento de sistemas con retardo o de algunos procesos térmicos y de nivel.
+
+\[
+\begin{aligned}
+G_{\text{RHP}}(s) &= \frac{-s+z}{z}\cdot\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}
+\end{aligned}
+\]
+
+Ese cero no se puede cancelar con un polo inestable sin perder estabilidad interna; limita la ganancia alcanzable.
+
+![Efecto de un cero en la respuesta al escalón](/content/figures/control-1/efecto-cero.svg)
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{s+1}{1}\cdot\dfrac{100}{s^2+2s+100}\). El cero en \(-1\) está muy cerca del origen comparado con \(\omega_n=10\): el sobrepico supera ampliamente el \(72.9\%\) del segundo orden sin cero.
+
 #### Ejercicio 4 (Nivel 2 · Aplicación)
 
-Linealiza el tanque del ejemplo si el punto de operación sube a \(h_0=9\,\text{m}\).
+¿Qué cero produce subrespuesta inicial: \(s+2\) o \(s-2\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\tau &= \frac{2(1)(3)}{0.5} = 12\,\text{s} \\
-G(s) &= \frac{1}{s+1/12} = \frac{1}{s+0.0833}
-\end{aligned}
-\]
-
-Más nivel implica más presión de salida, pero también más volumen que llenar: \(\tau\) sube de \(8\) a \(12\,\text{s}\) y la respuesta es más lenta. La ganancia de continua sube de \(8\) a \(12\).
+El cero \(s-2\) está en el semiplano derecho (\(s=+2\)): es de fase no mínima y produce subrespuesta inicial. El cero \(s+2\), en el semiplano izquierdo, adelanta sin invertir el sentido inicial.
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Un sistema tiene \(\dot x=-x^3+u\). Linealiza alrededor de \(x_0=1\), \(u_0=1\). ¿Es estable el modelo lineal?
+Un sistema tiene \(G(s)=\dfrac{10(s+5)}{(s+1)(s+10)}\). Identifica polos, ceros y decide si el polo de \(-10\) es dominante.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-f(x,u) &= -x^3+u \\
-\left.\frac{\partial f}{\partial x}\right|_{(1,1)} &= -3x^2\big|_{1} = -3, \qquad
-\left.\frac{\partial f}{\partial u}\right| = 1 \\
-\Delta\dot x &= -3\Delta x+\Delta u
-\end{aligned}
-\]
-
-Polo en \(s=-3\): estable. Alrededor de \(x_0=1\) el sistema vuelve al equilibrio tras una perturbación pequeña.
+Polos en \(-1\) y \(-10\); cero en \(-5\). El polo dominante es \(-1\). El polo de \(-10\) está 10 veces más a la izquierda: es no dominante para la dinámica lenta, pero el cero de \(-5\) está entre ambos y sí modifica la respuesta. La aproximación por primer orden con el polo \(-1\) es válida solo en régimen muy lento.
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Nise, *Sistemas de control moderno*, Cap. 2.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 5; Nise, *Sistemas de control moderno*, Cap. 4.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 8](/curso/control-1/8) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 12](/curso/control-1/12) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 10](/curso/control-1/10).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Péndulo y linealización alrededor de dos equilibrios)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Péndulo y linealización alrededor de dos equilibrios**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
+Continúa ahora con el [Módulo 14](/curso/control-1/14).

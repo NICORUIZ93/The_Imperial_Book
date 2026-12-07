@@ -1,273 +1,248 @@
-# Módulo 7: Circuitos y amplificadores operacionales
+# Módulo 7: Sistemas de primer orden y retardo
 
-Vas a obtener funciones de transferencia de circuitos con impedancias en \(s\) y a construir acciones P, I y D con op-amps.
+Vas a deducir la respuesta al escalón, la rampa y el impulso de un primer orden, y a leer \(K\), \(\tau\) y el retardo directamente de una gráfica.
 
-**Objetivo:** Obtener la función de transferencia de redes eléctricas RLC y filtros activos con amplificadores operacionales mediante impedancias en \(s\).
+**Objetivo:** Calcular ganancia DC, constante de tiempo \(\tau\), tiempo de establecimiento y efecto de retardos de transporte en sistemas de primer orden.
 
 #### Problema de apertura
-En un controlador analógico implementado con un op-amp inversor, conectas una resistencia en serie con un condensador en la realimentación. ¿Qué acción de control (P, I, D o PI) acabas de construir físicamente?
+Mides la respuesta al escalón de un tanque térmico: tarda \(12\,\text{s}\) en alcanzar el \(63.2\%\) de su cambio final. ¿Cuánto tiempo tardará en estabilizarse dentro del \(2\%\) y qué cambia si la tubería agrega un retardo puro?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Circuitos y amplificadores operacionales**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas de primer orden y retardo**.
 
-### Tema 1: Impedancias de resistencia, bobina y condensador en \(s\)
+### Tema 1: Forma estándar: \(K\) y \(\tau\)
 
-**Fundamento teórico:** En **Impedancias de resistencia, bobina y condensador en \(s\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+**Fundamento teórico:** En **Forma estándar: \(K\) y \(\tau\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
-Las leyes en el tiempo son
-
-\[
-\begin{aligned}
-v_R &= Ri_R, \qquad v_L = L\frac{di_L}{dt}, \qquad i_C = C\frac{dv_C}{dt}
-\end{aligned}
-\]
-
-Con condiciones iniciales nulas, derivar en el tiempo equivale a multiplicar por \(s\):
+Todo primer orden se escribe
 
 \[
 \begin{aligned}
-V_L(s) &= sL\,I_L(s) \implies Z_L = sL \\
-I_C(s) &= sC\,V_C(s) \implies Z_C = \frac{1}{sC}
+G(s) &= \frac{K}{\tau s+1}
 \end{aligned}
 \]
 
-Por eso, en el dominio \(s\), un circuito se resuelve como uno resistivo con números complejos:
+**De dónde sale.** La ecuación diferencial \(\tau\dot y+y=Ku\) se transforma:
 
 \[
 \begin{aligned}
-Z_R = R, \qquad Z_L = sL, \qquad Z_C = \frac{1}{sC}
+(\tau s+1)Y(s) &= KU(s) \implies G(s)=\frac{Y}{U}=\frac{K}{\tau s+1}
 \end{aligned}
 \]
 
-**Comprobación física.** En continua (\(s=0\)), el inductor es un cortocircuito (\(Z_L=0\)) y el condensador un circuito abierto (\(Z_C\to\infty\)). En alta frecuencia ocurre al revés. Si tu resultado no cumple esos límites, está mal.
+- \(K=G(0)\): ganancia de continua (valor final por unidad de entrada).
+- \(\tau\): constante de tiempo, en segundos. Polo en \(s=-1/\tau\).
 
-#### Procedimiento y ejemplo resuelto paso a paso (Impedancias de resistencia, bobina y condensador en \(s\))
+**Ejemplo.** \(G(s)=\dfrac{8}{4s+2}\). Se normaliza dividiendo por 2:
 
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Impedancias de resistencia, bobina y condensador en \(s\)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+\[
+\begin{aligned}
+G(s) &= \frac{4}{2s+1} \implies K=4, \quad \tau=2\,\text{s}, \quad \text{polo en } -0.5
+\end{aligned}
+\]
+
+#### Procedimiento y ejemplo resuelto paso a paso (Forma estándar: \(K\) y \(\tau\))
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Forma estándar: \(K\) y \(\tau\)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
 - **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
 - **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
 
 *Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
-### Tema 2: Divisor de voltaje y circuitos pasivos
+### Tema 2: Respuestas al escalón, la rampa y el impulso
 
-**Fundamento teórico:** En **Divisor de voltaje y circuitos pasivos**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-Para dos impedancias en serie, la misma corriente las atraviesa:
+**Escalón de amplitud \(A\).** \(U(s)=A/s\):
 
 \[
 \begin{aligned}
-V_{out} &= V_{in}\frac{Z_2}{Z_1+Z_2}
+Y(s) &= \frac{AK}{s(\tau s+1)} = AK\left(\frac{1}{s}-\frac{\tau}{\tau s+1}\right) \\
+y(t) &= AK\left(1-e^{-t/\tau}\right), \qquad t\ge0
 \end{aligned}
 \]
 
-**RC pasa-bajos.** \(R\) en serie y \(C\) a la salida:
+**Por qué en \(t=\tau\) se llega al 63.2%.** Evaluando:
 
 \[
 \begin{aligned}
-\frac{V_C}{V_i} &= \frac{\frac{1}{sC}}{R+\frac{1}{sC}} = \frac{1}{1+RCs}
+y(\tau) &= AK(1-e^{-1}) = AK(0.6321)
 \end{aligned}
 \]
 
-Polo en \(s=-1/(RC)\). La constante de tiempo \(\tau=RC\) fija la rapidez de carga.
+Es una propiedad de la exponencial, no una regla empírica. A \(3\tau\) se alcanza el 95.0%; a \(4\tau\), el 98.2% (criterio de establecimiento al 2%).
 
-**RLC serie con salida en el condensador.** \(R\), \(L\) y \(C\) en serie:
+**Rampa.** \(U(s)=A/s^2\):
 
 \[
 \begin{aligned}
-\frac{V_C}{V_i} &= \frac{\frac{1}{sC}}{R+sL+\frac{1}{sC}} = \frac{1}{LCs^2+RCs+1} \\
-&= \frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}, \qquad \omega_n=\frac{1}{\sqrt{LC}}, \quad 2\zeta\omega_n=\frac{R}{L}
+Y(s) &= \frac{AK}{s^2(\tau s+1)} \implies y(t)=AK\left(t-\tau+\tau e^{-t/\tau}\right)
 \end{aligned}
 \]
+
+En régimen, el sistema sigue la rampa con un retraso constante \(AK\tau\) y un error \(A\tau\).
+
+**Impulso.** \(U(s)=A\):
+
+\[
+\begin{aligned}
+Y(s) &= \frac{AK}{\tau s+1} \implies y(t)=\frac{AK}{\tau}e^{-t/\tau}
+\end{aligned}
+\]
+
+![Respuesta al escalón de un primer orden: \(63.2\%\) en \(t=\tau\)](/content/figures/control-1/primer-orden-escalon.svg)
+
+**Ejemplo resuelto.** Para \(G(s)=\dfrac{4}{2s+1}\), halla \(y(t)\) ante un escalón de 3 y el valor en \(t=2\,\text{s}\).
+
+\[
+\begin{aligned}
+y(t) &= 3(4)\left(1-e^{-t/2}\right) = 12\left(1-e^{-t/2}\right) \\
+y(2) &= 12(1-e^{-1}) = 12(0.6321) = 7.585
+\end{aligned}
+\]
+
+El valor final es 12; en una constante de tiempo ya se recorrió el 63.2%.
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Para \(R=1\,\text{k}\Omega\) y \(C=1\,\mu\text{F}\), halla el polo del RC pasa-bajos y su constante de tiempo.
+Escribe \(K\) y \(\tau\) de \(G(s)=\dfrac{10}{5s+1}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-\tau &= RC = (10^3)(10^{-6}) = 10^{-3}\,\text{s} = 1\,\text{ms} \\
-s &= -\frac{1}{RC} = -1000\,\text{rad/s}
+K=10, \qquad \tau=5\,\text{s}, \qquad \text{polo en } s=-0.2
 \end{aligned}
 \]
 
 </details>
-
-#### Procedimiento y ejemplo resuelto paso a paso (Divisor de voltaje y circuitos pasivos)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Divisor de voltaje y circuitos pasivos**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 3: El op-amp inversor y la tierra virtual
-
-**Fundamento teórico:** En **El op-amp inversor y la tierra virtual**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-Un op-amp ideal con realimentación negativa tiene ganancia infinita. Si la salida no satura, la única forma de que la entrada diferencial sea finita es que sea cero:
-
-\[
-\begin{aligned}
-v_+ &= v_- \qquad (\text{cortocircuito virtual}) \\
-i_+ &= i_- = 0 \qquad (\text{impedancia de entrada infinita})
-\end{aligned}
-\]
-
-**Derivación de la ganancia.** Con \(v_+=0\), el nodo inversor queda a \(0\,\text{V}\) (tierra virtual). La corriente que llega por \(Z_1\) no puede entrar al op-amp, así que pasa por \(Z_2\):
-
-\[
-\begin{aligned}
-\frac{V_i-0}{Z_1} + \frac{V_o-0}{Z_2} &= 0 \implies \frac{V_o}{V_i} = -\frac{Z_2}{Z_1}
-\end{aligned}
-\]
-
-El signo menos viene de que la entrada está en el terminal inversor.
-
-![Op-amp inversor con \(Z_1\) a la entrada y \(Z_2\) en la realimentación](/content/figures/control-1/opamp-inversor.svg)
-
-#### Procedimiento y ejemplo resuelto paso a paso (El op-amp inversor y la tierra virtual)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **El op-amp inversor y la tierra virtual**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 4: No inversor y acciones P, I, D
-
-**No inversor.** La entrada va a \(v_+\) y la realimentación forma un divisor en \(v_-\):
-
-\[
-\begin{aligned}
-v_- &= V_o\frac{Z_1}{Z_1+Z_2}, \qquad v_+=V_i \\
-V_i &= V_o\frac{Z_1}{Z_1+Z_2} \implies \frac{V_o}{V_i} = 1+\frac{Z_2}{Z_1}
-\end{aligned}
-\]
-
-**Proporcional (P).** \(Z_1=R_1\), \(Z_2=R_2\):
-
-\[
-\begin{aligned}
-G_P &= -\frac{R_2}{R_1} = -K_p
-\end{aligned}
-\]
-
-**Integral (I).** \(Z_2=\frac{1}{sC}\):
-
-\[
-\begin{aligned}
-G_I &= -\frac{1}{R_1Cs} = -\frac{K_i}{s}, \qquad K_i=\frac{1}{R_1C}
-\end{aligned}
-\]
-
-**Proporcional-integral (PI).** \(Z_2=R_2+\frac{1}{sC}\):
-
-\[
-\begin{aligned}
-G_{PI} &= -\left(\frac{R_2}{R_1}+\frac{1}{R_1Cs}\right) = -\left(K_p+\frac{K_i}{s}\right)
-\end{aligned}
-\]
-
-**Derivativo (D).** \(Z_1=R_1+\frac{1}{sC}\), \(Z_2=R_2\):
-
-\[
-\begin{aligned}
-G_D &= -\frac{R_2}{R_1+\frac{1}{sC}} = -\frac{R_2Cs}{1+R_1Cs}
-\end{aligned}
-\]
-
-Un derivador puro (\(R_1=0\)) amplifica ruido sin límite; por eso se agrega \(R_1\), que limita la ganancia en alta frecuencia.
-
-**Ejemplo resuelto.** Diseña un PI con \(K_p=5\) y \(K_i=50\,\text{s}^{-1}\), usando \(R_1=10\,\text{k}\Omega\).
-
-\[
-\begin{aligned}
-K_p &= \frac{R_2}{R_1} \implies R_2 = 5(10\,\text{k})=50\,\text{k}\Omega \\
-K_i &= \frac{1}{R_1C} \implies C = \frac{1}{(10^4)(50)} = 2\,\mu\text{F} \\
-G(s) &= -\left(5+\frac{50}{s}\right)
-\end{aligned}
-\]
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Halla \(G(s)\) del inversor con \(Z_1=2\,\text{k}\Omega\) y \(Z_2=20\,\text{k}\Omega\).
+¿Qué porcentaje del valor final se alcanza a \(2\tau\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-G &= -\frac{20\,\text{k}}{2\,\text{k}} = -10
+1-e^{-2} &= 1-0.1353 = 0.8647 = 86.5\%
 \end{aligned}
 \]
 
 </details>
+
+### Tema 3: Retardo o tiempo muerto
+
+Un retardo de transporte \(T\) no cambia la forma de la respuesta: la desplaza.
+
+\[
+\begin{aligned}
+G(s) &= \frac{K e^{-Ts}}{\tau s+1}
+\end{aligned}
+\]
+
+Ante un escalón:
+
+\[
+\begin{aligned}
+y(t) &= 0 \quad (t<T), \qquad y(t)=AK\left(1-e^{-(t-T)/\tau}\right) \quad (t\ge T)
+\end{aligned}
+\]
+
+**Por qué no es un polo.** Un polo en \(-1/T\) produce una exponencial; el retardo produce un desplazamiento puro. En fase, el retardo aporta \(-ωT\) radianes, que crece sin límite; un polo se satura en \(-90^\circ\). A baja frecuencia se parecen; en estabilidad, no.
+
+**Aproximación de Padé (primer orden).** Para analizar en frecuencia se usa
+
+\[
+\begin{aligned}
+e^{-Ts} &\approx \frac{1-Ts/2}{1+Ts/2}
+\end{aligned}
+\]
+
+Es una aproximación: introduce un cero en \(2/T\) que no existe físicamente.
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{3e^{-2s}}{s+3}\). Se normaliza: \(G=\dfrac{1\cdot e^{-2s}}{s/3+1}\), \(K=1\), \(\tau=1/3\,\text{s}\), \(T=2\,\text{s}\).
+
+\[
+\begin{aligned}
+y(t) &= 1-e^{-3(t-2)}, \qquad t\ge2
+\end{aligned}
+\]
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Obtén \(G(s)=V_C/V_i\) del RLC con \(R=10\,\Omega\), \(L=1\,\text{mH}\), \(C=1\,\mu\text{F}\). Indica \(\omega_n\) y \(\zeta\).
+Para el ejemplo, calcula \(y(2.5)\) ante un escalón unitario.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-LC &= 10^{-9}, \qquad RC = 10^{-5} \\
-G(s) &= \frac{1}{10^{-9}s^2+10^{-5}s+1} = \frac{10^9}{s^2+10^4s+10^9} \\
-\omega_n &= \frac{1}{\sqrt{LC}} = 31623\,\text{rad/s} \\
-2\zeta\omega_n &= 10^4 \implies \zeta = \frac{10^4}{2(31623)} = 0.158
+y(2.5) &= 1-e^{-3(0.5)} = 1-e^{-1.5} = 1-0.2231 = 0.7769
 \end{aligned}
 \]
-
-Subamortiguado: oscila con poco amortiguamiento.
 
 </details>
 
+### Tema 4: Identificación desde una gráfica
+
+Para identificar un primer orden con retardo:
+
+1. **Valor final** \(y_\infty\): da \(K=y_\infty/A\).
+2. **Inicio del movimiento** \(T\): el retardo.
+3. **63.2% de \(y_\infty\)**: ocurre en \(t=T+\tau\), así que \(\tau=t_{63.2}-T\).
+4. **Verificación**: a \(T+3\tau\) debe estar en el 95%.
+
+**Ejemplo resuelto.** Un escalón de amplitud 2 produce una salida que arranca en \(t=0.4\,\text{s}\), llega a 10 y pasa por 6.32 en \(t=1.5\,\text{s}\).
+
+\[
+\begin{aligned}
+K &= \frac{10}{2}=5, \qquad T=0.4\,\text{s} \\
+\tau &= 1.5-0.4 = 1.1\,\text{s} \\
+G(s) &= \frac{5e^{-0.4s}}{1.1s+1}
+\end{aligned}
+\]
+
 #### Ejercicio 4 (Nivel 2 · Aplicación)
 
-Diseña un derivador con \(R_2=100\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) y \(R_1=1\,\text{k}\Omega\). ¿Qué ganancia tiene a \(1\,\text{kHz}\)?
+Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\tau=0.8\,\text{s}\). Escribe \(G(s)\) y calcula \(y(2\,\text{s})\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-G(s) &= -\frac{R_2Cs}{1+R_1Cs} = -\frac{0.1s}{1+0.001s} \\
-|G(j2\pi1000)| &= \frac{0.1(6283)}{\sqrt{1+(6.283)^2}} = \frac{628.3}{6.362} = 98.8
+K &= \frac{20}{4}=5, \qquad G(s)=\frac{5e^{-0.2s}}{0.8s+1} \\
+y(2) &= 20\left(1-e^{-(2-0.2)/0.8}\right) = 20\left(1-e^{-2.25}\right) = 20(0.8946)=17.89
 \end{aligned}
 \]
-
-A baja frecuencia se comporta como derivador; a alta, la ganancia se satura en \(R_2/R_1=100\).
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Dos etapas inversoras en cascada: \(A_1=-10\) y \(A_2=-5\). ¿Cuál es la ganancia total y el signo? ¿Por qué no se cancela la tierra virtual?
+Un horno se modela como \(G(s)=\dfrac{2e^{-5s}}{10s+1}\). Se aplica un escalón de \(50\,^\circ\text{C}\). ¿Cuándo llega al 95% del valor final?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-A_{tot} &= (-10)(-5) = +50
+y_\infty &= 2(50)=100\,^\circ\text{C} \\
+95\% &: t = T+3\tau = 5+30 = 35\,\text{s}
 \end{aligned}
 \]
 
-Cada etapa tiene su propia tierra virtual en su nodo de entrada. La segunda etapa recibe la salida de la primera y la invierte otra vez; el signo total es positivo y la ganancia se multiplica.
+A los \(35\,\text{s}\) del escalón, no a los \(30\): el retardo se suma.
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Coughlin & Driscoll, *Amplificadores operacionales*, caps. 1–3.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 4; Nise, *Sistemas de control moderno*, Cap. 4.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 6](/curso/control-1/6) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 10](/curso/control-1/10) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 8](/curso/control-1/8).
+Continúa ahora con el [Módulo 12](/curso/control-1/12).

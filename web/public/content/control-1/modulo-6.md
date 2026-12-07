@@ -1,191 +1,232 @@
-# Módulo 6: Reducción de diagramas de bloques y regla de Mason
+# Módulo 6: Linealización
 
-Vas a mover bloques sin cambiar la función de transferencia y a resolver cualquier diagrama con la regla de Mason, incluidos los lazos que no se tocan.
+Casi ningún sistema real es lineal. Aquí deduces cómo reemplazar una curva por su recta tangente en un punto de operación y por qué el modelo solo vale cerca de ese punto.
 
-**Objetivo:** Simplificar diagramas de bloques acoplados y aplicar la fórmula de ganancia de Mason en gráficos de flujo de señal sin errores de signo.
+**Objetivo:** Linealizar sistemas no lineales alrededor de un punto de equilibrio mediante expansión de Taylor de primer orden en variables incrementales.
 
 #### Problema de apertura
-Cuando un diagrama tiene tres lazos traslapados y dos trayectorias directas, mover puntos de suma a mano se vuelve propenso a errores. ¿Cómo garantizas que ningún lazo ni término de acoplamiento quede fuera del denominador?
+Un levitador magnético o un péndulo invertido tiene términos con \(\sin\theta\) o \(1/x^2\), por lo que no admite función de transferencia global. ¿Cómo obtienes un modelo lineal válido cerca del punto de operación?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Reducción de diagramas de bloques y regla de Mason**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Linealización**.
 
-### Tema 1: Reglas para mover bloques
+### Tema 1: La recta tangente como modelo
 
-Mover un bloque cambia el dibujo, no la relación entre señales. Las dos reglas que más se usan:
-
-**Mover un punto de derivación (takeoff).** Si la señal se toma antes de \(G\) y se quiere tomar después, hay que dividir por \(G\) en la rama derivada:
+Para una función de una variable, la aproximación de Taylor de primer orden alrededor de \(x_0\) es
 
 \[
 \begin{aligned}
-Y &= GX, \qquad \text{rama derivada antes: } X = \frac{Y}{G}
+f(x) &\approx f(x_0) + \left.\frac{df}{dx}\right|_{x_0}(x-x_0)
 \end{aligned}
 \]
 
-**Mover un punto de suma.** Si una suma está antes de \(G\) y se quiere después, hay que multiplicar la entrada sumada por \(G\):
+Si se define la desviación \(\Delta x=x-x_0\), el modelo lineal es
 
 \[
 \begin{aligned}
-G(X+Z) &= GX+GZ
+\Delta f &= f(x)-f(x_0) \approx K\,\Delta x, \qquad K=\left.\frac{df}{dx}\right|_{x_0}
 \end{aligned}
 \]
 
-**Regla de signos en lazos.** La realimentación negativa aporta un signo menos al lazo: \(L=-GH\). Si se invierte una resta por una suma, cambia el signo del lazo y con él todo el denominador.
+**Por qué se usa.** Un sistema lineal permite hablar de función de transferencia, polos y estabilidad. Un sistema no lineal no tiene \(G(s)\) global; solo tiene un modelo lineal válido alrededor de un punto.
 
-![Diagrama de bloques de un lazo cerrado](/content/figures/control-1/lazo-cerrado.svg)
+**Cuándo falla.** Cuando la desviación es grande y la curva se aleja de la tangente. La linealización no es una verdad global: es una aproximación local.
 
-#### Procedimiento y ejemplo resuelto paso a paso (Reglas para mover bloques)
+**Caso multivariable.** Si \(f(x_1,\dots,x_n)\), cada derivada parcial aporta su coeficiente:
 
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Reglas para mover bloques**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+\[
+\begin{aligned}
+\Delta f &\approx \frac{\partial f}{\partial x_1}\Delta x_1+\cdots+\frac{\partial f}{\partial x_n}\Delta x_n
+\end{aligned}
+\]
+
+#### Procedimiento y ejemplo resuelto paso a paso (La recta tangente como modelo)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **La recta tangente como modelo**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
 - **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
 - **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
 
 *Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
-### Tema 2: Grafos de flujo de señal
+### Tema 2: Tanque de Torricelli
 
-**Fundamento teórico:** En **Grafos de flujo de señal**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-Un grafo de flujo representa las mismas ecuaciones que el diagrama, pero sin bloques: nodos (señales) y ramas (transmitancias).
-
-- **Camino directo \(P_k\):** va de la entrada a la salida sin repetir nodos.
-- **Lazo \(L_i\):** camino cerrado que no repite nodos.
-- **Lazos que se tocan:** comparten al menos un nodo. Si no comparten ninguno, son **no tocantes**.
-
-**Ejemplo.** Un lazo \(L_1=-G_2H_1\) alrededor de \(G_2\) y un lazo \(L_2=-G_1G_2H_2\) alrededor de toda la cadena comparten el nodo de salida de \(G_2\): se tocan.
-
-#### Procedimiento y ejemplo resuelto paso a paso (Grafos de flujo de señal)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Grafos de flujo de señal**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 3: Regla de Mason
-
-La ganancia de entrada a salida es
+El balance de volumen con salida por gravedad es
 
 \[
 \begin{aligned}
-T &= \frac{1}{\Delta}\sum_k P_k\Delta_k \\
-\Delta &= 1-\sum_i L_i+\sum_{i<j}L_iL_j-\sum_{i<j<k}L_iL_jL_k+\cdots
+A\frac{dh}{dt} &= q_{in}-k\sqrt{h}
 \end{aligned}
 \]
 
-**De dónde sale.** Es la solución de Cramer del sistema lineal de nodos. El determinante \(\Delta\) acumula todos los caminos cerrados; el signo alterna porque cada lazo aporta un signo menos. \(\Delta_k\) es el determinante que queda al eliminar los lazos que tocan el camino \(P_k\).
-
-**Ejemplo resuelto.** Cadena \(G_1\to G_2\), con realimentación interna \(H_1\) alrededor de \(G_2\) y realimentación externa \(H_2\) alrededor de \(G_1G_2\).
+**Punto de operación.** En equilibrio, \(\dot h=0\):
 
 \[
 \begin{aligned}
-P_1 &= G_1G_2 \\
-L_1 &= -G_2H_1, \qquad L_2 = -G_1G_2H_2 \\
-\Delta &= 1+G_2H_1+G_1G_2H_2 \quad (\text{se tocan: no hay producto}) \\
-\Delta_1 &= 1 \\
-T &= \frac{G_1G_2}{1+G_2H_1+G_1G_2H_2}
+q_{in,0} &= k\sqrt{h_0}
 \end{aligned}
 \]
 
-Con \(G_1=2\), \(G_2=\frac{1}{s}\), \(H_1=H_2=1\):
+**Linealización.** Sea \(f(h,q)=q/A-(k/A)\sqrt h\). Las derivadas:
 
 \[
 \begin{aligned}
-T &= \frac{\frac{2}{s}}{1+\frac{1}{s}+\frac{2}{s}} = \frac{2}{s+3}
+\left.\frac{\partial f}{\partial h}\right|_0 &= -\frac{k}{2A\sqrt{h_0}}, \qquad
+\left.\frac{\partial f}{\partial q}\right|_0 = \frac{1}{A}
 \end{aligned}
 \]
 
-Comprobación por reducción: el lazo interno da \(\frac{1/s}{1+1/s}=\frac{1}{s+1}\); el externo, \(\frac{2/(s+1)}{1+2/(s+1)}=\frac{2}{s+3}\). \(\checkmark\)
+Entonces
+
+\[
+\begin{aligned}
+\frac{d\Delta h}{dt} &= -\frac{k}{2A\sqrt{h_0}}\Delta h+\frac{1}{A}\Delta q \\
+\frac{\Delta H(s)}{\Delta Q(s)} &= \frac{1/A}{s+\frac{k}{2A\sqrt{h_0}}} = \frac{R}{RAs+1}
+\end{aligned}
+\]
+
+con \(R=\dfrac{2\sqrt{h_0}}{k}\) y \(\tau=RA=\dfrac{2A\sqrt{h_0}}{k}\).
+
+**Ejemplo resuelto.** \(A=1\,\text{m}^2\), \(k=0.5\,\text{m}^{5/2}/\text{s}\), \(h_0=4\,\text{m}\).
+
+\[
+\begin{aligned}
+\tau &= \frac{2(1)(2)}{0.5} = 8\,\text{s} \\
+G(s) &= \frac{1}{s+0.125}, \qquad G(0)=8
+\end{aligned}
+\]
+
+Un aumento de \(0.01\,\text{m}^3/\text{s}\) en el caudal sube el nivel, en régimen, \(0.08\,\text{m}\).
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-¿Qué bloque hay que añadir al mover un punto de derivación de antes a después de \(G\)?
+Linealiza \(f(x)=x^2\) alrededor de \(x_0=3\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Hay que añadir \(1/G\) en la rama derivada. Antes de mover, la rama lleva \(X\); después del bloque la señal es \(GX\), así que para recuperar \(X\) se multiplica por \(1/G\).
+\[
+\begin{aligned}
+f(3) &= 9, \qquad f'(3)=6 \\
+f(x) &\approx 9+6(x-3) = 6x-9
+\end{aligned}
+\]
+
+En \(x=3.1\), el modelo da \(9.6\); el valor real, \(9.61\). El error es \(0.01\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Escribe \(\Delta\) para dos lazos no tocantes \(L_1=-2/(s+1)\) y \(L_2=-3/(s+2)\).
+¿Por qué la linealización de \(\sqrt h\) no vale para \(h_0=0\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\Delta &= 1-(L_1+L_2)+L_1L_2 \\
-&= 1+\frac{2}{s+1}+\frac{3}{s+2}+\frac{6}{(s+1)(s+2)}
-\end{aligned}
-\]
-
-El producto aparece porque los lazos no comparten ningún nodo.
+Porque la derivada \(k/(2A\sqrt{h_0})\) tiende a infinito. En \(h=0\) la tangente es vertical: el sistema pierde sensibilidad finita y el modelo lineal no existe. Físicamente, el tanque vacío tarda mucho en empezar a llenarse.
 
 </details>
 
+### Tema 3: Péndulo y linealización alrededor de dos equilibrios
+
+La ecuación del péndulo es
+
+\[
+\begin{aligned}
+\ddot\theta+\frac{g}{L}\sin\theta &= 0
+\end{aligned}
+\]
+
+**Alrededor de \(\theta_0=0\)** (péndulo colgando). Con \(\sin\theta\approx\theta\):
+
+\[
+\begin{aligned}
+\ddot\theta+\frac{g}{L}\theta &= 0 \implies \omega_n=\sqrt{\frac{g}{L}}
+\end{aligned}
+\]
+
+Polos en \(\pm j\omega_n\): marginalmente estable, oscila sin decaer (sin fricción).
+
+**Alrededor de \(\theta_0=\pi\)** (péndulo invertido). Sea \(\theta=\pi+\Delta\theta\). Como \(\sin(\pi+\Delta\theta)\approx-\Delta\theta\):
+
+\[
+\begin{aligned}
+\Delta\ddot\theta-\frac{g}{L}\Delta\theta &= 0 \implies s^2-\frac{g}{L}=0 \implies s=\pm\sqrt{\frac{g}{L}}
+\end{aligned}
+\]
+
+Un polo positivo: **inestable**. Cualquier desviación crece. Por eso el péndulo invertido necesita control activo.
+
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-En el ejemplo resuelto, cambia \(H_2\) por \(3\). Calcula \(T(s)\) y sus polos.
+Para \(L=1\,\text{m}\), \(g=9.81\,\text{m/s}^2\), calcula la frecuencia de oscilación del péndulo colgando.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-T &= \frac{2/s}{1+1/s+6/s} = \frac{2}{s+7}
+\omega_n &= \sqrt{9.81} = 3.132\,\text{rad/s} \\
+f &= \frac{\omega_n}{2\pi} = 0.498\,\text{Hz}
 \end{aligned}
 \]
 
-Polo en \(s=-7\): más rápida que antes (el polo estaba en \(-3\)) y sin sobrepico.
+Periodo \(T=2\pi/\omega_n=2.006\,\text{s}\).
 
 </details>
 
 #### Ejercicio 4 (Nivel 2 · Aplicación)
 
-Para el lazo del ejemplo, añade una perturbación \(D\) que entra justo antes de \(G_2\). Halla \(Y/D\) con \(R=0\).
+Linealiza el tanque del ejemplo si el punto de operación sube a \(h_0=9\,\text{m}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(R=0\), el camino de \(D\) a \(Y\) es \(P_D=G_2\), y el lazo externo sigue siendo \(L_2=-G_1G_2H_2\):
-
 \[
 \begin{aligned}
-\frac{Y}{D} &= \frac{G_2}{1+G_2H_1+G_1G_2H_2}
+\tau &= \frac{2(1)(3)}{0.5} = 12\,\text{s} \\
+G(s) &= \frac{1}{s+1/12} = \frac{1}{s+0.0833}
 \end{aligned}
 \]
 
-La perturbación se atenúa por el mismo denominador que la referencia.
+Más nivel implica más presión de salida, pero también más volumen que llenar: \(\tau\) sube de \(8\) a \(12\,\text{s}\) y la respuesta es más lenta. La ganancia de continua sube de \(8\) a \(12\).
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Un diagrama tiene \(P_1=G_1G_2G_3\), \(L_1=-G_2H_1\), \(L_2=-G_3H_2\), y \(L_1,L_2\) no se tocan. Escribe \(T(s)\) y explica por qué aparece \(L_1L_2\).
+Un sistema tiene \(\dot x=-x^3+u\). Linealiza alrededor de \(x_0=1\), \(u_0=1\). ¿Es estable el modelo lineal?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-\Delta &= 1+G_2H_1+G_3H_2+G_2G_3H_1H_2 \\
-T &= \frac{G_1G_2G_3}{\Delta}
+f(x,u) &= -x^3+u \\
+\left.\frac{\partial f}{\partial x}\right|_{(1,1)} &= -3x^2\big|_{1} = -3, \qquad
+\left.\frac{\partial f}{\partial u}\right| = 1 \\
+\Delta\dot x &= -3\Delta x+\Delta u
 \end{aligned}
 \]
 
-\(L_1L_2\) aparece porque los dos lazos no comparten nodos: se pueden recorrer simultáneamente sin conflicto, y el determinante incluye ese producto con signo positivo.
+Polo en \(s=-3\): estable. Alrededor de \(x_0=1\) el sistema vuelve al equilibrio tras una perturbación pequeña.
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Nise, *Sistemas de control moderno*, Cap. 5.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Nise, *Sistemas de control moderno*, Cap. 2.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 5](/curso/control-1/5) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 8](/curso/control-1/8) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 7](/curso/control-1/7).
+Continúa ahora con el [Módulo 10](/curso/control-1/10).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Péndulo y linealización alrededor de dos equilibrios)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Péndulo y linealización alrededor de dos equilibrios**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+

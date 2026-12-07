@@ -40,7 +40,7 @@ export const OFFICIAL_LEARNING_PATHS: OfficialLearningPath[] = [
   { trackId: 'cloud', source: 'AWS, Microsoft Learn y Google Cloud Training', sourceUrl: 'https://aws.amazon.com/training/learn-about/' },
   { trackId: 'matematicas-base', source: 'OpenStax Precalculus & Linear Algebra', sourceUrl: 'https://openstax.org/details/books/precalculus-2e' },
   { trackId: 'calculo', source: 'OpenStax Calculus Volume 1', sourceUrl: 'https://openstax.org/details/books/calculus-volume-1' },
-  { trackId: 'circuitos-electronica', source: 'MIT OpenCourseWare — Circuits and Electronics', sourceUrl: 'https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/' },
+  { trackId: 'circuitos-i', source: 'MIT OpenCourseWare — Circuits and Electronics', sourceUrl: 'https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/' },
   { trackId: 'senales-sistemas', source: 'MIT OpenCourseWare — Signals and Systems', sourceUrl: 'https://ocw.mit.edu/resources/res-6-007-signals-and-systems-spring-2011/' },
   { trackId: 'control-1', source: 'Control Tutorials (Universidad de Michigan)', sourceUrl: 'https://ctms.engin.umich.edu/CTMS/index.php?aux=Home' },
 ];

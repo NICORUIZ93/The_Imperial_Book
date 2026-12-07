@@ -1,0 +1,50 @@
+# Módulo 3: Discretización (Euler, Tustin) y PID digital con Anti-Windup
+
+**Objetivo:** Aproximación hacia atrás, transformación bilineal de Tustin y algoritmo PID incremental/posicional con anti-windup.
+
+#### Problema de apertura
+Convierte un integrador \(K_i / s\) a ecuación en diferencias con Euler hacia atrás.
+
+#### Marco teórico y modelo mental
+La transformación bilineal (Tustin) \(s \approx \frac{2}{T_s}\frac{z-1}{z+1}\) mapea todo el semiplano izquierdo estable en el interior exacto del círculo unitario.
+
+### Tema 1: Discretización (Euler, Tustin) y PID digital con Anti-Windup · Aplicación · 2,5 h
+
+La transformación bilineal (Tustin) \(s \approx \frac{2}{T_s}\frac{z-1}{z+1}\) mapea todo el semiplano izquierdo estable en el interior exacto del círculo unitario.
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+**Paso 1:** Sustituye \(s \approx \frac{1 - z^{-1}}{T_s}\). **Paso 2:** \(U(z)/E(z) = \frac{K_i T_s}{1 - z^{-1}} \implies u[k] = u[k-1] + K_i T_s e[k]\).
+
+#### Práctica guiada (predice antes de desplegar)
+¿Por qué se congela la suma integral (*clamping*) cuando el actuador alcanza saturación?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Para evitar *windup integral*, impidiendo que el integrador acumule error inútil durante la saturación.
+
+</details>
+
+#### Detecta el error
+Un desarrollador cambia \(T_s\) en firmware sin reescalar los coeficientes integral y derivativo.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 2 · Aplicación)
+Resuelve el caso planteado en *Práctica guiada* para **Discretización (Euler, Tustin) y PID digital con Anti-Windup**.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Para evitar *windup integral*, impidiendo que el integrador acumule error inútil durante la saturación.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Explico **Discretización (Euler, Tustin) y PID digital con Anti-Windup** sin confundir dominio continuo y discreto? — Si fallas, relee *Marco teórico*.
+2. **Criterio 2:** ¿Reproduje el ejemplo paso a paso? — Si fallas, repite el *Procedimiento*.
+3. **Criterio 3:** ¿Corregí el error típico? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Discretización (Euler, Tustin) y PID digital con Anti-Windup** consolidado, avanzas al siguiente bloque de Control Digital y Moderno.

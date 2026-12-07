@@ -5,8 +5,8 @@
 > - **Resultado verificable:** Analizar sistemas LTI mediante convolución, **Transformada de Laplace**, Series/Transformada de Fourier y Transformada Z.
 > - **Qué NO cubre (Fuente Única de Verdad):** **Es dueño único de Transformada de Laplace (M5–M8).** No cubre diseño de controladores en lazo cerrado (`control-1`).
 
-**Vienes de:** [Circuitos y Electrónica, módulo 26](/curso/circuitos-electronica/26) — ya analizas circuitos en tiempo y frecuencia.
-**Necesitas:** Integrales impropias ([Cálculo, módulo 9](/curso/calculo/9)) y RMS ([Circuitos, módulo 16](/curso/circuitos-electronica/16)).
+**Vienes de:** [Circuitos y Electrónica, módulo 26](/curso/circuitos-ii/6) — ya analizas circuitos en tiempo y frecuencia.
+**Necesitas:** Integrales impropias ([Cálculo, módulo 9](/curso/calculo/9)) y RMS ([Circuitos, módulo 16](/curso/circuitos-ii/3)).
 **Al terminar podrás:**
 - Distinguir señales continuas, discretas, periódicas, pares e impares.
 - Calcular energía \(E\) y potencia media \(P\) de señales continuas y discretas.

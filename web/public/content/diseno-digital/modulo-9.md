@@ -1,0 +1,50 @@
+# Módulo 9: Síntesis, Análisis de Timing (Setup/Hold) y Testbench
+
+**Objetivo:** Restricciones de reloj, tiempos de establecimiento (*setup*) y retención (*hold*), metaestabilidad y simulación.
+
+#### Problema de apertura
+Si \(t_{cq}=2\,\text{ns}\), ruta combinacional \(t_{\text{comb}}=6\,\text{ns}\) y \(t_{su}=1\,\text{ns}\), ¿cuál es la frecuencia máxima \(f_{\max}\)?
+
+#### Marco teórico y modelo mental
+Para que un flip-flop capture datos sin metaestabilidad, la señal debe permanecer estable antes del flanco (**setup time** \(t_{su}\)) y después del flanco (**hold time** \(t_h\)). El periodo mínimo de reloj satisface \(T_{\text{clk}} \ge t_{cq} + t_{\text{comb}} + t_{su}\).
+
+### Tema 1: Síntesis, Análisis de Timing (Setup/Hold) y Testbench · Experto · 2,5 h
+
+Para que un flip-flop capture datos sin metaestabilidad, la señal debe permanecer estable antes del flanco (**setup time** \(t_{su}\)) y después del flanco (**hold time** \(t_h\)). El periodo mínimo de reloj satisface \(T_{\text{clk}} \ge t_{cq} + t_{\text{comb}} + t_{su}\).
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+**Paso 1:** \(T_{\min} = 2 + 6 + 1 = 9\,\text{ns}\). **Paso 2:** \(f_{\max} = 1 / 9\,\text{ns} \approx \mathbf{111.1\,\text{MHz}}\).
+
+#### Práctica guiada (predice antes de desplegar)
+¿Qué hace un *testbench* en Verilog/SystemVerilog?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Genera estímulos (`clk`, `rst`, entradas) y verifica salidas en simulación antes de programar la FPGA real.
+
+</details>
+
+#### Detecta el error
+Un ingeniero ignora violaciones de *setup time* en síntesis y el circuito falla aleatoriamente al calentarse el chip.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 2 · Integración)
+Resuelve el caso planteado en *Práctica guiada* para **Síntesis, Análisis de Timing (Setup/Hold) y Testbench**.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Genera estímulos (`clk`, `rst`, entradas) y verifica salidas en simulación antes de programar la FPGA real.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Explico **Síntesis, Análisis de Timing (Setup/Hold) y Testbench** sin confundir ejecución secuencial con hardware paralelo? — Si fallas, relee *Marco teórico*.
+2. **Criterio 2:** ¿Reproduje el ejemplo sin errores de sintaxis/timing? — Si fallas, repite el *Procedimiento*.
+3. **Criterio 3:** ¿Detecté el error típico? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Síntesis, Análisis de Timing (Setup/Hold) y Testbench** dominado, continúas hacia sistemas embebidos y hardware programable.

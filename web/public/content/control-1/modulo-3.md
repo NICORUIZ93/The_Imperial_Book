@@ -1,244 +1,191 @@
-# Módulo 3: Transformada inversa
+# Módulo 3: Reducción de diagramas de bloques y regla de Mason
 
-Antitransformar es volver de \(Y(s)\) a \(y(t)\). Aquí deduces por qué funcionan las fracciones parciales y resuelves los tres casos que aparecen en control.
+Vas a mover bloques sin cambiar la función de transferencia y a resolver cualquier diagrama con la regla de Mason, incluidos los lazos que no se tocan.
 
-**Objetivo:** Descomponer funciones racionales propias en fracciones simples (polos reales, repetidos y complejos conjugados) para recuperar \(f(t)\).
+**Objetivo:** Simplificar diagramas de bloques acoplados y aplicar la fórmula de ganancia de Mason en gráficos de flujo de señal sin errores de signo.
 
 #### Problema de apertura
-Obtuviste la salida en Laplace \(Y(s) = \frac{10(s+2)}{s(s+1)^2(s^2+4s+13)}\). El sistema tiene un polo en el origen, un polo doble y un par complejo: ¿cómo evitas el error típico de olvidar términos al descomponer en fracciones parciales?
+Cuando un diagrama tiene tres lazos traslapados y dos trayectorias directas, mover puntos de suma a mano se vuelve propenso a errores. ¿Cómo garantizas que ningún lazo ni término de acoplamiento quede fuera del denominador?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Transformada inversa**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Reducción de diagramas de bloques y regla de Mason**.
 
-### Tema 1: Polos reales distintos y el método del tapado
+### Tema 1: Reglas para mover bloques
 
-Para una función racional propia con polos distintos,
+Mover un bloque cambia el dibujo, no la relación entre señales. Las dos reglas que más se usan:
 
-\[
-\begin{aligned}
-F(s) &= \frac{N(s)}{(s+a)(s+b)} = \frac{A}{s+a} + \frac{B}{s+b}
-\end{aligned}
-\]
-
-**De dónde sale el tapado.** Multiplica todo por \((s+a)\):
+**Mover un punto de derivación (takeoff).** Si la señal se toma antes de \(G\) y se quiere tomar después, hay que dividir por \(G\) en la rama derivada:
 
 \[
 \begin{aligned}
-(s+a)F(s) &= A + \frac{B(s+a)}{s+b}
+Y &= GX, \qquad \text{rama derivada antes: } X = \frac{Y}{G}
 \end{aligned}
 \]
 
-Al evaluar en \(s=-a\), el segundo término se anula y queda \(A=(s+a)F(s)\big|_{s=-a}\). Lo mismo para \(B\). Por eso se tapa el factor y se evalúa el resto.
-
-Cada término se antitransforma con la tabla:
+**Mover un punto de suma.** Si una suma está antes de \(G\) y se quiere después, hay que multiplicar la entrada sumada por \(G\):
 
 \[
 \begin{aligned}
-\frac{1}{s+a} &\longleftrightarrow e^{-at}, \qquad \frac{1}{s} \longleftrightarrow 1
+G(X+Z) &= GX+GZ
 \end{aligned}
 \]
 
-**Ejemplo resuelto.** Antitransforma \(F(s)=\dfrac{6}{s(s+3)}\).
+**Regla de signos en lazos.** La realimentación negativa aporta un signo menos al lazo: \(L=-GH\). Si se invierte una resta por una suma, cambia el signo del lazo y con él todo el denominador.
+
+![Diagrama de bloques de un lazo cerrado](/content/figures/control-1/lazo-cerrado.svg)
+
+#### Procedimiento y ejemplo resuelto paso a paso (Reglas para mover bloques)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Reglas para mover bloques**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
+### Tema 2: Grafos de flujo de señal
+
+**Fundamento teórico:** En **Grafos de flujo de señal**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
+Un grafo de flujo representa las mismas ecuaciones que el diagrama, pero sin bloques: nodos (señales) y ramas (transmitancias).
+
+- **Camino directo \(P_k\):** va de la entrada a la salida sin repetir nodos.
+- **Lazo \(L_i\):** camino cerrado que no repite nodos.
+- **Lazos que se tocan:** comparten al menos un nodo. Si no comparten ninguno, son **no tocantes**.
+
+**Ejemplo.** Un lazo \(L_1=-G_2H_1\) alrededor de \(G_2\) y un lazo \(L_2=-G_1G_2H_2\) alrededor de toda la cadena comparten el nodo de salida de \(G_2\): se tocan.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Grafos de flujo de señal)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Grafos de flujo de señal**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
+### Tema 3: Regla de Mason
+
+La ganancia de entrada a salida es
 
 \[
 \begin{aligned}
-F(s) &= \frac{A}{s} + \frac{B}{s+3} \\
-A &= \left.\frac{6}{s+3}\right|_{s=0} = 2, \qquad
-B = \left.\frac{6}{s}\right|_{s=-3} = -2 \\
-F(s) &= \frac{2}{s} - \frac{2}{s+3} \implies f(t) = 2 - 2e^{-3t}, \quad t\ge0
+T &= \frac{1}{\Delta}\sum_k P_k\Delta_k \\
+\Delta &= 1-\sum_i L_i+\sum_{i<j}L_iL_j-\sum_{i<j<k}L_iL_jL_k+\cdots
 \end{aligned}
 \]
 
-Comprobación: \(f(0)=0\) y \(f(\infty)=2\). El valor final también sale de \(\lim_{s\to0}sF(s)=6/3=2\).
+**De dónde sale.** Es la solución de Cramer del sistema lineal de nodos. El determinante \(\Delta\) acumula todos los caminos cerrados; el signo alterna porque cada lazo aporta un signo menos. \(\Delta_k\) es el determinante que queda al eliminar los lazos que tocan el camino \(P_k\).
+
+**Ejemplo resuelto.** Cadena \(G_1\to G_2\), con realimentación interna \(H_1\) alrededor de \(G_2\) y realimentación externa \(H_2\) alrededor de \(G_1G_2\).
+
+\[
+\begin{aligned}
+P_1 &= G_1G_2 \\
+L_1 &= -G_2H_1, \qquad L_2 = -G_1G_2H_2 \\
+\Delta &= 1+G_2H_1+G_1G_2H_2 \quad (\text{se tocan: no hay producto}) \\
+\Delta_1 &= 1 \\
+T &= \frac{G_1G_2}{1+G_2H_1+G_1G_2H_2}
+\end{aligned}
+\]
+
+Con \(G_1=2\), \(G_2=\frac{1}{s}\), \(H_1=H_2=1\):
+
+\[
+\begin{aligned}
+T &= \frac{\frac{2}{s}}{1+\frac{1}{s}+\frac{2}{s}} = \frac{2}{s+3}
+\end{aligned}
+\]
+
+Comprobación por reducción: el lazo interno da \(\frac{1/s}{1+1/s}=\frac{1}{s+1}\); el externo, \(\frac{2/(s+1)}{1+2/(s+1)}=\frac{2}{s+3}\). \(\checkmark\)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Antitransforma \(F(s)=\dfrac{5}{s(s+5)}\).
+¿Qué bloque hay que añadir al mover un punto de derivación de antes a después de \(G\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-F(s) &= \frac{1}{s} - \frac{1}{s+5} \implies f(t) = 1 - e^{-5t}
-\end{aligned}
-\]
+Hay que añadir \(1/G\) en la rama derivada. Antes de mover, la rama lleva \(X\); después del bloque la señal es \(GX\), así que para recuperar \(X\) se multiplica por \(1/G\).
 
 </details>
-
-### Tema 2: Polos repetidos
-
-Si el polo \(s=-a\) aparece dos veces,
-
-\[
-\begin{aligned}
-F(s) &= \frac{N(s)}{(s+a)^2} = \frac{A}{s+a} + \frac{B}{(s+a)^2}
-\end{aligned}
-\]
-
-El coeficiente del término de mayor potencia sale tapando:
-
-\[
-\begin{aligned}
-B &= (s+a)^2F(s)\big|_{s=-a}
-\end{aligned}
-\]
-
-Para \(A\) hay que derivar, porque al multiplicar por \((s+a)\) queda \(A + B/(s+a)\), que ya no se puede evaluar en \(s=-a\):
-
-\[
-\begin{aligned}
-A &= \frac{d}{ds}\left[(s+a)^2F(s)\right]_{s=-a}
-\end{aligned}
-\]
-
-Cada término tiene su antitransformada:
-
-\[
-\begin{aligned}
-\frac{1}{(s+a)^2} &\longleftrightarrow t\,e^{-at}
-\end{aligned}
-\]
-
-**Ejemplo resuelto.** Antitransforma \(F(s)=\dfrac{9}{s(s+3)^2}\).
-
-\[
-\begin{aligned}
-F(s) &= \frac{A}{s} + \frac{B}{s+3} + \frac{C}{(s+3)^2} \\
-A &= \left.\frac{9}{(s+3)^2}\right|_{s=0} = 1 \\
-C &= \left.\frac{9}{s}\right|_{s=-3} = -3 \\
-B &= \frac{d}{ds}\left[\frac{9}{s}\right]_{s=-3} = -\frac{9}{s^2}\bigg|_{s=-3} = -1 \\
-f(t) &= 1 - e^{-3t} - 3t\,e^{-3t}
-\end{aligned}
-\]
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Antitransforma \(F(s)=\dfrac{4}{(s+2)^2}\).
+Escribe \(\Delta\) para dos lazos no tocantes \(L_1=-2/(s+1)\) y \(L_2=-3/(s+2)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-F(s) &= 4\cdot\frac{1}{(s+2)^2} \implies f(t) = 4t\,e^{-2t}
+\Delta &= 1-(L_1+L_2)+L_1L_2 \\
+&= 1+\frac{2}{s+1}+\frac{3}{s+2}+\frac{6}{(s+1)(s+2)}
 \end{aligned}
 \]
+
+El producto aparece porque los lazos no comparten ningún nodo.
 
 </details>
-
-### Tema 3: Polos complejos: completar el cuadrado
-
-**Fundamento teórico:** En **Polos complejos: completar el cuadrado**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-Si el denominador tiene polos complejos, se escribe como un cuadrado más una constante:
-
-\[
-\begin{aligned}
-s^2+2\sigma s+\sigma^2+\omega^2 &= (s+\sigma)^2+\omega^2
-\end{aligned}
-\]
-
-y se usan las transformadas
-
-\[
-\begin{aligned}
-\frac{\omega}{(s+\sigma)^2+\omega^2} &\longleftrightarrow e^{-\sigma t}\sin\omega t \\
-\frac{s+\sigma}{(s+\sigma)^2+\omega^2} &\longleftrightarrow e^{-\sigma t}\cos\omega t
-\end{aligned}
-\]
-
-**Ejemplo resuelto.** Antitransforma \(F(s)=\dfrac{20}{s^2+4s+20}\).
-
-\[
-\begin{aligned}
-s^2+4s+20 &= (s+2)^2+16 \\
-F(s) &= \frac{20}{(s+2)^2+4^2} = 5\cdot\frac{4}{(s+2)^2+4^2} \\
-f(t) &= 5e^{-2t}\sin 4t
-\end{aligned}
-\]
-
-El \(5\) sale de \(20/4\): el numerador debe quedar igual al \(\omega\) de la tabla, no a \(\omega^2\).
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Antitransforma \(F(s)=\dfrac{10}{s^2+6s+25}\).
+En el ejemplo resuelto, cambia \(H_2\) por \(3\). Calcula \(T(s)\) y sus polos.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-s^2+6s+25 &= (s+3)^2+16 \\
-F(s) &= \frac{10}{(s+3)^2+4^2} = 2.5\cdot\frac{4}{(s+3)^2+4^2} \\
-f(t) &= 2.5e^{-3t}\sin 4t
+T &= \frac{2/s}{1+1/s+6/s} = \frac{2}{s+7}
 \end{aligned}
 \]
+
+Polo en \(s=-7\): más rápida que antes (el polo estaba en \(-3\)) y sin sobrepico.
 
 </details>
 
-### Tema 4: Resolver una ecuación diferencial completa
-
-El procedimiento es siempre el mismo: transformar, despejar \(Y(s)\), fracciones parciales y antitransformar.
-
-**Ejemplo resuelto.** Resuelve \(\dot y+2y=4\) con \(y(0)=0\).
-
-\[
-\begin{aligned}
-sY(s)-0+2Y(s) &= \frac{4}{s} \\
-(s+2)Y(s) &= \frac{4}{s} \\
-Y(s) &= \frac{4}{s(s+2)} = \frac{2}{s} - \frac{2}{s+2} \\
-y(t) &= 2\left(1-e^{-2t}\right)
-\end{aligned}
-\]
-
-Comprobación: \(y(0)=0\), \(\dot y=4e^{-2t}\), y \(\dot y+2y=4e^{-2t}+4-4e^{-2t}=4\). \(\checkmark\)
-
 #### Ejercicio 4 (Nivel 2 · Aplicación)
 
-Resuelve \(\ddot y+3\dot y+2y=0\) con \(y(0)=0\), \(\dot y(0)=2\).
+Para el lazo del ejemplo, añade una perturbación \(D\) que entra justo antes de \(G_2\). Halla \(Y/D\) con \(R=0\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+Con \(R=0\), el camino de \(D\) a \(Y\) es \(P_D=G_2\), y el lazo externo sigue siendo \(L_2=-G_1G_2H_2\):
+
 \[
 \begin{aligned}
-s^2Y-2+3sY+2Y &= 0 \implies Y(s) = \frac{2}{(s+1)(s+2)} \\
-Y(s) &= \frac{2}{s+1} - \frac{2}{s+2} \\
-y(t) &= 2e^{-t} - 2e^{-2t}
+\frac{Y}{D} &= \frac{G_2}{1+G_2H_1+G_1G_2H_2}
 \end{aligned}
 \]
 
-Verificación: \(y(0)=0\), \(\dot y(0)=2\). \(\checkmark\)
+La perturbación se atenúa por el mismo denominador que la referencia.
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Resuelve \(\ddot y+2\dot y+5y=0\) con \(y(0)=1\), \(\dot y(0)=0\).
+Un diagrama tiene \(P_1=G_1G_2G_3\), \(L_1=-G_2H_1\), \(L_2=-G_3H_2\), y \(L_1,L_2\) no se tocan. Escribe \(T(s)\) y explica por qué aparece \(L_1L_2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-s^2Y-s+2(sY-1)+5Y &= 0 \\
-(s^2+2s+5)Y &= s+2 \\
-Y(s) &= \frac{s+2}{(s+1)^2+4} = \frac{s+1}{(s+1)^2+4} + \frac{1}{2}\cdot\frac{2}{(s+1)^2+4} \\
-y(t) &= e^{-t}\cos 2t + \frac{1}{2}e^{-t}\sin 2t
+\Delta &= 1+G_2H_1+G_3H_2+G_2G_3H_1H_2 \\
+T &= \frac{G_1G_2G_3}{\Delta}
 \end{aligned}
 \]
 
-Comprobación: \(y(0)=1\). \(\checkmark\) El sistema es estable (parte real \(-1\)) y subamortiguado.
+\(L_1L_2\) aparece porque los dos lazos no comparten nodos: se pueden recorrer simultáneamente sin conflicto, y el determinante incluye ese producto con signo positivo.
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 2; Nise, *Sistemas de control moderno*, Cap. 2.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Nise, *Sistemas de control moderno*, Cap. 5.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 2](/curso/control-1/2) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 5](/curso/control-1/5) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 4](/curso/control-1/4).
+Continúa ahora con el [Módulo 7](/curso/control-1/7).

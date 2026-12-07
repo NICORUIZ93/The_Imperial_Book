@@ -1,102 +1,48 @@
-# Módulo 12: Sistemas de segundo orden
+# Módulo 12: Plano s, estabilidad y zona de diseño
 
-Vas a deducir de dónde salen \(M_p\), \(t_p\), \(t_s\) y \(t_r\), y a diseñar un segundo orden a partir de las especificaciones del examen.
+Vas a deducir de dónde salen \(\zeta\), \(\omega_n\), \(M_p\), \(t_s\) y \(t_p\) desde la respuesta de segundo orden, y a dibujar la zona donde el sistema cumple un pliego.
 
-**Objetivo:** Relacionar los parámetros \(\zeta\) y \(\omega_n\) de un sistema de segundo orden con el sobreimpulso \(M_p\), tiempo pico \(t_p\) y tiempo de establecimiento \(t_s\).
+**Objetivo:** Traducir especificaciones de desempeño temporal (\(M_p\), \(t_s\), \(t_p\)) en regiones permitidas en el plano complejo \(s\).
 
 #### Problema de apertura
-El pliego técnico de un dron exige sobreimpulso menor al \(10\%\) y tiempo de establecimiento al \(2\%\) menor a \(1.5\,\text{s}\). ¿En qué región exacta del plano \(s\) debes ubicar sus polos dominantes?
+Antes de mover una sola ganancia, necesitas dibujar en el plano \(s\) la zona donde deben caer los polos cerrados para garantizar simultáneamente \(M_p \le 15\%\) y \(t_s \le 2\,\text{s}\).
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas de segundo orden**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Plano s, estabilidad y zona de diseño**.
 
-### Tema 1: Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)
+### Tema 1: Geometría de un polo en el plano s
 
-**Fundamento teórico:** En **Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-Un segundo orden se normaliza así:
+**La ecuación de segundo orden.** Un sistema subamortiguado tiene la forma estándar:
 
 \[
 \begin{aligned}
-G(s) &= \frac{K\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}
+G(s) &= \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}, \qquad 0<\zeta<1
 \end{aligned}
 \]
 
-- \(K=G(0)\): ganancia de continua.
-- \(\omega_n\): frecuencia natural (rad/s), la distancia del polo al origen.
-- \(\zeta\): amortiguamiento, adimensional.
-
-Los polos salen de la fórmula cuadrática:
+Sus polos salen de la fórmula cuadrática:
 
 \[
 \begin{aligned}
-s_{1,2} &= -\zeta\omega_n \pm j\omega_n\sqrt{1-\zeta^2}
+s_{1,2} &= -\zeta\omega_n \pm j\omega_n\sqrt{1-\zeta^2} = \sigma \pm j\omega_d
 \end{aligned}
 \]
 
-**Cómo normalizar.** Para \(G(s)=\dfrac{100}{s^2+10s+100}\), se divide el denominador por 100 para que el término independiente sea 1:
+**Lectura geométrica.**
+- Distancia al origen: \(|s|=\omega_n\) (frecuencia natural).
+- Parte real: \(\sigma=-\zeta\omega_n\) (rapidez de decaimiento).
+- Parte imaginaria: \(\omega_d=\omega_n\sqrt{1-\zeta^2}\) (frecuencia de oscilación).
+- Ángulo desde el eje real negativo: \(\cos\theta=\zeta\).
+
+**De dónde sale el sobrepico \(M_p\).** La respuesta al escalón es
 
 \[
 \begin{aligned}
-G(s) &= \frac{100}{100\left(\frac{s^2}{100}+\frac{10}{100}s+1\right)} = \frac{1}{\frac{s^2}{100}+0.1s+1}
+y(t) &= 1 - e^{-\zeta\omega_n t}\left[\cos\omega_d t + \frac{\zeta}{\sqrt{1-\zeta^2}}\sin\omega_d t\right]
 \end{aligned}
 \]
 
-Comparando: \(\omega_n^2=100 \implies \omega_n=10\); \(2\zeta\omega_n=10 \implies \zeta=0.5\).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Forma estándar: \(K\), \(\omega_n\) y \(\zeta\))
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 2: Los cuatro casos según \(\zeta\)
-
-**Fundamento teórico:** En **Los cuatro casos según \(\zeta\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-| \(\zeta\) | Polos | Respuesta |
-|---|---|---|
-| \(\zeta=0\) | \(\pm j\omega_n\) | Oscila sin decaer (marginal) |
-| \(0<\zeta<1\) | complejos conjugados | Subamortiguada: sobrepico y oscilación |
-| \(\zeta=1\) | reales iguales \(-\omega_n\) | Crítica: la más rápida sin sobrepico |
-| \(\zeta>1\) | reales distintos | Sobreamortiguada: lenta, sin oscilar |
-
-**Por qué el caso crítico es el límite.** Para \(\zeta<1\) hay oscilación; para \(\zeta>1\), dos exponenciales de distinta velocidad. En \(\zeta=1\) se funden en una sola \(e^{-\omega_n t}(1+\omega_n t)\).
-
-![Respuesta al escalón para distintos valores de \(\zeta\)](/content/figures/control-1/segundo-orden-zetas.svg)
-
-[Simulador: mueve \(\zeta\) y \(\omega_n\) y observa el escalón (Pestaña 2)](/visuals/temas/ingenieria/control-lab.html)
-
-#### Procedimiento y ejemplo resuelto paso a paso (Los cuatro casos según \(\zeta\))
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Los cuatro casos según \(\zeta\)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 3: Fórmulas del caso subamortiguado
-
-La respuesta al escalón unitario, con \(K=1\), es
-
-\[
-\begin{aligned}
-y(t) &= 1-\frac{e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}}\sin\left(\omega_d t+\varphi\right), \qquad
-\omega_d=\omega_n\sqrt{1-\zeta^2}, \quad \varphi=\arccos\zeta
-\end{aligned}
-\]
-
-**Sobrepico \(M_p\).** El máximo ocurre cuando la derivada se anula por primera vez:
-
-\[
-\begin{aligned}
-\frac{dy}{dt}=0 &\implies \omega_d t=\pi \implies t_p=\frac{\pi}{\omega_d}
-\end{aligned}
-\]
-
-Sustituyendo \(t_p\) en \(y(t)\) y simplificando:
+El máximo ocurre en \(t_p=\pi/\omega_d\). Sustituyendo y simplificando:
 
 \[
 \begin{aligned}
@@ -104,140 +50,159 @@ M_p &= e^{-\pi\zeta/\sqrt{1-\zeta^2}}
 \end{aligned}
 \]
 
-\(M_p\) solo depende de \(\zeta\), no de \(\omega_n\). Es un porcentaje sobre el valor final.
-
-**Tiempo de establecimiento \(t_s\) (criterio del 2%).** La envolvente es \(e^{-\zeta\omega_n t}\). Se pide que baje a 0.02:
+**De dónde sale \(t_s\).** La envolvente del transitorio es \(e^{-\zeta\omega_n t}=e^{-|\sigma|t}\). Se considera establecido cuando la envolvente baja al 2% (criterio habitual):
 
 \[
 \begin{aligned}
-e^{-\zeta\omega_n t_s} &= 0.02 \implies \zeta\omega_n t_s=\ln 50 \approx 3.912 \implies t_s\approx\frac{4}{\zeta\omega_n}
+e^{-|\sigma|t_s} &= 0.02 \implies |\sigma|t_s = \ln 50 \approx 3.91 \implies t_s \approx \frac{4}{|\sigma|}
 \end{aligned}
 \]
 
-**Tiempo de subida \(t_r\) (0 al 100%).** Ocurre en el primer cruce de \(y=1\):
+**De dónde sale \(t_p\).** El pico ocurre cuando la derivada de \(y(t)\) se anula, es decir, cuando \(\sin(\omega_d t)=0\) por primera vez después de \(t=0\):
 
 \[
 \begin{aligned}
-t_r &= \frac{\pi-\varphi}{\omega_d}
+\omega_d t_p &= \pi \implies t_p = \frac{\pi}{\omega_d}
 \end{aligned}
 \]
 
-**Ejemplo resuelto.** \(G(s)=\dfrac{100}{s^2+10s+100}\). Ya se obtuvo \(\omega_n=10\), \(\zeta=0.5\).
+**Ejemplo resuelto.** Para polos en \(-3\pm4j\): \(\omega_n=5\), \(\zeta=3/5=0.6\), \(\omega_d=4\).
 
 \[
 \begin{aligned}
-\omega_d &= 10\sqrt{1-0.25}=8.660 \\
-M_p &= e^{-\pi(0.5)/\sqrt{0.75}} = e^{-1.814} = 0.163 = 16.3\% \\
-t_p &= \frac{\pi}{8.660}=0.363\,\text{s}, \qquad t_s\approx\frac{4}{5}=0.8\,\text{s} \\
-t_r &= \frac{\pi-\arccos(0.5)}{8.660} = \frac{3.1416-1.0472}{8.660}=0.242\,\text{s}
+M_p &= e^{-\pi(0.6)/\sqrt{1-0.36}} = e^{-2.356} = 0.0948 = 9.48\% \\
+t_s &\approx \frac{4}{3} = 1.333\,\text{s}, \qquad t_p = \frac{\pi}{4} = 0.785\,\text{s}
 \end{aligned}
 \]
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Para \(G(s)=\dfrac{25}{s^2+4s+25}\), halla \(\omega_n\), \(\zeta\) y clasifica el caso.
+Polos en \(-2\pm j3\). Halla \(\omega_n\), \(\zeta\), \(M_p\), \(t_s\), \(t_p\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-\omega_n &= 5, \qquad 2\zeta\omega_n=4 \implies \zeta=0.4
+\omega_n &= \sqrt{2^2+3^2} = \sqrt{13} = 3.606 \\
+\zeta &= \frac{2}{3.606} = 0.5547 \\
+M_p &= e^{-\pi(0.5547)/\sqrt{1-0.3077}} = e^{-2.094} = 0.1233 = 12.33\% \\
+t_s &\approx \frac{4}{2} = 2\,\text{s}, \qquad t_p = \frac{\pi}{3} = 1.047\,\text{s}
 \end{aligned}
 \]
 
-Subamortiguado (\(0<\zeta<1\)).
-
 </details>
+
+### Tema 2: Estabilidad según la posición de los polos
+
+**Criterio.** Un sistema LTI es estable si **todos** sus polos tienen parte real negativa (semiplano izquierdo). Si algún polo tiene parte real positiva, el modo crece sin límite (inestable). Si hay polos en el eje imaginario, el sistema es marginal (oscila sin crecer ni decaer, o queda constante).
+
+\[
+\begin{aligned}
+\operatorname{Re}(s_i) < 0\;\forall i &\implies \text{estable} \\
+\operatorname{Re}(s_i) > 0\;\text{para algún }i &\implies \text{inestable} \\
+\operatorname{Re}(s_i) = 0\;\text{sin parte real positiva} &\implies \text{marginal}
+\end{aligned}
+\]
+
+**Por qué.** Cada polo \(s_i\) aporta un término \(e^{s_i t}=e^{\sigma_i t}e^{j\omega_i t}\). Si \(\sigma_i<0\), decae; si \(\sigma_i>0\), crece; si \(\sigma_i=0\), oscila o se mantiene.
+
+**Ejemplo resuelto.** \(G(s)=\frac{10}{(s+1)(s-2)}\). Polos en \(-1\) y \(+2\). El polo \(+2\) aporta \(e^{2t}\), que crece: **inestable**.
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Calcula \(M_p\) y \(t_p\) del ejercicio anterior.
+Clasifica: (a) \(s=-1\pm j2\), (b) \(s=0,\,-3\), (c) \(s=1\pm j\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-M_p &= e^{-\pi(0.4)/\sqrt{0.84}} = e^{-1.371}=0.254=25.4\% \\
-\omega_d &= 5\sqrt{0.84}=4.583, \qquad t_p=\frac{\pi}{4.583}=0.686\,\text{s}
+&\text{(a) } \operatorname{Re}=-1<0 \implies \text{estable} \\
+&\text{(b) polo en }0 \implies \text{marginal} \\
+&\text{(c) } \operatorname{Re}=1>0 \implies \text{inestable}
 \end{aligned}
 \]
 
 </details>
 
-### Tema 4: De las especificaciones a la función de transferencia
+### Tema 3: La zona de diseño
 
-El procedimiento inverso:
+**Cómo se traduce un pliego en una región del plano s.**
 
-1. De \(M_p\), despejar \(\zeta\).
-2. De \(t_s\), despejar \(\zeta\omega_n\) y luego \(\omega_n\).
-3. Armar el denominador \(s^2+2\zeta\omega_n s+\omega_n^2\).
-4. El numerador es \(K\omega_n^2\); si se pide ganancia unitaria, \(K=1\).
+| Especificación | Frontera en el plano \(s\) |
+|---|---|
+| \(M_p \le M_{p,\max}\) | Sector: \(\zeta \ge \zeta_{\min}\) (rayos desde el origen) |
+| \(t_s \le t_{s,\max}\) | Franja: \(\sigma \le -4/t_{s,\max}\) (vertical a la izquierda) |
+| \(t_p \le t_{p,\max}\) | \(\omega_d \ge \pi/t_{p,\max}\) (horizontal) |
+| \(\omega_n \le \omega_{n,\max}\) | Círculo: \(|s| \le \omega_{n,\max}\) |
 
-**De \(M_p\) a \(\zeta\).**
+La zona de diseño es la **intersección** de todas las regiones. Si no existe intersección, el pliego es imposible con ese sistema y hay que cambiar la planta o el controlador.
 
-\[
-\begin{aligned}
-M_p &= e^{-\pi\zeta/\sqrt{1-\zeta^2}} \implies \ln M_p = -\frac{\pi\zeta}{\sqrt{1-\zeta^2}} \\
-\zeta &= \frac{|\ln M_p|}{\sqrt{\pi^2+\ln^2 M_p}}
-\end{aligned}
-\]
-
-**Ejemplo resuelto.** Diseña \(G(s)\) con \(M_p=10\%\) y \(t_s=2\,\text{s}\) (criterio 2%).
+**Ejemplo resuelto.** Pliego: \(M_p\le10\%\) y \(t_s\le1\,\text{s}\).
 
 \[
 \begin{aligned}
-\zeta &= \frac{2.3026}{\sqrt{9.8696+5.302}} = \frac{2.3026}{3.897}=0.591 \\
-\zeta\omega_n &= \frac{4}{2}=2 \implies \omega_n=\frac{2}{0.591}=3.384 \\
-\omega_n^2 &= 11.45, \qquad 2\zeta\omega_n=4 \\
-G(s) &= \frac{11.45}{s^2+4s+11.45}
+M_p &= 0.10 \implies \zeta \ge 0.591 \quad (\text{resolviendo } e^{-\pi\zeta/\sqrt{1-\zeta^2}}=0.10) \\
+t_s &\le 1 \implies |\sigma| \ge 4 \implies \sigma \le -4
 \end{aligned}
 \]
+
+Zona: sector de \(\zeta\ge0.591\) a la izquierda de la vertical \(\sigma=-4\).
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\).
+¿Cumple el par \(-3\pm4j\) el pliego \(M_p\le12\%\), \(t_s\le1.5\,\text{s}\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-\zeta &= \frac{2.9957}{\sqrt{9.8696+8.974}} = \frac{2.9957}{4.342}=0.690 \\
-\zeta\omega_n &= 4 \implies \omega_n=5.797, \quad \omega_n^2=33.61 \\
-G(s) &= \frac{33.61}{s^2+8s+33.61}
+M_p &= 9.48\% \le 12\% \;\checkmark \\
+t_s &= 1.333\,\text{s} \le 1.5\,\text{s} \;\checkmark
 \end{aligned}
 \]
+
+Cumple ambos.
 
 </details>
 
 #### Ejercicio 4 (Nivel 2 · Aplicación)
 
-¿Qué \(\zeta\) da \(M_p=0\%\)? ¿Y \(M_p=100\%\)?
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-\(M_p=0\) exige \(\zeta\ge1\) (sin sobrepico). \(M_p=100\%\) exige \(e^{-\pi\zeta/\sqrt{1-\zeta^2}}=1\), es decir, \(\zeta=0\): oscilación sostenida.
-
-</details>
-
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
-
-Para \(G(s)=\dfrac{K}{s(s+2)}\) en lazo cerrado unitario, halla \(K\) para \(\zeta=0.5\) y calcula \(M_p\), \(t_p\) y \(t_s\).
+Halla la zona para \(M_p\le5\%\) y \(t_s\le2\,\text{s}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-T(s) &= \frac{K}{s^2+2s+K} \implies \omega_n=\sqrt K, \quad \zeta=\frac{1}{\sqrt K} \\
-\zeta=0.5 &\implies \sqrt K=2 \implies K=4 \\
-\omega_n &= 2, \quad \omega_d=2\sqrt{0.75}=1.732 \\
-M_p &= 16.3\%, \qquad t_p=\frac{\pi}{1.732}=1.814\,\text{s}, \qquad t_s=\frac{4}{1}=4\,\text{s}
+M_p &= 0.05 \implies \zeta \ge 0.690 \\
+t_s &\le 2 \implies |\sigma| \ge 2 \implies \sigma \le -2
 \end{aligned}
 \]
+
+Zona: sector \(\zeta\ge0.69\) a la izquierda de \(\sigma=-2\).
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Un sistema tiene \(G(s)=\frac{K}{s(s+2)}\). Para \(K=8\), halla los polos, clasifica la estabilidad y calcula \(M_p\) y \(t_s\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+s^2+2s+8 &= 0 \implies s = \frac{-2\pm\sqrt{4-32}}{2} = -1\pm j\sqrt{7} \\
+\omega_n &= \sqrt{8} = 2.828, \qquad \zeta = \frac{1}{2.828} = 0.3536 \\
+M_p &= e^{-\pi(0.3536)/\sqrt{1-0.125}} = e^{-1.188} = 0.305 = 30.5\% \\
+t_s &\approx \frac{4}{1} = 4\,\text{s}
+\end{aligned}
+\]
+
+Polos con parte real \(-1<0\): estable, pero con sobrepico alto (30.5%).
 
 </details>
 
@@ -245,8 +210,8 @@ M_p &= 16.3\%, \qquad t_p=\frac{\pi}{1.732}=1.814\,\text{s}, \qquad t_s=\frac{4}
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 11](/curso/control-1/11) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 15](/curso/control-1/15) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 13](/curso/control-1/13).
+Continúa ahora con el [Módulo 17](/curso/control-1/17).

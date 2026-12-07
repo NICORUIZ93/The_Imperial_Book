@@ -1,0 +1,52 @@
+# Módulo 1: Muestreo, retención ZOH y función de transferencia discreta G(z)
+
+**Objetivo:** Relación \(z = e^{sT_s}\), retenedor de orden cero (ZOH) y obtención exacta de \(G(z)\).
+
+#### Problema de apertura
+Calcula \(G(z)\) con ZOH para una planta integradora \(G_p(s) = 1/s\) con periodo \(T_s\).
+
+#### Marco teórico y modelo mental
+Un DAC mantiene constante cada muestra durante un periodo \(T_s\) mediante un retenedor de orden cero \(G_{\text{ZOH}}(s) = \frac{1-e^{-T_s s}}{s}\). El ZOH introduce un retardo promedio de \(T_s/2\) que reduce el margen de fase.
+
+### Tema 1: Muestreo, retención ZOH y función de transferencia discreta G(z) · Fundamentos · 2,5 h
+
+Un DAC mantiene constante cada muestra durante un periodo \(T_s\) mediante un retenedor de orden cero \(G_{\text{ZOH}}(s) = \frac{1-e^{-T_s s}}{s}\). El ZOH introduce un retardo promedio de \(T_s/2\) que reduce el margen de fase.
+
+![Esquema de Control Digital y Moderno](/content/figures/fundamentos/gap-control2.svg)
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+**Paso 1:** \(G(z) = (1 - z^{-1})\mathcal{Z}\{\mathcal{L}^{-1}\{G_p(s)/s\}\}\). **Paso 2:** \(\mathcal{L}^{-1}\{1/s^2\} = t \implies G(z) = (1-z^{-1})\frac{T_s z}{(z-1)^2} = \mathbf{\frac{T_s}{z-1}}\).
+
+#### Práctica guiada (predice antes de desplegar)
+¿A qué punto del plano \(z\) se mapea un polo continuo en \(s = -2\) con \(T_s = 0.1\,\text{s}\)?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(z = e^{-2(0.1)} = e^{-0.2} \approx 0.8187\).
+
+</details>
+
+#### Detecta el error
+Un estudiante aplica la Transformada Z directa a \(G_p(s)\) olvidando el factor del ZOH \((1 - z^{-1})/s\).
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 2 · Aplicación)
+Resuelve el caso planteado en *Práctica guiada* para **Muestreo, retención ZOH y función de transferencia discreta G(z)**.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(z = e^{-2(0.1)} = e^{-0.2} \approx 0.8187\).
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Explico **Muestreo, retención ZOH y función de transferencia discreta G(z)** sin confundir dominio continuo y discreto? — Si fallas, relee *Marco teórico*.
+2. **Criterio 2:** ¿Reproduje el ejemplo paso a paso? — Si fallas, repite el *Procedimiento*.
+3. **Criterio 3:** ¿Corregí el error típico? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Muestreo, retención ZOH y función de transferencia discreta G(z)** consolidado, avanzas al siguiente bloque de Control Digital y Moderno.
