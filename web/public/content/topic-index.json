@@ -3439,44 +3439,6 @@
     "8": [],
     "9": []
   },
-  "escritura-tecnica": {
-    "0": [
-      {
-        "title": "Orientación y Diagnóstico de Comunicación Técnica · Fundamentos · 0,5 h",
-        "fragment": "tema-1-orientacion-y-diagnostico-de-comunicacion-tecnica-fundamentos-0-5-h"
-      }
-    ],
-    "1": [
-      {
-        "title": "READMEs reproducibles y guías operativas (Runbooks) · Fundamentos · 1,5 h",
-        "fragment": "tema-1-readmes-reproducibles-y-guias-operativas-runbooks-fundamentos-1-5-h"
-      }
-    ],
-    "2": [
-      {
-        "title": "Architecture Decision Records (ADRs) · Aplicación · 1,5 h",
-        "fragment": "tema-1-architecture-decision-records-adrs-aplicacion-1-5-h"
-      }
-    ],
-    "3": [
-      {
-        "title": "Informes de Pentest y Auditoría de Seguridad",
-        "fragment": "tema-1-informes-de-pentest-y-auditoria-de-seguridad"
-      }
-    ],
-    "4": [
-      {
-        "title": "Postmortems sin culpables (Blameless Postmortems) · Integración · 1,5 h",
-        "fragment": "tema-1-postmortems-sin-culpables-blameless-postmortems-integracion-1-5-h"
-      }
-    ],
-    "5": [
-      {
-        "title": "Especificaciones técnicas (RFC internos) y síntesis ejecutiva · Integración · 1,5 h",
-        "fragment": "tema-1-especificaciones-tecnicas-rfc-internos-y-sintesis-ejecutiva-integracion-1-5-h"
-      }
-    ]
-  },
   "estructuras-datos": {
     "0": [
       {
@@ -4416,44 +4378,6 @@
       {
         "title": "Checklist de madurez IaC de Cero a Master",
         "fragment": "tema-3-checklist-de-madurez-iac-de-cero-a-master"
-      }
-    ]
-  },
-  "ingles-tecnico": {
-    "0": [
-      {
-        "title": "Orientación y Diagnóstico de Lectura Técnica · Fundamentos · 0,5 h",
-        "fragment": "tema-1-orientacion-y-diagnostico-de-lectura-tecnica-fundamentos-0-5-h"
-      }
-    ],
-    "1": [
-      {
-        "title": "Anatomía de un Stack Trace y mensajes de error · Fundamentos · 1,5 h",
-        "fragment": "tema-1-anatomia-de-un-stack-trace-y-mensajes-de-error-fundamentos-1-5-h"
-      }
-    ],
-    "2": [
-      {
-        "title": "Lectura eficiente de Documentación Oficial y APIs · Aplicación · 1,5 h",
-        "fragment": "tema-1-lectura-eficiente-de-documentacion-oficial-y-apis-aplicacion-1-5-h"
-      }
-    ],
-    "3": [
-      {
-        "title": "Datasheets, RFCs y palabras clave normativas (MUST, SHOULD, MAY) · Aplicación · 1,5 h",
-        "fragment": "tema-1-datasheets-rfcs-y-palabras-clave-normativas-must-should-may-aplicacion-1-5-h"
-      }
-    ],
-    "4": [
-      {
-        "title": "Verbos técnicos y redacción concisa en Pull Requests e Issues · Integración · 1,5 h",
-        "fragment": "tema-1-verbos-tecnicos-y-redaccion-concisa-en-pull-requests-e-issues-integracion-1-5-h"
-      }
-    ],
-    "5": [
-      {
-        "title": "Vocabulario de Arquitectura, Cloud y Seguridad · Integración · 1,5 h",
-        "fragment": "tema-1-vocabulario-de-arquitectura-cloud-y-seguridad-integracion-1-5-h"
       }
     ]
   },
@@ -6403,44 +6327,6 @@
       }
     ]
   },
-  "matematicas-discretas": {
-    "0": [
-      {
-        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
-        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
-      }
-    ],
-    "1": [
-      {
-        "title": "Lógica proposicional, equivalencias y cuantificadores",
-        "fragment": "tema-1-logica-proposicional-equivalencias-y-cuantificadores"
-      }
-    ],
-    "2": [
-      {
-        "title": "Conjuntos, relaciones y funciones discretas",
-        "fragment": "tema-1-conjuntos-relaciones-y-funciones-discretas"
-      }
-    ],
-    "3": [
-      {
-        "title": "Inducción matemática y demostración de invariantes",
-        "fragment": "tema-1-induccion-matematica-y-demostracion-de-invariantes"
-      }
-    ],
-    "4": [
-      {
-        "title": "Combinatoria: permutaciones, combinaciones y Principio del Palomar",
-        "fragment": "tema-1-combinatoria-permutaciones-combinaciones-y-principio-del-palomar"
-      }
-    ],
-    "5": [
-      {
-        "title": "Teoría de grafos y recurrencias de algoritmos",
-        "fragment": "tema-1-teoria-de-grafos-y-recurrencias-de-algoritmos"
-      }
-    ]
-  },
   "mensajeria": {
     "0": [
       {
@@ -7320,50 +7206,6 @@
       {
         "title": "Cierre Master: de observar síntomas a evolucionar arquitecturas",
         "fragment": "tema-3-cierre-master-de-observar-sintomas-a-evolucionar-arquitecturas"
-      }
-    ]
-  },
-  "probabilidad-estadistica": {
-    "0": [
-      {
-        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
-        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
-      }
-    ],
-    "1": [
-      {
-        "title": "Espacio muestral, conteo y axiomas de probabilidad",
-        "fragment": "tema-1-espacio-muestral-conteo-y-axiomas-de-probabilidad"
-      }
-    ],
-    "2": [
-      {
-        "title": "Probabilidad condicional, independencia y Teorema de Bayes · Aplicación · 2,5 h",
-        "fragment": "tema-1-probabilidad-condicional-independencia-y-teorema-de-bayes-aplicacion-2-5-h"
-      }
-    ],
-    "3": [
-      {
-        "title": "Variables aleatorias, esperanza y varianza",
-        "fragment": "tema-1-variables-aleatorias-esperanza-y-varianza"
-      }
-    ],
-    "4": [
-      {
-        "title": "Distribuciones clave: Binomial, Poisson, Exponencial y Normal · Aplicación · 2,5 h",
-        "fragment": "tema-1-distribuciones-clave-binomial-poisson-exponencial-y-normal-aplicacion-2-5-h"
-      }
-    ],
-    "5": [
-      {
-        "title": "Estadística descriptiva y percentiles p50, p95, p99 (SLOs)",
-        "fragment": "tema-1-estadistica-descriptiva-y-percentiles-p50-p95-p99-slos"
-      }
-    ],
-    "6": [
-      {
-        "title": "Inferencia, intervalos de confianza y pruebas de hipótesis · Experto · 2,5 h",
-        "fragment": "tema-1-inferencia-intervalos-de-confianza-y-pruebas-de-hipotesis-experto-2-5-h"
       }
     ]
   },
@@ -8810,44 +8652,6 @@
       {
         "title": "Auditoría final de rendimiento, integridad y cierre del proyecto SQL",
         "fragment": "tema-3-auditoria-final-de-rendimiento-integridad-y-cierre-del-proyecto-sql"
-      }
-    ]
-  },
-  "testing": {
-    "0": [
-      {
-        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
-        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
-      }
-    ],
-    "1": [
-      {
-        "title": "Anatomía de un test: Arrange-Act-Assert y casos borde · Fundamentos · 1,5 h",
-        "fragment": "tema-1-anatomia-de-un-test-arrange-act-assert-y-casos-borde-fundamentos-1-5-h"
-      }
-    ],
-    "2": [
-      {
-        "title": "Pirámide de pruebas: Unitarias, Integración y E2E · Aplicación · 1,5 h",
-        "fragment": "tema-1-piramide-de-pruebas-unitarias-integracion-y-e2e-aplicacion-1-5-h"
-      }
-    ],
-    "3": [
-      {
-        "title": "Dobles de prueba: Stubs, Fakes, Spies y Mocks sin abuso",
-        "fragment": "tema-1-dobles-de-prueba-stubs-fakes-spies-y-mocks-sin-abuso"
-      }
-    ],
-    "4": [
-      {
-        "title": "Pruebas de Integración, Contratos y Bases de Datos",
-        "fragment": "tema-1-pruebas-de-integracion-contratos-y-bases-de-datos"
-      }
-    ],
-    "5": [
-      {
-        "title": "TDD práctico y pruebas en CI · Integración · 1,5 h",
-        "fragment": "tema-1-tdd-practico-y-pruebas-en-ci-integracion-1-5-h"
       }
     ]
   },

@@ -1,7 +1,7 @@
 # Módulo 0: Orientación y Puerta de Entrada
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Qué NO cubre (Fuente Única de Verdad):** No cubre demostraciones formales de lógica discreta (`matematicas-discretas`), aunque las aplica.
+> - **Qué NO cubre (Fuente Única de Verdad):** No cubre demostraciones formales de lógica discreta, aunque las aplica.
 
 **Objetivo:** Módulo 0 de orientación y test diagnóstico de 10 preguntas.
 

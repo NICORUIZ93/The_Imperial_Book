@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1902,
+  "currentTopics": 1871,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1902,
+  "provisionalTopics": 1871,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -1879,58 +1879,6 @@
    ]
   },
   {
-   "id": "escritura-tecnica",
-   "asset": "content/curriculum-stacks/escritura-tecnica.json",
-   "hasCurrentTrack": true,
-   "currentTopicCount": 6,
-   "exactBookEvidenceTopicCount": 0,
-   "bookCandidateCount": 0,
-   "courseCandidateCount": 0,
-   "topicCount": 6,
-   "moduleCount": 6,
-   "bookCount": 0,
-   "courseCount": 0,
-   "booksRequiringOcr": 0,
-   "modules": [
-    {
-     "id": "0",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "1",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "2",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "3",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "4",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "5",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    }
-   ]
-  },
-  {
    "id": "estructuras-datos",
    "asset": "content/curriculum-stacks/estructuras-datos.json",
    "hasCurrentTrack": true,
@@ -2413,58 +2361,6 @@
      "kind": "current",
      "title": null,
      "topicCount": 3
-    }
-   ]
-  },
-  {
-   "id": "ingles-tecnico",
-   "asset": "content/curriculum-stacks/ingles-tecnico.json",
-   "hasCurrentTrack": true,
-   "currentTopicCount": 6,
-   "exactBookEvidenceTopicCount": 0,
-   "bookCandidateCount": 0,
-   "courseCandidateCount": 0,
-   "topicCount": 6,
-   "moduleCount": 6,
-   "bookCount": 0,
-   "courseCount": 0,
-   "booksRequiringOcr": 0,
-   "modules": [
-    {
-     "id": "0",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "1",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "2",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "3",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "4",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "5",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
     }
    ]
   },
@@ -3439,58 +3335,6 @@
    ]
   },
   {
-   "id": "matematicas-discretas",
-   "asset": "content/curriculum-stacks/matematicas-discretas.json",
-   "hasCurrentTrack": true,
-   "currentTopicCount": 6,
-   "exactBookEvidenceTopicCount": 0,
-   "bookCandidateCount": 0,
-   "courseCandidateCount": 0,
-   "topicCount": 6,
-   "moduleCount": 6,
-   "bookCount": 0,
-   "courseCount": 0,
-   "booksRequiringOcr": 0,
-   "modules": [
-    {
-     "id": "0",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "1",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "2",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "3",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "4",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "5",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    }
-   ]
-  },
-  {
    "id": "mensajeria",
    "asset": "content/curriculum-stacks/mensajeria.json",
    "hasCurrentTrack": true,
@@ -3903,64 +3747,6 @@
      "kind": "current",
      "title": null,
      "topicCount": 3
-    }
-   ]
-  },
-  {
-   "id": "probabilidad-estadistica",
-   "asset": "content/curriculum-stacks/probabilidad-estadistica.json",
-   "hasCurrentTrack": true,
-   "currentTopicCount": 7,
-   "exactBookEvidenceTopicCount": 0,
-   "bookCandidateCount": 0,
-   "courseCandidateCount": 0,
-   "topicCount": 7,
-   "moduleCount": 7,
-   "bookCount": 0,
-   "courseCount": 0,
-   "booksRequiringOcr": 0,
-   "modules": [
-    {
-     "id": "0",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "1",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "2",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "3",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "4",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "5",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "6",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
     }
    ]
   },
@@ -4811,58 +4597,6 @@
      "kind": "current",
      "title": null,
      "topicCount": 3
-    }
-   ]
-  },
-  {
-   "id": "testing",
-   "asset": "content/curriculum-stacks/testing.json",
-   "hasCurrentTrack": true,
-   "currentTopicCount": 6,
-   "exactBookEvidenceTopicCount": 0,
-   "bookCandidateCount": 0,
-   "courseCandidateCount": 0,
-   "topicCount": 6,
-   "moduleCount": 6,
-   "bookCount": 0,
-   "courseCount": 0,
-   "booksRequiringOcr": 0,
-   "modules": [
-    {
-     "id": "0",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "1",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "2",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "3",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "4",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "5",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
     }
    ]
   },
