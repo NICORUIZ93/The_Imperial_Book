@@ -7,7 +7,12 @@
 - Escribir sistemas lineales en forma de espacio de estados \(\dot{\mathbf{x}} = A\mathbf{x} + B u\).
 - Resolver sistemas \(2 \times 2\) homogéneos usando autovalores y autovectores.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Convertir una EDO de orden n en un sistema de primer orden · Básico · 30 min
+
+#### Problema de apertura
+Tienes una EDO de 2.º orden \(\ddot{y} + 5\dot{y} + 6y = u\). ¿Cómo la reescribes como sistema matricial de 1.er orden para resolverla con autovalores?
 
 Definimos **variables de estado** para las derivadas sucesivas: \(x_1 = y\) y \(x_2 = \dot{y}\). Entonces \(\dot{x}_1 = x_2\) y \(\dot{x}_2 = \ddot{y}\), que despejamos directamente de la EDO.
 
@@ -37,7 +42,8 @@ Escribe \(\ddot{y} + 3\dot{y} + 7y = 2u(t)\) en la forma \(\dot{\mathbf{x}} = A\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(x_1 = y,\; x_2 = \dot{y}\):\n\[A = \begin{pmatrix} 0 & 1 \\ -7 & -3 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 2 \end{pmatrix}\]
+Con \(x_1 = y,\; x_2 = \dot{y}\):
+\[A = \begin{pmatrix} 0 & 1 \\ -7 & -3 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 2 \end{pmatrix}\]
 
 </details>
 #### Ejercicio 2 (Nivel 1 · Básico)
@@ -57,7 +63,8 @@ Resuelve \(\dot{\mathbf{x}} = \begin{pmatrix} 0 & 1 \\ -6 & -5 \end{pmatrix}\mat
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Autovalores \(\lambda_1 = -2, \lambda_2 = -3\) y autovectores \(\mathbf{v}_1 = (1, -2)^T, \mathbf{v}_2 = (1, -3)^T\).\nDe \(c_1 + c_2 = 1\) y \(-2c_1 - 3c_2 = 0\): \(c_1 = 3,\; c_2 = -2\).\n**Respuesta:** \(\mathbf{x(t) = 3\begin{pmatrix} 1 \\ -2 \end{pmatrix}e^{-2t} - 2\begin{pmatrix} 1 \\ -3 \end{pmatrix}e^{-3t}}\).
+Autovalores \(\lambda_1 = -2, \lambda_2 = -3\) y autovectores \(\mathbf{v}_1 = (1, -2)^T, \mathbf{v}_2 = (1, -3)^T\).\nDe \(c_1 + c_2 = 1\) y \(-2c_1 - 3c_2 = 0\): \(c_1 = 3,\; c_2 = -2\).
+**Respuesta:** \(\mathbf{x(t) = 3\begin{pmatrix} 1 \\ -2 \end{pmatrix}e^{-2t} - 2\begin{pmatrix} 1 \\ -3 \end{pmatrix}e^{-3t}}\).
 
 </details>
 #### Ejercicio 4 (Nivel 2 · Intermedio)
@@ -67,7 +74,8 @@ Resuelve \(\dot{\mathbf{x}} = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}\mat
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Autovalores \(\lambda_1 = -1\) (\(\mathbf{v}_1=(1,1)^T\)) y \(\lambda_2 = -3\) (\(\mathbf{v}_2=(1,-1)^T\)).\n\(c_1 + c_2 = 4\) y \(c_1 - c_2 = 2 \implies c_1 = 3, c_2 = 1\). **Respuesta:** \(\mathbf{x(t) = 3(1,1)^T e^{-t} + (1,-1)^T e^{-3t}}\).
+Autovalores \(\lambda_1 = -1\) (\(\mathbf{v}_1=(1,1)^T\)) y \(\lambda_2 = -3\) (\(\mathbf{v}_2=(1,-1)^T\)).
+\(c_1 + c_2 = 4\) y \(c_1 - c_2 = 2 \implies c_1 = 3, c_2 = 1\). **Respuesta:** \(\mathbf{x(t) = 3(1,1)^T e^{-t} + (1,-1)^T e^{-3t}}\).
 
 </details>
 #### Ejercicio 5 (Nivel 3 · Examen)
@@ -77,7 +85,8 @@ Convierte \(y''' + 6y'' + 11y' + 6y = u\) a forma matricial \(3\times 3\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(x_1=y, x_2=y', x_3=y''\):\n\[A = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ -6 & -11 & -6 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}\]
+Con \(x_1=y, x_2=y', x_3=y''\):
+\[A = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ -6 & -11 & -6 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}\]
 
 </details>
 #### Ejercicio 6 (Nivel 3 · Examen)
@@ -90,6 +99,27 @@ Con \(x_1=y, x_2=y', x_3=y''\):\n\[A = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\
 Autovalores: \(-1\) y \(a\). Para que todas las exponenciales decrezcan a cero se requiere \(\mathbf{a < 0}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice los autovalores de \(\begin{pmatrix} 0 & 1 \\ -6 & -5 \end{pmatrix}\) comparando con las raíces de \(r^2+5r+6=0\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(\mathbf{-2}\) y \(\mathbf{-3}\).
+
+</details>
+
+#### Detecta el error
+Un compañero puso \([+6, +5]\) en la segunda fila de \(A\) sin cambiarles el signo al despejar \(\ddot{y}\). Corrige el signo.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 13](/curso/calculo/13).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 15](/curso/calculo/15).
 
 ## Resumen de fórmulas
 

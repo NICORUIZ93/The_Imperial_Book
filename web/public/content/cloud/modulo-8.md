@@ -108,7 +108,8 @@ flowchart LR
     E1["evento estado=entregado"] --> BUS["Event Bus rutaflow-eventos"]
     E2["evento estado=en_ruta"] --> BUS
     BUS --> RULE{"Regla SoloEntregados\ndetail.estado == entregado"}
-    RULE -->|"coincide"| DEST["destino configurado\n(ej. notificar SMS)"]
+    RULE -->|"coincide"| DEST["destino configurado
+(ej. notificar SMS)"]
     RULE -->|"no coincide"| DROP["entra al bus, no dispara nada"]
 ```
 
@@ -252,3 +253,11 @@ Automatiza la comprobación del ejemplo principal de **Mensajería Pub/Sub: SNS,
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 7](/curso/cloud/7) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 9](/curso/cloud/9).

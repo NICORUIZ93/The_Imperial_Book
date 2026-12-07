@@ -6,7 +6,12 @@
 - Resolver problemas completos de nivel parcial universitario en DC, transitorios, AC, potencia y electrónica analógica.
 - Continuar sin vacíos con [Señales, Sistemas y Automatización, módulo 0](/curso/senales-sistemas/0).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Problemas tipo parcial de DC y teoremas · Aplicación · 45 min
+
+#### Problema de apertura
+Integra todo Circuitos y Electrónica en problemas de nivel parcial universitario antes de pasar a Señales y Sistemas.
 
 #### Ejercicio 1 (Examen · Nodos)
 
@@ -208,6 +213,27 @@ Un circuito DC estable con \(V = 10\,\text{V}, R = 5\,\Omega\) en serie con \(L 
 En DC estable, \(L\) es corto y \(C\) abierto: \(I_L = 10/5 = 2\,\text{A}\), \(V_C = 0\,\text{V}\). Energía total: \(\frac{1}{2}(0.4)(4) + 0 = \mathbf{0.8\,\text{J}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué método (DC, Thévenin, Laplace/EDO o Fasores) aplica a cada enunciado.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+DC constante -> nodos/Thévenin; transitorio -> EDO 1.º/2.º orden; senoide estable -> fasores.
+
+</details>
+
+#### Detecta el error
+Revisa los errores clásicos de signo, cuadrante fasorial y saturación BJT en las soluciones paso a paso.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 25](/curso/circuitos-electronica/25).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+Continúa ahora con [Señales y Sistemas, módulo 0](/curso/senales-sistemas/0).
 
 ## Resumen de fórmulas
 Continúa ahora con el último escalón antes de Ogata: [Señales, Sistemas y Automatización, módulo 0](/curso/senales-sistemas/0).

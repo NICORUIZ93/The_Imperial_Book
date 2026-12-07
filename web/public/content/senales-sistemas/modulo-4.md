@@ -6,7 +6,12 @@
 - Separar la respuesta total en respuesta de **entrada cero** + **estado cero** (y natural + forzada).
 - Hallar la respuesta al impulso \(h(t)\) de un sistema LTI de primer orden.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Entrada cero, estado cero y respuesta al impulso · Aplicación · 35 min
+
+#### Problema de apertura
+Un sistema parte con energía almacenada \(y(0^-) = 4\) y además recibe una entrada \(u(t)\). ¿Cómo separas el efecto de la memoria del efecto de la entrada?
 
 En todo sistema LTI descrito por una EDO lineal, la respuesta total es la suma de dos términos independientes:
 - **Respuesta de entrada cero (\(y_{zi}\)):** debida solo a las condiciones iniciales (con entrada \(u(t) = 0\)).
@@ -73,6 +78,27 @@ Calcula la respuesta al escalón \(y(t) = \int_0^t h(\tau)\,d\tau\) para \(h(t) 
 \[y(t) = \int_0^t 4e^{-2\tau}\,d\tau = \mathbf{2(1 - e^{-2t})u(t)}\]
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué parte tiende a cero en todo sistema estable.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+La respuesta transitoria.
+
+</details>
+
+#### Detecta el error
+Un compañero calculó la respuesta al escalón de un sistema no lineal sumando entrada cero y estado cero. Explica por qué exige linealidad.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 3](/curso/senales-sistemas/3).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 5](/curso/senales-sistemas/5).
 
 ## Resumen de fórmulas
 \(y_{\text{total}} = y_{zi} + y_{zs}\); \(h(t) = \frac{K}{\tau}e^{-t/\tau}u(t)\).

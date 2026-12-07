@@ -84,7 +84,8 @@ Al finalizar este tema podrás: diseñar y simular el guardrail organizacional q
 ```mermaid
 flowchart TD
     ID["identidad federada"] --> ORG["organización RutaFlow"]
-    ORG --> SEC["cuenta seguridad/logs\n(inmutables)"]
+    ORG --> SEC["cuenta seguridad/logs
+(inmutables)"]
     ORG --> PROD["cuenta producción"]
     ORG --> NOPROD["cuenta no-producción"]
     ORG --> SAND["cuenta sandbox"]
@@ -158,7 +159,9 @@ Al finalizar este tema podrás: definir métricas concretas de RTO y RPO para tr
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    A["región A: zonas A/B\n(disponibilidad)"] -->|"réplica/backup"| B["región B o almacén aislado\n(recuperación)"]
+    A["región A: zonas A/B
+(disponibilidad)"] -->|"réplica/backup"| B["región B o almacén aislado
+(recuperación)"]
     F["fallo"] --> DET["detectar"] --> CONT["contener"] --> REST["conmutar/restaurar"] --> VAL["validar"] --> COM["comunicar"]
 ```
 
@@ -509,3 +512,11 @@ Automatiza la comprobación del ejemplo principal de **Arquitectura cloud resili
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 30](/curso/cloud/30) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 32](/curso/cloud/32).

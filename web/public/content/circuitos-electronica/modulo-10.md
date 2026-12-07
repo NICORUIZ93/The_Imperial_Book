@@ -7,7 +7,12 @@
 - Justificar por qué el voltaje de un capacitor es continuo y por qué en DC estable es un circuito abierto.
 - Combinar capacitores en serie y en paralelo.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: De dónde sale C = εA/d e i = C dv/dt · Aplicación · 35 min
+
+#### Problema de apertura
+En un circuito DC estable de \(10\,\text{V}\), conectas un capacitor de \(100\,\mu\text{F}\). ¿Por qué al inicio circula corriente pero después cae a cero?
 
 Un **capacitor** consta de dos placas conductoras paralelas de área \(A\) separadas por un aislante (dieléctrico) de espesor \(d\) y permitividad \(\varepsilon\). Al aplicar un voltaje \(v\), se acumula carga \(+q\) en una placa y \(-q\) en la otra, creando un campo eléctrico \(E = v/d\). Por la ley de Gauss, \(q = \varepsilon A E = \underbrace{\left(\frac{\varepsilon A}{d}\right)}_{C} v\):
 
@@ -145,9 +150,31 @@ Si \(v_C(t) = 10\operatorname{sen}(100t)\,\text{V}\) en \(C = 50\,\mu\text{F}\),
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(i_C(t) = C v_C'(t) = 50\times 10^{-6} \cdot 1000\cos(100t) = \mathbf{50\cos(100t)\,\text{mA}}\).\n\(p_C(t) = 0.5\operatorname{sen}(100t)\cos(100t) = \mathbf{0.25\operatorname{sen}(200t)\,\text{W}}\) (potencia media cero).
+\(i_C(t) = C v_C'(t) = 50\times 10^{-6} \cdot 1000\cos(100t) = \mathbf{50\cos(100t)\,\text{mA}}\).
+\(p_C(t) = 0.5\operatorname{sen}(100t)\cos(100t) = \mathbf{0.25\operatorname{sen}(200t)\,\text{W}}\) (potencia media cero).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice si el voltaje de un capacitor puede saltar instantáneamente de \(0\,\text{V}\) a \(10\,\text{V}\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+No: exigiría \(i_C = C\,dv/dt \to \infty\).
+
+</details>
+
+#### Detecta el error
+Un compañero conectó en serie \(3\,\mu\text{F}\) y \(6\,\mu\text{F}\) sumándolos como \(9\,\mu\text{F}\). Corrige usando la regla de capacitores en serie.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 9](/curso/circuitos-electronica/9).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 11](/curso/circuitos-electronica/11).
 
 ## Resumen de fórmulas
 

@@ -7,7 +7,12 @@
 - Manejar fuentes de voltaje flotantes mediante **supernodos**.
 - Resolver redes nodales con fuentes dependientes.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Método de nodos paso a paso · Aplicación · 35 min
+
+#### Problema de apertura
+Tienes un circuito con 3 mallas pero solo 2 nodos esenciales. ¿Cómo planteas un sistema mínimo usando los voltajes de nodo?
 
 1. Elige un **nodo de referencia (tierra, \(0\,\text{V}\))** —conviene el que tenga más conexiones o el negativo de las fuentes—.
 2. Asigna incógnitas \(V_1, V_2, \dots, V_n\) a los demás nodos esenciales.
@@ -130,6 +135,27 @@ Entre \(V_1\) y \(V_2\) hay \(2 I_x\) (\(+\) en \(V_1\)), donde \(I_x = V_2/4\) 
 \(V_1 - V_2 = 2(V_2/4) = 0.5 V_2 \implies V_1 = 1.5 V_2\).\nSupernodo: \(3 = \frac{V_1}{2} + \frac{V_2}{4} = \frac{1.5V_2}{2} + 0.25 V_2 = V_2 \implies \mathbf{V_2 = 3\,\text{V},\; V_1 = 4.5\,\text{V}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice cuántas ecuaciones nodales requiere un circuito con 3 nodos (incluida tierra).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(3 - 1 = \mathbf{2}\) ecuaciones.
+
+</details>
+
+#### Detecta el error
+Un compañero ignoró una fuente de voltaje flotante entre \(V_1\) y \(V_2\) tratando de escribir LKC en \(V_1\) como si no existiera corriente por la fuente. Explica cómo se resuelve con supernodo.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 4](/curso/circuitos-electronica/4).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 6](/curso/circuitos-electronica/6).
 
 ## Resumen de fórmulas
 

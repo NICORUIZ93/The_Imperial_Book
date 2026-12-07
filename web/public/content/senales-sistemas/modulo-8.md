@@ -6,7 +6,12 @@
 - Transformar circuitos RLC directamente al dominio \(s\) con impedancias \(sL\) y \(\frac{1}{sC}\) e incluir condiciones iniciales.
 - Definir función de transferencia \(G(s)\), polos, ceros y leer la estabilidad en el plano \(s\).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Circuitos en s, función de transferencia, polos y ceros · Integración · 45 min
+
+#### Problema de apertura
+¿Cómo resuelves un circuito RLC completo con condiciones iniciales sin plantear ninguna EDO en el tiempo?
 
 Transformando \(v_L = L\,di/dt\) con Laplace obtenemos \(V_L(s) = sL\,I_L(s) - L\,i_L(0^-)\), y para el capacitor \(I_C(s) = sC\,V_C(s) - C\,v_C(0^-)\). Con **condiciones iniciales nulas**, todo circuito se vuelve puramente algebraico con impedancias \(Z_R = R\), \(Z_L = sL\) y \(Z_C = \frac{1}{sC}\):
 
@@ -71,6 +76,27 @@ LKV en \(s\): \(10 I_L(s) + 0.5[s I_L(s) - 4] = 0 \implies (0.5s + 10)I_L(s) = 2
 Polos en \(\mathbf{s = 0}\) y \(\mathbf{s = -2 \pm j2}\). Por el polo en el origen \(s = 0\), **no es BIBO estable** (un escalón produce una rampa creciente).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice dónde están los polos de un sistema estable en el plano \(s\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Todos estrictamente en el semiplano izquierdo (\(\operatorname{Re}(s) < 0\)).
+
+</details>
+
+#### Detecta el error
+Un compañero olvidó las fuentes equivalentes de condición inicial \(L i_L(0^-)\) y \(C v_C(0^-)\) al transformar un circuito energizado.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 7](/curso/senales-sistemas/7).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 9](/curso/senales-sistemas/9).
 
 ## Resumen de fórmulas
 \(G(s) = \frac{Y(s)}{U(s)}\) (con condiciones iniciales nulas); estabilidad \(\iff \operatorname{Re}(\text{polos}) < 0\).

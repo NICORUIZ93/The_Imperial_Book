@@ -542,3 +542,11 @@ Extiende la solución de **RxJS esencial para Angular** separando la lógica pur
 3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 5](/curso/angular/5) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 7](/curso/angular/7).

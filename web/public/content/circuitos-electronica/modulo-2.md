@@ -6,7 +6,12 @@
 - Justificar por qué en elementos en serie circula exactamente la misma corriente.
 - Deducir la resistencia equivalente en serie y la fórmula del divisor de voltaje.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Por qué en serie la corriente es la misma · Básico · 20 min
+
+#### Problema de apertura
+Tienes una fuente de \(12\,\text{V}\) pero tu sensor solo soporta \(8\,\text{V}\). ¿Cómo divides exactamente el voltaje usando dos resistores en serie?
 
 Dos elementos están en **serie** cuando comparten un único nodo y no hay ningún otro cable conectado a ese nodo intermedio. Como la carga eléctrica no puede acumularse ni desaparecer en un nodo (conservación de la carga), toda carga que sale del primer elemento entra al segundo: **la corriente \(I\) es idéntica en todos los elementos en serie**.
 
@@ -142,6 +147,27 @@ Diseña \(R_1, R_2, R_3\) en serie con \(V_i = 12\,\text{V}\) para que la corrie
 \(R_{\text{tot}} = 12\,\text{V}/1\,\text{mA} = 12\,\text{k}\Omega\). Caídas: \(3\,\text{V}\) en \(R_1\), \(6\,\text{V}\) en \(R_2\), \(3\,\text{V}\) en \(R_3\) \(\implies \mathbf{R_1 = 3\,\text{k}\Omega,\; R_2 = 6\,\text{k}\Omega,\; R_3 = 3\,\text{k}\Omega}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice sobre cuál resistor cae más voltaje: ¿el mayor o el menor?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Sobre el mayor (\(V_k = I R_k\) con la misma \(I\)).
+
+</details>
+
+#### Detecta el error
+Un alumno usó \(V_o = V_i \frac{R_1}{R_1+R_2}\) poniendo la resistencia superior en el numerador. Corrige la fórmula.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 1](/curso/circuitos-electronica/1).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 3](/curso/circuitos-electronica/3).
 
 ## Resumen de fórmulas
 

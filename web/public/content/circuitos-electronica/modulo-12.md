@@ -7,7 +7,12 @@
 - Deducir la respuesta completa \(x(t) = x(\infty) + [x(0^+) - x(\infty)]e^{-t/\tau}\).
 - Resolver problemas reales de parciales con interruptores en \(t = 0\).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Respuesta natural y de escalón deducidas (RC y RL) · Aplicación · 40 min
+
+#### Problema de apertura
+Un interruptor cambia el circuito en \(t = 0\). ¿Cómo encuentras el voltaje o corriente en cualquier instante \(t > 0\) deduciendo todo desde Kirchhoff?
 
 #### De dónde salen \(\tau = R_{\text{th}} C\) y \(\tau = L / R_{\text{th}}\)
 Considera el equivalente de Thévenin visto por un **capacitor** \(C\) para \(t > 0\): una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) y \(C\). Aplicando LKV:
@@ -83,7 +88,8 @@ El capacitor de \(C = 50\,\mu\text{F}\) parte descargado (\(v_C(0)=0\)) y en \(t
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\tau = R C = (10\times 10^3)(50\times 10^{-6}) = \mathbf{0.5\,\text{s}}\), \(v_C(\infty) = 12\,\text{V}\).\n\[v_C(t) = 12 + (0 - 12)e^{-t/0.5} = \mathbf{12(1 - e^{-2t})\,\text{V}}\]
+\(\tau = R C = (10\times 10^3)(50\times 10^{-6}) = \mathbf{0.5\,\text{s}}\), \(v_C(\infty) = 12\,\text{V}\).
+\[v_C(t) = 12 + (0 - 12)e^{-t/0.5} = \mathbf{12(1 - e^{-2t})\,\text{V}}\]
 
 </details>
 
@@ -96,7 +102,8 @@ Un inductor \(L = 0.2\,\text{H}\) con corriente inicial \(i_L(0) = 5\,\text{A}\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\tau = \frac{L}{R} = \frac{0.2}{10} = \mathbf{20\,\text{ms}}\), \(i_L(\infty) = 0\).\n\[i_L(t) = \mathbf{5 e^{-50t}\,\text{A}}\]
+\(\tau = \frac{L}{R} = \frac{0.2}{10} = \mathbf{20\,\text{ms}}\), \(i_L(\infty) = 0\).
+\[i_L(t) = \mathbf{5 e^{-50t}\,\text{A}}\]
 
 </details>
 
@@ -122,7 +129,9 @@ Fuente de \(18\,\text{V}\) en serie con \(6\,\text{k}\Omega\), nodo \(v_C\) con 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Thévenin visto por \(C\): \(V_{\text{th}} = 18\cdot\frac{3}{9} = 6\,\text{V} = v_C(\infty)\); \(R_{\text{th}} = 6\,\text{k}\parallel 3\,\text{k} = 2\,\text{k}\Omega\).\n\(\tau = R_{\text{th}}C = 2\,\text{k}(100\,\mu\text{F}) = 0.2\,\text{s}\).\n**Respuesta:** \(\mathbf{v_C(t) = 6(1 - e^{-5t})\,\text{V}}\).
+Thévenin visto por \(C\): \(V_{\text{th}} = 18\cdot\frac{3}{9} = 6\,\text{V} = v_C(\infty)\); \(R_{\text{th}} = 6\,\text{k}\parallel 3\,\text{k} = 2\,\text{k}\Omega\).
+\(\tau = R_{\text{th}}C = 2\,\text{k}(100\,\mu\text{F}) = 0.2\,\text{s}\).
+**Respuesta:** \(\mathbf{v_C(t) = 6(1 - e^{-5t})\,\text{V}}\).
 
 </details>
 
@@ -135,7 +144,8 @@ En \(t < 0\), \(V_s = 20\,\text{V}\) en serie con \(5\,\Omega\) alimenta \(L = 0
 <details>
 <summary>Ver solución paso a paso</summary>
 
-En \(t = 0^-\): \(L\) es corto, \(i_L(0^-) = 20/5 = 4\,\text{A} = i_L(0^+)\). Para \(t>0\): \(R_{\text{th}} = 20\,\Omega\), \(\tau = 0.5/20 = 25\,\text{ms}\), \(i_L(\infty)=0\).\n**Respuesta:** \(\mathbf{i_L(t) = 4 e^{-40t}\,\text{A}}\).
+En \(t = 0^-\): \(L\) es corto, \(i_L(0^-) = 20/5 = 4\,\text{A} = i_L(0^+)\). Para \(t>0\): \(R_{\text{th}} = 20\,\Omega\), \(\tau = 0.5/20 = 25\,\text{ms}\), \(i_L(\infty)=0\).
+**Respuesta:** \(\mathbf{i_L(t) = 4 e^{-40t}\,\text{A}}\).
 
 </details>
 
@@ -177,6 +187,27 @@ Un capacitor de \(10\,\mu\text{F}\) cargado a \(100\,\text{V}\) se descarga tota
 Toda la energía inicial se transforma en calor en \(R\): \(W = \frac{1}{2}CV_0^2 = \frac{1}{2}(10\times 10^{-6})(100^2) = \mathbf{50\,\text{mJ}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice cuál es el valor de \(v_C(0^+)\) justo tras cerrar el interruptor si antes valía \(4\,\text{V}\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(v_C(0^+) = v_C(0^-) = \mathbf{4\,\text{V}}\).
+
+</details>
+
+#### Detecta el error
+Un alumno calculó \(\tau = R C\) usando \(R_1\) en lugar de \(R_{\text{th}}\) visto por el capacitor tras conmutar. Corrige el criterio.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 11](/curso/circuitos-electronica/11).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 13](/curso/circuitos-electronica/13).
 
 ## Resumen de fórmulas
 

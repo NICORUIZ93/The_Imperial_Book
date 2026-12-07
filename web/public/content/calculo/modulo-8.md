@@ -7,7 +7,12 @@
 - Resolver integrales con radicales \(\sqrt{a^2 - x^2}\) mediante sustitución trigonométrica.
 - Descomponer fracciones racionales por **fracciones parciales** (incluido el método de cubrimiento de Heaviside, base de la inversa de Laplace).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Integrales de potencias de seno y coseno · Básico · 25 min
+
+#### Problema de apertura
+Para invertir una Transformada de Laplace aparece \(\int \frac{5s+7}{(s+1)(s+3)}\,ds\). ¿Cómo partes esa fracción en dos fracciones simples?
 
 Si el exponente es impar (ej. \(\int \operatorname{sen}^3 x\,dx\)), apartamos un factor \(\operatorname{sen} x\,dx\) y cambiamos \(\operatorname{sen}^2 x = 1 - \cos^2 x\) para sustituir \(u = \cos x\). Si ambos son pares, usamos las identidades de ángulo doble: \(\operatorname{sen}^2 x = \frac{1-\cos 2x}{2}\) y \(\cos^2 x = \frac{1+\cos 2x}{2}\).
 
@@ -55,7 +60,8 @@ Calcula \(\int \cos^3 x\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Separamos \(\cos x\,dx\) y usamos \(\cos^2 x = 1 - \operatorname{sen}^2 x\) con \(u = \operatorname{sen} x\):\n\[\int (1 - u^2)\,du = \mathbf{\operatorname{sen} x - \frac{1}{3}\operatorname{sen}^3 x + C}\]
+Separamos \(\cos x\,dx\) y usamos \(\cos^2 x = 1 - \operatorname{sen}^2 x\) con \(u = \operatorname{sen} x\):
+\[\int (1 - u^2)\,du = \mathbf{\operatorname{sen} x - \frac{1}{3}\operatorname{sen}^3 x + C}\]
 
 </details>
 #### Ejercicio 2 (Nivel 1 · Básico)
@@ -65,7 +71,8 @@ Calcula \(\int \dfrac{1}{x^2 - 9}\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Factorizamos \((x-3)(x+3)\). Por cubrimiento: \(A = 1/6\), \(B = -1/6\).\n**Respuesta:** \(\mathbf{\frac{1}{6}\ln\left\lvert\frac{x - 3}{x + 3}\right\rvert + C}\).
+Factorizamos \((x-3)(x+3)\). Por cubrimiento: \(A = 1/6\), \(B = -1/6\).
+**Respuesta:** \(\mathbf{\frac{1}{6}\ln\left\lvert\frac{x - 3}{x + 3}\right\rvert + C}\).
 
 </details>
 #### Ejercicio 3 (Nivel 1 · Básico)
@@ -95,7 +102,8 @@ Descompón e integra \(\int \dfrac{3s + 5}{(s + 1)^2}\,ds\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\frac{3s+5}{(s+1)^2} = \frac{A}{s+1} + \frac{B}{(s+1)^2}\). Multiplicando por \((s+1)^2\): \(3s+5 = A(s+1) + B \implies A = 3,\; B = 2\).\n**Respuesta:** \(\mathbf{3\ln\lvert s+1\rvert - \frac{2}{s+1} + C}\).
+\(\frac{3s+5}{(s+1)^2} = \frac{A}{s+1} + \frac{B}{(s+1)^2}\). Multiplicando por \((s+1)^2\): \(3s+5 = A(s+1) + B \implies A = 3,\; B = 2\).
+**Respuesta:** \(\mathbf{3\ln\lvert s+1\rvert - \frac{2}{s+1} + C}\).
 
 </details>
 #### Ejercicio 6 (Nivel 2 · Intermedio)
@@ -128,6 +136,27 @@ Calcula \(\int \dfrac{ds}{s^2 + 2s + 5}\).
 Completamos el cuadrado: \((s+1)^2 + 2^2\). Con \(u = s+1\): \(\mathbf{\frac{1}{2}\arctan\!\left(\frac{s+1}{2}\right) + C}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice los polos del denominador y calcula el residuo en \(s = -1\) tapando \((s+1)\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(\frac{-5+7}{-1+3} = \mathbf{1}\).
+
+</details>
+
+#### Detecta el error
+Un alumno descompuso \(\frac{1}{(s+1)^2} = \frac{A}{s+1} + \frac{B}{s+1}\). Explica por qué falta el término cuadrático \((s+1)^2\).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 7](/curso/calculo/7).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 9](/curso/calculo/9).
 
 ## Resumen de fórmulas
 

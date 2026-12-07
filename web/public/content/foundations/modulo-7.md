@@ -825,18 +825,25 @@ Antes del patrón. Escribe los dos reportes como métodos independientes y ejec�
 record Entrega(String guia, String estado) {}
 
 String reporteCsv(List<Entrega> entregas) {
-    String texto = "Reporte RutaFlow\n";
-    texto += "guia,estado\n";
-    for (Entrega e : entregas) texto += e.guia() + "," + e.estado() + "\n";
-    return texto + "Total: " + entregas.size() + "\n";
+    String texto = "Reporte RutaFlow
+";
+    texto += "guia,estado
+";
+    for (Entrega e : entregas) texto += e.guia() + "," + e.estado() + "
+";
+    return texto + "Total: " + entregas.size() + "
+";
 }
 
 String reporteFallidas(List<Entrega> entregas) {
-    String texto = "Entregas fallidas\n";
+    String texto = "Entregas fallidas
+";
     for (Entrega e : entregas) {
-        if (e.estado().equals("fallida")) texto += "- " + e.guia() + "\n";
+        if (e.estado().equals("fallida")) texto += "- " + e.guia() + "
+";
     }
-    return texto + "Total: " + entregas.size() + "\n";   // pie copiado: cuenta todas, no las fallidas
+    return texto + "Total: " + entregas.size() + "
+";   // pie copiado: cuenta todas, no las fallidas
 }
 
 void main() {
@@ -895,7 +902,8 @@ abstract class ReporteDiario {
     }
 
     String encabezado() {                            // paso con implementación por defecto (gancho)
-        return "Reporte RutaFlow\n";
+        return "Reporte RutaFlow
+";
     }
 
     boolean incluir(Entrega entrega) {
@@ -905,7 +913,8 @@ abstract class ReporteDiario {
     abstract String formatear(List<Entrega> datos);  // paso obligatorio para cada subclase
 
     String pie(int total) {
-        return "Total: " + total + "\n";
+        return "Total: " + total + "
+";
     }
 }
 ```
@@ -915,14 +924,17 @@ abstract class ReporteDiario {
 static class ReporteCSV extends ReporteDiario {
     @Override
     String formatear(List<Entrega> datos) {
-        return "guia,estado\n" + datos.stream().map(e -> e.guia() + "," + e.estado() + "\n").collect(Collectors.joining());
+        return "guia,estado
+" + datos.stream().map(e -> e.guia() + "," + e.estado() + "
+").collect(Collectors.joining());
     }
 }
 
 static class ReporteFallidas extends ReporteDiario {
     @Override
     String encabezado() {
-        return "Entregas fallidas\n";
+        return "Entregas fallidas
+";
     }
 
     @Override
@@ -932,7 +944,8 @@ static class ReporteFallidas extends ReporteDiario {
 
     @Override
     String formatear(List<Entrega> datos) {
-        return datos.stream().map(e -> "- " + e.guia() + "\n").collect(Collectors.joining());
+        return datos.stream().map(e -> "- " + e.guia() + "
+").collect(Collectors.joining());
     }
 }
 
@@ -979,7 +992,8 @@ clase incompleta y el método que falta.
 static class ReporteJSON extends ReporteDiario {
     @Override
     String encabezado() {
-        return "[\n";
+        return "[
+";
     }
 }
 
@@ -1010,7 +1024,8 @@ static class ReporteFallidas extends ReporteDiario {
 
     @Override
     String formatear(List<Entrega> datos) {
-        return datos.stream().map(e -> "- " + e.guia() + "\n").collect(Collectors.joining());
+        return datos.stream().map(e -> "- " + e.guia() + "
+").collect(Collectors.joining());
     }
 }
 
@@ -1043,7 +1058,8 @@ subclase nueva obliga a leerlos todos para saber cuáles tocar.
 #### Checkpoint 3.1
 Quieres un reporte con todas las entregas, en CSV, pero con el encabezado `Contabilidad`. ¿Qué escribes?
 
-Respuesta: una subclase de `ReporteCSV` que solo sobrescribe el gancho `encabezado` y devuelve `"Contabilidad\n"`.
+Respuesta: una subclase de `ReporteCSV` que solo sobrescribe el gancho `encabezado` y devuelve `"Contabilidad
+"`.
 Hereda el formato de `ReporteCSV` y el filtro y el pie de `ReporteDiario`.
 
 </details>
@@ -1082,8 +1098,11 @@ Respuesta esperada: `Entregas exitosas`, `- G-1`, `- G-3` y `Total: 2`. La subcl
 Intermedio. Completa `ReporteJSON` para que con las dos primeras entregas imprima un arreglo JSON entre `[` y `]`, un
 objeto por línea. ¿Qué gancho tienes que sobrescribir además de `encabezado` y `formatear`?
 
-Respuesta esperada: `pie`, para que devuelva `"]\n"` en vez de `Total: ...`. Con un `formatear` que une con
-`Collectors.joining(",\n", "", "\n")` líneas como `  {"guia": "G-1", "estado": "entregada"}`, la salida es `[`, las
+Respuesta esperada: `pie`, para que devuelva `"]
+"` en vez de `Total: ...`. Con un `formatear` que une con
+`Collectors.joining(",
+", "", "
+")` líneas como `  {"guia": "G-1", "estado": "entregada"}`, la salida es `[`, las
 dos líneas separadas por coma y `]`.
 
 #### Ejercicio verificable 3
@@ -2802,3 +2821,11 @@ Extiende la solución de **Catálogo de patrones de diseño** separando la lógi
 3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 6](/curso/foundations/6) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 8](/curso/foundations/8).

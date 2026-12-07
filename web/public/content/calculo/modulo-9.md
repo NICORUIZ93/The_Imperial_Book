@@ -6,7 +6,12 @@
 - Definir integrales impropias con límite superior infinito como \(\lim_{b \to \infty} \int_a^b f(t)\,dt\).
 - Evaluar integrales de tipo Laplace \(\int_0^\infty e^{-st} f(t)\,dt\) determinando para qué valores de \(s\) convergen.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Límites de integración infinitos · Básico · 25 min
+
+#### Problema de apertura
+La integral de Laplace va de \(0\) a \(\infty\): \(\int_0^\infty e^{-st}\,dt\). ¿Para qué valores de \(s\) da un número finito y para cuáles explota?
 
 Una integral sobre \([a, \infty)\) se define reemplazando \(\infty\) por una variable \(b\) y tomando el límite:
 
@@ -71,7 +76,8 @@ Determina si \(\int_1^\infty \dfrac{1}{x^2}\,dx\) y \(\int_1^\infty \dfrac{1}{x}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- \(\int_1^\infty x^{-2}dx = \lim_{b\to\infty}(1 - 1/b) = \mathbf{1}\) (**converge**).\n- \(\int_1^\infty x^{-1}dx = \lim_{b\to\infty}(\ln b - 0) = \infty\) (**diverge**).
+- \(\int_1^\infty x^{-2}dx = \lim_{b\to\infty}(1 - 1/b) = \mathbf{1}\) (**converge**).
+- \(\int_1^\infty x^{-1}dx = \lim_{b\to\infty}(\ln b - 0) = \infty\) (**diverge**).
 
 </details>
 #### Ejercicio 3 (Nivel 1 · Básico)
@@ -134,6 +140,27 @@ Integra por partes para demostrar que \(\int_0^\infty t^2 e^{-st}\,dt = \dfrac{2
 Con \(u = t^2, dv = e^{-st}dt\): \(\bigl[-\frac{t^2}{s}e^{-st}\bigr]_0^\infty + \frac{2}{s}\int_0^\infty t e^{-st}dt = 0 + \frac{2}{s}\cdot\frac{1}{s^2} = \mathbf{\frac{2}{s^3}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué pasa cuando \(s = -1\) en \(\int_0^b e^{-(-1)t}\,dt = \int_0^b e^t\,dt\) al crecer \(b\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Diverge a \(\infty\); requiere \(\mathbf{s > 0}\).
+
+</details>
+
+#### Detecta el error
+Un compañero evaluó \(\int_{-1}^1 \frac{1}{x^2}\,dx = [-1/x]_{-1}^1 = -2\) ignorando la asíntota en \(x=0\). Explica por qué es falso.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 8](/curso/calculo/8).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 10](/curso/calculo/10).
 
 ## Resumen de fórmulas
 

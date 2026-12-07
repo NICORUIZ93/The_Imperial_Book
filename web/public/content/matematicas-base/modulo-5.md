@@ -1,197 +1,86 @@
-# Módulo 5: Ecuaciones cuadráticas: completar el cuadrado y fórmula general
+# Módulo 5: Raíces como exponentes fraccionarios
 
-**Vienes de:** [Matemáticas Base, módulo 4](/curso/matematicas-base/4) — ya resuelves ecuaciones y sistemas lineales.
-**Necesitas:** Productos notables ([Módulo 1](/curso/matematicas-base/1)) y factorización ([Módulo 2](/curso/matematicas-base/2)).
-**Al terminar podrás:**
-- Resolver ecuaciones cuadráticas por factorización usando la propiedad del producto cero.
-- Completar el cuadrado geométrica y algebraicamente.
-- Deducir la fórmula general desde cero y clasificar raíces mediante el discriminante.
-- Calcular raíces complejas conjugadas usando la unidad imaginaria \(j\) (base de los polos oscilatorios).
+**Vienes de:** [Módulo 4: Potencias enteras](/curso/matematicas-base/4).
 
-### Tema 1: Resolución por factorización · Básico · 25 min
+**Objetivo:** Convertirás entre raíces y exponentes racionales \(a^{m/n}\) para simplificar expresiones numéricas.
 
-#### Idea intuitiva
-Un producto de dos números reales (o complejos) es cero **si y solo si** al menos uno de los factores es cero: \(A \cdot B = 0 \iff A = 0 \text{ o } B = 0\). Por eso igualamos la cuadrática a cero y factorizamos.
+### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
-#### Ejemplo resuelto 1.1: Raíces por factorización
-Resuelve \(2s^2 + 5s - 3 = 0\).
+#### Problema de apertura
+Si \(a^m \cdot a^n = a^{m+n}\) funciona para enteros, ¿qué tendría que significar \(9^{1/2}\) para que \(9^{1/2} \cdot 9^{1/2} = 9^{1/2 + 1/2} = 9^1 = 9\)?
 
-**Solución paso a paso:**
+#### Concepto mínimo
+Un número positivo que multiplicado por sí mismo da \(9\) es exactamente la **raíz cuadrada** \(\sqrt{9} = 3\). De la misma forma, \(a^{1/n}\) multiplicado \(n\) veces da \(a\), es decir, es la raíz \(n\)-ésima.
+
+#### Formalización y por qué funciona
+Por la ley \((a^{1/n})^n = a^{n/n} = a\) definimos (para \(a > 0\)):
 
 \[
-\begin{aligned}
-2s^2 + 6s - s - 3 &= 0 && \text{(buscamos producto \(-6\) y suma \(+5\))} \\
-2s(s + 3) - 1(s + 3) &= 0 \\
-(2s - 1)(s + 3) &= 0 \implies \mathbf{s_1 = \frac{1}{2}, \quad s_2 = -3}
-\end{aligned}
+\boxed{\,a^{1/n} = \sqrt[n]{a}, \qquad a^{m/n} = \left(\sqrt[n]{a}\right)^m = \sqrt[n]{a^m}\,}
 \]
+Extraer la raíz primero suele mantener los números pequeños.
 
-### Tema 2: Completar el cuadrado (con figura geométrica) · Básico · 35 min
-
-#### Idea intuitiva y deducción
-Considera \(x^2 + bx\). Geométricamente, es un cuadrado de área \(x^2\) al que se le pegan dos rectángulos de área \(\frac{b}{2} x\) por dos lados adyacentes. Para completar un cuadrado perfecto de lado \(x + \frac{b}{2}\), falta exactamente el cuadradito de la esquina de área \(\left(\frac{b}{2}\right)^2\):
-
-![Completar el cuadrado: falta (b/2)² en la esquina](/content/figures/matematicas-base/m05-completar-cuadrado.svg)
+#### Ejemplo resuelto
+Calcula \(27^{2/3} + 16^{-3/4}\).
 
 \[
-\boxed{\,x^2 + bx = \left(x + \frac{b}{2}\right)^2 - \left(\frac{b}{2}\right)^2\,}
+27^{2/3} = (\sqrt[3]{27})^2 = 3^2 = 9, \qquad 16^{-3/4} = \frac{1}{(\sqrt[4]{16})^3} = \frac{1}{2^3} = \frac{1}{8} \implies \mathbf{9 + \frac{1}{8} = 9.125}
 \]
 
-### Tema 3: Deducción de la fórmula general y el discriminante · Intermedio · 40 min
+### Tema 2: Práctica activa, error típico y verificación · Aplicación · 35 min
 
-#### De dónde sale la fórmula general
-Tomamos la ecuación general \(ax^2 + bx + c = 0\) (con \(a \neq 0\)) y completamos el cuadrado paso a paso:
+#### Práctica guiada (predice antes de desplegar)
+**Predice** si \(8^{4/3}\) es mayor o menor que \(8\), y calcúlalo sacando primero la raíz cúbica.
 
-\[
-\begin{aligned}
-x^2 + \frac{b}{a} x + \frac{c}{a} &= 0 && \text{(dividimos todo entre \(a\))} \\
-\left(x + \frac{b}{2a}\right)^2 - \frac{b^2}{4a^2} + \frac{c}{a} &= 0 && \text{(completamos el cuadrado con \(\frac{b}{2a}\))} \\
-\left(x + \frac{b}{2a}\right)^2 &= \frac{b^2 - 4ac}{4a^2} && \text{(despejamos el cuadrado con denominador \(4a^2\))} \\
-x + \frac{b}{2a} &= \pm \frac{\sqrt{b^2 - 4ac}}{2a} && \text{(raíz cuadrada a ambos lados)} \\
-\end{aligned}
-\]
+<details>
+<summary>Comprobar predicción y desarrollo</summary>
 
-\[
-\boxed{\,x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}\,}
-\]
+Como \(4/3 > 1\), es mayor que 8: \((\sqrt[3]{8})^4 = 2^4 = \mathbf{16}\).
 
-Al radicando \(\Delta = b^2 - 4ac\) lo llamamos **discriminante**:
-- Si \(\Delta > 0\): dos raíces reales distintas.
-- Si \(\Delta = 0\): una raíz real repetida \(x = -b/(2a)\).
-- Si \(\Delta < 0\): dos raíces complejas conjugadas.
+</details>
 
-### Tema 4: Raíces complejas: cuando el discriminante es negativo · Intermedio · 35 min
+#### Práctica sola (incluye problema de esfuerzo real)
+#### Problema 1 (Básico)
 
-#### Idea intuitiva
-Ningún número real elevado al cuadrado da negativo. Para resolver ecuaciones como \(s^2 + 1 = 0\), definimos la **unidad imaginaria** \(j\) (en matemáticas suele escribirse \(i\); en ingeniería eléctrica y control usamos \(j\) para no confundirla con la corriente \(i\)) tal que:
-
-\[
-\boxed{\,j^2 = -1, \qquad \sqrt{-k} = j\sqrt{k} \quad (k > 0)\,}
-\]
-
-#### Ejemplo resuelto 4.1: Ecuación característica con raíces complejas
-Resuelve \(s^2 + 2s + 5 = 0\) completando el cuadrado y con la fórmula general.
-
-**Solución paso a paso:**
-
-\[
-\begin{aligned}
-(s + 1)^2 - 1 + 5 &= 0 && \text{(completamos el cuadrado de \(s^2+2s\))} \\
-(s + 1)^2 &= -4 \\
-s + 1 &= \pm \sqrt{-4} = \pm j2 \implies \mathbf{s = -1 \pm j2}
-\end{aligned}
-\]
-
-**Comprobación:** Con fórmula general: \(s = \frac{-2 \pm \sqrt{4 - 20}}{2} = \frac{-2 \pm \sqrt{-16}}{2} = -1 \pm j2\). Además, \((-1+j2)^2 + 2(-1+j2) + 5 = (1 - j4 - 4) - 2 + j4 + 5 = 0\).
-
-#### Errores frecuentes
-- Escribir \(\sqrt{-4} = -2\) en vez de \(j2\).
-- Olvidar que \(j^2 = -1\) al comprobar la solución.
-
-### Tema 5: Ejercicios propuestos · Aplicación · 60 min
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Evalúa \(64^{1/2} - 64^{1/3} + 64^{-1/6}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(8 - 4 + \frac{1}{2} = \mathbf{4.5}\).
 
 </details>
 
+#### Problema 2 (Intermedio)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Simplifica \(\sqrt{5}\cdot 5^{3/2} \div 5^{-1}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(5^{1/2 + 3/2 - (-1)} = 5^3 = \mathbf{125}\).
 
 </details>
 
+#### Problema 3 (Esfuerzo real · Abierto)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Ordena de menor a mayor sin calculadora: \(2^{1/2}\), \(3^{1/3}\) y \(6^{1/6}\). Pista: eleva los tres a la potencia 6.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+Elevando a la 6: \((2^{1/2})^6 = 2^3 = 8\); \((3^{1/3})^6 = 3^2 = 9\); \((6^{1/6})^6 = 6^1 = 6\). Orden: \(\mathbf{6^{1/6} < 2^{1/2} < 3^{1/3}}\).
 
 </details>
 
+#### Detecta el error
+Un estudiante escribió \(\sqrt{9 + 16} = \sqrt{9} + \sqrt{16} = 3 + 4 = 7\). Compruébalo contra \(\sqrt{25}\) y explica el error.
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+#### Verificación autónoma (rutas de retorno)
+Comprueba estos 3 criterios sin mirar tus apuntes:
+1. **Conviertes cualquier raíz \(\sqrt[n]{a^m}\) a \(a^{m/n}\) y viceversa.** — *Si fallas:* Revisa la Formalización.
+2. **Evalúas potencias fraccionarias negativas sacando primero la raíz.** — *Si fallas:* Repite el Ejemplo resuelto.
+3. **Evitas distribuir raíces sobre sumas.** — *Si fallas:* Revisa Detecta el error.
 
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-## Resumen de fórmulas
-
-| Fórmula | Significado | Dónde se dedujo |
-|---|---|---|
-| \(x^2 + bx = (x+b/2)^2 - (b/2)^2\) | Completar el cuadrado | Tema 2 |
-| \(x = \frac{-b \pm \sqrt{b^2 - 4ac}{2a}\) | Fórmula general cuadrática | Tema 3 |
-
-## Bibliografía
-- Sullivan, M. *Álgebra y Trigonometría*, Pearson, Cap. 1.2–1.3.
+#### Puente a la siguiente unidad
+Ya dominas potencias y raíces numéricas. En la **Unidad 7** las usarás para manejar escalas gigantes y microscópicas de ingeniería.

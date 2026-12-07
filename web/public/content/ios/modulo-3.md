@@ -503,7 +503,9 @@ final class Montaje {
 func escribir(_ lineas: [String], _ nombre: String) throws {
     let salida = ProcessInfo.processInfo.environment["SALIDA"] ?? NSTemporaryDirectory()
     let ruta = URL(fileURLWithPath: salida).appendingPathComponent(nombre)
-    try (lineas.joined(separator: "\n") + "\n").write(to: ruta, atomically: true, encoding: .utf8)
+    try (lineas.joined(separator: "
+") + "
+").write(to: ruta, atomically: true, encoding: .utf8)
 }
 ```
 
@@ -1721,8 +1723,10 @@ let urls = [
 
 for texto in urls {
     switch EnlaceProfundo.interpretar(URL(string: texto)!) {
-    case .success(let r): print("✓ \(texto)\n    pestaña \(r.pestana.rawValue), pila \(r.ruta)")
-    case .failure(let rechazo): print("✗ \(texto)\n    \(rechazo.mensaje)")
+    case .success(let r): print("✓ \(texto)
+    pestaña \(r.pestana.rawValue), pila \(r.ruta)")
+    case .failure(let rechazo): print("✗ \(texto)
+    \(rechazo.mensaje)")
     }
 }
 
@@ -2194,3 +2198,11 @@ Automatiza la comprobación del ejemplo principal de **Navegación** (mediante p
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 2](/curso/ios/2) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 4](/curso/ios/4).

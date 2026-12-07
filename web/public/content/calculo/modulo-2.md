@@ -7,7 +7,12 @@
 - Calcular derivadas por definición para constantes, potencias \(x^n\) y raíces.
 - Conectar la derivada con magnitudes físicas e eléctricas (\(v = dx/dt\), \(i = dq/dt\)).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Pendiente de la recta tangente como límite de secantes · Básico · 25 min
+
+#### Problema de apertura
+Tienes la gráfica de la carga \(q(t) = 3t^2 + 2t\). ¿Cómo pasas de la corriente promedio en un intervalo a la corriente instantánea en \(t = 2\,\text{s}\)?
 
 #### Idea intuitiva
 Una recta secante corta la curva \(y = f(x)\) en dos puntos: \((x, f(x))\) y \((x+h, f(x+h))\). Su pendiente es el cociente \(\frac{f(x+h) - f(x)}{h}\). Cuando acercamos el segundo punto al primero haciendo \(h \to 0\), la secante gira hasta convertirse en la **recta tangente** en \(x\).
@@ -137,6 +142,27 @@ La posición de una partícula es \(s(t) = t^3 - 6t^2 + 9t\,\text{m}\). ¿En qu�
 \(v(t) = s'(t) = 3t^2 - 12t + 9 = 3(t-1)(t-3) = 0 \implies \mathbf{t = 1\,\text{s}}\) y \(\mathbf{t = 3\,\text{s}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice la pendiente de la tangente a \(f(x)=x^2\) en \(x=3\) observando secantes cercanas.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(f'(3) = 2(3) = \mathbf{6}\).
+
+</details>
+
+#### Detecta el error
+Un compañero dijo que \(f(x)=\lvert x\rvert\) es derivable en \(x=0\) porque es continua allí. Demuestra con límites laterales por qué falla.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 1](/curso/calculo/1).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 3](/curso/calculo/3).
 
 ## Resumen de fórmulas
 

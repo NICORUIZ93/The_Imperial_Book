@@ -7,7 +7,12 @@
 - Deducir las ganancias del inversor, no inversor, sumador y seguidor.
 - Calcular corrientes de salida y carga en problemas tipo parcial (incluida la captura real).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Modelo del op-amp y por qué v+ = v- e i = 0 · Aplicación · 30 min
+
+#### Problema de apertura
+Un amplificador operacional real tiene ganancia \(10^5\), pero en lazo abierto satura al instante. ¿Qué logra conectarle una resistencia desde su salida hacia su entrada inversora?
 
 Un amplificador operacional (op-amp) amplifica la diferencia entre sus entradas por una ganancia en lazo abierto gigantesca (\(A \sim 10^5\text{–}10^6\)): \(V_o = A(v_+ - v_-)\). Como \(V_o\) está acotado (por ejemplo \(\pm 15\,\text{V}\)) cuando hay **realimentación negativa** (de la salida hacia \(v_-\)), la diferencia \(v_+ - v_- = V_o / A \approx 0\), y su impedancia de entrada es tan enorme que no entra corriente:
 
@@ -144,6 +149,27 @@ En el circuito inversor con \(V_i = 2\,\text{V}, R_1 = 4\,\text{k}\Omega, R_f = 
 \(V_o = -3(2) = -6\,\text{V}\). Corriente desde \(v_-=0\) hacia salida: \(0.5\,\text{mA}\). Corriente hacia carga \(R_L\): \(6/3\,\text{k} = 2\,\text{mA}\). El op-amp absorbe \(I_o = 0.5 + 2 = \mathbf{2.5\,\text{mA}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice la diferencia \(v_+ - v_-\) cuando el op-amp no está saturado.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Prácticamente cero (\(v_+ = v_-\)).
+
+</details>
+
+#### Detecta el error
+Un alumno asumió \(v_+ = v_-\) en un circuito con realimentación **positiva**. Explica por qué esa regla solo vale con realimentación negativa.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 8](/curso/circuitos-electronica/8).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 10](/curso/circuitos-electronica/10).
 
 ## Resumen de fórmulas
 

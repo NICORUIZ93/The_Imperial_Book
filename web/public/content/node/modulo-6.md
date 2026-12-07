@@ -813,7 +813,8 @@ Ejecuta la secuencia completa de autenticación (registro/login -> emisión de t
 
 ```bash
 for i in 1 2 3 4 5 6; do
-  curl -s -o /dev/null -w "intento $i -> %{http_code}\n" http://127.0.0.1:3000/api/usuarios
+  curl -s -o /dev/null -w "intento $i -> %{http_code}
+" http://127.0.0.1:3000/api/usuarios
 done
 ```
 
@@ -854,3 +855,11 @@ Automatiza la comprobación del ejemplo principal de **Autenticación y autoriza
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 5](/curso/node/5) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 7](/curso/node/7).

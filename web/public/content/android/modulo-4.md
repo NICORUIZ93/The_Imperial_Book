@@ -75,7 +75,8 @@ responde en `/tareas`.
 ```bash
 test -f settings.gradle.kts || cd aurora-android   # sitúate en la raíz del proyecto del Módulo 0
 mkdir -p app/src/main/kotlin/com/academia/android api
-printf '[{"id":"1","titulo":"Comprar leche"},{"id":"2","titulo":"Pagar el alquiler"}]\n' > api/tareas
+printf '[{"id":"1","titulo":"Comprar leche"},{"id":"2","titulo":"Pagar el alquiler"}]
+' > api/tareas
 jwebserver -p 8000 -d "$PWD/api" &
 sleep 1
 ```
@@ -223,10 +224,12 @@ class TareasViewModelConErrores(private val api: ApiService) : ViewModel() {
 ```
 
 ```bash
-curl -s -o /dev/null -w "código HTTP con servidor activo: %{http_code}\n" http://localhost:8000/tareas
+curl -s -o /dev/null -w "código HTTP con servidor activo: %{http_code}
+" http://localhost:8000/tareas
 kill %1 2>/dev/null || true
 sleep 1
-curl -s -o /dev/null -w "código con servidor detenido: %{http_code}\n" --max-time 2 http://localhost:8000/tareas 2>&1 || echo "conexión falló (equivalente a IOException): sin respuesta del servidor"
+curl -s -o /dev/null -w "código con servidor detenido: %{http_code}
+" --max-time 2 http://localhost:8000/tareas 2>&1 || echo "conexión falló (equivalente a IOException): sin respuesta del servidor"
 ```
 
 > **Trampa común:** Usar `catch (e: Exception)` al final del `try` sin relanzar `CancellationException` (`if (e is CancellationException) throw e`). Si el usuario sale de la pantalla mientras la petición está en curso, `viewModelScope` cancela la corrutina lanzando `CancellationException`; atraparla como un error de UI impide la cancelación limpia.
@@ -374,3 +377,11 @@ Automatiza la comprobación del ejemplo principal de **Networking con Retrofit/K
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 3](/curso/android/3) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 5](/curso/android/5).

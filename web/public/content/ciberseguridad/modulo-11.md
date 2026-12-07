@@ -109,3 +109,11 @@ Para **Informe profesional de pentest y comunicación de hallazgos**, propón do
 ## Bibliografía recomendada para profundizar
 - **El Libro Blanco del Hacker (2ª ed.)** — Pablo Gutiérrez Salazar, Cap. 10 (Documentación e informes profesionales).
 - **Kali Linux para hackers** — Cap. 9 (Redacción de reportes ejecutivos y técnicos).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 10](/curso/ciberseguridad/10) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 12](/curso/ciberseguridad/12).

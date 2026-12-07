@@ -875,7 +875,8 @@ struct Tema2CasoDeUsoTests {
         print("con firma → \(entregado.estado), firmado por «\(entregado.firmadoPor ?? "-")»")
         print("pendientes en el archivo: \(try await repositorio.pendientes().map(\.guia))")
         let texto = try String(contentsOf: archivo, encoding: .utf8)
-        print("en el archivo:\n\(texto)")
+        print("en el archivo:
+\(texto)")
     }
 
     @Test func guiaQueNoExiste() async throws {
@@ -1242,7 +1243,8 @@ func archivosSwift(en carpeta: URL) -> [URL] {
 /// Los módulos de las líneas `import X` (también `@testable import X` o `import struct X.Y`).
 func imports(de archivo: URL) -> [String] {
     let texto = (try? String(contentsOf: archivo, encoding: .utf8)) ?? ""
-    return texto.split(separator: "\n").compactMap { linea in
+    return texto.split(separator: "
+").compactMap { linea in
         let palabras = linea.split(separator: " ").map(String.init)
         guard let i = palabras.firstIndex(of: "import"), i + 1 < palabras.count, !linea.hasPrefix("//") else {
             return nil
@@ -1289,7 +1291,8 @@ struct ArquitecturaTests {
         var violaciones: [String] = []
         for archivo in vistas {
             let lineas = try String(contentsOf: archivo, encoding: .utf8).split(
-                separator: "\n", omittingEmptySubsequences: false)
+                separator: "
+", omittingEmptySubsequences: false)
             for (numero, linea) in lineas.enumerated() where !linea.trimmingCharacters(in: .whitespaces).hasPrefix("//")
             {
                 for nombre in prohibidos where linea.contains(try Regex("\\b\(nombre)\\b")) {
@@ -2317,3 +2320,11 @@ Automatiza la comprobación del ejemplo principal de **Arquitectura MVVM y capas
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 7](/curso/ios/7) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 9](/curso/ios/9).

@@ -156,7 +156,8 @@ if (cluster.isPrimary) {
   const server = http.createServer((_req, res) => {
     atendidas += 1;
     res.setHeader("content-type", "application/json");
-    res.end(JSON.stringify({ pid: process.pid, atendidas }) + "\n");
+    res.end(JSON.stringify({ pid: process.pid, atendidas }) + "
+");
   });
   server.listen(3000, "127.0.0.1");
   process.on("SIGTERM", () => server.close(() => process.exit(0)));
@@ -653,7 +654,8 @@ if (cluster.isPrimary) {
 
   function responder(res, status, cuerpo) {
     res.writeHead(status, { "content-type": "application/json" });
-    res.end(JSON.stringify(cuerpo) + "\n");
+    res.end(JSON.stringify(cuerpo) + "
+");
   }
 
   const server = http.createServer(async (req, res) => {
@@ -805,3 +807,11 @@ Automatiza la comprobación del ejemplo principal de **Patrones asíncronos avan
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 7](/curso/node/7) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 9](/curso/node/9).

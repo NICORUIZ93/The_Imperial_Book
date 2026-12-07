@@ -50,7 +50,8 @@ variable "endpoint" { default = "http://localhost:4566" }
 variable "credenciales" { default = "test/test (marcador de posicion, Floci no las valida)" }
 resource "local_file" "config_bucket" {
   filename = "bucket-config-floci.txt"
-  content  = "endpoint=${var.endpoint}\ncredenciales=${var.credenciales}\n"
+  content  = "endpoint=${var.endpoint}\ncredenciales=${var.credenciales}
+"
 }
 ```
 
@@ -64,7 +65,9 @@ variable "region" { default = "us-east-1" }
 variable "credenciales" { default = "IAM real, rol con minimo privilegio (Modulo 11)" }
 resource "local_file" "config_bucket" {
   filename = "bucket-config-produccion.txt"
-  content  = "region=${var.region}\ncredenciales=${var.credenciales}\n(sin endpoint personalizado: apunta directo a AWS real)\n"
+  content  = "region=${var.region}\ncredenciales=${var.credenciales}
+(sin endpoint personalizado: apunta directo a AWS real)
+"
 }
 ```
 
@@ -198,7 +201,8 @@ variable "nombre_archivo" {}
 variable "contenido" {}
 resource "local_file" "almacenamiento" {
   filename = "${path.root}/salida-proveedor-a-${var.nombre_archivo}"
-  content  = "proveedor=A\n${var.contenido}"
+  content  = "proveedor=A
+${var.contenido}"
 }
 output "ruta" { value = local_file.almacenamiento.filename }
 ```
@@ -210,7 +214,8 @@ variable "nombre_archivo" {}
 variable "contenido" {}
 resource "local_file" "almacenamiento" {
   filename = "${path.root}/objeto-proveedor-b-${var.nombre_archivo}"
-  content  = "proveedor=B (nombres de recurso y de archivo distintos)\n${var.contenido}"
+  content  = "proveedor=B (nombres de recurso y de archivo distintos)
+${var.contenido}"
 }
 output "ruta" { value = local_file.almacenamiento.filename }
 ```
@@ -652,3 +657,11 @@ Automatiza la comprobación del ejemplo principal de **DevOps y este curso — d
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 31](/curso/cloud/31) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 33](/curso/cloud/33).

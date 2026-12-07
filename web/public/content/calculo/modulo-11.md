@@ -7,7 +7,12 @@
 - Aplicar la regla de la cadena multivariable y el diferencial total.
 - Linealizar funciones no lineales de dos o más variables \(f(x, u)\) alrededor de un punto de operación (directamente como en Ogata, cap. 2).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Funciones de dos variables y derivadas parciales · Básico · 30 min
+
+#### Problema de apertura
+El flujo por una válvula depende de dos variables: \(q(h, u) = K u\sqrt{h}\). ¿Cómo obtienes un modelo lineal para Ogata alrededor de \((h_0, u_0)\)?
 
 #### Idea intuitiva
 Si la altura de un terreno depende de la longitud \(x\) y la latitud \(y\), \(z = f(x, y)\), podemos preguntar: *¿qué pendiente hay si camino solo hacia el este (manteniendo \(y\) fija)?* Esa pendiente es la **derivada parcial** respecto a \(x\), denotada \(\frac{\partial f}{\partial x}\): simplemente derivas respecto a \(x\) tratando a \(y\) como una constante cualquiera.
@@ -88,7 +93,8 @@ La potencia es \(P(V, R) = \frac{V^2}{R}\). Si \(V = 10\,\text{V}\) (error \(\pm
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\frac{\partial P}{\partial V} = \frac{2V}{R} = 4\); \(\frac{\partial P}{\partial R} = -\frac{V^2}{R^2} = -4\). En el peor caso los errores se suman en valor absoluto:\n\[\Delta P_{\max} \approx \lvert 4\rvert(0.1) + \lvert -4\rvert(0.1) = \mathbf{0.8\,\text{W}}\]
+\(\frac{\partial P}{\partial V} = \frac{2V}{R} = 4\); \(\frac{\partial P}{\partial R} = -\frac{V^2}{R^2} = -4\). En el peor caso los errores se suman en valor absoluto:
+\[\Delta P_{\max} \approx \lvert 4\rvert(0.1) + \lvert -4\rvert(0.1) = \mathbf{0.8\,\text{W}}\]
 
 </details>
 #### Ejercicio 5 (Nivel 2 · Intermedio)
@@ -108,7 +114,8 @@ Linealiza \(f(x, u) = x^2 u\) alrededor de \((x_0, u_0) = (2, 3)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(f_0 = 12\), \(f_x(2,3) = 2xu = 12\), \(f_u(2,3) = x^2 = 4\).\n**Respuesta:** \(\mathbf{f(x, u) \approx 12 + 12(x - 2) + 4(u - 3)}\).
+\(f_0 = 12\), \(f_x(2,3) = 2xu = 12\), \(f_u(2,3) = x^2 = 4\).
+**Respuesta:** \(\mathbf{f(x, u) \approx 12 + 12(x - 2) + 4(u - 3)}\).
 
 </details>
 #### Ejercicio 7 (Nivel 3 · Examen)
@@ -118,7 +125,8 @@ Verifica que \(\frac{\partial^2 f}{\partial x \partial y} = \frac{\partial^2 f}{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(f_x = e^{xy} + xy e^{xy}\), derivando en \(y\): \(f_{xy} = 2x e^{xy} + x^2 y e^{xy}\).\n\(f_y = x^2 e^{xy}\), derivando en \(x\): \(f_{yx} = 2x e^{xy} + x^2 y e^{xy}\) (idénticas).
+\(f_x = e^{xy} + xy e^{xy}\), derivando en \(y\): \(f_{xy} = 2x e^{xy} + x^2 y e^{xy}\).
+\(f_y = x^2 e^{xy}\), derivando en \(x\): \(f_{yx} = 2x e^{xy} + x^2 y e^{xy}\) (idénticas).
 
 </details>
 #### Ejercicio 8 (Nivel 3 · Examen)
@@ -131,6 +139,27 @@ En levitación magnética, la fuerza es \(F(i, x) = K\dfrac{i^2}{x^2}\). Obtén 
 \[\left.\frac{\partial F}{\partial i}\right|_0 = \frac{2Ki_0}{x_0^2}, \qquad \left.\frac{\partial F}{\partial x}\right|_0 = -\frac{2Ki_0^2}{x_0^3} \implies \mathbf{\Delta F \approx \frac{2Ki_0}{x_0^2}\Delta i - \frac{2Ki_0^2}{x_0^3}\Delta x}\]
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué pasa con \(\frac{\partial q}{\partial h}\) si tratas \(u\) como constante.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(\frac{K u}{2\sqrt{h}}\).
+
+</details>
+
+#### Detecta el error
+Un alumno derivó \(f(x, y) = x^2 y\) respecto a \(x\) escribiendo \(2x + x^2\). ¿Qué regla de derivadas parciales violó?
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 10](/curso/calculo/10).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 12](/curso/calculo/12).
 
 ## Resumen de fórmulas
 

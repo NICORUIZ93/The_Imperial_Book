@@ -7,7 +7,12 @@
 - Deducir y aplicar la integración por partes como inversa de la regla del producto.
 - Resolver integrales cíclicas de la forma \(\int e^{at}\cos(bt)\,dt\) (clave para Laplace).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Sustitución deducida de la regla de la cadena · Básico · 30 min
+
+#### Problema de apertura
+Necesitas calcular \(\int t\,e^{-st}\,dt\) para la Transformada de Laplace, pero ninguna sustitución simple elimina la \(t\). ¿Cómo la resuelves?
 
 Si \(F'(u) = f(u)\) y \(u = g(x)\), por la regla de la cadena \(\frac{d}{dx}[F(g(x))] = f(g(x))\,g'(x)\). Integrando ambos lados, si escribimos \(du = g'(x)\,dx\):
 
@@ -83,7 +88,8 @@ Calcula \(\int \ln x\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(u = \ln x\; (du = dx/x)\), \(dv = dx\; (v = x)\):\n\[\int \ln x\,dx = x\ln x - \int x\cdot\frac{1}{x}\,dx = \mathbf{x\ln x - x + C}\]
+\(u = \ln x\; (du = dx/x)\), \(dv = dx\; (v = x)\):
+\[\int \ln x\,dx = x\ln x - \int x\cdot\frac{1}{x}\,dx = \mathbf{x\ln x - x + C}\]
 
 </details>
 #### Ejercicio 4 (Nivel 2 · Intermedio)
@@ -93,7 +99,8 @@ Calcula \(\int t\operatorname{sen}(2t)\,dt\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(u = t, dv = \operatorname{sen}(2t)dt \implies v = -\frac{1}{2}\cos 2t\):\n\[\mathbf{-\frac{t}{2}\cos(2t) + \frac{1}{4}\operatorname{sen}(2t) + C}\]
+\(u = t, dv = \operatorname{sen}(2t)dt \implies v = -\frac{1}{2}\cos 2t\):
+\[\mathbf{-\frac{t}{2}\cos(2t) + \frac{1}{4}\operatorname{sen}(2t) + C}\]
 
 </details>
 #### Ejercicio 5 (Nivel 2 · Intermedio)
@@ -133,9 +140,31 @@ Calcula \(\int x\sqrt{x + 1}\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Sea \(u = x + 1 \implies x = u - 1, dx = du\):\n\[\int (u-1)u^{1/2}\,du = \int (u^{3/2} - u^{1/2})\,du = \mathbf{\frac{2}{5}(x+1)^{5/2} - \frac{2}{3}(x+1)^{3/2} + C}\]
+Sea \(u = x + 1 \implies x = u - 1, dx = du\):
+\[\int (u-1)u^{1/2}\,du = \int (u^{3/2} - u^{1/2})\,du = \mathbf{\frac{2}{5}(x+1)^{5/2} - \frac{2}{3}(x+1)^{3/2} + C}\]
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué conviene elegir como \(u\) en \(\int t e^{-st}dt\) para que desaparezca al derivar.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(u = t\) (porque \(du = dt\) elimina la \(t\)).
+
+</details>
+
+#### Detecta el error
+Un compañero aplicó integración por partes y volvió a elegir \(u = e^{-st}\) en la segunda pasada, regresando a \(0 = 0\). Explica qué regla rompió.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 6](/curso/calculo/6).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 8](/curso/calculo/8).
 
 ## Resumen de fórmulas
 

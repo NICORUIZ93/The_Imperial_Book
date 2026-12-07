@@ -64,7 +64,8 @@ floci --version
 floci doctor
 floci start
 eval $(floci env)
-printf 'AWS_ENDPOINT_URL=%s\n' "$AWS_ENDPOINT_URL"
+printf 'AWS_ENDPOINT_URL=%s
+' "$AWS_ENDPOINT_URL"
 curl --fail --show-error http://localhost:4566/_localstack/health
 ```
 
@@ -185,7 +186,8 @@ npm pkg set type=module
 floci start
 eval $(floci env)
 aws s3 mb s3://rutaflow-labs
-printf '{"envio":"RF-1","estado":"confirmado"}\n' > datos/RF-1.json
+printf '{"envio":"RF-1","estado":"confirmado"}
+' > datos/RF-1.json
 aws s3 cp datos/RF-1.json s3://rutaflow-labs/envios/RF-1.json
 aws s3 ls s3://rutaflow-labs/envios/
 ```
@@ -555,3 +557,11 @@ Automatiza la comprobación del ejemplo principal de **Laboratorio DevOps con Fl
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 0](/curso/cloud/0) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 2](/curso/cloud/2).

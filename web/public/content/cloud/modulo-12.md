@@ -92,8 +92,10 @@ Al finalizar este tema podrás:
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    I["rutaflow-facturacion\n(instancia original)"] -->|"create-db-snapshot"| S["snap-facturacion-001"]
-    S -->|"restore-db-instance-from-db-snapshot"| R["rutaflow-facturacion-restaurada\n(instancia NUEVA, independiente)"]
+    I["rutaflow-facturacion
+(instancia original)"] -->|"create-db-snapshot"| S["snap-facturacion-001"]
+    S -->|"restore-db-instance-from-db-snapshot"| R["rutaflow-facturacion-restaurada
+(instancia NUEVA, independiente)"]
     I -.->|"nunca se toca durante el restore"| I
 ```
 
@@ -255,3 +257,11 @@ Automatiza la comprobación del ejemplo principal de **Bases de datos relacional
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 11](/curso/cloud/11) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 13](/curso/cloud/13).

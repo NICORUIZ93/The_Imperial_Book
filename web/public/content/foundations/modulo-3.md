@@ -533,7 +533,8 @@ Content-length: 40
 ```
 
 ```text
-$ curl -s -o /dev/null -w '%{http_code}\n' -X DELETE http://127.0.0.1:8000/envios/RF-101
+$ curl -s -o /dev/null -w '%{http_code}
+' -X DELETE http://127.0.0.1:8000/envios/RF-101
 405
 ```
 
@@ -1720,3 +1721,11 @@ Extiende la solución de **Fundamentos de web, redes y accesibilidad** separando
 3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 2](/curso/foundations/2) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 4](/curso/foundations/4).

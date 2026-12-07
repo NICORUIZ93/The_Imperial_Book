@@ -7,7 +7,12 @@
 - Aplicar la Regla de L'Hôpital en límites \(0/0\) e \(\infty/\infty\).
 - Aproximar funciones no lineales mediante linealización local (base de linealización en Ogata).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Tasas relacionadas · Básico · 25 min
+
+#### Problema de apertura
+Tienes una fuente de \(24\,\text{V}\) con resistencia interna \(R_{\text{th}} = 6\,\Omega\). ¿Qué resistencia de carga \(R_L\) extrae la máxima potencia posible?
 
 #### Idea intuitiva
 Si dos variables \(x(t)\) e \(y(t)\) están conectadas por una ecuación geométrica o física, derivar ambos lados respecto al tiempo \(t\) mediante la regla de la cadena relaciona sus velocidades de cambio \(\frac{dx}{dt}\) y \(\frac{dy}{dt}\).
@@ -68,7 +73,8 @@ Calcula \(\lim_{x \to 0} \dfrac{e^{2x} - 1 - 2x}{x^2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Forma \(0/0\). L'Hôpital dos veces:\n\[\lim_{x\to 0}\frac{2e^{2x}-2}{2x} = \lim_{x\to 0}\frac{4e^{2x}}{2} = \mathbf{2}\]
+Forma \(0/0\). L'Hôpital dos veces:
+\[\lim_{x\to 0}\frac{2e^{2x}-2}{2x} = \lim_{x\to 0}\frac{4e^{2x}}{2} = \mathbf{2}\]
 
 </details>
 #### Ejercicio 3 (Nivel 1 · Básico)
@@ -108,7 +114,8 @@ Calcula \(\lim_{x \to 0^+} x\ln x\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Reescribimos como \(\frac{\ln x}{1/x}\) (\(-\infty/\infty\)) y aplicamos L'Hôpital:\n\[\lim_{x\to 0^+} \frac{1/x}{-1/x^2} = \lim_{x\to 0^+} (-x) = \mathbf{0}\]
+Reescribimos como \(\frac{\ln x}{1/x}\) (\(-\infty/\infty\)) y aplicamos L'Hôpital:
+\[\lim_{x\to 0^+} \frac{1/x}{-1/x^2} = \lim_{x\to 0^+} (-x) = \mathbf{0}\]
 
 </details>
 #### Ejercicio 7 (Nivel 3 · Examen)
@@ -118,7 +125,8 @@ Linealiza \(\tau(\theta) = m g L \operatorname{sen}\theta\) alrededor de \(\thet
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- En \(\theta_0 = 0\): \(\tau(0) = 0, \tau'(0) = mgL\cos 0 = mgL \implies \mathbf{\tau \approx mgL\theta}\).\n- En \(\theta_0 = \pi/3\): \(\tau(\pi/3) = \frac{\sqrt{3}}{2}mgL\), \(\tau'(\pi/3) = \frac{1}{2}mgL \implies \mathbf{\tau \approx mgL\left(\frac{\sqrt{3}}{2} + \frac{1}{2}(\theta - \frac{\pi}{3})\right)}\).
+- En \(\theta_0 = 0\): \(\tau(0) = 0, \tau'(0) = mgL\cos 0 = mgL \implies \mathbf{\tau \approx mgL\theta}\).
+- En \(\theta_0 = \pi/3\): \(\tau(\pi/3) = \frac{\sqrt{3}}{2}mgL\), \(\tau'(\pi/3) = \frac{1}{2}mgL \implies \mathbf{\tau \approx mgL\left(\frac{\sqrt{3}}{2} + \frac{1}{2}(\theta - \frac{\pi}{3})\right)}\).
 
 </details>
 #### Ejercicio 8 (Nivel 3 · Examen)
@@ -131,6 +139,27 @@ Si \(V_{\text{th}} = 24\,\text{V}\) y \(R_{\text{th}} = 6\,\Omega\), halla \(R_L
 \(R_L = R_{\text{th}} = \mathbf{6\,\Omega}\). \(P_{\max} = \frac{V_{\text{th}}^2}{4R_{\text{th}}} = \frac{576}{24} = \mathbf{24\,\text{W}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice si conviene hacer \(R_L \to 0\) (corriente máxima, voltaje cero) o \(R_L \to \infty\) (voltaje máximo, corriente cero).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Ningún extremo: el máximo ocurre exactamente en el punto medio \(\mathbf{R_L = R_{\text{th}}}\).
+
+</details>
+
+#### Detecta el error
+Un compañero aplicó L'Hôpital a \(\lim_{x\to 1}\frac{x+2}{x+1}\) derivando arriba y abajo (\(1/1 = 1\)) cuando en realidad da \(3/2\). ¿Por qué no aplicaba L'Hôpital?
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 3](/curso/calculo/3).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 5](/curso/calculo/5).
 
 ## Resumen de fórmulas
 

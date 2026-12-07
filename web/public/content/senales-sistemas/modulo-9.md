@@ -6,7 +6,12 @@
 - Deducir los coeficientes \(a_0, a_n, b_n\) de la Serie de Fourier mediante ortogonalidad.
 - Interpretar espectros discretos de amplitud y el fenómeno de Gibbs.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Ortogonalidad y deducción de los coeficientes de Fourier · Integración · 40 min
+
+#### Problema de apertura
+¿Cómo descompones una onda cuadrada periódica en suma de senoides puras para saber cómo responde un filtro ante ella?
 
 Toda señal periódica \(x(t)\) de periodo \(T\) (\(\omega_0 = 2\pi/T\)) se expresa como suma de armónicos:
 
@@ -75,6 +80,27 @@ La onda cuadrada anterior (\(\omega_0 = 100\,\text{rad/s}\)) entra a un filtro p
 Entrada en \(n=1\): \(b_1 = 4/\pi \approx 1.273\). Ganancia en \(\omega_0 = 100\): \(\lvert H(j100)\rvert = 1/\sqrt{2}\). Salida: \(\mathbf{\frac{4}{\pi\sqrt{2}} \approx 0.900}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice si una onda cuadrada impar tiene términos coseno \(a_n\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+No: todos los \(a_n = 0\) por simetría impar.
+
+</details>
+
+#### Detecta el error
+Un alumno escribió \(a_0 = 0\) para un tren de pulsos que vale \(+5\,\text{V}\) medio periodo y \(0\,\text{V}\) el otro medio. Corrige (el promedio es \(2.5\,\text{V}\)).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 8](/curso/senales-sistemas/8).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 10](/curso/senales-sistemas/10).
 
 ## Resumen de fórmulas
 \(a_0 = \frac{1}{T}\int_0^T x(t)dt\), \(a_n = \frac{2}{T}\int_0^T x(t)\cos(n\omega_0 t)dt\), \(b_n = \frac{2}{T}\int_0^T x(t)\operatorname{sen}(n\omega_0 t)dt\).

@@ -882,7 +882,9 @@ public final class ServidorHTTP: Sendable {
     private func leerPeticion(_ cliente: Int32) -> Peticion? {
         var datos = Data()
         var bufer = [UInt8](repeating: 0, count: 4096)
-        let separador = Data("\r\n\r\n".utf8)
+        let separador = Data("\r
+\r
+".utf8)
         // 1. Lee hasta el final de las cabeceras.
         while datos.range(of: separador) == nil {
             let n = recv(cliente, &bufer, bufer.count, 0)
@@ -890,7 +892,8 @@ public final class ServidorHTTP: Sendable {
             datos.append(contentsOf: bufer[0..<n])
         }
         let fin = datos.range(of: separador)!
-        let lineas = String(decoding: datos[..<fin.lowerBound], as: UTF8.self).components(separatedBy: "\r\n")
+        let lineas = String(decoding: datos[..<fin.lowerBound], as: UTF8.self).components(separatedBy: "\r
+")
         let partes = lineas[0].split(separator: " ")
         guard partes.count >= 2 else { return nil }
         var cabeceras: [String: String] = [:]
@@ -920,9 +923,13 @@ public final class ServidorHTTP: Sendable {
     }
 
     private func escribir(_ r: Respuesta, en cliente: Int32) {
-        var texto = "HTTP/1.1 \(r.codigo) \(r.codigo < 400 ? "OK" : "Error")\r\n"
-        for (k, v) in r.cabeceras { texto += "\(k): \(v)\r\n" }
-        texto += "Content-Length: \(r.cuerpo.count)\r\nConnection: close\r\n\r\n"
+        var texto = "HTTP/1.1 \(r.codigo) \(r.codigo < 400 ? "OK" : "Error")\r
+"
+        for (k, v) in r.cabeceras { texto += "\(k): \(v)\r
+" }
+        texto += "Content-Length: \(r.cuerpo.count)\r\nConnection: close\r
+\r
+"
         var todo = Data(texto.utf8)
         todo.append(r.cuerpo)
         #if canImport(Glibc)
@@ -1065,7 +1072,8 @@ let puerto = argumentos.count > 1 ? UInt16(argumentos[1]) ?? 8242 : 8242
 let modo = argumentos.count > 2 ? ModoServidor(rawValue: argumentos[2]) ?? .normal : .normal
 
 func escribir(_ linea: String) {  // sin búfer: el registro se ve al instante aunque vaya a un archivo
-    FileHandle.standardOutput.write(Data((linea + "\n").utf8))
+    FileHandle.standardOutput.write(Data((linea + "
+").utf8))
 }
 
 let servidor = ServidorReparto(puerto: puerto, modo: modo) { escribir("  servidor: \($0)") }
@@ -2425,7 +2433,9 @@ final class Bitacora: Sendable {
     func anotar(_ linea: String) { lineas.withLock { $0.append(linea) } }
     func guardar(_ nombre: String) throws {
         let salida = ProcessInfo.processInfo.environment["SALIDA"] ?? NSTemporaryDirectory()
-        let texto = lineas.withLock { $0.joined(separator: "\n") } + "\n"
+        let texto = lineas.withLock { $0.joined(separator: "
+") } + "
+"
         try texto.write(toFile: salida + "/" + nombre, atomically: true, encoding: .utf8)
     }
 }
@@ -2782,3 +2792,11 @@ Automatiza la comprobación del ejemplo principal de **Proyecto integrador: app 
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 13](/curso/ios/13) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Completaste todos los módulos de **ios**.

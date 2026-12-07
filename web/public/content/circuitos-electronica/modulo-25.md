@@ -6,7 +6,12 @@
 - Distinguir circuitos combinacionales de secuenciales (con memoria y reloj).
 - Analizar flip-flops D y JK, diagramas de tiempo, contadores y registros.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Flip-flops D y JK, reloj y máquinas de estado · Experto · 40 min
+
+#### Problema de apertura
+La lógica combinacional no recuerda qué pasó hace un segundo. ¿Cómo almacenas un bit de estado sincronizado con un reloj?
 
 A diferencia de la lógica combinacional (cuya salida solo depende de la entrada actual), un circuito **secuencial** posee memoria. El elemento básico síncrono es el **Flip-Flop D**: en cada flanco ascendente de reloj (`CLK`), copia la entrada `D` hacia la salida `Q` (`Q_next = D`) y mantiene ese bit guardado hasta el siguiente flanco.
 
@@ -91,6 +96,27 @@ Una máquina de estados tiene 6 estados distintos. ¿Cuántos flip-flops requier
 Binaria: \(\lceil\log_2 6\rceil = \mathbf{3}\); One-hot: **6 flip-flops**.
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué frecuencia sale de un Flip-Flop D si conectas \(\overline{Q}\) a \(D\) con reloj de \(10\,\text{kHz}\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(5\,\text{kHz}\) (divisor por 2).
+
+</details>
+
+#### Detecta el error
+Un compañero olvidó el tiempo de setup antes del flanco de reloj. Explica qué falla si \(D\) cambia justo en el flanco.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 24](/curso/circuitos-electronica/24).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 26](/curso/circuitos-electronica/26).
 
 ## Resumen de fórmulas
 \(Q_{\text{next}} = D\) (Flip-Flop D); \(f_{\max} = \frac{1}{t_{pd} + t_{\text{comb}} + t_{\text{setup}}}\).

@@ -6,7 +6,12 @@
 - Justificar LKC desde la conservación de la carga y LKV desde la conservación de la energía.
 - Aplicar LKC y LKV con convenio de signos consistente en cualquier red.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Ley de corrientes (LKC) desde la conservación de la carga · Básico · 25 min
+
+#### Problema de apertura
+Un circuito tiene dos fuentes en lazos distintos y no puede reducirse a serie ni paralelo. ¿Qué dos leyes físicas garantizan resolver cualquier red?
 
 Un nodo es un punto de unión sin capacidad de almacenar carga. Por conservación de la carga, la suma algebraica de todas las corrientes que entran a un nodo en cualquier instante es cero:
 
@@ -133,6 +138,27 @@ Comprueba el balance de potencia para el circuito del ejercicio 4 (\(V_A = 6.4\,
 Fuente \(12\,\text{V}\): \(-12(2.8) = -33.6\,\text{W}\). Fuente \(4\,\text{V}\) (absorbe \(1.2\,\text{A}\)): \(+4(1.2) = +4.8\,\text{W}\). Resistores: \(2.8^2(2) + 1.6^2(4) + 1.2^2(2) = 15.68 + 10.24 + 2.88 = +28.8\,\text{W}\). Total: \(-33.6 + 4.8 + 28.8 = \mathbf{0\,\text{W}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice la suma de voltajes alrededor de cualquier lazo cerrado.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Exactamente \(0\,\text{V}\) (conservación de la energía).
+
+</details>
+
+#### Detecta el error
+Un alumno escribió una LKV sumando \(+V\) al pasar de \(+\) a \(-\) en un resistor. Corrige el convenio de signos.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 3](/curso/circuitos-electronica/3).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 5](/curso/circuitos-electronica/5).
 
 ## Resumen de fórmulas
 

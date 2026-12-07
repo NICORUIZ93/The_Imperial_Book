@@ -30,7 +30,8 @@ Al finalizar este tema podrás: definir, publicar y verificar por introspección
 ```bash
 # archivo: src/labs/modulo-27/tema-1-appsync-api.sh — ejecutar con: bash tema-1-appsync-api.sh
 API_ID=$(aws appsync create-graphql-api --name demo-api --authentication-type API_KEY --query 'graphqlApi.apiId' --output text)
-printf 'type Query { estadoEntrega(guia: String!): String }\n' > schema.graphql
+printf 'type Query { estadoEntrega(guia: String!): String }
+' > schema.graphql
 aws appsync start-schema-creation --api-id "$API_ID" --definition fileb://schema.graphql
 ```
 
@@ -328,3 +329,11 @@ Automatiza la comprobación del ejemplo principal de **APIs GraphQL con AppSync 
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 21](/curso/cloud/21) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 23](/curso/cloud/23).

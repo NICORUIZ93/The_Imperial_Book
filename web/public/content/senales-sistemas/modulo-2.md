@@ -5,7 +5,12 @@
 **Al terminar podrás:**
 - Demostrar o refutar linealidad, invarianza temporal, causalidad y estabilidad BIBO de cualquier sistema.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Linealidad, invarianza temporal, causalidad y estabilidad BIBO · Básico · 45 min
+
+#### Problema de apertura
+¿Cómo sabes si puedes aplicar superposición y funciones de transferencia a un sistema físico real?
 
 Un sistema \(T\{\cdot\}\) transforma una entrada \(x(t)\) en una salida \(y(t) = T\{x(t)\}\):
 - **Lineal:** cumple **aditividad** y **homogeneidad** juntas: \(T\{a x_1(t) + b x_2(t)\} = a\,T\{x_1(t)\} + b\,T\{x_2(t)\}\). (Observa que \(y(t) = 2x(t) + 3\) **no es lineal** por el desplazamiento \(+3\): si \(x=0\), \(y=3 \neq 0\).)
@@ -81,6 +86,27 @@ Analiza linealidad, invarianza, causalidad y estabilidad BIBO de \(y(t) = 3x(t -
 Es **lineal**, **invariante en el tiempo**, **causal** y **BIBO estable** (pues \(\int_0^\infty e^{-\tau}d\tau = 1 < \infty\)).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice si \(y(t) = 2x(t) + 3\) es lineal.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+No es lineal (no pasa por el origen cuando \(x = 0\)).
+
+</details>
+
+#### Detecta el error
+Un compañero dijo que \(y(t) = t\,x(t)\) es invariante en el tiempo porque es lineal. Demuestra por qué falla la invarianza.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 1](/curso/senales-sistemas/1).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 3](/curso/senales-sistemas/3).
 
 ## Resumen de fórmulas
 Sistema **LTI** = Lineal + Invariante en el tiempo.

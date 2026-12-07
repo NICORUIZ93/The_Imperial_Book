@@ -385,7 +385,8 @@ Al finalizar este tema podrás: crear contenedores, subir archivos JSON y verifi
 ```bash
 mkdir azure-blob
 cd azure-blob
-printf '{"envio":"RF-101","estado":"recibido"}\n' > evidencia.json
+printf '{"envio":"RF-101","estado":"recibido"}
+' > evidencia.json
 az storage container create --name evidencias --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
 az storage blob upload --container-name evidencias --name RF-101.json --file evidencia.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
 az storage blob download --container-name evidencias --name RF-101.json --file recuperada.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
@@ -399,7 +400,8 @@ mkdir ejemplo && cd ejemplo && floci start
 ```bash
 eval "$(floci az env)"
 mkdir azure-blob && cd azure-blob
-printf '{"envio":"RF-101","estado":"recibido"}\n' > evidencia.json
+printf '{"envio":"RF-101","estado":"recibido"}
+' > evidencia.json
 az storage container create --name evidencias --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
 az storage blob upload --container-name evidencias --name RF-101.json --file evidencia.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
 az storage blob download --container-name evidencias --name RF-101.json --file recuperada.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
@@ -457,7 +459,8 @@ export CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE=http://localhost:4588/   # gcloud
 export CLOUDSDK_CORE_PROJECT=floci-local CLOUDSDK_AUTH_ACCESS_TOKEN=floci
 mkdir gcp-storage
 cd gcp-storage
-printf '{"envio":"RF-102","estado":"en-ruta"}\n' > evento.json
+printf '{"envio":"RF-102","estado":"en-ruta"}
+' > evento.json
 gcloud storage buckets create gs://demo-local
 gcloud storage cp evento.json gs://demo-local/eventos/RF-102.json
 gcloud storage ls gs://demo-local/eventos/
@@ -470,7 +473,8 @@ eval "$(floci gcp env)"
 export CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE=http://localhost:4588/   # gcloud ignora STORAGE_EMULATOR_HOST
 export CLOUDSDK_CORE_PROJECT=floci-local CLOUDSDK_AUTH_ACCESS_TOKEN=floci
 mkdir gcp-storage && cd gcp-storage
-printf '{"envio":"RF-102","estado":"en-ruta"}\n' > evento.json
+printf '{"envio":"RF-102","estado":"en-ruta"}
+' > evento.json
 gcloud storage buckets create gs://demo-local
 gcloud storage cp evento.json gs://demo-local/eventos/RF-102.json
 gcloud storage cp gs://demo-local/eventos/RF-102.json recuperado.json
@@ -583,9 +587,11 @@ aws s3 mb s3://demo-101
 echo "manifiesto de prueba" > manifiesto.txt
 aws s3 cp manifiesto.txt s3://demo-101/
 URL=$(aws s3 presign s3://demo-101/manifiesto.txt --expires-in 30)
-curl -s -o /dev/null -w "%{http_code}\n" "$URL"
+curl -s -o /dev/null -w "%{http_code}
+" "$URL"
 sleep 31
-curl -s -o /dev/null -w "%{http_code}\n" "$URL"
+curl -s -o /dev/null -w "%{http_code}
+" "$URL"
 ```
 
 #### Ejercicio verificable 10
@@ -684,3 +690,11 @@ Automatiza la comprobación del ejemplo principal de **Floci oficial completo �
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 1](/curso/cloud/1) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 3](/curso/cloud/3).

@@ -1,212 +1,93 @@
-# Módulo 1: Expresiones algebraicas, polinomios y productos notables
+# Módulo 1: Ley de signos en multiplicación y división
 
-**Vienes de:** [Matemáticas Base, módulo 0](/curso/matematicas-base/0) — ya operas con signos, fracciones y leyes de exponentes.
-**Necesitas:** Leyes de los exponentes y propiedad distributiva.
-**Al terminar podrás:**
-- Operar polinomios (suma, resta, multiplicación y división larga).
-- Deducir geométrica y algebraicamente los productos notables fundamentales.
-- Ejecutar división sintética (Ruffini) para dividir entre \(x - a\) con rapidez.
+**Vienes de:** [Módulo 0: Números enteros y recta real](/curso/matematicas-base/0).
 
-### Tema 1: Variables, términos semejantes y evaluación de expresiones · Básico · 30 min
+**Objetivo:** Multiplicarás y dividirás enteros con signos mixtos respetando la jerarquía de operaciones y justificando por qué menos por menos da más.
 
-#### Idea intuitiva
-Un **polinomio** en la variable \(x\) es una suma de términos de la forma \(c_k x^k\) donde cada exponente \(k\) es un entero no negativo (\(0, 1, 2, \dots\)). Solo se pueden sumar o restar **términos semejantes**, es decir, aquellos que tienen exactamente la misma parte literal y el mismo exponente, porque comparten el mismo factor común: \(3x^2 + 5x^2 = (3+5)x^2 = 8x^2\).
+### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
-#### Ejemplo resuelto 1.1: Reducción y evaluación
-Simplifica \(P(x) = (4x^3 - 2x^2 + 5x - 1) - (2x^3 + 3x^2 - x + 4)\) y evalúa \(P(-2)\).
+#### Problema de apertura
+Si pierdes \(3\) puntos cada minuto durante \(4\) minutos, tu cambio neto es \((-3)\cdot 4 = -12\). Pero, ¿qué debería valer \((-3)\cdot(-4)\) para que todas las reglas de la aritmética sigan siendo coherentes?
 
-**Planteamiento:** El signo menos delante del segundo paréntesis cambia el signo de todos sus términos por la propiedad distributiva de \(-1\).
+#### Concepto mínimo
+La multiplicación debe conservar la **propiedad distributiva** \(x(y + z) = xy + xz\) también cuando aparecen negativos; si no la conservara, el álgebra se rompería.
 
-**Solución paso a paso:**
+#### Formalización y por qué funciona
+Partimos de \(b + (-b) = 0\) y multiplicamos ambos lados por \(-a\):
 
 \[
 \begin{aligned}
-P(x) &= 4x^3 - 2x^2 + 5x - 1 - 2x^3 - 3x^2 + x - 4 \\
-     &= (4-2)x^3 + (-2-3)x^2 + (5+1)x + (-1-4) \\
-     &= \mathbf{2x^3 - 5x^2 + 6x - 5} \\
-P(-2) &= 2(-2)^3 - 5(-2)^2 + 6(-2) - 5 = -16 - 20 - 12 - 5 = \mathbf{-53}
+(-a)\bigl[b + (-b)\bigr] &= (-a)\cdot 0 = 0 \\
+(-a)b + (-a)(-b) &= 0 && \text{(distributiva)} \\
+-(ab) + (-a)(-b) &= 0 \implies \boxed{\,(-a)(-b) = +ab\,}
 \end{aligned}
 \]
+Como dividir es multiplicar por el inverso, la misma regla aplica a la división.
 
-**Comprobación:** En la expresión original, \((4(-8)-2(4)-10-1) - (2(-8)+3(4)+2+4) = (-51) - (2) = -53\).
-
-#### Errores frecuentes
-- Olvidar distribuir el signo menos a todos los términos del segundo paréntesis.
-- Sumar \(2x^2 + 3x\) como \(5x^3\) (no son semejantes).
-
-### Tema 2: Operaciones con polinomios: suma, producto y división larga · Intermedio · 40 min
-
-#### Idea intuitiva
-Multiplicar polinomios aplica repetidamente la distributiva: cada término del primer polinomio multiplica a cada término del segundo. Dividir \(P(x)\) entre \(D(x)\) busca un cociente \(Q(x)\) y un residuo \(R(x)\) de grado menor que \(D(x)\) tales que:
-
-\[
-\boxed{\,P(x) = D(x)\,Q(x) + R(x)\,}
-\]
-
-#### Ejemplo resuelto 2.1: División larga de polinomios
-Divide \(P(x) = 2x^3 - 3x^2 - 5x + 6\) entre \(D(x) = x - 2\).
-
-**Planteamiento:** En cada paso dividimos el término líder actual entre el término líder del divisor (\(x\)), multiplicamos por todo \(x-2\) y restamos.
-
-**Solución paso a paso:**
-
-1. \(\frac{2x^3}{x} = 2x^2\). Multiplicamos \(2x^2(x-2) = 2x^3 - 4x^2\) y restamos: queda \(x^2 - 5x + 6\).
-2. \(\frac{x^2}{x} = x\). Multiplicamos \(x(x-2) = x^2 - 2x\) y restamos: queda \(-3x + 6\).
-3. \(\frac{-3x}{x} = -3\). Multiplicamos \(-3(x-2) = -3x + 6\) y restamos: residuo \(R(x) = 0\).
-
-\[
-\frac{2x^3 - 3x^2 - 5x + 6}{x - 2} = \mathbf{2x^2 + x - 3}
-\]
-
-**Comprobación:** \((x-2)(2x^2 + x - 3) = 2x^3 + x^2 - 3x - 4x^2 - 2x + 6 = 2x^3 - 3x^2 - 5x + 6\).
-
-#### Errores frecuentes
-- No dejar un espacio (término \(0x^k\)) cuando falta una potencia en el dividendo.
-- Olvidar cambiar el signo al restar el producto parcial.
-
-### Tema 3: Productos notables deducidos geométricamente · Básico · 35 min
-
-#### Idea intuitiva y deducción
-Un cuadrado de lado \(a + b\) tiene área total \((a+b)^2\). Al partir sus lados en segmentos de longitud \(a\) y \(b\), el cuadrado queda dividido en cuatro regiones: un cuadrado de área \(a^2\), un cuadrado de área \(b^2\) y dos rectángulos de área \(ab\).
-
-![Demostración geométrica del cuadrado de un binomio](/content/figures/matematicas-base/m01-cuadrado-binomio.svg)
-
-Algebraicamente, aplicando la propiedad distributiva se deducen las identidades fundamentales:
+#### Ejemplo resuelto
+Evalúa \(E = -3^2 + (-3)^2 - 2\bigl[5 - 4(2 - 6)\bigr]\).
+Observa que \(-3^2 = -(3^2) = -9\), mientras \((-3)^2 = (-3)(-3) = +9\):
 
 \[
 \begin{aligned}
-(a + b)^2 &= (a+b)(a+b) = a^2 + ab + ba + b^2 = \mathbf{a^2 + 2ab + b^2} \\
-(a - b)^2 &= (a-b)(a-b) = a^2 - ab - ba + b^2 = \mathbf{a^2 - 2ab + b^2} \\
-(a + b)(a - b) &= a^2 - ab + ba - b^2 = \mathbf{a^2 - b^2} \\
-(a + b)^3 &= (a+b)(a^2 + 2ab + b^2) = \mathbf{a^3 + 3a^2b + 3ab^2 + b^3}
+E &= -9 + 9 - 2\bigl[5 - 4(-4)\bigr] = 0 - 2(5 + 16) = -2(21) = \mathbf{-42}
 \end{aligned}
 \]
 
-#### Ejemplo resuelto 3.1: Aplicación rápida de productos notables
-Desarrolla y simplifica \((3x - 2)^2 - (2x + 5)(2x - 5)\).
+### Tema 2: Práctica activa, error típico y verificación · Aplicación · 35 min
 
-**Planteamiento:** Usamos \((a-b)^2 = a^2 - 2ab + b^2\) en el primer término y \((a+b)(a-b) = a^2 - b^2\) en el segundo.
+#### Práctica guiada (predice antes de desplegar)
+Antes de operar, **predice** si \((-2)^5 \div (-4)\) será positivo o negativo y calcúlalo.
 
-**Solución paso a paso:**
+<details>
+<summary>Comprobar predicción y desarrollo</summary>
 
-\[
-\begin{aligned}
-(3x - 2)^2 - (2x + 5)(2x - 5) &= (9x^2 - 12x + 4) - (4x^2 - 25) \\
-&= 9x^2 - 12x + 4 - 4x^2 + 25 \\
-&= \mathbf{5x^2 - 12x + 29}
-\end{aligned}
-\]
+\((-2)^5 = -32\) (potencia impar de negativo es negativa). Negativo entre negativo da positivo: \(-32 / (-4) = \mathbf{+8}\).
 
-**Comprobación:** Para \(x = 1\): \((3-2)^2 - (7)(-3) = 1 + 21 = 22\); resultado \(5(1) - 12(1) + 29 = 22\).
+</details>
 
-#### Errores frecuentes
-- Escribir \((a+b)^2 = a^2 + b^2\), olvidando el doble producto \(2ab\).
+#### Práctica sola (incluye problema de esfuerzo real)
+#### Problema 1 (Básico)
 
-### Tema 4: Ejercicios propuestos · Aplicación · 60 min
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Calcula \((-6)(4) \div (-3) + (-2)^3\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\((-24)/(-3) + (-8) = 8 - 8 = \mathbf{0}\).
 
 </details>
 
+#### Problema 2 (Intermedio)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Evalúa \(-4^2 - 3(-2 - 5) + (-1)^{10}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(-16 - 3(-7) + 1 = -16 + 21 + 1 = \mathbf{6}\).
 
 </details>
 
+#### Problema 3 (Esfuerzo real · Abierto)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+El producto de tres números enteros distintos es \(-30\) y su suma es \(4\). Encuentra una terna válida y justifica los signos posibles.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+Para que el producto de tres enteros sea negativo, o hay 1 negativo o hay 3 negativos. Si fueran 3 negativos su suma sería negativa (imposible sumar 4). Con 1 negativo: \(30 = 2\cdot 3\cdot 5\); probando signos: \((-2) + 1 + 15\) no, \((-1) + (-5)\) no, \((-3) + 2 + 5 = 4\) y \((-3)(2)(5) = -30\). Respuesta: \(\mathbf{-3,\; 2,\; 5}\).
 
 </details>
 
+#### Detecta el error
+Un estudiante calculó \(-5^2 + (-2)^2 = 25 + 4 = 29\). Detecta el error y corrígelo.
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+#### Verificación autónoma (rutas de retorno)
+Comprueba estos 3 criterios sin mirar tus apuntes:
+1. **Distingues sin dudar \(-a^2\) de \((-a)^2\).** — *Si fallas:* Revisa el Ejemplo resuelto y Detecta el error.
+2. **Aplicas paréntesis, potencias, productos/divisiones y sumas/restas en ese orden estricto.** — *Si fallas:* Vuelve al Ejemplo resuelto y repítelo tapando la solución.
+3. **Justificas con la propiedad distributiva por qué \((-a)(-b) = +ab\).** — *Si fallas:* Repasa la Formalización de esta unidad.
 
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-## Resumen de fórmulas
-
-| Fórmula | Significado | Dónde se dedujo |
-|---|---|---|
-| \((a \pm b)^2 = a^2 \pm 2ab + b^2\) | Cuadrado de un binomio | Tema 3 |
-| \((a+b)(a-b) = a^2 - b^2\) | Producto de conjugados | Tema 3 |
-| \(P(x) = D(x)Q(x) + R(x)\) | Algoritmo de la división | Tema 2 |
-
-## Bibliografía
-- Sullivan, M. *Álgebra y Trigonometría*, Pearson, Cap. R.4–R.5.
+#### Puente a la siguiente unidad
+Ya dominas los signos en enteros. En la **Unidad 3** extenderás las sumas y restas a fracciones.

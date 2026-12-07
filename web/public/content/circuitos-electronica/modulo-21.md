@@ -6,7 +6,12 @@
 - Justificar por qué la pequeña señal linealiza la curva exponencial del BJT alrededor de \(Q\).
 - Calcular \(g_m = I_{CQ}/V_T\) y \(r_\pi = \beta/g_m\), y hallar ganancia, \(Z_{\text{in}}\) y \(Z_{\text{out}}\) del emisor común.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Modelo de pequeña señal r_π y g_m deducidos · Integración · 35 min
+
+#### Problema de apertura
+El BJT es exponencial en DC, pero queremos amplificar una señal pequeña de audio sin distorsión. ¿Cómo linealizamos el BJT alrededor del punto Q?
 
 En DC la corriente de colector depende exponencialmente de \(v_{BE}\): \(i_C = I_S e^{v_{BE}/V_T}\). Si superponemos una señal alterna muy pequeña \(v_{be}\) alrededor de \(Q\), la **transconductancia** \(g_m\) es la pendiente de la recta tangente (linealización):
 
@@ -97,6 +102,27 @@ En un seguidor de emisor, ¿cuál es aproximadamente su ganancia de voltaje \(A_
 \(A_v \approx \mathbf{+1}\) (sin inversión), con alta impedancia de entrada y baja impedancia de salida: sirve como **buffer** adaptador de impedancias.
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué ocurre con los capacitores de acoplamiento en el modelo de pequeña señal AC.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Se comportan como cortocircuitos.
+
+</details>
+
+#### Detecta el error
+Un alumno incluyó la fuente DC \(+V_{CC}\) activa en el circuito de pequeña señal AC. Explica por qué en AC \(V_{CC}\) va a tierra.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 20](/curso/circuitos-electronica/20).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 22](/curso/circuitos-electronica/22).
 
 ## Resumen de fórmulas
 \(g_m = I_{CQ}/V_T\), \(r_\pi = \beta/g_m\), \(A_v = -g_m(R_C \parallel R_L)\).

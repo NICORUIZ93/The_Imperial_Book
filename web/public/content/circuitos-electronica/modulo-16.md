@@ -7,7 +7,12 @@
 - Construir el triángulo de potencias (\(S = P + jQ\)) y corregir el factor de potencia.
 - Resolver problemas de examen con fuentes dependientes y potencia disipada (incluida la captura #1973).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Potencia instantánea, media y triángulo de potencias deducidos · Integración · 40 min
+
+#### Problema de apertura
+Una carga inductiva toma \(1000\,\text{VA}\) de la red pero solo produce \(600\,\text{W}\) útiles. ¿A dónde va el resto y cómo lo corriges?
 
 Si \(v(t) = V_m\cos(\omega t + \theta_v)\) e \(i(t) = I_m\cos(\omega t + \theta_i)\), multiplicando y aplicando \(\cos A \cos B = \frac{1}{2}[\cos(A-B) + \cos(A+B)]\):
 
@@ -106,7 +111,8 @@ Una carga industrial de \(480\,\text{W}\) a \(120\,\text{V}_{\text{rms}}\), \(60
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\theta_1 = \arccos(0.6) = 53.13^\circ \implies \tan\theta_1 = 1.333\); \(\theta_2 = \arccos(0.95) = 18.19^\circ \implies \tan\theta_2 = 0.3287\).\n\(Q_C = 480(1.333 - 0.3287) = \mathbf{482.2\,\text{var}}\). \(C = \frac{482.2}{377(120^2)} \approx \mathbf{88.8\,\mu\text{F}}\).
+\(\theta_1 = \arccos(0.6) = 53.13^\circ \implies \tan\theta_1 = 1.333\); \(\theta_2 = \arccos(0.95) = 18.19^\circ \implies \tan\theta_2 = 0.3287\).
+\(Q_C = 480(1.333 - 0.3287) = \mathbf{482.2\,\text{var}}\). \(C = \frac{482.2}{377(120^2)} \approx \mathbf{88.8\,\mu\text{F}}\).
 
 </details>
 
@@ -161,6 +167,27 @@ Por ortogonalidad de frecuencias distintas: \(I_{\text{rms}} = \sqrt{3^2 + (4/\s
 Para anular la componente reactiva se requiere exactamente \(Q_C = \mathbf{6\,\text{kvar}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué signo tiene la potencia reactiva \(Q\) de un capacitor frente a un inductor.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Capacitor: \(Q < 0\) (compensa el \(Q > 0\) del inductor).
+
+</details>
+
+#### Detecta el error
+Un compañero calculó \(P = \frac{V_m^2}{R}\) usando el voltaje **pico** en lugar del voltaje **RMS** (olvidó el factor \(1/2\)). Corrige.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 15](/curso/circuitos-electronica/15).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 17](/curso/circuitos-electronica/17).
 
 ## Resumen de fórmulas
 

@@ -1283,7 +1283,8 @@ String rasterizar(List<Punto> puntos) {
         int fila = alto / 2 - (int) Math.round(puntos.get(i).y());   // en pantalla, la fila 0 está arriba
         rejilla[fila][columna] = Character.forDigit(i, 10);
     }
-    return Arrays.stream(rejilla).map(String::new).collect(Collectors.joining("\n"));
+    return Arrays.stream(rejilla).map(String::new).collect(Collectors.joining("
+"));
 }
 
 double redondear6(double v) {
@@ -1804,3 +1805,11 @@ Extiende la solución de **Ciencias de la Computación: mapa de especializacione
 3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 9](/curso/foundations/9) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Completaste todos los módulos de **foundations**.

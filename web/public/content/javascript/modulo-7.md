@@ -488,7 +488,8 @@ Al finalizar este tema podrás:
 
 **Problema real:** Un cliente de streaming o IA asume que cada trozo (`chunk`) recibido de `fetch` equivale exactamente a una línea o mensaje completo; cuando la red divide un mensaje UTF-8 o una línea JSON a la mitad entre dos paquetes, el parser falla intermitentemente con caracteres corruptos o JSON truncado.
 
-**Modelo mental:** Web Streams modela datos continuos con *backpressure* mediante tuberías: `ReadableStream` (fuente en `response.body`) -> `pipeThrough(TextDecoderStream)` (decodifica bytes UTF-8 respetando caracteres multibyte partidos entre trozos) -> `pipeThrough(TransformStream)` (acumula bytes parciales hasta detectar `\n` y emite líneas enteras) -> consumidor `for await`.
+**Modelo mental:** Web Streams modela datos continuos con *backpressure* mediante tuberías: `ReadableStream` (fuente en `response.body`) -> `pipeThrough(TextDecoderStream)` (decodifica bytes UTF-8 respetando caracteres multibyte partidos entre trozos) -> `pipeThrough(TransformStream)` (acumula bytes parciales hasta detectar `
+` y emite líneas enteras) -> consumidor `for await`.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -522,7 +523,8 @@ import { createServer } from 'node:http';
 const servidor = createServer(async (_req, res) => {
   res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
   for (const parada of ['Bodega', 'Calle 26', 'Cliente']) {
-    res.write(`${parada}\n`);
+    res.write(`${parada}
+`);
     await new Promise((listo) => setTimeout(listo, 50));
   }
   res.end();
@@ -535,7 +537,8 @@ function separarLineas() {
   let resto = '';
   return new TransformStream({
     transform(trozo, control) {
-      const lineas = (resto + trozo).split('\n');
+      const lineas = (resto + trozo).split('
+');
       resto = lineas.pop(); // la última puede estar incompleta
       for (const linea of lineas) control.enqueue(linea);
     },
@@ -567,7 +570,8 @@ llegó: Calle 26
 llegó: Cliente
 ```
 
-**Trampa común:** Olvidar el método `flush(control)` en el `TransformStream` cuando la última línea no termina con `\n`: ese último fragmento se quedaría atrapado en la variable `resto` y nunca se emitiría al cerrar el stream.
+**Trampa común:** Olvidar el método `flush(control)` en el `TransformStream` cuando la última línea no termina con `
+`: ese último fragmento se quedaría atrapado en la variable `resto` y nunca se emitiría al cerrar el stream.
 
 #### Ejercicio verificable 7
 
@@ -622,3 +626,11 @@ Extiende la solución de **Asincronía II — async/await y fetch** separando la
 3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 6](/curso/javascript/6) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 8](/curso/javascript/8).

@@ -1,216 +1,87 @@
-# Módulo 3: Ecuaciones lineales y despeje de fórmulas
+# Módulo 3: Producto, cociente de fracciones y fracciones compuestas
 
-**Vienes de:** [Matemáticas Base, módulo 2](/curso/matematicas-base/2) — ya factorizas y simplificas fracciones algebraicas.
-**Necesitas:** Fracciones algebraicas y leyes de los exponentes.
-**Al terminar podrás:**
-- Resolver ecuaciones lineales con paréntesis y denominadores sin errores de signo.
-- Despejar cualquier variable de fórmulas físicas y eléctricas.
-- Resolver ecuaciones con radicales y exponentes verificando soluciones extrañas.
+**Vienes de:** [Módulo 2: Suma y resta de fracciones](/curso/matematicas-base/2).
 
-### Tema 1: Qué es una ecuación y por qué las operaciones inversas la conservan · Básico · 25 min
+**Objetivo:** Multiplicarás, dividirás y simplificarás fracciones compuestas como las de resistencias en paralelo.
 
-#### Idea intuitiva
-Una ecuación \(A = B\) es una balanza equilibrada: ambos lados representan el mismo número. Si aplicas exactamente la misma operación reversible a ambos lados (sumar o restar lo mismo, multiplicar o dividir por un número distinto de cero), la balanza permanece en equilibrio y el conjunto de soluciones no cambia.
+### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
-#### Ejemplo resuelto 1.1: Ecuación lineal con fracciones
-Resuelve \(\dfrac{2x - 1}{3} - \dfrac{x + 2}{4} = \dfrac{1}{2}\).
+#### Problema de apertura
+En electricidad, dos caminos en paralelo de \(6\,\Omega\) y \(12\,\Omega\) se combinan mediante \(R = \dfrac{1}{\frac{1}{6} + \frac{1}{12}}\). ¿Cómo se calcula un número dividido entre otra fracción?
 
-**Planteamiento:** Multiplicamos toda la ecuación por el mínimo común múltiplo de \(3, 4, 2\), que es \(12\), para eliminar todos los denominadores en un solo paso.
+#### Concepto mínimo
+Multiplicar por \(\frac{c}{d}\) escala \(c\) veces y parte en \(d\) trozos. Dividir entre \(\frac{c}{d}\) es deshacer esa operación: multiplicar por su **recíproco** \(\frac{d}{c}\), porque \(\frac{c}{d}\cdot\frac{d}{c} = 1\).
 
-**Solución paso a paso:**
+#### Formalización y por qué funciona
+\[
+\boxed{\,\frac{a}{b} \cdot \frac{c}{d} = \frac{ac}{bd}, \qquad \frac{a}{b} \div \frac{c}{d} = \frac{a}{b}\cdot\frac{d}{c} = \frac{ad}{bc}\,}
+\]
+En una fracción compuesta, primero simplifica completamente el numerador a una sola fracción y el denominador a una sola fracción, y luego aplica el producto por el recíproco.
+
+#### Ejemplo resuelto
+Calcula \(R = \dfrac{1}{\dfrac{1}{6} + \dfrac{1}{12} - \dfrac{1}{24}}\).
 
 \[
 \begin{aligned}
-12\left(\frac{2x - 1}{3}\right) - 12\left(\frac{x + 2}{4}\right) &= 12\left(\frac{1}{2}\right) \\
-4(2x - 1) - 3(x + 2) &= 6 && \text{(cuidado con el signo menos delante de \(3(x+2)\))} \\
-8x - 4 - 3x - 6 &= 6 \\
-5x - 10 &= 6 \implies 5x = 16 \implies \mathbf{x = \frac{16}{5} = 3.2}
+\frac{1}{6} + \frac{1}{12} - \frac{1}{24} &= \frac{4 + 2 - 1}{24} = \frac{5}{24} \\
+R &= 1 \div \frac{5}{24} = \mathbf{\frac{24}{5} = 4.8}
 \end{aligned}
 \]
 
-**Comprobación:** \(\frac{6.4 - 1}{3} - \frac{3.2 + 2}{4} = 1.8 - 1.3 = 0.5 = \frac{1}{2}\).
+### Tema 2: Práctica activa, error típico y verificación · Aplicación · 35 min
 
-#### Errores frecuentes
-- Multiplicar solo las fracciones por 12 y olvidar multiplicar los términos enteros.
+#### Práctica guiada (predice antes de desplegar)
+Sin hacer la cuenta completa, **predice** si \(10 \div \frac{1}{2}\) es mayor o menor que \(10\), y calcúlalo.
 
-### Tema 2: Despeje de fórmulas de física y circuitos · Básico · 35 min
+<details>
+<summary>Comprobar predicción y desarrollo</summary>
 
-#### Idea intuitiva
-Despejar una variable significa aislarla en un lado de la igualdad deshaciendo las operaciones en orden inverso al que se aplicaron (como quitar capas de una cebolla: primero sumas/restas externas, luego multiplicaciones/divisiones, al final potencias/raíces).
+Dividir entre \(1/2\) pregunta cuántas mitades caben en 10: **mayor**, caben \(10 \cdot 2 = \mathbf{20}\).
 
-#### Ejemplo resuelto 2.1: Despejar \(L\) de la frecuencia de resonancia
-En un circuito RLC la frecuencia natural en hercios es \(f = \dfrac{1}{2\pi\sqrt{LC}}\). Despeja la inductancia \(L\).
+</details>
 
-**Planteamiento:** Como \(L\) está dentro de una raíz en el denominador, primero multiplicamos para sacarla del denominador, aislamos la raíz y elevamos al cuadrado.
+#### Práctica sola (incluye problema de esfuerzo real)
+#### Problema 1 (Básico)
 
-**Solución paso a paso:**
-
-\[
-\begin{aligned}
-2\pi f \sqrt{LC} &= 1 && \text{(multiplicamos por \(2\pi\sqrt{LC}\))} \\
-\sqrt{LC} &= \frac{1}{2\pi f} && \text{(dividimos entre \(2\pi f\))} \\
-LC &= \frac{1}{4\pi^2 f^2} && \text{(elevamos ambos lados al cuadrado)} \\
-\mathbf{L} &= \mathbf{\frac{1}{4\pi^2 f^2 C}} && \text{(dividimos entre \(C\))}
-\end{aligned}
-\]
-
-**Comprobación:** Si \(f = 1/(2\pi)\,\text{Hz}\) y \(C = 1\,\text{F}\), entonces \(L = \frac{1}{4\pi^2 (1/4\pi^2)(1)} = 1\,\text{H}\).
-
-#### Errores frecuentes
-- Elevar al cuadrado término a término una suma: \((a+b)^2 \neq a^2 + b^2\).
-
-### Tema 3: Ecuaciones con radicales y exponentes fraccionarios · Intermedio · 40 min
-
-#### Idea intuitiva
-Al elevar ambos lados de una ecuación al cuadrado (o a una potencia par), la operación **no es reversible**: \(a = b \implies a^2 = b^2\), pero \((-3)^2 = 3^2\) aunque \(-3 \neq 3\). Por eso, toda ecuación con radicales exige **comprobar** cada raíz encontrada en la ecuación original para descartar **soluciones extrañas**.
-
-#### Ejemplo resuelto 3.1: Ecuación cuadrática aparente \((x + 1)^2 = x^2\)
-Resuelve la ecuación mostrada para hallar \(x\):
-
-![Solución gráfica de (x + 1)² = x²](/content/figures/matematicas-base/m03-parabolas-interseccion.svg)
-
-**Planteamiento:** Un error muy común es "sacar raíz cuadrada" escribiendo \(x + 1 = x\) y concluir que no hay solución. Al sacar raíz cuadrada a ambos lados aparece valor absoluto \(\lvert x + 1\rvert = \lvert x\rvert\), lo cual equivale a expandir el binomio.
-
-**Solución paso a paso:**
-
-\[
-\begin{aligned}
-(x + 1)^2 &= x^2 \\
-x^2 + 2x + 1 &= x^2 && \text{(desarrollamos el binomio al cuadrado)} \\
-2x + 1 &= 0 && \text{(restamos \(x^2\) en ambos lados)} \\
-2x &= -1 \implies \mathbf{x = -\frac{1}{2}}
-\end{aligned}
-\]
-
-**Comprobación:** Lado izquierdo: \((-\frac{1}{2} + 1)^2 = (\frac{1}{2})^2 = \frac{1}{4}\). Lado derecho: \((-\frac{1}{2})^2 = \frac{1}{4}\). ¡Exacto!
-
-#### Ejemplo resuelto 3.2: Ecuación con raíz cuadrada y solución extraña
-Resuelve \(\sqrt{x + 7} = x + 1\).
-
-**Planteamiento:** Aislamos el radical (ya está aislado) y elevamos al cuadrado, recordando comprobar al final.
-
-**Solución paso a paso:**
-
-\[
-\begin{aligned}
-x + 7 &= (x + 1)^2 = x^2 + 2x + 1 \\
-0 &= x^2 + x - 6 = (x + 3)(x - 2) \\
-x_1 &= -3, \qquad x_2 = 2
-\end{aligned}
-\]
-
-**Comprobación:**
-- Para \(x = -3\): \(\sqrt{-3+7} = \sqrt{4} = 2\), pero \(x+1 = -2\) (\(2 \neq -2\) \(\Rightarrow\) **solución extraña, se descarta**).
-- Para \(x = 2\): \(\sqrt{2+7} = 3\) y \(2+1 = 3\). **Respuesta única: \(x = 2\).**
-
-#### Errores frecuentes
-- Olvidar \(\pm\) al extraer raíz cuadrada de una ecuación: \(u^2 = v^2 \iff u = \pm v\).
-- Aceptar soluciones extrañas sin verificar en la ecuación original.
-
-### Tema 4: Ejercicios propuestos · Aplicación · 60 min
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Calcula \(\left(-\dfrac{4}{9}\right)\cdot\left(\dfrac{15}{8}\right)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+Simplificando antes: \(-\frac{1}{3}\cdot\frac{5}{2} = \mathbf{-\frac{5}{6}}\).
 
 </details>
 
+#### Problema 2 (Intermedio)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Calcula \(D = \dfrac{\frac{1}{2} + \frac{1}{3}}{\frac{1}{4} - \frac{1}{6}}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(\frac{5/6}{1/12} = \frac{5}{6}\cdot 12 = \mathbf{10}\).
 
 </details>
 
+#### Problema 3 (Esfuerzo real · Abierto)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Si \(a/b\) es una fracción positiva menor que 1, ¿qué ocurre con \(1/(1 + a/b)\) frente a \(1\)? Compruébalo con dos valores y demuéstralo.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+Como \(a/b > 0\), el denominador \(1 + a/b > 1\), así que al invertir es siempre **estrictamente menor que 1** (y mayor que \(1/2\) si \(a/b < 1\)).
 
 </details>
 
+#### Detecta el error
+Un compañero simplificó \(\dfrac{6 + 4}{2} = 6 + 2 = 8\). ¿Por qué es falso y cuál es el resultado real?
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+#### Verificación autónoma (rutas de retorno)
+Comprueba estos 3 criterios sin mirar tus apuntes:
+1. **Simplificas factores comunes antes de multiplicar fracciones.** — *Si fallas:* Repasa el Problema 1.
+2. **Conviertes cualquier división de fracciones en multiplicación por el recíproco.** — *Si fallas:* Repasa la Formalización.
+3. **Reduces fracciones compuestas resolviendo primero numerador y denominador por separado.** — *Si fallas:* Repite el Ejemplo resuelto y el Problema 2.
 
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-## Resumen de fórmulas
-
-| Regla | Significado | Dónde se dedujo |
-|---|---|---|
-| \(A = B \implies A \pm c = B \pm c\) | Conservación de la igualdad | Tema 1 |
-| \(u^2 = v^2 \iff u = \pm v\) | Evitar pérdida o aparición de raíces | Tema 3 |
-
-## Bibliografía
-- Sullivan, M. *Álgebra y Trigonometría*, Pearson, Cap. 1.1 y 1.4.
+#### Puente a la siguiente unidad
+Con las cuatro operaciones en fracciones listas, en la **Unidad 5** deducirás todas las leyes de las potencias enteras.

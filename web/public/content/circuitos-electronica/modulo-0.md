@@ -7,7 +7,12 @@
 - Deducir \(p = v\,i\) y aplicar la convención pasiva de signos para saber qué elemento entrega o absorbe potencia.
 - Verificar la conservación de energía (balance de potencias \(\sum p_k = 0\)) en cualquier circuito.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Carga eléctrica y corriente i = dq/dt · Básico · 25 min
+
+#### Problema de apertura
+Un resistor de \(6\,\Omega\) recibe \(12\,\text{V}\), pero una fuente entrega \(2\,\text{A}\) saliendo de su terminal positivo. ¿Cómo distingues quién absorbe energía y quién la entrega?
 
 #### Idea intuitiva
 La materia contiene electrones (carga negativa \(-1.602\times 10^{-19}\,\text{C}\)) y protones (carga positiva). Cuando una fuerza externa empuja cargas ordenadamente a través de un conductor, aparece una **corriente eléctrica** \(i(t)\), definida como la rapidez con la que cruza la carga por una sección transversal:
@@ -75,7 +80,8 @@ Por el circuito circula \(I = 2.5\,\text{A}\) constante durante \(4\,\text{min}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Convertimos a segundos: \(\Delta t = 4 \times 60 = 240\,\text{s}\).\n\[\Delta q = I \Delta t = 2.5 \times 240 = \mathbf{600\,\text{C}}\]
+Convertimos a segundos: \(\Delta t = 4 \times 60 = 240\,\text{s}\).
+\[\Delta q = I \Delta t = 2.5 \times 240 = \mathbf{600\,\text{C}}\]
 
 </details>
 
@@ -156,6 +162,27 @@ Un resistor de \(1\,\text{k}\Omega\) está especificado para máximo \(0.25\,\te
 \(P = \frac{V^2}{R} \le 0.25 \implies V^2 \le 0.25 \times 1000 = 250 \implies V_{\max} = \sqrt{250} \approx \mathbf{15.81\,\text{V}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice el signo de \(p = v i\) si la corriente entra por el terminal negativo.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Negativo (entrega potencia al circuito).
+
+</details>
+
+#### Detecta el error
+Un alumno midió \(I = -3\,\text{A}\) entrando por el terminal positivo con \(V = 8\,\text{V}\) y dijo que el elemento absorbe \(24\,\text{W}\). Corrige el signo.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa el inicio de esta unidad.
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 1](/curso/circuitos-electronica/1).
 
 ## Resumen de fórmulas
 

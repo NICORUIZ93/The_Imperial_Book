@@ -368,3 +368,11 @@ Con \(2.85\,\text{W}\) hace falta disipador. Alternativa: convertidor buck, con 
 </details>
 
 **Referencia de estudio:** Floyd, *Dispositivos electrónicos*; Malvino & Bates, *Principios de electrónica*; Ogata, *Ingeniería de control moderna*; IEC 61131-3.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 28](/curso/control-1/28) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Completaste todos los módulos de **control-1**.

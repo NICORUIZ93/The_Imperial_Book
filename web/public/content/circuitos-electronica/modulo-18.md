@@ -7,7 +7,12 @@
 - Deducir la frecuencia de resonancia \(\omega_0 = 1/\sqrt{LC}\), el factor de calidad \(Q\) y el ancho de banda \(B\).
 - Clasificar filtros pasivos pasa-bajas, pasa-altas, pasa-banda y rechaza-banda.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Función de transferencia H(jω) y diagramas de Bode · Integración · 35 min
+
+#### Problema de apertura
+Un circuito RC deja pasar señales lentas y atenúa señales rápidas. ¿Cómo cuantificas su respuesta en frecuencia y dónde cae a \(-3\,\text{dB}\)?
 
 En lugar de fijar \(\omega\), dejamos la frecuencia libre y calculamos la razón fasorial \(H(j\omega) = \frac{\mathbf{V}_o(j\omega)}{\mathbf{V}_i(j\omega)}\). Para un filtro **pasa-bajas RC** (\(R\) en serie, salida en \(C\)):
 
@@ -135,6 +140,27 @@ En el RLC serie del ejercicio 4 (\(Q = 40\)) alimentado con \(10\,\text{V}\) a \
 En resonancia el voltaje en \(C\) y en \(L\) se amplifica \(Q\) veces: \(\lvert\mathbf{V}_C\rvert = Q V_s = 40(10) = \mathbf{400\,\text{V}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice la pendiente asintótica de un filtro de primer orden pasado \(\omega_c\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(-20\,\text{dB/década}\).
+
+</details>
+
+#### Detecta el error
+Un compañero leyó \(-3\,\text{dB}\) pensando que la amplitud cae a la mitad (0.5). Corrige: cae a \(1/\sqrt{2} \approx 0.707\) (mitad de potencia).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 17](/curso/circuitos-electronica/17).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 19](/curso/circuitos-electronica/19).
 
 ## Resumen de fórmulas
 

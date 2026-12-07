@@ -159,7 +159,8 @@ tamano_universal=$(stat -c%s simulacion-bundle/apk-universal-simulado.dat 2>/dev
 tamano_optimizado=$(stat -c%s simulacion-bundle/recursos-es/strings.dat 2>/dev/null || stat -f%z simulacion-bundle/recursos-es/strings.dat)
 echo "tamaño del 'APK universal' (los 3 idiomas): $tamano_universal bytes"
 echo "tamaño del 'APK optimizado' (solo español, generado por Play): $tamano_optimizado bytes"
-awk -v u="$tamano_universal" -v o="$tamano_optimizado" 'BEGIN { printf "reducción real: %.1f%%\n", (1 - o/u) * 100 }'
+awk -v u="$tamano_universal" -v o="$tamano_optimizado" 'BEGIN { printf "reducción real: %.1f%%
+", (1 - o/u) * 100 }'
 ```
 
 > **Trampa común:** Probar únicamente el build `assembleDebug` y subir el `.aab` a producción sin verificarlo localmente con `bundletool build-apks` e `install-apks`. Los problemas de recursos faltantes por split de densidad o idioma, o de reglas R8 sobre clases cargadas por reflexión, solo se manifiestan al instalar los Split APKs reales generados desde el bundle.
@@ -317,3 +318,11 @@ Automatiza la comprobación del ejemplo principal de **Publicación en Google Pl
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 15](/curso/android/15) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 17](/curso/android/17).

@@ -119,7 +119,8 @@ Asegúrate de estar dentro de `~/labs/linux/aurora-sys` y crea o actualiza `docs
 # Comandos esenciales de curl
 - Ver cabeceras y status: `curl -i http://localhost:8080/health`
 - POST JSON seguro en script: `curl -sfS --max-time 5 -H "Content-Type: application/json" -d '{"sku":"CAF-001"}' http://localhost:8080/api/pedidos`
-- Medir tiempos: `curl -so /dev/null -w "code=%{http_code} dns=%{time_namelookup}s total=%{time_total}s\n" https://example.com`
+- Medir tiempos: `curl -so /dev/null -w "code=%{http_code} dns=%{time_namelookup}s total=%{time_total}s
+" https://example.com`
 ```
 
 Ejecuta en tu terminal dentro de `~/labs/linux/aurora-sys`:
@@ -254,3 +255,11 @@ Automatiza la comprobación del ejemplo principal de **Redes desde la terminal: 
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 5](/curso/linux/5) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 7](/curso/linux/7).

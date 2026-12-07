@@ -7,7 +7,12 @@
 - Calcular \(R_{\text{th}}\) cuando existen fuentes dependientes mediante fuente de prueba.
 - Calcular la máxima potencia transferible a una carga \(R_L\).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Teorema de Thévenin y Norton · Aplicación · 35 min
+
+#### Problema de apertura
+Solo te interesa cambiar la resistencia de carga \(R_L\) en un puerto \(a\text{–}b\) sin volver a resolver toda la red cada vez. ¿Cómo reduces todo el circuito a una fuente y una resistencia?
 
 Cualquier red lineal vista desde dos terminales \(a\text{–}b\) se comporta hacia afuera exactamente igual que una fuente \(V_{\text{th}} = V_{ab\text{ (abierto)}}\) en serie con \(R_{\text{th}}\) (o su transformada de **Norton** \(I_N = I_{ab\text{ (corto)}}\) en paralelo con \(R_{\text{th}}\)):
 
@@ -36,7 +41,8 @@ Halla \(V_{\text{th}}\) y \(R_{\text{th}}\) entre los terminales \(a\text{–}b\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Con \(a\text{–}b\) abierto, por \(2\,\Omega\) no pasa corriente: \(V_{\text{th}} = 15\cdot\frac{3}{6+3} = \mathbf{5\,\text{V}}\).\n2. Apagando \(15\,\text{V}\) (corto): \(R_{\text{th}} = (6\parallel 3) + 2 = 2 + 2 = \mathbf{4\,\Omega}\).
+1. Con \(a\text{–}b\) abierto, por \(2\,\Omega\) no pasa corriente: \(V_{\text{th}} = 15\cdot\frac{3}{6+3} = \mathbf{5\,\text{V}}\).
+2. Apagando \(15\,\text{V}\) (corto): \(R_{\text{th}} = (6\parallel 3) + 2 = 2 + 2 = \mathbf{4\,\Omega}\).
 
 </details>
 
@@ -62,7 +68,8 @@ Convierte el Thévenin del ejercicio 1 (\(V_{\text{th}} = 5\,\text{V}, R_{\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por el teorema demostrado con derivadas: \(R_L = R_{\text{th}} = \mathbf{4\,\Omega}\).\n\[P_{\max} = \frac{V_{\text{th}}^2}{4 R_{\text{th}}} = \frac{25}{16} = \mathbf{1.5625\,\text{W}}\]
+Por el teorema demostrado con derivadas: \(R_L = R_{\text{th}} = \mathbf{4\,\Omega}\).
+\[P_{\max} = \frac{V_{\text{th}}^2}{4 R_{\text{th}}} = \frac{25}{16} = \mathbf{1.5625\,\text{W}}\]
 
 </details>
 
@@ -88,7 +95,8 @@ Un circuito sin fuentes independientes tiene entre \(a\text{–}b\) un resistor 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Aplicamos una fuente de prueba \(V_t = 1\,\text{V}\) (\(V_o = 1\,\text{V}\)). La corriente entrante por \(a\) es \(I_t = \frac{1}{4} + 0.5(1) = 0.75\,\text{A}\).\n\[R_{\text{th}} = \frac{V_t}{I_t} = \frac{1}{0.75} = \mathbf{\frac{4}{3}\,\Omega \approx 1.333\,\Omega}\]
+Aplicamos una fuente de prueba \(V_t = 1\,\text{V}\) (\(V_o = 1\,\text{V}\)). La corriente entrante por \(a\) es \(I_t = \frac{1}{4} + 0.5(1) = 0.75\,\text{A}\).
+\[R_{\text{th}} = \frac{V_t}{I_t} = \frac{1}{0.75} = \mathbf{\frac{4}{3}\,\Omega \approx 1.333\,\Omega}\]
 
 </details>
 
@@ -114,7 +122,8 @@ Fuente de \(12\,\text{V}\) en serie con \(4\,\Omega\), nodo \(a\) (donde baja \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. En abierto: \(I_x = V_{\text{th}}/8\). LKC en \(a\): \(\frac{12-V_{\text{th}}}{4} + 2\frac{V_{\text{th}}}{8} = \frac{V_{\text{th}}}{8} \implies 3 - 0.25V_{\text{th}} + 0.25V_{\text{th}} = 0.125V_{\text{th}} \implies \mathbf{V_{\text{th}} = 24\,\text{V}}\).\n2. Apagando \(12\,\text{V}\) y poniendo \(V_t\) en \(a\): \(I_t = \frac{V_t}{4} + \frac{V_t}{8} - 2\frac{V_t}{8} = \frac{V_t}{8} \implies \mathbf{R_{\text{th}} = 8\,\Omega}\).
+1. En abierto: \(I_x = V_{\text{th}}/8\). LKC en \(a\): \(\frac{12-V_{\text{th}}}{4} + 2\frac{V_{\text{th}}}{8} = \frac{V_{\text{th}}}{8} \implies 3 - 0.25V_{\text{th}} + 0.25V_{\text{th}} = 0.125V_{\text{th}} \implies \mathbf{V_{\text{th}} = 24\,\text{V}}\).
+2. Apagando \(12\,\text{V}\) y poniendo \(V_t\) en \(a\): \(I_t = \frac{V_t}{4} + \frac{V_t}{8} - 2\frac{V_t}{8} = \frac{V_t}{8} \implies \mathbf{R_{\text{th}} = 8\,\Omega}\).
 
 </details>
 
@@ -130,6 +139,27 @@ Cuando \(R_L = R_{\text{th}}\), ¿qué porcentaje de la potencia total entregada
 Mitad cae en \(R_{\text{th}}\) y mitad en \(R_L\), por lo que la eficiencia es exactamente \(\mathbf{50\%}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice con qué \(R_L\) se extrae máxima potencia de una batería con \(R_{\text{th}} = 4\,\Omega\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(R_L = R_{\text{th}} = \mathbf{4\,\Omega}\).
+
+</details>
+
+#### Detecta el error
+Un alumno apagó una fuente dependiente al calcular \(R_{\text{th}}\). Explica por qué debe dejarse activa y usar fuente de prueba.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 7](/curso/circuitos-electronica/7).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 9](/curso/circuitos-electronica/9).
 
 ## Resumen de fórmulas
 

@@ -29,7 +29,8 @@ flowchart LR
 
 1. **Filtro temprano por severidad:** Al invocar `log(level, message, fields)`, el logger compara `level` contra `LOG_LEVEL`; si el evento es menos severo (por ejemplo `debug` cuando el entorno corre en `info`), lo descarta al instante sin gastar CPU serializando.
 2. **Lista blanca de campos seguros:** Si pasa el umbral, solo se conservan las claves presentes en `camposPermitidos`, evitando filtrar contraseñas, tokens o datos personales que alguien haya pasado por descuido.
-3. **Salida JSON por líneas a `stdout`:** El evento se serializa con `JSON.stringify(evento) + '\n'` y se escribe en `process.stdout` para que recolectores de logs (Docker, Kubernetes, CloudWatch) lo indexen y busquen por campo sin expresiones regulares frágiles.
+3. **Salida JSON por líneas a `stdout`:** El evento se serializa con `JSON.stringify(evento) + '
+'` y se escribe en `process.stdout` para que recolectores de logs (Docker, Kubernetes, CloudWatch) lo indexen y busquen por campo sin expresiones regulares frágiles.
 
 </details>
 
@@ -82,7 +83,8 @@ function log(level, message, fields = {}) {
     message,
     ...seguros,
   };
-  process.stdout.write(`${JSON.stringify(evento)}\n`);
+  process.stdout.write(`${JSON.stringify(evento)}
+`);
 }
 
 log("debug", "detalle de desarrollo", { route: "/health" });
@@ -189,7 +191,8 @@ const server = http.createServer(async (req, res) => {
   const externo = req.headers["x-request-id"];
   const requestId = requestIdValido(externo) ? externo : randomUUID();
   const log = (event) => {
-    process.stdout.write(`${JSON.stringify({ event, requestId })}\n`);
+    process.stdout.write(`${JSON.stringify({ event, requestId })}
+`);
   };
 
   res.setHeader("content-type", "application/json");
@@ -402,11 +405,13 @@ const server = http.createServer((req, res) => {
     setTimeout(() => {
       throw new Error("fallo deliberado");
     }, 20);
-    res.end("fallo programado\n");
+    res.end("fallo programado
+");
     return;
   }
 
-  setTimeout(() => res.end("ok\n"), 1500);
+  setTimeout(() => res.end("ok
+"), 1500);
 });
 
 // Representa un recurso que mantiene handles abiertos, como un pool.
@@ -808,3 +813,11 @@ Automatiza la comprobación del ejemplo principal de **Observabilidad y manejo d
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 8](/curso/node/8) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 10](/curso/node/10).

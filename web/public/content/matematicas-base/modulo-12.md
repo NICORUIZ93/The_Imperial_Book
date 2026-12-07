@@ -1,157 +1,90 @@
-# Módulo 12: Gauss-Jordan y matriz inversa
+# Módulo 12: Sistemas lineales 2×2 por eliminación
 
-**Vienes de:** [Matemáticas Base, módulo 11](/curso/matematicas-base/11) — ya manejas matrices y determinantes.
-**Necesitas:** Matrices y sistemas lineales ([Módulo 11](/curso/matematicas-base/11)).
-**Al terminar podrás:**
-- Transformar cualquier matriz aumentada \([A \mid \mathbf{b}]\) a forma escalonada reducida mediante Gauss-Jordan.
-- Calcular la matriz inversa \(A^{-1}\) por Gauss-Jordan y mediante la fórmula cerrada 2×2.
-- Diagnosticar sistemas sin solución o con infinitas soluciones.
+**Vienes de:** [Módulo 10: Ecuación lineal](/curso/matematicas-base/10).
 
-### Tema 1: Operaciones elementales de fila y forma escalonada · Básico · 25 min
+**Objetivo:** Resolverás sistemas lineales \(2\times 2\) de corrientes o voltajes eliminando incógnitas sistemáticamente e interpretando su cruce gráfico.
 
-#### Idea intuitiva
-Las tres operaciones elementales de fila (intercambiar dos filas, multiplicar una fila por \(k \neq 0\) y sumar a una fila un múltiplo de otra) **no alteran el conjunto de soluciones** de un sistema lineal, porque equivalen a las operaciones válidas de ecuaciones del [Módulo 4](/curso/matematicas-base/4).
+### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
-### Tema 2: Eliminación de Gauss-Jordan paso a paso · Intermedio · 35 min
+#### Problema de apertura
+En un circuito de dos mallas aparecen juntas las ecuaciones \(2x + y = 7\) y \(x - y = -1\). ¿Cómo encuentras el único par \((x, y)\) que satisface ambas a la vez?
 
-#### Ejemplo resuelto 2.1: Sistema 3×3 por Gauss-Jordan
-Resuelve \(\begin{cases} x + y + z = 6 \\ 2x - y + z = 3 \\ x + 2y - z = 2 \end{cases}\).
+#### Concepto mínimo
+Cada ecuación lineal es una recta en el plano. El par \((x, y)\) que cumple ambas es exactamente el **punto donde se cruzan**.
 
-**Solución paso a paso:**
+![Solución de un sistema 2x2 como intersección de dos rectas](/content/figures/matematicas-base/m04-sistema-2x2.svg)
+
+#### Formalización y por qué funciona
+Si multiplicamos una ecuación por un número \(k \neq 0\) y sumamos dos igualdades verdaderas miembro a miembro, obtenemos otra igualdad verdadera. Eligiendo multiplicadores que creen coeficientes opuestos (como \(+10 I_1\) y \(-10 I_1\)), una incógnita desaparece al sumar.
+
+#### Ejemplo resuelto
+Resuelve \(\begin{cases} 5I_1 - 2I_2 = 12 \\ -2I_1 + 6I_2 = 4 \end{cases}\).
+Multiplicamos (1) por 2 y (2) por 5:
 
 \[
 \begin{aligned}
-\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 2 & -1 & 1 & 3 \\ 1 & 2 & -1 & 2 \end{array}\right)
-&\xrightarrow{F_2 - 2F_1,\; F_3 - F_1}
-\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & -3 & -1 & -9 \\ 0 & 1 & -2 & -4 \end{array}\right) \\
-&\xrightarrow{F_2 \leftrightarrow F_3}
-\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & 1 & -2 & -4 \\ 0 & -3 & -1 & -9 \end{array}\right) \\
-&\xrightarrow{F_3 + 3F_2}
-\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & 1 & -2 & -4 \\ 0 & 0 & -7 & -21 \end{array}\right)
-\xrightarrow{-F_3/7}
-\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & 1 & -2 & -4 \\ 0 & 0 & 1 & 3 \end{array}\right) \\
-&\xrightarrow{F_2+2F_3,\; F_1-F_3,\; F_1-F_2}
-\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 0 & 1 & 0 & 2 \\ 0 & 0 & 1 & 3 \end{array}\right) \implies \mathbf{(x, y, z) = (1, 2, 3)}
+10 I_1 - 4 I_2 &= 24 \\
+-10 I_1 + 30 I_2 &= 20 \\
+\hline
+26 I_2 &= 44 \implies \mathbf{I_2 = \frac{22}{13}}
 \end{aligned}
 \]
+Sustituyendo en (2): \(-2I_1 + \frac{132}{13} = 4 \implies \mathbf{I_1 = \frac{40}{13}}\).
 
-### Tema 3: Matriz inversa por Gauss-Jordan y fórmula 2×2 · Intermedio · 35 min
+### Tema 2: Práctica activa, error típico y verificación · Aplicación · 35 min
 
-#### De dónde sale \(A^{-1}\)
-La inversa \(A^{-1}\) cumple \(A A^{-1} = I\) (existe si y solo si \(\det(A) \neq 0\)). Si aplicamos operaciones de fila a \([A \mid I]\) hasta convertir \(A\) en \(I\), la parte derecha se transforma automáticamente en \(A^{-1}\). Para \(2\times 2\), comprobando el producto se verifica:
+#### Práctica guiada (predice antes de desplegar)
+En \(\begin{cases} 3x + 4y = 18 \\ 5x - 4y = 14 \end{cases}\), **predice** qué operación instantánea elimina \(y\) y halla \(x\).
 
-\[
-\boxed{\,A = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \implies A^{-1} = \frac{1}{ad - bc} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}\,}
-\]
+<details>
+<summary>Comprobar predicción y desarrollo</summary>
 
-### Tema 4: Sistemas sin solución o con infinitas soluciones · Intermedio · 25 min
+Sumar directamente ambas ecuaciones: \(8x = 32 \implies \mathbf{x = 4}\), \(\mathbf{y = 1.5}\).
 
-Si al escalonar aparece una fila \([0 \; 0 \; 0 \mid k]\) con \(k \neq 0\), es \(0 = k\): **sistema incompatible (sin solución)**. Si aparece una fila toda de ceros \([0 \; 0 \; 0 \mid 0]\) y quedan menos pivotes que incógnitas, hay variables libres: **infinitas soluciones**.
+</details>
 
-### Tema 5: Ejercicios propuestos · Aplicación · 60 min
+#### Práctica sola (incluye problema de esfuerzo real)
+#### Problema 1 (Básico)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Resuelve \(\begin{cases} x + 3y = 11 \\ 2x - y = 1 \end{cases}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(\mathbf{x = 2,\; y = 3}\).
 
 </details>
 
+#### Problema 2 (Intermedio)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Resuelve \(\begin{cases} \frac{x}{2} + \frac{y}{3} = 4 \\ \frac{x}{4} - \frac{y}{6} = \frac{1}{2} \end{cases}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+Multiplicando por 6 y 12: \(3x+2y=24\), \(3x-2y=6 \implies \mathbf{x = 5,\; y = 4.5}\).
 
 </details>
 
+#### Problema 3 (Esfuerzo real · Abierto)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+¿Qué valor de \(k\) hace que el sistema \(\begin{cases} 2x - 4y = 6 \\ -x + ky = 5 \end{cases}\) NO tenga ninguna solución?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+Si \(k = 2\), multiplicar la segunda por 2 da \(-2x + 4y = 10\); al sumar con la primera resulta \(0 = 16\) (rectas paralelas). **Respuesta: \(k = 2\).**
 
 </details>
 
+#### Detecta el error
+Un compañero resolvió \(\begin{cases} 2x + 3y = 8 \\ 2x - y = 4 \end{cases}\) restando las ecuaciones y escribió \(3y - y = 4 \implies 2y = 4\). Detecta el error de signos al restar.
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+#### Verificación autónoma (rutas de retorno)
+Comprueba estos 3 criterios sin mirar tus apuntes:
+1. **Multiplicas toda la ecuación (incluido el lado derecho) al escalar para eliminar.** — *Si fallas:* Repasa el Ejemplo resuelto.
+2. **Restas términos negativos con paréntesis: \(3y - (-y) = 4y\).** — *Si fallas:* Repasa Detecta el error.
+3. **Compruebas \((x, y)\) en ambas ecuaciones originales.** — *Si fallas:* Repite los Problemas 1 y 2.
 
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-## Resumen de fórmulas
-
-| Fórmula | Significado | Dónde se dedujo |
-|---|---|---|
-| \([A \mid I] \to [I \mid A^{-1}]\) | Cálculo universal de la inversa | Tema 3 |
-| \(A^{-1} = \frac{1}{ad-bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}\) | Inversa cerrada 2×2 | Tema 3 |
-
-## Bibliografía
-- Lay, D. *Álgebra lineal y sus aplicaciones*, Pearson, Cap. 1–2.
+#### Puente a la siguiente unidad
+En la **Unidad 14** aplicarás exactamente esta misma idea escalonada para resolver sistemas de **3 ecuaciones con 3 incógnitas**.

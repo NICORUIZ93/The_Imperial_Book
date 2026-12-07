@@ -7,7 +7,12 @@
 - Justificar y aplicar el Teorema Fundamental del Cálculo.
 - Deducir el valor medio y el valor eficaz (RMS) de una onda senoidal.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Área bajo la curva y sumas de Riemann · Básico · 25 min
+
+#### Problema de apertura
+Una onda senoidal \(V_m\operatorname{sen}(\omega t)\) tiene promedio cero en un ciclo, pero aun así calienta una resistencia. ¿Cómo calculas su valor DC equivalente (RMS)?
 
 Dividimos \([a, b]\) en \(n\) subintervalos de ancho \(\Delta x = \frac{b-a}{n}\) y sumamos rectángulos de área \(f(x_k)\Delta x\). Al hacer \(n \to \infty\), el error desaparece y obtenemos la **integral definida**:
 
@@ -126,6 +131,27 @@ Calcula el área total (no el valor neto) limitada por \(y = \operatorname{sen} 
 Como en \([\pi, 2\pi]\) es negativa, \(A = \int_0^\pi \operatorname{sen} x\,dx + \left\lvert\int_\pi^{2\pi} \operatorname{sen} x\,dx\right\rvert = 2 + 2 = \mathbf{4}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice si \(V_{\text{rms}}\) de una senoide de pico \(10\,\text{V}\) es \(5\,\text{V}\) o mayor que \(5\,\text{V}\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Es mayor: \(10/\sqrt{2} \approx \mathbf{7.07\,\text{V}}\).
+
+</details>
+
+#### Detecta el error
+Un compañero calculó \(\int_0^{2\pi} \operatorname{sen} x\,dx = 0\) y concluyó que el área geométrica entre \(\operatorname{sen} x\) y el eje \(x\) es cero. Explica la diferencia entre integral neta y área.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 5](/curso/calculo/5).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 7](/curso/calculo/7).
 
 ## Resumen de fórmulas
 

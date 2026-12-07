@@ -116,3 +116,11 @@ Para **Post-explotación y escalada de privilegios en Linux**, propón dos capas
 ## Bibliografía recomendada para profundizar
 - **Kali Linux para hackers** — Cap. 7 (Post-explotación y escalada de privilegios en sistemas Linux).
 - **El Libro Blanco del Hacker (2ª ed.)** — Pablo Gutiérrez Salazar, Cap. 8 (Escalada y control de privilegios).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 9](/curso/ciberseguridad/9) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 11](/curso/ciberseguridad/11).

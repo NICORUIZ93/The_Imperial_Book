@@ -6,7 +6,12 @@
 - Invertir funciones racionales \(F(s)\) con polos reales distintos, repetidos y complejos conjugados.
 - Usar el método de cubrimiento y completar el cuadrado con precisión.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Fracciones parciales para Laplace inversa · Aplicación · 45 min
+
+#### Problema de apertura
+Ya despejaste \(Y(s)\) en Laplace; ahora necesitas volver al tiempo \(y(t)\) cuando hay polos repetidos o complejos.
 
 Para volver de \(F(s)\) al tiempo \(f(t) = \mathcal{L}^{-1}\{F(s)\}\), descomponemos \(F(s)\) en fracciones simples cuyas inversas ya conocemos:
 1. **Polos reales distintos:** \(\frac{A}{s+a} \leftrightarrow A e^{-at} u(t)\), hallando \(A\) por **cubrimiento** ([Cálculo, módulo 8](/curso/calculo/8)).
@@ -39,7 +44,8 @@ Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{2s + 8}{s^2 + 4s + 13}\right\}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Denominador \((s+2)^2 + 3^2\). Numerador \(2(s+2) + 4 = 2(s+2) + \frac{4}{3}(3)\).\n**Respuesta:** \(\mathbf{e^{-2t}\left(2\cos 3t + \frac{4}{3}\operatorname{sen} 3t\right)u(t)}\).
+Denominador \((s+2)^2 + 3^2\). Numerador \(2(s+2) + 4 = 2(s+2) + \frac{4}{3}(3)\).
+**Respuesta:** \(\mathbf{e^{-2t}\left(2\cos 3t + \frac{4}{3}\operatorname{sen} 3t\right)u(t)}\).
 
 </details>
 
@@ -81,6 +87,27 @@ Halla \(\mathcal{L}^{-1}\!\left\{\dfrac{10}{s(s^2 + 2s + 5)}\right\}\).
 \(\frac{10}{s(s^2+2s+5)} = \frac{A}{s} + \frac{Bs + C}{(s+1)^2 + 2^2}\). \(A = 2\). Igualando: \(2(s^2+2s+5) + s(Bs+C) = 10 \implies B=-2, C=-4\).\nLuego \(\frac{2}{s} - \frac{2(s+1) + 2}{(s+1)^2+2^2} \implies \mathbf{\bigl[2 - e^{-t}(2\cos 2t + \operatorname{sen} 2t)\bigr]u(t)}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué forma temporal produce un polo complejo en \(s = -2 \pm j3\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(e^{-2t}(A\cos 3t + B\operatorname{sen} 3t)\).
+
+</details>
+
+#### Detecta el error
+Un alumno invirtió \(\frac{1}{(s+2)^2}\) como \(e^{-2t}\). Corrige con el factor \(t e^{-2t}\).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 6](/curso/senales-sistemas/6).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 8](/curso/senales-sistemas/8).
 
 ## Resumen de fórmulas
 \(\frac{1}{(s+a)^n} \leftrightarrow \frac{t^{n-1}}{(n-1)!}e^{-at}u(t)\).

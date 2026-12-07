@@ -1,188 +1,86 @@
-# Módulo 10: Números complejos: forma rectangular, polar y fórmula de Euler
+# Módulo 10: Ecuación lineal y despeje de fórmulas
 
-**Vienes de:** [Matemáticas Base, módulo 9](/curso/matematicas-base/9) — ya dominas senoides y suma de ángulos.
-**Necesitas:** Unidad imaginaria \(j\) ([Módulo 5](/curso/matematicas-base/5)) y trigonometría ([Módulo 9](/curso/matematicas-base/9)).
-**Al terminar podrás:**
-- Representar números complejos en el plano de Argand (rectangular y polar).
-- Convertir sin errores de cuadrante entre forma rectangular \(a + jb\) y polar \(r\angle\theta\).
-- Comprender por qué \(e^{j\theta} = \cos\theta + j\operatorname{sen}\theta\) (Euler) y operar multiplicaciones, divisiones y potencias al instante.
+**Vienes de:** [Módulo 3: Fracciones compuestas](/curso/matematicas-base/3) y [Módulo 7: Distributiva](/curso/matematicas-base/7).
 
-### Tema 1: El número j y el plano complejo · Básico · 25 min
+**Objetivo:** Resolverás ecuaciones lineales con fracciones y despejarás cualquier variable de fórmulas físicas aplicando operaciones inversas.
 
-#### Idea intuitiva
-Un número complejo \(z = a + jb\) tiene parte real \(a = \operatorname{Re}(z)\) y parte imaginaria \(b = \operatorname{Im}(z)\). En lugar de vivir en una recta, vive como un punto (o vector) en el **plano complejo**. Su **conjugado** es \(z^* = a - jb\) (reflejado respecto al eje real).
+### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
-![Plano complejo: z = 3 + j4](/content/figures/matematicas-base/m10-plano-complejo.svg)
+#### Problema de apertura
+Sabes que un divisor de voltaje cumple \(V_o = V_i \frac{R_2}{R_1 + R_2}\). Si necesitas \(V_o = 3.3\,\text{V}\) desde \(V_i = 12\,\text{V}\) con \(R_1 = 2\,\text{k}\Omega\), ¿cómo aíslas \(R_2\) cuando aparece arriba y abajo?
 
-### Tema 2: Operaciones en forma rectangular y conjugado · Básico · 30 min
+#### Concepto mínimo
+Una ecuación es una balanza: lo que haces a un lado debes hacerlo exactamente al otro. Si la incógnita está en el denominador, primero multiplicas ambos lados por el denominador para dejarla en línea; si aparece en varios términos, los juntas en un mismo lado y sacas factor común.
 
-#### Idea intuitiva
-En forma rectangular se suma y se resta componente a componente, y se multiplica usando la distributiva con \(j^2 = -1\). Para **dividir**, multiplicamos numerador y denominador por el **conjugado** del denominador porque \((c + jd)(c - jd) = c^2 - j^2 d^2 = c^2 + d^2\) es siempre un número **real** positivo.
-
-### Tema 3: Forma polar: módulo y ángulo (cuidado con el cuadrante) · Intermedio · 35 min
-
-#### Idea intuitiva y conversión
-Por Pitágoras y trigonometría sobre el plano complejo:
+#### Formalización y por qué funciona
+Toda operación reversible (sumar/restar lo mismo, multiplicar/dividir por algo distinto de cero) conserva exactamente las soluciones:
 
 \[
-\boxed{\,a = r\cos\theta, \quad b = r\operatorname{sen}\theta, \qquad r = \lvert z\rvert = \sqrt{a^2 + b^2}, \quad \tan\theta = \frac{b}{a}\,}
+\boxed{\,A = B \iff A \pm c = B \pm c, \qquad A = B \iff cA = cB \; (c \neq 0)\,}
 \]
 
-**¡Cuidado con el cuadrante!** Una calculadora con \(\arctan(b/a)\) solo devuelve ángulos entre \(-90^\circ\) y \(+90^\circ\) (cuadrantes I y IV). Si \(a < 0\) (cuadrantes II o III), debes **sumar \(180^\circ\)** (o restar \(180^\circ\)). Por ejemplo, para \(z = -3 + j3\) (cuadrante II), \(\arctan(3/(-3)) = -45^\circ\), pero el ángulo real es \(-45^\circ + 180^\circ = \mathbf{135^\circ}\).
-
-### Tema 4: Fórmula de Euler e^(jθ) y forma exponencial · Intermedio · 35 min
-
-#### De dónde sale \(e^{j\theta} = \cos\theta + j\operatorname{sen}\theta\)
-Observa qué ocurre al multiplicar cualquier vector \(z = a + jb\) por \(j\):
+#### Ejemplo resuelto
+Resuelve \(\dfrac{2x - 1}{3} - \dfrac{x + 2}{4} = \dfrac{1}{2}\).
+Multiplicamos todo por \(12\) (MCM de \(3, 4, 2\)):
 
 \[
-j(a + jb) = ja + j^2 b = -b + ja
+4(2x - 1) - 3(x + 2) = 6 \implies 8x - 4 - 3x - 6 = 6 \implies 5x = 16 \implies \mathbf{x = 3.2}
 \]
 
-El producto punto es \((a, b) \cdot (-b, a) = 0\): **multiplicar por \(j\) gira exactamente \(+90^\circ\)** en sentido antihorario sin cambiar el módulo.
+### Tema 2: Práctica activa, error típico y verificación · Aplicación · 35 min
 
-![Multiplicar por j gira el vector +90 grados](/content/figures/matematicas-base/m10-rotacion-j.svg)
+#### Práctica guiada (predice antes de desplegar)
+En \(V_o = V_i \frac{R_2}{R_1 + R_2}\), **predice** qué paso elimina la fracción y despeja \(R_2\).
 
-Si ahora multiplicamos dos números unitarios \((\cos\alpha + j\operatorname{sen}\alpha)(\cos\beta + j\operatorname{sen}\beta)\) y aplicamos las identidades de suma de ángulos del [Módulo 9](/curso/matematicas-base/9):
+<details>
+<summary>Comprobar predicción y desarrollo</summary>
 
-\[
-\begin{aligned}
-(\cos\alpha + j\operatorname{sen}\alpha)(\cos\beta + j\operatorname{sen}\beta) &= (\cos\alpha\cos\beta - \operatorname{sen}\alpha\operatorname{sen}\beta) + j(\operatorname{sen}\alpha\cos\beta + \cos\alpha\operatorname{sen}\beta) \\
-&= \cos(\alpha + \beta) + j\operatorname{sen}(\alpha + \beta)
-\end{aligned}
-\]
+Multiplicar por \((R_1 + R_2)\): \(V_o R_1 + V_o R_2 = V_i R_2 \implies V_o R_1 = (V_i - V_o)R_2 \implies \mathbf{R_2 = \frac{V_o R_1}{V_i - V_o}}\).
 
-¡Los ángulos se **suman** al multiplicar, igual que los exponentes en \(e^{j\alpha} \cdot e^{j\beta} = e^{j(\alpha + \beta)}\)! (La demostración formal con series de potencias la verás en [Cálculo, módulo 10](/curso/calculo/10).) Así nace la **fórmula de Euler**:
+</details>
 
-\[
-\boxed{\,e^{j\theta} = \cos\theta + j\operatorname{sen}\theta, \qquad z = r\,e^{j\theta} = r\angle\theta\,}
-\]
+#### Práctica sola (incluye problema de esfuerzo real)
+#### Problema 1 (Básico)
 
-### Tema 5: Multiplicación, división, potencias y raíces en forma polar · Intermedio · 30 min
-
-De la forma exponencial \(z_1 = r_1 e^{j\theta_1}\) y \(z_2 = r_2 e^{j\theta_2}\) salen de inmediato las reglas de oro de los fasores:
-
-\[
-\boxed{\,z_1 \cdot z_2 = (r_1 r_2)\angle(\theta_1 + \theta_2), \qquad \frac{z_1}{z_2} = \left(\frac{r_1}{r_2}\right)\angle(\theta_1 - \theta_2), \qquad z^n = r^n \angle(n\theta)\,}
-\]
-
-#### Ejemplo resuelto 5.1: Impedancia combinada en polar y rectangular
-Calcula \(Z = \dfrac{(3 + j4)(2 - j1)}{1 + j1}\).
-
-**Solución paso a paso:**
-1. Pasamos a polar: \(3+j4 = 5\angle 53.13^\circ\); \(2-j1 = \sqrt{5}\angle -26.57^\circ\); \(1+j1 = \sqrt{2}\angle 45^\circ\).
-2. Operamos módulos y ángulos:
-
-\[
-\lvert Z\rvert = \frac{5\sqrt{5}}{\sqrt{2}} \approx 7.906, \qquad \theta_Z = 53.13^\circ + (-26.57^\circ) - 45^\circ = -18.43^\circ
-\]
-
-**Comprobación rectangular:** Numerador \((3+j4)(2-j) = 6 - j3 + j8 + 4 = 10 + j5\). Dividiendo entre \(1+j\): \(\frac{(10+j5)(1-j)}{2} = \frac{15 - j5}{2} = 7.5 - j2.5\). Su módulo es \(\sqrt{7.5^2 + 2.5^2} = \sqrt{62.5} \approx 7.906\) y ángulo \(\arctan(-2.5/7.5) = -18.43^\circ\).
-
-### Tema 6: Ejercicios propuestos · Aplicación · 60 min
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Resuelve \(4(x - 3) - 2(3x + 1) = 5x - 7\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(-2x - 14 = 5x - 7 \implies -7 = 7x \implies \mathbf{x = -1}\).
 
 </details>
 
+#### Problema 2 (Intermedio)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Despeja \(T\) de \(R = R_0\bigl[1 + \alpha(T - T_0)\bigr]\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(\frac{R}{R_0} - 1 = \alpha(T - T_0) \implies \mathbf{T = T_0 + \frac{R - R_0}{\alpha R_0}}\).
 
 </details>
 
+#### Problema 3 (Esfuerzo real · Abierto)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Resuelve \((x + 1)^2 = x^2\) (trampa clásica) y comprueba tu solución sustituyendo en la ecuación original.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+Expandiendo: \(x^2 + 2x + 1 = x^2 \implies 2x + 1 = 0 \implies \mathbf{x = -1/2}\). Comprobación: \((1/2)^2 = (-1/2)^2 = 1/4\).
 
 </details>
 
+#### Detecta el error
+Un compañero resolvió \((x + 1)^2 = x^2\) sacando raíz cuadrada: \(x + 1 = x \implies 1 = 0\) (sin solución). Explica qué omitió al sacar raíz cuadrada.
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+#### Verificación autónoma (rutas de retorno)
+Comprueba estos 3 criterios sin mirar tus apuntes:
+1. **Eliminas todos los denominadores multiplicando por el MCM (incluidos los términos enteros).** — *Si fallas:* Repasa el Ejemplo resuelto.
+2. **Agrupas términos con la incógnita y sacas factor común para despejar.** — *Si fallas:* Repite la Práctica guiada.
+3. **Verificas siempre tu respuesta sustituyéndola en la ecuación original.** — *Si fallas:* Repite el Problema 3.
 
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-## Resumen de fórmulas
-
-| Fórmula | Significado | Dónde se dedujo |
-|---|---|---|
-| \(e^{j\theta} = \cos\theta + j\operatorname{sen}\theta\) | Fórmula de Euler | Tema 4 |
-| \(z_1 z_2 = r_1 r_2\angle(\theta_1 + \theta_2)\) | Producto en polar | Tema 5 |
-
-## Bibliografía
-- Sadiku, M. *Fundamentos de circuitos eléctricos*, Apéndice B (Números complejos).
+#### Puente a la siguiente unidad
+En la **Unidad 12** verás ecuaciones con raíces donde elevar al cuadrado puede fabricar soluciones falsas.

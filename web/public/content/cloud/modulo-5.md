@@ -69,7 +69,8 @@ aws s3 cp entrega-001.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg
 
 ```bash
 mkdir ejemplo-s3 && cd ejemplo-s3
-printf 'entrega 001 firmada\n' > entrega-001.txt
+printf 'entrega 001 firmada
+' > entrega-001.txt
 aws s3 mb s3://pruebas-entrega
 aws s3 cp entrega-001.txt s3://pruebas-entrega/envio-4471/entrega-001.txt
 aws s3 ls s3://pruebas-entrega/envio-4471/
@@ -100,12 +101,14 @@ Al finalizar este tema podrás: subir un objeto con metadatos del sistema y pers
 ```mermaid
 flowchart TD
     O["Objeto con clave &quot;facturas/2024/factura-001.pdf&quot;"]
-    O --> SYS["Metadatos del sistema\n(S3 los gestiona)"]
+    O --> SYS["Metadatos del sistema
+(S3 los gestiona)"]
     SYS --> S1["Content-Type: application/pdf"]
     SYS --> S2["Content-Length: 245678"]
     SYS --> S3E["ETag: &quot;9bd8a...&quot;"]
     SYS --> S4["Last-Modified: 2026-03-10T14:22:00Z"]
-    O --> CUS["Metadatos personalizados\n(tú los defines)"]
+    O --> CUS["Metadatos personalizados
+(tú los defines)"]
     CUS --> C1["x-amz-meta-usuario-id: u-4471"]
     CUS --> C2["x-amz-meta-categoria: factura"]
 ```
@@ -179,9 +182,14 @@ La combinación de versionado con reglas de ciclo de vida constituye un patrón 
 ```mermaid
 flowchart LR
     subgraph K["Clave: informe.pdf — versionado ACTIVO"]
-        S1["Subida 1"] --> V1["versión v1\n(contenido A)"]
-        V1 --> S2["Subida 2"] --> V2["versión v2\n(contenido B)\n← versión actual"]
-        V2 --> BR["Borrado"] --> DM["marcador de borrado\n← versión actual\n(oculta v1 y v2 del listado normal)"]
+        S1["Subida 1"] --> V1["versión v1
+(contenido A)"]
+        V1 --> S2["Subida 2"] --> V2["versión v2
+(contenido B)
+← versión actual"]
+        V2 --> BR["Borrado"] --> DM["marcador de borrado
+← versión actual
+(oculta v1 y v2 del listado normal)"]
     end
 ```
 
@@ -249,8 +257,11 @@ Al finalizar este tema podrás: configurar y verificar una regla de ciclo de vid
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    D0["Día 0\nStandard\n(rápido, caro)"] --> D30["Día 30\nAcceso infrecuente\n(más barato, algo más de coste por acceso)"]
-    D30 --> D90["Día 90\nArchivo profundo\n(muy barato, recuperación en horas, no ms)"]
+    D0["Día 0\nStandard
+(rápido, caro)"] --> D30["Día 30\nAcceso infrecuente
+(más barato, algo más de coste por acceso)"]
+    D30 --> D90["Día 90\nArchivo profundo
+(muy barato, recuperación en horas, no ms)"]
 ```
 
 1. **Día 0 en Standard:** Los archivos recién creados suelen consultarse con frecuencia, por eso nacen en almacenamiento Standard con acceso en milisegundos y sin penalización por recuperación.
@@ -311,9 +322,12 @@ Al finalizar este tema podrás: diferenciar políticas de bucket, ACLs y URLs pr
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    A["Política de bucket\n(reglas JSON sobre el bucket completo,\nauditable, flexible)"]
-    B["ACL\n(permisos directos a un objeto/bucket,\nmenos recomendado)"]
-    C["URL pre-firmada\n(acceso temporal, sin credenciales,\nexpira en el tiempo)"]
+    A["Política de bucket
+(reglas JSON sobre el bucket completo,\nauditable, flexible)"]
+    B["ACL
+(permisos directos a un objeto/bucket,\nmenos recomendado)"]
+    C["URL pre-firmada
+(acceso temporal, sin credenciales,\nexpira en el tiempo)"]
 ```
 
 1. **Política de bucket (control centralizado):** Es un documento JSON adjunto al bucket que define quién puede ejecutar qué acciones y sobre qué prefijos, ideal para auditoría y reglas a escala de toda la aplicación.
@@ -588,3 +602,11 @@ Automatiza la comprobación del ejemplo principal de **Almacenamiento en la nube
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 4](/curso/cloud/4) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 6](/curso/cloud/6).

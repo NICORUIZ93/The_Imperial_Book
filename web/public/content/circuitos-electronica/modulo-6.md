@@ -7,7 +7,12 @@
 - Resolver redes con fuentes de corriente compartidas mediante **supermallas**.
 - Elegir con criterio entre análisis nodal y de mallas según la topología.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Corrientes de malla y método paso a paso · Aplicación · 35 min
+
+#### Problema de apertura
+En un circuito plano de dos ventanas alimentado por fuentes de voltaje, ¿cómo reduces las incógnitas a las corrientes de cada malla?
 
 Una **malla** es un lazo que no contiene ningún otro lazo en su interior (como los cuadros de una ventana). Asignamos a cada malla una corriente ficticia horaria \(I_1, I_2, \dots\) y aplicamos **LKV** en cada una: la corriente real por una rama compartida es la diferencia \(I_1 - I_2\).
 
@@ -128,6 +133,27 @@ Calcula la potencia de la fuente dependiente \(2I_x\) del ejercicio 5 (\(I_1=4\,
 \(I_x = 3\,\text{A}\), voltaje \(6\,\text{V}\) (\(+\) arriba), corriente horaria \(I_2 = 1\,\text{A}\) entra por el \(+\): \(P = +6(1) = \mathbf{+6\,\text{W}}\) (absorbe).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice la corriente neta por la rama compartida entre la malla 1 y la malla 2.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(I_1 - I_2\) (en el sentido de \(I_1\)).
+
+</details>
+
+#### Detecta el error
+Un compañero olvidó restar \(I_2\) en la resistencia compartida de la malla 1. Corrige la ecuación.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 5](/curso/circuitos-electronica/5).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 7](/curso/circuitos-electronica/7).
 
 ## Resumen de fórmulas
 

@@ -6,7 +6,12 @@
 - Deducir las ecuaciones temporales de un op-amp integrador y derivador.
 - Deducir la ley de control de un **controlador analógico PI** con op-amps (puente directo a Ogata).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Integrador, derivador y controlador PI con op-amps · Integración · 40 min
+
+#### Problema de apertura
+Necesitas implementar un controlador analógico Proporcional-Integral (PI) real antes de ver la teoría de Ogata. ¿Cómo lo construyes con un op-amp?
 
 Si en el amplificador inversor del [Módulo 9](/curso/circuitos-electronica/9) reemplazamos \(R_f\) por un capacitor \(C\), la corriente \(i_1 = \frac{v_i}{R_1}\) que entra al nodo virtual \(v_- = 0\) pasa íntegra al capacitor: \(i_C = C\frac{d(0 - v_o)}{dt} = -C\frac{dv_o}{dt}\). Integrando:
 
@@ -101,6 +106,27 @@ Si ponemos \(C\) en la entrada y \(R_f\) en la realimentación, deduce la ecuaci
 \(i_C = C\frac{dv_i}{dt} = -\frac{v_o}{R_f} \implies \mathbf{v_o(t) = -R_f C\frac{dv_i}{dt}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué función cumple el capacitor \(C_f\) en serie con \(R_f\) en la realimentación.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Integra el error acumulado en el tiempo.
+
+</details>
+
+#### Detecta el error
+Un compañero usó un integrador ideal sin resistencia de realimentación en DC ante un pequeño offset de entrada. Explica por qué satura.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 22](/curso/circuitos-electronica/22).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 24](/curso/circuitos-electronica/24).
 
 ## Resumen de fórmulas
 Integrador: \(v_o = -\frac{1}{RC}\int v_i\,dt\); Controlador PI: \(K_p = R_f/R_1,\; K_i = 1/(R_1 C_f)\).

@@ -7,7 +7,12 @@
 - Deducir \(v_L = L\frac{di_L}{dt}\) desde la ley de Faraday y calcular la inductancia \(L = N^2\mu A/\ell\) de un solenoide.
 - Deducir la energía magnética \(w_L = \frac{1}{2}Li_L^2\) y justificar por qué la corriente es continua y el inductor es un corto en DC.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Campo magnético de una corriente: ley de Biot-Savart · Aplicación · 30 min
+
+#### Problema de apertura
+¿De dónde sale la fórmula \(v_L = L\frac{di_L}{dt}\) y por qué una bobina se comporta como un cable (cortocircuito) en DC estable?
 
 Toda carga en movimiento (corriente \(i\)) crea a su alrededor un campo magnético \(\mathbf{B}\) (medido en teslas, \(\text{T}\)). La ley experimental de **Biot-Savart** establece que un segmento infinitesimal de corriente \(i\,d\mathbf{l}\) produce a una distancia \(r\) (en dirección unitaria \(\hat{\mathbf{r}}\)) una contribución:
 
@@ -174,9 +179,31 @@ Un relé de \(L = 0.5\,\text{H}\) conduce \(2\,\text{A}\) y se abre abruptamente
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[\lvert v_L\rvert \approx L\frac{\Delta i}{\Delta t} = 0.5\frac{2}{0.1\times 10^{-3}} = \mathbf{10\,000\,\text{V}}\]\n(Por eso todo transistor que conmuta bobinas lleva un diodo flyback en paralelo.)
+\[\lvert v_L\rvert \approx L\frac{\Delta i}{\Delta t} = 0.5\frac{2}{0.1\times 10^{-3}} = \mathbf{10\,000\,\text{V}}\]
+(Por eso todo transistor que conmuta bobinas lleva un diodo flyback en paralelo.)
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice el voltaje \(v_L\) si por \(L = 20\,\text{mH}\) circula una corriente constante de \(3\,\text{A}\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Como \(di/dt = 0\), entonces \(v_L = \mathbf{0\,\text{V}}\) (cortocircuito).
+
+</details>
+
+#### Detecta el error
+Un alumno abrió de golpe el circuito de un relé energizado asumiendo \(i_L(0^+) = 0\) al instante. Explica qué ocurre con \(v_L = L\,di/dt\) y por qué \(i_L\) es continua.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 10](/curso/circuitos-electronica/10).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 12](/curso/circuitos-electronica/12).
 
 ## Resumen de fórmulas
 

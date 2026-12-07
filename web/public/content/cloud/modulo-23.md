@@ -80,9 +80,12 @@ Al finalizar este tema podrás: automatizar el descubrimiento del esquema real d
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    S3["rutaflow-ubicaciones-historico (S3)"] --> CR["Glue Crawler\n(infiere esquema real)"]
-    CR --> GC["Glue Catalog\n(tabla ubicaciones_historico)"]
-    GC --> AT["Athena\n(consulta SQL)"]
+    S3["rutaflow-ubicaciones-historico (S3)"] --> CR["Glue Crawler
+(infiere esquema real)"]
+    CR --> GC["Glue Catalog
+(tabla ubicaciones_historico)"]
+    GC --> AT["Athena
+(consulta SQL)"]
 ```
 
 1. **Descubrimiento automático con Glue Crawler:** El crawler inspecciona los archivos depositados en el bucket `rutaflow-ubicaciones-historico`, detecta el formato e infiere automáticamente los nombres y tipos de columnas sin redactar DDL a mano.
@@ -233,3 +236,11 @@ Automatiza la comprobación del ejemplo principal de **Analítica de datos con A
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 22](/curso/cloud/22) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 24](/curso/cloud/24).

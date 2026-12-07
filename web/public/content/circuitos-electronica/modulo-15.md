@@ -6,7 +6,12 @@
 - Aplicar nodos, mallas, Thévenin y op-amps directamente sobre impedancias complejas \(Z(j\omega)\).
 - Usar superposición correctamente cuando hay fuentes a distintas frecuencias.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Nodos, mallas y Thévenin con fasores · Integración · 35 min
+
+#### Problema de apertura
+Tienes un circuito AC con resistores, bobinas, capacitores y fuentes dependientes a \(60\,\text{Hz}\). ¿Cómo aplicas nodos y mallas sin volver a las EDO?
 
 Todas las leyes de Kirchhoff y teoremas de red que aprendiste en DC (nodos, mallas, superposición, Thévenin, op-amp ideal) son **100 % válidos en AC**: solo reemplaza cada resistencia \(R\) por su impedancia compleja \(Z(j\omega)\) y opera con aritmética compleja ([Matemáticas Base, módulo 10](/curso/matematicas-base/10)).
 
@@ -64,7 +69,9 @@ Una fuente \(v_s(t) = 10 + 10\cos(100t)\,\text{V}\) alimenta \(R = 10\,\Omega\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. En DC (\(\omega=0\)): \(C\) abierto \(\implies V_{C,1} = 10\,\text{V}\).\n2. En AC (\(\omega=100\)): \(Z_C = -j10\,\Omega\), divisor \(\mathbf{V}_{C,2} = 7.071\angle -45^\circ\,\text{V}\).\n**Respuesta:** \(\mathbf{v_C(t) = 10 + 7.071\cos(100t - 45^\circ)\,\text{V}}\).
+1. En DC (\(\omega=0\)): \(C\) abierto \(\implies V_{C,1} = 10\,\text{V}\).
+2. En AC (\(\omega=100\)): \(Z_C = -j10\,\Omega\), divisor \(\mathbf{V}_{C,2} = 7.071\angle -45^\circ\,\text{V}\).
+**Respuesta:** \(\mathbf{v_C(t) = 10 + 7.071\cos(100t - 45^\circ)\,\text{V}}\).
 
 </details>
 
@@ -119,6 +126,27 @@ Un puente de Wheatstone AC tiene en sus 4 brazos \(Z_1 = 10\,\Omega\), \(Z_2 = 2
 \[Z_4 = \frac{Z_2 Z_3}{Z_1} = \frac{20(5 - j5)}{10} = \mathbf{10 - j10\,\Omega}\]
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice si puedes sumar directamente los fasores de una fuente DC y una fuente AC de \(60\,\text{Hz}\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+No: en superposición multifrecuencia se resuelve cada frecuencia aparte y se suma en el tiempo.
+
+</details>
+
+#### Detecta el error
+Un compañero olvidó invertir \(-j\) al calcular admitancia \(Y_C = 1/(-jX_C)\). Recuerda que \(1/(-j) = +j\).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 14](/curso/circuitos-electronica/14).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 16](/curso/circuitos-electronica/16).
 
 ## Resumen de fórmulas
 En régimen senoidal permanente a una sola frecuencia \(\omega\), toda ecuación DC se mantiene reemplazando \(R \to Z(j\omega)\).

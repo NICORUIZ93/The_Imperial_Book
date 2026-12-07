@@ -921,7 +921,8 @@ import Testing
 @testable import Nucleo
 
 /// Un caso nuevo en la tabla: la guía viene de un lector de códigos que agrega un salto de línea.
-@Test("guías leídas por el escáner", arguments: ["EN-4471", " EN-4472", "EN-4473\n"])
+@Test("guías leídas por el escáner", arguments: ["EN-4471", " EN-4472", "EN-4473
+"])
 func guiasDelEscaner(texto: String) {
     #expect(Guia(texto) != nil)
 }
@@ -1013,7 +1014,8 @@ Crea `Guia.swift` y `ParametrizadasTests.swift` y ejecuta `swift test --filter P
 #### Paso 2 · El caso del escáner
 Crea `demo_error.sh` y `errores/salto_de_linea.swift` y ejecuta
 `./demo_error.sh salto_de_linea guiasDelEscaner`. Después cambia `.whitespaces` por `.whitespacesAndNewlines` en
-`Guia.swift` y agrega `"EN-4473\n"` a la tabla de guías válidas.
+`Guia.swift` y agrega `"EN-4473
+"` a la tabla de guías válidas.
 
 #### Paso 3 · Asíncronas
 Crea `CargadorRuta.swift`, `Sincronizador.swift` y `AsincronasTests.swift`. Ejecuta `swift test --filter Asincronas`.
@@ -1040,7 +1042,8 @@ Respuesta esperada: 12 (`with 12 test cases passed`).
 #### Ejercicio verificable 2
 Intermedio. En el Paso 2, antes del arreglo, ¿cuántos casos de «guías leídas por el escáner» pasaron?
 
-Respuesta esperada: 2 de 3; falló solo `"EN-4473\n"`.
+Respuesta esperada: 2 de 3; falló solo `"EN-4473
+"`.
 
 #### Ejercicio verificable 3
 Reto. En el Paso 4, ¿qué pasa con la prueba `cancelar` y por qué?
@@ -2803,3 +2806,11 @@ Automatiza la comprobación del ejemplo principal de **Pruebas en iOS** (mediant
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 8](/curso/ios/8) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 10](/curso/ios/10).

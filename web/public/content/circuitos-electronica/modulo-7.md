@@ -7,7 +7,12 @@
 - Recordar por qué la potencia **no** es superponible.
 - Deducir y aplicar la equivalencia de transformación de fuentes (\(V_s = I_s R\)).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Principio de superposición paso a paso · Aplicación · 35 min
+
+#### Problema de apertura
+Un circuito tiene una fuente de \(12\,\text{V}\) y otra de \(2\,\text{A}\) actuando juntas. ¿Cómo hallas el aporte individual de cada una?
 
 En cualquier circuito **lineal**, la respuesta (voltaje o corriente) debida a varias fuentes independientes actuando juntas es la **suma algebraica** de las respuestas causadas por cada fuente independiente actuando sola, con las demás fuentes independientes apagadas:
 - Apagar una **fuente de voltaje** (\(V_s = 0\)) equivale a sustituirla por un **cortocircuito**.
@@ -35,7 +40,8 @@ En el circuito de la figura (\(12\,\text{V}\), \(6\,\Omega\), \(3\,\Omega\), \(2
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Solo \(12\,\text{V}\) (\(2\,\text{A}\) abierto): divisor \(V_{x1} = 12\cdot\frac{3}{6+3} = 4\,\text{V}\).\n2. Solo \(2\,\text{A}\) (\(12\,\text{V}\) corto): \(6\parallel 3 = 2\,\Omega \implies V_{x2} = 2\,\text{A}\cdot 2\,\Omega = 4\,\text{V}\).\nTotal: \(V_x = 4 + 4 = \mathbf{8\,\text{V}}\).
+1. Solo \(12\,\text{V}\) (\(2\,\text{A}\) abierto): divisor \(V_{x1} = 12\cdot\frac{3}{6+3} = 4\,\text{V}\).
+2. Solo \(2\,\text{A}\) (\(12\,\text{V}\) corto): \(6\parallel 3 = 2\,\Omega \implies V_{x2} = 2\,\text{A}\cdot 2\,\Omega = 4\,\text{V}\).\nTotal: \(V_x = 4 + 4 = \mathbf{8\,\text{V}}\).
 
 </details>
 
@@ -126,9 +132,32 @@ Convierte \(I_s = 5\,\text{A} \parallel 4\,\Omega\) a voltaje, ponlo en serie co
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. \(5\cdot 4 = 20\,\text{V}\) en serie con \(4\,\Omega\).\n2. Serie con \(6\,\Omega \to 20\,\text{V}\) en serie con \(10\,\Omega\).\n3. Reconvertido: \(20/10 = \mathbf{2\,\text{A} \parallel 10\,\Omega}\).
+1. \(5\cdot 4 = 20\,\text{V}\) en serie con \(4\,\Omega\).
+2. Serie con \(6\,\Omega \to 20\,\text{V}\) en serie con \(10\,\Omega\).
+3. Reconvertido: \(20/10 = \mathbf{2\,\text{A} \parallel 10\,\Omega}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice con qué se reemplaza una fuente de corriente al apagarla.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Circuito abierto (\(I = 0\)), nunca cortocircuito.
+
+</details>
+
+#### Detecta el error
+Un alumno apagó \(12\,\text{V}\) y \(2\,\text{A}\), calculó \(P_1\) y \(P_2\) por separado y las sumó para hallar la potencia total. Explica por qué la potencia NO es superponible.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 6](/curso/circuitos-electronica/6).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 8](/curso/circuitos-electronica/8).
 
 ## Resumen de fórmulas
 

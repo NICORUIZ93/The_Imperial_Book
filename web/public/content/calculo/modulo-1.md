@@ -7,7 +7,12 @@
 - Aplicar el Teorema del Valor Intermedio para garantizar existencia de raíces.
 - Demostrar geométricamente \(\lim_{x\to 0} \frac{\operatorname{sen} x}{x} = 1\) y resolver límites trigonométricos (incluida la captura real).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Definición de continuidad y tipos de discontinuidad · Básico · 25 min
+
+#### Problema de apertura
+Un puente de función tiene un hueco en \(x=1\): \(\frac{\operatorname{sen}(x-1)}{2x^2-7x+5}\). ¿Cómo garantizas que no hay salto y evalúas el hueco?
 
 #### Idea intuitiva
 Una función \(f\) es **continua** en \(x = a\) si su gráfica no tiene saltos, huecos ni asíntotas verticales en \(a\):
@@ -122,7 +127,8 @@ Calcula \(\lim_{x \to 0} \dfrac{1 - \cos(2x)}{x^2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Usando \(1 - \cos(2x) = 2\operatorname{sen}^2 x\):\n\[\lim_{x \to 0} 2\left(\frac{\operatorname{sen} x}{x}\right)^2 = 2(1)^2 = \mathbf{2}\]
+Usando \(1 - \cos(2x) = 2\operatorname{sen}^2 x\):
+\[\lim_{x \to 0} 2\left(\frac{\operatorname{sen} x}{x}\right)^2 = 2(1)^2 = \mathbf{2}\]
 
 </details>
 #### Ejercicio 6 (Nivel 2 · Intermedio)
@@ -142,7 +148,8 @@ Calcula \(\lim_{x \to \pi/2} \dfrac{\cos x}{x - \pi/2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Hacemos \(u = x - \pi/2 \to 0\), luego \(\cos(u + \pi/2) = -\operatorname{sen} u\):\n\[\lim_{u \to 0} \frac{-\operatorname{sen} u}{u} = \mathbf{-1}\]
+Hacemos \(u = x - \pi/2 \to 0\), luego \(\cos(u + \pi/2) = -\operatorname{sen} u\):
+\[\lim_{u \to 0} \frac{-\operatorname{sen} u}{u} = \mathbf{-1}\]
 
 </details>
 #### Ejercicio 8 (Nivel 3 · Examen)
@@ -155,6 +162,27 @@ Halla \(a\) y \(b\) para que \(f(x) = \begin{cases} 2 & x \le -1 \\ ax + b & -1 
 En \(x=-1\): \(-a + b = 2\). En \(x=3\): \(3a + b = -2\). Restando: \(4a = -4 \implies \mathbf{a = -1}\), y \(\mathbf{b = 1}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice \(\lim_{x\to 0}\frac{\operatorname{sen}(4x)}{2x}\) antes de operar.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(2\cdot\frac{\operatorname{sen}(4x)}{4x} \to \mathbf{2}\).
+
+</details>
+
+#### Detecta el error
+Un alumno escribió \(\lim_{x\to 0}\frac{\operatorname{sen} x}{x} = 1\) usando \(x\) en **grados**. ¿Por qué falla? (En grados da \(\pi/180\)).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 0](/curso/calculo/0).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 2](/curso/calculo/2).
 
 ## Resumen de fórmulas
 

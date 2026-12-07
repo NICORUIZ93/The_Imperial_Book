@@ -173,7 +173,8 @@ Comprueba con evidencia que Java no escribe directamente en el disco ni en la te
 ```java
 // Guardar.java — registra una entrega en un archivo y avisa en la terminal
 void main() throws IOException {
-    Files.writeString(Path.of("entregas.txt"), "RF-4471 entregado\n",
+    Files.writeString(Path.of("entregas.txt"), "RF-4471 entregado
+",
             StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     IO.println("registro guardado");
 }
@@ -184,9 +185,11 @@ $ strace -f -y -o traza.txt -e trace=openat,write,close java Guardar.java
 registro guardado
 $ grep -E 'entregas|registro' traza.txt
 7688  openat(AT_FDCWD<~/labs/foundations/aurora-base "entregas.txt", O_WRONLY|O_CREAT|O_APPEND, 0666) = 4<~/labs/foundations/aurora-base
-7688  write(4<~/labs/foundations/aurora-base "RF-4471 entregado\n", 18) = 18
+7688  write(4<~/labs/foundations/aurora-base "RF-4471 entregado
+", 18) = 18
 7688  close(4<~/labs/foundations/aurora-base) = 0
-7688  write(1</dev/pts/0>, "registro guardado\n", 18) = 18
+7688  write(1</dev/pts/0>, "registro guardado
+", 18) = 18
 $ wc -l traza.txt
 270 traza.txt
 $ grep -c 'openat' traza.txt
@@ -1176,7 +1179,8 @@ void main() throws IOException {
             new Ruta.Parada("RF-3", 3, 3), new Ruta.Parada("RF-1", 1, 1), new Ruta.Parada("RF-2", 2, 2));
     List<String> orden = Ruta.vecinoMasCercano(0, 0, paradas).stream().map(Ruta.Parada::guia).toList();
 
-    Files.writeString(archivo, String.join(",", orden) + "\n",
+    Files.writeString(archivo, String.join(",", orden) + "
+",
             StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     int total = Files.readAllLines(archivo).size();
 
@@ -1986,3 +1990,11 @@ Extiende la solución de **Sistemas operativos, concurrencia, Linux y contenedor
 3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 7](/curso/foundations/7) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 9](/curso/foundations/9).

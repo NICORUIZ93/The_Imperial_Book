@@ -7,7 +7,12 @@
 - Justificar cada fórmula de la tabla básica de integrales derivando el resultado.
 - Resolver problemas con condiciones iniciales en cinemática y circuitos (\(v_C = \frac{1}{C}\int i\,dt\)).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Antiderivada como operación inversa de la derivada · Básico · 25 min
+
+#### Problema de apertura
+Conoces la corriente \(i(t)\) que entra a un capacitor y su voltaje inicial \(v_C(0) = 3\,\text{V}\). ¿Cómo reconstruyes \(v_C(t)\) en cualquier instante?
 
 Una función \(F(x)\) es una **antiderivada** de \(f(x)\) si \(F'(x) = f(x)\). Como la derivada de cualquier constante \(C\) es cero, todas las antiderivadas difieren en una constante arbitraria \(+ C\):
 
@@ -142,6 +147,27 @@ Un inductor de \(L = 0.25\,\text{H}\) con \(i_L(0) = 2\,\text{A}\) recibe \(v_L(
 \[i_L(t) = 4\int 5\cos(10t)\,dt = 2\operatorname{sen}(10t) + C\]\nCon \(i_L(0) = 0 + C = 2\), resulta \(\mathbf{i_L(t) = 2 + 2\operatorname{sen}(10t)\,\text{A}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice la antiderivada de \(x^{-1/2}\) pensando qué potencia al derivar baja a \(-1/2\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(2 x^{1/2} + C\).
+
+</details>
+
+#### Detecta el error
+Un alumno integró \(\int \frac{1}{x^2}\,dx = \ln(x^2) + C\). Corrige el error aplicando la regla de la potencia \(x^{-2}\).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 4](/curso/calculo/4).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 6](/curso/calculo/6).
 
 ## Resumen de fórmulas
 

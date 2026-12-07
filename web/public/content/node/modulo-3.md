@@ -519,7 +519,8 @@ const servidorTcp = createServer((socket) => {
 });
 await new Promise((listo) => servidorTcp.listen(0, address, listo));
 const respuestaTcp = await new Promise((resolver) => {
-  const cliente = connect(servidorTcp.address().port, address, () => cliente.write('ENV-42\n'));
+  const cliente = connect(servidorTcp.address().port, address, () => cliente.write('ENV-42
+'));
   cliente.on('data', (datos) => resolver(datos.toString()));
 });
 console.log(`TCP: ${respuestaTcp}`);
@@ -678,7 +679,8 @@ En la especificación de HTTP/2 (RFC 9113), los streams iniciados por el **clien
 Integra el router sobre `node:http` (o `node:http2` con TLS local), valida encabezados y tamaño máximo del body antes de parsear JSON, y verifica códigos `200`, `201`, `400` y `413` desde otra terminal:
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/tareas
+curl -s -o /dev/null -w "%{http_code}
+" http://127.0.0.1:3000/tareas
 curl -s -X POST -H "Content-Type: application/json" -d '{"titulo":"Revisar manifiesto"}' http://127.0.0.1:3000/tareas
 ```
 
@@ -719,3 +721,11 @@ Automatiza la comprobación del ejemplo principal de **Servidores HTTP nativos**
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 2](/curso/node/2) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 4](/curso/node/4).

@@ -6,7 +6,12 @@
 - Definir la Transformada de Fourier continua y calcular espectros de señales aperiódicas.
 - Conectar la Transformada de Fourier con Laplace evaluando en \(s = j\omega\).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Del tiempo al espectro y relación s = jω · Integración · 35 min
+
+#### Problema de apertura
+¿Cómo analizas el espectro de frecuencias de un pulso único que nunca se repite?
 
 Cuando el periodo \(T \to \infty\), las líneas discretas del espectro se juntan en un espectro continuo \(X(j\omega)\):
 
@@ -71,6 +76,27 @@ Una señal \(x(t) = 4 + 6\cos(10t) + 2\cos(500t)\) pasa por un filtro pasa-bajas
 Solo pasan frecuencias \(\le 100\,\text{rad/s}\): \(\mathbf{y(t) = 4 + 6\cos(10t)}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué ancho de espectro requiere un pulso temporal cada vez más estrecho.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Cada vez más ancho (dualidad tiempo-frecuencia).
+
+</details>
+
+#### Detecta el error
+Un compañero evaluó \(X(s)\) en \(s = j\omega\) para un sistema inestable con polo en \(s = +2\). Explica por qué no existe su Transformada de Fourier.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 9](/curso/senales-sistemas/9).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 11](/curso/senales-sistemas/11).
 
 ## Resumen de fórmulas
 \(X(j\omega) = \int_{-\infty}^\infty x(t)e^{-j\omega t}dt\); \(Y(j\omega) = H(j\omega)X(j\omega)\).

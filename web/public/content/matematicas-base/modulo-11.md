@@ -1,159 +1,85 @@
-# Módulo 11: Vectores, matrices y determinantes
+# Módulo 11: Ecuaciones con radicales y soluciones extrañas
 
-**Vienes de:** [Matemáticas Base, módulo 10](/curso/matematicas-base/10) — ya manejas complejos y geometría en el plano.
-**Necesitas:** Sistemas lineales 2×2 y 3×3 ([Módulo 4](/curso/matematicas-base/4)).
-**Al terminar podrás:**
-- Sumar vectores y calcular su magnitud y producto punto.
-- Multiplicar matrices y escribir sistemas lineales en forma matricial \(A\mathbf{x} = \mathbf{b}\).
-- Calcular determinantes 2×2 y 3×3 y deducir la regla de Cramer.
+**Vienes de:** [Módulo 10: Ecuación lineal y despeje](/curso/matematicas-base/10) y [Módulo 5: Raíces](/curso/matematicas-base/5).
 
-### Tema 1: Vectores en el plano y el espacio · Básico · 25 min
+**Objetivo:** Resolverás ecuaciones con radicales aislando la raíz y descartando soluciones extrañas mediante comprobación obligatoria.
 
-#### Idea intuitiva
-Un **vector** \(\mathbf{u} = (u_x, u_y)\) representa una magnitud con dirección y sentido. Se suman componente a componente (regla cabeza-cola) y su **producto punto** \(\mathbf{u} \cdot \mathbf{v} = u_x v_x + u_y v_y = \lvert\mathbf{u}\rvert \lvert\mathbf{v}\rvert \cos\theta\) mide qué tan alineados están (es cero cuando son perpendiculares).
+### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
-![Suma geométrica de vectores u + v](/content/figures/matematicas-base/m11-vectores.svg)
+#### Problema de apertura
+La ecuación \(\sqrt{x} = -3\) no tiene solución real (una raíz cuadrada principal nunca es negativa). Pero si elevas ambos lados al cuadrado obtienes \(x = 9\). ¿De dónde apareció ese \(9\) falso?
 
-### Tema 2: Matrices: suma, producto y por qué el producto no conmuta · Básico · 35 min
+#### Concepto mínimo
+Elevar al cuadrado **no es una operación reversible**: convierte igualdades falsas como \(-3 = 3\) en verdaderas (\(9 = 9\)). Por eso puede inyectar **soluciones extrañas** que no cumplen la ecuación original.
 
-#### Idea intuitiva
-Una matriz \(A\) de tamaño \(m \times n\) es un arreglo rectangular de \(m\) filas y \(n\) columnas. Para multiplicar \(A \cdot B\) el número de columnas de \(A\) debe igualar al de filas de \(B\): la entrada \((i,j)\) del producto es el **producto punto** de la fila \(i\) de \(A\) por la columna \(j\) de \(B\). En general \(AB \neq BA\). La **matriz identidad** \(I\) (unos en la diagonal y ceros fuera) cumple \(AI = IA = A\).
+#### Formalización y por qué funciona
+1. **Aísla** el radical en un lado antes de elevar al cuadrado (si no lo aíslas, al hacer \((a + \sqrt{b})^2\) el doble producto conserva la raíz).
+2. Eleva ambos lados al cuadrado y resuelve.
+3. **Comprueba obligatoriamente** cada candidato en la ecuación original.
 
-Un sistema lineal se escribe de forma compacta como \(A\mathbf{x} = \mathbf{b}\):
-
-\[
-\begin{cases} a_{11} x_1 + a_{12} x_2 = b_1 \\ a_{21} x_1 + a_{22} x_2 = b_2 \end{cases} \iff \begin{pmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = \begin{pmatrix} b_1 \\ b_2 \end{pmatrix}
-\]
-
-### Tema 3: Determinantes 2×2 y 3×3 (Sarrus y cofactores) · Intermedio · 30 min
-
-Para una matriz \(2\times 2\), el determinante es \(\det(A) = a_{11}a_{22} - a_{12}a_{21}\). Para \(3\times 3\) desarrollamos por cofactores a lo largo de la primera fila (con signos alternados \(+,-,+\)):
+#### Ejemplo resuelto
+Resuelve \(\sqrt{3x + 1} + 1 = x\).
+Aislamos primero: \(\sqrt{3x + 1} = x - 1\). Elevamos al cuadrado:
 
 \[
-\det\begin{pmatrix} a & b & c \\ d & e & f \\ g & h & i \end{pmatrix} = a(ei - fh) - b(di - fg) + c(dh - eg)
+3x + 1 = x^2 - 2x + 1 \implies x^2 - 5x = 0 \implies x(x - 5) = 0 \implies x = 0 \text{ o } x = 5
 \]
+Comprobación: \(x = 0\) da \(\sqrt{1} + 1 = 2 \neq 0\) (extraña); \(x = 5\) da \(\sqrt{16} + 1 = 5\). **Solución única: \(x = 5\).**
 
-### Tema 4: Regla de Cramer deducida · Intermedio · 30 min
+### Tema 2: Práctica activa, error típico y verificación · Aplicación · 35 min
 
-#### De dónde sale la regla de Cramer
-Resuelve el sistema general \(2\times 2\) por eliminación ([Módulo 4](/curso/matematicas-base/4)): multiplica la ec. 1 por \(a_{22}\) y réstale la ec. 2 multiplicada por \(a_{12}\):
+#### Práctica guiada (predice antes de desplegar)
+En \(\sqrt{x + 7} = x + 1\), antes de elevar al cuadrado, **predice** qué condición mínima debe cumplir \(x\) para que el lado derecho no sea negativo.
 
-\[
-\begin{aligned}
-(a_{11}a_{22} - a_{12}a_{21}) x_1 &= b_1 a_{22} - a_{12} b_2 \\
-\end{aligned}
-\]
+<details>
+<summary>Comprobar predicción y desarrollo</summary>
 
-¡El paréntesis izquierdo es exactamente \(\det(A)\) y el lado derecho es \(\det(A_1)\), donde \(A_1\) reemplaza la columna 1 por \(\mathbf{b}\)! Así se deduce:
+Debe ser \(x + 1 \ge 0 \implies x \ge -1\). Al resolver \(x+7 = x^2+2x+1 \implies (x+3)(x-2)=0\), \(x=-3\) viola \(x\ge -1\) (extraña); queda \(\mathbf{x = 2}\).
 
-\[
-\boxed{\,x_k = \frac{\det(A_k)}{\det(A)} \qquad (\det(A) \neq 0)\,}
-\]
+</details>
 
-### Tema 5: Ejercicios propuestos · Aplicación · 60 min
+#### Práctica sola (incluye problema de esfuerzo real)
+#### Problema 1 (Básico)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Despeja \(L\) en la frecuencia de resonancia \(f = \dfrac{1}{2\pi\sqrt{LC}}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(\sqrt{LC} = \frac{1}{2\pi f} \implies LC = \frac{1}{4\pi^2 f^2} \implies \mathbf{L = \frac{1}{4\pi^2 f^2 C}}\).
 
 </details>
 
+#### Problema 2 (Intermedio)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Resuelve \((2x - 1)^{3/2} = 27\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(2x - 1 = 27^{2/3} = 3^2 = 9 \implies \mathbf{x = 5}\).
 
 </details>
 
+#### Problema 3 (Esfuerzo real · Abierto)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Resuelve \(\sqrt{x + 5} - \sqrt{x} = 1\) (exige aislar un radical antes de elevar al cuadrado).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(\sqrt{x+5} = 1 + \sqrt{x} \implies x + 5 = 1 + 2\sqrt{x} + x \implies 4 = 2\sqrt{x} \implies \mathbf{x = 4}\). Comprobación: \(\sqrt{9}-\sqrt{4} = 1\).
 
 </details>
 
+#### Detecta el error
+Un alumno elevó al cuadrado \(\sqrt{x+5} - \sqrt{x} = 1\) escribiendo \((x+5) - x = 1 \implies 5 = 1\). Explica qué regla de productos notables violó.
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+#### Verificación autónoma (rutas de retorno)
+Comprueba estos 3 criterios sin mirar tus apuntes:
+1. **Aíslas el radical antes de elevar al cuadrado.** — *Si fallas:* Repasa el Problema 3 y Detecta el error.
+2. **Compruebas cada raíz en la ecuación original para eliminar soluciones extrañas.** — *Si fallas:* Repite el Ejemplo resuelto.
+3. **Despejas variables atrapadas dentro de raíces en fórmulas de física/circuitos.** — *Si fallas:* Repite el Problema 1.
 
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-## Resumen de fórmulas
-
-| Fórmula | Significado | Dónde se dedujo |
-|---|---|---|
-| \(\det\begin{pmatrix} a & b \\ c & d \end{pmatrix} = ad - bc\) | Determinante 2×2 | Tema 3 |
-| \(x_k = \det(A_k)/\det(A)\) | Regla de Cramer | Tema 4 |
-
-## Bibliografía
-- Lay, D. *Álgebra lineal y sus aplicaciones*, Pearson, Caps. 1–3.
+#### Puente a la siguiente unidad
+Ahora que resuelves ecuaciones con una incógnita, en la **Unidad 13** resolverás dos ecuaciones simultáneas con dos incógnitas.

@@ -277,7 +277,8 @@ public final class ServidorEnvios: Sendable {
         let respuesta = responder(peticion)
         let linea = "\(peticion.metodo) \(peticion.ruta) → \(respuesta.codigo)"
         estado.withLock { $0.registro.append(linea) }
-        if imprimir { FileHandle.standardOutput.write(Data((linea + "\n").utf8)) }  // sin búfer
+        if imprimir { FileHandle.standardOutput.write(Data((linea + "
+").utf8)) }  // sin búfer
         escribir(cliente, respuesta)
     }
 
@@ -351,7 +352,9 @@ public final class ServidorEnvios: Sendable {
     private func leerPeticion(_ cliente: Int32) -> Peticion? {
         var datos = Data()
         var buffer = [UInt8](repeating: 0, count: 4096)
-        let finCabecera = Data("\r\n\r\n".utf8)
+        let finCabecera = Data("\r
+\r
+".utf8)
         while datos.range(of: finCabecera) == nil {
             let n = read(cliente, &buffer, buffer.count)
             if n <= 0 { return nil }
@@ -360,7 +363,8 @@ public final class ServidorEnvios: Sendable {
         let rango = datos.range(of: finCabecera)!
         let cabecera = String(decoding: datos[..<rango.lowerBound], as: UTF8.self)
         var cuerpo = Data(datos[rango.upperBound...])
-        let lineas = cabecera.components(separatedBy: "\r\n")
+        let lineas = cabecera.components(separatedBy: "\r
+")
         let primera = lineas[0].split(separator: " ")
         guard primera.count >= 2 else { return nil }
         var largo = 0
@@ -380,11 +384,16 @@ public final class ServidorEnvios: Sendable {
             200: "OK", 404: "Not Found", 422: "Unprocessable Content", 500: "Internal Server Error",
             503: "Service Unavailable",
         ]
-        var texto = "HTTP/1.1 \(r.codigo) \(frases[r.codigo] ?? "")\r\n"
-        texto += "Content-Type: application/json; charset=utf-8\r\nContent-Length: \(r.cuerpo.count)\r\n"
-        texto += "Connection: close\r\n"
-        for (nombre, valor) in r.extra { texto += "\(nombre): \(valor)\r\n" }
-        let todo = Data((texto + "\r\n").utf8) + r.cuerpo
+        var texto = "HTTP/1.1 \(r.codigo) \(frases[r.codigo] ?? "")\r
+"
+        texto += "Content-Type: application/json; charset=utf-8\r\nContent-Length: \(r.cuerpo.count)\r
+"
+        texto += "Connection: close\r
+"
+        for (nombre, valor) in r.extra { texto += "\(nombre): \(valor)\r
+" }
+        let todo = Data((texto + "\r
+").utf8) + r.cuerpo
         todo.withUnsafeBytes { p in
             var enviado = 0
             while enviado < p.count {
@@ -434,7 +443,8 @@ let puerto = CommandLine.arguments.dropFirst().first.flatMap { UInt16($0) } ?? 8
 let servidor = try ServidorEnvios(puerto: puerto, imprimir: true)
 servidor.iniciar()
 let aviso =
-    "Servidor de envíos en http://127.0.0.1:\(puerto) (modos: /lento /error500 /caido /intermitente /raro /vacio)\n"
+    "Servidor de envíos en http://127.0.0.1:\(puerto) (modos: /lento /error500 /caido /intermitente /raro /vacio)
+"
 FileHandle.standardOutput.write(Data(aviso.utf8))
 while true { sleep(3600) }
 ```
@@ -718,7 +728,8 @@ struct Tema1GetTests {
             do {
                 _ = try JSONDecoder().decode([Envio].self, from: datos)
             } catch {
-                print("JSONDecoder() sin estrategias:\n\(error)")
+                print("JSONDecoder() sin estrategias:
+\(error)")
             }
         }
     }
@@ -2674,3 +2685,11 @@ Automatiza la comprobación del ejemplo principal de **Red con URLSession** (med
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 4](/curso/ios/4) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 6](/curso/ios/6).

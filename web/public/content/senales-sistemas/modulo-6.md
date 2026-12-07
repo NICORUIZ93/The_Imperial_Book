@@ -6,7 +6,12 @@
 - Demostrar las propiedades de desplazamiento en \(s\), desplazamiento en \(t\) y **transformada de la derivada** (incluyendo condiciones iniciales).
 - Aplicar los teoremas del valor inicial y valor final.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Propiedades demostradas (derivada, integral, desplazamiento y valor final) · Aplicación · 45 min
+
+#### Problema de apertura
+Al transformar una derivada \(f'(t)\) al dominio \(s\), ¿de dónde aparece exactamente el término \(-f(0^-)\)?
 
 1. **Desplazamiento en \(s\):** \(\int_0^\infty e^{-at}f(t)e^{-st}\,dt = \int_0^\infty f(t)e^{-(s+a)t}\,dt = \boxed{\,F(s + a)\,}\).
 2. **Desplazamiento en \(t\) (retardo):** con \(u = t - T\), \(\int_T^\infty f(t - T)e^{-st}\,dt = \boxed{\,e^{-sT} F(s)\,}\).
@@ -37,7 +42,8 @@ Calcula \(\mathcal{L}\{e^{-3t}\cos(4t)\}\) y \(\mathcal{L}\{t^2 e^{-2t}\}\) usan
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. \(\mathbf{\frac{s + 3}{(s + 3)^2 + 16}}\).\n2. Como \(\mathcal{L}\{t^2\} = 2/s^3\): \(\mathbf{\frac{2}{(s + 2)^3}}\).
+1. \(\mathbf{\frac{s + 3}{(s + 3)^2 + 16}}\).
+2. Como \(\mathcal{L}\{t^2\} = 2/s^3\): \(\mathbf{\frac{2}{(s + 2)^3}}\).
 
 </details>
 
@@ -63,7 +69,8 @@ Halla \(y(\infty)\) y \(y(0^+)\) para \(Y(s) = \dfrac{10(s + 2)}{s(s + 1)(s + 5)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Polos de \(sY(s)\) en \(-1, -5\) (todos estables):\n\(y(\infty) = \lim_{s\to 0} s Y(s) = \frac{10(2)}{1(5)} = \mathbf{4}\); \(y(0^+) = \lim_{s\to\infty} sY(s) = \mathbf{0}\).
+Polos de \(sY(s)\) en \(-1, -5\) (todos estables):
+\(y(\infty) = \lim_{s\to 0} s Y(s) = \frac{10(2)}{1(5)} = \mathbf{4}\); \(y(0^+) = \lim_{s\to\infty} sY(s) = \mathbf{0}\).
 
 </details>
 
@@ -92,6 +99,27 @@ Transforma la EDO \(y'' + 5y' + 6y = 12u(t)\) con \(y(0^-) = 1, y'(0^-) = 2\) al
 \([s^2 Y - s - 2] + 5[sY - 1] + 6Y = \frac{12}{s} \implies (s^2+5s+6)Y(s) = s + 7 + \frac{12}{s} \implies \mathbf{Y(s) = \frac{s^2 + 7s + 12}{s(s+2)(s+3)}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice si puedes usar el Teorema del Valor Final en \(F(s) = \frac{1}{s^2 + 4}\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+No: tiene polos sobre el eje imaginario (\(\pm j2\)), oscila sin límite.
+
+</details>
+
+#### Detecta el error
+Un compañero aplicó el Teorema del Valor Final a un polo en \(s = +1\) obteniendo un número finito falso. Explica la condición de estabilidad.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 5](/curso/senales-sistemas/5).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 7](/curso/senales-sistemas/7).
 
 ## Resumen de fórmulas
 \(\mathcal{L}\{f'(t)\} = sF(s) - f(0^-)\), \(\mathcal{L}\{e^{-at}f(t)\} = F(s+a)\), \(f(\infty) = \lim_{s\to 0} sF(s)\).

@@ -7,7 +7,12 @@
 - Deducir los coeficientes de la serie de Taylor y Maclaurin.
 - Demostrar rigurosamente la fórmula de Euler \(e^{j\theta} = \cos\theta + j\operatorname{sen}\theta\).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Sucesiones, series y la serie geométrica · Básico · 25 min
+
+#### Problema de apertura
+¿Cómo calcula una computadora \(\operatorname{sen}(0.1)\) o demuestra que \(e^{j\theta} = \cos\theta + j\operatorname{sen}\theta\) usando solo sumas y potencias?
 
 Una **serie geométrica** suma potencias sucesivas de una razón \(r\): \(S_n = a + ar + ar^2 + \dots + ar^{n-1}\). Multiplicando por \(r\) y restando: \(S_n - r S_n = a(1 - r^n) \implies S_n = \frac{a(1 - r^n)}{1 - r}\). Si \(\lvert r\rvert < 1\), \(r^n \to 0\) cuando \(n \to \infty\):
 
@@ -144,6 +149,27 @@ Demuestra que \(\cos(j\theta) = \cosh\theta = \dfrac{e^\theta + e^{-\theta}}{2}\
 De Euler: \(e^{j(j\theta)} = e^{-\theta}\) y \(e^{-j(j\theta)} = e^\theta\); sumando \(\cos(j\theta) = \frac{e^{j(j\theta)} + e^{-j(j\theta)}}{2} = \mathbf{\frac{e^\theta + e^{-\theta}}{2}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice el valor de la serie geométrica \(1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \dots\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(\frac{1}{1 - 1/2} = \mathbf{2}\).
+
+</details>
+
+#### Detecta el error
+Un compañero aplicó \(\sum r^k = \frac{1}{1-r}\) con \(r = 2\) obteniendo \(-1\). Explica por qué \(\lvert r\rvert < 1\) es obligatorio.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 9](/curso/calculo/9).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 11](/curso/calculo/11).
 
 ## Resumen de fórmulas
 

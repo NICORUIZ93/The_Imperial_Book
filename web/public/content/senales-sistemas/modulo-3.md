@@ -6,7 +6,12 @@
 - Deducir la integral de convolución \(y(t) = \int_{-\infty}^\infty x(\tau)h(t-\tau)\,d\tau\) desde la linealidad e invarianza.
 - Calcular convoluciones gráficas paso a paso y determinar estabilidad BIBO desde \(h(t)\).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: De dónde sale la integral de convolución · Aplicación · 35 min
+
+#### Problema de apertura
+Conoces únicamente la respuesta de un sistema a un golpe unitario \(h(t)\). ¿Cómo calculas su salida ante **cualquier** señal \(x(t)\)?
 
 Cualquier señal \(x(t)\) se puede escribir por la propiedad de muestreo del impulso ([Módulo 1](/curso/senales-sistemas/1)) como una suma continua de impulsos desplazados: \(x(t) = \int_{-\infty}^\infty x(\tau)\,\delta(t - \tau)\,d\tau\). Si la respuesta al impulso \(\delta(t)\) es \(h(t)\):
 - Por **invarianza temporal**, la respuesta a \(\delta(t - \tau)\) es \(h(t - \tau)\).
@@ -46,7 +51,8 @@ Calcula \(x(t) * \delta(t - 3)\) si \(x(t) = e^{-2t}u(t)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. \(\int_0^\infty e^{-3t}dt = 1/3 < \infty\) (**estable**).\n2. \(\int_0^\infty 1\,dt = \infty\) (**inestable**).
+1. \(\int_0^\infty e^{-3t}dt = 1/3 < \infty\) (**estable**).
+2. \(\int_0^\infty 1\,dt = \infty\) (**inestable**).
 
 </details>
 
@@ -72,7 +78,8 @@ Calcula la convolución mostrada en la figura: \(x(t) = u(t) - u(t-1)\) y \(h(t)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- Para \(0 \le t \le 1\): \(\int_0^t e^{-(t-\tau)}d\tau = \mathbf{1 - e^{-t}}\).\n- Para \(t > 1\): \(\int_0^1 e^{-(t-\tau)}d\tau = \mathbf{(e - 1)e^{-t}}\).
+- Para \(0 \le t \le 1\): \(\int_0^t e^{-(t-\tau)}d\tau = \mathbf{1 - e^{-t}}\).
+- Para \(t > 1\): \(\int_0^1 e^{-(t-\tau)}d\tau = \mathbf{(e - 1)e^{-t}}\).
 
 </details>
 
@@ -88,6 +95,27 @@ Calcula \(y[n] = x[n] * h[n]\) para \(x[n] = \{1, 2, 1\}\) y \(h[n] = \{1, -1\}\
 \(y[0]=1\), \(y[1]=2-1=1\), \(y[2]=1-2=-1\), \(y[3]=-1 \implies \mathbf{y[n] = \{1, 1, -1, -1\}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice \(x(t) * \delta(t - 3)\) antes de integrar.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(x(t - 3)\).
+
+</details>
+
+#### Detecta el error
+Un alumno olvidó voltear \(h(-\tau)\) al hacer la convolución gráfica. Explica por qué aparece \(h(t - \tau)\).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 2](/curso/senales-sistemas/2).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 4](/curso/senales-sistemas/4).
 
 ## Resumen de fórmulas
 \(y(t) = \int_{-\infty}^\infty x(\tau)h(t - \tau)\,d\tau\); BIBO \(\iff \int_{-\infty}^\infty \lvert h(t)\rvert\,dt < \infty\).

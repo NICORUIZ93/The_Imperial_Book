@@ -6,7 +6,12 @@
 - Definir la transformada unilateral de Laplace \(\mathcal{L}\{f(t)\}\) y su región de convergencia (ROC).
 - **Deducir desde la integral** todos los pares básicos: \(\delta(t)\), \(u(t)\), \(e^{-at}\), \(t\), \(\operatorname{sen}(\omega t)\) y \(\cos(\omega t)\).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Definición F(s) = ∫₀^∞ f(t)e^{-st} dt y pares deducidos · Aplicación · 45 min
+
+#### Problema de apertura
+¿Por qué la Transformada de Laplace convierte ecuaciones diferenciales en simple álgebra polinómica?
 
 La **Transformada unilateral de Laplace** convierte funciones del tiempo \(f(t)\) (\(t \ge 0\)) en funciones de la variable compleja \(s = \sigma + j\omega\):
 
@@ -96,6 +101,27 @@ Deduce \(\mathcal{L}\{\operatorname{senh}(at)\}\) usando \(\operatorname{senh}(a
 \[\frac{1}{2}\left(\frac{1}{s - a} - \frac{1}{s + a}\right) = \mathbf{\frac{a}{s^2 - a^2}} \quad (\operatorname{Re}(s) > \lvert a\rvert)\]
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice la región de convergencia de \(\mathcal{L}\{e^{2t}u(t)\}\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(\operatorname{Re}(s) > 2\).
+
+</details>
+
+#### Detecta el error
+Un alumno escribió \(\mathcal{L}\{\cos\omega t\} = \frac{\omega}{s^2+\omega^2}\) confundiendo seno y coseno. Corrige el numerador.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 4](/curso/senales-sistemas/4).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 6](/curso/senales-sistemas/6).
 
 ## Resumen de fórmulas
 \(1 \leftrightarrow \frac{1}{s}\), \(e^{-at} \leftrightarrow \frac{1}{s+a}\), \(t \leftrightarrow \frac{1}{s^2}\), \(\cos\omega t \leftrightarrow \frac{s}{s^2+\omega^2}\), \(\operatorname{sen}\omega t \leftrightarrow \frac{\omega}{s^2+\omega^2}\).

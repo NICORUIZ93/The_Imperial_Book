@@ -7,7 +7,12 @@
 - Deducir \(P = I^2 R = V^2/R\) y distinguir fuentes independientes de dependientes.
 - Identificar nodos, ramas y lazos en cualquier diagrama eléctrico.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Resistencia y resistividad: R = ρL/A · Básico · 20 min
+
+#### Problema de apertura
+Necesitas alimentar una carga de \(8\,\Omega\) desde \(24\,\text{V}\) y saber cuánta potencia se disipa en calor sin quemar el resistor.
 
 Todo material real opone resistencia al paso de los electrones: cuanto más largo es el cable (\(\ell\)) más colisiones sufren, y cuanto mayor es su área transversal (\(A\)) más espacio hay para circular. La constante del material es su **resistividad** \(\rho\):
 
@@ -146,6 +151,27 @@ En el divisor mostrado, ¿qué corriente pasa por \(R_2\) si se abre el lazo ant
 En circuito abierto \(I = \mathbf{0\,\text{A}}\) (toda la fuente cae en la abertura). En un cortocircuito ideal \(R = 0 \implies V = I\cdot 0 = \mathbf{0\,\text{V}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué pasa con la corriente si duplicas la resistencia manteniendo el mismo voltaje.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Se reduce a la mitad (\(I = V/R\)).
+
+</details>
+
+#### Detecta el error
+Un compañero usó \(P = V^2/R\) olvidando elevar \(V\) al cuadrado. Compruébalo numéricamente.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 0](/curso/circuitos-electronica/0).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 2](/curso/circuitos-electronica/2).
 
 ## Resumen de fórmulas
 

@@ -125,3 +125,11 @@ Para **Python para ciberseguridad: tu primera caja de herramientas**, propón do
 ## Bibliografía recomendada para profundizar
 - **Hacking ético con herramientas Python** — José Manuel Ortega Candel, Cap. 1–3 (Sockets, HTTP y automatización).
 - **Black Hat Python** — Justin Seitz (Conceptos de networking con sockets estándar).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 2](/curso/ciberseguridad/2) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 4](/curso/ciberseguridad/4).

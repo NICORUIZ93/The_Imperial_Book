@@ -190,7 +190,8 @@ Asegúrate de estar dentro de `~/labs/git/aurora-repo` y crea o actualiza `27_au
 #!/usr/bin/env bash
 set -euo pipefail
 git fsck --no-progress
-echo "Tags: $(git tag | tr '\n' ' ')"
+echo "Tags: $(git tag | tr '
+' ' ')"
 echo "HooksPath: $(git config --get core.hooksPath)"
 echo "Estado: $(git status -sb | head -n 1)"
 ```
@@ -259,3 +260,11 @@ Automatiza la comprobación del ejemplo principal de **Recuperación ante desast
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 11](/curso/git/11) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Completaste todos los módulos de **git**.

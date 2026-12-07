@@ -1,188 +1,83 @@
-# Módulo 9: Funciones trigonométricas, círculo unitario y senoides
+# Módulo 9: Factorización de expresiones cuadráticas
 
-**Vienes de:** [Matemáticas Base, módulo 8](/curso/matematicas-base/8) — ya dominas razones trigonométricas y radianes.
-**Necesitas:** Radianes y Pitágoras ([Módulo 8](/curso/matematicas-base/8)).
-**Al terminar podrás:**
-- Definir \(\cos\theta\) y \(\operatorname{sen}\theta\) para cualquier ángulo mediante el círculo unitario.
-- Leer amplitud, frecuencia angular, periodo y desfase de una senoide \(A\operatorname{sen}(\omega t + \phi)\).
-- Demostrar identidades de suma de ángulos y combinar senoides de igual frecuencia (base de los fasores).
+**Vienes de:** [Módulo 8: Productos notables](/curso/matematicas-base/8).
 
-### Tema 1: Círculo unitario: seno y coseno de cualquier ángulo · Básico · 25 min
+**Objetivo:** Factorizarás polinomios cuadráticos por factor común, diferencia de cuadrados y descomposición de trinomios.
 
-#### Idea intuitiva
-Un punto sobre la circunferencia de radio \(r = 1\) centrada en el origen tiene coordenadas \((x, y) = (\cos\theta, \operatorname{sen}\theta)\). Así el seno y el coseno quedan definidos para ángulos negativos, mayores de \(90^\circ\) o mayores de \(360^\circ\). Por Pitágoras en el triángulo del radio \(1\), se cumple siempre la **identidad fundamental**:
+### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
-\[
-\boxed{\,\cos^2\theta + \operatorname{sen}^2\theta = 1\,}
-\]
+#### Problema de apertura
+En sistemas de control necesitarás encontrar los valores de \(s\) que anulan \(s^2 + 5s + 6 = 0\). ¿Cómo reescribes esa suma como una multiplicación para leer las raíces de inmediato?
 
-![Círculo unitario y desfase entre senoides](/content/figures/matematicas-base/m09-senoides-circulo.svg)
+#### Concepto mínimo
+De multiplicar \((s + p)(s + q) = s^2 + (p + q)s + pq\) vemos el patrón inverso: el coeficiente lineal es la **suma** \(p+q\) y el término independiente es el **producto** \(pq\).
 
-### Tema 2: Gráficas de seno y coseno y senoide general A sen(ωt + φ) · Básico · 35 min
+#### Formalización y por qué funciona
+1. Extrae primero factor común si existe.
+2. Reconoce \(A^2 - B^2 = (A-B)(A+B)\).
+3. Para \(ax^2 + bx + c\), busca dos números cuya suma sea \(b\) y cuyo producto sea \(a\cdot c\), separa \(bx\) y agrupa por parejas.
 
-#### Idea intuitiva
-En corriente alterna y señales, el ángulo avanza con el tiempo: \(\theta = \omega t + \phi\). Para \(x(t) = A\operatorname{sen}(\omega t + \phi)\):
-- **Amplitud** \(A\): valor pico de la onda.
-- **Frecuencia angular** \(\omega\) (en \(\text{rad/s}\)): rapidez del giro. La onda completa una vuelta (\(2\pi\,\text{rad}\)) cuando \(\omega T = 2\pi\), de donde:
+#### Ejemplo resuelto
+Factoriza \(6s^2 + 11s + 3\) (suma \(11\), producto \(6\cdot 3 = 18\): \(9\) y \(2\)):
 
 \[
-\boxed{\,T = \frac{2\pi}{\omega}, \qquad f = \frac{1}{T} = \frac{\omega}{2\pi}, \qquad \omega = 2\pi f\,}
+6s^2 + 9s + 2s + 3 = 3s(2s + 3) + 1(2s + 3) = \mathbf{(3s + 1)(2s + 3)}
 \]
 
-- **Fase** \(\phi\): si \(\phi > 0\) la onda alcanza su pico antes (**adelanta**); si \(\phi < 0\) llega después (**atrasa**).
+### Tema 2: Práctica activa, error típico y verificación · Aplicación · 35 min
 
-### Tema 3: Identidades fundamentales y suma de ángulos (demostradas) · Intermedio · 40 min
+#### Práctica guiada (predice antes de desplegar)
+Para factorizar \(s^2 - 7s + 12\), **predice** los signos de ambos factores antes de buscar los números.
 
-#### De dónde sale \(\cos(\alpha - \beta) = \cos\alpha\cos\beta + \operatorname{sen}\alpha\operatorname{sen}\beta\)
-Toma dos puntos en el círculo unitario: \(P_1(\cos\alpha, \operatorname{sen}\alpha)\) y \(P_2(\cos\beta, \operatorname{sen}\beta)\). El ángulo entre los vectores \(OP_1\) y \(OP_2\) es \(\alpha - \beta\). Calculamos la distancia al cuadrado \(d^2\) entre \(P_1\) y \(P_2\) de dos formas: por coordenadas y por la **ley de cosenos** ([Módulo 8](/curso/matematicas-base/8)) con lados \(1\) y \(1\):
+<details>
+<summary>Comprobar predicción y desarrollo</summary>
 
-\[
-\begin{aligned}
-d^2 &= (\cos\alpha - \cos\beta)^2 + (\operatorname{sen}\alpha - \operatorname{sen}\beta)^2 = 2 - 2(\cos\alpha\cos\beta + \operatorname{sen}\alpha\operatorname{sen}\beta) \\
-d^2 &= 1^2 + 1^2 - 2(1)(1)\cos(\alpha - \beta) = 2 - 2\cos(\alpha - \beta)
-\end{aligned}
-\]
+Producto positivo (\(+12\)) y suma negativa (\(-7\)) exige **ambos negativos**: \((s - 3)(s - 4)\).
 
-Igualando ambas expresiones y simplificando el \(2\) y el \(-2\):
+</details>
 
-\[
-\boxed{\,\cos(\alpha - \beta) = \cos\alpha\cos\beta + \operatorname{sen}\alpha\operatorname{sen}\beta\,}
-\]
+#### Práctica sola (incluye problema de esfuerzo real)
+#### Problema 1 (Básico)
 
-Cambiando \(\beta \to -\beta\) (y usando \(\cos(-\beta)=\cos\beta\), \(\operatorname{sen}(-\beta)=-\operatorname{sen}\beta\)) se obtiene al instante \(\cos(\alpha + \beta)\); y usando \(\operatorname{sen}\theta = \cos(90^\circ - \theta)\) se deducen \(\operatorname{sen}(\alpha \pm \beta)\) y las identidades de **ángulo doble**:
-
-\[
-\operatorname{sen}(2\theta) = 2\operatorname{sen}\theta\cos\theta, \qquad \cos(2\theta) = \cos^2\theta - \operatorname{sen}^2\theta = 1 - 2\operatorname{sen}^2\theta = 2\cos^2\theta - 1
-\]
-
-Despejando \(\operatorname{sen}^2\theta\) y \(\cos^2\theta\) nace la identidad indispensable para potencia media en AC:
-
-\[
-\boxed{\,\operatorname{sen}^2\theta = \frac{1 - \cos(2\theta)}{2}, \qquad \cos^2\theta = \frac{1 + \cos(2\theta)}{2}\,}
-\]
-
-### Tema 4: Suma de senoides de igual frecuencia · Intermedio · 30 min
-
-#### De dónde sale \(A\cos(\omega t) + B\operatorname{sen}(\omega t) = R\cos(\omega t - \phi)\)
-Define \(R = \sqrt{A^2 + B^2}\) y el ángulo \(\phi\) tal que \(\cos\phi = A/R\) y \(\operatorname{sen}\phi = B/R\). Sustituyendo \(A = R\cos\phi\) y \(B = R\operatorname{sen}\phi\):
-
-\[
-\begin{aligned}
-A\cos(\omega t) + B\operatorname{sen}(\omega t) &= R\bigl(\cos\omega t\cos\phi + \operatorname{sen}\omega t\operatorname{sen}\phi\bigr) \\
-&= \boxed{\,R\cos(\omega t - \phi)\,} && \text{(identidad de \(\cos(\alpha-\beta)\))}
-\end{aligned}
-\]
-
-#### Ejemplo resuelto 4.1: Combinar coseno y seno
-Expresa \(v(t) = 3\cos(100t) + 4\operatorname{sen}(100t)\) como un solo coseno.
-
-**Solución paso a paso:** \(R = \sqrt{3^2 + 4^2} = 5\); \(\phi = \arctan(4/3) \approx 53.13^\circ\). Luego \(v(t) = \mathbf{5\cos(100t - 53.13^\circ)}\).
-
-### Tema 5: Ejercicios propuestos · Aplicación · 60 min
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Factoriza \(3x^3 - 27x\) completamente.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(3x(x^2 - 9) = \mathbf{3x(x - 3)(x + 3)}\).
 
 </details>
 
+#### Problema 2 (Intermedio)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Factoriza \(4x^2 - 4x - 15\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+Producto \(-60\), suma \(-4\) (\(-10\) y \(+6\)): \(\mathbf{(2x + 3)(2x - 5)}\).
 
 </details>
 
+#### Problema 3 (Esfuerzo real · Abierto)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Simplifica \(\dfrac{x^2 - 9}{x^2 + 5x + 6}\) indicando qué valor de \(x\) sigue prohibido tras simplificar.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(\frac{(x-3)(x+3)}{(x+2)(x+3)} = \mathbf{\frac{x - 3}{x + 2}}\), con \(x \neq -2\) y \(\mathbf{x \neq -3}\).
 
 </details>
 
+#### Detecta el error
+Un compañero simplificó \(\dfrac{s^2 - 4}{s - 2} = s + 2\) sustituyendo \(s=2\) y diciendo que vale \(4\). ¿Por qué en \(s=2\) la expresión original no está definida?
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+#### Verificación autónoma (rutas de retorno)
+Comprueba estos 3 criterios sin mirar tus apuntes:
+1. **Extraes factor común antes de intentar factorizar trinomios.** — *Si fallas:* Repite el Problema 1.
+2. **Usas \(a\cdot c\) (no solo \(c\)) al factorizar \(ax^2 + bx + c\).** — *Si fallas:* Repasa el Ejemplo resuelto.
+3. **Verificas toda factorización multiplicando los factores mentalmente.** — *Si fallas:* Repite el Problema 2.
 
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-## Resumen de fórmulas
-
-| Fórmula | Significado | Dónde se dedujo |
-|---|---|---|
-| \(\cos^2\theta + \operatorname{sen}^2\theta = 1\) | Identidad pitagórica | Tema 1 |
-| \(T = 2\pi/\omega = 1/f\) | Periodo y frecuencia | Tema 2 |
-| \(\cos(\alpha \mp \beta) = \cos\alpha\cos\beta \pm \operatorname{sen}\alpha\operatorname{sen}\beta\) | Coseno de suma/resta | Tema 3 |
-
-## Bibliografía
-- Stewart, J. *Precálculo*, Cengage, Caps. 5 y 7.
+#### Puente a la siguiente unidad
+Ya factorizas expresiones cuadráticas. En la **Unidad 11** aprenderás a despejar cualquier variable en una ecuación.

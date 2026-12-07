@@ -7,7 +7,12 @@
 - Analizar sistemas trifásicos balanceados reduciéndolos a un circuito equivalente monofásico por fase.
 - Calcular potencia activa, reactiva y aparente trifásica total.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Conexión estrella (Y) y deducción de √3∠30° · Integración · 35 min
+
+#### Problema de apertura
+¿Por qué la transmisión eléctrica industrial usa tres fases separadas \(120^\circ\) y de dónde sale \(V_L = \sqrt{3}\,V_f \angle 30^\circ\)?
 
 En un generador trifásico balanceado de secuencia positiva (\(abc\)), tres voltajes de fase de igual magnitud \(V_f\) están desfasados \(120^\circ\): \(\mathbf{V}_{an} = V_f\angle 0^\circ\), \(\mathbf{V}_{bn} = V_f\angle -120^\circ\), \(\mathbf{V}_{cn} = V_f\angle +120^\circ\). El **voltaje de línea** entre las fases \(a\) y \(b\) es:
 
@@ -133,6 +138,27 @@ Para el motor anterior (\(P = 16.67\,\text{kW}, \text{fp}=0.8\)), ¿qué potenci
 \(Q_C = 16.67(\tan 36.87^\circ - \tan 18.19^\circ) = 16.67(0.75 - 0.3287) \approx \mathbf{7.02\,\text{kvar}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice la corriente que regresa por el cable neutro en una carga Y–Y perfectamente balanceada.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Exactamente \(0\,\text{A}\) (la suma de tres fasores iguales a \(120^\circ\) es cero).
+
+</details>
+
+#### Detecta el error
+Un alumno olvidó el factor \(\sqrt{3}\) y escribió \(P_{3\phi} = V_L I_L\cos\theta\). Corrige.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 16](/curso/circuitos-electronica/16).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 18](/curso/circuitos-electronica/18).
 
 ## Resumen de fórmulas
 

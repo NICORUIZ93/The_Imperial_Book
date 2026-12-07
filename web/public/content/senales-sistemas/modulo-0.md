@@ -6,7 +6,12 @@
 - Distinguir señales continuas, discretas, periódicas, pares e impares.
 - Calcular energía \(E\) y potencia media \(P\) de señales continuas y discretas.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Qué es una señal: continua, discreta, analógica y digital · Básico · 25 min
+
+#### Problema de apertura
+¿Cómo mides el tamaño de una señal que se extingue con el tiempo frente a una señal periódica que dura para siempre?
 
 Una **señal** es una función que transporta información sobre un fenómeno físico: en tiempo continuo \(x(t)\) está definida para todo \(t \in \mathbb{R}\); en tiempo discreto \(x[n]\) solo existe en instantes enteros \(n \in \mathbb{Z}\).
 
@@ -94,6 +99,27 @@ Calcula la energía de \(x[n] = (0.5)^n u[n]\).
 Serie geométrica ([Cálculo, módulo 10](/curso/calculo/10)): \(E = \sum_{n=0}^\infty (0.25)^n = \frac{1}{1 - 0.25} = \mathbf{\frac{4}{3}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice si una senoide infinita tiene energía finita o infinita.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Energía infinita, pero potencia media finita (\(A^2/2\)).
+
+</details>
+
+#### Detecta el error
+Un compañero calculó la energía de \(u(t)\) integrando solo de \(0\) a \(1\). Explica por qué el escalón es señal de potencia, no de energía.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa el inicio de esta unidad.
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 1](/curso/senales-sistemas/1).
 
 ## Resumen de fórmulas
 \(E = \int_{-\infty}^\infty \lvert x(t)\rvert^2\,dt\), \(P = \lim_{T\to\infty}\frac{1}{T}\int_{-T/2}^{T/2}\lvert x(t)\rvert^2\,dt\).

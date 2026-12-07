@@ -118,3 +118,11 @@ Para **Criptografía aplicada: hashes SHA-256, cifrado simétrico/asimétrico y 
 ## Bibliografía recomendada para profundizar
 - **Criptografía** — Cap. 1–4 (Funciones hash, cifrado simétrico, clave pública y firmas digitales).
 - **El Libro Blanco del Hacker (2ª ed.)** — Pablo Gutiérrez Salazar, Cap. 4 (Criptografía aplicada).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 3](/curso/ciberseguridad/3) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 5](/curso/ciberseguridad/5).

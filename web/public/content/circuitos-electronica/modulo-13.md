@@ -7,7 +7,12 @@
 - **Deducir de dónde salen** \(\alpha = \frac{R}{2L}\) (serie), \(\alpha = \frac{1}{2RC}\) (paralelo) y \(\omega_0 = \frac{1}{\sqrt{LC}}\).
 - Resolver respuestas naturales y al escalón en los tres regímenes de amortiguamiento.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: RLC serie sin fuente: EDO y deducción de α y ω₀ · Integración · 40 min
+
+#### Problema de apertura
+Al juntar una resistencia, una bobina y un capacitor en un mismo lazo aparecen oscilaciones. ¿De dónde salen exactamente \(\alpha = \frac{R}{2L}\) y \(\omega_0 = \frac{1}{\sqrt{LC}}\)?
 
 #### De dónde salen \(\alpha = \dfrac{R}{2L}\) y \(\omega_0 = \dfrac{1}{\sqrt{LC}}\)
 Considera un resistor \(R\), un inductor \(L\) y un capacitor \(C\) en una sola malla cerrada sin fuentes externas. Aplicando **LKV** alrededor de la malla:
@@ -160,6 +165,27 @@ Si en el ejercicio 1 hacemos \(R \to 0\), ¿cómo queda la respuesta natural?
 \(\alpha = 0 \implies s = \pm j\omega_0\): oscilación sostenida sin amortiguamiento \(v_C(t) = V_0\cos(\omega_0 t)\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice si un RLC serie con \(R = 0\) se amortigua o oscila para siempre.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Oscila sin amortiguarse (\(\alpha = 0\)).
+
+</details>
+
+#### Detecta el error
+Un compañero usó \(\alpha = \frac{R}{2L}\) en un RLC **paralelo**. Corrige con \(\alpha_{\text{par}} = \frac{1}{2RC}\).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 12](/curso/circuitos-electronica/12).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 14](/curso/circuitos-electronica/14).
 
 ## Resumen de fórmulas
 

@@ -191,3 +191,11 @@ C(s)&=K_p+\frac{K_i}{s}+K_ds=K_p\left(1+\frac{1}{T_i s}+T_ds\right) \\
 - \(\omega\to0\): Bode con pendiente dada por el número de integradores.
 
 **Referencia de estudio:** formulario propio del curso; Ogata, *Ingeniería de control moderna* (5ª ed.), caps. 2–8.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 21](/curso/control-1/21) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 23](/curso/control-1/23).

@@ -6,7 +6,12 @@
 - Distinguir corte, región óhmica (triodo) y saturación en un MOSFET de canal N.
 - Usar el MOSFET como interruptor de potencia con **diodo flyback** para cargas inductivas.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Regiones de corte, triodo y saturación e interruptor · Integración · 40 min
+
+#### Problema de apertura
+Quieres encender y apagar una bobina de \(12\,\text{V}\) desde un microcontrolador sin consumir corriente de control ni quemar el transistor al apagar.
 
 En un MOSFET de enriquecimiento canal N, la compuerta (Gate) está aislada por óxido (\(I_G = 0\)). El voltaje \(V_{GS}\) controla el canal:
 - **Corte (\(V_{GS} < V_{th}\)):** \(I_D = 0\) (interruptor abierto).
@@ -96,6 +101,27 @@ Con \(g_m = 12\,\text{mS}\) y \(R_D \parallel R_L = 2\,\text{k}\Omega\), calcula
 \(A_v = -0.012(2000) = \mathbf{-24}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice por qué un MOSFET consume prácticamente \(0\,\text{A}\) en la compuerta en DC.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+La compuerta está aislada por una capa de óxido.
+
+</details>
+
+#### Detecta el error
+Un alumno omitió el diodo flyback en paralelo con una bobina inductiva. Explica qué voltaje aparece al abrir el MOSFET.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 21](/curso/circuitos-electronica/21).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 23](/curso/circuitos-electronica/23).
 
 ## Resumen de fórmulas
 \(I_D = \frac{1}{2}k_n(V_{GS}-V_{th})^2\) (saturación), \(g_m = k_n(V_{GS}-V_{th})\).

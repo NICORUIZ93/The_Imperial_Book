@@ -17,8 +17,11 @@ Al finalizar este tema podrás: explicar el desacople entre productores y consum
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    P["Productor\n(API, servicio)\nNo sabe nada del consumidor,\nno espera respuesta directa"] -->|"envía mensaje"| Q["Cola SQS\n(almacena hasta que se procese)\nPersiste el mensaje de forma duradera"]
-    C["Consumidor\n(Lambda, proceso, etc.)\nNo sabe nada del productor"] -->|"recibe mensaje"| Q
+    P["Productor
+(API, servicio)\nNo sabe nada del consumidor,\nno espera respuesta directa"] -->|"envía mensaje"| Q["Cola SQS
+(almacena hasta que se procese)\nPersiste el mensaje de forma duradera"]
+    C["Consumidor
+(Lambda, proceso, etc.)\nNo sabe nada del productor"] -->|"recibe mensaje"| Q
 ```
 
 1. **Envío desacoplado por el productor:** La API o servicio publica un mensaje en la cola SQS y responde de inmediato al cliente; no conoce quién lo procesará ni se queda esperando a que el trabajo termine.
@@ -69,11 +72,13 @@ Al finalizar este tema podrás: controlar el ciclo de vida de un mensaje SQS ent
 flowchart TD
     SM["send-message"] --> MV["Mensaje en cola, visible"]
     MV --> RM["receive-message"]
-    RM --> INV["Mensaje invisible durante el visibility timeout\n(el consumidor recibe el ReceiptHandle)"]
+    RM --> INV["Mensaje invisible durante el visibility timeout
+(el consumidor recibe el ReceiptHandle)"]
     INV --> DEL["delete-message a tiempo"]
     INV --> TO["Timeout expira sin borrado"]
     DEL --> ELIM["Mensaje eliminado definitivamente"]
-    TO --> VIS["Mensaje vuelve a ser visible\n(posible entrega duplicada)"]
+    TO --> VIS["Mensaje vuelve a ser visible
+(posible entrega duplicada)"]
 ```
 
 1. **Publicación y reserva temporal:** `send-message` deja el mensaje visible en la cola; cuando un consumidor ejecuta `receive-message`, SQS le entrega un `ReceiptHandle` y vuelve el mensaje invisible durante el *visibility timeout* para que otro worker no lo tome a la vez.
@@ -129,9 +134,11 @@ Al finalizar este tema podrás: configurar una Dead Letter Queue (DLQ) mediante 
 ```mermaid
 flowchart TD
     ME["Mensaje enviado"] --> CP["Cola principal"]
-    CP -->|"recibido, falla, vuelve a ser visible\n(se repite hasta maxReceiveCount)"| Q{"¿Se alcanzó maxReceiveCount?"}
+    CP -->|"recibido, falla, vuelve a ser visible
+(se repite hasta maxReceiveCount)"| Q{"¿Se alcanzó maxReceiveCount?"}
     Q -->|"No — reintento normal"| CP
-    Q -->|"Sí"| DLQ["Dead Letter Queue\n(para inspección manual)"]
+    Q -->|"Sí"| DLQ["Dead Letter Queue
+(para inspección manual)"]
 ```
 
 1. **Reintentos controlados en la cola principal:** Cuando un mensaje entra a la cola principal y el consumidor falla sin borrarlo, SQS lo vuelve visible al vencer el *visibility timeout* e incrementa internamente su contador de recepciones.
@@ -329,3 +336,11 @@ Automatiza la comprobación del ejemplo principal de **Mensajería asíncrona co
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 6](/curso/cloud/6) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 8](/curso/cloud/8).

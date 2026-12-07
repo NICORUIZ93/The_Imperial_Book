@@ -271,7 +271,7 @@ for (const { courseId, ids } of trackEntries) {
     totalSvgFigs += (raw.match(/!\[[^\]]*\]\([^)]+\.(?:svg|png|webp|jpg)\)/gi) || []).length;
     totalLivePreviews += (raw.match(/```preview\b/gi) || []).length;
     totalSolvedExamples += (raw.match(/^#{2,4}\s*(?:Ejemplo\s+\d|Problema resuelto)/gmi) || []).length;
-    if (/^##\s*(?:Ejercicios|Pr[áa]ctica|Banco de parciales)|####\s*Ejercicio/mi.test(raw)) {
+    if (/^##\s*(?:Ejercicios|Pr[áa]ctica|Banco de parciales)|####\s*(?:Ejercicio|Problema\s+1|Pr[áa]ctica)/mi.test(raw)) {
       totalExerciseSections += 1;
     }
     totalCallouts += (raw.match(/^>\s*\*\*/gm) || []).length;

@@ -6,7 +6,12 @@
 - Convertir entre binario, hexadecimal y complemento a 2.
 - Simplificar funciones lógicas con álgebra de Boole, De Morgan y mapas de Karnaugh.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Sistemas numéricos, Boole, De Morgan y Mapas de Karnaugh · Experto · 45 min
+
+#### Problema de apertura
+Un sistema industrial dispara una alarma solo bajo ciertas combinaciones lógicas de 3 sensores. ¿Cómo simplificas las compuertas al mínimo?
 
 La lógica digital trabaja con dos niveles: **0** (bajo, \(0\,\text{V}\)) y **1** (alto, \(3.3\,\text{V}\) o \(5\,\text{V}\)). Sus leyes fundamentales de De Morgan permiten invertir expresiones compuestas: \(\overline{A\cdot B} = \overline{A} + \overline{B}\) y \(\overline{A + B} = \overline{A}\cdot\overline{B}\). En un **mapa de Karnaugh**, ordenamos las celdas en código Gray (solo cambia 1 bit entre celdas vecinas) para agrupar potencias de 2 (\(1, 2, 4, 8\)) y cancelar variables complementadas.
 
@@ -91,6 +96,27 @@ Escribe la ecuación booleana de un multiplexor 2:1 con entradas \(D_0, D_1\) y 
 \(Y = \overline{S}D_0 + S D_1\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice cuántas filas tiene la tabla de verdad de 3 variables.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(2^3 = \mathbf{8}\) filas.
+
+</details>
+
+#### Detecta el error
+Un alumno aplicó De Morgan escribiendo \(\overline{A\cdot B} = \overline{A}\cdot\overline{B}\). Corrige la ley.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 23](/curso/circuitos-electronica/23).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 25](/curso/circuitos-electronica/25).
 
 ## Resumen de fórmulas
 \(\overline{A\cdot B} = \overline{A} + \overline{B}\); \(\overline{A+B} = \overline{A}\cdot\overline{B}\).

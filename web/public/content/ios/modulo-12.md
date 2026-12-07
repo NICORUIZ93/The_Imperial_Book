@@ -724,7 +724,8 @@ curl -sS https://localhost:8245/ -o /dev/null; echo "   código de salida de cur
 echo "== 2. URLSession (FoundationNetworking), confiando en las CA del sistema"
 ../nucleo/.build/debug/probar-tls https://localhost:8245/
 echo "== 3. curl, confiando SOLO en este certificado (lo que hace la fijación, a mano)"
-curl -sS --cacert servidor.crt https://localhost:8245/ -o /dev/null -w "   respuesta %{http_code}\n"
+curl -sS --cacert servidor.crt https://localhost:8245/ -o /dev/null -w "   respuesta %{http_code}
+"
 echo "== 4. la huella para fijarlo: SHA-256 del certificado en DER, en base64"
 openssl x509 -in servidor.crt -outform der | openssl dgst -sha256 -binary | base64
 kill $SERVIDOR
@@ -2473,3 +2474,11 @@ Automatiza la comprobación del ejemplo principal de **iOS en producción: segur
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 11](/curso/ios/11) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 13](/curso/ios/13).

@@ -7,7 +7,12 @@
 - **Deducir la fórmula de realimentación negativa** \(\frac{Y(s)}{R(s)} = \frac{G(s)}{1 + G(s)H(s)}\).
 - Entrar directamente a [Control 1 (Ogata), módulo 0](/curso/control-1/0) con agilidad total.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Sistemas mecánicos, motor DC y lazo cerrado deducido · Experto · 45 min
+
+#### Problema de apertura
+Estás a un paso de Ogata: modela un sistema mecánico y deduce la fórmula universal de realimentación negativa \(Y/R = G/(1 + GH)\).
 
 1. **Sistema masa-resorte-amortiguador:** por la segunda ley de Newton (\(\sum F = m\ddot{x}\)), la fuerza externa \(f(t)\) vence la inercia, la fricción viscosa \(b\dot{x}\) y el resorte \(kx\): \(m\ddot{x} + b\dot{x} + kx = f(t)\). Con Laplace (reposo inicial):
 
@@ -79,6 +84,27 @@ En la analogía fuerza-voltaje entre sistema mecánico y circuito RLC serie, ¿a
 \(m \leftrightarrow L\) (inductor), \(b \leftrightarrow R\) (resistor), \(k \leftrightarrow 1/C\) (inverso de capacitancia).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice el efecto sobre la salida si la ganancia del lazo abierto \(GH \gg 1\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(Y/R \approx 1/H\) (independiente de perturbaciones de \(G\)).
+
+</details>
+
+#### Detecta el error
+Un compañero usó \(\frac{G}{1 - GH}\) para un sumador con realimentación negativa. Corrige el signo del denominador.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 11](/curso/senales-sistemas/11).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+Continúa ahora con [Control 1 (Ogata), módulo 0](/curso/control-1/0).
 
 ## Resumen de fórmulas
 Ya tienes toda la base matemática, física, de circuitos y de transformadas. Continúa ahora con el curso principal: [Control 1 (Ogata), módulo 0: Cómo estudiar Control 1](/curso/control-1/0).

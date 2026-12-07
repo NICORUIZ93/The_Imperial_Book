@@ -6,7 +6,12 @@
 - Resolver con agilidad problemas de examen de límites, derivación, optimización, integración y EDO.
 - Pasar directamente a [Circuitos y Electrónica, módulo 0](/curso/circuitos-electronica/0).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Problemas combinados de límites y derivadas · Aplicación · 45 min
+
+#### Problema de apertura
+Integra todo lo aprendido en Cálculo en problemas combinados de nivel parcial antes de entrar a Circuitos.
 
 #### Ejercicio 1 (Examen · Límites)
 
@@ -121,7 +126,9 @@ Resuelve \(y'' + 4y' + 13y = 26\) con \(y(0) = 0,\; y'(0) = 0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(y_p = 2\); raíces \(-2 \pm j3\). \(y(t) = 2 + e^{-2t}(A\cos 3t + B\operatorname{sen} 3t)\).\n\(A = -2\); \(y'(0) = -2A + 3B = 0 \implies B = -4/3\).\n**Respuesta:** \(\mathbf{y(t) = 2 - e^{-2t}(2\cos 3t + \frac{4}{3}\operatorname{sen} 3t)}\).
+\(y_p = 2\); raíces \(-2 \pm j3\). \(y(t) = 2 + e^{-2t}(A\cos 3t + B\operatorname{sen} 3t)\).
+\(A = -2\); \(y'(0) = -2A + 3B = 0 \implies B = -4/3\).
+**Respuesta:** \(\mathbf{y(t) = 2 - e^{-2t}(2\cos 3t + \frac{4}{3}\operatorname{sen} 3t)}\).
 
 </details>
 #### Ejercicio 12 (Examen · Sistemas)
@@ -177,6 +184,27 @@ Resuelve \(y'' + 6y' + 9y = 0\) con \(y(0) = 1,\; y'(0) = 2\).
 \((r+3)^2 = 0 \implies y(t) = (1 + C_2 t)e^{-3t}\). \(y'(0) = C_2 - 3 = 2 \implies C_2 = 5\). **Respuesta:** \(\mathbf{y(t) = (1 + 5t)e^{-3t}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice el orden de técnicas al ver una integral racional impropia.
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Fracciones parciales + límite cuando \(b \to \infty\).
+
+</details>
+
+#### Detecta el error
+Revisa en los problemas siguientes dónde suelen perderse signos en L'Hôpital, RMS y condiciones iniciales de EDO.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 14](/curso/calculo/14).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+Continúa ahora con [Circuitos y Electrónica, módulo 0](/curso/circuitos-electronica/0).
 
 ## Resumen de fórmulas
 Continúa con el siguiente curso: [Circuitos y Electrónica, módulo 0: Magnitudes eléctricas](/curso/circuitos-electronica/0).

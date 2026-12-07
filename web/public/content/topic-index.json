@@ -5914,332 +5914,202 @@
   "matematicas-base": {
     "0": [
       {
-        "title": "Enteros y ley de signos",
-        "fragment": "tema-1-enteros-y-ley-de-signos"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Fracciones: simplificar, sumar, multiplicar y dividir",
-        "fragment": "tema-2-fracciones-simplificar-sumar-multiplicar-y-dividir"
-      },
-      {
-        "title": "Potencias y raíces: leyes de los exponentes deducidas",
-        "fragment": "tema-3-potencias-y-raices-leyes-de-los-exponentes-deducidas"
-      },
-      {
-        "title": "Notación científica y prefijos SI (k, M, m, µ, n, p)",
-        "fragment": "tema-4-notacion-cientifica-y-prefijos-si-k-m-m-n-p"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "1": [
       {
-        "title": "Variables, términos semejantes y evaluación de expresiones",
-        "fragment": "tema-1-variables-terminos-semejantes-y-evaluacion-de-expresiones"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Operaciones con polinomios: suma, producto y división larga",
-        "fragment": "tema-2-operaciones-con-polinomios-suma-producto-y-division-larga"
-      },
-      {
-        "title": "Productos notables deducidos geométricamente",
-        "fragment": "tema-3-productos-notables-deducidos-geometricamente"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-4-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "2": [
       {
-        "title": "Factor común, agrupación y diferencia de cuadrados",
-        "fragment": "tema-1-factor-comun-agrupacion-y-diferencia-de-cuadrados"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Trinomios \\(x^2+bx+c\\) y \\(ax^2+bx+c\\)",
-        "fragment": "tema-2-trinomios-x2-bx-c-y-ax2-bx-c"
-      },
-      {
-        "title": "Teorema del factor y raíces racionales",
-        "fragment": "tema-3-teorema-del-factor-y-raices-racionales"
-      },
-      {
-        "title": "Fracciones algebraicas: simplificar, sumar y fracciones complejas",
-        "fragment": "tema-4-fracciones-algebraicas-simplificar-sumar-y-fracciones-complejas"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "3": [
       {
-        "title": "Qué es una ecuación y por qué las operaciones inversas la conservan",
-        "fragment": "tema-1-que-es-una-ecuacion-y-por-que-las-operaciones-inversas-la-conservan"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Despeje de fórmulas de física y circuitos",
-        "fragment": "tema-2-despeje-de-formulas-de-fisica-y-circuitos"
-      },
-      {
-        "title": "Ecuaciones con radicales y exponentes fraccionarios",
-        "fragment": "tema-3-ecuaciones-con-radicales-y-exponentes-fraccionarios"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-4-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "4": [
       {
-        "title": "Interpretación gráfica: rectas que se cortan, paralelas o coincidentes",
-        "fragment": "tema-1-interpretacion-grafica-rectas-que-se-cortan-paralelas-o-coincidentes"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Sustitución e igualación",
-        "fragment": "tema-2-sustitucion-e-igualacion"
-      },
-      {
-        "title": "Eliminación (reducción) paso a paso",
-        "fragment": "tema-3-eliminacion-reduccion-paso-a-paso"
-      },
-      {
-        "title": "Sistemas 3×3 por eliminación",
-        "fragment": "tema-4-sistemas-3-3-por-eliminacion"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "5": [
       {
-        "title": "Resolución por factorización",
-        "fragment": "tema-1-resolucion-por-factorizacion"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Completar el cuadrado (con figura geométrica)",
-        "fragment": "tema-2-completar-el-cuadrado-con-figura-geometrica"
-      },
-      {
-        "title": "Deducción de la fórmula general y el discriminante",
-        "fragment": "tema-3-deduccion-de-la-formula-general-y-el-discriminante"
-      },
-      {
-        "title": "Raíces complejas: cuando el discriminante es negativo",
-        "fragment": "tema-4-raices-complejas-cuando-el-discriminante-es-negativo"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "6": [
       {
-        "title": "Qué es una función: dominio, rango y tabla de valores",
-        "fragment": "tema-1-que-es-una-funcion-dominio-rango-y-tabla-de-valores"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "La recta: pendiente como razón de cambio y ecuación punto-pendiente",
-        "fragment": "tema-2-la-recta-pendiente-como-razon-de-cambio-y-ecuacion-punto-pendiente"
-      },
-      {
-        "title": "La parábola: vértice, eje y raíces",
-        "fragment": "tema-3-la-parabola-vertice-eje-y-raices"
-      },
-      {
-        "title": "Transformaciones: desplazar, estirar y reflejar gráficas",
-        "fragment": "tema-4-transformaciones-desplazar-estirar-y-reflejar-graficas"
-      },
-      {
-        "title": "Composición e inversa de funciones",
-        "fragment": "tema-5-composicion-e-inversa-de-funciones"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-6-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "7": [
       {
-        "title": "Crecimiento y decaimiento exponencial",
-        "fragment": "tema-1-crecimiento-y-decaimiento-exponencial"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "El número e: de dónde sale (interés compuesto)",
-        "fragment": "tema-2-el-numero-e-de-donde-sale-interes-compuesto"
-      },
-      {
-        "title": "Logaritmo como inversa de la exponencial y sus propiedades demostradas",
-        "fragment": "tema-3-logaritmo-como-inversa-de-la-exponencial-y-sus-propiedades-demostradas"
-      },
-      {
-        "title": "Ecuaciones exponenciales y logarítmicas",
-        "fragment": "tema-4-ecuaciones-exponenciales-y-logaritmicas"
-      },
-      {
-        "title": "Decibeles: 20 log₁₀ y 10 log₁₀",
-        "fragment": "tema-5-decibeles-20-log-y-10-log"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-6-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "8": [
       {
-        "title": "Ángulos en grados y radianes: de dónde sale π rad = 180°",
-        "fragment": "tema-1-angulos-en-grados-y-radianes-de-donde-sale-rad-180"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Razones trigonométricas en el triángulo rectángulo",
-        "fragment": "tema-2-razones-trigonometricas-en-el-triangulo-rectangulo"
-      },
-      {
-        "title": "Teorema de Pitágoras demostrado",
-        "fragment": "tema-3-teorema-de-pitagoras-demostrado"
-      },
-      {
-        "title": "Ley de senos y ley de cosenos",
-        "fragment": "tema-4-ley-de-senos-y-ley-de-cosenos"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "9": [
       {
-        "title": "Círculo unitario: seno y coseno de cualquier ángulo",
-        "fragment": "tema-1-circulo-unitario-seno-y-coseno-de-cualquier-angulo"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Gráficas de seno y coseno y senoide general A sen(ωt + φ)",
-        "fragment": "tema-2-graficas-de-seno-y-coseno-y-senoide-general-a-sen-t"
-      },
-      {
-        "title": "Identidades fundamentales y suma de ángulos (demostradas)",
-        "fragment": "tema-3-identidades-fundamentales-y-suma-de-angulos-demostradas"
-      },
-      {
-        "title": "Suma de senoides de igual frecuencia",
-        "fragment": "tema-4-suma-de-senoides-de-igual-frecuencia"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "10": [
       {
-        "title": "El número j y el plano complejo",
-        "fragment": "tema-1-el-numero-j-y-el-plano-complejo"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Operaciones en forma rectangular y conjugado",
-        "fragment": "tema-2-operaciones-en-forma-rectangular-y-conjugado"
-      },
-      {
-        "title": "Forma polar: módulo y ángulo (cuidado con el cuadrante)",
-        "fragment": "tema-3-forma-polar-modulo-y-angulo-cuidado-con-el-cuadrante"
-      },
-      {
-        "title": "Fórmula de Euler e^(jθ) y forma exponencial",
-        "fragment": "tema-4-formula-de-euler-e-j-y-forma-exponencial"
-      },
-      {
-        "title": "Multiplicación, división, potencias y raíces en forma polar",
-        "fragment": "tema-5-multiplicacion-division-potencias-y-raices-en-forma-polar"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-6-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "11": [
       {
-        "title": "Vectores en el plano y el espacio",
-        "fragment": "tema-1-vectores-en-el-plano-y-el-espacio"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Matrices: suma, producto y por qué el producto no conmuta",
-        "fragment": "tema-2-matrices-suma-producto-y-por-que-el-producto-no-conmuta"
-      },
-      {
-        "title": "Determinantes 2×2 y 3×3 (Sarrus y cofactores)",
-        "fragment": "tema-3-determinantes-2-2-y-3-3-sarrus-y-cofactores"
-      },
-      {
-        "title": "Regla de Cramer deducida",
-        "fragment": "tema-4-regla-de-cramer-deducida"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "12": [
       {
-        "title": "Operaciones elementales de fila y forma escalonada",
-        "fragment": "tema-1-operaciones-elementales-de-fila-y-forma-escalonada"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Eliminación de Gauss-Jordan paso a paso",
-        "fragment": "tema-2-eliminacion-de-gauss-jordan-paso-a-paso"
-      },
-      {
-        "title": "Matriz inversa por Gauss-Jordan y fórmula 2×2",
-        "fragment": "tema-3-matriz-inversa-por-gauss-jordan-y-formula-2-2"
-      },
-      {
-        "title": "Sistemas sin solución o con infinitas soluciones",
-        "fragment": "tema-4-sistemas-sin-solucion-o-con-infinitas-soluciones"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "13": [
       {
-        "title": "Idea geométrica: vectores que la matriz solo estira",
-        "fragment": "tema-1-idea-geometrica-vectores-que-la-matriz-solo-estira"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Polinomio característico det(A - λI) = 0 deducido",
-        "fragment": "tema-2-polinomio-caracteristico-det-a-i-0-deducido"
-      },
-      {
-        "title": "Autovalores, autovectores y diagonalización 2×2",
-        "fragment": "tema-3-autovalores-autovectores-y-diagonalizacion-2-2"
-      },
-      {
-        "title": "Autovalores complejos y su significado (rotación)",
-        "fragment": "tema-4-autovalores-complejos-y-su-significado-rotacion"
-      },
-      {
-        "title": "Ejercicios propuestos",
-        "fragment": "tema-5-ejercicios-propuestos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ],
     "14": [
       {
-        "title": "Problemas combinados de álgebra, funciones y logaritmos",
-        "fragment": "tema-1-problemas-combinados-de-algebra-funciones-y-logaritmos"
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Problemas combinados de trigonometría y complejos",
-        "fragment": "tema-2-problemas-combinados-de-trigonometria-y-complejos"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+      }
+    ],
+    "15": [
+      {
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Problemas combinados de sistemas, matrices y autovalores",
-        "fragment": "tema-3-problemas-combinados-de-sistemas-matrices-y-autovalores"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+      }
+    ],
+    "16": [
+      {
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
       },
       {
-        "title": "Simulacro de examen con solución",
-        "fragment": "tema-4-simulacro-de-examen-con-solucion"
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+      }
+    ],
+    "17": [
+      {
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+      },
+      {
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+      }
+    ],
+    "18": [
+      {
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+      },
+      {
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+      }
+    ],
+    "19": [
+      {
+        "title": "De la situación concreta a la regla",
+        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+      },
+      {
+        "title": "Práctica activa, error típico y verificación",
+        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
       }
     ]
   },

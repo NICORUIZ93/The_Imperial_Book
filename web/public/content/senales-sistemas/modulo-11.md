@@ -6,7 +6,12 @@
 - Aplicar el Teorema de muestreo de Nyquist-Shannon (\(f_s > 2 f_{\max}\)) para evitar aliasing.
 - Calcular la Transformada Z de secuencias discretas y evaluar la estabilidad en el círculo unitario \(\lvert z\rvert < 1\) (vía \(z = e^{sT}\)).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Nyquist-Shannon, Transformada Z y plano s → plano z · Integración · 40 min
+
+#### Problema de apertura
+Un microcontrolador lee un sensor cada \(T\) segundos. ¿Qué frecuencia mínima de muestreo evita que una señal rápida se disfrace de lenta (aliasing)?
 
 Para reconstruir exactamente una señal limitada en banda a \(f_{\max}\), la frecuencia de muestreo debe superar el doble del máximo (**Nyquist-Shannon**): \(\boxed{\,f_s > 2 f_{\max}\,}\).
 
@@ -73,6 +78,27 @@ Un polo continuo está en \(s = -2\) y se muestrea cada \(T = 0.1\,\text{s}\). �
 \(z = e^{-2(0.1)} = e^{-0.2} \approx \mathbf{0.8187}\) (dentro del círculo unitario).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice dónde cae en el plano \(z\) un polo continuo estable \(s = -2\) tras muestrear con \(T = 0.1\,\text{s}\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(z = e^{-0.2} \approx 0.8187\) (dentro del círculo unitario).
+
+</details>
+
+#### Detecta el error
+Un alumno muestreó una senoide de \(6\,\text{kHz}\) a \(8\,\text{kHz}\) creyendo que bastaba. Calcula el aliasing en \(2\,\text{kHz}\) (necesita \(> 12\,\text{kHz}\)).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 10](/curso/senales-sistemas/10).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 12](/curso/senales-sistemas/12).
 
 ## Resumen de fórmulas
 \(f_s > 2f_{\max}\); \(z = e^{sT}\); estabilidad discreta \(\iff \lvert z_k\rvert < 1\).

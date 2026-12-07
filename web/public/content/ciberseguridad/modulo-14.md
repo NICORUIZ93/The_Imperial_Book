@@ -132,3 +132,11 @@ Para **Hardening, defensa en profundidad, Zero Trust y auditoría con Lynis**, p
 ## Bibliografía recomendada para profundizar
 - **Ciberseguridad — Curso práctico** — Cap. 8 (Bastionado de sistemas Linux y redes).
 - **El Libro Blanco del Hacker (2ª ed.)** — Pablo Gutiérrez Salazar, Cap. 9 (Hardening y defensa en profundidad).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 13](/curso/ciberseguridad/13) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 15](/curso/ciberseguridad/15).

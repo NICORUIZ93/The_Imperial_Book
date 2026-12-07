@@ -286,13 +286,15 @@ import { pipeline } from "node:stream/promises";
 const convertir = new Transform({
   transform(chunk, _encoding, callback) {
     try {
-      for (const linea of chunk.toString().split("\n").filter(Boolean)) {
+      for (const linea of chunk.toString().split("
+").filter(Boolean)) {
         const [id, peso] = linea.split(",");
         const numero = Number(peso);
         if (!id || !Number.isFinite(numero)) {
           throw new Error(`Línea inválida: ${linea}`);
         }
-        this.push(JSON.stringify({ id, peso: numero }) + "\n");
+        this.push(JSON.stringify({ id, peso: numero }) + "
+");
       }
       callback();
     } catch (error) {
@@ -318,7 +320,8 @@ node src/convertir.js
 {"id":"B2","peso":4}
 ```
 
-**Trampa común:** Asumir que cada `chunk` de un `createReadStream` coincide con un salto de línea `\n`. En archivos reales más grandes que 64 KB, una línea CSV puede quedar partida entre dos chunks; en producción debes guardar el residuo parcial entre chunks y emitirlo en `flush(callback)` (o usar `readline.createInterface`).
+**Trampa común:** Asumir que cada `chunk` de un `createReadStream` coincide con un salto de línea `
+`. En archivos reales más grandes que 64 KB, una línea CSV puede quedar partida entre dos chunks; en producción debes guardar el residuo parcial entre chunks y emitirlo en `flush(callback)` (o usar `readline.createInterface`).
 
 #### Ejercicio verificable 3
 
@@ -378,7 +381,8 @@ import { pipeline } from 'node:stream/promises';
 import { createGzip, createGunzip, brotliCompressSync, gzipSync } from 'node:zlib';
 
 // Un registro repetitivo, como los de posiciones de RutaFlow.
-const lineas = Array.from({ length: 5000 }, (_, i) => `ENV-${i % 50},4.65,-74.05,EN_RUTA`).join('\n');
+const lineas = Array.from({ length: 5000 }, (_, i) => `ENV-${i % 50},4.65,-74.05,EN_RUTA`).join('
+');
 await writeFile('posiciones.csv', lineas);
 
 // Comprimir por streams: no carga el archivo entero en memoria.
@@ -532,7 +536,8 @@ const destino = new DestinoLento({ highWaterMark: 12 });
 let pausas = 0;
 
 for (let indice = 1; indice <= 8; indice += 1) {
-  const puedeContinuar = destino.write(`dato-${indice}\n`);
+  const puedeContinuar = destino.write(`dato-${indice}
+`);
   if (!puedeContinuar) {
     pausas += 1;
     console.log("Pausa: búfer lleno; esperando drain");
@@ -718,3 +723,11 @@ Automatiza la comprobación del ejemplo principal de **Sistema de archivos y str
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 1](/curso/node/1) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 3](/curso/node/3).

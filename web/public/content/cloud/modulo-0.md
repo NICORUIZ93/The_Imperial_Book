@@ -91,7 +91,8 @@ cd ejemplo-terminal
 ```
 
 ```bash
-printf 'Hola, ya estoy en mi carpeta\n' > saludo.txt
+printf 'Hola, ya estoy en mi carpeta
+' > saludo.txt
 pwd
 cat saludo.txt
 ```
@@ -392,9 +393,13 @@ Al finalizar este tema podrás: aplicar en cada módulo el ciclo teoría-laborat
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    A["Teoría\n(entender)"] --> B["Laboratorio\n(paso a paso + verificación)"]
-    B --> C["Ejercicios\n(sin ayuda, autoevaluado)"]
-    C --> D["Resumen\n(checklist final)"]
+    A["Teoría
+(entender)"] --> B["Laboratorio
+(paso a paso + verificación)"]
+    B --> C["Ejercicios
+(sin ayuda, autoevaluado)"]
+    C --> D["Resumen
+(checklist final)"]
 ```
 
 1. **Teoría primero:** Comprendes el modelo mental del servicio cloud y sus garantías antes de escribir comandos, para saber qué resultado esperar y por qué.
@@ -418,7 +423,13 @@ flowchart LR
 ```bash
 mkdir -p academia-cloud/src && cd academia-cloud
 git init -q
-printf '# Bitácora\n\n## Módulo 0\n- Teoría: leí los temas 1-7\n- Laboratorio: pendiente\n- Evaluación: pendiente\n' > src/study-log.md
+printf '# Bitácora
+
+## Módulo 0
+- Teoría: leí los temas 1-7
+- Laboratorio: pendiente
+- Evaluación: pendiente
+' > src/study-log.md
 git add src/study-log.md && git commit -qm "bitácora: inicia módulo 0"
 git log --oneline -1
 ```
@@ -543,3 +554,11 @@ Automatiza la comprobación del ejemplo principal de **Introducción y preparaci
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa el Tema 1 de este módulo para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 1](/curso/cloud/1).

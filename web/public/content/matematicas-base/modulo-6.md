@@ -1,204 +1,85 @@
-# Módulo 6: Funciones y gráficas: rectas, parábolas y transformaciones
+# Módulo 6: Notación científica y prefijos SI (k, M, m, µ, n, p)
 
-**Vienes de:** [Matemáticas Base, módulo 5](/curso/matematicas-base/5) — ya resuelves cuadráticas.
-**Necesitas:** Plano cartesiano y completar el cuadrado ([Módulo 5](/curso/matematicas-base/5)).
-**Al terminar podrás:**
-- Determinar dominio, rango e imagen de una función a partir de su fórmula y gráfica.
-- Deducir la pendiente y la ecuación punto-pendiente de una recta.
-- Hallar el vértice de una parábola desde completar el cuadrado.
-- Aplicar desplazamientos, estiramientos, reflexiones, composición e inversa de funciones.
+**Vienes de:** [Módulo 5: Raíces y exponentes fraccionarios](/curso/matematicas-base/5).
 
-### Tema 1: Qué es una función: dominio, rango y tabla de valores · Básico · 25 min
+**Objetivo:** Convertirás magnitudes físicas entre prefijos SI (\(\text{M}, \text{k}, \text{m}, \mu, \text{n}, \text{p}\)) y operarás con potencias de 10 sin errores de ceros.
 
-#### Idea intuitiva
-Una **función** \(f\) es una regla que asigna a cada entrada válida \(x\) (del **dominio**) **una única** salida \(y = f(x)\) (en el **rango**). Gráficamente, ninguna recta vertical puede cortar a la gráfica en más de un punto. Las dos restricciones algebraicas más comunes para el dominio real son: no dividir entre cero, y no tomar raíz par de un número negativo.
+### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
-### Tema 2: La recta: pendiente como razón de cambio y ecuación punto-pendiente · Básico · 30 min
+#### Problema de apertura
+En un circuito tienes \(R = 4.7\,\text{k}\Omega\) y \(C = 10\,\mu\text{F}\). ¿Cuánto vale \(\tau = R\cdot C\) en segundos y en milisegundos sin escribir decenas de ceros?
 
-#### De dónde sale la ecuación de la recta
-Una recta es la gráfica con **tasa de cambio constante**: entre cualquier par de puntos \((x_1, y_1)\) y \((x, y)\) de la recta, el cociente entre el cambio vertical y el horizontal es siempre el mismo número, la **pendiente** \(m\):
+#### Concepto mínimo
+Los prefijos reemplazan bloques de tres ceros por una letra: \(\text{M}=10^6\), \(\text{k}=10^3\), \(\text{m}=10^{-3}\), \(\mu=10^{-6}\), \(\text{n}=10^{-9}\), \(\text{p}=10^{-12}\).
+
+#### Formalización y por qué funciona
+Por \(10^m \cdot 10^n = 10^{m+n}\) ([Módulo 4](/curso/matematicas-base/4)), multiplicas los números aparte y sumas los exponentes de 10:
 
 \[
-\begin{aligned}
-m &= \frac{y - y_1}{x - x_1} \\
-\end{aligned}
+\boxed{\,\text{k}\Omega \times \text{mA} = 10^3 \cdot 10^{-3}\,\text{V} = 1\,\text{V}, \qquad \text{k}\Omega \times \mu\text{F} = 10^3 \cdot 10^{-6}\,\text{s} = 1\,\text{ms}\,}
 \]
 
-Multiplicando ambos lados por \((x - x_1)\) obtenemos la forma **punto-pendiente**, y si \((x_1, y_1) = (0, b)\) obtenemos la forma **pendiente-ordenada al origen**:
+#### Ejemplo resuelto
+Calcula \(\tau = (4.7\,\text{k}\Omega)(10\,\mu\text{F})\):
 
 \[
-\boxed{\,y - y_1 = m(x - x_1), \qquad y = mx + b\,}
+\tau = (4.7\times 10^3)(10\times 10^{-6}) = 47\times 10^{-3}\,\text{s} = \mathbf{47\,\text{ms} = 0.047\,\text{s}}
 \]
 
-![Recta y parábola: pendiente y vértice](/content/figures/matematicas-base/m06-recta-parabola.svg)
+### Tema 2: Práctica activa, error típico y verificación · Aplicación · 35 min
 
-#### Ejemplo resuelto 2.1: Recta por dos puntos
-Halla la ecuación de la recta que pasa por \((1, 1)\) y \((3, 4)\) (recta izquierda de la figura).
+#### Práctica guiada (predice antes de desplegar)
+**Predice** en qué unidad directa queda dividir \(12\,\text{V}\) entre \(4\,\text{k}\Omega\), y calcúlalo.
 
-**Solución paso a paso:**
+<details>
+<summary>Comprobar predicción y desarrollo</summary>
 
-\[
-\begin{aligned}
-m &= \frac{4 - 1}{3 - 1} = \frac{3}{2} = 1.5 \\
-y - 1 &= 1.5(x - 1) \implies \mathbf{y = 1.5x - 0.5}
-\end{aligned}
-\]
+\(1/10^3 = 10^{-3} = \text{m}\), así que queda en miliamperios: \(\frac{12}{4\times 10^3} = \mathbf{3\,\text{mA}}\).
 
-**Comprobación:** Para \(x = 3\), \(y = 1.5(3) - 0.5 = 4\).
+</details>
 
-### Tema 3: La parábola: vértice, eje y raíces · Básico · 30 min
+#### Práctica sola (incluye problema de esfuerzo real)
+#### Problema 1 (Básico)
 
-#### De dónde sale el vértice \(x_v = -\dfrac{b}{2a}\)
-Al completar el cuadrado ([Módulo 5](/curso/matematicas-base/5)) en la función cuadrática \(f(x) = ax^2 + bx + c\):
-
-\[
-\begin{aligned}
-f(x) &= a\left(x^2 + \frac{b}{a} x\right) + c = a\left(x + \frac{b}{2a}\right)^2 + \left(c - \frac{b^2}{4a}\right)
-\end{aligned}
-\]
-
-Como un cuadrado real \(\left(x + \frac{b}{2a}\right)^2 \ge 0\) alcanza su valor mínimo (cero) exactamente cuando \(x + \frac{b}{2a} = 0\), el **vértice** de toda parábola está en:
-
-\[
-\boxed{\,x_v = -\frac{b}{2a}, \qquad y_v = f(x_v)\,}
-\]
-
-Si \(a > 0\) abre hacia arriba (mínimo en el vértice); si \(a < 0\) abre hacia abajo (máximo).
-
-### Tema 4: Transformaciones: desplazar, estirar y reflejar gráficas · Intermedio · 25 min
-
-#### Idea intuitiva
-- \(f(x) + k\): sube \(k\) unidades (baja si \(k<0\)).
-- \(f(x - h)\): corre **a la derecha** \(h\) unidades (porque \(x - h = 0\) ocurre en \(x = h\)).
-- \(-f(x)\): refleja respecto al eje \(x\).
-- \(c\,f(x)\): estira verticalmente si \(c>1\) y comprime si \(0<c<1\).
-
-![Transformaciones de f(x) = x²](/content/figures/matematicas-base/m06-transformaciones.svg)
-
-### Tema 5: Composición e inversa de funciones · Intermedio · 30 min
-
-#### Idea intuitiva
-Componer \((f \circ g)(x) = f(g(x))\) significa aplicar primero \(g\) y a ese resultado aplicarle \(f\). La función **inversa** \(f^{-1}\) deshace lo que hace \(f\), es decir, \(f^{-1}(f(x)) = x\); para hallarla, se escribe \(y = f(x)\) y se despeja \(x\) en función de \(y\).
-
-#### Ejemplo resuelto 5.1: Función inversa
-Halla la inversa de \(f(x) = \dfrac{2x + 1}{x - 3}\) (\(x \neq 3\)).
-
-**Solución paso a paso:**
-
-\[
-\begin{aligned}
-y &= \frac{2x + 1}{x - 3} \implies y(x - 3) = 2x + 1 \\
-xy - 3y &= 2x + 1 \implies xy - 2x = 3y + 1 \\
-x(y - 2) &= 3y + 1 \implies \mathbf{f^{-1}(x) = \frac{3x + 1}{x - 2}} \quad (x \neq 2)
-\end{aligned}
-\]
-
-**Comprobación:** \(f(4) = \frac{9}{1} = 9\), y \(f^{-1}(9) = \frac{27+1}{9-2} = \frac{28}{7} = 4\).
-
-### Tema 6: Ejercicios propuestos · Aplicación · 60 min
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Convierte \(0.00022\,\text{F}\) a \(\mu\text{F}\) y \(1.5\,\text{M}\Omega\) a \(\text{k}\Omega\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(0.00022 = 220\times 10^{-6}\,\text{F} = \mathbf{220\,\mu\text{F}}\); \(1.5\times 10^6 = \mathbf{1500\,\text{k}\Omega}\).
 
 </details>
 
+#### Problema 2 (Intermedio)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Calcula \(f = \dfrac{1}{2\pi (15.9\,\text{k}\Omega)(10\,\text{nF})}\) usando \(\pi \approx 3.1416\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+\(RC = 159\times 10^{-6}\,\text{s}\); \(2\pi RC \approx 10^{-3}\,\text{s} \implies f \approx \mathbf{1\,\text{kHz}}\).
 
 </details>
 
+#### Problema 3 (Esfuerzo real · Abierto)
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+Un capacitor de \(100\,\text{nF}\) se reemplaza por otro de \(0.1\,\mu\text{F}\). ¿Cambió el valor físico del componente? Demuéstralo.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-{sol}
+No cambió: \(100\,\text{nF} = 100\times 10^{-9}\,\text{F} = 10^{-7}\,\text{F}\), y \(0.1\,\mu\text{F} = 0.1\times 10^{-6}\,\text{F} = 10^{-7}\,\text{F}\). Son idénticos.
 
 </details>
 
+#### Detecta el error
+Un compañero calculó \(I = \frac{10\,\text{V}}{2\,\text{k}\Omega} = 5\,\text{A}\). ¿Qué olvidó y cuál es la corriente real?
 
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
+#### Verificación autónoma (rutas de retorno)
+Comprueba estos 3 criterios sin mirar tus apuntes:
+1. **Recuerdas de memoria las potencias de \(\text{M}, \text{k}, \text{m}, \mu, \text{n}, \text{p}\).** — *Si fallas:* Repasa el Concepto mínimo.
+2. **Operas potencias de 10 por separado antes de ajustar el prefijo final.** — *Si fallas:* Repite el Ejemplo resuelto y el Problema 2.
+3. **Conviertes entre \(\mu\text{F}\), \(\text{nF}\) y \(\text{pF}\) sin fallar.** — *Si fallas:* Repite los Problemas 1 y 3.
 
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-#### Ejercicio {num} ({level})
-{img_md}
-{body}
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-{sol}
-
-</details>
-
-
-## Resumen de fórmulas
-
-| Fórmula | Significado | Dónde se dedujo |
-|---|---|---|
-| \(y - y_1 = m(x - x_1)\) | Ecuación punto-pendiente | Tema 2 |
-| \(x_v = -b/(2a)\) | Abscisa del vértice de \(ax^2+bx+c\) | Tema 3 |
-
-## Bibliografía
-- Stewart, J. *Precálculo*, Cengage, Caps. 2–3.
+#### Puente a la siguiente unidad
+Con toda la aritmética sólida, en la **Unidad 8** pasamos de números fijos a letras (variables) y expresiones algebraicas.

@@ -8,7 +8,12 @@
 - Resolver indeterminaciones \(0/0\) mediante factorización y racionalización.
 - Calcular límites al infinito y determinar asíntotas horizontales.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Del problema de la velocidad instantánea al límite · Básico · 25 min
+
+#### Problema de apertura
+¿Cómo calculas la velocidad exacta en un instante \(t = 2\) si \(s(t) = t^2\) y al dividir \(\Delta s / \Delta t\) con \(\Delta t = 0\) te da \(0/0\)?
 
 #### Idea intuitiva
 Si un vehículo recorre una distancia \(s(t) = t^2\) metros en \(t\) segundos, su velocidad promedio entre \(t = 2\) y \(t = 2 + h\) es \(\frac{(2+h)^2 - 4}{h} = \frac{4h + h^2}{h} = 4 + h\). Para hallar la **velocidad instantánea** en \(t = 2\), no podemos sustituir \(h = 0\) directamente porque aparece \(0/0\); en cambio, observamos a qué valor se acerca \(4 + h\) cuando \(h\) se aproxima tanto como queramos a \(0\) sin ser cero: se acerca a **\(4\,\text{m/s}\)**. Ese valor al que tiende la salida se llama **límite**.
@@ -99,7 +104,8 @@ Calcula \(\lim_{h \to 0} \dfrac{\sqrt{9 + h} - 3}{h}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Multiplicamos por \(\sqrt{9+h} + 3\):\n\[\lim_{h \to 0} \frac{(9 + h) - 9}{h(\sqrt{9+h} + 3)} = \lim_{h \to 0} \frac{1}{\sqrt{9+h} + 3} = \mathbf{\frac{1}{6}}\]
+Multiplicamos por \(\sqrt{9+h} + 3\):
+\[\lim_{h \to 0} \frac{(9 + h) - 9}{h(\sqrt{9+h} + 3)} = \lim_{h \to 0} \frac{1}{\sqrt{9+h} + 3} = \mathbf{\frac{1}{6}}\]
 
 </details>
 #### Ejercicio 5 (Nivel 2 · Intermedio)
@@ -139,9 +145,31 @@ Calcula \(\lim_{s \to 1} \dfrac{s^3 - 1}{s^2 - 1}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Usando \(s^3 - 1 = (s-1)(s^2+s+1)\):\n\[\lim_{s \to 1} \frac{(s-1)(s^2+s+1)}{(s-1)(s+1)} = \frac{1+1+1}{1+1} = \mathbf{\frac{3}{2}}\]
+Usando \(s^3 - 1 = (s-1)(s^2+s+1)\):
+\[\lim_{s \to 1} \frac{(s-1)(s^2+s+1)}{(s-1)(s+1)} = \frac{1+1+1}{1+1} = \mathbf{\frac{3}{2}}\]
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice a qué valor se acerca \(\frac{(2+h)^2 - 4}{h}\) cuando \(h = 0.01\) y \(h = 0.001\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(4 + h \to \mathbf{4}\).
+
+</details>
+
+#### Detecta el error
+Un compañero evaluó \(\lim_{x\to 2}\frac{x^2-4}{x-2}\) sustituyendo \(x=2\) y dijo «da \(0/0 = 1\)». Explica por qué \(0/0\) es indeterminado y factoriza.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa el inicio de esta unidad.
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 1](/curso/calculo/1).
 
 ## Resumen de fórmulas
 

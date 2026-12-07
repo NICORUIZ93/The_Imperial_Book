@@ -7,7 +7,12 @@
 - Resolver polarizaciones fija, por emisor, por divisor de voltaje, realimentación de colector y par Darlington/Sziklai.
 - Resolver paso a paso los 4 problemas de parciales de BJT.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Cómo funciona el BJT, recta de carga y punto Q · Integración · 35 min
+
+#### Problema de apertura
+Un transistor BJT amplifica corriente (\(I_C = \beta I_B\)), pero no puede superar la alimentación \(V_{CC}\). ¿Cómo garantizas el punto Q en región activa?
 
 En un transistor bipolar NPN en **región activa**, la unión base-emisor está polarizada en directa (\(V_{BE} \approx 0.7\,\text{V}\)), y una pequeña corriente de base \(I_B\) controla una corriente mucho mayor de colector \(I_C = \beta I_B\), cumpliéndose por LKC:
 
@@ -126,7 +131,8 @@ En la figura (\(V_{CC} = 18\,\text{V}, R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_{\text{th}} = 18\frac{8.2}{47.2} = 3.127\,\text{V}\), \(R_{\text{th}} = 39\parallel 8.2 = 6.775\,\text{k}\Omega\).\n\(I_B = \frac{3.127 - 0.7}{6.775\,\text{k} + 121(1\,\text{k})} = 19.0\,\mu\text{A} \implies I_C = \mathbf{2.28\,\text{mA}},\; V_{CEQ} \approx 18 - 2.28(4.3) = \mathbf{8.20\,\text{V}}\).
+\(V_{\text{th}} = 18\frac{8.2}{47.2} = 3.127\,\text{V}\), \(R_{\text{th}} = 39\parallel 8.2 = 6.775\,\text{k}\Omega\).
+\(I_B = \frac{3.127 - 0.7}{6.775\,\text{k} + 121(1\,\text{k})} = 19.0\,\mu\text{A} \implies I_C = \mathbf{2.28\,\text{mA}},\; V_{CEQ} \approx 18 - 2.28(4.3) = \mathbf{8.20\,\text{V}}\).
 
 </details>
 
@@ -181,6 +187,27 @@ Dos NPN idénticos en Darlington (\(\beta_1 = \beta_2 = 100\), \(V_{BE,\text{tot
 \(I_{B1} = \frac{12 - 1.4}{1\,\text{M}\Omega} = 10.6\,\mu\text{A}\). Pero \(\beta_{\text{tot}} I_{B1} = 10^4(10.6\,\mu\text{A}) = 106\,\text{mA}\), mientras \(I_{C,\text{sat}} = 12/100 = 120\,\text{mA}\). Está activo cerca de saturación: \(I_C \approx \mathbf{106\,\text{mA}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice qué pasa si \(\beta I_B\) calculada supera \(V_{CC}/R_C\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+El BJT entra en saturación (\(V_{CE} \approx 0.2\,\text{V}\)) y la relación \(I_C = \beta I_B\) deja de cumplirse.
+
+</details>
+
+#### Detecta el error
+Un compañero usó \(I_C = \beta I_B\) sin comprobar si \(V_{CE} > 0.2\,\text{V}\), obteniendo \(V_{CE} = -5\,\text{V}\). Explica el error.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 19](/curso/circuitos-electronica/19).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 21](/curso/circuitos-electronica/21).
 
 ## Resumen de fórmulas
 

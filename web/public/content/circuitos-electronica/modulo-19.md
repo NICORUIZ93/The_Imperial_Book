@@ -7,7 +7,12 @@
 - Resolver circuitos con diodos usando el modelo de caída constante (\(V_\gamma \approx 0.7\,\text{V}\)).
 - Diseñar rectificadores con filtro capacitivo y reguladores con diodo Zener.
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Semiconductores, unión PN y modelos del diodo · Integración · 30 min
+
+#### Problema de apertura
+Necesitas convertir corriente alterna en directa y mantener fijos \(5.1\,\text{V}\) aunque cambie la carga. ¿Cómo modelas un diodo y un Zener sin resolver exponenciales?
 
 Un **diodo** se forma al unir silicio tipo P (exceso de huecos) con silicio tipo N (exceso de electrones). En la frontera aparece una barrera de potencial de \(\approx 0.7\,\text{V}\). Su curva \(I\text{–}V\) exacta sigue la ecuación de Shockley:
 
@@ -60,7 +65,8 @@ Con \(R_L = 510\,\Omega\) conectada en la figura, halla \(V_o, I_L, I_s\) e \(I_
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Voltaje Thévenin sin Zener: \(12\cdot\frac{510}{200+510} = 8.62\,\text{V} > 5.1\,\text{V}\) (conduce).\n\(V_o = \mathbf{5.1\,\text{V}}\), \(I_L = 5.1/510 = \mathbf{10\,\text{mA}}\), \(I_s = (12-5.1)/200 = 34.5\,\text{mA}\), \(I_Z = 34.5 - 10 = \mathbf{24.5\,\text{mA}}\).
+Voltaje Thévenin sin Zener: \(12\cdot\frac{510}{200+510} = 8.62\,\text{V} > 5.1\,\text{V}\) (conduce).
+\(V_o = \mathbf{5.1\,\text{V}}\), \(I_L = 5.1/510 = \mathbf{10\,\text{mA}}\), \(I_s = (12-5.1)/200 = 34.5\,\text{mA}\), \(I_Z = 34.5 - 10 = \mathbf{24.5\,\text{mA}}\).
 
 </details>
 
@@ -128,6 +134,27 @@ En un rectificador en puente completo (conducen 2 diodos de \(0.7\,\text{V}\) en
 \(V_{s,\text{pico}} = 12\sqrt{2} \approx 16.97\,\text{V}\). Restando dos caídas: \(V_{\text{pico}} = 16.97 - 1.4 = \mathbf{15.57\,\text{V}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice si un Zener de \(5.1\,\text{V}\) regula cuando el divisor sin él entrega solo \(4.0\,\text{V}\).
+
+<details>
+<summary>Comprobar predicción</summary>
+
+No regula: queda en corte (necesita \(V_{\text{th}} > V_Z\)).
+
+</details>
+
+#### Detecta el error
+Un compañero conectó el cátodo del Zener a tierra y el ánodo a \(+V_o\) esperando \(5.1\,\text{V}\). Explica que así queda en directa (\(0.7\,\text{V}\)).
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 18](/curso/circuitos-electronica/18).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 20](/curso/circuitos-electronica/20).
 
 ## Resumen de fórmulas
 

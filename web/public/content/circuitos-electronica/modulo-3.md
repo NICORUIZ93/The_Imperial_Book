@@ -7,7 +7,12 @@
 - Reducir redes mixtas serie-paralelo ordenadamente desde el extremo opuesto a la fuente.
 - Aplicar la transformación estrella-triángulo (\(Y\text{–}\Delta\)).
 
+**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
+
 ### Tema 1: Por qué en paralelo el voltaje es el mismo · Básico · 20 min
+
+#### Problema de apertura
+Conectas \(3\,\Omega\) y \(6\,\Omega\) en paralelo con una fuente de \(6\,\text{A}\). ¿La resistencia equivalente será mayor o menor que \(3\,\Omega\)?
 
 Dos elementos están en **paralelo** cuando están conectados entre exactamente el **mismo par de nodos**. Como la diferencia de potencial entre dos nodos tiene un único valor \(V\), todos los elementos en paralelo comparten el **mismo voltaje \(V\)**.
 
@@ -95,7 +100,10 @@ Reduce la red mixta desde la derecha: \(2\,\Omega\) en serie con \(4\,\Omega\), 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Serie derecha: \(2+4 = 6\,\Omega\).\n2. Paralelo: \(12\parallel 6 = \frac{72}{18} = 4\,\Omega\).\n3. Serie izquierda: \(R_{\text{eq}} = 4 + 4 = \mathbf{8\,\Omega}\).\n4. \(I_{\text{total}} = 18/8 = \mathbf{2.25\,\text{A}}\).
+1. Serie derecha: \(2+4 = 6\,\Omega\).
+2. Paralelo: \(12\parallel 6 = \frac{72}{18} = 4\,\Omega\).
+3. Serie izquierda: \(R_{\text{eq}} = 4 + 4 = \mathbf{8\,\Omega}\).
+4. \(I_{\text{total}} = 18/8 = \mathbf{2.25\,\text{A}}\).
 
 </details>
 
@@ -134,7 +142,8 @@ Un triángulo tiene lados \(R_a = 10\,\Omega, R_b = 15\,\Omega, R_c = 25\,\Omega
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Suma \(S = 10+15+25 = 50\,\Omega\).\n\(R_1 = \frac{15\cdot 25}{50} = \mathbf{7.5\,\Omega}\), \(R_2 = \frac{10\cdot 25}{50} = \mathbf{5\,\Omega}\), \(R_3 = \frac{10\cdot 15}{50} = \mathbf{3\,\Omega}\).
+Suma \(S = 10+15+25 = 50\,\Omega\).
+\(R_1 = \frac{15\cdot 25}{50} = \mathbf{7.5\,\Omega}\), \(R_2 = \frac{10\cdot 25}{50} = \mathbf{5\,\Omega}\), \(R_3 = \frac{10\cdot 15}{50} = \mathbf{3\,\Omega}\).
 
 </details>
 
@@ -150,6 +159,27 @@ En la red mixta del ejercicio 4 (\(V_s = 18\,\text{V}\)), halla la corriente que
 La corriente total es \(2.25\,\text{A}\). Al llegar al paralelo \(12\,\Omega \parallel 6\,\Omega\), la corriente por la rama derecha (\(6\,\Omega\)) vale \(2.25\cdot\frac{12}{12+6} = \mathbf{1.5\,\text{A}}\).
 
 </details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice por cuál rama pasa más corriente: ¿por la de \(3\,\Omega\) o la de \(6\,\Omega\)?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Por la de \(3\,\Omega\) (el doble de corriente: \(4\,\text{A}\) vs \(2\,\text{A}\)).
+
+</details>
+
+#### Detecta el error
+Un compañero escribió \(I_1 = I_s \frac{R_1}{R_1+R_2}\) copiando el divisor de voltaje. Explica por qué en paralelo va la resistencia opuesta.
+
+#### Verificación autónoma (rutas de retorno)
+1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 2](/curso/circuitos-electronica/2).
+3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
+
+#### Puente a la siguiente unidad
+En la siguiente unidad avanzarás al [Módulo 4](/curso/circuitos-electronica/4).
 
 ## Resumen de fórmulas
 

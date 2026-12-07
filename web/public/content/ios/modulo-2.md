@@ -307,7 +307,9 @@ final class Montaje {
 func escribir(_ lineas: [String], _ nombre: String) throws {
     let salida = ProcessInfo.processInfo.environment["SALIDA"] ?? NSTemporaryDirectory()
     let ruta = URL(fileURLWithPath: salida).appendingPathComponent(nombre)
-    try (lineas.joined(separator: "\n") + "\n").write(to: ruta, atomically: true, encoding: .utf8)
+    try (lineas.joined(separator: "
+") + "
+").write(to: ruta, atomically: true, encoding: .utf8)
 }
 
 /// Una tabla «vista → conteo en cada momento», con columnas alineadas.
@@ -2373,3 +2375,11 @@ Automatiza la comprobación del ejemplo principal de **Estado y flujo de datos**
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 1](/curso/ios/1) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 3](/curso/ios/3).

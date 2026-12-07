@@ -45,7 +45,9 @@ export function crearRegistro() {
   const c = new Map();
   return {
     inc(ruta, status) { const k = `aurora_http_requests_total{ruta="${ruta}",status="${status}"}`; c.set(k, (c.get(k) ?? 0) + 1); },
-    texto() { return ['# TYPE aurora_http_requests_total counter', ...[...c.entries()].map(([k, v]) => `${k} ${v}`)].join('\n') + '\n'; },
+    texto() { return ['# TYPE aurora_http_requests_total counter', ...[...c.entries()].map(([k, v]) => `${k} ${v}`)].join('
+') + '
+'; },
   };
 }
 const r = crearRegistro(); r.inc('/api/productos', 200); r.inc('/api/pedidos', 500);
@@ -251,3 +253,11 @@ Automatiza la comprobación del ejemplo principal de **Métricas esenciales: Cou
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
 
 </details>
+
+#### Verificación autónoma (rutas de retorno)
+1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 0](/curso/observabilidad/0) para asegurar los requisitos previos.
+3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
+
+#### Puente a la siguiente unidad
+Continúa ahora con el [Módulo 2](/curso/observabilidad/2).
