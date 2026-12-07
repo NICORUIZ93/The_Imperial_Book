@@ -27,10 +27,10 @@ Cada regla se justifica derivando el lado derecho:
 | \(\int \operatorname{sen}(kx)\,dx\) | \(-\dfrac{1}{k}\cos(kx) + C\) | \(\frac{d}{dx}(-\frac{1}{k}\cos kx) = \operatorname{sen} kx\) |
 | \(\int \cos(kx)\,dx\) | \(\dfrac{1}{k}\operatorname{sen}(kx) + C\) | \(\frac{d}{dx}(\frac{1}{k}\operatorname{sen} kx) = \cos kx\) |
 
-#### Ejemplo resuelto 2.1: Captura real — Granville pág. 239, problema 59
-Calcula la integral indefinida de la imagen:
+#### Ejemplo resuelto 2.1: Granville pág. 239, problema 59
+Calcula la integral indefinida siguiente:
 
-![Problema real: Granville pág. 239 problema 59](/content/figures/parciales/integral-granville-59.png)
+![Integrando y antiderivada (Granville #59)](/content/figures/calculo/m05-integral-granville.svg)
 
 **Planteamiento:** Separamos \(\sqrt{5x} = \sqrt{5}\,x^{1/2}\) y \(\frac{1}{\sqrt{5x}} = \frac{1}{\sqrt{5}}\,x^{-1/2}\) para aplicar directamente la regla de la potencia \(\int x^n\,dx = \frac{x^{n+1}}{n+1} + C\).
 
@@ -44,7 +44,7 @@ Calcula la integral indefinida de la imagen:
 \end{aligned}
 \]
 
-**Comprobación:** Derivando: \(\frac{2\sqrt{5}}{15}\cdot\frac{3}{2} x^{1/2} + 2\sqrt{5}\cdot\frac{1}{2}x^{-1/2} = \frac{\sqrt{5x}}{5} + \frac{5}{\sqrt{5x}}\). Coincide exactamente con la pizarra.
+**Comprobación:** Derivando: \(\frac{2\sqrt{5}}{15}\cdot\frac{3}{2} x^{1/2} + 2\sqrt{5}\cdot\frac{1}{2}x^{-1/2} = \frac{\sqrt{5x}}{5} + \frac{5}{\sqrt{5x}}\). Verificación exacta.
 
 ### Tema 3: Condiciones iniciales: de la aceleración a la posición, de i(t) a q(t) · Intermedio · 30 min
 

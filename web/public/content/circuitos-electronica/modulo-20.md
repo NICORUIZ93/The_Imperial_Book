@@ -5,7 +5,7 @@
 **Al terminar podrás:**
 - Analizar las regiones de operación (corte, activa y saturación) y trazar la recta de carga DC.
 - Resolver polarizaciones fija, por emisor, por divisor de voltaje, realimentación de colector y par Darlington/Sziklai.
-- Resolver paso a paso los 4 problemas reales de parciales de BJT.
+- Resolver paso a paso los 4 problemas de parciales de BJT.
 
 ### Tema 1: Cómo funciona el BJT, recta de carga y punto Q · Integración · 35 min
 
@@ -19,12 +19,12 @@ Si \(\beta I_B\) supera el límite de saturación \(I_{C,\text{sat}} \approx \fr
 
 ![Polarización BJT por divisor de voltaje](/content/figures/circuitos/c20-bjt-divisor.svg)
 
-### Tema 2: Problemas reales de polarización resueltos paso a paso · Integración · 50 min
+### Tema 2: Problemas de polarización resueltos paso a paso · Integración · 50 min
 
-#### Ejemplo resuelto 2.1: Captura real #1 — Realimentación de colector con \(R_E\) (hallar \(V_{CEQ}\))
+#### Ejemplo resuelto 2.1: Problema #1 — Realimentación de colector con \(R_E\) (hallar \(V_{CEQ}\))
 Determina \(V_{CEQ}\) para \(V_{CC} = 10\,\text{V}, R_C = 4.7\,\text{k}\Omega, R_B = 250\,\text{k}\Omega, R_E = 1.2\,\text{k}\Omega, \beta = 90, V_{BE} = 0.7\,\text{V}\):
 
-![Problema real #1: BJT realimentación de colector con RE](/content/figures/parciales/bjt-punto-q.png)
+![Problema real #1: BJT realimentación de colector con RE](/content/figures/circuitos/c20-bjt-realim-re.svg)
 
 **Solución paso a paso:** Por LKV en la malla \(V_{CC} \to R_C \to R_B \to V_{BE} \to R_E\) (en DC los capacitores son abiertos, \(I_C + I_B = I_E = (\beta+1)I_B = 91 I_B\)):
 
@@ -39,10 +39,10 @@ V_{CEQ} &= 10 - (1.076\,\text{mA})(4.7\,\text{k} + 1.2\,\text{k}) = \mathbf{3.65
 
 (Coincide exactamente con la **Opción B: \(3.65\,\text{V}\)**.)
 
-#### Ejemplo resuelto 2.2: Captura real #2 — Realimentación de colector simple (hallar \(I_C\))
+#### Ejemplo resuelto 2.2: Problema #2 — Realimentación de colector simple (hallar \(I_C\))
 Calcula \(I_C\) para \(V_{CC} = 10\,\text{V}, R_C = 2.2\,\text{k}\Omega, R_B = 330\,\text{k}\Omega, \beta = 100, V_{BE} = 0.7\,\text{V}\):
 
-![Problema real #2: BJT realimentación de colector](/content/figures/parciales/bjt-polarizacion-fija.png)
+![Problema real #2: BJT realimentación de colector](/content/figures/circuitos/c20-bjt-realim-simple.svg)
 
 \[
 \begin{aligned}
@@ -50,10 +50,10 @@ I_B &= \frac{10 - 0.7}{330\,\text{k} + 101(2.2\,\text{k})} = \frac{9.3}{552.2\,\
 \end{aligned}
 \]
 
-#### Ejemplo resuelto 2.3: Captura real #3 — Punto Q y recta de carga DC
+#### Ejemplo resuelto 2.3: Problema #3 — Punto Q y recta de carga DC
 Determina el punto \(Q\) para \(V_{BB} = 10\,\text{V}, R_B = 47\,\text{k}\Omega, V_{CC} = 20\,\text{V}, R_C = 330\,\Omega, \beta = 200, V_{BE} = 0.7\,\text{V}\):
 
-![Problema real #3: Recta de carga DC](/content/figures/parciales/bjt-recta-carga.png)
+![Problema real #3: Recta de carga DC](/content/figures/circuitos/c20-bjt-recta-carga.svg)
 
 \[
 \begin{aligned}
@@ -62,10 +62,10 @@ V_{CEQ} &= 20 - (39.6\,\text{mA})(330\,\Omega) = \mathbf{6.93\,\text{V}}, \qquad
 \end{aligned}
 \]
 
-#### Ejemplo resuelto 2.4: Captura real #4 — Par compuesto Sziklai/Darlington (hallar \(I_{C2}\))
+#### Ejemplo resuelto 2.4: Problema #4 — Par compuesto Sziklai/Darlington (hallar \(I_{C2}\))
 Calcula \(I_{C2}\) en el par compuesto con \(V_{CC} = 18\,\text{V}, R_C = 75\,\Omega, R_B = 2\,\text{M}\Omega, \beta_1 = 140, \beta_2 = 180\):
 
-![Problema real #4: Par Darlington/Sziklai](/content/figures/parciales/bjt-darlington.png)
+![Problema real #4: Par Darlington/Sziklai](/content/figures/circuitos/c20-bjt-darlington.svg)
 
 \[
 \begin{aligned}

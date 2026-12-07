@@ -64,10 +64,10 @@ LC &= \frac{1}{4\pi^2 f^2} && \text{(elevamos ambos lados al cuadrado)} \\
 #### Idea intuitiva
 Al elevar ambos lados de una ecuación al cuadrado (o a una potencia par), la operación **no es reversible**: \(a = b \implies a^2 = b^2\), pero \((-3)^2 = 3^2\) aunque \(-3 \neq 3\). Por eso, toda ecuación con radicales exige **comprobar** cada raíz encontrada en la ecuación original para descartar **soluciones extrañas**.
 
-#### Ejemplo resuelto 3.1: Captura real — Ecuación engañosa \((x + 1)^2 = x^2\)
-Resuelve la ecuación de la captura para hallar \(x\):
+#### Ejemplo resuelto 3.1: Ecuación cuadrática aparente \((x + 1)^2 = x^2\)
+Resuelve la ecuación mostrada para hallar \(x\):
 
-![Problema real: Be careful (x+1)² = x²](/content/figures/parciales/ecuacion-exponente-fraccionario.png)
+![Solución gráfica de (x + 1)² = x²](/content/figures/matematicas-base/m03-parabolas-interseccion.svg)
 
 **Planteamiento:** Un error muy común es "sacar raíz cuadrada" escribiendo \(x + 1 = x\) y concluir que no hay solución. Al sacar raíz cuadrada a ambos lados aparece valor absoluto \(\lvert x + 1\rvert = \lvert x\rvert\), lo cual equivale a expandir el binomio.
 

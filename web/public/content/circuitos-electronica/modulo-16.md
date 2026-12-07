@@ -23,10 +23,10 @@ El segundo término oscila al doble de la frecuencia con promedio cero. Como \(V
 
 ![Triángulo de potencias en AC](/content/figures/circuitos/c16-triangulo-potencia.svg)
 
-#### Ejemplo resuelto 1.1: Captura real — Potencia en \(10\,\Omega\) con fuentes dependientes (#1973)
-Encuentra \(V_o\) y la potencia media absorbida por el resistor de \(10\,\Omega\) en el circuito de la captura:
+#### Ejemplo resuelto 1.1: Problema de examen — Potencia en \(10\,\Omega\) con fuentes dependientes (#1973)
+Encuentra \(V_o\) y la potencia media absorbida por el resistor de \(10\,\Omega\) en el circuito mostrado:
 
-![Problema real: Potencia AC con fuentes dependientes #1973](/content/figures/parciales/ac-potencia-1973.png)
+![Problema real: Potencia AC con fuentes dependientes #1973](/content/figures/circuitos/c16-ac-potencia-1973.svg)
 
 **Solución paso a paso:**
 1. Sean \(V_1\) el nodo entre \(4\,\Omega\) y \(j5\,\Omega\), y \(V_o\) el nodo superior derecho sobre \(10\,\Omega\).

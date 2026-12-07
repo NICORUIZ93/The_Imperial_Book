@@ -36,10 +36,10 @@ V_{\text{th}} = R_{\text{th}} i_L + L \frac{di_L}{dt} \iff \left(\frac{L}{R_{\te
 2. **En \(t = 0^+\)** (justo después): por continuidad, \(v_C(0^+) = v_C(0^-)\) e \(i_L(0^+) = i_L(0^-)\).
 3. **Para \(t > 0\)**: halla \(R_{\text{th}}\) visto por \(C\) o \(L\) y el nuevo estado final \(x(\infty)\) en DC estable; sustituye en la fórmula universal.
 
-#### Ejemplo resuelto 2.1: Captura real — Transitorio RL con dos bobinas (Enginerdmath #1995)
+#### Ejemplo resuelto 2.1: Problema de examen — Transitorio RL con dos bobinas (Enginerdmath #1995)
 En el circuito mostrado, el interruptor lleva mucho tiempo abierto y se cierra en \(t = 0\). Halla \(v_o(t)\) para \(t > 0\):
 
-![Problema real: Transitorio RL #1995](/content/figures/parciales/rl-transitorio-1995.png)
+![Problema real: Transitorio RL #1995](/content/figures/circuitos/c12-rl-transitorio-1995.svg)
 
 **Solución paso a paso:**
 1. **En \(t = 0^-\)** (interruptor abierto, DC estable): los inductores \(45\,\text{mH}\) y \(15\,\text{mH}\) están en serie (\(L_{\text{eq}} = 60\,\text{mH}\)) y actúan como cortocircuito:

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="241.318125pt" height="194.698359pt" viewBox="0 0 241.318125 194.698359" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-06T21:27:50.586425</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.9.4, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 194.698359 
+L 241.318125 194.698359 
+L 241.318125 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 59.675063 159.778359 
+L 170.555063 159.778359 
+" clip-path="url(#p29c25e550c)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #94a3b8; stroke-width: 1.2"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 59.675063 159.778359 
+L 59.675063 48.898359 
+" clip-path="url(#p29c25e550c)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #94a3b8; stroke-width: 1.2"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 170.555063 159.778359 
+L 170.537793 157.821496 
+L 170.485991 155.865242 
+L 170.399672 153.910207 
+L 170.278863 151.957 
+L 170.123602 150.006229 
+L 169.933937 148.058502 
+L 169.709927 146.114425 
+L 169.451641 144.174605 
+L 169.159161 142.239646 
+L 168.832578 140.310149 
+L 168.471993 138.386717 
+L 168.077518 136.469948 
+L 167.649277 134.56044 
+L 167.187402 132.658787 
+L 166.692038 130.765581 
+L 166.163339 128.881413 
+L 165.60147 127.006868 
+L 165.006605 125.142532 
+L 164.37893 123.288985 
+L 163.718641 121.446804 
+L 163.025943 119.616563 
+L 162.301052 117.798832 
+L 161.544193 115.994177 
+L 160.755603 114.203161 
+L 159.935527 112.426341 
+L 159.084221 110.664271 
+L 158.201949 108.9175 
+L 157.288987 107.186572 
+L 156.345619 105.472025 
+L 155.372139 103.774395 
+L 154.368849 102.094209 
+L 153.336063 100.431992 
+L 152.274103 98.788261 
+L 151.183298 97.163527 
+L 150.063989 95.558298 
+L 148.916525 93.973073 
+L 147.741263 92.408345 
+L 146.538568 90.864604 
+L 145.308817 89.342328 
+L 144.05239 87.841992 
+L 142.769681 86.364064 
+L 141.461089 84.909005 
+L 140.127021 83.477266 
+L 138.767892 82.069295 
+L 137.384127 80.68553 
+L 135.976156 79.326401 
+L 134.544417 77.992333 
+L 133.089357 76.68374 
+L 131.61143 75.401031 
+L 130.111094 74.144605 
+L 128.588818 72.914854 
+L 127.045076 71.712159 
+L 125.480349 70.536897 
+L 123.895124 69.389432 
+L 122.289895 68.270124 
+L 120.665161 67.179319 
+L 119.02143 66.117359 
+L 117.359213 65.084573 
+L 115.679027 64.081283 
+L 113.981397 63.107803 
+L 112.26685 62.164435 
+L 110.535922 61.251473 
+L 108.78915 60.369201 
+L 107.02708 59.517895 
+L 105.250261 58.697819 
+L 103.459245 57.909229 
+L 101.65459 57.15237 
+L 99.836859 56.427479 
+L 98.006618 55.734781 
+L 96.164437 55.074491 
+L 94.310889 54.446817 
+L 92.446553 53.851952 
+L 90.572009 53.290083 
+L 88.687841 52.761384 
+L 86.794635 52.26602 
+L 84.892982 51.804145 
+L 82.983473 51.375904 
+L 81.066705 50.981429 
+L 79.143272 50.620844 
+L 77.213776 50.29426 
+L 75.278816 50.001781 
+L 73.338996 49.743495 
+L 71.39492 49.519485 
+L 69.447193 49.32982 
+L 67.496422 49.174559 
+L 65.543215 49.05375 
+L 63.58818 48.967431 
+L 61.631926 48.915629 
+L 59.675063 48.898359 
+" clip-path="url(#p29c25e550c)" style="fill: none; stroke: #0f172a; stroke-width: 2.6; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #0284c7; font: 700 9.5px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(115.115063 93.700438)">r = 5 cm</text>
+    <text style="fill: #0284c7; font: 700 9.5px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(115.115063 104.338359)">i = 8 A</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #dc2626; font: 700 9px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="76.307063" y="176.410359" transform="rotate(-0 76.307063 176.410359)">P (centro)</text>
+   </g>
+   <g id="text_3">
+    <text style="font: 700 10.5px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="120.659063" y="15.178359" transform="rotate(-0 120.659063 15.178359)">Arco circular de 90° (cuarto de espira)</text>
+   </g>
+   <g id="line2d_4">
+    <defs>
+     <path id="m0e916779f7" d="M 0 3.5 
+C 0.928211 3.5 1.81853 3.131218 2.474874 2.474874 
+C 3.131218 1.81853 3.5 0.928211 3.5 0 
+C 3.5 -0.928211 3.131218 -1.81853 2.474874 -2.474874 
+C 1.81853 -3.131218 0.928211 -3.5 0 -3.5 
+C -0.928211 -3.5 -1.81853 -3.131218 -2.474874 -2.474874 
+C -3.131218 -1.81853 -3.5 -0.928211 -3.5 0 
+C -3.5 0.928211 -3.131218 1.81853 -2.474874 2.474874 
+C -1.81853 3.131218 -0.928211 3.5 0 3.5 
+z
+" style="stroke: #dc2626"/>
+    </defs>
+    <g clip-path="url(#p29c25e550c)">
+     <use xlink:href="#m0e916779f7" x="59.675063" y="159.778359" style="fill: #dc2626; stroke: #dc2626"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p29c25e550c">
+   <rect x="37.499063" y="21.178359" width="166.32" height="166.32"/>
+  </clipPath>
+ </defs>
+</svg>

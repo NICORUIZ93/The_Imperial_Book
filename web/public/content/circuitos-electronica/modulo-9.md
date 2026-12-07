@@ -27,10 +27,10 @@ En el **inversor** de la figura, \(v_+ = 0 \implies v_- = 0\). Aplicando LKC en 
 
 Para el **no inversor** (la señal \(V_i\) entra en \(v_+\) y \(R_1\) va a tierra desde \(v_-\)), \(v_- = V_i\) y \(R_1, R_f\) forman un divisor desde \(V_o\): \(V_i = V_o \frac{R_1}{R_1 + R_f} \implies \boxed{\,\frac{V_o}{V_i} = 1 + \frac{R_f}{R_1}\,}\).
 
-#### Ejemplo resuelto 2.1: Captura real — Op-Amp inversor con carga \(R_L = 25\,\text{k}\Omega\)
-Calcula \(I\), \(V_o\), \(I_L\) y \(I_o\) para el amplificador operacional ideal de la captura (\(V_i = 1\,\text{V}\), \(R_1 = 10\,\text{k}\Omega\), \(R_f = 100\,\text{k}\Omega\), \(R_L = 25\,\text{k}\Omega\)):
+#### Ejemplo resuelto 2.1: Problema de examen — Op-Amp inversor con carga \(R_L = 25\,\text{k}\Omega\)
+Calcula \(I\), \(V_o\), \(I_L\) y \(I_o\) para el amplificador operacional ideal de la figura (\(V_i = 1\,\text{V}\), \(R_1 = 10\,\text{k}\Omega\), \(R_f = 100\,\text{k}\Omega\), \(R_L = 25\,\text{k}\Omega\)):
 
-![Problema real: Op-Amp inversor con carga RL = 25 kΩ](/content/figures/parciales/opamp-inversor-carga.png)
+![Problema real: Op-Amp inversor con carga RL = 25 kΩ](/content/figures/circuitos/c09-opamp-carga-25k.svg)
 
 **Solución paso a paso:**
 1. Por tierra virtual: \(V_p = V_n = 0\,\text{V}\).

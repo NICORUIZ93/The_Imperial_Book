@@ -46,10 +46,10 @@ Cuando \(x \to 0\), \(\cos x \to 1\). Al quedar atrapada entre \(1\) y \(1\), la
 
 (La segunda se deduce multiplicando por \(1 + \cos x\): \(\frac{1-\cos^2 x}{x(1+\cos x)} = \frac{\operatorname{sen} x}{x}\cdot\frac{\operatorname{sen} x}{1+\cos x} \to 1 \cdot 0 = 0\).)
 
-#### Ejemplo resuelto 3.1: Captura real — \(\lim_{x\to 1} \frac{\operatorname{sen}(x-1)}{2x^2 - 7x + 5}\)
-Calcula el límite trigonométrico mostrado en la imagen:
+#### Ejemplo resuelto 3.1: Límite notable — \(\lim_{x\to 1} \frac{\operatorname{sen}(x-1)}{2x^2 - 7x + 5}\)
+Calcula el límite trigonométrico de la gráfica:
 
-![Problema real: límite trigonométrico en x=1](/content/figures/parciales/limite-y-motor-trifasico.png)
+![Límite trigonométrico en x = 1](/content/figures/calculo/m01-limite-seno-cuadratica.svg)
 
 **Planteamiento:** Al sustituir \(x = 1\) obtenemos \(\frac{\operatorname{sen}(0)}{2 - 7 + 5} = \frac{0}{0}\). Factorizamos el denominador para aislar \((x - 1)\) y usar \(\lim_{u\to 0}\frac{\operatorname{sen} u}{u} = 1\) con \(u = x - 1\).
 

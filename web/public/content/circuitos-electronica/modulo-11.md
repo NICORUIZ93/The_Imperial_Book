@@ -21,10 +21,10 @@ Para una **espira circular** de radio \(r\), todos los elementos \(d\mathbf{l}\)
 B_{\text{espira}} = \frac{\mu_0 i}{4\pi r^2} (2\pi r) = \boxed{\,\frac{\mu_0 i}{2r}\,}
 \]
 
-#### Ejemplo resuelto 1.1: Captura real — Ley de Biot-Savart en alambre semicircular
+#### Ejemplo resuelto 1.1: Problema de examen — Ley de Biot-Savart en alambre semicircular
 Calcula la magnitud del campo magnético \(B\) en el punto rojo (centro del semicírculo) para \(i = 12\,\text{A}\) y \(r = 2\,\text{cm} = 0.02\,\text{m}\):
 
-![Problema real: Ley de Biot-Savart en semicírculo](/content/figures/parciales/biot-savart.png)
+![Conductor con lazo semicircular](/content/figures/circuitos/c11-biot-savart-semi.svg)
 
 **Solución paso a paso:**
 1. En los dos tramos rectos horizontales, \(d\mathbf{l}\) apunta sobre la misma línea que pasa por el centro, así que \(d\mathbf{l} \times \hat{\mathbf{r}} = 0\): **los tramos rectos aportan \(0\,\text{T}\)**.
@@ -154,7 +154,7 @@ Si \(v_L(t) = 10\cos(50t)\,\text{V}\) se aplica a \(L = 0.4\,\text{H}\) con \(i_
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Biot-Savart en arco de cuarto de círculo](/content/figures/parciales/biot-savart.png)
+![Arco circular de 90 grados](/content/figures/circuitos/c11-biot-savart-cuarto.svg)
 
 Un conductor forma un arco de \(90^\circ\) (un cuarto de circunferencia) de radio \(r = 5\,\text{cm}\) con corriente \(i = 8\,\text{A}\). Halla \(B\) en el centro de curvatura.
 
