@@ -1,66 +1,127 @@
 # Módulo 7: Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente
 
-**Objetivo:** Generación de portadora triangular, armónicos y lazo cerrado en fuentes conmutadas.
+**Objetivo:** Modelar el modulador PWM y la planta de pequeña señal de convertidores DC-DC, diseñar redes de compensación (Tipo II/III) en control modo voltaje (VMC) y estabilizar el control modo corriente pico (CMC) mediante rampa de compensación.
 
-#### Problema de apertura
-En una aplicación real de **PWM y Control**, ¿qué criterio técnico o ecuación física determina que el diseño funcione sin fallos ni sobredimensionamientos?
+---
 
-#### Marco teórico y modelo mental
-En **Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Generación de portadora triangular, armónicos y lazo cerrado en fuentes conmutadas.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
+## 1. Marco teórico y ecuaciones exactas
 
-**Ficha conceptual (las 5 preguntas clave para Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente):**
+### 1.1 Modulador PWM
+Al comparar una señal de control \(v_c(t)\) con una portadora triangular de amplitud pico a pico \(V_M\), el ciclo útil es \(D = v_c / V_M\) y la ganancia de pequeña señal del modulador es:
+$$F_m = \frac{\hat{d}}{\hat{v}_c} = \frac{1}{V_M}$$
 
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de convertidores conmutados (rectificadores, DC-DC, inversores PWM) centrada en **Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente**. |
-| **Para qué sirve** | Para transformar energía eléctrica con alta eficiencia hacia cargas y motores dentro del flujo de Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente. |
-| **De dónde sale** | Surge del balance volt-segundo en inductores y carga en capacitores. |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica ciclo útil D en (0,1), rizado y pérdidas térmicas. |
+### 1.2 Planta en Control Modo Voltaje (VMC) para Buck
+La función de transferencia ciclo útil-a-salida \(G_{vd}(s) = \hat{v}_o(s)/\hat{d}(s)\) presenta un **polo doble** en la resonancia del filtro \(LC\) y un **cero** debido a la ESR del capacitor:
+$$G_{vd}(s) = V_i \frac{1 + s \cdot \text{ESR} \cdot C}{1 + s \left(\dfrac{L}{R} + \text{ESR} \cdot C\right) + s^2 L C}$$
+$$f_0 = \frac{1}{2\pi \sqrt{L C}}, \qquad f_{z,\text{ESR}} = \frac{1}{2\pi \cdot \text{ESR} \cdot C}$$
+Por encima de \(f_0\), \(G_{vd}(s)\) cae a \(-40\ \text{dB/década}\) con un desfase de \(-180^\circ\), por lo que suele requerir un **compensador Tipo III** (o Tipo II si \(f_{z,\text{ESR}}\) aporta suficiente adelanto de fase antes del cruce \(f_c\)).
 
+### 1.3 Control Modo Corriente Pico (CMC) y rampa de compensación
+En CMC, un lazo interno rápido compara la corriente del inductor sensada (\(R_i \cdot i_L\)) con la referencia \(v_c\). Esto convierte la planta de segundo orden en una de primer orden en bajas frecuencias, pero para \(D > 0{,}5\) surge **oscilación subarmónica** a \(f_s/2\) si \(m_2 > m_1\). Se añade una rampa artificial de pendiente \(m_a\):
+$$m_1 = \frac{V_i - V_o}{L} R_i, \qquad m_2 = \frac{V_o}{L} R_i, \qquad \alpha = \frac{m_2 - m_a}{m_1 + m_a}$$
+Para garantizar estabilidad en todo \(D \in (0, 1)\) se exige \(m_a \ge \frac{1}{2} m_2\) (lo que asegura \(|\alpha| < 1\)).
 
-### Tema 1: Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente · Integración · 2 h
+---
 
-Generación de portadora triangular, armónicos y lazo cerrado en fuentes conmutadas.
+## 2. Ejemplo resuelto
 
-#### Procedimiento y ejemplo resuelto paso a paso
+Un convertidor Buck en VMC tiene \(V_i = 24\ \text{V}\), \(V_o = 5{,}0\ \text{V}\), \(L = 22\ \mu\text{H}\), \(C = 100\ \mu\text{F}\), \(\text{ESR} = 20\ \text{m}\Omega\), \(f_s = 200\ \text{kHz}\) y portadora \(V_M = 2{,}0\ \text{V}\). Calcula: (a) la ganancia DC combinada \(F_m G_{vd0}\), (b) \(f_0\) y \(f_{z,\text{ESR}}\), y (c) la ganancia aproximada de la planta+modulador en \(f_c = 20\ \text{kHz}\).
 
-- **Paso 1 — Identifica el régimen de operación y las magnitudes de entrada/salida** propias de **PWM y Control**.
-- **Paso 2 — Aplica el modelo o norma correspondiente** verificando unidades del SI, signos y condiciones de frontera.
-- **Paso 3 — Valida el margen de seguridad:** comprueba que el resultado no viola límites de corriente, tensión, estabilidad o tiempo de ciclo.
+**Solución paso a paso:**
+1. **Ganancia DC combinada:**
+   $$F_m = \frac{1}{2{,}0} = 0{,}50\ \text{V}^{-1} \implies F_m G_{vd0} = 0{,}50 \times 24 = 12{,}0 \quad (20\log_{10}(12) \approx 21{,}58\ \text{dB})$$
+2. **Frecuencias características:**
+   $$f_0 = \frac{1}{2\pi \sqrt{22\times 10^{-6} \times 100\times 10^{-6}}} \approx 3393{,}2\ \text{Hz} \approx 3{,}39\ \text{kHz}$$
+   $$f_{z,\text{ESR}} = \frac{1}{2\pi \times 0{,}020 \times 100\times 10^{-6}} \approx 79\,577\ \text{Hz} \approx 79{,}6\ \text{kHz}$$
+3. **Ganancia en \(f_c = 20\ \text{kHz}\):**
+   Como \(f_0 < f_c < f_{z,\text{ESR}}\), la pendiente es \(-40\ \text{dB/década}\):
+   $$|F_m G_{vd}(f_c)|_{\text{dB}} \approx 21{,}58 - 40 \log_{10}\left(\frac{20\,000}{3393{,}2}\right) = 21{,}58 - 30{,}82 = -9{,}23\ \text{dB}$$
 
-#### Práctica guiada (predice antes de desplegar)
-Antes de abrir la solución, predice qué parámetro es el más crítico para validar **Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente** en campo o simulación.
+**Comprobación física:** Para cruzar \(0\ \text{dB}\) a \(f_c = 20\ \text{kHz}\) (\(f_s/10\)), el compensador debe aportar exactamente \(+9{,}23\ \text{dB}\) de ganancia y un adelanto de fase positivo a \(20\ \text{kHz}\).
+
+---
+
+## 3. Práctica guiada (predice antes de desplegar)
+
+Si sustituyes el capacitor electrolítico del ejemplo por un banco cerámico MLCC de \(100\ \mu\text{F}\) con \(\text{ESR} = 2\ \text{m}\Omega\), ¿qué pasa con \(f_{z,\text{ESR}}\) y con el diseño del compensador?
 
 <details>
 <summary>Comprobar predicción</summary>
 
-El parámetro crítico depende de la restricción física dominante en **PWM y Control** (estabilidad/margen, disipación térmica, relación señal-ruido o tiempo de ciclo determinista).
+\(f_{z,\text{ESR}}\) sube \(10\times\) hasta \(795{,}8\ \text{kHz}\) (por encima de \(f_s\)). El cero ya no ayuda a levantar la fase cerca de \(f_c = 20\ \text{kHz}\), por lo que un compensador Tipo II no alcanzará margen de fase positivo y será **obligatorio usar un compensador Tipo III**.
 
 </details>
 
-#### Detecta el error
-Un error frecuente en **Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente** es aplicar una fórmula simplificada o ideal ignorando pérdidas reales, saturación, ruido o el tiempo de muestreo/scan.
+---
 
-### Ejercicios propuestos (con solución paso a paso)
+## 4. Detecta el error
 
-#### Ejercicio 1 (Nivel 2 · Aplicación)
-Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente**.
+Un ingeniero implementa un convertidor Buck en modo corriente pico con \(D = 0{,}70\) sin rampa de compensación. En el osciloscopio observa pulsos alternados (uno ancho, uno estrecho) a \(f_s/2\) y un aumento fuerte del rizado. ¿Cuál es la causa?
+
+Es **inestabilidad subarmónica**: para \(D > 0{,}5\), \(m_2 > m_1\) y cualquier perturbación en la corriente del inductor se amplifica por un factor \(|\alpha| = m_2/m_1 > 1\) en cada periodo. La solución es añadir una rampa de compensación \(m_a \ge 0{,}5\,m_2\).
+
+---
+
+## 5. Ejercicios propuestos
+
+### Ejercicio 1 (Nivel 1 · Modulador PWM analógico y resolución DPWM)
+Un modulador PWM analógico usa una portadora de \(V_M = 3{,}3\ \text{V}\) y una señal de control \(v_c = 1{,}32\ \text{V}\) en un Buck de \(V_i = 20\ \text{V}\). (a) Calcula \(D\) y \(V_o\). (b) Si se implementa digitalmente con un reloj de \(f_{\text{clk}} = 80\ \text{MHz}\) a \(f_s = 200\ \text{kHz}\), calcula el número de conteos por periodo, los bits efectivos de resolución y el escalón mínimo \(\Delta V_{o,\text{paso}}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En electrónica de potencia los interruptores operan en conmutación (corte/saturación) para minimizar pérdidas. En régimen periódico estable, el voltaje promedio en el inductor durante un ciclo \(T_s\) es cero (balance volt-segundo) y la corriente promedio en el capacitor es cero (balance de carga).
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Verifica que el ciclo útil esté en \(D \in (0, 1)\), las pérdidas térmicas sean seguras y el rizado cumpla la cota.
+1. **Modulador analógico:**
+   $$D = \frac{v_c}{V_M} = \frac{1{,}32}{3{,}3} = 0{,}40, \qquad V_o = D \cdot V_i = 0{,}40 \times 20 = 8{,}0\ \text{V}$$
+2. **Resolución del DPWM digital:**
+   $$N_{\text{cnt}} = \frac{f_{\text{clk}}}{f_s} = \frac{80\times 10^6}{200\times 10^3} = 400\ \text{pasos} \implies \text{bits} = \log_2(400) \approx 8{,}64\ \text{bits}$$
+   $$\Delta V_{o,\text{paso}} = \frac{V_i}{N_{\text{cnt}}} = \frac{20}{400} = 0{,}050\ \text{V} = 50\ \text{mV}$$
+3. **Comprobación física:** Si el ADC tiene mejor resolución que \(50\ \text{mV}\), aparecerá oscilación de ciclo límite (*limit-cycle oscillation*) a menos que se use *dithering* o un DPWM de alta resolución.
 
 </details>
 
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico el fundamento físico/técnico de **Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente** sin memorizar recetas? — Si fallas, relee *Marco teórico y modelo mental*.
-2. **Criterio 2:** ¿Ejecuté el procedimiento paso a paso verificando unidades y límites? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Identifiqué el error típico y su prevención? — Si fallas, repasa *Detecta el error*.
+### Ejercicio 2 (Nivel 2 · Rampa de compensación en Control Modo Corriente)
+Un Buck en CMC opera con \(V_i = 12\ \text{V}\), \(V_o = 8{,}0\ \text{V}\), \(L = 10\ \mu\text{H}\) y una resistencia de sensado \(R_i = 0{,}10\ \Omega\). Calcula las pendientes \(m_1\) y \(m_2\), el factor de perturbación sin rampa, y la rampa mínima \(m_{a,\min} = 0{,}5\,m_2\) junto con el nuevo factor \(\alpha\).
 
-#### Puente al siguiente módulo
-Con **Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente** consolidado, avanzas al siguiente eslabón de la ruta.
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. **Pendientes vistas por el comparador:**
+   $$m_1 = \frac{V_i - V_o}{L} R_i = \frac{12 - 8}{10\times 10^{-6}} \times 0{,}10 = 40\,000\ \text{V/s} = 0{,}040\ \text{V}/\mu\text{s}$$
+   $$m_2 = \frac{V_o}{L} R_i = \frac{8}{10\times 10^{-6}} \times 0{,}10 = 80\,000\ \text{V/s} = 0{,}080\ \text{V}/\mu\text{s}$$
+2. **Sin rampa (\(m_a = 0\)):**
+   $$\alpha_0 = \frac{m_2}{m_1} = \frac{0{,}080}{0{,}040} = 2{,}0 > 1 \quad \text{(inestable)}$$
+3. **Con rampa mínima \(m_{a,\min} = 0{,}5\,m_2 = 0{,}040\ \text{V}/\mu\text{s}\):**
+   $$\alpha = \frac{m_2 - m_{a,\min}}{m_1 + m_{a,\min}} = \frac{0{,}080 - 0{,}040}{0{,}040 + 0{,}040} = 0{,}50 < 1 \quad \text{(estable)}$$
+4. **Comprobación física:** Con \(\alpha = 0{,}50\), cualquier error de corriente se reduce a la mitad en cada ciclo de reloj, amortiguando por completo la oscilación subarmónica.
+
+</details>
+
+### Ejercicio 3 (Nivel 3 · Síntesis de compensador Tipo II)
+Se diseña un compensador Tipo II con el método del factor \(k\) a una frecuencia de cruce \(f_c = 15\ \text{kHz}\), con \(k = 3{,}0\) (correspondiente a un refuerzo de fase \(\phi_{\text{boost}} = 53{,}13^\circ\)), \(R_1 = 10\ \text{k}\Omega\) y ganancia requerida de \(+12\ \text{dB}\) (\(3{,}981\ \text{V/V}\)) en \(f_c\). Calcula \(R_2\), \(f_z\), \(f_p\), \(C_1\) y \(C_2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. **Resistencia de realimentación \(R_2\) y frecuencias de polo y cero:**
+   $$R_2 = G_{\text{mid}} \cdot R_1 = 10^{12/20} \times 10\ \text{k}\Omega = 3{,}9811 \times 10\ \text{k}\Omega \approx 39{,}81\ \text{k}\Omega$$
+   $$f_z = \frac{f_c}{k} = \frac{15\ \text{kHz}}{3{,}0} = 5{,}0\ \text{kHz}, \qquad f_p = f_c \cdot k = 15\ \text{kHz} \times 3{,}0 = 45{,}0\ \text{kHz}$$
+2. **Capacitores \(C_1\) y \(C_2\):**
+   $$C_1 = \frac{1}{2\pi R_2 f_z} = \frac{1}{2\pi \times 39\,811 \times 5000} \approx 799{,}5\ \text{pF}$$
+   $$C_2 = \frac{1}{2\pi R_2 f_p} = \frac{1}{2\pi \times 39\,811 \times 45\,000} \approx 88{,}8\ \text{pF}$$
+3. **Comprobación física:** \(C_1 / C_2 = 799{,}5 / 88{,}83 = 9{,}0 = k^2\), y \(f_c = \sqrt{f_z f_p} = \sqrt{5 \times 45} = 15\ \text{kHz}\), asegurando que el máximo de fase cae exactamente en el cruce.
+
+</details>
+
+---
+
+## 6. Resumen de fórmulas
+
+- Modulador: \(F_m = 1/V_M\), \(f_0 = \dfrac{1}{2\pi\sqrt{LC}}\), \(f_{z,\text{ESR}} = \dfrac{1}{2\pi \cdot \text{ESR} \cdot C}\)
+- CMC rampa: \(m_{a,\min} \ge \dfrac{1}{2} m_2\)
+- Tipo II (factor \(k\)): \(f_z = f_c / k\), \(f_p = f_c \cdot k\)
+
+## 7. Bibliografía
+
+- **Erickson, R. W. & Maksimović, D.** *Fundamentals of Power Electronics*, 3.ª ed., Springer (Caps. 7, 9 y 12).
+- **Hart, D. W.** *Power Electronics*, McGraw-Hill (Cap. 6).
+- **Rashid, M. H.** *Power Electronics: Circuits, Devices, and Applications*, 4.ª ed., Pearson (Cap. 5).

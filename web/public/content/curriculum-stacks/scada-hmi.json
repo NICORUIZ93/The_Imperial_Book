@@ -28,12 +28,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Arquitectura SCADA vs HMI local: tags, drivers y polling",
+     "title": "Arquitectura SCADA vs HMI local: tags, drivers y polling · Fundamentos · 2,0 h",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-arquitectura-scada-vs-hmi-local-tags-drivers-y-polling"
+      "fragment": "tema-1-arquitectura-scada-vs-hmi-local-tags-drivers-y-polling-fundamentos-2-0-h"
      },
      "sources": [],
      "courseSources": []
@@ -47,12 +47,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Diseño HMI de alto rendimiento (Norma ISA-101)",
+     "title": "Diseño HMI de alto rendimiento (Norma ISA-101) · Aplicación · 2,0 h",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-diseno-hmi-de-alto-rendimiento-norma-isa-101"
+      "fragment": "tema-1-diseno-hmi-de-alto-rendimiento-norma-isa-101-aplicacion-2-0-h"
      },
      "sources": [],
      "courseSources": []
@@ -66,12 +66,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Gestión de alarmas industriales sin fatiga (Norma ISA-18.2)",
+     "title": "Gestión de alarmas industriales sin fatiga (Norma ISA-18.2) · Aplicación · 2,0 h",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-gestion-de-alarmas-industriales-sin-fatiga-norma-isa-18-2"
+      "fragment": "tema-1-gestion-de-alarmas-industriales-sin-fatiga-norma-isa-18-2-aplicacion-2-0-h"
      },
      "sources": [],
      "courseSources": []
@@ -85,12 +85,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Historiadores de series temporales y trazabilidad de lotes",
+     "title": "Historiadores de series temporales y trazabilidad de lotes · Integración · 2,0 h",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-historiadores-de-series-temporales-y-trazabilidad-de-lotes"
+      "fragment": "tema-1-historiadores-de-series-temporales-y-trazabilidad-de-lotes-integracion-2-0-h"
      },
      "sources": [],
      "courseSources": []
@@ -104,12 +104,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "KPIs de producción: cálculo de OEE (Disponibilidad × Rendimiento × Calidad)",
+     "title": "KPIs de producción: cálculo de OEE (Disponibilidad × Rendimiento × Calidad) · Integración · 2,0 h",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-kpis-de-produccion-calculo-de-oee-disponibilidad-rendimiento-calidad"
+      "fragment": "tema-1-kpis-de-produccion-calculo-de-oee-disponibilidad-rendimiento-calidad-integracion-2-0-h"
      },
      "sources": [],
      "courseSources": []

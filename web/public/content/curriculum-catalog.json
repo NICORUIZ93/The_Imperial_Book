@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1946,
+  "currentTopics": 1902,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1946,
+  "provisionalTopics": 1902,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -14,11 +14,11 @@
    "id": "accionamientos-electricos",
    "asset": "content/curriculum-stacks/accionamientos-electricos.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 8,
+   "currentTopicCount": 0,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 8,
+   "topicCount": 0,
    "moduleCount": 8,
    "bookCount": 0,
    "courseCount": 0,
@@ -28,49 +28,49 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "1",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "3",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "7",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     }
    ]
   },
@@ -500,11 +500,11 @@
    "id": "automatizacion-industrial",
    "asset": "content/curriculum-stacks/automatizacion-industrial.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 10,
+   "currentTopicCount": 0,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 10,
+   "topicCount": 0,
    "moduleCount": 10,
    "bookCount": 0,
    "courseCount": 0,
@@ -514,61 +514,61 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "1",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "3",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "7",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "8",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "9",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     }
    ]
   },
@@ -1806,11 +1806,11 @@
    "id": "electronica-potencia",
    "asset": "content/curriculum-stacks/electronica-potencia.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 10,
+   "currentTopicCount": 0,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 10,
+   "topicCount": 0,
    "moduleCount": 10,
    "bookCount": 0,
    "courseCount": 0,
@@ -1820,61 +1820,61 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "1",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "3",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "7",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "8",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "9",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     }
    ]
   },
@@ -2472,11 +2472,11 @@
    "id": "instrumentacion-industrial",
    "asset": "content/curriculum-stacks/instrumentacion-industrial.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 7,
+   "currentTopicCount": 0,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 7,
+   "topicCount": 0,
    "moduleCount": 7,
    "bookCount": 0,
    "courseCount": 0,
@@ -2486,43 +2486,43 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "1",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "3",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     }
    ]
   },
@@ -3236,11 +3236,11 @@
    "id": "maquinas-electricas",
    "asset": "content/curriculum-stacks/maquinas-electricas.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 9,
+   "currentTopicCount": 0,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 9,
+   "topicCount": 0,
    "moduleCount": 9,
    "bookCount": 0,
    "courseCount": 0,
@@ -3250,55 +3250,55 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "1",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "3",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "7",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     },
     {
      "id": "8",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 0
     }
    ]
   },

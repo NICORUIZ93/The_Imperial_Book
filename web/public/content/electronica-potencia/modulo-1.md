@@ -1,68 +1,157 @@
 # Módulo 1: Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN
 
-**Objetivo:** Pérdidas de conducción vs conmutación, área de operación segura (SOA) y recuperación inversa.
+**Objetivo:** Calcular pérdidas de conducción y conmutación (incluyendo recuperación inversa \(Q_{rr}\)), interpretar el Área de Operación Segura (SOA) y seleccionar entre Si, IGBT, SiC y GaN con criterio cuantitativo.
 
-#### Problema de apertura
-En una aplicación real de **Dispositivos**, ¿qué criterio técnico o ecuación física determina que el diseño funcione sin fallos ni sobredimensionamientos?
+---
 
-#### Marco teórico y modelo mental
-En **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Pérdidas de conducción vs conmutación, área de operación segura (SOA) y recuperación inversa.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
+## 1. Marco teórico y ecuaciones fundamentales
 
-**Ficha conceptual (las 5 preguntas clave para Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN):**
+En electrónica de potencia los semiconductores operan como **interruptores** (corte/bloqueo y conducción), nunca en zona lineal continua salvo en arranques suaves o protecciones. La potencia disipada total determina el tamaño del disipador y la eficiencia del convertidor:
 
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de convertidores conmutados (rectificadores, DC-DC, inversores PWM) centrada en **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN**. |
-| **Para qué sirve** | Para transformar energía eléctrica con alta eficiencia hacia cargas y motores dentro del flujo de Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN. |
-| **De dónde sale** | Surge del balance volt-segundo en inductores y carga en capacitores. |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica ciclo útil D en (0,1), rizado y pérdidas térmicas. |
+$$P_{\text{total}} = P_{\text{cond}} + P_{\text{sw}} + P_{\text{drv}} + P_{\text{bloqueo}}$$
 
+donde \(P_{\text{bloqueo}} = V_{\text{off}} I_{\text{fuga}}\) suele ser despreciable (\(<0{,}1\ \text{W}\)).
 
-### Tema 1: Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN · Fundamentos · 2 h
+### 1.1 Pérdidas de conducción
+- **MOSFET (Si, SiC) y HEMT (GaN):** en conducción se comportan como una resistencia \(R_{DS(\text{on})}(T_J)\) dependiente de la temperatura de unión:
+  $$P_{\text{cond,MOS}} = I_{D,\text{rms}}^2 \cdot R_{DS(\text{on})}(T_J)$$
+  Para una onda rectangular de amplitud constante \(I_L\) y ciclo útil \(D\), \(I_{D,\text{rms}} = I_L\sqrt{D}\), por lo que \(P_{\text{cond,MOS}} = D \cdot I_L^2 \cdot R_{DS(\text{on})}(T_J)\).
 
-Pérdidas de conducción vs conmutación, área de operación segura (SOA) y recuperación inversa.
+- **Diodo e IGBT:** presentan una tensión umbral casi constante (\(V_{F0}\) o \(V_{CE0}\)) más una resistencia dinámica (\(r_d\) o \(r_{ce}\)):
+  $$P_{\text{cond,D/IGBT}} = V_{F0} \cdot I_{\text{avg}} + r_d \cdot I_{\text{rms}}^2$$
+  Con corriente rectangular de amplitud \(I_L\) y duración \(D\): \(I_{\text{avg}} = D \cdot I_L\) e \(I_{\text{rms}}^2 = D \cdot I_L^2\).
 
-![Diagrama de electronica-potencia](/content/figures/fundamentos/gap-electronica-potencia.svg)
+### 1.2 Pérdidas de conmutación y recuperación inversa (\(Q_{rr}\))
+En conmutación dura (*hard switching*) sobre carga inductiva enclavada a \(V_{DC}\):
 
-#### Procedimiento y ejemplo resuelto paso a paso
+1. **Transición lineal aproximada:** durante el encendido y apagado coexisten alta tensión y alta corriente:
+   $$P_{\text{sw}} \approx \frac{1}{2} V_{DC} I_L (t_{\text{on,sw}} + t_{\text{off,sw}}) f_s = (E_{\text{on}} + E_{\text{off}}) f_s$$
+2. **Recuperación inversa del diodo (\(Q_{rr}\)):** al encender el interruptor principal, el diodo complementario debe evacuar su carga almacenada \(Q_{rr}\) antes de bloquear \(V_{DC}\). La corriente pico inversa \(I_{rr}\) atraviesa el interruptor principal mientras este aún soporta \(V_{DC}\), añadiendo una pérdida:
+   $$P_{rr} \approx Q_{rr} \cdot V_{DC} \cdot f_s \qquad \text{con} \qquad Q_{rr} \approx \frac{1}{2} I_{rr} t_{rr}$$
 
-- **Paso 1 — Identifica el régimen de operación y las magnitudes de entrada/salida** propias de **Dispositivos**.
-- **Paso 2 — Aplica el modelo o norma correspondiente** verificando unidades del SI, signos y condiciones de frontera.
-- **Paso 3 — Valida el margen de seguridad:** comprueba que el resultado no viola límites de corriente, tensión, estabilidad o tiempo de ciclo.
+### 1.3 Comparativa Si vs SiC vs GaN y Área de Operación Segura (SOA)
 
-#### Práctica guiada (predice antes de desplegar)
-Antes de abrir la solución, predice qué parámetro es el más crítico para validar **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN** en campo o simulación.
+| Tecnología | Tensión típica | \(Q_{rr}\) | Ventaja principal | Límite físico |
+|---|---|---|---|---|
+| **MOSFET Si** | \(20\text{–}600\ \text{V}\) | Alto (diodo cuerpo) | Bajo costo, fácil disparo | \(R_{DS(\text{on})} \propto V_{BR}^{2{,}5}\) |
+| **IGBT Si** | \(600\text{–}6500\ \text{V}\) | Requiere diodo externo | Baja caída a alta corriente | Cola de corriente (*tail current*) limita \(f_s \lesssim 30\ \text{kHz}\) |
+| **MOSFET SiC** | \(650\text{–}1700\ \text{V}\) | Muy bajo | Alta \(f_s\) y alta \(T_{J,\max}\) (\(175^\circ\text{C}\)) | \(V_{GS}\) exige \(+18\text{ V}/-4\ \text{V}\) |
+| **GaN HEMT** | \(100\text{–}650\ \text{V}\) | Nulo (\(Q_{rr} = 0\)) | Conmutación ultrarrápida (\(>500\ \text{kHz}\)) | Muy sensible a inductancia parásita y \(V_{GS,\max} \approx 7\ \text{V}\) |
+
+El **SOA** delimita la región \((V_{DS}, I_D)\) sin destrucción por: (1) límite de \(R_{DS(\text{on})}\), (2) corriente máxima de paquete \(I_{D,\max}\), (3) disipación térmica máxima, (4) tensión de ruptura \(BV_{DSS}\) y (5) *Spirito effect* (inestabilidad térmica en pulsos largos de baja \(V_{GS}\)).
+
+---
+
+## 2. Ejemplo resuelto
+
+Un MOSFET de SiC opera en un convertidor con carga inductiva enclavada a \(V_{DC} = 400\ \text{V}\), corriente de inductor constante \(I_L = 20\ \text{A}\), ciclo útil \(D = 0{,}60\) y frecuencia de conmutación \(f_s = 50\ \text{kHz}\). A \(T_J = 125^\circ\text{C}\), su resistencia es \(R_{DS(\text{on})} = 45\ \text{m}\Omega\), y los tiempos efectivos de cruce tensión-corriente son \(t_{\text{on,sw}} = 25\ \text{ns}\) y \(t_{\text{off,sw}} = 35\ \text{ns}\). El diodo complementario es Schottky de SiC (\(Q_{rr} \approx 0\)). Calcula \(I_{D,\text{rms}}\), \(P_{\text{cond}}\), \(P_{\text{sw}}\) y \(P_{\text{total}}\).
+
+**Solución paso a paso:**
+1. **Corriente eficaz en el MOSFET:**
+   $$I_{D,\text{rms}} = I_L \sqrt{D} = 20 \sqrt{0{,}60} \approx 15{,}492\ \text{A} \quad (I_{D,\text{rms}}^2 = 240\ \text{A}^2)$$
+2. **Pérdida de conducción:**
+   $$P_{\text{cond}} = I_{D,\text{rms}}^2 \cdot R_{DS(\text{on})} = 240 \times 0{,}045 = 10{,}80\ \text{W}$$
+3. **Pérdida de conmutación:**
+   $$P_{\text{sw}} = \frac{1}{2} V_{DC} I_L (t_{\text{on,sw}} + t_{\text{off,sw}}) f_s = 0{,}5 \times 400 \times 20 \times (25 + 35)\times 10^{-9} \times 50\times 10^3 = 12{,}00\ \text{W}$$
+4. **Pérdida total:**
+   $$P_{\text{total}} = 10{,}80 + 12{,}00 = 22{,}80\ \text{W}$$
+
+**Comprobación física:** Las pérdidas están bien balanceadas (\(47{,}4\%\) conducción, \(52{,}6\%\) conmutación), lo que indica que \(f_s = 50\ \text{kHz}\) es una frecuencia óptima para este dispositivo.
+
+---
+
+## 3. Práctica guiada (predice antes de desplegar)
+
+Si duplicas la frecuencia de conmutación de \(50\ \text{kHz}\) a \(100\ \text{kHz}\) manteniendo iguales \(V_{DC}\), \(I_L\) y \(D\), ¿qué ocurre con \(P_{\text{cond}}\) y con \(P_{\text{sw}}\)?
 
 <details>
 <summary>Comprobar predicción</summary>
 
-El parámetro crítico depende de la restricción física dominante en **Dispositivos** (estabilidad/margen, disipación térmica, relación señal-ruido o tiempo de ciclo determinista).
+- \(P_{\text{cond}}\) **no cambia** (\(10{,}80\ \text{W}\)), porque \(I_{D,\text{rms}}\) solo depende de \(I_L\) y \(D\).
+- \(P_{\text{sw}}\) **se duplica** a \(24{,}00\ \text{W}\), elevando \(P_{\text{total}}\) a \(34{,}80\ \text{W}\). Por eso aumentar \(f_s\) reduce el tamaño de \(L\) y \(C\), pero exige dispositivos más rápidos (SiC/GaN) o topologías de conmutación suave (ZVS/ZCS).
 
 </details>
 
-#### Detecta el error
-Un error frecuente en **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN** es aplicar una fórmula simplificada o ideal ignorando pérdidas reales, saturación, ruido o el tiempo de muestreo/scan.
+---
 
-### Ejercicios propuestos (con solución paso a paso)
+## 4. Detecta el error
 
-#### Ejercicio 1 (Nivel 2 · Aplicación)
-Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN**.
+Un estudiante calcula las pérdidas de conducción de un MOSFET usando \(R_{DS(\text{on})}(25^\circ\text{C}) = 30\ \text{m}\Omega\) del encabezado de la hoja de datos y la corriente media \(I_{D,\text{avg}} = D \cdot I_L\) en lugar de \(I_{D,\text{rms}}\). ¿Qué dos errores físicos comete?
+
+1. **Error cuadrático (\(I_{\text{avg}}\) vs \(I_{\text{rms}}\)):** la potencia óhmica es \(I^2 R\), proporcional al valor **RMS al cuadrado** (\(D I_L^2\)), nunca al cuadrado de la media (\(D^2 I_L^2\)). Con \(D = 0{,}25\), subestimaría las pérdidas por un factor de \(4\).
+2. **Error térmico:** en silicio y SiC, \(R_{DS(\text{on})}\) crece con la temperatura (típicamente \(1{,}5\times\text{ a }2{,}0\times\) entre \(25^\circ\text{C}\) y \(125^\circ\text{C}\)). Diseñar con el valor de \(25^\circ\text{C}\) provoca embalamiento térmico.
+
+---
+
+## 5. Ejercicios propuestos
+
+### Ejercicio 1 (Nivel 1 · Conducción en diodo de rueda libre)
+El diodo rápido de rueda libre de un convertidor Buck conduce una corriente constante \(I_L = 16\ \text{A}\) durante un intervalo \(1 - D = 0{,}35\). Su modelo lineal a \(125^\circ\text{C}\) es \(V_{F0} = 0{,}90\ \text{V}\) y \(r_d = 15\ \text{m}\Omega\). Calcula \(I_{D,\text{avg}}\), \(I_{D,\text{rms}}\) y \(P_{\text{cond}}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** Por el modelo de caída constante de la unión PN, si la fuente supera la barrera \(V_\gamma\) (\(\approx 0.7\,\text{V}\) en Si, \(1.8\text{–}3.3\,\text{V}\) en LED), el diodo conduce fijando \(V_D = V_\gamma\) y la malla (LKV) determina la corriente \(I_D = (V_i - V_\gamma)/R\).
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Confirma que \(I_D > 0\) (sentido ánodo a cátodo) y que la suma de caídas \(I_D R + V_D\) iguala la fuente.
+1. **Corrientes media y eficaz:**
+   $$I_{D,\text{avg}} = (1 - D) I_L = 0{,}35 \times 16 = 5{,}60\ \text{A}$$
+   $$I_{D,\text{rms}} = I_L \sqrt{1 - D} = 16 \sqrt{0{,}35} \approx 9{,}466\ \text{A} \implies I_{D,\text{rms}}^2 = 89{,}60\ \text{A}^2$$
+2. **Pérdida de conducción:**
+   $$P_{\text{cond}} = V_{F0} I_{D,\text{avg}} + r_d I_{D,\text{rms}}^2 = 0{,}90(5{,}60) + 0{,}015(89{,}60) = 5{,}04 + 1{,}344 = 6{,}384\ \text{W}$$
+3. **Comprobación física:** La caída directa instantánea durante conducción es \(0{,}90 + 16(0{,}015) = 1{,}14\ \text{V}\); multiplicada por \(I_{\text{avg}} = 5{,}60\ \text{A}\) da exactamente \(6{,}384\ \text{W}\).
 
 </details>
 
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico el fundamento físico/técnico de **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN** sin memorizar recetas? — Si fallas, relee *Marco teórico y modelo mental*.
-2. **Criterio 2:** ¿Ejecuté el procedimiento paso a paso verificando unidades y límites? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Identifiqué el error típico y su prevención? — Si fallas, repasa *Detecta el error*.
+### Ejercicio 2 (Nivel 2 · Impacto de la recuperación inversa \(Q_{rr}\))
+En un convertidor Boost a \(V_{DC} = 400\ \text{V}\) y \(f_s = 80\ \text{kHz}\), un diodo ultrarrápido de silicio presenta \(Q_{rr} = 180\ \text{nC}\) y \(t_{rr} = 30\ \text{ns}\) (aproximación triangular). Calcula la corriente pico inversa \(I_{rr}\) y la potencia adicional \(P_{rr}\) disipada en el MOSFET principal al encender. Compara el resultado con un diodo Schottky de SiC (\(Q_{rr} \approx 0\)).
 
-#### Puente al siguiente módulo
-Con **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN** consolidado, avanzas al siguiente eslabón de la ruta.
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. **Corriente pico de recuperación inversa:**
+   $$Q_{rr} \approx \frac{1}{2} I_{rr} t_{rr} \implies I_{rr} = \frac{2 Q_{rr}}{t_{rr}} = \frac{2 \times 180\times 10^{-9}}{30\times 10^{-9}} = 12{,}0\ \text{A}$$
+2. **Pérdida adicional en el MOSFET:**
+   $$P_{rr} = Q_{rr} \cdot V_{DC} \cdot f_s = 180\times 10^{-9} \times 400 \times 80\times 10^3 = 5{,}76\ \text{W}$$
+3. **Comparación y comprobación física:** Al sustituir por un diodo Schottky de SiC (\(Q_{rr} \approx 0\)), se eliminan \(5{,}76\ \text{W}\) de pérdidas y desaparece el pico de \(12{,}0\ \text{A}\) que se sumaba a la corriente de carga en el MOSFET, reduciendo drásticamente el ruido EMI.
+
+</details>
+
+### Ejercicio 3 (Nivel 3 · Selección IGBT vs MOSFET SiC y frecuencia de cruce)
+Para un inversor de \(V_{DC} = 600\ \text{V}\), \(I_L = 30\ \text{A}\), \(D = 0{,}50\) y \(f_s = 25\ \text{kHz}\), comparas dos dispositivos a \(T_J = 125^\circ\text{C}\):
+- **IGBT:** \(V_{CE0} = 1{,}2\ \text{V}\), \(r_{ce} = 20\ \text{m}\Omega\), \(E_{\text{on}} + E_{\text{off}} = 2{,}4\ \text{mJ}\).
+- **MOSFET SiC:** \(R_{DS(\text{on})} = 80\ \text{m}\Omega\), \(E_{\text{on}} + E_{\text{off}} = 0{,}45\ \text{mJ}\).
+
+Calcula las pérdidas totales de ambos a \(25\ \text{kHz}\) y determina la frecuencia de cruce \(f_{\text{cruce}}\) por encima de la cual el MOSFET SiC tiene menores pérdidas totales.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. **Corrientes de trabajo:**
+   $$I_{\text{avg}} = 0{,}50 \times 30 = 15{,}0\ \text{A}, \qquad I_{\text{rms}}^2 = 0{,}50 \times 30^2 = 450\ \text{A}^2$$
+2. **Pérdidas del IGBT a \(25\ \text{kHz}\):**
+   $$P_{\text{cond,IGBT}} = 1{,}2(15{,}0) + 0{,}020(450) = 18{,}0 + 9{,}0 = 27{,}0\ \text{W}$$
+   $$P_{\text{sw,IGBT}} = 2{,}4\times 10^{-3} \times 25000 = 60{,}0\ \text{W}$$
+   $$P_{\text{total,IGBT}} = 27{,}0 + 60{,}0 = 87{,}0\ \text{W}$$
+3. **Pérdidas del MOSFET SiC a \(25\ \text{kHz}\):**
+   $$P_{\text{cond,SiC}} = 0{,}080 \times 450 = 36{,}0\ \text{W}$$
+   $$P_{\text{sw,SiC}} = 0{,}45\times 10^{-3} \times 25000 = 11{,}25\ \text{W}$$
+   $$P_{\text{total,SiC}} = 36{,}0 + 11{,}25 = 47{,}25\ \text{W}$$
+4. **Frecuencia de cruce \(f_{\text{cruce}}\):**
+   $$P_{\text{cond,IGBT}} + E_{\text{sw,IGBT}} f_{\text{cruce}} = P_{\text{cond,SiC}} + E_{\text{sw,SiC}} f_{\text{cruce}}$$
+   $$f_{\text{cruce}} = \frac{36{,}0 - 27{,}0}{(2{,}4 - 0{,}45)\times 10^{-3}} = \frac{9{,}0}{1{,}95\times 10^{-3}} \approx 4615{,}4\ \text{Hz} \approx 4{,}62\ \text{kHz}$$
+5. **Comprobación física:** En DC (\(f_s \to 0\)) el IGBT conduce mejor (\(27\ \text{W} < 36\ \text{W}\)), pero su alta energía de conmutación (\(2{,}4\ \text{mJ}\)) hace que a partir de \(4{,}62\ \text{kHz}\) el MOSFET SiC sea superior. A \(25\ \text{kHz}\), el SiC ahorra casi \(40\ \text{W}\) por interruptor.
+
+</details>
+
+---
+
+## 6. Resumen de fórmulas
+
+- Conducción MOSFET/GaN: \(P_{\text{cond}} = I_{\text{rms}}^2 R_{DS(\text{on})}(T_J)\)
+- Conducción Diodo/IGBT: \(P_{\text{cond}} = V_{0} I_{\text{avg}} + r I_{\text{rms}}^2\)
+- Conmutación lineal: \(P_{\text{sw}} = \frac{1}{2} V_{DC} I_L (t_{\text{on,sw}} + t_{\text{off,sw}}) f_s = (E_{\text{on}} + E_{\text{off}}) f_s\)
+- Recuperación inversa: \(P_{rr} = Q_{rr} V_{DC} f_s\), \(I_{rr} \approx 2 Q_{rr} / t_{rr}\)
+
+## 7. Bibliografía
+
+- **Rashid, M. H.** *Power Electronics: Circuits, Devices, and Applications*, 4.ª ed., Pearson (Caps. 1, 2 y 4).
+- **Hart, D. W.** *Power Electronics*, McGraw-Hill (Cap. 1).
+- **Erickson, R. W. & Maksimović, D.** *Fundamentals of Power Electronics*, 3.ª ed., Springer (Cap. 4: *Switch Realization*).

@@ -1,66 +1,138 @@
 # Módulo 4: Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo
 
-**Objetivo:** Balance volt-segundo en el inductor, ciclo útil \(D = V_o/V_i\) y dimensionado de \(L\) y \(C\).
+**Objetivo:** Derivar la relación de conversión del convertidor Buck en modo continuo (CCM) y discontinuo (DCM) mediante balance volt-segundo, dimensionar \(L\) y \(C\) considerando la ESR del capacitor, y evaluar el impacto de las resistencias parásitas.
 
-#### Problema de apertura
-En una aplicación real de **Convertidor Buck**, ¿qué criterio técnico o ecuación física determina que el diseño funcione sin fallos ni sobredimensionamientos?
+---
 
-#### Marco teórico y modelo mental
-En **Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Balance volt-segundo en el inductor, ciclo útil \(D = V_o/V_i\) y dimensionado de \(L\) y \(C\).). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
+## 1. Marco teórico y ecuaciones exactas
 
-**Ficha conceptual (las 5 preguntas clave para Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo):**
+![Convertidor Buck síncrono](/content/figures/circuitos/electronica-potencia-m4-buck.svg)
 
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de convertidores conmutados (rectificadores, DC-DC, inversores PWM) centrada en **Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo**. |
-| **Para qué sirve** | Para transformar energía eléctrica con alta eficiencia hacia cargas y motores dentro del flujo de Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo. |
-| **De dónde sale** | Surge del balance volt-segundo en inductores y carga en capacitores. |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica ciclo útil D en (0,1), rizado y pérdidas térmicas. |
+El convertidor **Buck** reduce una tensión continua de entrada \(V_i\) a una tensión regulada \(V_o < V_i\) conmutando un interruptor principal (ciclo útil \(D = t_{\text{on}}/T_s\)) y un diodo o MOSFET síncrono de rueda libre, seguidos de un filtro pasa-bajos \(LC\).
 
+### 1.1 Modo de Conducción Continua (CCM)
+En CCM, la corriente del inductor \(i_L(t)\) nunca llega a cero. Aplicando el **balance volt-segundo** en estado estacionario (\(\langle v_L \rangle = 0\)):
+$$(V_i - V_o) D T_s + (-V_o)(1 - D) T_s = 0 \implies V_o = D \cdot V_i$$
 
-### Tema 1: Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo · Aplicación · 2,5 h
+El rizado pico a pico de corriente en el inductor y de tensión en el capacitor ideal son:
+$$\Delta I_L = \frac{(V_i - V_o) D}{L f_s} = \frac{V_o (1 - D)}{L f_s}, \qquad \Delta V_{o,C} = \frac{\Delta I_L}{8 C f_s}$$
 
-Balance volt-segundo en el inductor, ciclo útil \(D = V_o/V_i\) y dimensionado de \(L\) y \(C\).
+En capacitores reales (especialmente electrolíticos), la **resistencia serie equivalente (ESR)** introduce un rizado adicional \(\Delta V_{o,\text{ESR}} = \Delta I_L \cdot \text{ESR}\), que a frecuencias altas suele dominar sobre \(\Delta V_{o,C}\).
 
-#### Procedimiento y ejemplo resuelto paso a paso
+### 1.2 Frontera CCM/DCM y Modo Discontinuo (DCM)
+El convertidor entra en **DCM** cuando la corriente media de salida cae por debajo de la mitad del rizado (\(I_o < \Delta I_L / 2\)):
+$$I_{o,\text{crit}} = \frac{V_o (1 - D)}{2 L f_s}, \qquad L_{\text{crit}} = \frac{(1 - D) R}{2 f_s}$$
 
-- **Paso 1 — Identifica el régimen de operación y las magnitudes de entrada/salida** propias de **Convertidor Buck**.
-- **Paso 2 — Aplica el modelo o norma correspondiente** verificando unidades del SI, signos y condiciones de frontera.
-- **Paso 3 — Valida el margen de seguridad:** comprueba que el resultado no viola límites de corriente, tensión, estabilidad o tiempo de ciclo.
+Definiendo el parámetro adimensional \(K = \frac{2 L f_s}{R}\) y \(K_{\text{crit}}(D) = 1 - D\):
+- Si \(K > K_{\text{crit}}\): **CCM** (\(M = V_o/V_i = D\)).
+- Si \(K < K_{\text{crit}}\): **DCM**. La corriente sube durante \(D T_s\), baja a cero durante \(D_2 T_s = D \frac{V_i - V_o}{V_o} T_s\) y permanece en cero durante \((1 - D - D_2) T_s\). Resolviendo el balance de carga:
+  $$M = \frac{V_o}{V_i} = \frac{2}{1 + \sqrt{1 + \dfrac{4 K}{D^2}}}$$
 
-#### Práctica guiada (predice antes de desplegar)
-Antes de abrir la solución, predice qué parámetro es el más crítico para validar **Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo** en campo o simulación.
+---
+
+## 2. Ejemplo resuelto
+
+Diseña un convertidor Buck en CCM con \(V_i = 48\ \text{V}\), \(V_o = 12\ \text{V}\), \(I_o = 5{,}0\ \text{A}\) y \(f_s = 100\ \text{kHz}\). Se especifica un rizado de corriente \(\Delta I_L = 30\%\) de \(I_o\) y un rizado capacitivo \(\Delta V_{o,C} \le 24\ \text{mV}\). Después, verifica el rizado real usando un capacitor comercial de \(100\ \mu\text{F}\) con \(\text{ESR} = 10\ \text{m}\Omega\).
+
+**Solución paso a paso:**
+1. **Ciclo útil y rizado de corriente:**
+   $$D = \frac{V_o}{V_i} = \frac{12}{48} = 0{,}25, \qquad \Delta I_L = 0{,}30 \times 5{,}0 = 1{,}50\ \text{A}$$
+2. **Inductancia requerida:**
+   $$L = \frac{(V_i - V_o) D}{\Delta I_L \cdot f_s} = \frac{(48 - 12) \times 0{,}25}{1{,}50 \times 100\times 10^3} = \frac{9{,}0}{150\,000} = 60{,}0\ \mu\text{H}$$
+3. **Capacitancia mínima ideal:**
+   $$C_{\min} = \frac{\Delta I_L}{8 \, \Delta V_{o,C} \, f_s} = \frac{1{,}50}{8 \times 0{,}024 \times 100\times 10^3} = 78{,}125\ \mu\text{F}$$
+4. **Verificación con \(C = 100\ \mu\text{F}\) y \(\text{ESR} = 10\ \text{m}\Omega\):**
+   $$\Delta V_{o,C} = \frac{1{,}50}{8 \times 100\times 10^{-6} \times 100\times 10^3} = 18{,}75\ \text{mV}$$
+   $$\Delta V_{o,\text{ESR}} = \Delta I_L \cdot \text{ESR} = 1{,}50 \times 0{,}010 = 15{,}0\ \text{mV}$$
+
+**Comprobación física:** La corriente mínima del inductor es \(I_{L,\min} = I_o - \Delta I_L/2 = 5{,}0 - 0{,}75 = 4{,}25\ \text{A} > 0\), confirmando CCM con amplio margen. Nótese que la ESR aporta casi tanto rizado (\(15\ \text{mV}\)) como la propia capacitancia (\(18{,}75\ \text{mV}\)).
+
+---
+
+## 3. Práctica guiada (predice antes de desplegar)
+
+En el Buck del ejemplo anterior (\(L = 60\ \mu\text{H}\), \(V_i = 48\ \text{V}\), \(V_o = 12\ \text{V}\), \(f_s = 100\ \text{kHz}\)), si desconectas parte de la carga hasta que \(I_o\) baje a \(0{,}40\ \text{A}\) manteniendo \(D = 0{,}25\) fijo (lazo abierto), ¿qué ocurrirá con \(V_o\)?
 
 <details>
 <summary>Comprobar predicción</summary>
 
-El parámetro crítico depende de la restricción física dominante en **Convertidor Buck** (estabilidad/margen, disipación térmica, relación señal-ruido o tiempo de ciclo determinista).
+El límite CCM/DCM está en \(I_{o,\text{crit}} = \Delta I_L / 2 = 0{,}75\ \text{A}\). Al bajar a \(0{,}40\ \text{A}\), el convertidor entra en **DCM** y en lazo abierto \(V_o\) **sube** por encima de \(12\ \text{V}\) porque el inductor se descarga completamente antes de terminar \(T_s\).
 
 </details>
 
-#### Detecta el error
-Un error frecuente en **Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo** es aplicar una fórmula simplificada o ideal ignorando pérdidas reales, saturación, ruido o el tiempo de muestreo/scan.
+---
 
-### Ejercicios propuestos (con solución paso a paso)
+## 4. Detecta el error
 
-#### Ejercicio 1 (Nivel 2 · Aplicación)
-Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo**.
+Un ingeniero sustituye el capacitor de salida por uno de \(470\ \mu\text{F}\) para reducir el rizado a la cuarta parte, pero en el osciloscopio el rizado \(\Delta V_o\) sigue casi igual. ¿Por qué?
+
+Porque en ese punto de diseño el rizado está dominado por \(\Delta V_{o,\text{ESR}} = \Delta I_L \cdot \text{ESR}\), no por \(\Delta V_{o,C}\). Aumentar la capacitancia sin bajar la ESR (o sin poner capacitores cerámicos MLCC en paralelo) no reduce el escalón de tensión generado por la corriente triangular sobre la ESR.
+
+---
+
+## 5. Ejercicios propuestos
+
+### Ejercicio 1 (Nivel 1 · Inductancia crítica CCM/DCM)
+Un convertidor Buck con \(V_i = 24\ \text{V}\), \(V_o = 12\ \text{V}\) y \(f_s = 200\ \text{kHz}\) debe permanecer en CCM hasta una corriente de carga mínima \(I_{o,\min} = 0{,}50\ \text{A}\) (\(R_{\max} = 24\ \Omega\)). Calcula la inductancia crítica \(L_{\text{crit}}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En electrónica de potencia los interruptores operan en conmutación (corte/saturación) para minimizar pérdidas. En régimen periódico estable, el voltaje promedio en el inductor durante un ciclo \(T_s\) es cero (balance volt-segundo) y la corriente promedio en el capacitor es cero (balance de carga).
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Verifica que el ciclo útil esté en \(D \in (0, 1)\), las pérdidas térmicas sean seguras y el rizado cumpla la cota.
+1. **Ciclo útil nominal:**
+   $$D = \frac{V_o}{V_i} = \frac{12}{24} = 0{,}50$$
+2. **Inductancia crítica:**
+   $$L_{\text{crit}} = \frac{(1 - D) R_{\max}}{2 f_s} = \frac{(1 - 0{,}50) \times 24}{2 \times 200\times 10^3} = \frac{12}{400\,000} = 30{,}0\ \mu\text{H}$$
+3. **Comprobación física:** Con \(L = 30\ \mu\text{H}\), \(\Delta I_L = \frac{12 \times 0{,}50}{30\times 10^{-6} \times 200\times 10^3} = 1{,}0\ \text{A}\), por lo que \(I_{o,\text{crit}} = \Delta I_L / 2 = 0{,}50\ \text{A}\). Coincidencia exacta.
 
 </details>
 
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico el fundamento físico/técnico de **Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo** sin memorizar recetas? — Si fallas, relee *Marco teórico y modelo mental*.
-2. **Criterio 2:** ¿Ejecuté el procedimiento paso a paso verificando unidades y límites? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Identifiqué el error típico y su prevención? — Si fallas, repasa *Detecta el error*.
+### Ejercicio 2 (Nivel 2 · Análisis en Modo Discontinuo DCM)
+El Buck del Ejercicio 1 se arma con \(L = 10\ \mu\text{H}\) (\(< L_{\text{crit}}\)) y opera en lazo abierto con \(V_i = 24\ \text{V}\), \(D = 0{,}40\), \(f_s = 200\ \text{kHz}\) y carga \(R = 24\ \Omega\). Verifica que opera en DCM y calcula \(V_o\), la corriente pico \(I_{L,\text{pico}}\) y el intervalo de descarga \(D_2\).
 
-#### Puente al siguiente módulo
-Con **Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo** consolidado, avanzas al siguiente eslabón de la ruta.
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. **Verificación de modo:**
+   $$K = \frac{2 L f_s}{R} = \frac{2 \times 10\times 10^{-6} \times 200\times 10^3}{24} = \frac{4}{24} \approx 0{,}1667$$
+   Como \(K = 0{,}1667 < K_{\text{crit}} = 1 - D = 0{,}60\), el convertidor opera en **DCM**.
+2. **Relación de conversión y tensión de salida:**
+   $$M = \frac{2}{1 + \sqrt{1 + \dfrac{4 K}{D^2}}} = \frac{2}{1 + \sqrt{1 + \dfrac{4(1/6)}{0{,}40^2}}} = \frac{2}{1 + \sqrt{5{,}1667}} = \frac{2}{3{,}2730} \approx 0{,}6111$$
+   $$V_o = M \cdot V_i = 0{,}6111 \times 24 \approx 14{,}67\ \text{V}$$
+3. **Corriente pico e intervalo \(D_2\):**
+   $$I_{L,\text{pico}} = \frac{(V_i - V_o) D}{L f_s} = \frac{(24 - 14{,}665) \times 0{,}40}{10\times 10^{-6} \times 200\times 10^3} \approx 1{,}867\ \text{A}$$
+   $$D_2 = D \frac{V_i - V_o}{V_o} = 0{,}40 \times \frac{9{,}335}{14{,}665} \approx 0{,}2546$$
+4. **Comprobación física:** La corriente media entregada a la carga por el área del triángulo es \(I_o = \frac{I_{L,\text{pico}}}{2}(D + D_2) = 0{,}9335 \times (0{,}40 + 0{,}2546) = 0{,}6110\ \text{A}\), idéntica a \(V_o/R = 14{,}665/24 = 0{,}6110\ \text{A}\). Además \(D + D_2 = 0{,}6546 < 1\).
+
+</details>
+
+### Ejercicio 3 (Nivel 3 · Buck síncrono con pérdidas parásitas)
+Un Buck síncrono con \(V_i = 24\ \text{V}\) entrega \(V_o = 5{,}0\ \text{V}\) a \(I_o = 10\ \text{A}\). El inductor tiene \(R_L = 30\ \text{m}\Omega\) y ambos MOSFETs tienen \(R_{DS(\text{on})} = 15\ \text{m}\Omega\). Calcula el ciclo útil real \(D\) necesario para mantener \(V_o = 5{,}0\ \text{V}\) y la eficiencia considerando pérdidas de conducción \(\eta_{\text{cond}}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. **Resistencia equivalente serie:**
+   En ambos subintervalos (\(D T_s\) y \((1-D)T_s\)), la corriente \(I_o\) atraviesa un MOSFET (\(15\ \text{m}\Omega\)) y el inductor (\(30\ \text{m}\Omega\)), por lo que \(R_{\text{eq}} = 15 + 30 = 45\ \text{m}\Omega = 0{,}045\ \Omega\).
+2. **Balance volt-segundo real:**
+   $$D (V_i - I_o R_{\text{eq}} - V_o) + (1 - D)(-I_o R_{\text{eq}} - V_o) = 0 \implies D V_i = V_o + I_o R_{\text{eq}}$$
+   $$D = \frac{5{,}0 + 10 \times 0{,}045}{24} = \frac{5{,}45}{24} \approx 0{,}2271$$
+3. **Eficiencia de conducción:**
+   $$P_o = 5{,}0 \times 10 = 50{,}0\ \text{W}, \qquad P_{\text{cond}} = I_o^2 R_{\text{eq}} = 10^2 \times 0{,}045 = 4{,}50\ \text{W}$$
+   $$\eta_{\text{cond}} = \frac{P_o}{P_o + P_{\text{cond}}} = \frac{50{,}0}{54{,}50} \approx 91{,}74\%$$
+4. **Comprobación física:** El ciclo útil sube de \(0{,}2083\) (ideal) a \(0{,}2271\) para compensar la caída de \(0{,}45\ \text{V}\).
+
+</details>
+
+---
+
+## 6. Resumen de fórmulas
+
+- CCM: \(V_o = D V_i\), \(\Delta I_L = \dfrac{(V_i - V_o)D}{L f_s}\), \(\Delta V_{o,C} = \dfrac{\Delta I_L}{8 C f_s}\)
+- Frontera: \(L_{\text{crit}} = \dfrac{(1-D)R}{2 f_s}\), \(K = \dfrac{2 L f_s}{R}\)
+- DCM: \(\dfrac{V_o}{V_i} = \dfrac{2}{1 + \sqrt{1 + 4K/D^2}}\)
+
+## 7. Bibliografía
+
+- **Erickson, R. W. & Maksimović, D.** *Fundamentals of Power Electronics*, 3.ª ed., Springer (Caps. 2, 3 y 5).
+- **Hart, D. W.** *Power Electronics*, McGraw-Hill (Cap. 6).
+- **Rashid, M. H.** *Power Electronics: Circuits, Devices, and Applications*, 4.ª ed., Pearson (Cap. 5).

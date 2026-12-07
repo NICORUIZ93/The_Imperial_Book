@@ -1,66 +1,140 @@
 # Módulo 2: Motores paso a paso (Stepper): micropasos y resonancia
 
-**Objetivo:** Control en lazo abierto por pulsos DIR/STEP, drivers de corriente constante y pérdida de pasos.
+**Objetivo:** Dimensionar accionamientos con motores paso a paso en lazo abierto (`DIR/STEP`), calcular la resolución y velocidad lineal con micropasos, analizar la constante de tiempo \(L/R\) frente a drivers *chopper* de corriente constante y cuantificar la frecuencia de resonancia y pérdida de pasos.
 
 #### Problema de apertura
-En una aplicación real de **Stepper**, ¿qué criterio técnico o ecuación física determina que el diseño funcione sin fallos ni sobredimensionamientos?
+Un motor paso a paso NEMA 23 de \(1{,}8^\circ\)/paso (\(L = 3{,}2\text{ mH}\), \(R = 1{,}2\ \Omega\), \(I_{\text{nom}} = 2{,}5\text{ A}\)) se alimenta primero con una fuente fija de \(12\text{ V}\) y luego con un driver *chopper* de \(48\text{ V}\) en micropasos \(1/16\). ¿Por qué con \(12\text{ V}\) pierde pasos apenas supera las \(200\text{ rpm}\), mientras que con \(48\text{ V}\) alcanza \(600\text{ rpm}\) con facilidad?
 
-#### Marco teórico y modelo mental
-En **Motores paso a paso (Stepper): micropasos y resonancia**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Control en lazo abierto por pulsos DIR/STEP, drivers de corriente constante y pérdida de pasos.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
+---
 
-**Ficha conceptual (las 5 preguntas clave para Motores paso a paso (Stepper): micropasos y resonancia):**
+### Marco teórico
 
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de control de velocidad y par de motores mediante VFD, servo y FOC centrada en **Motores paso a paso (Stepper): micropasos y resonancia**. |
-| **Para qué sirve** | Para posicionar y regular cargas mecánicas industriales con respuesta dinámica precisa dentro del flujo de Motores paso a paso (Stepper): micropasos y resonancia. |
-| **De dónde sale** | Surge de las transformadas Clarke/Park y la electrónica de potencia aplicada. |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Motores paso a paso (Stepper): micropasos y resonancia** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: comprueba límites de corriente, rampa de par y lazo de velocidad. |
+#### 1. Ángulo de paso y micropasos (*microstepping*)
+Un motor paso a paso híbrido estándar tiene \(N_r = 50\) dientes en el rotor y \(200\) pasos completos por revolución (\(\theta_{\text{paso}} = 360^\circ / 200 = 1{,}8^\circ\)). Al alimentar las dos fases \(A\) y \(B\) con corrientes sinusoidales en cuadratura (\(I_A = I_n\cos\theta_e\), \(I_B = I_n\sin\theta_e\)) divididas en \(M\) micropasos por paso completo:
 
+$$\text{Pasos/rev} = 200 \cdot M, \qquad n_{\text{rpm}} = \frac{f_{\text{step}}}{200 \cdot M} \cdot 60$$
 
-### Tema 1: Motores paso a paso (Stepper): micropasos y resonancia · Aplicación · 2 h
+> **Advertencia sobre par en micropasos:** El micropaso suaviza el movimiento y reduce la vibración, pero **no multiplica el par incremental**. Cada micropaso genera solo una fracción del par de retención \(T_{\text{hold}}\):
+> $$T_{\text{inc}} = T_{\text{hold}} \sin\left(\frac{\pi}{2 M}\right)$$
+> Si el par resistente supera el umbral de un paso completo (\(90^\circ\) eléctricos), el motor salta \(4\) pasos completos de golpe (**pérdida de pasos**).
 
-Control en lazo abierto por pulsos DIR/STEP, drivers de corriente constante y pérdida de pasos.
+#### 2. Driver *chopper* y límite de velocidad (\(L/R\))
+Cada fase del motor es un circuito \(RL\) con constante de tiempo \(\tau = L/R\). A alta velocidad, el tiempo por paso es muy corto y la inductancia \(L\) frena la subida de corriente. Un driver *chopper* aplica una tensión de bus elevada \(V_{\text{bus}} \gg I_n R\) y conmuta por PWM para regular \(I_n\). El tiempo de subida de \(0\) a \(I_n\) es aproximadamente:
 
-#### Procedimiento y ejemplo resuelto paso a paso
+$$t_{\text{subida}} \approx \frac{L \, I_n}{V_{\text{bus}}}$$
 
-- **Paso 1 — Identifica el régimen de operación y las magnitudes de entrada/salida** propias de **Stepper**.
-- **Paso 2 — Aplica el modelo o norma correspondiente** verificando unidades del SI, signos y condiciones de frontera.
-- **Paso 3 — Valida el margen de seguridad:** comprueba que el resultado no viola límites de corriente, tensión, estabilidad o tiempo de ciclo.
+Cuanto mayor es \(V_{\text{bus}}\), más rápido alcanza la corriente su valor nominal y mayor par conserva el motor a altas rpm.
 
-#### Práctica guiada (predice antes de desplegar)
-Antes de abrir la solución, predice qué parámetro es el más crítico para validar **Motores paso a paso (Stepper): micropasos y resonancia** en campo o simulación.
+#### 3. Resonancia electromecánica
+El conjunto rotor–carga se comporta como un sistema masa–resorte torsional con frecuencia natural \(f_n\):
+
+$$f_n = \frac{1}{2\pi} \sqrt{\frac{N_r \, T_{\text{hold}}}{J_{\text{tot}}}}$$
+
+Cuando la frecuencia de excitación eléctrica coincide con \(f_n\) (equivalente a una frecuencia de paso completo \(f_{\text{res, paso}} = 4 f_n\)), las oscilaciones se amplifican y pueden provocar pérdida de sincronismo (**resonancia de banda media**).
+
+---
+
+### Ejemplo resuelto
+
+Un motor paso a paso de \(1{,}8^\circ\)/paso (\(200\text{ pasos/rev}\)), \(L = 3{,}2\text{ mH}\), \(R = 1{,}2\ \Omega\) e \(I_n = 2{,}5\text{ A}\) se controla mediante un driver *chopper* alimentado a \(V_{\text{bus}} = 48\text{ V}\) configurado en micropasos \(1/16\) (\(M = 16\)). Recibe pulsos a \(f_{\text{step}} = 32\text{ kHz}\). Calcula:
+a) La velocidad de giro en rpm.  
+b) La constante de tiempo natural \(\tau = L/R\) frente al tiempo de subida \(t_{\text{subida}}\) con el *chopper* de \(48\text{ V}\).
+
+**Solución paso a paso:**
+
+1. **Velocidad de giro:**
+   $$\text{Micropasos/rev} = 200 \cdot 16 = 3200\text{ micropasos/rev}$$
+   $$n = \frac{32\,000\text{ pulsos/s}}{3200\text{ pulsos/rev}} \cdot 60\text{ s/min} = 600\text{ rpm}$$
+
+2. **Constante de tiempo vs. tiempo de subida con *chopper*:**
+   $$\tau = \frac{L}{R} = \frac{3{,}2 \times 10^{-3}}{1{,}2} = 2{,}67\text{ ms}$$
+   $$t_{\text{subida}} \approx \frac{L I_n}{V_{\text{bus}}} = \frac{3{,}2 \times 10^{-3} \cdot 2{,}5}{48} = 0{,}1667\text{ ms} = 166{,}7\ \mu\text{s}$$
+
+3. **Comprobación:** A \(32\text{ kHz}\) en \(1/16\), la frecuencia de paso completo equivalente es \(32\,000/16 = 2000\text{ pasos/s}\) (\(t_{\text{paso}} = 0{,}50\text{ ms}\)). Como \(t_{\text{subida}} = 0{,}167\text{ ms} < 0{,}50\text{ ms}\), la corriente alcanza plenamente los \(2{,}5\text{ A}\) en cada paso; sin *chopper* (\(\tau = 2{,}67\text{ ms}\)), apenas subiría una fracción de su valor nominal.
+
+---
+
+### Práctica guiada (predice antes de desplegar)
+
+Si cambiamos el driver de micropaso \(1/8\) a \(1/32\) en un husillo CNC sin modificar la mecánica ni el motor, ¿mejora en un factor de \(4\) la **precisión absoluta** bajo carga pesada?
 
 <details>
 <summary>Comprobar predicción</summary>
 
-El parámetro crítico depende de la restricción física dominante en **Stepper** (estabilidad/margen, disipación térmica, relación señal-ruido o tiempo de ciclo determinista).
+**No.** Aumenta la resolución de comando (\(4\times\) más micropasos), lo que suaviza el movimiento, pero el par incremental por micropaso cae aproximadamente a la cuarta parte. Si la fricción estática supera \(T_{\text{inc}}\), el eje no se moverá en los primeros micropasos hasta acumular suficiente ángulo eléctrico, limitando la precisión real bajo carga.
 
 </details>
 
-#### Detecta el error
-Un error frecuente en **Motores paso a paso (Stepper): micropasos y resonancia** es aplicar una fórmula simplificada o ideal ignorando pérdidas reales, saturación, ruido o el tiempo de muestreo/scan.
+---
 
-### Ejercicios propuestos (con solución paso a paso)
+### Detecta el error
 
-#### Ejercicio 1 (Nivel 2 · Aplicación)
-Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Motores paso a paso (Stepper): micropasos y resonancia**.
+Un diseñador selecciona un motor paso a paso de \(2{,}0\text{ N}\cdot\text{m}\) y configura el driver a \(1/16\) de micropaso esperando que el motor tenga \(2{,}0\text{ N}\cdot\text{m}\) de par para vencer la fricción estática dentro de **un solo** micropaso. ¿Por qué se equivoca?
+
+- **Diagnóstico del error:** \(2{,}0\text{ N}\cdot\text{m}\) es el par máximo de retención a \(90^\circ\) eléctricos de deflexión (\(1\) paso completo). En un solo micropaso de \(1/16\) (\(5{,}625^\circ\) eléctricos), el par restaurador es solo \(2{,}0 \cdot \sin(5{,}625^\circ) = 0{,}196\text{ N}\cdot\text{m}\) (\(9{,}8\%\) del par nominal).
+
+---
+
+### Ejercicios propuestos
+
+#### Ejercicio 1 (Nivel 1 · Cinemática lineal con husillo)
+Un motor de \(1{,}8^\circ\)/paso en micropaso \(1/8\) acciona un husillo de bolas de paso \(p = 5{,}0\text{ mm/rev}\). Si el controlador envía pulsos a \(f_{\text{step}} = 8000\text{ Hz}\), calcula la resolución lineal por micropaso (en \(\mu\text{m}\)) y la velocidad lineal del carro (en \(\text{mm/s}\)).
 
 <details>
-<summary>Ver solución paso a paso</summary>
+<summary>Ver solución y comprobación</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Motores paso a paso (Stepper): micropasos y resonancia**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Resolución lineal:**
+  $$\text{Micropasos/rev} = 200 \cdot 8 = 1600$$
+  $$\Delta x = \frac{5{,}0\text{ mm}}{1600} = 0{,}003125\text{ mm} = 3{,}125\ \mu\text{m/micropaso}$$
+- **Velocidad lineal:**
+  $$v = \frac{8000\text{ pulsos/s}}{1600\text{ pulsos/rev}} \cdot 5{,}0\text{ mm/rev} = 5{,}0\text{ rev/s} \cdot 5{,}0\text{ mm/rev} = 25{,}0\text{ mm/s}$$
+- **Comprobación:** \(8000 \cdot 3{,}125\ \mu\text{m/s} = 25\,000\ \mu\text{m/s} = 25{,}0\text{ mm/s}\).
 
 </details>
 
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico el fundamento físico/técnico de **Motores paso a paso (Stepper): micropasos y resonancia** sin memorizar recetas? — Si fallas, relee *Marco teórico y modelo mental*.
-2. **Criterio 2:** ¿Ejecuté el procedimiento paso a paso verificando unidades y límites? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Identifiqué el error típico y su prevención? — Si fallas, repasa *Detecta el error*.
+#### Ejercicio 2 (Nivel 2 · Frecuencia de resonancia)
+Un motor paso a paso de \(N_r = 50\) dientes (\(200\text{ pasos/rev}\)) tiene par de retención \(T_{\text{hold}} = 1{,}8\text{ N}\cdot\text{m}\) y mueve una inercia total \(J_{\text{tot}} = 4{,}5 \times 10^{-5}\text{ kg}\cdot\text{m}^2\). Calcula la frecuencia natural torsional \(f_n\) (en Hz) y la velocidad crítica en rpm donde ocurre la resonancia fundamental (\(f_{\text{paso}} = 4 f_n\)).
+
+<details>
+<summary>Ver solución y comprobación</summary>
+
+- **Frecuencia natural:**
+  $$f_n = \frac{1}{2\pi}\sqrt{\frac{50 \cdot 1{,}8}{4{,}5 \times 10^{-5}}} = \frac{1}{2\pi}\sqrt{2 \times 10^6} = 225{,}1\text{ Hz}$$
+- **Velocidad crítica de resonancia:**
+  $$f_{\text{res, paso}} = 4 \cdot 225{,}1 = 900{,}3\text{ pasos/s}$$
+  $$n_{\text{res}} = \frac{900{,}3}{200} \cdot 60 = 270{,}1\text{ rpm}$$
+- **Comprobación:** Un ciclo eléctrico completo equivale a \(4\) pasos completos (\(1{,}8^\circ \times 4 = 7{,}2^\circ = 360^\circ / 50\)). A \(270{,}1\text{ rpm} = 4{,}50\text{ rev/s}\), se excitan \(4{,}50 \cdot 50 = 225{,}1\text{ ciclos/s} = f_n\).
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Par incremental en micropasos)
+Un motor con \(T_{\text{hold}} = 2{,}0\text{ N}\cdot\text{m}\) opera en micropaso \(M = 16\). Calcula el par incremental \(T_{\text{inc}}\) generado por un desplazamiento de \(1\) micropaso y el porcentaje respecto al par de retención nominal.
+
+<details>
+<summary>Ver solución y comprobación</summary>
+
+- **Ángulo eléctrico de 1 micropaso:** \(\Delta\theta_e = \frac{90^\circ}{16} = 5{,}625^\circ\) (\(\frac{\pi}{32}\text{ rad}\)).
+- **Par incremental:**
+  $$T_{\text{inc}} = 2{,}0 \sin\left(\frac{\pi}{32}\right) = 2{,}0 \cdot 0{,}09802 = 0{,}1960\text{ N}\cdot\text{m}$$
+- **Porcentaje respecto a \(T_{\text{hold}}\):** \(\frac{0{,}1960}{2{,}0} \times 100\% = 9{,}80\%\).
+- **Comprobación:** Para ángulos pequeños, \(\sin(\pi/32) \approx \pi/32 = 0{,}09817\), que coincide con \(9{,}8\%\).
+
+</details>
+
+---
+
+### Resumen de fórmulas
+
+| Magnitud | Ecuación | Notas |
+|---|---|---|
+| Velocidad angular | \(n = \dfrac{f_{\text{step}}}{N_{\text{pasos}} \cdot M} \cdot 60\) | \(M\) = factor de micropaso |
+| Tiempo de subida *chopper* | \(t_{\text{subida}} \approx \dfrac{L I_n}{V_{\text{bus}}}\) | \(V_{\text{bus}} \gg I_n R\) |
+| Frecuencia de resonancia | \(f_n = \dfrac{1}{2\pi}\sqrt{\dfrac{N_r T_{\text{hold}}}{J_{\text{tot}}}}\) | Resonancia en \(f_{\text{paso}} = 4 f_n\) |
+| Par incremental micropaso | \(T_{\text{inc}} = T_{\text{hold}} \sin\left(\dfrac{\pi}{2M}\right)\) | Limita precisión bajo carga |
+
+### Bibliografía
+- Kenjo, T. & Sugawara, A. *Stepping Motors and Their Microprocessor Controls* (2.ª ed.).
+- Acarnley, P. *Stepping Motors: A Guide to Theory and Practice* (4.ª ed.).
 
 #### Puente al siguiente módulo
-Con **Motores paso a paso (Stepper): micropasos y resonancia** consolidado, avanzas al siguiente eslabón de la ruta.
+Los motores paso a paso operan en lazo abierto y son ideales para bajas potencias de posicionamiento. Para potencias medias y altas con motores de inducción trifásicos, el [Módulo 3: Variadores de frecuencia (VFD): control escalar V/f constante](/curso/accionamientos-electricos/3) introduce el control de velocidad manteniendo el flujo magnético constante.

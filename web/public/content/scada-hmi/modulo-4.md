@@ -2,65 +2,121 @@
 
 **Objetivo:** Compresión por banda muerta (*Swinging Door*), retención y auditoría regulatoria.
 
+### Tema 1: Historiadores de series temporales y trazabilidad de lotes · Integración · 2,0 h
+
 #### Problema de apertura
-En una aplicación real de **Historiadores**, ¿qué criterio técnico o ecuación física determina que el diseño funcione sin fallos ni sobredimensionamientos?
+Una planta farmacéutica muestrea **1000 tags analógicos a \(1\,\text{Hz}\)** (\(12\,\text{bytes}\) por muestra: `8B timestamp + 4B float32`). Si guarda cada punto sin comprimir en una base de datos SQL estándar, en un año acumularía cientos de gigabytes con consultas lentísimas. ¿Cuánto almacenamiento diario consume sin compresión y cómo logra un **historiador industrial** reducir ese volumen un \(85\,\%\) sin perder la forma de la curva?
 
 #### Marco teórico y modelo mental
-En **Historiadores de series temporales y trazabilidad de lotes**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Compresión por banda muerta (*Swinging Door*), retención y auditoría regulatoria.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
-**Ficha conceptual (las 5 preguntas clave para Historiadores de series temporales y trazabilidad de lotes):**
+##### 1. Por qué un Historiador supera a SQL relacional para series temporales
+Las bases de datos relacionales (MySQL, PostgreSQL sin extensiones) indexan filas pensadas para transacciones bancarias, no para millones de lecturas de sensores por minuto. Un **historiador de procesos** (OSIsoft PI, InfluxDB, TimescaleDB, Canary) optimiza la escritura secuencial por tiempo y aplica **dos etapas de compresión con pérdida acotada**:
 
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de supervisión centralizada, historiadores, alarmas ISA-18.2 y KPIs (OEE) centrada en **Historiadores de series temporales y trazabilidad de lotes**. |
-| **Para qué sirve** | Para dar visibilidad operativa segura y trazabilidad de planta en tiempo real dentro del flujo de Historiadores de series temporales y trazabilidad de lotes. |
-| **De dónde sale** | Surge de la ergonomía operativa ISA-101 y adquisición vía OPC-UA/Modbus. |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Historiadores de series temporales y trazabilidad de lotes** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica gestión de alarmas sin inundación y cálculo exacto de OEE. |
+1. **Filtro de Excepción (*Exception Reporting / Deadband* en el colector):** Descarta muestras sucesivas que no difieren más de \(\pm \Delta_{\text{exc}}\) respecto al último valor reportado (elimina ruido blanco en estado estacionario).
+2. **Compresión *Swinging Door Trending* (SDT) en el servidor:** A partir del último punto archivado \((t_0, y_0)\), traza dos pendientes límite hacia \((t_i, y_i \pm \Delta_{\text{comp}})\). Mientras los nuevos puntos queden dentro del "cono" formado por ambas puertas, no se guardan; en cuanto un punto sale del cono, **se archiva el punto anterior** (vértice del tramo lineal) y se abre un nuevo cono.
 
+```mermaid
+flowchart LR
+    S["Sensor 1 Hz"] -->|"Filtro Excepción (±Δ_exc)"| C["Colector / Edge"]
+    C -->|"Solo cambios significativos"| H["Historiador (Swinging Door ±Δ_comp)"]
+    H -->|"Archivo comprimido (~15%)"| D["Disco / Trazabilidad de Lotes"]
+```
 
-### Tema 1: Historiadores de series temporales y trazabilidad de lotes · Integración · 2 h
+##### 2. Trazabilidad de lotes y auditoría regulatoria (FDA 21 CFR Part 11)
+En industrias reguladas (alimentos, farma), la compresión nunca puede ocultar excursiones fuera de especificación:
+- Se fija un **`CompMax`** (tiempo máximo sin archivar aunque no haya cambios, ej. \(10\,\text{min}\)) para demostrar que el sensor seguía vivo.
+- Se registran *Audit Trails* inmutables (quién cambió qué consigna, cuándo y por qué) y sincronización horaria **NTP/PTP**.
 
-Compresión por banda muerta (*Swinging Door*), retención y auditoría regulatoria.
+#### Ejemplo resuelto paso a paso (verificado en Python)
+Calcula el volumen diario de datos del problema de apertura (**1000 tags a \(1\,\text{Hz}\)**, \(12\,\text{bytes/muestra}\)) sin compresión y con una compresión efectiva del **\(85\,\%\)** (retiene el \(15\,\%\) de las muestras):
 
-#### Procedimiento y ejemplo resuelto paso a paso
-
-- **Paso 1 — Identifica el régimen de operación y las magnitudes de entrada/salida** propias de **Historiadores**.
-- **Paso 2 — Aplica el modelo o norma correspondiente** verificando unidades del SI, signos y condiciones de frontera.
-- **Paso 3 — Valida el margen de seguridad:** comprueba que el resultado no viola límites de corriente, tensión, estabilidad o tiempo de ciclo.
+- **Paso 1 (Muestras por día):**
+  $$1000\,\text{tags} \times 86\,400\,\text{s/día} = 86\,400\,000\,\text{muestras/día}$$
+- **Paso 2 (Tamaño diario sin compresión):**
+  $$86\,400\,000 \times 12\,\text{bytes} = 1\,036\,800\,000\,\text{bytes} = 1036{,}80\,\text{MB/día} \approx 1{,}04\,\text{GB/día}$$
+- **Paso 3 (Tamaño diario con \(85\,\%\) de compresión):**
+  $$1036{,}80\,\text{MB/día} \times (1 - 0{,}85) = 1036{,}80 \times 0{,}15 = 155{,}52\,\text{MB/día}$$
+  En un año (\(365\,\text{días}\)), pasa de \(\approx 378{,}4\,\text{GB}\) a \(\approx 56{,}8\,\text{GB}\), con reconstrucción lineal exacta dentro de \(\pm \Delta_{\text{comp}}\).
 
 #### Práctica guiada (predice antes de desplegar)
-Antes de abrir la solución, predice qué parámetro es el más crítico para validar **Historiadores de series temporales y trazabilidad de lotes** en campo o simulación.
+Si configuras un *deadband* de compresión demasiado grande (\(\Delta_{\text{comp}} = 10\,^\circ\text{C}\)) en un horno cuya tolerancia de proceso es \(\pm 2\,^\circ\text{C}\), ¿qué problema ocurre al auditar un lote defectuoso?
 
 <details>
 <summary>Comprobar predicción</summary>
 
-El parámetro crítico depende de la restricción física dominante en **Historiadores** (estabilidad/margen, disipación térmica, relación señal-ruido o tiempo de ciclo determinista).
+La compresión descartaría picos o caídas de \(8\,^\circ\text{C}\) que violaron la especificación del lote, haciendo que la curva archivada parezca plana y válida. **Regla práctica:** \(\Delta_{\text{comp}}\) debe ser menor que la mitad de la tolerancia o precisión requerida del proceso (y \(\Delta_{\text{exc}} \le \frac{1}{2}\Delta_{\text{comp}}\)).
 
 </details>
 
 #### Detecta el error
-Un error frecuente en **Historiadores de series temporales y trazabilidad de lotes** es aplicar una fórmula simplificada o ideal ignorando pérdidas reales, saturación, ruido o el tiempo de muestreo/scan.
+Para ahorrar disco en un historiador, un ingeniero aplica compresión *Swinging Door* a una variable discreta booleana (`Bomba_Marcha`: `0` o `1`) y además activa interpolación lineal al graficarla. ¿Qué muestra el gráfico entre el instante en que la bomba estuvo apagada (\(0\)) y el instante en que arrancó (\(1\))?
+
+<details>
+<summary>Ver diagnóstico del error</summary>
+
+La interpolación lineal dibujará una **rampa diagonal** (\(0 \rightarrow 0{,}5 \rightarrow 1\)) como si la bomba hubiera estado al \(50\,\%\), lo cual es físicamente falso para un estado discreto. Las variables booleanas o enteras de estado deben almacenarse con **compresión desactivada (solo cambio de estado)** y graficarse en modo **escalón (*step / stepped*)**.
+
+</details>
+
+---
 
 ### Ejercicios propuestos (con solución paso a paso)
 
-#### Ejercicio 1 (Nivel 2 · Aplicación)
-Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Historiadores de series temporales y trazabilidad de lotes**.
+#### Ejercicio 1 (Nivel 1 · Básico)
+Explica la diferencia entre el parámetro `Exception Deadband` (en la interfaz/colector) y `Compression Deadband` (*Swinging Door* en el servidor historiador).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Historiadores de series temporales y trazabilidad de lotes**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** El cálculo diferencial e integral modela tasas de cambio instantáneas y acumulación continua. Para resolver límites indeterminados se factoriza o aplica L'Hôpital; en integrales se busca una antiderivada por sustitución o partes; en EDOs se separa o usa ecuación característica.
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Deriva la antiderivada hallada o sustituye la función solución en la EDO original para verificar la identidad.
+- **`Exception Deadband`:** Filtra en el origen (borde/PLC) para no enviar por red muestras que están dentro de una banda plana respecto al último valor enviado.
+- **`Compression Deadband` (*Swinging Door*):** Filtra en el historiador analizando la **pendiente** de tres o más puntos para conservar únicamente los puntos de inflexión de la tendencia lineal.
 
 </details>
 
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico el fundamento físico/técnico de **Historiadores de series temporales y trazabilidad de lotes** sin memorizar recetas? — Si fallas, relee *Marco teórico y modelo mental*.
-2. **Criterio 2:** ¿Ejecuté el procedimiento paso a paso verificando unidades y límites? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Identifiqué el error típico y su prevención? — Si fallas, repasa *Detecta el error*.
+#### Ejercicio 2 (Nivel 2 · Aplicación)
+Una línea de envasado tiene 400 tags muestreados a \(2\,\text{Hz}\) (\(12\,\text{bytes/muestra}\)). Si el algoritmo *Swinging Door* logra una razón de compresión del \(80\,\%\) (conserva el \(20\,\%\)), calcula cuántos **MB por día** y cuántos **GB en 180 días** requiere el historiador.
 
-#### Puente al siguiente módulo
-Con **Historiadores de series temporales y trazabilidad de lotes** consolidado, avanzas al siguiente eslabón de la ruta.
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Muestras brutas/día: \(400 \times 2\,\text{Hz} \times 86\,400\,\text{s} = 69\,120\,000\,\text{muestras/día}\).
+2. Bytes brutos/día: \(69\,120\,000 \times 12 = 829\,440\,000\,\text{bytes} = 829{,}44\,\text{MB/día}\).
+3. Con \(80\,\%\) de compresión (retiene \(20\,\%\)):
+   $$829{,}44 \times 0{,}20 = 165{,}888\,\text{MB/día}$$
+4. En 180 días:
+   $$165{,}888\,\text{MB/día} \times 180 = 29\,859{,}84\,\text{MB} \approx 29{,}86\,\text{GB}$$
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Integración)
+Implementa en Python un filtro simple de **banda muerta (*Exception Reporting*)** con `CompMax = 60 s` sobre una lista de lecturas `(t, valor)` y comprueba cuántas muestras se descartan en una señal estable con ruido de \(\pm 0{,}2\) usando `deadband = 0.5`.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+```python
+def filtrar_excepcion(muestras, deadband=0.5, comp_max=60.0):
+    archivadas = []
+    ultimo_t, ultimo_v = None, None
+    for t, v in muestras:
+        if ultimo_v is None or abs(v - ultimo_v) > deadband or (t - ultimo_t) >= comp_max:
+            archivadas.append((t, v))
+            ultimo_t, ultimo_v = t, v
+    return archivadas
+
+datos = [(0, 50.0), (1, 50.1), (2, 49.9), (3, 50.2), (4, 52.0), (65, 52.1)]
+print(filtrar_excepcion(datos))
+# Conserva (0, 50.0), (4, 52.0) por cambio > 0.5, y (65, 52.1) por CompMax >= 60s
+```
+
+</details>
+
+---
+
+### Resumen de fórmulas y criterios
+- **Tamaño bruto diario:** \(\text{Bytes/día} = N_{\text{tags}} \times f_{\text{muestreo}} \times 86\,400 \times \text{Bytes/muestra}\).
+- **Regla de ajuste:** \(\Delta_{\text{exc}} \le \frac{1}{2}\Delta_{\text{comp}}\); señales booleanas siempre en modo **escalón (*stepped*)**.
+
+### Bibliografía
+- Bristol, E. H. (1990). *Swinging Door Trending: Adaptive Trend Recording?*. ISA National Conference Proceedings.
+- FDA 21 CFR Part 11: *Electronic Records; Electronic Signatures*.

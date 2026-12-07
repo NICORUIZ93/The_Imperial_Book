@@ -7,72 +7,135 @@
 
 **Objetivo:** Módulo 0 de orientación y diagnóstico sobre PLCs y redes Modbus/OPC-UA.
 
-#### Problema de apertura
-En una aplicación real de **Orientación**, ¿qué criterio técnico o ecuación física determina que el diseño funcione sin fallos ni sobredimensionamientos?
-
-#### Marco teórico y modelo mental
-En **Orientación y Puerta de Entrada**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Módulo 0 de orientación y diagnóstico sobre PLCs y redes Modbus/OPC-UA.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
-
-**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de supervisión centralizada, historiadores, alarmas ISA-18.2 y KPIs (OEE) centrada en **Orientación y Puerta de Entrada**. |
-| **Para qué sirve** | Para dar visibilidad operativa segura y trazabilidad de planta en tiempo real dentro del flujo de Orientación y Puerta de Entrada. |
-| **De dónde sale** | Surge de la ergonomía operativa ISA-101 y adquisición vía OPC-UA/Modbus. |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Orientación y Puerta de Entrada** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica gestión de alarmas sin inundación y cálculo exacto de OEE. |
-
-
-### Instalación del entorno desde cero (Windows, macOS y Linux)
-- **Windows:** Python 3 / OpenPLC Editor / simulador SCADA web según el módulo.
-- **macOS:** Python 3 (`brew install python`) y simuladores en navegador/Docker.
-- **Linux:** `sudo apt install python3` y herramientas abiertas de simulación.
-
 ### Tema 1: Orientación y Puerta de Entrada · Fundamentos · 0,5 h
 
-Módulo 0 de orientación y diagnóstico sobre PLCs y redes Modbus/OPC-UA.
+Un sistema SCADA mal diseñado satura la red con sondeos innecesarios, encandila al operador con tuberías en 3D llenas de colores chillones y genera cientos de alarmas por hora que nadie lee. Este curso te enseña a construir supervisión industrial profesional bajo las normas **ISA-101** (diseño HMI de alto rendimiento), **ISA-18.2** (gestión de alarmas), **historiadores con compresión**, cálculo riguroso de **OEE** e integración final con **OPC-UA / Modbus**.
 
-#### Procedimiento y ejemplo resuelto paso a paso
+#### Mapa del curso
 
-1. Verifica tus respuestas del diagnóstico inicial de 10 preguntas sobre los prerrequisitos declarados antes de pasar al Módulo 1.
+| Módulo | Título | Nivel | Duración | Entregable / Habilidad clave |
+|---|---|---|---|---|
+| **M0** | Orientación y Puerta de Entrada | Fundamentos | 0,5 h | Diagnóstico de prerrequisitos y entorno Python/SCADA |
+| **M1** | Arquitectura SCADA vs HMI local: tags, drivers y polling | Fundamentos | 2,0 h | Cálculo de ancho de banda: *polling* vs reporte por excepción |
+| **M2** | Diseño HMI de alto rendimiento (Norma ISA-101) | Aplicación | 2,0 h | Jerarquía Nivel 1–4, fondo gris neutro y color reservado |
+| **M3** | Gestión de alarmas industriales sin fatiga (Norma ISA-18.2) | Aplicación | 2,0 h | Tasa de inundación (*flood rate*), *deadband* y *chattering* |
+| **M4** | Historiadores de series temporales y trazabilidad de lotes | Integración | 2,0 h | Compresión por banda muerta (*Swinging Door*) y retención |
+| **M5** | KPIs de producción: cálculo de OEE (Disponibilidad × Rendimiento × Calidad) | Integración | 2,0 h | Las 6 grandes pérdidas y cálculo exacto de OEE |
+| **M6** | Proyecto integrador: pantalla SCADA completa con alarmas y OEE | Experto | 2,5 h | Arquitectura Nivel 1–2 conectada por OPC-UA/Modbus en Python |
 
-- **Paso 1 — Identifica el régimen de operación y las magnitudes de entrada/salida** propias de **Orientación**.
-- **Paso 2 — Aplica el modelo o norma correspondiente** verificando unidades del SI, signos y condiciones de frontera.
-- **Paso 3 — Valida el margen de seguridad:** comprueba que el resultado no viola límites de corriente, tensión, estabilidad o tiempo de ciclo.
+```mermaid
+flowchart LR
+    M0["M0: Diagnóstico"] --> M1["M1: Tags y Polling"]
+    M1 --> M2["M2: HMI ISA-101"]
+    M2 --> M3["M3: Alarmas ISA-18.2"]
+    M3 --> M4["M4: Historiadores"]
+    M4 --> M5["M5: KPIs y OEE"]
+    M5 --> M6["M6: Proyecto SCADA"]
+```
 
-#### Práctica guiada (predice antes de desplegar)
-Antes de abrir la solución, predice qué parámetro es el más crítico para validar **Orientación y Puerta de Entrada** en campo o simulación.
+#### Instalación del entorno de laboratorio (Python y Orange Pi / Simulación)
 
+Para probar adquisición de tags, lógica de alarmas, compresión de historiador y cálculo de OEE en tiempo real:
+
+- **Linux / Orange Pi:**
+  ```bash
+  sudo apt update && sudo apt install -y python3 python3-pip
+  pip3 install pymodbus asyncua
+  ```
+- **macOS:**
+  ```bash
+  brew install python
+  pip3 install pymodbus asyncua
+  ```
+- **Windows:** Instala Python 3.11+ y ejecuta en PowerShell:
+  ```powershell
+  pip install pymodbus asyncua
+  ```
+
+---
+
+### Diagnóstico inicial (8 preguntas reales)
+
+Responde estas 8 preguntas antes de comenzar el Módulo 1. Si obtienes menos de **6/8**, revisa la **ruta de retorno** indicada en cada respuesta.
+
+**1. (Scan PLC y SCADA)** Si un PLC ejecuta su ciclo de *scan* cada \(10\,\text{ms}\) y el servidor SCADA consulta sus registros cada \(1000\,\text{ms}\), ¿puede el SCADA ver un cambio de estado que dura \(100\,\text{ms}\)?
 <details>
-<summary>Comprobar predicción</summary>
+<summary>Ver respuesta y ruta de retorno</summary>
 
-El parámetro crítico depende de la restricción física dominante en **Orientación** (estabilidad/margen, disipación térmica, relación señal-ruido o tiempo de ciclo determinista).
+- **Respuesta:** **No de forma garantizada.** El SCADA muestrea a \(1\,\text{Hz}\) (\(1000\,\text{ms}\)), por lo que un evento de \(100\,\text{ms}\) puede ocurrir entre dos sondeos y pasar desapercibido. Para capturar eventos breves se requiere enclavamiento (*latch*) en el PLC o reporte por excepción con *timestamp* en origen.
+- **Ruta de retorno:** Repasa *Ciclo de scan del PLC* en `automatizacion-industrial`.
 
 </details>
 
-#### Detecta el error
-Un error frecuente en **Orientación y Puerta de Entrada** es aplicar una fórmula simplificada o ideal ignorando pérdidas reales, saturación, ruido o el tiempo de muestreo/scan.
-
-### Ejercicios propuestos (con solución paso a paso)
-
-#### Ejercicio 1 (Nivel 2 · Aplicación)
-Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Orientación y Puerta de Entrada**.
-
+**2. (Modbus TCP vs OPC-UA)** ¿Cuál de los dos protocolos incluye nativamente marca de tiempo (*SourceTimestamp*), calidad del dato (`Good`/`Bad`) y unidades de ingeniería (`°C`, `bar`)?
 <details>
-<summary>Ver solución paso a paso</summary>
+<summary>Ver respuesta y ruta de retorno</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Orientación y Puerta de Entrada**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** El cálculo diferencial e integral modela tasas de cambio instantáneas y acumulación continua. Para resolver límites indeterminados se factoriza o aplica L'Hôpital; en integrales se busca una antiderivada por sustitución o partes; en EDOs se separa o usa ecuación característica.
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Deriva la antiderivada hallada o sustituye la función solución en la EDO original para verificar la identidad.
+- **Respuesta:** **OPC-UA.** Modbus TCP solo transporta registros crudos de 16 bits sin metadatos ni calidad.
+- **Ruta de retorno:** Repasa el **Módulo 3** y el **Módulo 6** de `redes-industriales`.
 
 </details>
+
+**3. (Escalamiento analógico 4–20 mA)** Un transmisor de presión de \(0\text{–}10\,\text{bar}\) entrega \(12\,\text{mA}\) en un lazo \(4\text{–}20\,\text{mA}\). ¿Qué presión está midiendo?
+<details>
+<summary>Ver respuesta y ruta de retorno</summary>
+
+- **Respuesta:** \(12\,\text{mA}\) está exactamente a mitad de camino entre \(4\,\text{mA}\) y \(20\,\text{mA}\): \(\frac{12 - 4}{20 - 4} \times 10\,\text{bar} = 0{,}5 \times 10 = 5{,}0\,\text{bar}\).
+- **Ruta de retorno:** Repasa *Lazos 4–20 mA y escalamiento* en `automatizacion-industrial`.
+
+</details>
+
+**4. (Puerto Modbus TCP y Holding Registers)** ¿En qué puerto TCP escucha un servidor Modbus TCP estándar y qué código de función se usa para leer múltiples *Holding Registers*?
+<details>
+<summary>Ver respuesta y ruta de retorno</summary>
+
+- **Respuesta:** Puerto **TCP 502** y código de función **`FC03`** (*Read Holding Registers*).
+- **Ruta de retorno:** Repasa los **Módulos 2 y 3** de `redes-industriales`.
+
+</details>
+
+**5. (Endianness `float32`)** Si lees dos registros de 16 bits (`0x4248` y `0x0000`) por Modbus TCP y el fabricante usa Big-Endian puro (`ABCD`), ¿qué representa la combinación?
+<details>
+<summary>Ver respuesta y ruta de retorno</summary>
+
+- **Respuesta:** Un número en coma flotante IEEE 754 de 32 bits (`0x42480000` \(= 50{,}0\)).
+- **Ruta de retorno:** Repasa *Modbus TCP y endianness* en el **Módulo 3** de `redes-industriales`.
+
+</details>
+
+**6. (Detección de falla segura)** En un lazo \(4\text{–}20\,\text{mA}\), el PLC lee \(0{,}2\,\text{mA}\). ¿Qué debe mostrar el SCADA al operador?
+<details>
+<summary>Ver respuesta y ruta de retorno</summary>
+
+- **Respuesta:** Una indicación de **falla de sensor / lazo abierto (`Bad` / rotura de hilo)**, nunca un valor numérico engañoso como `0.0 bar` o `-25%`.
+- **Ruta de retorno:** Repasa *Diagnóstico de lazos de corriente* en `automatizacion-industrial`.
+
+</details>
+
+**7. (Porcentajes de tiempo)** Un turno de trabajo dura \(8\,\text{horas}\) (\(480\,\text{min}\)), pero tiene \(30\,\text{min}\) de parada programada para almuerzo. ¿Cuál es el tiempo planificado de producción?
+<details>
+<summary>Ver respuesta y ruta de retorno</summary>
+
+- **Respuesta:** \(480\,\text{min} - 30\,\text{min} = 450\,\text{min}\). Las paradas programadas se restan antes de calcular la Disponibilidad en OEE (se profundiza en el **Módulo 5**).
+- **Ruta de retorno:** Ningún prerrequisito externo; se consolida en el **Módulo 5**.
+
+</details>
+
+**8. (Segmentación OT/IT)** ¿Debe el servidor SCADA de Nivel 2 conectarse directamente a Internet para enviar correos o reportes a gerencia?
+<details>
+<summary>Ver respuesta y ruta de retorno</summary>
+
+- **Respuesta:** **No.** Todo intercambio entre Nivel 2/3 (OT) y Nivel 4/Nube (IT) debe cruzar una **DMZ Industrial (Nivel 3.5)** mediante servidores espejo o pasarelas.
+- **Ruta de retorno:** Repasa *Modelo Purdue y DMZ* en el **Módulo 7** de `redes-industriales`.
+
+</details>
+
+---
 
 ### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico el fundamento físico/técnico de **Orientación y Puerta de Entrada** sin memorizar recetas? — Si fallas, relee *Marco teórico y modelo mental*.
-2. **Criterio 2:** ¿Ejecuté el procedimiento paso a paso verificando unidades y límites? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Identifiqué el error típico y su prevención? — Si fallas, repasa *Detecta el error*.
+1. **¿Obtuviste 6/8 o más?** Avanza directamente al **Módulo 1**.
+2. **¿Fallaste preguntas de protocolos (2, 4, 5, 8)?** Repasa `redes-industriales` (en especial Módulos 3, 6 y 7).
+3. **¿Fallaste preguntas de lazos 4–20 mA o scan (1, 3, 6)?** Repasa `automatizacion-industrial`.
 
 #### Puente al siguiente módulo
-Con **Orientación y Puerta de Entrada** consolidado, avanzas al siguiente eslabón de la ruta.
+Con los prerrequisitos validados, en el **Módulo 1** dimensionarás la comunicación entre PLCs y servidores SCADA comparando *polling* cíclico frente a reporte por excepción.

@@ -1,53 +1,13 @@
 {
   "accionamientos-electricos": {
-    "0": [
-      {
-        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
-        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
-      }
-    ],
-    "1": [
-      {
-        "title": "Dinámica de cargas mecánicas: par constante, cuadrático y potencia constante",
-        "fragment": "tema-1-dinamica-de-cargas-mecanicas-par-constante-cuadratico-y-potencia-constante"
-      }
-    ],
-    "2": [
-      {
-        "title": "Motores paso a paso (Stepper): micropasos y resonancia",
-        "fragment": "tema-1-motores-paso-a-paso-stepper-micropasos-y-resonancia"
-      }
-    ],
-    "3": [
-      {
-        "title": "Variadores de frecuencia (VFD): control escalar V/f constante · Aplicación · 2,5 h",
-        "fragment": "tema-1-variadores-de-frecuencia-vfd-control-escalar-v-f-constante-aplicacion-2-5-h"
-      }
-    ],
-    "4": [
-      {
-        "title": "Transformadas de Clarke (αβ) y Park (dq0) para motores AC · Integración · 2,5 h",
-        "fragment": "tema-1-transformadas-de-clarke-y-park-dq0-para-motores-ac-integracion-2-5-h"
-      }
-    ],
-    "5": [
-      {
-        "title": "Control Vectorial Orientado al Campo (FOC) en PMSM e inducción · Experto · 2,5 h",
-        "fragment": "tema-1-control-vectorial-orientado-al-campo-foc-en-pmsm-e-induccion-experto-2-5-h"
-      }
-    ],
-    "6": [
-      {
-        "title": "Sensores de posición (Encoders, Resolvers) y control Sensorless",
-        "fragment": "tema-1-sensores-de-posicion-encoders-resolvers-y-control-sensorless"
-      }
-    ],
-    "7": [
-      {
-        "title": "Dimensionamiento, protecciones y puesta en marcha de un accionamiento",
-        "fragment": "tema-1-dimensionamiento-protecciones-y-puesta-en-marcha-de-un-accionamiento"
-      }
-    ]
+    "0": [],
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": []
   },
   "algebra-lineal": {
     "0": [
@@ -958,66 +918,16 @@
     ]
   },
   "automatizacion-industrial": {
-    "0": [
-      {
-        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
-        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
-      }
-    ],
-    "1": [
-      {
-        "title": "Arquitectura hardware de un PLC y el ciclo de Scan",
-        "fragment": "tema-1-arquitectura-hardware-de-un-plc-y-el-ciclo-de-scan"
-      }
-    ],
-    "2": [
-      {
-        "title": "Lenguaje Ladder (LD): contactos, bobinas, enclavamiento y flancos · Fundamentos · 2,5 h",
-        "fragment": "tema-1-lenguaje-ladder-ld-contactos-bobinas-enclavamiento-y-flancos-fundamentos-2-5-h"
-      }
-    ],
-    "3": [
-      {
-        "title": "Temporizadores (TON, TOF, TP) y Contadores (CTU, CTD)",
-        "fragment": "tema-1-temporizadores-ton-tof-tp-y-contadores-ctu-ctd"
-      }
-    ],
-    "4": [
-      {
-        "title": "Metodología GRAFCET / SFC para secuencias industriales · Aplicación · 2,5 h",
-        "fragment": "tema-1-metodologia-grafcet-sfc-para-secuencias-industriales-aplicacion-2-5-h"
-      }
-    ],
-    "5": [
-      {
-        "title": "Texto Estructurado (ST): estructuras, bucles y funciones",
-        "fragment": "tema-1-texto-estructurado-st-estructuras-bucles-y-funciones"
-      }
-    ],
-    "6": [
-      {
-        "title": "Procesamiento de entradas/salidas analógicas (escalado NORM_X/SCALE_X)",
-        "fragment": "tema-1-procesamiento-de-entradas-salidas-analogicas-escalado-norm-x-scale-x"
-      }
-    ],
-    "7": [
-      {
-        "title": "Bloques PID industriales en PLC y modo Manual/Automático (Bumpless) · Experto · 2,5 h",
-        "fragment": "tema-1-bloques-pid-industriales-en-plc-y-modo-manual-automatico-bumpless-experto-2-5-h"
-      }
-    ],
-    "8": [
-      {
-        "title": "Seguridad funcional básica: relés de seguridad, paros y enclavamientos",
-        "fragment": "tema-1-seguridad-funcional-basica-reles-de-seguridad-paros-y-enclavamientos"
-      }
-    ],
-    "9": [
-      {
-        "title": "Proyecto integrador: planta embotelladora o estación de bombeo automatizada · Experto · 2,5 h",
-        "fragment": "tema-1-proyecto-integrador-planta-embotelladora-o-estacion-de-bombeo-automatizada-experto-2-5-h"
-      }
-    ]
+    "0": [],
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": []
   },
   "calculo": {
     "0": [
@@ -3518,66 +3428,16 @@
     ]
   },
   "electronica-potencia": {
-    "0": [
-      {
-        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
-        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
-      }
-    ],
-    "1": [
-      {
-        "title": "Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN",
-        "fragment": "tema-1-semiconductores-de-potencia-diodos-rapidos-mosfet-igbt-y-sic-gan"
-      }
-    ],
-    "2": [
-      {
-        "title": "Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)",
-        "fragment": "tema-1-calculo-termico-disipadores-y-circuitos-de-disparo-gate-drivers"
-      }
-    ],
-    "3": [
-      {
-        "title": "Rectificadores no controlados y controlados (Tiristores/SCR)",
-        "fragment": "tema-1-rectificadores-no-controlados-y-controlados-tiristores-scr"
-      }
-    ],
-    "4": [
-      {
-        "title": "Convertidor DC-DC Reductor (Buck) en modo continuo y discontinuo · Aplicación · 2,5 h",
-        "fragment": "tema-1-convertidor-dc-dc-reductor-buck-en-modo-continuo-y-discontinuo-aplicacion-2-5-h"
-      }
-    ],
-    "5": [
-      {
-        "title": "Convertidor DC-DC Elevador (Boost) y Buck-Boost · Integración · 2,5 h",
-        "fragment": "tema-1-convertidor-dc-dc-elevador-boost-y-buck-boost-integracion-2-5-h"
-      }
-    ],
-    "6": [
-      {
-        "title": "Convertidores aislados: Flyback y Forward",
-        "fragment": "tema-1-convertidores-aislados-flyback-y-forward"
-      }
-    ],
-    "7": [
-      {
-        "title": "Modulación por Ancho de Pulso (PWM) y control modo voltaje/corriente",
-        "fragment": "tema-1-modulacion-por-ancho-de-pulso-pwm-y-control-modo-voltaje-corriente"
-      }
-    ],
-    "8": [
-      {
-        "title": "Inversores monofásicos y trifásicos (SPWM y SVPWM) · Experto · 2,5 h",
-        "fragment": "tema-1-inversores-monofasicos-y-trifasicos-spwm-y-svpwm-experto-2-5-h"
-      }
-    ],
-    "9": [
-      {
-        "title": "Proyecto integrador: etapa Buck regulada y puente inversor · Experto · 2,5 h",
-        "fragment": "tema-1-proyecto-integrador-etapa-buck-regulada-y-puente-inversor-experto-2-5-h"
-      }
-    ]
+    "0": [],
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": []
   },
   "escritura-tecnica": {
     "0": [
@@ -4598,48 +4458,13 @@
     ]
   },
   "instrumentacion-industrial": {
-    "0": [
-      {
-        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
-        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
-      }
-    ],
-    "1": [
-      {
-        "title": "Estándar 4-20 mA: por qué corriente y cero vivo",
-        "fragment": "tema-1-estandar-4-20-ma-por-que-corriente-y-cero-vivo"
-      }
-    ],
-    "2": [
-      {
-        "title": "Medición de temperatura: RTD (Pt100), Termopares y compensación de unión fría",
-        "fragment": "tema-1-medicion-de-temperatura-rtd-pt100-termopares-y-compensacion-de-union-fria"
-      }
-    ],
-    "3": [
-      {
-        "title": "Medición de presión, nivel y caudal (DP, Coriolis, ultrasónico)",
-        "fragment": "tema-1-medicion-de-presion-nivel-y-caudal-dp-coriolis-ultrasonico"
-      }
-    ],
-    "4": [
-      {
-        "title": "Válvulas de control, actuadores neumáticos e I/P (4-20 mA a 3-15 psi)",
-        "fragment": "tema-1-valvulas-de-control-actuadores-neumaticos-e-i-p-4-20-ma-a-3-15-psi"
-      }
-    ],
-    "5": [
-      {
-        "title": "Lectura de diagramas P&ID (Norma ISA-5.1) y protocolo HART",
-        "fragment": "tema-1-lectura-de-diagramas-p-id-norma-isa-5-1-y-protocolo-hart"
-      }
-    ],
-    "6": [
-      {
-        "title": "Calibración de transmisores: cero, span, histéresis e incertidumbre",
-        "fragment": "tema-1-calibracion-de-transmisores-cero-span-histeresis-e-incertidumbre"
-      }
-    ]
+    "0": [],
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
   },
   "ios": {
     "0": [
@@ -6366,60 +6191,15 @@
     ]
   },
   "maquinas-electricas": {
-    "0": [
-      {
-        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
-        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
-      }
-    ],
-    "1": [
-      {
-        "title": "Circuitos magnéticos, histéresis y pérdidas en el núcleo",
-        "fragment": "tema-1-circuitos-magneticos-histeresis-y-perdidas-en-el-nucleo"
-      }
-    ],
-    "2": [
-      {
-        "title": "Transformador monofásico ideal y real (circuito equivalente) · Aplicación · 2,5 h",
-        "fragment": "tema-1-transformador-monofasico-ideal-y-real-circuito-equivalente-aplicacion-2-5-h"
-      }
-    ],
-    "3": [
-      {
-        "title": "Transformadores trifásicos, grupos de conexión y autotransformadores",
-        "fragment": "tema-1-transformadores-trifasicos-grupos-de-conexion-y-autotransformadores"
-      }
-    ],
-    "4": [
-      {
-        "title": "Principios de conversión electromecánica (par y fuerza contra-FEM)",
-        "fragment": "tema-1-principios-de-conversion-electromecanica-par-y-fuerza-contra-fem"
-      }
-    ],
-    "5": [
-      {
-        "title": "Máquinas de corriente continua (DC): derivación, serie e imán permanente · Integración · 2,5 h",
-        "fragment": "tema-1-maquinas-de-corriente-continua-dc-derivacion-serie-e-iman-permanente-integracion-2-5-h"
-      }
-    ],
-    "6": [
-      {
-        "title": "Motor de inducción trifásico: deslizamiento y circuito equivalente · Integración · 2,5 h",
-        "fragment": "tema-1-motor-de-induccion-trifasico-deslizamiento-y-circuito-equivalente-integracion-2-5-h"
-      }
-    ],
-    "7": [
-      {
-        "title": "Arranque, frenado y curvas par-velocidad de motores de inducción",
-        "fragment": "tema-1-arranque-frenado-y-curvas-par-velocidad-de-motores-de-induccion"
-      }
-    ],
-    "8": [
-      {
-        "title": "Máquina síncrona (generadores y motores de imán permanente PMSM)",
-        "fragment": "tema-1-maquina-sincrona-generadores-y-motores-de-iman-permanente-pmsm"
-      }
-    ]
+    "0": [],
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [],
+    "8": []
   },
   "matematicas-base": {
     "0": [
@@ -7978,14 +7758,14 @@
     ],
     "3": [
       {
-        "title": "Modbus TCP: encapsulación Ethernet y mapeo de registros",
-        "fragment": "tema-1-modbus-tcp-encapsulacion-ethernet-y-mapeo-de-registros"
+        "title": "Modbus TCP: encapsulación Ethernet y mapeo de registros · Aplicación · 2,0 h",
+        "fragment": "tema-1-modbus-tcp-encapsulacion-ethernet-y-mapeo-de-registros-aplicacion-2-0-h"
       }
     ],
     "4": [
       {
-        "title": "Bus CAN y CANopen en maquinaria móvil y robótica",
-        "fragment": "tema-1-bus-can-y-canopen-en-maquinaria-movil-y-robotica"
+        "title": "Bus CAN y CANopen en maquinaria móvil y robótica · Integración · 2,0 h",
+        "fragment": "tema-1-bus-can-y-canopen-en-maquinaria-movil-y-robotica-integracion-2-0-h"
       }
     ],
     "5": [
@@ -7996,14 +7776,14 @@
     ],
     "6": [
       {
-        "title": "OPC-UA: modelado semántico de datos y seguridad OT",
-        "fragment": "tema-1-opc-ua-modelado-semantico-de-datos-y-seguridad-ot"
+        "title": "OPC-UA: modelado semántico de datos y seguridad OT · Experto · 2,0 h",
+        "fragment": "tema-1-opc-ua-modelado-semantico-de-datos-y-seguridad-ot-experto-2-0-h"
       }
     ],
     "7": [
       {
-        "title": "Segmentación OT/IT y diagnóstico de tráfico industrial",
-        "fragment": "tema-1-segmentacion-ot-it-y-diagnostico-de-trafico-industrial"
+        "title": "Segmentación OT/IT y diagnóstico de tráfico industrial · Experto · 2,0 h",
+        "fragment": "tema-1-segmentacion-ot-it-y-diagnostico-de-trafico-industrial-experto-2-0-h"
       }
     ]
   },
@@ -8016,32 +7796,32 @@
     ],
     "1": [
       {
-        "title": "Arquitectura SCADA vs HMI local: tags, drivers y polling",
-        "fragment": "tema-1-arquitectura-scada-vs-hmi-local-tags-drivers-y-polling"
+        "title": "Arquitectura SCADA vs HMI local: tags, drivers y polling · Fundamentos · 2,0 h",
+        "fragment": "tema-1-arquitectura-scada-vs-hmi-local-tags-drivers-y-polling-fundamentos-2-0-h"
       }
     ],
     "2": [
       {
-        "title": "Diseño HMI de alto rendimiento (Norma ISA-101)",
-        "fragment": "tema-1-diseno-hmi-de-alto-rendimiento-norma-isa-101"
+        "title": "Diseño HMI de alto rendimiento (Norma ISA-101) · Aplicación · 2,0 h",
+        "fragment": "tema-1-diseno-hmi-de-alto-rendimiento-norma-isa-101-aplicacion-2-0-h"
       }
     ],
     "3": [
       {
-        "title": "Gestión de alarmas industriales sin fatiga (Norma ISA-18.2)",
-        "fragment": "tema-1-gestion-de-alarmas-industriales-sin-fatiga-norma-isa-18-2"
+        "title": "Gestión de alarmas industriales sin fatiga (Norma ISA-18.2) · Aplicación · 2,0 h",
+        "fragment": "tema-1-gestion-de-alarmas-industriales-sin-fatiga-norma-isa-18-2-aplicacion-2-0-h"
       }
     ],
     "4": [
       {
-        "title": "Historiadores de series temporales y trazabilidad de lotes",
-        "fragment": "tema-1-historiadores-de-series-temporales-y-trazabilidad-de-lotes"
+        "title": "Historiadores de series temporales y trazabilidad de lotes · Integración · 2,0 h",
+        "fragment": "tema-1-historiadores-de-series-temporales-y-trazabilidad-de-lotes-integracion-2-0-h"
       }
     ],
     "5": [
       {
-        "title": "KPIs de producción: cálculo de OEE (Disponibilidad × Rendimiento × Calidad)",
-        "fragment": "tema-1-kpis-de-produccion-calculo-de-oee-disponibilidad-rendimiento-calidad"
+        "title": "KPIs de producción: cálculo de OEE (Disponibilidad × Rendimiento × Calidad) · Integración · 2,0 h",
+        "fragment": "tema-1-kpis-de-produccion-calculo-de-oee-disponibilidad-rendimiento-calidad-integracion-2-0-h"
       }
     ],
     "6": [

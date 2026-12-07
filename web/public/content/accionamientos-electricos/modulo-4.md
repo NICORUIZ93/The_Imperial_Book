@@ -1,66 +1,154 @@
 # Módulo 4: Transformadas de Clarke (αβ) y Park (dq0) para motores AC
 
-**Objetivo:** Desacoplamiento de corrientes trifásicas en flujo (\(I_d\)) y par (\(I_q\)).
+**Objetivo:** Transformar magnitudes trifásicas alternas \(abc\) al marco estacionario bifásico \(\alpha\beta\) (Clarke) y al marco síncrono rotativo \(dq0\) (Park), distinguiendo la convención invariante en amplitud de la invariante en potencia, para desacoplar flujo (\(I_d\)) y par (\(I_q\)).
 
 #### Problema de apertura
-En una aplicación real de **Clarke y Park**, ¿qué criterio técnico o ecuación física determina que el diseño funcione sin fallos ni sobredimensionamientos?
+Un controlador PI clásico no puede seguir sin error de fase una referencia sinusoidal de \(50\text{ Hz}\) o \(200\text{ Hz}\) en las tres fases \(i_a, i_b, i_c\). ¿Cómo logran los variadores vectoriales modernos convertir esas tres ondas senoidales acopladas en dos señales constantes en estado estacionario (\(I_d\) e \(I_q\)) que un PI controla con error cero?
 
-#### Marco teórico y modelo mental
-En **Transformadas de Clarke (αβ) y Park (dq0) para motores AC**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Desacoplamiento de corrientes trifásicas en flujo (\(I_d\)) y par (\(I_q\)).). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
+---
 
-**Ficha conceptual (las 5 preguntas clave para Transformadas de Clarke (αβ) y Park (dq0) para motores AC):**
+### Marco teórico
 
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de control de velocidad y par de motores mediante VFD, servo y FOC centrada en **Transformadas de Clarke (αβ) y Park (dq0) para motores AC**. |
-| **Para qué sirve** | Para posicionar y regular cargas mecánicas industriales con respuesta dinámica precisa dentro del flujo de Transformadas de Clarke (αβ) y Park (dq0) para motores AC. |
-| **De dónde sale** | Surge de las transformadas Clarke/Park y la electrónica de potencia aplicada. |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Transformadas de Clarke (αβ) y Park (dq0) para motores AC** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: comprueba límites de corriente, rampa de par y lazo de velocidad. |
+```mermaid
+flowchart LR
+    ABC["Corrientes abc (3 fases AC)"] -->|"Clarke (theta_e)"| AB["Marco estacionario alpha-beta (2 ejes AC)"]
+    AB -->|"Park (angulo theta_e)"| DQ["Marco rotativo dq (2 ejes DC: flujo Id y par Iq)"]
+```
 
+#### 1. Transformada de Clarke (\(abc \to \alpha\beta\))
+Proyecta un sistema trifásico balanceado (\(i_a + i_b + i_c = 0\)) sobre dos ejes estacionarios ortogonales (\(\alpha\) alineado con la fase \(a\), \(\beta\) adelantado \(90^\circ\)). En la convención **invariante en amplitud** (la más usada en DSPs de control de motores):
 
-### Tema 1: Transformadas de Clarke (αβ) y Park (dq0) para motores AC · Integración · 2,5 h
+$$\begin{bmatrix} i_\alpha \\ i_\beta \end{bmatrix} = \frac{2}{3} \begin{bmatrix} 1 & -\frac{1}{2} & -\frac{1}{2} \\ 0 & \frac{\sqrt{3}}{2} & -\frac{\sqrt{3}}{2} \end{bmatrix} \begin{bmatrix} i_a \\ i_b \\ i_c \end{bmatrix}$$
 
-Desacoplamiento de corrientes trifásicas en flujo (\(I_d\)) y par (\(I_q\)).
+Dado que \(i_c = -(i_a + i_b)\), se simplifica a solo dos mediciones de corriente:
 
-#### Procedimiento y ejemplo resuelto paso a paso
+$$i_\alpha = i_a, \qquad i_\beta = \frac{i_a + 2 i_b}{\sqrt{3}}$$
 
-- **Paso 1 — Identifica el régimen de operación y las magnitudes de entrada/salida** propias de **Clarke y Park**.
-- **Paso 2 — Aplica el modelo o norma correspondiente** verificando unidades del SI, signos y condiciones de frontera.
-- **Paso 3 — Valida el margen de seguridad:** comprueba que el resultado no viola límites de corriente, tensión, estabilidad o tiempo de ciclo.
+La **transformada inversa de Clarke** recupera las tres fases:
 
-#### Práctica guiada (predice antes de desplegar)
-Antes de abrir la solución, predice qué parámetro es el más crítico para validar **Transformadas de Clarke (αβ) y Park (dq0) para motores AC** en campo o simulación.
+$$i_a = i_\alpha, \qquad i_b = -\frac{1}{2}i_\alpha + \frac{\sqrt{3}}{2}i_\beta, \qquad i_c = -\frac{1}{2}i_\alpha - \frac{\sqrt{3}}{2}i_\beta$$
+
+*(En la convención **invariante en potencia**, el factor frontal es \(\sqrt{2/3}\) en lugar de \(2/3\), de modo que \(p = v_\alpha i_\alpha + v_\beta i_\beta\) sin el factor \(\frac{3}{2}\)).*
+
+#### 2. Transformada de Park (\(\alpha\beta \to dq\))
+Rota el marco \(\alpha\beta\) a la velocidad síncrona \(\omega_e\) siguiendo el ángulo eléctrico del flujo rotórico \(\theta_e\) (\(\text{rad}\)):
+
+$$\begin{bmatrix} i_d \\ i_q \end{bmatrix} = \begin{bmatrix} \cos\theta_e & \sin\theta_e \\ -\sin\theta_e & \cos\theta_e \end{bmatrix} \begin{bmatrix} i_\alpha \\ i_\beta \end{bmatrix}$$
+
+Y su **inversa (\(dq \to \alpha\beta\))** para generar las consignas de tensión al modulador SVPWM:
+
+$$\begin{bmatrix} v_\alpha \\ v_\beta \end{bmatrix} = \begin{bmatrix} \cos\theta_e & -\sin\theta_e \\ \sin\theta_e & \cos\theta_e \end{bmatrix} \begin{bmatrix} v_d \\ v_q \end{bmatrix}$$
+
+En régimen permanente, \(i_d\) (componente de magnetización/flujo) e \(i_q\) (componente productora de par) son **cantidades constantes (DC)**.
+
+---
+
+### Ejemplo resuelto
+
+En cierto instante, un motor trifásico equilibrado tiene corrientes \(i_a = 10{,}0\text{ A}\), \(i_b = -5{,}0\text{ A}\), \(i_c = -5{,}0\text{ A}\), y el ángulo eléctrico del rotor es \(\theta_e = 30^\circ\). Usando la convención invariante en amplitud, calcula:
+a) Las componentes \(i_\alpha\) e \(i_\beta\) (Clarke).  
+b) Las componentes \(i_d\) e \(i_q\) (Park).
+
+**Solución paso a paso:**
+
+1. **Transformada de Clarke:**
+   $$i_\alpha = i_a = 10{,}0\text{ A}$$
+   $$i_\beta = \frac{10{,}0 + 2(-5{,}0)}{\sqrt{3}} = 0{,}0\text{ A}$$
+
+2. **Transformada de Park (\(\theta_e = 30^\circ \implies \cos 30^\circ = 0{,}8660,\ \sin 30^\circ = 0{,}50\)):**
+   $$i_d = i_\alpha \cos(30^\circ) + i_\beta \sin(30^\circ) = 10{,}0 \cdot 0{,}8660 + 0 = 8{,}66\text{ A}$$
+   $$i_q = -i_\alpha \sin(30^\circ) + i_\beta \cos(30^\circ) = -10{,}0 \cdot 0{,}50 + 0 = -5{,}00\text{ A}$$
+
+3. **Comprobación de invariancia de norma:**
+   $$\sqrt{i_d^2 + i_q^2} = \sqrt{8{,}660^2 + (-5{,}00)^2} = \sqrt{75 + 25} = 10{,}0\text{ A} = \sqrt{i_\alpha^2 + i_\beta^2}$$
+
+---
+
+### Práctica guiada (predice antes de desplegar)
+
+Si un motor trifásico equilibrado gira con amplitud de corriente constante \(I_{\text{pico}} = 12\text{ A}\) y ángulo eléctrico \(\theta_e(t) = \omega_e t\), ¿qué forma de onda tienen \(i_\alpha(t)\) e \(i_\beta(t)\) frente a \(i_d(t)\) e \(i_q(t)\)?
 
 <details>
 <summary>Comprobar predicción</summary>
 
-El parámetro crítico depende de la restricción física dominante en **Clarke y Park** (estabilidad/margen, disipación térmica, relación señal-ruido o tiempo de ciclo determinista).
+- **\(i_\alpha(t)\) e \(i_\beta(t)\) son senoidales** de amplitud \(12\text{ A}\) y frecuencia \(\omega_e\), desfasadas \(90^\circ\) entre sí (porque el marco \(\alpha\beta\) está fijo en el estator).
+- **\(i_d(t)\) e \(i_q(t)\) son constantes (DC)** en régimen permanente, porque el marco \(dq\) gira sincronizado a la misma velocidad \(\omega_e\) que el vector de corriente.
 
 </details>
 
-#### Detecta el error
-Un error frecuente en **Transformadas de Clarke (αβ) y Park (dq0) para motores AC** es aplicar una fórmula simplificada o ideal ignorando pérdidas reales, saturación, ruido o el tiempo de muestreo/scan.
+---
 
-### Ejercicios propuestos (con solución paso a paso)
+### Detecta el error
 
-#### Ejercicio 1 (Nivel 2 · Aplicación)
-Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Transformadas de Clarke (αβ) y Park (dq0) para motores AC**.
+Al programar la transformada de Park en un microcontrolador, un ingeniero olvida convertir \(\theta_e\) de grados a radianes y pasa \(\theta_e = 30\) directamente a las funciones `cos()` y `sin()` de C. ¿Qué efecto tiene sobre el control del motor?
+
+- **Diagnóstico del error:** Las funciones trigonométricas estándar (`cos`, `sin` en C/Python) esperan **radianes**, no grados. Pasar `30` radianes equivale a \(\approx 1718{,}9^\circ\) (\(278{,}9^\circ\) módulo \(360^\circ\)), desorientando por completo el vector de corriente respecto al flujo del rotor y destruyendo el desacoplamiento \(I_d/I_q\).
+
+---
+
+### Ejercicios propuestos
+
+#### Ejercicio 1 (Nivel 1 · Transformada de Clarke)
+En un instante dado, las corrientes medidas en dos fases son \(i_a = 12{,}0\text{ A}\) e \(i_b = -2{,}0\text{ A}\) (sistema equilibrado sin neutro). Calcula \(i_c\), las componentes \(i_\alpha\) e \(i_\beta\) (invariante en amplitud) y la magnitud del vector espacial \(|I|\).
 
 <details>
-<summary>Ver solución paso a paso</summary>
+<summary>Ver solución y comprobación</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Transformadas de Clarke (αβ) y Park (dq0) para motores AC**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Corriente de fase \(c\):** \(i_c = -(i_a + i_b) = -(12{,}0 - 2{,}0) = -10{,}0\text{ A}\).
+- **Componentes \(\alpha\beta\):**
+  $$i_\alpha = 12{,}0\text{ A}, \qquad i_\beta = \frac{12{,}0 + 2(-2{,}0)}{\sqrt{3}} = \frac{8{,}0}{\sqrt{3}} = 4{,}62\text{ A}$$
+- **Magnitud del vector espacial:**
+  $$|I| = \sqrt{12{,}0^2 + 4{,}619^2} = 12{,}86\text{ A}$$
+- **Comprobación:** Usando la matriz completa con \(i_c = -10{,}0\text{ A}\): \(i_\beta = \frac{2}{3}\left(\frac{\sqrt{3}}{2}(-2{,}0) - \frac{\sqrt{3}}{2}(-10{,}0)\right) = \frac{1}{\sqrt{3}}(8{,}0) = 4{,}62\text{ A}\).
 
 </details>
 
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico el fundamento físico/técnico de **Transformadas de Clarke (αβ) y Park (dq0) para motores AC** sin memorizar recetas? — Si fallas, relee *Marco teórico y modelo mental*.
-2. **Criterio 2:** ¿Ejecuté el procedimiento paso a paso verificando unidades y límites? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Identifiqué el error típico y su prevención? — Si fallas, repasa *Detecta el error*.
+#### Ejercicio 2 (Nivel 2 · Transformada inversa de Park y Clarke)
+Un controlador FOC comanda \(i_d^* = 0\text{ A}\) e \(i_q^* = 16{,}0\text{ A}\) cuando el rotor está en \(\theta_e = 60^\circ\). Calcula las referencias en \(\alpha\beta\) (\(i_\alpha^*, i_\beta^*\)) y las tres corrientes de fase resultantes (\(i_a^*, i_b^*, i_c^*\)).
+
+<details>
+<summary>Ver solución y comprobación</summary>
+
+- **Park inversa (\(\theta_e = 60^\circ \implies \cos 60^\circ = 0{,}5,\ \sin 60^\circ = 0{,}8660\)):**
+  $$i_\alpha^* = 0\cos(60^\circ) - 16{,}0\sin(60^\circ) = -13{,}86\text{ A}$$
+  $$i_\beta^* = 0\sin(60^\circ) + 16{,}0\cos(60^\circ) = 8{,}00\text{ A}$$
+- **Clarke inversa:**
+  $$i_a^* = i_\alpha^* = -13{,}86\text{ A}$$
+  $$i_b^* = -\frac{1}{2}(-13{,}86) + \frac{\sqrt{3}}{2}(8{,}00) = 6{,}93 + 6{,}93 = 13{,}86\text{ A}$$
+  $$i_c^* = -\frac{1}{2}(-13{,}86) - \frac{\sqrt{3}}{2}(8{,}00) = 6{,}93 - 6{,}93 = 0{,}00\text{ A}$$
+- **Comprobación:** \(i_a^* + i_b^* + i_c^* = -13{,}86 + 13{,}86 + 0 = 0\text{ A}\), y \(\sqrt{(-13{,}86)^2 + 8{,}00^2} = 16{,}0\text{ A}\).
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Invariancia en amplitud vs. invariancia en potencia)
+Para un sistema trifásico con \(v_a = 200\text{ V}\), \(v_b = -100\text{ V}\), \(v_c = -100\text{ V}\) e \(i_a = 10\text{ A}\), \(i_b = -5\text{ A}\), \(i_c = -5\text{ A}\), calcula la potencia instantánea \(p = v_a i_a + v_b i_b + v_c i_c\) y verifica que coincide tanto en Clarke invariante en amplitud como en Clarke invariante en potencia.
+
+<details>
+<summary>Ver solución y comprobación</summary>
+
+- **En \(abc\):** \(p = 200(10) + (-100)(-5) + (-100)(-5) = 2000 + 500 + 500 = 3000\text{ W}\).
+- **Invariante en amplitud:** \(v_\alpha = 200\text{ V}\), \(v_\beta = 0\), \(i_\alpha = 10\text{ A}\), \(i_\beta = 0\):
+  $$p = \frac{3}{2}(v_\alpha i_\alpha + v_\beta i_\beta) = 1{,}5 \cdot 200 \cdot 10 = 3000\text{ W}$$
+- **Invariante en potencia (factor \(\sqrt{2/3}\), es decir \(\sqrt{3/2}\) veces la componente anterior):**
+  $$v_{\alpha,P} = \sqrt{\frac{3}{2}}\cdot 200 = 244{,}95\text{ V}, \qquad i_{\alpha,P} = \sqrt{\frac{3}{2}}\cdot 10 = 12{,}247\text{ A}$$
+  $$p = v_{\alpha,P} i_{\alpha,P} + v_{\beta,P} i_{\beta,P} = 244{,}95 \cdot 12{,}247 = 3000\text{ W}$$
+- **Comprobación:** Ambas convenciones son matemáticamente equivalentes siempre que se respete el factor \(\frac{3}{2}\) en las ecuaciones de potencia y par cuando se usa la forma invariante en amplitud.
+
+</details>
+
+---
+
+### Resumen de fórmulas
+
+| Transformada | Ecuaciones (invariante en amplitud) | Notas |
+|---|---|---|
+| Clarke (\(abc \to \alpha\beta\)) | \(i_\alpha = i_a,\quad i_\beta = \dfrac{i_a + 2i_b}{\sqrt{3}}\) | Válida si \(i_a+i_b+i_c=0\) |
+| Park (\(\alpha\beta \to dq\)) | \(i_d = i_\alpha\cos\theta_e + i_\beta\sin\theta_e\)<br>\(i_q = -i_\alpha\sin\theta_e + i_\beta\cos\theta_e\) | \(\theta_e\) en radianes |
+| Potencia instantánea | \(p = \frac{3}{2}(v_d i_d + v_q i_q)\) | Factor \(\frac{3}{2}\) por invariancia en amplitud |
+
+### Bibliografía
+- Krause, P. C., Wasynczuk, O., & Sudhoff, S. D. *Analysis of Electric Machinery and Drive Systems* (3.ª ed.), Cap. 3: Reference-Frame Theory.
+- Mohan, N. *Electric Machines and Drives: A First Course*, Cap. 10.
 
 #### Puente al siguiente módulo
-Con **Transformadas de Clarke (αβ) y Park (dq0) para motores AC** consolidado, avanzas al siguiente eslabón de la ruta.
+Con las corrientes transformadas en valores continuos \(I_d\) e \(I_q\), en el [Módulo 5: Control Vectorial Orientado al Campo (FOC) en PMSM e inducción](/curso/accionamientos-electricos/5) cerraremos los lazos PI en cascada para controlar par, velocidad y posición con máxima precisión.

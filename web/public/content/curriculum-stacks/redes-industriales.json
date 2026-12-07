@@ -66,12 +66,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Modbus TCP: encapsulación Ethernet y mapeo de registros",
+     "title": "Modbus TCP: encapsulación Ethernet y mapeo de registros · Aplicación · 2,0 h",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-modbus-tcp-encapsulacion-ethernet-y-mapeo-de-registros"
+      "fragment": "tema-1-modbus-tcp-encapsulacion-ethernet-y-mapeo-de-registros-aplicacion-2-0-h"
      },
      "sources": [],
      "courseSources": []
@@ -85,12 +85,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Bus CAN y CANopen en maquinaria móvil y robótica",
+     "title": "Bus CAN y CANopen en maquinaria móvil y robótica · Integración · 2,0 h",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-bus-can-y-canopen-en-maquinaria-movil-y-robotica"
+      "fragment": "tema-1-bus-can-y-canopen-en-maquinaria-movil-y-robotica-integracion-2-0-h"
      },
      "sources": [],
      "courseSources": []
@@ -123,12 +123,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "OPC-UA: modelado semántico de datos y seguridad OT",
+     "title": "OPC-UA: modelado semántico de datos y seguridad OT · Experto · 2,0 h",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-opc-ua-modelado-semantico-de-datos-y-seguridad-ot"
+      "fragment": "tema-1-opc-ua-modelado-semantico-de-datos-y-seguridad-ot-experto-2-0-h"
      },
      "sources": [],
      "courseSources": []
@@ -142,12 +142,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Segmentación OT/IT y diagnóstico de tráfico industrial",
+     "title": "Segmentación OT/IT y diagnóstico de tráfico industrial · Experto · 2,0 h",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-segmentacion-ot-it-y-diagnostico-de-trafico-industrial"
+      "fragment": "tema-1-segmentacion-ot-it-y-diagnostico-de-trafico-industrial-experto-2-0-h"
      },
      "sources": [],
      "courseSources": []

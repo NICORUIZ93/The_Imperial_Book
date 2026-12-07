@@ -1,66 +1,139 @@
 # Módulo 2: Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)
 
-**Objetivo:** Resistencias térmicas \(R_{\theta JA}\), bootstrap de lado alto y tiempo muerto (*dead-time*).
+**Objetivo:** Dimensionar la red de resistencias térmicas (\(R_{\theta JC}, R_{\theta CS}, R_{\theta SA}\)), calcular el capacitor de *bootstrap* para el lado alto y determinar el tiempo muerto (*dead-time*) óptimo en puentes conmutados.
 
-#### Problema de apertura
-En una aplicación real de **Térmica y Drivers**, ¿qué criterio técnico o ecuación física determina que el diseño funcione sin fallos ni sobredimensionamientos?
+---
 
-#### Marco teórico y modelo mental
-En **Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Resistencias térmicas \(R_{\theta JA}\), bootstrap de lado alto y tiempo muerto (*dead-time*).). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
+## 1. Marco teórico y modelo térmico
 
-**Ficha conceptual (las 5 preguntas clave para Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)):**
+El límite real de corriente de un semiconductor de potencia no suele ser eléctrico, sino la **temperatura máxima de unión** (\(T_{J,\max}\), típicamente \(150^\circ\text{C}\) o \(175^\circ\text{C}\); en diseño conservador se limita a \(T_J \le 125^\circ\text{C}\)). En estado estacionario, el flujo de calor \(P_D\) (en vatios) desde la unión hasta el ambiente es análogo a la ley de Ohm:
 
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de convertidores conmutados (rectificadores, DC-DC, inversores PWM) centrada en **Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)**. |
-| **Para qué sirve** | Para transformar energía eléctrica con alta eficiencia hacia cargas y motores dentro del flujo de Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers). |
-| **De dónde sale** | Surge del balance volt-segundo en inductores y carga en capacitores. |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica ciclo útil D en (0,1), rizado y pérdidas térmicas. |
+```mermaid
+flowchart LR
+    TJ["TJ (Unión)"] -->|"R_theta_JC"| TC["TC (Cápsula)"]
+    TC -->|"R_theta_CS"| TS["TS (Disipador)"]
+    TS -->|"R_theta_SA"| TA["TA (Ambiente)"]
+```
 
+$$T_J - T_A = P_D \cdot \left(R_{\theta JC} + R_{\theta CS} + R_{\theta SA}\right) = P_D \cdot R_{\theta JA}$$
 
-### Tema 1: Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers) · Aplicación · 2 h
+- \(R_{\theta JC}\): unión a cápsula (fija por el encapsulado, p. ej. TO-247).
+- \(R_{\theta CS}\): cápsula a disipador (pasta térmica o pad aislante).
+- \(R_{\theta SA}\): disipador a ambiente (la única que seleccionamos al elegir el disipador).
 
-Resistencias térmicas \(R_{\theta JA}\), bootstrap de lado alto y tiempo muerto (*dead-time*).
+### 1.1 Circuitos de disparo (Gate Drivers)
+- **Potencia del driver:** Cargar y descargar la carga total de compuerta \(Q_g\) entre \(0\) y \(V_{GG}\) (o \(V_{GG}^-\) a \(V_{GG}^+\)) a frecuencia \(f_s\) consume:
+  $$I_{\text{drv}} = Q_g \cdot f_s, \qquad P_{\text{drv}} = Q_g \cdot \Delta V_{GS} \cdot f_s$$
+- **Corriente pico de compuerta:** Durante la meseta de Miller (\(V_{GS(\text{pl})}\)), la corriente de compuerta controla la velocidad \(dv_{DS}/dt\):
+  $$I_{g,\text{on}} = \frac{V_{GG}^+ - V_{GS(\text{pl})}}{R_{\text{drv,src}} + R_{g(\text{ext})} + R_{g(\text{int})}}, \qquad I_{g,\text{off}} = \frac{V_{GS(\text{pl})} - V_{GG}^-}{R_{\text{drv,sink}} + R_{g(\text{ext})} + R_{g(\text{int})}}$$
+- **Bootstrap (lado alto):** Cuando el interruptor inferior conduce, \(C_{\text{boot}}\) se carga a \(V_{CC} - V_{D,\text{boot}}\). Durante el encendido del interruptor superior (\(t_{\text{on},\max} = D_{\max}/f_s\)), \(C_{\text{boot}}\) alimenta \(Q_g\) y la corriente quiescente \(I_{qbs}\) sin caer por debajo del umbral UVLO (\(V_{GS,\min}\)):
+  $$C_{\text{boot},\min} = \frac{Q_g + I_{qbs} \cdot t_{\text{on},\max}}{V_{CC} - V_{D,\text{boot}} - V_{GS,\min}}$$
+- **Tiempo muerto (*dead-time*):** Retardo entre el apagado de un interruptor de una rama y el encendido del complementario para evitar cortocircuito de barra (*shoot-through*):
+  $$t_{\text{dead}} \ge 1{,}5 \cdot \left(t_{d(\text{off})} + t_f - t_{d(\text{on})}\right) \quad \text{(o criterio conservador } 1{,}5\,(t_{d(\text{off})} + t_f)\text{)}$$
+  Durante \(t_{\text{dead}}\), la corriente inductiva circula por el diodo de cuerpo del MOSFET, generando una pérdida \(P_{\text{dt}} = 2 \cdot V_{SD} \cdot I_L \cdot t_{\text{dead}} \cdot f_s\).
 
-#### Procedimiento y ejemplo resuelto paso a paso
+---
 
-- **Paso 1 — Identifica el régimen de operación y las magnitudes de entrada/salida** propias de **Térmica y Drivers**.
-- **Paso 2 — Aplica el modelo o norma correspondiente** verificando unidades del SI, signos y condiciones de frontera.
-- **Paso 3 — Valida el margen de seguridad:** comprueba que el resultado no viola límites de corriente, tensión, estabilidad o tiempo de ciclo.
+## 2. Ejemplo resuelto
 
-#### Práctica guiada (predice antes de desplegar)
-Antes de abrir la solución, predice qué parámetro es el más crítico para validar **Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)** en campo o simulación.
+Un MOSFET en encapsulado TO-247 disipa \(P_D = 24\ \text{W}\) en un gabinete con \(T_A = 45^\circ\text{C}\). Sus datos térmicos son \(R_{\theta JC} = 0{,}8^\circ\text{C/W}\) y se monta con un aislador térmico de \(R_{\theta CS} = 0{,}5^\circ\text{C/W}\). Si el límite de diseño es \(T_J \le 125^\circ\text{C}\), calcula: (a) la resistencia térmica máxima \(R_{\theta SA,\max}\) del disipador, y (b) las temperaturas \(T_S\), \(T_C\) y \(T_J\) si eliges un disipador comercial de \(R_{\theta SA} = 1{,}8^\circ\text{C/W}\).
+
+**Solución paso a paso:**
+1. **Resistencia térmica total máxima unión-ambiente:**
+   $$R_{\theta JA,\max} = \frac{T_{J,\text{diseño}} - T_A}{P_D} = \frac{125 - 45}{24} = 3{,}333^\circ\text{C/W}$$
+2. **Resistencia máxima del disipador:**
+   $$R_{\theta SA,\max} = R_{\theta JA,\max} - R_{\theta JC} - R_{\theta CS} = 3{,}333 - 0{,}8 - 0{,}5 = 2{,}033^\circ\text{C/W}$$
+3. **Verificación con el disipador elegido (\(R_{\theta SA} = 1{,}8^\circ\text{C/W}\)):**
+   $$T_S = T_A + P_D R_{\theta SA} = 45 + 24(1{,}8) = 88{,}2^\circ\text{C}$$
+   $$T_C = T_S + P_D R_{\theta CS} = 88{,}2 + 24(0{,}5) = 100{,}2^\circ\text{C}$$
+   $$T_J = T_C + P_D R_{\theta JC} = 100{,}2 + 24(0{,}8) = 119{,}4^\circ\text{C}$$
+
+**Comprobación física:** \(T_J = 119{,}4^\circ\text{C} < 125^\circ\text{C}\) (margen de \(5{,}6^\circ\text{C}\) respecto al objetivo de diseño y \(30{,}6^\circ\text{C}\) bajo \(150^\circ\text{C}\)). Además \(T_A < T_S < T_C < T_J\), consistente con el flujo de calor hacia el ambiente.
+
+---
+
+## 3. Práctica guiada (predice antes de desplegar)
+
+Si en el ejemplo anterior olvidas colocar pasta térmica entre cápsula y disipador y \(R_{\theta CS}\) sube de \(0{,}5^\circ\text{C/W}\) a \(2{,}5^\circ\text{C/W}\), ¿supera \(T_J\) los \(150^\circ\text{C}\)?
 
 <details>
 <summary>Comprobar predicción</summary>
 
-El parámetro crítico depende de la restricción física dominante en **Térmica y Drivers** (estabilidad/margen, disipación térmica, relación señal-ruido o tiempo de ciclo determinista).
+Sí: \(\Delta T_{CS}\) aumenta en \(24 \times (2{,}5 - 0{,}5) = 48^\circ\text{C}\), elevando \(T_J\) de \(119{,}4^\circ\text{C}\) a \(167{,}4^\circ\text{C} > 150^\circ\text{C}\), destruyendo el MOSFET aunque el disipador sea suficientemente grande.
 
 </details>
 
-#### Detecta el error
-Un error frecuente en **Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)** es aplicar una fórmula simplificada o ideal ignorando pérdidas reales, saturación, ruido o el tiempo de muestreo/scan.
+---
 
-### Ejercicios propuestos (con solución paso a paso)
+## 4. Detecta el error
 
-#### Ejercicio 1 (Nivel 2 · Aplicación)
-Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)**.
+Un diseñador conecta un MOSFET de lado alto con un driver *bootstrap* a \(100\%\) de ciclo útil (\(D = 1{,}0\)) para mantener una carga DC encendida continuamente. A los pocos milisegundos, el MOSFET se quema por entrar en zona lineal. ¿Por qué ocurrió?
+
+Porque el capacitor de *bootstrap* solo se recarga cuando el interruptor de lado bajo conduce (o el nodo de fase \(V_S\) baja a \(0\ \text{V}\)). Con \(D = 1{,}0\), \(C_{\text{boot}}\) se descarga lentamente por \(I_{qbs}\), \(V_{GS}\) cae por debajo de la meseta, el MOSFET entra en zona lineal con alta \(V_{DS}\) e \(I_D\) y se destruye térmicamente (o se dispara el UVLO si el driver lo incluye). Para \(D = 100\%\) se requiere bomba de carga (*charge pump*) o fuente aislada.
+
+---
+
+## 5. Ejercicios propuestos
+
+### Ejercicio 1 (Nivel 1 · Consumo de un Gate Driver)
+Un MOSFET con carga total de compuerta \(Q_g = 65\ \text{nC}\) (medida a \(V_{GS} = 12\ \text{V}\)) conmuta a \(f_s = 100\ \text{kHz}\) con un driver de \(0\text{ V}\) a \(12\ \text{V}\). Calcula la corriente media que debe suministrar el regulador del driver \(I_{\text{drv}}\) y la potencia total \(P_{\text{drv}}\) disipada en el lazo de compuerta.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La conversión electromecánica enlaza el circuito eléctrico del estator/rotor con el flujo magnético (Ley de Faraday) y el par mecánico. En máquinas de inducción, el deslizamiento \(s = (n_s - n)/n_s\) gobierna la frecuencia rotórica y el par desarrollado.
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Comprueba que el deslizamiento esté en \(s \in (0, 1)\) como motor, la relación de transformación y eficiencia \(\eta \le 100\%\).
+1. **Corriente media del driver:**
+   $$I_{\text{drv}} = Q_g \cdot f_s = 65\times 10^{-9} \times 100\times 10^3 = 6{,}5\times 10^{-3}\ \text{A} = 6{,}5\ \text{mA}$$
+2. **Potencia disipada en el circuito de compuerta:**
+   $$P_{\text{drv}} = Q_g \cdot V_{GS} \cdot f_s = 65\times 10^{-9} \times 12 \times 100\times 10^3 = 0{,}078\ \text{W} = 78\ \text{mW}$$
+3. **Comprobación física:** \(P_{\text{drv}} = I_{\text{drv}} \cdot V_{GS} = 6{,}5\ \text{mA} \times 12\ \text{V} = 78\ \text{mW}\). Nótese que esta potencia se reparte entre el driver y \(R_g\) independientemente del valor de \(R_g\).
 
 </details>
 
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico el fundamento físico/técnico de **Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)** sin memorizar recetas? — Si fallas, relee *Marco teórico y modelo mental*.
-2. **Criterio 2:** ¿Ejecuté el procedimiento paso a paso verificando unidades y límites? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Identifiqué el error típico y su prevención? — Si fallas, repasa *Detecta el error*.
+### Ejercicio 2 (Nivel 2 · Dimensionado del capacitor de bootstrap)
+Un medio puente con driver de lado alto opera con \(V_{CC} = 15\ \text{V}\), diodo bootstrap con \(V_{D,\text{boot}} = 0{,}8\ \text{V}\) y umbral mínimo aceptable \(V_{GS,\min} = 10{,}5\ \text{V}\). El MOSFET tiene \(Q_g = 90\ \text{nC}\), la corriente quiescente del canal alto es \(I_{qbs} = 150\ \mu\text{A}\), \(f_s = 20\ \text{kHz}\) y el ciclo útil máximo es \(D_{\max} = 0{,}90\). Calcula la carga requerida por ciclo y \(C_{\text{boot},\min}\).
 
-#### Puente al siguiente módulo
-Con **Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)** consolidado, avanzas al siguiente eslabón de la ruta.
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. **Tiempo máximo de conducción del lado alto:**
+   $$t_{\text{on},\max} = \frac{D_{\max}}{f_s} = \frac{0{,}90}{20000} = 45\ \mu\text{s}$$
+2. **Carga total consumida por ciclo:**
+   $$Q_{\text{total}} = Q_g + I_{qbs} t_{\text{on},\max} = 90\ \text{nC} + (150\times 10^{-6}\ \text{A})(45\times 10^{-6}\ \text{s}) = 90 + 6{,}75 = 96{,}75\ \text{nC}$$
+3. **Caída máxima permitida y capacitancia mínima:**
+   $$\Delta V_{\text{boot},\max} = V_{CC} - V_{D,\text{boot}} - V_{GS,\min} = 15 - 0{,}8 - 10{,}5 = 3{,}7\ \text{V}$$
+   $$C_{\text{boot},\min} = \frac{Q_{\text{total}}}{\Delta V_{\text{boot},\max}} = \frac{96{,}75\times 10^{-9}}{3{,}7} \approx 26{,}15\ \text{nF}$$
+4. **Comprobación física:** En diseño real se multiplica por un factor de seguridad \(\ge 10\times\) para absorber la pérdida de capacitancia por polarización DC en cerámicos X7R, eligiendo \(C_{\text{boot}} = 270\ \text{nF}\) o \(470\ \text{nF}\).
+
+</details>
+
+### Ejercicio 3 (Nivel 3 · Resistencia de compuerta, tiempo muerto y pérdida en diodo de cuerpo)
+Un medio puente a \(V_{DC} = 400\ \text{V}\) y \(f_s = 50\ \text{kHz}\) conmuta \(I_L = 12\ \text{A}\). El MOSFET tiene \(t_{d(\text{off})} = 38\ \text{ns}\), \(t_f = 22\ \text{ns}\), \(t_{d(\text{on})} = 18\ \text{ns}\), \(R_{g(\text{int})} = 1{,}5\ \Omega\) y diodo de cuerpo con \(V_{SD} = 1{,}1\ \text{V}\). Se usa \(R_{g(\text{ext})} = 4{,}7\ \Omega\) y un driver \(+15\ \text{V}/0\ \text{V}\) con \(R_{\text{drv,sink}} = 1{,}8\ \Omega\) y tensión de meseta \(V_{GS(\text{pl})} = 4{,}5\ \text{V}\). Calcula: (a) \(I_{g,\text{off}}\) en la meseta Miller, (b) \(t_{\text{dead}}\) usando el criterio conservador \(1{,}5\,(t_{d(\text{off})} + t_f)\), y (c) la pérdida en el diodo de cuerpo por tiempo muerto \(P_{\text{dt}}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. **Corriente de descarga en la meseta Miller:**
+   $$R_{g,\text{total}} = R_{g(\text{int})} + R_{g(\text{ext})} + R_{\text{drv,sink}} = 1{,}5 + 4{,}7 + 1{,}8 = 8{,}0\ \Omega$$
+   $$I_{g,\text{off}} = \frac{V_{GS(\text{pl})} - 0}{R_{g,\text{total}}} = \frac{4{,}5}{8{,}0} = 0{,}5625\ \text{A}$$
+2. **Tiempo muerto conservador:**
+   $$t_{\text{dead}} = 1{,}5 \cdot (38 + 22)\ \text{ns} = 1{,}5 \times 60\ \text{ns} = 90\ \text{ns}$$
+3. **Pérdida en el diodo de cuerpo durante el tiempo muerto (2 transiciones por periodo):**
+   $$P_{\text{dt}} = 2 \cdot V_{SD} \cdot I_L \cdot t_{\text{dead}} \cdot f_s = 2 \times 1{,}1 \times 12 \times 90\times 10^{-9} \times 50\times 10^3 = 0{,}1188\ \text{W}$$
+4. **Comprobación física:** \(90\ \text{ns}\) supera ampliamente el tiempo real de apagado neto \((38 + 22 - 18 = 42\ \text{ns})\), garantizando cero *shoot-through* con una penalización térmica despreciable (\(0{,}12\ \text{W}\)).
+
+</details>
+
+---
+
+## 6. Resumen de fórmulas
+
+- Red térmica: \(T_J - T_A = P_D (R_{\theta JC} + R_{\theta CS} + R_{\theta SA})\)
+- Potencia de driver: \(P_{\text{drv}} = Q_g \Delta V_{GS} f_s\)
+- Capacitor de bootstrap: \(C_{\text{boot},\min} = \dfrac{Q_g + I_{qbs} t_{\text{on},\max}}{V_{CC} - V_{D,\text{boot}} - V_{GS,\min}}\)
+- Pérdida por tiempo muerto: \(P_{\text{dt}} = 2 V_{SD} I_L t_{\text{dead}} f_s\)
+
+## 7. Bibliografía
+
+- **Rashid, M. H.** *Power Electronics: Circuits, Devices, and Applications*, 4.ª ed., Pearson (Cap. 17: *Thermal Design and Gate Drives*).
+- **Hart, D. W.** *Power Electronics*, McGraw-Hill (Cap. 10: *Snubber Circuits and Thermal Considerations*).
+- **Erickson, R. W. & Maksimović, D.** *Fundamentals of Power Electronics*, 3.ª ed., Springer (Cap. 4).

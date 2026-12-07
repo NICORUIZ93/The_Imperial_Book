@@ -1,66 +1,129 @@
 # Módulo 6: Convertidores aislados: Flyback y Forward
 
-**Objetivo:** Transformadores de alta frecuencia, relación de espiras y redes snubber RCD.
+**Objetivo:** Dimensionar convertidores aislados Flyback y Forward con transformadores de alta frecuencia, calcular la relación de espiras \(n = N_p/N_s\), el devanado de desmagnetización y las redes *snubber* RCD para controlar la sobretensión por inductancia de dispersión \(L_{lk}\).
 
-#### Problema de apertura
-En una aplicación real de **Flyback/Forward**, ¿qué criterio técnico o ecuación física determina que el diseño funcione sin fallos ni sobredimensionamientos?
+---
 
-#### Marco teórico y modelo mental
-En **Convertidores aislados: Flyback y Forward**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Transformadores de alta frecuencia, relación de espiras y redes snubber RCD.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
+## 1. Marco teórico y ecuaciones exactas
 
-**Ficha conceptual (las 5 preguntas clave para Convertidores aislados: Flyback y Forward):**
+El aislamiento galvánico de alta frecuencia (\(20\text{–}200\ \text{kHz}\)) reduce drásticamente el tamaño del núcleo respecto a los transformadores de \(50/60\ \text{Hz}\).
 
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de convertidores conmutados (rectificadores, DC-DC, inversores PWM) centrada en **Convertidores aislados: Flyback y Forward**. |
-| **Para qué sirve** | Para transformar energía eléctrica con alta eficiencia hacia cargas y motores dentro del flujo de Convertidores aislados: Flyback y Forward. |
-| **De dónde sale** | Surge del balance volt-segundo en inductores y carga en capacitores. |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Convertidores aislados: Flyback y Forward** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica ciclo útil D en (0,1), rizado y pérdidas térmicas. |
+### 1.1 Convertidor Flyback (Buck-Boost aislado)
+Su núcleo almacena energía magnética en la inductancia magnetizante \(L_m\) durante ON y la entrega al secundario durante OFF (devanados en contrafase):
+$$V_o = V_i \frac{D}{n(1 - D)}, \qquad n = \frac{N_p}{N_s}$$
+Durante OFF, el MOSFET soporta la entrada más la tensión de salida reflejada \(V_{RO} = n V_o\):
+$$V_{DS,\text{ideal}} = V_i + n V_o$$
 
+La inductancia de dispersión \(L_{lk}\) no acoplada al secundario genera un pico de tensión al apagar el MOSFET. Un **snubber RCD** fijado a \(V_{\text{clamp}} > n V_o\) disipa esa energía:
+$$P_{\text{snubber}} = \frac{1}{2} L_{lk} I_{\text{pk}}^2 f_s \frac{V_{\text{clamp}}}{V_{\text{clamp}} - n V_o}, \qquad R_{\text{snub}} = \frac{V_{\text{clamp}}^2}{P_{\text{snubber}}}, \qquad C_{\text{snub}} = \frac{V_{\text{clamp}}}{\Delta V_{\text{clamp}} R_{\text{snub}} f_s}$$
 
-### Tema 1: Convertidores aislados: Flyback y Forward · Integración · 2 h
+### 1.2 Convertidor Forward (Buck aislado)
+Transfiere energía al secundario **simultáneamente** durante ON (devanados en fase). Requiere un filtro \(L_o C_o\) en la salida y un tercer devanado de desmagnetización \(N_r\) para devolver el flujo del núcleo a cero durante OFF:
+$$V_o = V_i \frac{N_s}{N_p} D$$
+Con \(N_r = N_p\), el tiempo de desmagnetización iguala a \(t_{\text{on}}\), imponiendo \(D_{\max} < 0{,}50\) y un esfuerzo de tensión \(V_{DS,\max} = 2 V_i\).
 
-Transformadores de alta frecuencia, relación de espiras y redes snubber RCD.
+---
 
-#### Procedimiento y ejemplo resuelto paso a paso
+## 2. Ejemplo resuelto
 
-- **Paso 1 — Identifica el régimen de operación y las magnitudes de entrada/salida** propias de **Flyback/Forward**.
-- **Paso 2 — Aplica el modelo o norma correspondiente** verificando unidades del SI, signos y condiciones de frontera.
-- **Paso 3 — Valida el margen de seguridad:** comprueba que el resultado no viola límites de corriente, tensión, estabilidad o tiempo de ciclo.
+Diseña un Flyback en CCM con \(V_i = 150\ \text{V}\), \(V_o = 12\ \text{V}\), \(P_o = 36\ \text{W}\) (\(I_o = 3{,}0\ \text{A}\)), \(f_s = 100\ \text{kHz}\) y \(n = N_p/N_s = 10\). Calcula \(D\), \(V_{DS,\text{ideal}}\), \(I_{Lm}\) y \(L_m\) para \(\Delta I_{Lm} = 40\%\) de \(I_{Lm}\).
 
-#### Práctica guiada (predice antes de desplegar)
-Antes de abrir la solución, predice qué parámetro es el más crítico para validar **Convertidores aislados: Flyback y Forward** en campo o simulación.
+**Solución paso a paso:**
+1. **Ciclo útil \(D\):**
+   $$\frac{V_o}{V_i} = \frac{12}{150} = 0{,}08 = \frac{D}{10(1 - D)} \implies 0{,}8(1 - D) = D \implies 1{,}8 D = 0{,}8 \implies D = \frac{4}{9} \approx 0{,}4444$$
+2. **Tensión reflejada y esfuerzo ideal en el MOSFET:**
+   $$V_{RO} = n V_o = 10 \times 12 = 120\ \text{V} \implies V_{DS,\text{ideal}} = 150 + 120 = 270\ \text{V}$$
+3. **Corriente magnetizante e inductancia \(L_m\):**
+   Con \(P_i = P_o = 36\ \text{W}\), \(I_{i,\text{avg}} = \frac{36}{150} = 0{,}24\ \text{A}\). Como \(I_{i,\text{avg}} = D I_{Lm}\):
+   $$I_{Lm} = \frac{0{,}24}{4/9} = 0{,}54\ \text{A}, \qquad \Delta I_{Lm} = 0{,}40 \times 0{,}54 = 0{,}216\ \text{A}$$
+   $$L_m = \frac{V_i D}{\Delta I_{Lm} f_s} = \frac{150 \times (4/9)}{0{,}216 \times 100\times 10^3} = \frac{66{,}67}{21\,600} \approx 3{,}086\ \text{mH}$$
+
+**Comprobación física:** \(I_{Lm,\min} = 0{,}54 - 0{,}108 = 0{,}432\ \text{A} > 0\) (CCM confirmado). Con el pico de \(L_{lk}\), se debe elegir un MOSFET de al menos \(500\text{–}600\ \text{V}\).
+
+---
+
+## 3. Práctica guiada (predice antes de desplegar)
+
+En el convertidor Forward con \(N_r = N_p\), ¿qué le ocurre al núcleo si el controlador intenta operar a \(D = 0{,}60\)?
 
 <details>
 <summary>Comprobar predicción</summary>
 
-El parámetro crítico depende de la restricción física dominante en **Flyback/Forward** (estabilidad/margen, disipación térmica, relación señal-ruido o tiempo de ciclo determinista).
+El tiempo de apagado \((1 - D)T_s = 0{,}40\,T_s\) es menor que \(t_{\text{on}} = 0{,}60\,T_s\), por lo que el devanado de desmagnetización no alcanza a resetear el flujo antes del siguiente ciclo. El flujo magnético escala ciclo a ciclo hasta **saturar el núcleo** y destruir el MOSFET.
 
 </details>
 
-#### Detecta el error
-Un error frecuente en **Convertidores aislados: Flyback y Forward** es aplicar una fórmula simplificada o ideal ignorando pérdidas reales, saturación, ruido o el tiempo de muestreo/scan.
+---
 
-### Ejercicios propuestos (con solución paso a paso)
+## 4. Detecta el error
 
-#### Ejercicio 1 (Nivel 2 · Aplicación)
-Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Convertidores aislados: Flyback y Forward**.
+Un diseñador construye un transformador Flyback sin entrehierro (*air gap*) en un núcleo de ferrita cerrado porque quiere maximizar \(L_m\). Al probarlo a media carga, la corriente primaria se dispara y el MOSFET explota. ¿Por qué?
+
+La ferrita tiene una permeabilidad muy alta (\(\mu_r \approx 2000\)) y una densidad de flujo de saturación baja (\(B_{\text{sat}} \approx 0{,}35\ \text{T}\)). En un Flyback existe corriente DC neta (\(I_{Lm}\)) que satura la ferrita con pocos amperio-vuelta si no hay entrehierro. El **entrehierro** almacena la mayor parte de la energía magnética y eleva la corriente de saturación.
+
+---
+
+## 5. Ejercicios propuestos
+
+### Ejercicio 1 (Nivel 1 · Convertidor Forward)
+Un convertidor Forward con \(V_i = 48\ \text{V}\), \(V_o = 5{,}0\ \text{V}\), \(I_o = 20\ \text{A}\), \(N_p/N_s = 4\), \(N_r = N_p\) y \(f_s = 150\ \text{kHz}\) requiere un rizado en el inductor de salida de \(\Delta I_{Lo} = 4{,}0\ \text{A}\). Calcula \(D\), \(V_{DS,\max}\) y \(L_o\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Convertidores aislados: Flyback y Forward**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En electrónica de potencia los interruptores operan en conmutación (corte/saturación) para minimizar pérdidas. En régimen periódico estable, el voltaje promedio en el inductor durante un ciclo \(T_s\) es cero (balance volt-segundo) y la corriente promedio en el capacitor es cero (balance de carga).
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Verifica que el ciclo útil esté en \(D \in (0, 1)\), las pérdidas térmicas sean seguras y el rizado cumpla la cota.
+1. **Ciclo útil y verificación de reset:**
+   $$V_o = V_i \frac{N_s}{N_p} D \implies 5{,}0 = 48 \times \frac{1}{4} D = 12 D \implies D = \frac{5}{12} \approx 0{,}4167 < 0{,}50$$
+2. **Tensión máxima en el MOSFET:**
+   $$V_{DS,\max} = V_i \left(1 + \frac{N_p}{N_r}\right) = 2 V_i = 96\ \text{V}$$
+3. **Inductancia de salida \(L_o\):**
+   $$L_o = \frac{(V_i \frac{N_s}{N_p} - V_o) D}{\Delta I_{Lo} f_s} = \frac{(12 - 5) \times (5/12)}{4{,}0 \times 150\times 10^3} = \frac{2{,}9167}{600\,000} \approx 4{,}86\ \mu\text{H}$$
+4. **Comprobación física:** \(D = 0{,}4167\) deja un margen de \(8{,}3\%\) respecto al límite de \(0{,}50\) para la desmagnetización completa del núcleo.
 
 </details>
 
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico el fundamento físico/técnico de **Convertidores aislados: Flyback y Forward** sin memorizar recetas? — Si fallas, relee *Marco teórico y modelo mental*.
-2. **Criterio 2:** ¿Ejecuté el procedimiento paso a paso verificando unidades y límites? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Identifiqué el error típico y su prevención? — Si fallas, repasa *Detecta el error*.
+### Ejercicio 2 (Nivel 2 · Red Snubber RCD en Flyback)
+Un Flyback tiene \(n V_o = 100\ \text{V}\), \(L_{lk} = 12\ \mu\text{H}\), \(I_{\text{pk}} = 4{,}5\ \text{A}\) y \(f_s = 65\ \text{kHz}\). Se diseña el *clamp* RCD para fijar \(V_{\text{clamp}} = 160\ \text{V}\) con rizado \(\Delta V_{\text{clamp}} = 8{,}0\ \text{V}\). Calcula \(P_{\text{snubber}}\), \(R_{\text{snub}}\) y \(C_{\text{snub}}\).
 
-#### Puente al siguiente módulo
-Con **Convertidores aislados: Flyback y Forward** consolidado, avanzas al siguiente eslabón de la ruta.
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. **Potencia disipada en el snubber:**
+   $$P_{\text{snubber}} = \frac{1}{2} L_{lk} I_{\text{pk}}^2 f_s \frac{V_{\text{clamp}}}{V_{\text{clamp}} - n V_o} = 0{,}5 (12\times 10^{-6})(4{,}5)^2 (65\times 10^3) \frac{160}{160 - 100} = 7{,}8975 \times \frac{160}{60} = 21{,}06\ \text{W}$$
+2. **Resistencia y capacitancia del snubber:**
+   $$R_{\text{snub}} = \frac{V_{\text{clamp}}^2}{P_{\text{snubber}}} = \frac{160^2}{21{,}06} \approx 1215{,}6\ \Omega$$
+   $$C_{\text{snub}} = \frac{V_{\text{clamp}}}{\Delta V_{\text{clamp}} R_{\text{snub}} f_s} = \frac{160}{8{,}0 \times 1215{,}6 \times 65\times 10^3} \approx 253{,}1\ \text{nF}$$
+3. **Comprobación física:** Disipar \(21{,}06\ \text{W}\) en un resistor es elevado; en diseño real indica que conviene reducir \(L_{lk}\) (devanado intercalado) o subir \(V_{\text{clamp}}\) (si la tensión del MOSFET lo permite) para disminuir el factor \(\frac{V_{\text{clamp}}}{V_{\text{clamp}} - n V_o}\).
+
+</details>
+
+### Ejercicio 3 (Nivel 3 · Núcleo magnético para Flyback en DCM)
+Un Flyback en DCM entrega \(P_o = 25\ \text{W}\) con eficiencia \(\eta = 85\%\), \(V_{i,\min} = 100\ \text{V}\), \(D_{\max} = 0{,}45\) y \(f_s = 100\ \text{kHz}\). Se utiliza un núcleo con área efectiva \(A_e = 60\ \text{mm}^2\) y densidad de flujo pico \(B_{\text{pk}} = 0{,}25\ \text{T}\). Calcula \(P_i\), \(L_m\), \(I_{\text{pk}}\) y el número mínimo de espiras primarias \(N_{p,\min}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. **Potencia de entrada e inductancia magnetizante en DCM:**
+   $$P_i = \frac{P_o}{\eta} = \frac{25}{0{,}85} \approx 29{,}41\ \text{W}$$
+   En DCM, toda la energía \(\frac{1}{2} L_m I_{\text{pk}}^2\) se transfiere cada ciclo y \(I_{\text{pk}} = \frac{V_{i,\min} D_{\max}}{L_m f_s}\):
+   $$P_i = \frac{(V_{i,\min} D_{\max})^2}{2 L_m f_s} \implies L_m = \frac{(100 \times 0{,}45)^2}{2 \times 29{,}412 \times 100\times 10^3} = \frac{2025}{5{,}8824\times 10^6} \approx 344{,}25\ \mu\text{H}$$
+2. **Corriente pico primaria:**
+   $$I_{\text{pk}} = \frac{100 \times 0{,}45}{344{,}25\times 10^{-6} \times 100\times 10^3} \approx 1{,}307\ \text{A}$$
+3. **Número mínimo de espiras primarias (ley de Faraday):**
+   $$N_{p,\min} = \frac{L_m I_{\text{pk}}}{A_e B_{\text{pk}}} = \frac{344{,}25\times 10^{-6} \times 1{,}3072}{60\times 10^{-6} \times 0{,}25} = \frac{450\times 10^{-6}}{15\times 10^{-6}} = 30\ \text{espiras}$$
+4. **Comprobación física:** Con \(N_p = 30\) espiras, \(V_{i,\min} D_{\max} / (N_p f_s A_e) = 0{,}25\ \text{T} < B_{\text{sat}} \approx 0{,}35\ \text{T}\) de la ferrita a \(100^\circ\text{C}\).
+
+</details>
+
+---
+
+## 6. Resumen de fórmulas
+
+- Flyback CCM: \(V_o = V_i \dfrac{D}{n(1-D)}\), \(V_{DS,\text{ideal}} = V_i + n V_o\)
+- Snubber RCD: \(P_{\text{snub}} = \frac{1}{2} L_{lk} I_{\text{pk}}^2 f_s \dfrac{V_{\text{clamp}}}{V_{\text{clamp}} - n V_o}\)
+- Forward (\(N_r = N_p\)): \(V_o = V_i \dfrac{N_s}{N_p} D\), \(D < 0{,}5\), \(V_{DS,\max} = 2 V_i\)
+
+## 7. Bibliografía
+
+- **Erickson, R. W. & Maksimović, D.** *Fundamentals of Power Electronics*, 3.ª ed., Springer (Caps. 6 y 13–15).
+- **Hart, D. W.** *Power Electronics*, McGraw-Hill (Cap. 7).
+- **Rashid, M. H.** *Power Electronics: Circuits, Devices, and Applications*, 4.ª ed., Pearson (Cap. 5).
