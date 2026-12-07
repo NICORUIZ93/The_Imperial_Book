@@ -282,7 +282,11 @@ button,input,select{font:inherit}
  * Convierte bloques ```preview en un visor dividido Código + Resultado HTML/CSS/JS en vivo
  * dentro de un iframe sandboxed, sincronizado con el tema activo (light / sepia / dark).
  */
-export function prepareLivePreviews(container: HTMLElement, theme: 'light' | 'sepia' | 'dark' = 'dark'): void {
+export function prepareLivePreviews(
+  container: HTMLElement,
+  theme: 'light' | 'sepia' | 'dark' = 'dark',
+  defaultMode: 'result' | 'split' = 'result',
+): void {
   container.querySelectorAll<HTMLElement>('.live-preview-widget').forEach(widget => {
     const frame = widget.querySelector<HTMLIFrameElement>('iframe.live-preview-frame');
     const code = widget.querySelector<HTMLElement>('.live-preview-code code')?.textContent ?? '';
@@ -306,11 +310,16 @@ export function prepareLivePreviews(container: HTMLElement, theme: 'light' | 'se
 
     const controls = document.createElement('div');
     controls.className = 'live-preview-modes';
-    const modes: Array<{ id: string; label: string }> = [
-      { id: 'split', label: 'Dividido' },
-      { id: 'result', label: 'Solo resultado' },
-      { id: 'code', label: 'Solo código' },
-    ];
+    const modes: Array<{ id: string; label: string }> = defaultMode === 'split'
+      ? [
+          { id: 'split', label: 'Dividido' },
+          { id: 'result', label: 'Solo resultado' },
+          { id: 'code', label: 'Solo código' },
+        ]
+      : [
+          { id: 'result', label: 'Vista interactiva' },
+          { id: 'split', label: 'Ver HTML/JS' },
+        ];
     modes.forEach((m, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -345,7 +354,7 @@ export function prepareLivePreviews(container: HTMLElement, theme: 'light' | 'se
     resultPane.append(frame);
 
     body.append(codePane, resultPane);
-    widget.dataset['mode'] = 'split';
+    widget.dataset['mode'] = defaultMode;
     widget.append(header, body);
     block.replaceWith(widget);
   });

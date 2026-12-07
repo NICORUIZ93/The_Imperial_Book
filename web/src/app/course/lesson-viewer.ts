@@ -421,7 +421,8 @@ export class LessonViewerComponent implements OnDestroy {
         prepareAnatomyFigures(container, isDark);
         prepareAnimatedFigures(container, isDark);
         prepareArchifyVisuals(container, window.location.origin, theme);
-        prepareLivePreviews(container, theme);
+        const previewMode = (this.trackId() === 'javascript' || (this.trackId() === 'foundations' && this.moduleId() === 3)) ? 'split' : 'result';
+        prepareLivePreviews(container, theme, previewMode);
         void this.renderMermaidDiagrams(container, theme, true);
       }, { injector: this.injector });
     });
@@ -481,7 +482,8 @@ export class LessonViewerComponent implements OnDestroy {
     prepareAnatomyFigures(container, isDark);
     prepareAnimatedFigures(container, isDark);
     prepareArchifyVisuals(container, window.location.origin, theme);
-    prepareLivePreviews(container, theme);
+    const previewMode = (this.trackId() === 'javascript' || (this.trackId() === 'foundations' && this.moduleId() === 3)) ? 'split' : 'result';
+    prepareLivePreviews(container, theme, previewMode);
     prepareLazyVideos(container);
     this.enhanceEducationalContent(container);
     const hasPractice = this.markChapterPractice(container);
