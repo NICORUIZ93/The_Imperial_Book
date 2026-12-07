@@ -1,0 +1,142 @@
+{
+ "schemaVersion": 1,
+ "stackId": "algebra-lineal",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Vectores en R^n y producto punto",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-vectores-en-rn-y-producto-punto"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Matrices y transformaciones lineales",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-matrices-y-transformaciones-lineales"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Sistemas lineales y eliminación gaussiana · Aplicación · 2,5 h",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-sistemas-lineales-y-eliminacion-gaussiana-aplicacion-2-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Determinantes e inversa de una matriz",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-determinantes-e-inversa-de-una-matriz"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Rango, independencia lineal y bases · Integración · 2,5 h",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-rango-independencia-lineal-y-bases-integracion-2-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Autovalores, autovectores y diagonalización",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-autovalores-autovectores-y-diagonalizacion"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": []
+}

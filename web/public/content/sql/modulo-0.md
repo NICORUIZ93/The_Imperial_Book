@@ -1,5 +1,10 @@
 # Módulo 0: Qué es una base de datos, tablas y tus primeros datos en SQLite
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `foundations`.
+> - **Resultado verificable:** Diseñar esquemas normalizados, escribir JOINs, CTEs, Window Functions, índices B-Tree y transacciones ACID.
+> - **Qué NO cubre (Fuente Única de Verdad):** **Es dueño único de SQL y modelado relacional.**
+
 **Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es una base de datos, tablas y tus primeros datos en SQLite**, comprobando su comportamiento con pruebas reproducibles.
 
 ## Aprende construyendo

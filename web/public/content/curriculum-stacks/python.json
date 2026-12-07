@@ -1,0 +1,142 @@
+{
+ "schemaVersion": 1,
+ "stackId": "python",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Orientación, entorno Python 3 y Diagnóstico · Fundamentos · 0,5 h",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-orientacion-entorno-python-3-y-diagnostico-fundamentos-0-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Variables, tipos, cadenas y control de flujo · Fundamentos · 1,5 h",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-variables-tipos-cadenas-y-control-de-flujo-fundamentos-1-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Estructuras de datos: listas, diccionarios, tuplas y sets",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-estructuras-de-datos-listas-diccionarios-tuplas-y-sets"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Funciones, módulos y manejo de excepciones",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-funciones-modulos-y-manejo-de-excepciones"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Archivos, JSON, Regex y scripting CLI",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-archivos-json-regex-y-scripting-cli"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Networking, HTTP y automatización práctica · Aplicación · 2,5 h",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-networking-http-y-automatizacion-practica-aplicacion-2-5-h"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 1,
+   "topics": [
+    {
+     "title": "Testing con pytest y proyecto CLI verificable",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-testing-con-pytest-y-proyecto-cli-verificable"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": []
+}

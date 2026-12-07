@@ -1,5 +1,10 @@
 # Módulo 0: El runtime de Node — V8, libuv y el Event Loop
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** Haber completado la capa previa de fundamentos correspondiente en `learning-paths`.
+> - **Resultado verificable:** Construir y verificar soluciones prácticas en **node** con pruebas reproducibles.
+> - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña Git (`git`), Linux (`linux`), SQL (`sql`), Seguridad JWT/OAuth2 (`seguridad`), Mensajería Kafka/RabbitMQ (`mensajeria`) ni Observabilidad (`observabilidad`): consulta los cursos dueños.
+
 **Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **El runtime de Node — V8, libuv y el Event Loop**, comprobando su comportamiento con pruebas reproducibles.
 
 ## Antes de comenzar (sin requisitos ocultos)

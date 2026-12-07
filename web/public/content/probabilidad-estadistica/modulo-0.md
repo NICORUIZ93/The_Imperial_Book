@@ -1,0 +1,81 @@
+# Módulo 0: Orientación y Puerta de Entrada
+
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `matematicas-base` (proporciones, potencias, exponenciales y sumatorias).
+> - **Resultado verificable:** Calcular probabilidades condicionales (Bayes), modelar eventos con Binomial/Poisson/Normal, interpretar percentiles p95/p99 y ejecutar pruebas de hipótesis.
+> - **Qué NO cubre (Fuente Única de Verdad):** No cubre teoría de la medida avanzada ni aprendizaje automático profundo; prepara directamente `observabilidad` (SLIs/SLOs) y ciencia de datos.
+
+**Objetivo:** Alcance del curso, conexión con Observabilidad/SLOs y test diagnóstico de 10 preguntas.
+
+#### Problema de apertura
+¿Por qué un promedio de latencia de 40 ms puede ocultar que el 5 % de tus usuarios espera 6 segundos?
+
+#### Marco teórico y modelo mental
+La probabilidad cuantifica la incertidumbre antes de observar datos; la estadística infiere propiedades de una población a partir de muestras reales.
+
+
+### Instalación del entorno desde cero (Windows, macOS y Linux)
+- **Windows:** instala Python 3 y `pip install scipy matplotlib` (o usa calculadora científica).
+- **macOS:** `brew install python` y `pip3 install scipy matplotlib`.
+- **Linux:** `sudo apt install python3 python3-scipy python3-matplotlib`.
+
+### Tema 1: Orientación y Puerta de Entrada · Fundamentos · 0,5 h
+
+La probabilidad cuantifica la incertidumbre antes de observar datos; la estadística infiere propiedades de una población a partir de muestras reales.
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+Completa el diagnóstico inicial de 10 preguntas sobre porcentajes, fracciones y áreas antes de pasar al Módulo 1.
+
+#### Puerta de entrada (Orientación y Diagnóstico de 10 preguntas)
+1) `0.25` en fracción; 2) `3/4` en porcentaje; 3) `0.2 \times 0.5`; 4) suma de probabilidades de todos los eventos posibles; 5) promedio de `2, 4, 6`; 6) mediana de `1, 2, 100`; 7) área de rectángulo base `2` altura `0.5`; 8) `e^0`; 9) `5! / 3!`; 10) si un evento ocurre el 1 % de las veces en 1000 peticiones, ¿cuántas esperas?
+
+<details>
+<summary>Ver respuestas del diagnóstico inicial</summary>
+
+1) `1/4`, 2) `75%`, 3) `0.10`, 4) `1`, 5) `4`, 6) `2`, 7) `1`, 8) `1`, 9) `20`, 10) `10`.
+
+</details>
+
+#### Práctica guiada (predice antes de desplegar)
+Predice: si un servidor falla 1 de cada 1000 veces, ¿cuál es su disponibilidad porcentual?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+\(99.9\%\) (tres nueves de disponibilidad).
+
+</details>
+
+#### Detecta el error
+Un estudiante suma porcentajes de fallo de dos meses como `0.5% + 0.5% = 1%` sin ponderar el total de peticiones.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Base)
+Aplica directamente el concepto central de **Orientación y Puerta de Entrada** al caso planteado en la práctica guiada y comprueba tus cálculos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** \(99.9\%\) (tres nueves de disponibilidad).
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Análisis de error)
+Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un estudiante suma porcentajes de fallo de dos meses como `0.5% + 0.5% = 1%` sin ponderar el total de peticiones.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Orientación y Puerta de Entrada** verificando dimensiones/tipos/condiciones antes de concluir.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Puedo explicar con mis palabras el porqué de **Orientación y Puerta de Entrada** sin leer fórmulas? — Si fallas, relee *Marco teórico y modelo mental*.
+2. **Criterio 2:** ¿Resolví el ejemplo paso a paso y el Ejercicio 1 sin consultar la solución hasta terminar? — Si fallas, repite el *Procedimiento paso a paso*.
+3. **Criterio 3:** ¿Detecté y corregí el error típico del Ejercicio 2? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Orientación y Puerta de Entrada** consolidado, ya cuentas con el prerrequisito exacto para avanzar al siguiente módulo de la secuencia.

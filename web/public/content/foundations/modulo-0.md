@@ -1,5 +1,10 @@
 # Módulo 0: Cómo funciona tu entorno de desarrollo
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** Ninguno (punto de entrada de Capa 2).
+> - **Resultado verificable:** Configurar tu entorno, escribir algoritmos básicos, manipular estructuras simples y entender HTTP/web.
+> - **Qué NO cubre (Fuente Única de Verdad):** No sustituye a `git`, `python`, `linux` ni `sql`: los introduce brevemente y enlaza a cada curso dueño.
+
 **Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Cómo funciona tu entorno de desarrollo**, comprobando su comportamiento con pruebas reproducibles.
 
 ## Antes de comenzar (sin requisitos ocultos)

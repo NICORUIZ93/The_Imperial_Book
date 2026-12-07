@@ -1,175 +1,239 @@
-# Módulo 23: Criterio de Nyquist
+# Módulo 23: Controlabilidad, observabilidad y ubicación de polos
 
-Bode dice cuánto margen hay; Nyquist dice además **cuántas** raíces inestables hay. Aquí deduces el criterio \(Z=N+P\) y lo aplicas a plantas inestables.
+Vas a decidir si un sistema se puede controlar y observar, y a calcular la ganancia \(K\) que coloca sus polos donde quieras.
 
-**Objetivo:** Aplicar el criterio de Nyquist \(N = Z - P\) contando rodeos al punto crítico \(-1 + j0\) para determinar estabilidad en lazo cerrado incluso con retardos o polos inestables.
+**Objetivo:** Verificar controlabilidad y observabilidad mediante matrices de rango y diseñar ganancia de realimentación de estados \(u = -Kx\) por asignación de polos (Ackermann).
 
 #### Problema de apertura
-Cuando una planta ya es inestable en lazo abierto (\(P > 0\)) o tiene un retardo puro \(e^{-Ts}\), Routh-Hurwitz o Bode básico pueden fallar o no aplicar directo. ¿Cómo usas el contorno cerrado en frecuencia para saber exactamente cuántos polos inestables quedan en lazo cerrado?
+Con una sola entrada \(u\) quieres ubicar arbitrariamente **todos** los polos de un sistema de orden 3. ¿Cuándo es físicamente posible mover todos los modos internos y cómo calculas el vector \(K\)?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Criterio de Nyquist**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Controlabilidad, observabilidad y ubicación de polos**.
 
-### Tema 1: Del Bode al diagrama polar
+### Tema 1: Controlabilidad
 
-**Fundamento teórico:** En **Del Bode al diagrama polar**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+**Fundamento teórico:** En **Controlabilidad**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
-El diagrama de Nyquist es el lugar de \(L(j\omega)\) en el plano complejo cuando \(\omega\) va de \(0\) a \(\infty\), completado con su simétrico para \(\omega<0\).
-
-- \(|L(j\omega)|\) es la distancia al origen.
-- \(\angle L(j\omega)\) es el ángulo.
-- El punto crítico es \(-1\).
-
-**Ejemplo.** \(L(s)=\dfrac{K}{(s+1)(s+2)(s+3)}\). Evaluando en \(j\omega\):
+Un sistema es **controlable** si la entrada puede llevar cualquier estado inicial al origen en tiempo finito. Se comprueba con la matriz de controlabilidad:
 
 \[
 \begin{aligned}
-L(j\omega) &= \frac{K}{(6-6\omega^2)+j\omega(11-\omega^2)}
+\mathcal C &= \begin{bmatrix}B & AB & A^2B & \cdots & A^{n-1}B\end{bmatrix}
 \end{aligned}
 \]
 
-En \(\omega=0\), \(L=K/6\) (ángulo \(0^\circ\)). En \(\omega=\sqrt{11}=3.317\), la parte imaginaria se anula y
+El sistema es controlable si
 
 \[
 \begin{aligned}
-L(j\sqrt{11}) &= \frac{K}{6-6(11)} = -\frac{K}{60}
+\operatorname{rango}(\mathcal C) &= n
 \end{aligned}
 \]
 
-El cruce del eje real negativo está en \(-K/60\).
+**Por qué.** Cada columna \(A^kB\) dice en qué dirección se puede mover el estado con la entrada y sus derivadas. Si faltan direcciones, hay un subespacio que la entrada nunca alcanza.
 
-![Nyquist de \(K/((s+1)(s+2)(s+3))\) para dos ganancias](/content/figures/control-1/nyquist-tercer-orden.svg)
-
-#### Procedimiento y ejemplo resuelto paso a paso (Del Bode al diagrama polar)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Del Bode al diagrama polar**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 2: El criterio \(Z=N+P\)
-
-Sea \(P\) el número de polos de \(L(s)\) en el semiplano derecho, \(N\) el número de vueltas **horarias** alrededor de \(-1\) (las antihorarias cuentan como negativas), y \(Z\) el número de polos del lazo cerrado en el semiplano derecho. Entonces
+**Ejemplo resuelto.** \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\).
 
 \[
 \begin{aligned}
-Z &= N+P
+AB &= \begin{bmatrix}0&1\\-2&-3\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix} = \begin{bmatrix}1\\-3\end{bmatrix} \\
+\mathcal C &= \begin{bmatrix}0&1\\1&-3\end{bmatrix}, \qquad \det=-1\ne0
 \end{aligned}
 \]
 
-El lazo cerrado es estable si \(Z=0\), es decir, si
-
-\[
-\begin{aligned}
-N &= -P
-\end{aligned}
-\]
-
-**De dónde sale.** El criterio de Cauchy aplicado a \(1+L(s)\): los ceros de \(1+L\) son los polos del lazo cerrado. Al recorrer el contorno del semiplano derecho, el número de vueltas de \(1+L\) alrededor del origen es \(Z-P\). Contar alrededor de \(-1\) en \(L\) es lo mismo que contar alrededor de \(0\) en \(1+L\).
-
-**Lectura práctica.**
-- Planta estable (\(P=0\)): no debe haber vueltas. \(N=0\).
-- Planta con un polo inestable (\(P=1\)): hace falta **una** vuelta antihoraria. \(N=-1\).
-
-#### Procedimiento y ejemplo resuelto paso a paso (El criterio \(Z=N+P\))
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **El criterio \(Z=N+P\)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 3: Polos en el origen y estabilidad relativa
-
-Un polo en \(s=0\) no está dentro del semiplano derecho, pero el contorno lo rodea con un semicírculo de radio \(\varepsilon\). Ese rodeo se traduce en un arco de radio infinito en \(L(j\omega)\), que se recorre en sentido horario. Por eso los integradores aportan \(-90^\circ\) por cada uno y el diagrama se cierra por el infinito.
-
-**Ejemplo resuelto 1.** \(L(s)=\dfrac{K}{(s+1)(s+2)(s+3)}\), \(P=0\). El cruce está en \(-K/60\). Para \(K<60\), \(-1\) queda fuera del lazo y \(N=0\): estable. Para \(K>60\), el diagrama rodea a \(-1\) dos veces en sentido horario: \(N=2\), y \(Z=N+P=2\). Hay dos polos inestables. El límite es \(K=60\). \(\checkmark\)
-
-**Ejemplo resuelto 2.** \(L(s)=\dfrac{K}{s-1}\), \(P=1\). El diagrama es un círculo de diámetro \([-K,0]\). Para \(K>1\), el punto \(-1\) queda dentro y se recorre una vez en sentido antihorario: \(N=-1\). Entonces
-
-\[
-\begin{aligned}
-Z &= N+P = -1+1=0 \quad \text{estable}
-\end{aligned}
-\]
-
-Para \(K<1\), \(-1\) queda fuera, \(N=0\), \(Z=1\): inestable. Cuanto más grande la ganancia, más estable: es lo contrario de una planta estable.
-
-**Por qué los márgenes de Bode engañan aquí.** Para \(K/(s-1)\), el margen de ganancia calculado con la fórmula clásica puede ser menor que 1 y aun así el lazo ser estable. La razón: la fórmula supone \(P=0\). Con plantas inestables hay que contar vueltas, no solo medir distancias.
+Rango 2: controlable.
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-¿Cuántas vueltas y en qué sentido hacen falta si \(P=2\)?
+¿Qué indica que \(\operatorname{rango}(\mathcal C)<n\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(N=-P=-2\): dos vueltas antihorarias (es decir, dos horarias negativas) alrededor de \(-1\) para que \(Z=0\).
+Que hay estados que la entrada no puede alcanzar: el sistema no es controlable. Ninguna realimentación de estados puede mover los polos asociados a ese subespacio.
 
 </details>
 
+### Tema 2: Observabilidad
+
+**Fundamento teórico:** En **Observabilidad**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
+Un sistema es **observable** si el estado inicial se puede reconstruir a partir de la salida y la entrada. Se comprueba con
+
+\[
+\begin{aligned}
+\mathcal O &= \begin{bmatrix}C\\CA\\CA^2\\\vdots\\CA^{n-1}\end{bmatrix}, \qquad \operatorname{rango}(\mathcal O)=n
+\end{aligned}
+\]
+
+**Por qué.** La salida y sus derivadas son \(y=Cx\), \(\dot y=CAx\), etc. Si esas combinaciones no permiten despejar \(x\), hay estados invisibles.
+
+**Ejemplo resuelto.** \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(C=\begin{bmatrix}c&1\end{bmatrix}\).
+
+\[
+\begin{aligned}
+CA &= \begin{bmatrix}c&1\end{bmatrix}\begin{bmatrix}0&1\\-6&-5\end{bmatrix} = \begin{bmatrix}-6&c-5\end{bmatrix} \\
+\mathcal O &= \begin{bmatrix}c&1\\-6&c-5\end{bmatrix} \\
+\det &= c(c-5)+6 = c^2-5c+6=(c-2)(c-3)
+\end{aligned}
+\]
+
+No observable si \(c=2\) o \(c=3\).
+
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿Qué representa el punto \(-1\) en el diagrama?
+¿Controlabilidad y observabilidad son la misma propiedad?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Es el punto donde \(L=-1\), es decir, \(1+L=0\): el límite de estabilidad. Si el diagrama lo rodea, hay polos del lazo cerrado en el semiplano derecho (según \(P\)).
+No. Controlabilidad se refiere a la entrada (\(B\)); observabilidad, a la salida (\(C\)). Un sistema puede ser controlable y no observable, o al revés.
 
 </details>
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Para \(L=\dfrac{K}{(s+1)(s+2)(s+3)}\), ¿qué pasa en \(K=60\)?
+Estudia la observabilidad de \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
-
-El cruce cae exactamente en \(-1\): el lazo es marginal, con polos sobre el eje \(j\omega\). Para \(K<60\), estable; para \(K>60\), inestable.
-
-</details>
-
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Dibuja cualitativamente el Nyquist de \(L=\dfrac{1}{s(s+1)}\) e indica si rodea \(-1\).
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-Por el integrador, en \(\omega\to0^+\) la magnitud tiende a infinito y la fase empieza en \(-90^\circ\). Para \(\omega>0\),
 
 \[
 \begin{aligned}
-L(j\omega) &= \frac{1}{-\omega^2+j\omega}
-= -\frac{1}{1+\omega^2}-j\frac{1}{\omega(1+\omega^2)}
+CA &= \begin{bmatrix}0&1\end{bmatrix} \\
+\mathcal O &= \begin{bmatrix}1&0\\0&1\end{bmatrix}, \qquad \det=1
 \end{aligned}
 \]
 
-La parte real es siempre negativa y la imaginaria siempre negativa: la rama vive en el tercer cuadrante. En \(\omega=1\), \(L=-0.5-j0.5\). Cuando \(\omega\to\infty\), \(L\to0\) con fase \(-180^\circ\). El eje real solo se alcanza en el límite \(\omega\to\infty\), no en \(\omega=1\). La curva no encierra \(-1\): el lazo es estable.
+Rango 2: observable.
+
+</details>
+
+### Tema 3: Ubicación de polos por realimentación de estados
+
+Con \(u=-Kx\), la dinámica del lazo cerrado es
+
+\[
+\begin{aligned}
+\dot x &= (A-BK)x
+\end{aligned}
+\]
+
+Los polos son los valores propios de \(A-BK\). Si el sistema es controlable, se pueden colocar arbitrariamente.
+
+**Método por coeficientes.** Se escribe el polinomio deseado y se iguala con \(\det(sI-A+BK)\).
+
+**Ejemplo resuelto.** Coloca los polos de \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\) en \(-3\pm j4\).
+
+Polinomio deseado:
+
+\[
+\begin{aligned}
+(s+3)^2+16 &= s^2+6s+25
+\end{aligned}
+\]
+
+Con \(K=\begin{bmatrix}k_1&k_2\end{bmatrix}\):
+
+\[
+\begin{aligned}
+A-BK &= \begin{bmatrix}0&1\\-2-k_1&-3-k_2\end{bmatrix} \\
+\det(sI-A+BK) &= s^2+(3+k_2)s+(2+k_1)
+\end{aligned}
+\]
+
+Igualando:
+
+\[
+\begin{aligned}
+3+k_2 &= 6 \implies k_2=3 \\
+2+k_1 &= 25 \implies k_1=23 \\
+K &= \begin{bmatrix}23&3\end{bmatrix}
+\end{aligned}
+\]
+
+**Fórmula de Ackermann.** Para no expandir el determinante:
+
+\[
+\begin{aligned}
+K &= \begin{bmatrix}0&\cdots&0&1\end{bmatrix}\mathcal C^{-1}\phi(A)
+\end{aligned}
+\]
+
+con \(\phi(s)\) el polinomio deseado y \(\mathcal C\) la matriz de controlabilidad.
+
+**Ganancia de referencia.** Para que la salida siga un escalón con error cero:
+
+\[
+\begin{aligned}
+N &= \frac{1}{C(-A+BK)^{-1}B}
+\end{aligned}
+\]
+
+y se aplica \(u=Nr-Kx\).
+
+**Ejemplo resuelto (continuación).** Con \(K=[23\;\;3]\):
+
+\[
+\begin{aligned}
+-A+BK &= \begin{bmatrix}0&-1\\25&6\end{bmatrix} \\
+(-A+BK)^{-1} &= \frac{1}{25}\begin{bmatrix}6&1\\-25&0\end{bmatrix} \\
+C(-A+BK)^{-1}B &= \begin{bmatrix}1&0\end{bmatrix}\frac{1}{25}\begin{bmatrix}6&1\\-25&0\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix} = \frac{1}{25} \\
+N &= 25
+\end{aligned}
+\]
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Para el mismo sistema, coloca los polos en \(-2\) y \(-4\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+(s+2)(s+4) &= s^2+6s+8 \\
+3+k_2 &= 6 \implies k_2=3 \\
+2+k_1 &= 8 \implies k_1=6 \\
+K &= \begin{bmatrix}6&3\end{bmatrix}
+\end{aligned}
+\]
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Para \(L=\dfrac{K}{s-1}\), demuestra con \(Z=N+P\) que el lazo es estable para \(K>1\) y explica por qué subir \(K\) estabiliza.
+Un sistema tiene \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\). Verifica controlabilidad y halla \(K\) para polos en \(-10,-10\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(P=1\): para \(K>1\), el círculo de diámetro \([-K,0]\) contiene a \(-1\) y se recorre una vez antihoraria, \(N=-1\). \(Z=-1+1=0\): estable. Para \(K<1\), \(-1\) queda fuera, \(N=0\), \(Z=1\): inestable.
+\[
+\begin{aligned}
+AB &= \begin{bmatrix}1\\-5\end{bmatrix}, \qquad
+\mathcal C=\begin{bmatrix}0&1\\1&-5\end{bmatrix}, \quad \det=-1
+\end{aligned}
+\]
 
-Subir \(K\) agranda el círculo y obliga a que \(-1\) quede dentro. Físicamente, la realimentación gana autoridad suficiente para invertir la dinámica inestable.
+Controlable. Polinomio deseado: \((s+10)^2=s^2+20s+100\).
+
+\[
+\begin{aligned}
+A-BK &= \begin{bmatrix}0&1\\-6-k_1&-5-k_2\end{bmatrix} \\
+s^2+(5+k_2)s+(6+k_1) &= s^2+20s+100 \\
+k_2 &= 15, \qquad k_1=94 \\
+K &= \begin{bmatrix}94&15\end{bmatrix}
+\end{aligned}
+\]
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 10.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 9; Nise, *Sistemas de control moderno*, Cap. 12.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 22](/curso/control-1/22) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 24](/curso/control-1/24) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 24](/curso/control-1/24).
+Continúa ahora con el [Módulo 26](/curso/control-1/26).

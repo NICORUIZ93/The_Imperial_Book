@@ -1,231 +1,226 @@
-# Módulo 28: Simulacro de examen final
+# Módulo 28: Anexo de evaluación — Simulacro y formulario
 
-Seis puntos de frecuencia, Nyquist, compensación, estado y método algebraico. Cronométrate: 90 minutos.
+Un examen de práctica de siete puntos y el formulario mínimo para resolverlo. Cronométrate: 90 minutos.
 
-**Objetivo:** Resolver un simulacro integral de examen final que articula frecuencia, Nyquist, compensación frecuencial y diseño en espacio de estados.
+**Objetivo:** Ejecutar un simulacro cronometrado de bloques, Laplace, estabilidad y respuesta temporal verificando cada fórmula clave con su condición de validez.
 
 #### Problema de apertura
-Estás frente al examen final completo: debes diagnosticar primero estabilidad en frecuencia, luego compensar márgenes y finalmente verificar controlabilidad y observador en espacio de estados.
+Tienes 60 minutos para resolver una batería representativa de los primeros bloques del curso sin consultar apuntes paso a paso, identificando tus propios cuellos de botella.
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Simulacro de examen final**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Simulacro y formulario**.
 
-### Tema 1: Bloque A — Frecuencia, Nyquist y compensación
+### Tema 1: Simulacro con solución
 
-**Fundamento teórico:** En **Bloque A — Frecuencia, Nyquist y compensación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+**Fundamento teórico:** En **Simulacro con solución**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
-#### Ejercicio 1 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 1 (Nivel 1 · Básico)
 
-Para \(L_1(s)=\dfrac{8}{s(s^2+6s+8)}\), halla \(\omega_{pc}\), el margen de ganancia, \(\omega_{gc}\) y el margen de fase.
+Halla las raíces de \(s^2+4s+29\) y su módulo.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Factorizando: \(L_1=\dfrac{8}{s(s+2)(s+4)}\).
-
-**Cruce de fase.** \(\angle L=-90^\circ-\arctan(\omega/2)-\arctan(\omega/4)=-180^\circ\). La suma de arcos debe ser \(90^\circ\), lo que ocurre cuando su producto es 1:
-
 \[
 \begin{aligned}
-\frac{\omega}{2}\cdot\frac{\omega}{4}=1 \implies \omega_{pc}=\sqrt8=2.828\,\text{rad/s}
-\end{aligned}
-\]
-
-\[
-\begin{aligned}
-|L(j2.828)| &= \frac{8}{2.828\sqrt{(8+4)(8+16)}} = \frac{8}{2.828(16.97)}=0.1667 \\
-\text{MG} &= -20\log(0.1667)=15.56\,\text{dB}
-\end{aligned}
-\]
-
-**Cruce de ganancia.** \(|L|=1\):
-
-\[
-\begin{aligned}
-64 &= \omega^2\left[(8-\omega^2)^2+36\omega^2\right]
-\end{aligned}
-\]
-
-Con \(x=\omega^2\): \(x^3+20x^2+64x-64=0\). La raíz positiva es \(x=0.7947\), \(\omega_{gc}=0.891\,\text{rad/s}\).
-
-\[
-\begin{aligned}
-\angle L(j0.891) &= -90^\circ-\arctan(0.446)-\arctan(0.223) \\
-&= -90-24.03-12.57=-126.6^\circ \\
-\text{MF} &= 53.4^\circ
+s &= \frac{-4\pm\sqrt{16-116}}{2} = \frac{-4\pm j10}{2} = -2\pm j5 \\
+|s| &= \sqrt{4+25}=\sqrt{29}=5.385
 \end{aligned}
 \]
 
 </details>
 
-#### Ejercicio 2 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-Para \(L_2(s)=\dfrac{K(s+3)}{s(s-1)}\), evalúa \(Z=N+P\) para \(K=0.5\) y \(K=2\).
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-Polo inestable en \(s=+1\): \(P=1\). El lazo cerrado tiene
-
-\[
-\begin{aligned}
-s(s-1)+K(s+3) &= s^2+(K-1)s+3K
-\end{aligned}
-\]
-
-**K=0.5:** \(s^2-0.5s+1.5=0\), raíces \(0.25\pm j1.199\): dos polos en el semiplano derecho, \(Z=2\). Entonces \(N=Z-P=1\): una vuelta horaria alrededor de \(-1\).
-
-**K=2:** \(s^2+s+6=0\), raíces \(-0.5\pm j2.398\): \(Z=0\). Entonces \(N=-1\): una vuelta antihoraria. El lazo es estable para \(K>1\).
-
-</details>
-
-#### Ejercicio 3 (Nivel 3 · Tipo Parcial)
-
-Para \(G_3(s)=\dfrac{1}{s(s+3)}\), diseña un adelanto con \(K_v\ge15\) y \(\text{MF}\ge50^\circ\).
+Antitransforma \(F(s)=\dfrac{6}{s(s+3)}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Ganancia para \(K_v=15\):**
-
 \[
 \begin{aligned}
-K_v &= \lim_{s\to0}s\frac{K}{s(s+3)}=\frac{K}{3}=15 \implies K=45
+F(s) &= \frac{2}{s}-\frac{2}{s+3} \implies f(t)=2\left(1-e^{-3t}\right)
 \end{aligned}
 \]
-
-**MF actual.** Cruce: \(45/[\omega\sqrt{\omega^2+9}]=1 \implies \omega=6.381\). Fase \(-154.8^\circ\), MF \(=25.2^\circ\).
-
-**Déficit:** \(50-25.2+5=29.8^\circ\).
-
-\[
-\begin{aligned}
-\alpha &= \frac{1+\sin29.8^\circ}{1-\sin29.8^\circ}=2.976 \\
-\omega_m &: \frac{45}{\omega\sqrt{\omega^2+9}}=0.580 \implies \omega_m=8.56 \\
-T &= \frac{1}{8.56\sqrt{2.976}}=0.0677 \\
-C(s) &= \frac{1+0.201s}{1+0.0677s}
-\end{aligned}
-\]
-
-Verificación: fase del adelanto \(29.7^\circ\), fase de \(G\) \(-160.7^\circ\), total \(-131^\circ\): MF \(=49^\circ\), cercano a \(50^\circ\). \(K_v\) no cambia porque \(C(0)=1\).
 
 </details>
 
-#### Procedimiento y ejemplo resuelto paso a paso (Bloque A — Frecuencia, Nyquist y compensación)
+#### Ejercicio 3 (Nivel 2 · Aplicación)
 
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Bloque A — Frecuencia, Nyquist y compensación**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+Obtén \(G(s)\) de \(2\ddot y+3\dot y+y=4u\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+(2s^2+3s+1)Y &= 4U \implies G(s)=\frac{4}{2s^2+3s+1} = \frac{2}{(s+1)(s+0.5)}
+\end{aligned}
+\]
+
+Polos en \(-1\) y \(-0.5\): estable.
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Un primer orden \(G(s)=\dfrac{5e^{-0.2s}}{0.8s+1}\) recibe un escalón de 4. Halla el valor final y el tiempo al 95%.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+y_\infty &= 5(4)=20 \\
+t_{95} &= T+3\tau = 0.2+2.4=2.6\,\text{s}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 2 · Aplicación)
+
+Para \(G(s)=\dfrac{25}{s^2+4s+25}\), calcula \(M_p\), \(t_p\) y \(t_s\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\omega_n &= 5, \qquad \zeta=\frac{4}{2(5)}=0.4 \\
+M_p &= e^{-\pi(0.4)/\sqrt{0.84}}=25.4\% \\
+\omega_d &= 5\sqrt{0.84}=4.583 \implies t_p=\frac{\pi}{4.583}=0.686\,\text{s} \\
+t_s &\approx \frac{4}{5(0.4)}=2\,\text{s}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 6 (Nivel 2 · Aplicación)
+
+Para \(G(s)=\dfrac{20}{s(s+2)}\), halla el error ante rampa unitaria.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+K_v &= \lim_{s\to0}sG(s)=\frac{20}{2}=10 \\
+e_{ss} &= \frac{1}{10}=0.1
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Tipo Parcial)
+
+Halla el rango de \(K\) para que \(\dfrac{K}{s(s+1)(s+4)}\) sea estable en lazo cerrado.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+1+G &= \frac{s(s+1)(s+4)+K}{s(s+1)(s+4)} = \frac{s^3+5s^2+4s+K}{s(s+1)(s+4)} \\
+s^3 &: 1 \quad 4 \\
+s^2 &: 5 \quad K \\
+s^1 &: \frac{20-K}{5} \\
+s^0 &: K
+\end{aligned}
+\]
+
+Estable si \(0<K<20\).
+
+</details>
+
+#### Procedimiento y ejemplo resuelto paso a paso (Simulacro con solución)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Simulacro con solución**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
 - **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
 - **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
 
 *Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
-### Tema 2: Bloque B — Estado y método algebraico
+### Tema 2: Formulario completo
 
-#### Ejercicio 4 (Nivel 3 · Tipo Parcial)
-
-Para \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(C=\begin{bmatrix}c&1\end{bmatrix}\), halla los valores de \(c\) que hacen el sistema no observable.
-
-<details>
-<summary>Ver solución paso a paso</summary>
+**Transformadas**
 
 \[
 \begin{aligned}
-CA &= \begin{bmatrix}-6&c-5\end{bmatrix} \\
-\mathcal O &= \begin{bmatrix}c&1\\-6&c-5\end{bmatrix} \\
-\det\mathcal O &= c(c-5)+6 = c^2-5c+6=(c-2)(c-3)
+\mathcal{L}\{1\}&=\frac1s, \quad \mathcal{L}\{t\}=\frac{1}{s^2}, \quad \mathcal{L}\{e^{-at}\}=\frac{1}{s+a} \\
+\mathcal{L}\{\sin\omega t\}&=\frac{\omega}{s^2+\omega^2}, \quad
+\mathcal{L}\{\cos\omega t\}=\frac{s}{s^2+\omega^2} \\
+\mathcal{L}\{e^{-at}\sin\omega t\}&=\frac{\omega}{(s+a)^2+\omega^2}, \quad
+\mathcal{L}\{e^{-at}\cos\omega t\}=\frac{s+a}{(s+a)^2+\omega^2} \\
+\mathcal{L}\{f'\}&=sF(s)-f(0^-), \quad \mathcal{L}\{f''\}=s^2F-sf(0^-)-f'(0^-)
 \end{aligned}
 \]
 
-No observable para \(c=2\) y \(c=3\).
-
-</details>
-
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
-
-Con \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\): coloca el controlador en \(-4\pm j4\), el observador en \(-16,-16\) y halla \(N\).
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-**Controlador.** \((s+4)^2+16=s^2+8s+32\).
+**Primer orden** \(G=\dfrac{K}{\tau s+1}\):
 
 \[
 \begin{aligned}
-A-BK &= \begin{bmatrix}0&1\\-6-k_1&-5-k_2\end{bmatrix} \\
-5+k_2 &= 8 \implies k_2=3 \\
-6+k_1 &= 32 \implies k_1=26 \\
-K &= \begin{bmatrix}26&3\end{bmatrix}
+y(t)&=AK\left(1-e^{-t/\tau}\right), \quad y(\tau)=0.632AK, \quad t_s\approx4\tau
 \end{aligned}
 \]
 
-**Observador.** \((s+16)^2=s^2+32s+256\).
+**Segundo orden** \(G=\dfrac{K\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}\):
 
 \[
 \begin{aligned}
-A-LC &= \begin{bmatrix}-l_1&1\\-6-l_2&-5\end{bmatrix} \\
-5+l_1 &= 32 \implies l_1=27 \\
-5(27)+6+l_2 &= 256 \implies l_2=115 \\
-L &= \begin{bmatrix}27\\115\end{bmatrix}
+s&=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^2}, \quad \omega_d=\omega_n\sqrt{1-\zeta^2} \\
+M_p&=e^{-\pi\zeta/\sqrt{1-\zeta^2}}, \quad t_p=\frac{\pi}{\omega_d}, \quad t_s\approx\frac{4}{\zeta\omega_n}, \quad t_r=\frac{\pi-\arccos\zeta}{\omega_d}
 \end{aligned}
 \]
 
-**Ganancia de referencia.**
+**Error estacionario**
 
 \[
 \begin{aligned}
-A-BK &= \begin{bmatrix}0&1\\-32&-8\end{bmatrix}, \qquad
--A+BK=\begin{bmatrix}0&-1\\32&8\end{bmatrix} \\
-(-A+BK)^{-1} &= \frac{1}{32}\begin{bmatrix}8&1\\-32&0\end{bmatrix} \\
-C(-A+BK)^{-1}B &= \frac{1}{32} \implies N=32
+e_{ss}&=\lim_{s\to0}\frac{sR(s)}{1+G(s)} \\
+K_p&=G(0), \quad K_v=\lim_{s\to0}sG(s), \quad K_a=\lim_{s\to0}s^2G(s)
 \end{aligned}
 \]
 
-</details>
+**Routh** \(b_1=\dfrac{a_{n-1}a_{n-2}-a_na_{n-3}}{a_{n-1}}\). Estable si no hay cambios de signo en la primera columna.
 
-#### Ejercicio 6 (Nivel 3 · Tipo Parcial)
-
-Para \(G=\dfrac{1}{s+1}\), diseña \(T_d=\dfrac{16}{s^2+4s+16}\) con uno y con dos parámetros. Compara el numerador.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-**Un parámetro.** Se resuelve \(AP+BQ=D\) con \(P=s\). Para \(A=s+1\), \(B=1\), \(D=s^2+4s+16\):
+**Bode**
 
 \[
 \begin{aligned}
-s(s+1)+Q &= s^2+4s+16 \implies Q=3s+16 \\
-C(s) &= \frac{3s+16}{s}
+|G|_{\text{dB}}&=20\log|G|, \qquad \text{MF}=180^\circ+\angle L(j\omega_{gc}), \qquad \text{MG}=-20\log|L(j\omega_{pc})|
 \end{aligned}
 \]
 
-El lazo queda \(T=(3s+16)/(s^2+4s+16)\): el cero en \(-5.33\) aumenta el sobrepico.
-
-**Dos parámetros.** \(Q=16\), \(P=s\), \(R_c=3s+16\):
+**PID**
 
 \[
 \begin{aligned}
-U &= \frac{16}{s}R-\frac{3s+16}{s}Y \\
-T &= \frac{16}{s^2+4s+16}
+C(s)&=K_p+\frac{K_i}{s}+K_ds=K_p\left(1+\frac{1}{T_i s}+T_ds\right) \\
+\text{ZN lazo cerrado: }& K_p=0.6K_u, \quad T_i=0.5T_u, \quad T_d=0.125T_u \\
+\text{ZN curva: }& K_p=\frac{1.2\tau}{KL}, \quad T_i=2L, \quad T_d=0.5L
 \end{aligned}
 \]
 
-Sin cero en el numerador: la respuesta es la del modelo deseado. El integrador en \(P\) mantiene error cero ante escalón y rechazo de perturbaciones.
+**Casos límite para verificar**
 
-</details>
+- \(s=0\): continua (condensador abierto, inductor corto).
+- \(t\to\infty\): valor final solo si todos los polos de \(sY(s)\) están a la izquierda.
+- \(\omega\to0\): Bode con pendiente dada por el número de integradores.
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), caps. 7–9; Nise, *Sistemas de control moderno*, caps. 10 y 12.
+**Referencia de estudio:** formulario propio del curso; Ogata, *Ingeniería de control moderna* (5ª ed.), caps. 2–8.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 27](/curso/control-1/27) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 21](/curso/control-1/21) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 29](/curso/control-1/29).
+Continúa ahora con el [Módulo 23](/curso/control-1/23).
 
-#### Procedimiento y ejemplo resuelto paso a paso (Bloque B — Estado y método algebraico)
+#### Procedimiento y ejemplo resuelto paso a paso (Formulario completo)
 
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Bloque B — Estado y método algebraico**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Formulario completo**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
 - **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
 - **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
 

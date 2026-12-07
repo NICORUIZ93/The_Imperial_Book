@@ -1,5 +1,20 @@
 # Módulo 0: Números enteros negativos y suma/resta en la recta real
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** Ninguno (punto de entrada de Capa 1). Si fallas el diagnóstico de signos o fracciones, comienza aquí desde el primer módulo.
+> - **Resultado verificable:** Resolver expresiones algebraicas, potencias, ecuaciones lineales/cuadráticas, logaritmos, trigonometría básica y números complejos en forma polar/Euler.
+> - **Qué NO cubre (Fuente Única de Verdad):** No cubre cálculo diferencial/integral (`calculo`), matrices y autovalores (`algebra-lineal`) ni circuitos físicos (`circuitos-electronica`). **Es dueño único de Números Complejos (M15, M19).**
+
+#### Puerta de entrada (Orientación y Diagnóstico de 10 preguntas)
+Antes de iniciar el contenido técnico, comprueba tu punto de partida: **(1)** ¿Cuánto es `-7 + 3`?; **(2)** `(-4)·(-5)`; **(3)** `1/2 + 1/3`; **(4)** `(2/3)/(4/5)`; **(5)** `2^3 · 2^4`; **(6)** `√16`; **(7)** `10^-3` en prefijo SI; **(8)** `3(x - 2)`; **(9)** despeja `x` en `2x + 4 = 10`; **(10)** ¿cuál es el grado de `x^2 + 3x + 2`?
+
+<details>
+<summary>Ver respuestas del diagnóstico inicial</summary>
+
+1) `-4`, 2) `20`, 3) `5/6`, 4) `5/6`, 5) `128`, 6) `4`, 7) `mili (m)`, 8) `3x - 6`, 9) `x = 3`, 10) `2`.
+
+</details>
+
 **Inicio de la ruta Ingeniería: De cero a Ogata.** Solo asume operaciones con números naturales (0, 1, 2, …).
 
 **Objetivo:** Calcularás sumas y restas con números positivos y negativos representándolas como desplazamientos sobre la recta real.

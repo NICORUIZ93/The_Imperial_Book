@@ -1,228 +1,205 @@
-# Módulo 22: Simulacro y formulario
+# Módulo 22: Compensación en el dominio de la frecuencia
 
-Un examen de práctica de siete puntos y el formulario mínimo para resolverlo. Cronométrate: 90 minutos.
+Vas a diseñar adelantos y atrasos con Bode a partir del margen de fase y de \(K_v\), y a medir la robustez con la sensibilidad.
 
-**Objetivo:** Ejecutar un simulacro cronometrado de bloques, Laplace, estabilidad y respuesta temporal verificando cada fórmula clave con su condición de validez.
+**Objetivo:** Calcular márgenes de ganancia y fase en Bode y diseñar compensadores de adelanto o atraso en frecuencia para cumplir especificaciones de estabilidad relativa y \(K_v\).
 
 #### Problema de apertura
-Tienes 60 minutos para resolver una batería representativa de los primeros bloques del curso sin consultar apuntes paso a paso, identificando tus propios cuellos de botella.
+Te piden simultáneamente \(K_v \ge 20\,\text{s}^{-1}\) y un margen de fase de al menos \(50^\circ\). Subir la ganancia para lograr \(K_v\) reduce el margen de fase a \(15^\circ\): ¿cómo recuperas fase en la frecuencia de cruce?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Simulacro y formulario**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Compensación en el dominio de la frecuencia**.
 
-### Tema 1: Simulacro con solución
+### Tema 1: Adelanto por margen de fase
 
-**Fundamento teórico:** En **Simulacro con solución**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+Forma del adelanto:
+
+\[
+\begin{aligned}
+C(s) &= \frac{1+\alpha Ts}{1+Ts}, \qquad \alpha>1
+\end{aligned}
+\]
+
+El cero está en \(-1/(\alpha T)\) y el polo en \(-1/T\). La fase máxima ocurre en la media geométrica:
+
+\[
+\begin{aligned}
+\omega_m &= \frac{1}{T\sqrt\alpha}, \qquad \sin\phi_{\max}=\frac{\alpha-1}{\alpha+1}
+\end{aligned}
+\]
+
+**Procedimiento.**
+
+1. Calcula el margen de fase actual y el déficit \(\phi_d=\text{MF}_{d}-(\text{MF}_{actual})+5^\circ\) de seguridad.
+2. Despeja \(\alpha=\dfrac{1+\sin\phi_d}{1-\sin\phi_d}\).
+3. Encuentra el nuevo cruce \(\omega_m\) donde \(|G(j\omega_m)|=1/\sqrt\alpha\).
+4. Calcula \(T=\dfrac{1}{\omega_m\sqrt\alpha}\).
+5. Verifica el margen resultante.
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{10}{s(s+1)}\), objetivo \(\text{MF}\ge50^\circ\).
+
+Cruce actual: \(|G|=1\) en \(\omega=3.084\), fase \(-162^\circ\), MF \(=18^\circ\). Déficit: \(50-18+5=37^\circ\).
+
+\[
+\begin{aligned}
+\alpha &= \frac{1+\sin37^\circ}{1-\sin37^\circ} = \frac{1.602}{0.398}=4.03 \\
+\omega_m &: \frac{10}{\omega\sqrt{\omega^2+1}}=\frac{1}{\sqrt{4.03}}=0.498 \implies \omega_m=4.43 \\
+T &= \frac{1}{4.43\sqrt{4.03}}=0.112\,\text{s} \\
+C(s) &= \frac{1+0.451s}{1+0.112s}
+\end{aligned}
+\]
+
+Fase aportada en \(\omega_m\): \(37^\circ\). Fase de \(G\): \(-90^\circ-\arctan(4.43)=-167.3^\circ\). Total \(-130.3^\circ\): MF \(=49.7^\circ\). \(\checkmark\)
+
+![Bode del lazo antes y después del adelanto](/content/figures/control-1/adelanto-bode.svg)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Halla las raíces de \(s^2+4s+29\) y su módulo.
+¿Qué hace un adelanto con la ganancia de continua?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+No la cambia: \(C(0)=1\). El adelanto modifica la fase y la ganancia en la zona del cruce, no el error estacionario.
+
+</details>
+
+### Tema 2: Atraso por margen de fase y \(K_v\)
+
+Forma del atraso:
+
 \[
 \begin{aligned}
-s &= \frac{-4\pm\sqrt{16-116}}{2} = \frac{-4\pm j10}{2} = -2\pm j5 \\
-|s| &= \sqrt{4+25}=\sqrt{29}=5.385
+C(s) &= \frac{s+z}{s+p}, \qquad z=\beta p, \quad \beta>1
+\end{aligned}
+\]
+
+En continua, \(C(0)=\beta\): multiplica \(K_v\) por \(\beta\). En alta frecuencia, \(C(\infty)=1\): no mueve el cruce si se coloca muy abajo.
+
+**Procedimiento.**
+
+1. Calcula el \(\beta\) necesario para el \(K_v\) pedido.
+2. Coloca el cero una década por debajo del cruce: \(z=\omega_{gc}/10\).
+3. Coloca el polo en \(p=z/\beta\).
+4. Verifica que la pérdida de fase en el cruce sea pequeña (5–10°).
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s(s+1)}\), se quiere \(K_v=10\) conservando MF \(\ge45^\circ\).
+
+El cruce actual es \(\omega_{gc}=0.786\), MF \(=51.8^\circ\). Se necesita \(\beta=10\).
+
+\[
+\begin{aligned}
+z &= \frac{0.786}{10}=0.0786, \qquad p=\frac{0.0786}{10}=0.00786 \\
+C(s) &= \frac{s+0.0786}{s+0.00786}
+\end{aligned}
+\]
+
+Pérdida de fase en el cruce:
+
+\[
+\begin{aligned}
+\phi &= \arctan\frac{0.786}{0.0786}-\arctan\frac{0.786}{0.00786} \\
+&= 84.3^\circ-89.4^\circ=-5.1^\circ
+\end{aligned}
+\]
+
+Nuevo MF: \(51.8-5.1=46.7^\circ\). \(\checkmark\) Y \(K_v=10\).
+
+#### Ejercicio 2 (Nivel 2 · Aplicación)
+
+Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(K_v\) actual \(=2\). Se necesita \(\beta=10\). El cruce actual: \(2/[\omega\sqrt{\omega^2+1}]=1\) implica \(\omega=1.250\). \(z=0.1250\), \(p=0.01250\):
+
+\[
+\begin{aligned}
+C(s) &= \frac{s+0.1272}{s+0.01272}
 \end{aligned}
 \]
 
 </details>
 
-#### Ejercicio 2 (Nivel 1 · Básico)
+### Tema 3: Atraso-adelanto y sensibilidad
 
-Antitransforma \(F(s)=\dfrac{6}{s(s+3)}\).
+**Atraso-adelanto.** Combina las dos ideas: el atraso mejora el régimen y el adelanto el margen. Se diseña primero el atraso para \(K_v\) y después el adelanto para el MF, verificando que las fases no se cancelen.
 
-<details>
-<summary>Ver solución paso a paso</summary>
+**Sensibilidad.** La función de sensibilidad mide cuánto cambia la salida ante un cambio de la planta:
 
 \[
 \begin{aligned}
-F(s) &= \frac{2}{s}-\frac{2}{s+3} \implies f(t)=2\left(1-e^{-3t}\right)
+S(s) &= \frac{1}{1+L(s)}
 \end{aligned}
 \]
 
-</details>
+Su valor máximo \(M_s=\max|S(j\omega)|\) indica robustez. Valores típicos:
+
+| \(M_s\) | Interpretación |
+|---|---|
+| 1.2–1.5 | Robusto, conservador |
+| 1.5–2.0 | Aceptable, poco margen |
+| \(>2\) | Frágil, oscilatorio |
+
+**Relación con los márgenes.** Un MF pequeño implica \(M_s\) grande: el pico de sensibilidad crece cuando el diagrama pasa cerca de \(-1\).
+
+**Ejemplo resuelto.** \(L=\dfrac{10}{s(s+1)}\). En el cruce \(\omega=3.084\),
+
+\[
+\begin{aligned}
+L(j3.084) &= -0.951-j0.308 \\
+1+L &= 0.049-j0.308 \\
+|S| &= \frac{1}{|1+L|}=\frac{1}{0.312}=3.20
+\end{aligned}
+\]
+
+El máximo es \(M_s\approx3.35\) cerca de \(\omega=3.24\). Un margen de fase de \(18^\circ\) ya anuncia esa fragilidad: el diagrama pasa muy cerca de \(-1\).
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Obtén \(G(s)\) de \(2\ddot y+3\dot y+y=4u\).
+¿Qué indica \(M_s=3\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Un pico de sensibilidad muy alto: el lazo amplifica perturbaciones y cambios de planta casi al triple en alguna frecuencia. Es un diseño frágil, con poco margen de fase y sobrepico grande.
+
+</details>
+
+#### Ejercicio 4 (Nivel 3 · Tipo Parcial)
+
+Un adelanto tiene \(\alpha=9\). Calcula la fase máxima que aporta y la frecuencia donde ocurre si \(T=0.05\,\text{s}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-(2s^2+3s+1)Y &= 4U \implies G(s)=\frac{4}{2s^2+3s+1} = \frac{2}{(s+1)(s+0.5)}
+\sin\phi_{\max} &= \frac{9-1}{9+1}=0.8 \implies \phi_{\max}=53.13^\circ \\
+\omega_m &= \frac{1}{0.05\sqrt9}=\frac{1}{0.15}=6.667\,\text{rad/s}
 \end{aligned}
 \]
 
-Polos en \(-1\) y \(-0.5\): estable.
-
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Un primer orden \(G(s)=\dfrac{5e^{-0.2s}}{0.8s+1}\) recibe un escalón de 4. Halla el valor final y el tiempo al 95%.
+¿Por qué no conviene poner el polo del atraso justo en el cruce?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-y_\infty &= 5(4)=20 \\
-t_{95} &= T+3\tau = 0.2+2.4=2.6\,\text{s}
-\end{aligned}
-\]
+Porque el polo aporta \(-45^\circ\) exactamente en su frecuencia y más retraso por encima. En el cruce, esa fase negativa reduce el margen de fase y puede desestabilizar. Por eso el polo se coloca una década o más por debajo del cruce.
 
 </details>
 
-#### Ejercicio 5 (Nivel 2 · Aplicación)
-
-Para \(G(s)=\dfrac{25}{s^2+4s+25}\), calcula \(M_p\), \(t_p\) y \(t_s\).
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-\[
-\begin{aligned}
-\omega_n &= 5, \qquad \zeta=\frac{4}{2(5)}=0.4 \\
-M_p &= e^{-\pi(0.4)/\sqrt{0.84}}=25.4\% \\
-\omega_d &= 5\sqrt{0.84}=4.583 \implies t_p=\frac{\pi}{4.583}=0.686\,\text{s} \\
-t_s &\approx \frac{4}{5(0.4)}=2\,\text{s}
-\end{aligned}
-\]
-
-</details>
-
-#### Ejercicio 6 (Nivel 2 · Aplicación)
-
-Para \(G(s)=\dfrac{20}{s(s+2)}\), halla el error ante rampa unitaria.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-\[
-\begin{aligned}
-K_v &= \lim_{s\to0}sG(s)=\frac{20}{2}=10 \\
-e_{ss} &= \frac{1}{10}=0.1
-\end{aligned}
-\]
-
-</details>
-
-#### Ejercicio 7 (Nivel 3 · Tipo Parcial)
-
-Halla el rango de \(K\) para que \(\dfrac{K}{s(s+1)(s+4)}\) sea estable en lazo cerrado.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-\[
-\begin{aligned}
-1+G &= \frac{s(s+1)(s+4)+K}{s(s+1)(s+4)} = \frac{s^3+5s^2+4s+K}{s(s+1)(s+4)} \\
-s^3 &: 1 \quad 4 \\
-s^2 &: 5 \quad K \\
-s^1 &: \frac{20-K}{5} \\
-s^0 &: K
-\end{aligned}
-\]
-
-Estable si \(0<K<20\).
-
-</details>
-
-#### Procedimiento y ejemplo resuelto paso a paso (Simulacro con solución)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Simulacro con solución**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
-### Tema 2: Formulario completo
-
-**Transformadas**
-
-\[
-\begin{aligned}
-\mathcal{L}\{1\}&=\frac1s, \quad \mathcal{L}\{t\}=\frac{1}{s^2}, \quad \mathcal{L}\{e^{-at}\}=\frac{1}{s+a} \\
-\mathcal{L}\{\sin\omega t\}&=\frac{\omega}{s^2+\omega^2}, \quad
-\mathcal{L}\{\cos\omega t\}=\frac{s}{s^2+\omega^2} \\
-\mathcal{L}\{e^{-at}\sin\omega t\}&=\frac{\omega}{(s+a)^2+\omega^2}, \quad
-\mathcal{L}\{e^{-at}\cos\omega t\}=\frac{s+a}{(s+a)^2+\omega^2} \\
-\mathcal{L}\{f'\}&=sF(s)-f(0^-), \quad \mathcal{L}\{f''\}=s^2F-sf(0^-)-f'(0^-)
-\end{aligned}
-\]
-
-**Primer orden** \(G=\dfrac{K}{\tau s+1}\):
-
-\[
-\begin{aligned}
-y(t)&=AK\left(1-e^{-t/\tau}\right), \quad y(\tau)=0.632AK, \quad t_s\approx4\tau
-\end{aligned}
-\]
-
-**Segundo orden** \(G=\dfrac{K\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}\):
-
-\[
-\begin{aligned}
-s&=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^2}, \quad \omega_d=\omega_n\sqrt{1-\zeta^2} \\
-M_p&=e^{-\pi\zeta/\sqrt{1-\zeta^2}}, \quad t_p=\frac{\pi}{\omega_d}, \quad t_s\approx\frac{4}{\zeta\omega_n}, \quad t_r=\frac{\pi-\arccos\zeta}{\omega_d}
-\end{aligned}
-\]
-
-**Error estacionario**
-
-\[
-\begin{aligned}
-e_{ss}&=\lim_{s\to0}\frac{sR(s)}{1+G(s)} \\
-K_p&=G(0), \quad K_v=\lim_{s\to0}sG(s), \quad K_a=\lim_{s\to0}s^2G(s)
-\end{aligned}
-\]
-
-**Routh** \(b_1=\dfrac{a_{n-1}a_{n-2}-a_na_{n-3}}{a_{n-1}}\). Estable si no hay cambios de signo en la primera columna.
-
-**Bode**
-
-\[
-\begin{aligned}
-|G|_{\text{dB}}&=20\log|G|, \qquad \text{MF}=180^\circ+\angle L(j\omega_{gc}), \qquad \text{MG}=-20\log|L(j\omega_{pc})|
-\end{aligned}
-\]
-
-**PID**
-
-\[
-\begin{aligned}
-C(s)&=K_p+\frac{K_i}{s}+K_ds=K_p\left(1+\frac{1}{T_i s}+T_ds\right) \\
-\text{ZN lazo cerrado: }& K_p=0.6K_u, \quad T_i=0.5T_u, \quad T_d=0.125T_u \\
-\text{ZN curva: }& K_p=\frac{1.2\tau}{KL}, \quad T_i=2L, \quad T_d=0.5L
-\end{aligned}
-\]
-
-**Casos límite para verificar**
-
-- \(s=0\): continua (condensador abierto, inductor corto).
-- \(t\to\infty\): valor final solo si todos los polos de \(sY(s)\) están a la izquierda.
-- \(\omega\to0\): Bode con pendiente dada por el número de integradores.
-
-**Referencia de estudio:** formulario propio del curso; Ogata, *Ingeniería de control moderna* (5ª ed.), caps. 2–8.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 9.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 21](/curso/control-1/21) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 23](/curso/control-1/23) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 23](/curso/control-1/23).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Formulario completo)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Formulario completo**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
+Continúa ahora con el [Módulo 25](/curso/control-1/25).

@@ -12,47 +12,60 @@ export interface AcademyStage {
  */
 export const ACADEMY_STAGES: AcademyStage[] = [
   {
-    id: 'start', number: '01', title: 'Bases',
-    description: 'Entorno, programación, Git, terminal y datos: lo que todo ingeniero usa sin importar el lenguaje.',
-    trackIds: ['foundations', 'git', 'linux', 'sql'],
+    id: 'math', number: '01', title: 'Capa 1 · Matemáticas y Fundamentos Cuantitativos',
+    description: 'Base deductiva lineal: aritmética/álgebra, álgebra lineal (matrices y autovalores), cálculo diferencial/integral/EDOs y probabilidad/estadística.',
+    trackIds: ['matematicas-base', 'algebra-lineal', 'calculo', 'probabilidad-estadistica'],
   },
   {
-    id: 'languages', number: '02', title: 'Lenguajes',
-    description: 'Domina un lenguaje y su modelo de ejecución antes de incorporar frameworks.',
+    id: 'start', number: '02', title: 'Capa 2 · Herramientas, Python, Terminal y Datos',
+    description: 'Entorno, programación, Python, Git, terminal Linux y bases de datos SQL: la caja de herramientas común de todo ingeniero.',
+    trackIds: ['foundations', 'python', 'git', 'linux', 'sql'],
+  },
+  {
+    id: 'engineering', number: '03', title: 'Capa 3 · Sistemas Físicos, Señales y Control',
+    description: 'Secuencia lineal de ingeniería: circuitos DC/AC y electrónica, señales/sistemas (dueño de Laplace) y control clásico y moderno.',
+    trackIds: ['circuitos-electronica', 'senales-sistemas', 'control-1'],
+  },
+  {
+    id: 'languages', number: '04', title: 'Capa 4A · Lenguajes de Software',
+    description: 'Domina un lenguaje tipado o dinámico y su modelo de ejecución antes de incorporar frameworks.',
     trackIds: ['java', 'javascript', 'typescript', 'kotlin'],
   },
   {
-    id: 'applications', number: '03', title: 'Construcción de aplicaciones',
-    description: 'Elige una ruta backend, web (con maquetación profesional) o móvil y completa al menos un producto ejecutable.',
+    id: 'applications', number: '05', title: 'Capa 4B · Aplicaciones (Backend, Web y Mobile)',
+    description: 'Construye al menos un producto ejecutable en backend, web o móvil.',
     trackIds: ['spring-boot', 'node', 'angular', 'react', 'android', 'ios', 'flutter', 'kotlin-multiplatform'],
   },
   {
-    id: 'systems', number: '04', title: 'Arquitectura y microservicios',
-    description: 'Cómo diseñar, desacoplar y escalar sistemas distribuidos, con rutas independientes de cero a profesional en Spring Boot y Node.js.',
+    id: 'systems', number: '06', title: 'Capa 5A · Arquitectura y Microservicios',
+    description: 'Diseño de sistemas, mensajería asíncrona (dueña de Kafka/RabbitMQ) y microservicios en Spring Boot y Node.js.',
     trackIds: ['arquitectura', 'mensajeria', 'spring-microservices', 'node-microservices'],
   },
   {
-    id: 'platform', number: '05', title: 'Infraestructura, DevOps y Cloud',
-    description: 'Contenedores, orquestación, entrega continua, infraestructura como código, observabilidad y nube local.',
+    id: 'platform', number: '07', title: 'Capa 5B · Infraestructura, DevOps y Cloud',
+    description: 'Contenedores, orquestación, CI/CD, IaC, observabilidad (SLIs/SLOs) y nube local.',
     trackIds: ['docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'cloud'],
   },
   {
-    id: 'security', number: '06', title: 'Seguridad y ciberseguridad',
-    description: 'Protección de aplicaciones (AppSec/OWASP) y ciberseguridad ofensiva y defensiva (Red Team + Blue Team).',
+    id: 'security', number: '08', title: 'Capa 5C · Seguridad y Ciberseguridad',
+    description: 'AppSec (dueño de JWT/OAuth2 y OWASP) y ciberseguridad ofensiva/defensiva con Python y Linux.',
     trackIds: ['seguridad', 'ciberseguridad'],
-  },
-  {
-    id: 'engineering', number: '07', title: 'Ingeniería: De cero a Ogata',
-    description: '90 módulos estrictamente lineales sin conocimientos previos: desde aritmética y circuitos hasta señales, automatización industrial y control moderno.',
-    trackIds: ['matematicas-base', 'calculo', 'circuitos-electronica', 'senales-sistemas', 'control-1'],
   },
 ];
 
 export const TRACK_PREREQUISITES: Record<string, string[]> = {
+  'matematicas-base': [],
+  'algebra-lineal': ['matematicas-base'],
+  calculo: ['matematicas-base'],
+  'probabilidad-estadistica': ['matematicas-base'],
   foundations: [],
+  python: ['foundations'],
   git: ['foundations'],
   linux: ['foundations'],
   sql: ['foundations'],
+  'circuitos-electronica': ['matematicas-base', 'calculo'],
+  'senales-sistemas': ['calculo', 'circuitos-electronica'],
+  'control-1': ['senales-sistemas', 'algebra-lineal', 'circuitos-electronica'],
   java: ['foundations'],
   javascript: ['foundations'],
   typescript: ['javascript'],
@@ -67,21 +80,16 @@ export const TRACK_PREREQUISITES: Record<string, string[]> = {
   'kotlin-multiplatform': ['kotlin', 'android'],
   arquitectura: ['foundations', 'sql'],
   mensajeria: ['arquitectura'],
-  'spring-microservices': ['spring-boot', 'arquitectura'],
-  'node-microservices': ['node', 'typescript', 'arquitectura'],
+  'spring-microservices': ['spring-boot', 'arquitectura', 'mensajeria'],
+  'node-microservices': ['node', 'typescript', 'arquitectura', 'mensajeria'],
   docker: ['linux'],
   kubernetes: ['docker'],
   cicd: ['git', 'docker'],
   iac: ['linux', 'docker'],
-  observabilidad: ['docker'],
+  observabilidad: ['docker', 'probabilidad-estadistica'],
   cloud: ['linux', 'docker'],
   seguridad: ['foundations', 'linux'],
-  ciberseguridad: ['linux'],
-  'matematicas-base': [],
-  calculo: ['matematicas-base'],
-  'circuitos-electronica': ['matematicas-base', 'calculo'],
-  'senales-sistemas': ['calculo', 'circuitos-electronica'],
-  'control-1': ['senales-sistemas'],
+  ciberseguridad: ['linux', 'python'],
 };
 
 /** Rutas: recorridos que encadenan cursos en orden. No tienen contenido propio. */
@@ -98,9 +106,9 @@ export const LEARNING_ROUTES: LearningRoute[] = [
   { id: 'frontend', title: 'Frontend Moderno', description: 'Maquetación profesional, JavaScript y TypeScript antes de Angular o React.', trackIds: ['foundations', 'git', 'javascript', 'typescript', 'angular', 'react'] },
   { id: 'fullstack-js', title: 'Full-Stack Web (JS/TS)', description: 'De cero a aplicaciones completas con React, Node.js, SQL y contenedores.', trackIds: ['foundations', 'git', 'javascript', 'typescript', 'sql', 'node', 'react', 'docker'] },
   { id: 'movil', title: 'Desarrollo Móvil', description: 'Elige ruta nativa (Kotlin/Android o Swift/iOS) o multiplataforma (KMP o Flutter).', trackIds: ['foundations', 'git', 'kotlin', 'android', 'kotlin-multiplatform', 'flutter', 'ios'] },
-  { id: 'devops', title: 'DevOps, Plataforma y Cloud', description: 'De la terminal a servicios desplegados, observados y recuperables con Cloud Local.', trackIds: ['foundations', 'linux', 'git', 'docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'cloud'] },
-  { id: 'seguridad-ruta', title: 'Seguridad y Ciberseguridad', description: 'De fundamentos y Linux a AppSec (OWASP), Red Team, Blue Team (SOC) y respuesta a incidentes.', trackIds: ['foundations', 'linux', 'git', 'seguridad', 'ciberseguridad', 'docker', 'observabilidad'] },
-  { id: 'control', title: 'Ingeniería: De cero a Ogata', description: '90 módulos lineales desde cero absoluto: matemáticas base, cálculo, circuitos/electrónica, señales/PLC y Control Ogata.', trackIds: ['matematicas-base', 'calculo', 'circuitos-electronica', 'senales-sistemas', 'control-1'] },
+  { id: 'devops', title: 'DevOps, Plataforma y Cloud', description: 'De la terminal a servicios desplegados, observados y recuperables con Cloud Local.', trackIds: ['foundations', 'linux', 'git', 'probabilidad-estadistica', 'docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'cloud'] },
+  { id: 'seguridad-ruta', title: 'Seguridad y Ciberseguridad', description: 'De fundamentos, Linux y Python a AppSec (OWASP), Red Team, Blue Team (SOC) y respuesta a incidentes.', trackIds: ['foundations', 'linux', 'python', 'git', 'seguridad', 'ciberseguridad', 'docker', 'observabilidad'] },
+  { id: 'control', title: 'Ingeniería: De cero a Ogata', description: 'Secuencia lineal completa: matemáticas base, álgebra lineal, cálculo, circuitos/electrónica, señales y Control Ogata.', trackIds: ['matematicas-base', 'algebra-lineal', 'calculo', 'circuitos-electronica', 'senales-sistemas', 'control-1'] },
 ];
 
 const ORDER = ACADEMY_STAGES.flatMap(stage => stage.trackIds);

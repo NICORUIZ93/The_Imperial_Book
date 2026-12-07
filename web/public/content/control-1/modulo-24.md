@@ -1,205 +1,209 @@
-# Módulo 24: Compensación en el dominio de la frecuencia
+# Módulo 24: Observadores de estado
 
-Vas a diseñar adelantos y atrasos con Bode a partir del margen de fase y de \(K_v\), y a medir la robustez con la sensibilidad.
+Si no puedes medir todos los estados, los estimas. Aquí deduces el observador de Luenberger, eliges su velocidad y compruebas que no arruina el controlador.
 
-**Objetivo:** Calcular márgenes de ganancia y fase en Bode y diseñar compensadores de adelanto o atraso en frecuencia para cumplir especificaciones de estabilidad relativa y \(K_v\).
+**Objetivo:** Diseñar un observador de estado de orden completo \(\hat{x}\) con matriz \(L\) y aplicar el principio de separación para combinar controlador y observador.
 
 #### Problema de apertura
-Te piden simultáneamente \(K_v \ge 20\,\text{s}^{-1}\) y un margen de fase de al menos \(50^\circ\). Subir la ganancia para lograr \(K_v\) reduce el margen de fase a \(15^\circ\): ¿cómo recuperas fase en la frecuencia de cruce?
+Tu ley de control \(u = -Kx\) necesita los 3 estados, pero en la máquina real solo hay un sensor para la salida \(y\). ¿Cómo reconstruyes los estados faltantes en tiempo real?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Compensación en el dominio de la frecuencia**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Observadores de estado**.
 
-### Tema 1: Adelanto por margen de fase
+### Tema 1: El observador de orden completo
 
-Forma del adelanto:
-
-\[
-\begin{aligned}
-C(s) &= \frac{1+\alpha Ts}{1+Ts}, \qquad \alpha>1
-\end{aligned}
-\]
-
-El cero está en \(-1/(\alpha T)\) y el polo en \(-1/T\). La fase máxima ocurre en la media geométrica:
+Se copia el modelo y se corrige con la diferencia entre la salida medida y la estimada:
 
 \[
 \begin{aligned}
-\omega_m &= \frac{1}{T\sqrt\alpha}, \qquad \sin\phi_{\max}=\frac{\alpha-1}{\alpha+1}
+\dot{\hat x} &= A\hat x+Bu+L(y-C\hat x) \\
+\hat y &= C\hat x
 \end{aligned}
 \]
 
-**Procedimiento.**
-
-1. Calcula el margen de fase actual y el déficit \(\phi_d=\text{MF}_{d}-(\text{MF}_{actual})+5^\circ\) de seguridad.
-2. Despeja \(\alpha=\dfrac{1+\sin\phi_d}{1-\sin\phi_d}\).
-3. Encuentra el nuevo cruce \(\omega_m\) donde \(|G(j\omega_m)|=1/\sqrt\alpha\).
-4. Calcula \(T=\dfrac{1}{\omega_m\sqrt\alpha}\).
-5. Verifica el margen resultante.
-
-**Ejemplo resuelto.** \(G(s)=\dfrac{10}{s(s+1)}\), objetivo \(\text{MF}\ge50^\circ\).
-
-Cruce actual: \(|G|=1\) en \(\omega=3.084\), fase \(-162^\circ\), MF \(=18^\circ\). Déficit: \(50-18+5=37^\circ\).
+**De dónde sale el error.** Define \(e=x-\hat x\). Restando las ecuaciones:
 
 \[
 \begin{aligned}
-\alpha &= \frac{1+\sin37^\circ}{1-\sin37^\circ} = \frac{1.602}{0.398}=4.03 \\
-\omega_m &: \frac{10}{\omega\sqrt{\omega^2+1}}=\frac{1}{\sqrt{4.03}}=0.498 \implies \omega_m=4.43 \\
-T &= \frac{1}{4.43\sqrt{4.03}}=0.112\,\text{s} \\
-C(s) &= \frac{1+0.451s}{1+0.112s}
+\dot e &= Ax-\left(A\hat x+Bu+L(Cx-C\hat x)\right) \\
+&= (A-LC)e
 \end{aligned}
 \]
 
-Fase aportada en \(\omega_m\): \(37^\circ\). Fase de \(G\): \(-90^\circ-\arctan(4.43)=-167.3^\circ\). Total \(-130.3^\circ\): MF \(=49.7^\circ\). \(\checkmark\)
+La entrada \(u\) se cancela: el error del observador no depende de la entrada, solo de \(A-LC\). Si los valores propios de \(A-LC\) tienen parte real negativa, el error tiende a cero.
 
-![Bode del lazo antes y después del adelanto](/content/figures/control-1/adelanto-bode.svg)
+**Por qué recibe \(u\).** Porque el observador simula la planta; necesita la misma entrada para predecir la evolución. Sin \(u\), el modelo se desviaría aunque la salida fuera perfecta.
+
+**Condición.** El par \((A,C)\) debe ser observable. Si no, hay estados que el error no puede corregir.
+
+#### Procedimiento y ejemplo resuelto paso a paso (El observador de orden completo)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **El observador de orden completo**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
+### Tema 2: Elegir la velocidad del observador
+
+Los polos del observador son los valores propios de \(A-LC\). Se eligen más rápidos que los del controlador:
+
+\[
+\begin{aligned}
+|\operatorname{Re}(s_{\text{obs}})| &\approx (2\text{ a }5)\,|\operatorname{Re}(s_{\text{ctrl}})|
+\end{aligned}
+\]
+
+**Por qué no infinitamente rápido.** Un observador muy rápido tiene ganancias \(L\) grandes y amplifica el ruido de medición. Además, en tiempo discreto puede volverse numéricamente inestable.
+
+**Ejemplo resuelto.** \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\). Polos deseados del observador: \(-10,-10\).
+
+\[
+\begin{aligned}
+A-LC &= \begin{bmatrix}-l_1&1\\-2-l_2&-3\end{bmatrix} \\
+\det(sI-A+LC) &= s^2+(3+l_1)s+(3l_1+2+l_2)
+\end{aligned}
+\]
+
+Igualando con \((s+10)^2=s^2+20s+100\):
+
+\[
+\begin{aligned}
+3+l_1 &= 20 \implies l_1=17 \\
+3(17)+2+l_2 &= 100 \implies l_2=47 \\
+L &= \begin{bmatrix}17\\47\end{bmatrix}
+\end{aligned}
+\]
+
+**Por dualidad.** Colocar los polos de \(A-LC\) es lo mismo que colocar los de \(A^T-C^TL^T\) con entrada \(C^T\). Se puede usar la fórmula de Ackermann con \((A^T,C^T)\).
+
+![Error de estimación con un observador rápido y uno lento](/content/figures/control-1/observador-error.svg)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-¿Qué hace un adelanto con la ganancia de continua?
+¿Qué pasa si el observador es más lento que el controlador?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-No la cambia: \(C(0)=1\). El adelanto modifica la fase y la ganancia en la zona del cruce, no el error estacionario.
+El error de estimación tarda más en desaparecer que la dinámica de control. El controlador actúa con estados estimados incorrectos y la respuesta real se degrada: puede oscilar o volverse inestable aunque el controlador ideal fuera estable.
 
 </details>
 
-### Tema 2: Atraso por margen de fase y \(K_v\)
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-Forma del atraso:
-
-\[
-\begin{aligned}
-C(s) &= \frac{s+z}{s+p}, \qquad z=\beta p, \quad \beta>1
-\end{aligned}
-\]
-
-En continua, \(C(0)=\beta\): multiplica \(K_v\) por \(\beta\). En alta frecuencia, \(C(\infty)=1\): no mueve el cruce si se coloca muy abajo.
-
-**Procedimiento.**
-
-1. Calcula el \(\beta\) necesario para el \(K_v\) pedido.
-2. Coloca el cero una década por debajo del cruce: \(z=\omega_{gc}/10\).
-3. Coloca el polo en \(p=z/\beta\).
-4. Verifica que la pérdida de fase en el cruce sea pequeña (5–10°).
-
-**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s(s+1)}\), se quiere \(K_v=10\) conservando MF \(\ge45^\circ\).
-
-El cruce actual es \(\omega_{gc}=0.786\), MF \(=51.8^\circ\). Se necesita \(\beta=10\).
-
-\[
-\begin{aligned}
-z &= \frac{0.786}{10}=0.0786, \qquad p=\frac{0.0786}{10}=0.00786 \\
-C(s) &= \frac{s+0.0786}{s+0.00786}
-\end{aligned}
-\]
-
-Pérdida de fase en el cruce:
-
-\[
-\begin{aligned}
-\phi &= \arctan\frac{0.786}{0.0786}-\arctan\frac{0.786}{0.00786} \\
-&= 84.3^\circ-89.4^\circ=-5.1^\circ
-\end{aligned}
-\]
-
-Nuevo MF: \(51.8-5.1=46.7^\circ\). \(\checkmark\) Y \(K_v=10\).
-
-#### Ejercicio 2 (Nivel 2 · Aplicación)
-
-Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\).
+¿Por qué el error del observador no depende de \(u\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(K_v\) actual \(=2\). Se necesita \(\beta=10\). El cruce actual: \(2/[\omega\sqrt{\omega^2+1}]=1\) implica \(\omega=1.250\). \(z=0.1250\), \(p=0.01250\):
-
-\[
-\begin{aligned}
-C(s) &= \frac{s+0.1272}{s+0.01272}
-\end{aligned}
-\]
+Porque \(u\) entra igual en la planta y en el observador. Al restar, el término \(Bu\) se cancela. El error solo depende de la diferencia de estados y de la corrección \(L(y-C\hat x)\).
 
 </details>
-
-### Tema 3: Atraso-adelanto y sensibilidad
-
-**Atraso-adelanto.** Combina las dos ideas: el atraso mejora el régimen y el adelanto el margen. Se diseña primero el atraso para \(K_v\) y después el adelanto para el MF, verificando que las fases no se cancelen.
-
-**Sensibilidad.** La función de sensibilidad mide cuánto cambia la salida ante un cambio de la planta:
-
-\[
-\begin{aligned}
-S(s) &= \frac{1}{1+L(s)}
-\end{aligned}
-\]
-
-Su valor máximo \(M_s=\max|S(j\omega)|\) indica robustez. Valores típicos:
-
-| \(M_s\) | Interpretación |
-|---|---|
-| 1.2–1.5 | Robusto, conservador |
-| 1.5–2.0 | Aceptable, poco margen |
-| \(>2\) | Frágil, oscilatorio |
-
-**Relación con los márgenes.** Un MF pequeño implica \(M_s\) grande: el pico de sensibilidad crece cuando el diagrama pasa cerca de \(-1\).
-
-**Ejemplo resuelto.** \(L=\dfrac{10}{s(s+1)}\). En el cruce \(\omega=3.084\),
-
-\[
-\begin{aligned}
-L(j3.084) &= -0.951-j0.308 \\
-1+L &= 0.049-j0.308 \\
-|S| &= \frac{1}{|1+L|}=\frac{1}{0.312}=3.20
-\end{aligned}
-\]
-
-El máximo es \(M_s\approx3.35\) cerca de \(\omega=3.24\). Un margen de fase de \(18^\circ\) ya anuncia esa fragilidad: el diagrama pasa muy cerca de \(-1\).
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-¿Qué indica \(M_s=3\)?
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-Un pico de sensibilidad muy alto: el lazo amplifica perturbaciones y cambios de planta casi al triple en alguna frecuencia. Es un diseño frágil, con poco margen de fase y sobrepico grande.
-
-</details>
-
-#### Ejercicio 4 (Nivel 3 · Tipo Parcial)
-
-Un adelanto tiene \(\alpha=9\). Calcula la fase máxima que aporta y la frecuencia donde ocurre si \(T=0.05\,\text{s}\).
+Para el ejemplo, coloca el observador en \(-6,-6\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-\sin\phi_{\max} &= \frac{9-1}{9+1}=0.8 \implies \phi_{\max}=53.13^\circ \\
-\omega_m &= \frac{1}{0.05\sqrt9}=\frac{1}{0.15}=6.667\,\text{rad/s}
+s^2+12s+36 &: 3+l_1=12 \implies l_1=9 \\
+3(9)+2+l_2 &= 36 \implies l_2=7 \\
+L &= \begin{bmatrix}9\\7\end{bmatrix}
 \end{aligned}
 \]
+
+</details>
+
+### Tema 3: Controlador con observador
+
+Se usa \(u=-K\hat x\). El sistema completo tiene estado \(\begin{bmatrix}x\\e\end{bmatrix}\):
+
+\[
+\begin{aligned}
+\begin{bmatrix}\dot x\\\dot e\end{bmatrix} &=
+\begin{bmatrix}A-BK & BK\\0 & A-LC\end{bmatrix}
+\begin{bmatrix}x\\e\end{bmatrix}
+\end{aligned}
+\]
+
+La matriz es triangular por bloques, así que sus valores propios son la unión de los del controlador y los del observador:
+
+\[
+\begin{aligned}
+\operatorname{eig} &= \operatorname{eig}(A-BK)\cup\operatorname{eig}(A-LC)
+\end{aligned}
+\]
+
+Esto es el **principio de separación**: se diseñan \(K\) y \(L\) por separado y el sistema completo es estable si ambos lo son.
+
+**Compensador equivalente.** La dinámica desde \(y\) hasta \(u\) es
+
+\[
+\begin{aligned}
+G_c(s) &= K(sI-A+BK+LC)^{-1}L
+\end{aligned}
+\]
+
+Es un controlador dinámico del mismo orden que la planta. Sus polos son los del observador; sus ceros dependen de \(K\).
+
+**Ejemplo resuelto (continuación).** Del módulo 25, \(K=\begin{bmatrix}23&3\end{bmatrix}\) coloca el controlador en \(-3\pm j4\). Aquí, \(L=\begin{bmatrix}17\\47\end{bmatrix}\) coloca el observador en \(-10,-10\). El lazo completo tiene polos \(-3\pm j4,-10,-10\): estable.
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+¿Los polos del observador aparecen en la respuesta entrada-salida del lazo completo?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+No. La función de transferencia desde \(r\) hasta \(y\) cancela los modos del observador con los ceros del compensador. Pero el error de estimación sí contiene esos modos: si hay ruido o condiciones iniciales, se ven en la señal interna aunque no en la salida de referencia.
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-¿Por qué no conviene poner el polo del atraso justo en el cruce?
+Diseña \(K\) y \(L\) para \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\), con controlador en \(-4\pm j4\) y observador en \(-16,-16\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Porque el polo aporta \(-45^\circ\) exactamente en su frecuencia y más retraso por encima. En el cruce, esa fase negativa reduce el margen de fase y puede desestabilizar. Por eso el polo se coloca una década o más por debajo del cruce.
+Controlador:
+
+\[
+\begin{aligned}
+(s+4)^2+16 &= s^2+8s+32 \\
+A-BK &= \begin{bmatrix}0&1\\-6-k_1&-5-k_2\end{bmatrix} \\
+5+k_2 &= 8 \implies k_2=3 \\
+6+k_1 &= 32 \implies k_1=26 \\
+K &= \begin{bmatrix}26&3\end{bmatrix}
+\end{aligned}
+\]
+
+Observador:
+
+\[
+\begin{aligned}
+(s+16)^2 &= s^2+32s+256 \\
+A-LC &= \begin{bmatrix}-l_1&1\\-6-l_2&-5\end{bmatrix} \\
+5+l_1 &= 32 \implies l_1=27 \\
+5(27)+6+l_2 &= 256 \implies l_2=115 \\
+L &= \begin{bmatrix}27\\115\end{bmatrix}
+\end{aligned}
+\]
+
+Polos completos: \(-4\pm j4,-16,-16\). Estable.
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 9.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 9; Nise, *Sistemas de control moderno*, Cap. 12.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 23](/curso/control-1/23) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 25](/curso/control-1/25) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 25](/curso/control-1/25).
+Continúa ahora con el [Módulo 27](/curso/control-1/27).

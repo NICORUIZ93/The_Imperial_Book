@@ -955,26 +955,37 @@
    "id": "21",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Parcial 1 resuelto paso a paso",
+     "title": "Del Bode al diagrama polar",
      "status": "actual",
      "current": {
       "module": "21",
       "order": 1,
-      "fragment": "tema-1-parcial-1-resuelto-paso-a-paso"
+      "fragment": "tema-1-del-bode-al-diagrama-polar"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Parcial 2 resuelto paso a paso",
+     "title": "El criterio \\(Z=N+P\\)",
      "status": "actual",
      "current": {
       "module": "21",
       "order": 2,
-      "fragment": "tema-2-parcial-2-resuelto-paso-a-paso"
+      "fragment": "tema-2-el-criterio-z-n-p"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Polos en el origen y estabilidad relativa",
+     "status": "actual",
+     "current": {
+      "module": "21",
+      "order": 3,
+      "fragment": "tema-3-polos-en-el-origen-y-estabilidad-relativa"
      },
      "sources": [],
      "courseSources": []
@@ -985,26 +996,37 @@
    "id": "22",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Simulacro con solución",
+     "title": "Adelanto por margen de fase",
      "status": "actual",
      "current": {
       "module": "22",
       "order": 1,
-      "fragment": "tema-1-simulacro-con-solucion"
+      "fragment": "tema-1-adelanto-por-margen-de-fase"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Formulario completo",
+     "title": "Atraso por margen de fase y \\(K_v\\)",
      "status": "actual",
      "current": {
       "module": "22",
       "order": 2,
-      "fragment": "tema-2-formulario-completo"
+      "fragment": "tema-2-atraso-por-margen-de-fase-y-k-v"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Atraso-adelanto y sensibilidad",
+     "status": "actual",
+     "current": {
+      "module": "22",
+      "order": 3,
+      "fragment": "tema-3-atraso-adelanto-y-sensibilidad"
      },
      "sources": [],
      "courseSources": []
@@ -1018,34 +1040,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Del Bode al diagrama polar",
+     "title": "Controlabilidad",
      "status": "actual",
      "current": {
       "module": "23",
       "order": 1,
-      "fragment": "tema-1-del-bode-al-diagrama-polar"
+      "fragment": "tema-1-controlabilidad"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El criterio \\(Z=N+P\\)",
+     "title": "Observabilidad",
      "status": "actual",
      "current": {
       "module": "23",
       "order": 2,
-      "fragment": "tema-2-el-criterio-z-n-p"
+      "fragment": "tema-2-observabilidad"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Polos en el origen y estabilidad relativa",
+     "title": "Ubicación de polos por realimentación de estados",
      "status": "actual",
      "current": {
       "module": "23",
       "order": 3,
-      "fragment": "tema-3-polos-en-el-origen-y-estabilidad-relativa"
+      "fragment": "tema-3-ubicacion-de-polos-por-realimentacion-de-estados"
      },
      "sources": [],
      "courseSources": []
@@ -1059,34 +1081,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Adelanto por margen de fase",
+     "title": "El observador de orden completo",
      "status": "actual",
      "current": {
       "module": "24",
       "order": 1,
-      "fragment": "tema-1-adelanto-por-margen-de-fase"
+      "fragment": "tema-1-el-observador-de-orden-completo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Atraso por margen de fase y \\(K_v\\)",
+     "title": "Elegir la velocidad del observador",
      "status": "actual",
      "current": {
       "module": "24",
       "order": 2,
-      "fragment": "tema-2-atraso-por-margen-de-fase-y-k-v"
+      "fragment": "tema-2-elegir-la-velocidad-del-observador"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Atraso-adelanto y sensibilidad",
+     "title": "Controlador con observador",
      "status": "actual",
      "current": {
       "module": "24",
       "order": 3,
-      "fragment": "tema-3-atraso-adelanto-y-sensibilidad"
+      "fragment": "tema-3-controlador-con-observador"
      },
      "sources": [],
      "courseSources": []
@@ -1100,92 +1122,10 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Controlabilidad",
-     "status": "actual",
-     "current": {
-      "module": "25",
-      "order": 1,
-      "fragment": "tema-1-controlabilidad"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Observabilidad",
-     "status": "actual",
-     "current": {
-      "module": "25",
-      "order": 2,
-      "fragment": "tema-2-observabilidad"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ubicación de polos por realimentación de estados",
-     "status": "actual",
-     "current": {
-      "module": "25",
-      "order": 3,
-      "fragment": "tema-3-ubicacion-de-polos-por-realimentacion-de-estados"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "26",
-   "kind": "current",
-   "title": null,
-   "topicCount": 3,
-   "topics": [
-    {
-     "title": "El observador de orden completo",
-     "status": "actual",
-     "current": {
-      "module": "26",
-      "order": 1,
-      "fragment": "tema-1-el-observador-de-orden-completo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Elegir la velocidad del observador",
-     "status": "actual",
-     "current": {
-      "module": "26",
-      "order": 2,
-      "fragment": "tema-2-elegir-la-velocidad-del-observador"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Controlador con observador",
-     "status": "actual",
-     "current": {
-      "module": "26",
-      "order": 3,
-      "fragment": "tema-3-controlador-con-observador"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "27",
-   "kind": "current",
-   "title": null,
-   "topicCount": 3,
-   "topics": [
-    {
      "title": "Igualación de modelos",
      "status": "actual",
      "current": {
-      "module": "27",
+      "module": "25",
       "order": 1,
       "fragment": "tema-1-igualacion-de-modelos"
      },
@@ -1196,7 +1136,7 @@
      "title": "Ubicación de polos con la ecuación diofántica",
      "status": "actual",
      "current": {
-      "module": "27",
+      "module": "25",
       "order": 2,
       "fragment": "tema-2-ubicacion-de-polos-con-la-ecuacion-diofantica"
      },
@@ -1207,9 +1147,245 @@
      "title": "Compensador de dos parámetros",
      "status": "actual",
      "current": {
-      "module": "27",
+      "module": "25",
       "order": 3,
       "fragment": "tema-3-compensador-de-dos-parametros"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "26",
+   "kind": "current",
+   "title": null,
+   "topicCount": 18,
+   "topics": [
+    {
+     "title": "Matemáticas aplicadas: derivada, integral y modelos",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 1,
+      "fragment": "tema-1-matematicas-aplicadas-derivada-integral-y-modelos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Circuitos DC y AC: Kirchhoff, Thévenin y Norton",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 2,
+      "fragment": "tema-2-circuitos-dc-y-ac-kirchhoff-thevenin-y-norton"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Electrónica analógica: diodos, transistores y amplificadores",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 3,
+      "fragment": "tema-3-electronica-analogica-diodos-transistores-y-amplificadores"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Electrónica digital: lógica y máquinas de estados",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 4,
+      "fragment": "tema-4-electronica-digital-logica-y-maquinas-de-estados"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Microcontroladores: GPIO, ADC, PWM e interrupciones",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 5,
+      "fragment": "tema-5-microcontroladores-gpio-adc-pwm-e-interrupciones"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Comunicaciones: modulación y detección de errores",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 6,
+      "fragment": "tema-6-comunicaciones-modulacion-y-deteccion-de-errores"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Señales y sistemas: muestreo, Fourier y convolución",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 7,
+      "fragment": "tema-7-senales-y-sistemas-muestreo-fourier-y-convolucion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "DSP: filtros digitales y compresión",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 8,
+      "fragment": "tema-8-dsp-filtros-digitales-y-compresion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Instrumentación: calibración, DAQ e incertidumbre",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 9,
+      "fragment": "tema-9-instrumentacion-calibracion-daq-e-incertidumbre"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Control automático: realimentación, PID y estabilidad",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 10,
+      "fragment": "tema-10-control-automatico-realimentacion-pid-y-estabilidad"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Potencia: conversión, eficiencia y disipación",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 11,
+      "fragment": "tema-11-potencia-conversion-eficiencia-y-disipacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "PCB: esquemático, ERC, DRC y fabricación",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 12,
+      "fragment": "tema-12-pcb-esquematico-erc-drc-y-fabricacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Sistemas embebidos: RTOS, buses y firmware",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 13,
+      "fragment": "tema-13-sistemas-embebidos-rtos-buses-y-firmware"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Programación de bajo nivel: C, memoria y depuración",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 14,
+      "fragment": "tema-14-programacion-de-bajo-nivel-c-memoria-y-depuracion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Electromagnetismo: Faraday y líneas de transmisión",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 15,
+      "fragment": "tema-15-electromagnetismo-faraday-y-lineas-de-transmision"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Gestión profesional: requisitos, riesgos y evidencia",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 16,
+      "fragment": "tema-16-gestion-profesional-requisitos-riesgos-y-evidencia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "PLC y control industrial: ciclo de scan e IEC 61131-3",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 17,
+      "fragment": "tema-17-plc-y-control-industrial-ciclo-de-scan-e-iec-61131-3"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios integradores",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 18,
+      "fragment": "tema-18-ejercicios-integradores"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "27",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Parcial 1 resuelto paso a paso",
+     "status": "actual",
+     "current": {
+      "module": "27",
+      "order": 1,
+      "fragment": "tema-1-parcial-1-resuelto-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Parcial 2 resuelto paso a paso",
+     "status": "actual",
+     "current": {
+      "module": "27",
+      "order": 2,
+      "fragment": "tema-2-parcial-2-resuelto-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
@@ -1223,23 +1399,23 @@
    "topicCount": 2,
    "topics": [
     {
-     "title": "Bloque A — Frecuencia, Nyquist y compensación",
+     "title": "Simulacro con solución",
      "status": "actual",
      "current": {
       "module": "28",
       "order": 1,
-      "fragment": "tema-1-bloque-a-frecuencia-nyquist-y-compensacion"
+      "fragment": "tema-1-simulacro-con-solucion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Bloque B — Estado y método algebraico",
+     "title": "Formulario completo",
      "status": "actual",
      "current": {
       "module": "28",
       "order": 2,
-      "fragment": "tema-2-bloque-b-estado-y-metodo-algebraico"
+      "fragment": "tema-2-formulario-completo"
      },
      "sources": [],
      "courseSources": []
@@ -1250,202 +1426,26 @@
    "id": "29",
    "kind": "current",
    "title": null,
-   "topicCount": 18,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Matemáticas aplicadas: derivada, integral y modelos",
+     "title": "Bloque A — Frecuencia, Nyquist y compensación",
      "status": "actual",
      "current": {
       "module": "29",
       "order": 1,
-      "fragment": "tema-1-matematicas-aplicadas-derivada-integral-y-modelos"
+      "fragment": "tema-1-bloque-a-frecuencia-nyquist-y-compensacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Circuitos DC y AC: Kirchhoff, Thévenin y Norton",
+     "title": "Bloque B — Estado y método algebraico",
      "status": "actual",
      "current": {
       "module": "29",
       "order": 2,
-      "fragment": "tema-2-circuitos-dc-y-ac-kirchhoff-thevenin-y-norton"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Electrónica analógica: diodos, transistores y amplificadores",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 3,
-      "fragment": "tema-3-electronica-analogica-diodos-transistores-y-amplificadores"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Electrónica digital: lógica y máquinas de estados",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 4,
-      "fragment": "tema-4-electronica-digital-logica-y-maquinas-de-estados"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Microcontroladores: GPIO, ADC, PWM e interrupciones",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 5,
-      "fragment": "tema-5-microcontroladores-gpio-adc-pwm-e-interrupciones"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Comunicaciones: modulación y detección de errores",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 6,
-      "fragment": "tema-6-comunicaciones-modulacion-y-deteccion-de-errores"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Señales y sistemas: muestreo, Fourier y convolución",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 7,
-      "fragment": "tema-7-senales-y-sistemas-muestreo-fourier-y-convolucion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "DSP: filtros digitales y compresión",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 8,
-      "fragment": "tema-8-dsp-filtros-digitales-y-compresion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Instrumentación: calibración, DAQ e incertidumbre",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 9,
-      "fragment": "tema-9-instrumentacion-calibracion-daq-e-incertidumbre"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Control automático: realimentación, PID y estabilidad",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 10,
-      "fragment": "tema-10-control-automatico-realimentacion-pid-y-estabilidad"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Potencia: conversión, eficiencia y disipación",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 11,
-      "fragment": "tema-11-potencia-conversion-eficiencia-y-disipacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "PCB: esquemático, ERC, DRC y fabricación",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 12,
-      "fragment": "tema-12-pcb-esquematico-erc-drc-y-fabricacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Sistemas embebidos: RTOS, buses y firmware",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 13,
-      "fragment": "tema-13-sistemas-embebidos-rtos-buses-y-firmware"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Programación de bajo nivel: C, memoria y depuración",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 14,
-      "fragment": "tema-14-programacion-de-bajo-nivel-c-memoria-y-depuracion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Electromagnetismo: Faraday y líneas de transmisión",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 15,
-      "fragment": "tema-15-electromagnetismo-faraday-y-lineas-de-transmision"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Gestión profesional: requisitos, riesgos y evidencia",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 16,
-      "fragment": "tema-16-gestion-profesional-requisitos-riesgos-y-evidencia"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "PLC y control industrial: ciclo de scan e IEC 61131-3",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 17,
-      "fragment": "tema-17-plc-y-control-industrial-ciclo-de-scan-e-iec-61131-3"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios integradores",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 18,
-      "fragment": "tema-18-ejercicios-integradores"
+      "fragment": "tema-2-bloque-b-estado-y-metodo-algebraico"
      },
      "sources": [],
      "courseSources": []

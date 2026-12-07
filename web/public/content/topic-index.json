@@ -1,4 +1,48 @@
 {
+  "algebra-lineal": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Vectores en R^n y producto punto",
+        "fragment": "tema-1-vectores-en-rn-y-producto-punto"
+      }
+    ],
+    "2": [
+      {
+        "title": "Matrices y transformaciones lineales",
+        "fragment": "tema-1-matrices-y-transformaciones-lineales"
+      }
+    ],
+    "3": [
+      {
+        "title": "Sistemas lineales y eliminación gaussiana · Aplicación · 2,5 h",
+        "fragment": "tema-1-sistemas-lineales-y-eliminacion-gaussiana-aplicacion-2-5-h"
+      }
+    ],
+    "4": [
+      {
+        "title": "Determinantes e inversa de una matriz",
+        "fragment": "tema-1-determinantes-e-inversa-de-una-matriz"
+      }
+    ],
+    "5": [
+      {
+        "title": "Rango, independencia lineal y bases · Integración · 2,5 h",
+        "fragment": "tema-1-rango-independencia-lineal-y-bases-integracion-2-5-h"
+      }
+    ],
+    "6": [
+      {
+        "title": "Autovalores, autovectores y diagonalización",
+        "fragment": "tema-1-autovalores-autovectores-y-diagonalizacion"
+      }
+    ]
+  },
   "android": {
     "0": [
       {
@@ -2950,26 +2994,6 @@
     ],
     "21": [
       {
-        "title": "Parcial 1 resuelto paso a paso",
-        "fragment": "tema-1-parcial-1-resuelto-paso-a-paso"
-      },
-      {
-        "title": "Parcial 2 resuelto paso a paso",
-        "fragment": "tema-2-parcial-2-resuelto-paso-a-paso"
-      }
-    ],
-    "22": [
-      {
-        "title": "Simulacro con solución",
-        "fragment": "tema-1-simulacro-con-solucion"
-      },
-      {
-        "title": "Formulario completo",
-        "fragment": "tema-2-formulario-completo"
-      }
-    ],
-    "23": [
-      {
         "title": "Del Bode al diagrama polar",
         "fragment": "tema-1-del-bode-al-diagrama-polar"
       },
@@ -2982,7 +3006,7 @@
         "fragment": "tema-3-polos-en-el-origen-y-estabilidad-relativa"
       }
     ],
-    "24": [
+    "22": [
       {
         "title": "Adelanto por margen de fase",
         "fragment": "tema-1-adelanto-por-margen-de-fase"
@@ -2996,7 +3020,7 @@
         "fragment": "tema-3-atraso-adelanto-y-sensibilidad"
       }
     ],
-    "25": [
+    "23": [
       {
         "title": "Controlabilidad",
         "fragment": "tema-1-controlabilidad"
@@ -3010,7 +3034,7 @@
         "fragment": "tema-3-ubicacion-de-polos-por-realimentacion-de-estados"
       }
     ],
-    "26": [
+    "24": [
       {
         "title": "El observador de orden completo",
         "fragment": "tema-1-el-observador-de-orden-completo"
@@ -3024,7 +3048,7 @@
         "fragment": "tema-3-controlador-con-observador"
       }
     ],
-    "27": [
+    "25": [
       {
         "title": "Igualación de modelos",
         "fragment": "tema-1-igualacion-de-modelos"
@@ -3038,17 +3062,7 @@
         "fragment": "tema-3-compensador-de-dos-parametros"
       }
     ],
-    "28": [
-      {
-        "title": "Bloque A — Frecuencia, Nyquist y compensación",
-        "fragment": "tema-1-bloque-a-frecuencia-nyquist-y-compensacion"
-      },
-      {
-        "title": "Bloque B — Estado y método algebraico",
-        "fragment": "tema-2-bloque-b-estado-y-metodo-algebraico"
-      }
-    ],
-    "29": [
+    "26": [
       {
         "title": "Matemáticas aplicadas: derivada, integral y modelos",
         "fragment": "tema-1-matematicas-aplicadas-derivada-integral-y-modelos"
@@ -3120,6 +3134,36 @@
       {
         "title": "Ejercicios integradores",
         "fragment": "tema-18-ejercicios-integradores"
+      }
+    ],
+    "27": [
+      {
+        "title": "Parcial 1 resuelto paso a paso",
+        "fragment": "tema-1-parcial-1-resuelto-paso-a-paso"
+      },
+      {
+        "title": "Parcial 2 resuelto paso a paso",
+        "fragment": "tema-2-parcial-2-resuelto-paso-a-paso"
+      }
+    ],
+    "28": [
+      {
+        "title": "Simulacro con solución",
+        "fragment": "tema-1-simulacro-con-solucion"
+      },
+      {
+        "title": "Formulario completo",
+        "fragment": "tema-2-formulario-completo"
+      }
+    ],
+    "29": [
+      {
+        "title": "Bloque A — Frecuencia, Nyquist y compensación",
+        "fragment": "tema-1-bloque-a-frecuencia-nyquist-y-compensacion"
+      },
+      {
+        "title": "Bloque B — Estado y método algebraico",
+        "fragment": "tema-2-bloque-b-estado-y-metodo-algebraico"
       }
     ]
   },
@@ -6954,6 +6998,94 @@
       {
         "title": "Cierre Master: de observar síntomas a evolucionar arquitecturas",
         "fragment": "tema-3-cierre-master-de-observar-sintomas-a-evolucionar-arquitecturas"
+      }
+    ]
+  },
+  "probabilidad-estadistica": {
+    "0": [
+      {
+        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Espacio muestral, conteo y axiomas de probabilidad",
+        "fragment": "tema-1-espacio-muestral-conteo-y-axiomas-de-probabilidad"
+      }
+    ],
+    "2": [
+      {
+        "title": "Probabilidad condicional, independencia y Teorema de Bayes · Aplicación · 2,5 h",
+        "fragment": "tema-1-probabilidad-condicional-independencia-y-teorema-de-bayes-aplicacion-2-5-h"
+      }
+    ],
+    "3": [
+      {
+        "title": "Variables aleatorias, esperanza y varianza",
+        "fragment": "tema-1-variables-aleatorias-esperanza-y-varianza"
+      }
+    ],
+    "4": [
+      {
+        "title": "Distribuciones clave: Binomial, Poisson, Exponencial y Normal · Aplicación · 2,5 h",
+        "fragment": "tema-1-distribuciones-clave-binomial-poisson-exponencial-y-normal-aplicacion-2-5-h"
+      }
+    ],
+    "5": [
+      {
+        "title": "Estadística descriptiva y percentiles p50, p95, p99 (SLOs)",
+        "fragment": "tema-1-estadistica-descriptiva-y-percentiles-p50-p95-p99-slos"
+      }
+    ],
+    "6": [
+      {
+        "title": "Inferencia, intervalos de confianza y pruebas de hipótesis · Experto · 2,5 h",
+        "fragment": "tema-1-inferencia-intervalos-de-confianza-y-pruebas-de-hipotesis-experto-2-5-h"
+      }
+    ]
+  },
+  "python": {
+    "0": [
+      {
+        "title": "Orientación, entorno Python 3 y Diagnóstico · Fundamentos · 0,5 h",
+        "fragment": "tema-1-orientacion-entorno-python-3-y-diagnostico-fundamentos-0-5-h"
+      }
+    ],
+    "1": [
+      {
+        "title": "Variables, tipos, cadenas y control de flujo · Fundamentos · 1,5 h",
+        "fragment": "tema-1-variables-tipos-cadenas-y-control-de-flujo-fundamentos-1-5-h"
+      }
+    ],
+    "2": [
+      {
+        "title": "Estructuras de datos: listas, diccionarios, tuplas y sets",
+        "fragment": "tema-1-estructuras-de-datos-listas-diccionarios-tuplas-y-sets"
+      }
+    ],
+    "3": [
+      {
+        "title": "Funciones, módulos y manejo de excepciones",
+        "fragment": "tema-1-funciones-modulos-y-manejo-de-excepciones"
+      }
+    ],
+    "4": [
+      {
+        "title": "Archivos, JSON, Regex y scripting CLI",
+        "fragment": "tema-1-archivos-json-regex-y-scripting-cli"
+      }
+    ],
+    "5": [
+      {
+        "title": "Networking, HTTP y automatización práctica · Aplicación · 2,5 h",
+        "fragment": "tema-1-networking-http-y-automatizacion-practica-aplicacion-2-5-h"
+      }
+    ],
+    "6": [
+      {
+        "title": "Testing con pytest y proyecto CLI verificable",
+        "fragment": "tema-1-testing-con-pytest-y-proyecto-cli-verificable"
       }
     ]
   },

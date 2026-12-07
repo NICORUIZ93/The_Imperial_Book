@@ -1,5 +1,10 @@
 # Módulo 0: Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `matematicas-base` (complejos en M15/M19) y `calculo` (derivadas e integrales para RC/RL/RLC).
+> - **Resultado verificable:** Analizar redes DC/AC, Thévenin/Norton, transitorios RC/RL/RLC, op-amps, diodos, BJT, MOSFET y lógica digital.
+> - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña cálculo diferencial (`calculo`) ni Transformada de Laplace (`senales-sistemas`).
+
 **Vienes de:** [Cálculo, módulo 15](/curso/calculo/15) — ya dominas derivadas, integrales y ecuaciones diferenciales básicas.
 **Necesitas:** Derivada como razón de cambio ([Cálculo, módulo 2](/curso/calculo/2)) e integral definida ([Cálculo, módulo 6](/curso/calculo/6)).
 **Al terminar podrás:**

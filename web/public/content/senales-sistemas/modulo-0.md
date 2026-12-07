@@ -1,5 +1,10 @@
 # Módulo 0: Señales: clasificación, energía y potencia
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `calculo` (integrales y EDOs) y `circuitos-electronica` (circuitos RLC y respuesta en frecuencia).
+> - **Resultado verificable:** Analizar sistemas LTI mediante convolución, **Transformada de Laplace**, Series/Transformada de Fourier y Transformada Z.
+> - **Qué NO cubre (Fuente Única de Verdad):** **Es dueño único de Transformada de Laplace (M5–M8).** No cubre diseño de controladores en lazo cerrado (`control-1`).
+
 **Vienes de:** [Circuitos y Electrónica, módulo 26](/curso/circuitos-electronica/26) — ya analizas circuitos en tiempo y frecuencia.
 **Necesitas:** Integrales impropias ([Cálculo, módulo 9](/curso/calculo/9)) y RMS ([Circuitos, módulo 16](/curso/circuitos-electronica/16)).
 **Al terminar podrás:**

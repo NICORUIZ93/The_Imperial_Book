@@ -32,6 +32,9 @@ import { MENSAJERIA_MODULES } from './tracks/mensajeria.track';
 import { SPRING_MICROSERVICES_MODULES } from './tracks/spring-microservices.track';
 import { NODE_MICROSERVICES_MODULES } from './tracks/node-microservices.track';
 import { CLOUD_MODULES } from './tracks/cloud.track';
+import { ALGEBRA_LINEAL_MODULES } from './tracks/algebra-lineal.track';
+import { PYTHON_MODULES } from './tracks/python.track';
+import { PROBABILIDAD_ESTADISTICA_MODULES } from './tracks/probabilidad-estadistica.track';
 
 export type { CourseModule, Track };
 export { createModule };
@@ -124,6 +127,7 @@ export const TRACKS: Track[] = [
   // Orden académico limpio por etapas (01 Bases → 07 Ingeniería)
   // 01 · Bases
   { id: 'foundations', name: 'Fundamentos de Ingeniería de Software', shortName: 'Fundamentos', tagline: 'Punto de entrada: computador, terminal, programación y bases web desde cero.', color: '#b45309', icon: 'book-open', modules: FOUNDATIONS_MODULES },
+  { id: 'python', name: 'Python Práctico para Ingeniería, Datos y Seguridad', shortName: 'Python', tagline: 'Sintaxis limpia, estructuras de datos, automatización CLI, archivos, HTTP y testing con pytest.', color: '#2563eb', icon: 'terminal', modules: PYTHON_MODULES },
   { id: 'git', name: 'Git y control de versiones', shortName: 'Git', tagline: 'Historial, ramas, colaboración y recuperación de errores con Git.', color: '#c2410c', icon: 'git-branch', modules: GIT_MODULES },
   { id: 'linux', name: 'Linux y terminal', shortName: 'Linux', tagline: 'Shell, procesos, permisos, scripts y un servidor propio endurecido.', color: '#44403c', icon: 'terminal', modules: LINUX_MODULES },
   { id: 'sql', name: 'Bases de datos y SQL', shortName: 'SQL', tagline: 'Modelado, consultas, índices, transacciones y persistencia con PostgreSQL.', color: '#0e7490', icon: 'database', modules: SQL_MODULES },
@@ -158,7 +162,9 @@ export const TRACKS: Track[] = [
   { id: 'ciberseguridad', name: 'Ciberseguridad — Red Team y Blue Team desde cero', shortName: 'Ciberseguridad', tagline: 'Redes, laboratorio aislado, pentesting ético, Nmap, logs SOC, SIEM, MITRE ATT&CK, hardening y forense.', color: '#0f766e', icon: 'shield', modules: CIBERSEGURIDAD_MODULES },
   // 07 · Ingeniería: De cero a Ogata
   { id: 'matematicas-base', name: 'Matemáticas Base para Ingeniería', shortName: 'Matemáticas Base', tagline: 'Desde aritmética de signos, fracciones y despejes hasta complejos, matrices, autovalores y residuos.', color: '#0284c7', icon: 'activity', modules: MATEMATICAS_BASE_MODULES },
+  { id: 'algebra-lineal', name: 'Álgebra Lineal para Ingeniería y Software', shortName: 'Álgebra Lineal', tagline: 'Vectores, matrices, sistemas, rango, determinantes, autovalores y diagonalización sin saltos.', color: '#0284c7', icon: 'activity', modules: ALGEBRA_LINEAL_MODULES },
   { id: 'calculo', name: 'Cálculo — de cero a experto', shortName: 'Cálculo', tagline: 'Límites, derivadas, técnicas completas de integración, EDOs de 1.º/2.º orden, multivariable y Fourier.', color: '#2563eb', icon: 'activity', modules: CALCULO_MODULES },
+  { id: 'probabilidad-estadistica', name: 'Probabilidad y Estadística Aplicada', shortName: 'Probabilidad y Estadística', tagline: 'Axiomas, Bayes, distribuciones, percentiles p95/p99 (SLOs), muestreo y pruebas de hipótesis.', color: '#7c3aed', icon: 'gauge', modules: PROBABILIDAD_ESTADISTICA_MODULES },
   { id: 'circuitos-electronica', name: 'Circuitos Eléctricos y Electrónica', shortName: 'Circuitos y Electrónica', tagline: 'DC, Kirchhoff, Thévenin, transitorios RC/RL/RLC, AC, fasores, diodos, BJT, MOSFET, Op-Amps y digital.', color: '#0f766e', icon: 'gauge', modules: CIRCUITOS_ELECTRONICA_MODULES },
   { id: 'senales-sistemas', name: 'Señales, Sistemas y Automatización', shortName: 'Señales y PLC', tagline: 'Sistemas LTI, Laplace, Fourier, muestreo, Transformada Z, modelado físico, GRAFCET, PLC y SCADA/DCS.', color: '#4f46e5', icon: 'workflow', modules: SENALES_SISTEMAS_MODULES },
   { id: 'control-1', name: 'Control 1 — Sistemas de control desde cero', shortName: 'Control 1', tagline: 'Laplace, funciones de transferencia, respuesta temporal, estabilidad, PID y diseño, con cada fórmula demostrada.', color: '#1d4ed8', icon: 'activity', modules: CONTROL_1_MODULES },

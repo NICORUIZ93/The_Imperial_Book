@@ -1,239 +1,201 @@
-# Módulo 25: Controlabilidad, observabilidad y ubicación de polos
+# Módulo 25: Método algebraico de diseño
 
-Vas a decidir si un sistema se puede controlar y observar, y a calcular la ganancia \(K\) que coloca sus polos donde quieras.
+Vas a igualar la función de transferencia del lazo cerrado a un modelo deseado y a resolver la ecuación polinomial que da el controlador.
 
-**Objetivo:** Verificar controlabilidad y observabilidad mediante matrices de rango y diseñar ganancia de realimentación de estados \(u = -Kx\) por asignación de polos (Ackermann).
+**Objetivo:** Sintetizar controladores polinomiales por igualación de modelos (asignación algebraica de polinomios cerrados) resolviendo la ecuación diofántica.
 
 #### Problema de apertura
-Con una sola entrada \(u\) quieres ubicar arbitrariamente **todos** los polos de un sistema de orden 3. ¿Cuándo es físicamente posible mover todos los modos internos y cómo calculas el vector \(K\)?
+En lugar de tantear valores en el lugar de las raíces o en Bode, quieres imponer un polinomio característico exacto de orden superior mediante un controlador racional \(C(s) = B_c(s)/A_c(s)\).
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Controlabilidad, observabilidad y ubicación de polos**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Método algebraico de diseño**.
 
-### Tema 1: Controlabilidad
+### Tema 1: Igualación de modelos
 
-**Fundamento teórico:** En **Controlabilidad**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
-
-Un sistema es **controlable** si la entrada puede llevar cualquier estado inicial al origen en tiempo finito. Se comprueba con la matriz de controlabilidad:
+Con planta \(G(s)=\dfrac{B(s)}{A(s)}\) y controlador \(C(s)=\dfrac{Q(s)}{P(s)}\), el lazo cerrado unitario es
 
 \[
 \begin{aligned}
-\mathcal C &= \begin{bmatrix}B & AB & A^2B & \cdots & A^{n-1}B\end{bmatrix}
+T(s) &= \frac{BQ}{AP+BQ}
 \end{aligned}
 \]
 
-El sistema es controlable si
+Si se desea \(T_d(s)\), se despeja el controlador:
 
 \[
 \begin{aligned}
-\operatorname{rango}(\mathcal C) &= n
+T_d &= \frac{CG}{1+CG} \implies C = \frac{T_d}{G(1-T_d)}
 \end{aligned}
 \]
 
-**Por qué.** Cada columna \(A^kB\) dice en qué dirección se puede mover el estado con la entrada y sus derivadas. Si faltan direcciones, hay un subespacio que la entrada nunca alcanza.
+**Cuándo el resultado es implementable.**
+- \(C(s)\) debe ser propia o impropia solo en el caso de derivadores puros (no realizables).
+- No se pueden cancelar polos o ceros inestables de \(G\): la cancelación no es física y deja modos ocultos.
+- El grado relativo de \(T_d\) debe ser al menos el de \(G\).
 
-**Ejemplo resuelto.** \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\).
+**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s+1}\), \(T_d=\dfrac{16}{s^2+4s+16}\).
 
 \[
 \begin{aligned}
-AB &= \begin{bmatrix}0&1\\-2&-3\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix} = \begin{bmatrix}1\\-3\end{bmatrix} \\
-\mathcal C &= \begin{bmatrix}0&1\\1&-3\end{bmatrix}, \qquad \det=-1\ne0
+C(s) &= \frac{\frac{16}{s^2+4s+16}}{\frac{1}{s+1}\left(1-\frac{16}{s^2+4s+16}\right)} \\
+&= \frac{16(s+1)}{s(s+4)}
 \end{aligned}
 \]
 
-Rango 2: controlable.
+Es propia, con integrador. Verificación: \(CG=16/[s(s+4)]\); \(T=16/(s^2+4s+16)\). \(\checkmark\)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-¿Qué indica que \(\operatorname{rango}(\mathcal C)<n\)?
+¿Por qué no se puede cancelar un polo en \(s=+2\) con un cero del controlador?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Que hay estados que la entrada no puede alcanzar: el sistema no es controlable. Ninguna realimentación de estados puede mover los polos asociados a ese subespacio.
+Porque la cancelación no elimina el modo inestable: sigue presente en la dinámica interna. Ante una perturbación o condición inicial, \(e^{2t}\) crece aunque no aparezca en la función de transferencia entrada-salida. El sistema no es internamente estable.
 
 </details>
 
-### Tema 2: Observabilidad
+### Tema 2: Ubicación de polos con la ecuación diofántica
 
-**Fundamento teórico:** En **Observabilidad**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+**Fundamento teórico:** En **Ubicación de polos con la ecuación diofántica**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
-Un sistema es **observable** si el estado inicial se puede reconstruir a partir de la salida y la entrada. Se comprueba con
-
-\[
-\begin{aligned}
-\mathcal O &= \begin{bmatrix}C\\CA\\CA^2\\\vdots\\CA^{n-1}\end{bmatrix}, \qquad \operatorname{rango}(\mathcal O)=n
-\end{aligned}
-\]
-
-**Por qué.** La salida y sus derivadas son \(y=Cx\), \(\dot y=CAx\), etc. Si esas combinaciones no permiten despejar \(x\), hay estados invisibles.
-
-**Ejemplo resuelto.** \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(C=\begin{bmatrix}c&1\end{bmatrix}\).
+Se elige un polinomio característico deseado \(D(s)\) y se resuelve
 
 \[
 \begin{aligned}
-CA &= \begin{bmatrix}c&1\end{bmatrix}\begin{bmatrix}0&1\\-6&-5\end{bmatrix} = \begin{bmatrix}-6&c-5\end{bmatrix} \\
-\mathcal O &= \begin{bmatrix}c&1\\-6&c-5\end{bmatrix} \\
-\det &= c(c-5)+6 = c^2-5c+6=(c-2)(c-3)
+A(s)P(s)+B(s)Q(s) &= D(s)
 \end{aligned}
 \]
 
-No observable si \(c=2\) o \(c=3\).
+**Cómo se resuelve.** Se proponen \(P\) y \(Q\) con grados adecuados (normalmente \(\deg P=\deg A\), \(\deg Q<\deg A\)) y se igualan coeficientes.
 
-#### Ejercicio 2 (Nivel 1 · Básico)
+**Ejemplo resuelto.** \(G=\dfrac{1}{s+1}\), \(D=s^2+4s+16\). Se elige \(P=s\) (integrador) y \(Q=q_1s+q_0\).
 
-¿Controlabilidad y observabilidad son la misma propiedad?
+\[
+\begin{aligned}
+(s+1)s + 1(q_1s+q_0) &= s^2+(1+q_1)s+q_0 \\
+&= s^2+4s+16 \\
+q_1 &= 3, \qquad q_0=16 \\
+C(s) &= \frac{3s+16}{s}
+\end{aligned}
+\]
+
+El lazo cerrado queda \(T=\dfrac{3s+16}{s^2+4s+16}\): el denominador es el deseado, pero el numerador no es constante. El método de un parámetro no puede fijar numerador y denominador a la vez.
+
+#### Ejercicio 2 (Nivel 2 · Aplicación)
+
+Resuelve \(AP+BQ=D\) para \(A=s+2\), \(B=1\), \(D=s^2+6s+25\), con \(P=s\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-No. Controlabilidad se refiere a la entrada (\(B\)); observabilidad, a la salida (\(C\)). Un sistema puede ser controlable y no observable, o al revés.
+\[
+\begin{aligned}
+s(s+2)+Q &= s^2+6s+25 \\
+Q &= 4s+25 \\
+C(s) &= \frac{4s+25}{s}
+\end{aligned}
+\]
 
 </details>
+
+### Tema 3: Compensador de dos parámetros
+
+Para fijar numerador y denominador se usan dos caminos:
+
+\[
+\begin{aligned}
+U(s) &= \frac{Q(s)}{P(s)}R(s)-\frac{R_c(s)}{P(s)}Y(s)
+\end{aligned}
+\]
+
+Entonces
+
+\[
+\begin{aligned}
+T(s) &= \frac{BQ}{AP+BR_c}
+\end{aligned}
+\]
+
+- \(Q\) fija el numerador (la forma de la respuesta).
+- \(P\) y \(R_c\) fijan el denominador (los polos).
+
+**Ejemplo resuelto.** Mismo \(G=1/(s+1)\), \(T_d=16/(s^2+4s+16)\). Se elige \(Q=16\) y \(P=s\). La ecuación del denominador es
+
+\[
+\begin{aligned}
+(s+1)s + 1\cdot R_c &= s^2+4s+16 \\
+R_c &= 3s+16
+\end{aligned}
+\]
+
+El controlador es
+
+\[
+\begin{aligned}
+U &= \frac{16}{s}R-\frac{3s+16}{s}Y
+\end{aligned}
+\]
+
+Verificación: \(T=16/(s^2+4s+16)\). \(\checkmark\) Ahora el numerador es constante: no aparecen ceros que aumenten el sobrepico.
+
+**Por qué el integrador va en \(P\) y no en \(Q\).** El integrador en \(P\) afecta a ambos caminos y garantiza error cero ante escalón. Si se pone en \(Q\), solo actúa sobre la referencia y no rechaza perturbaciones.
+
+**Filtro de referencia \(M(s)\).** Si el numerador \(BQ\) agrega ceros indeseados, se antepone
+
+\[
+\begin{aligned}
+T &= M(s)\frac{BQ}{D}
+\end{aligned}
+\]
+
+y se elige \(M\) para cancelar esos ceros (si son estables) o para suavizar la referencia.
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Estudia la observabilidad de \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\).
+Diseña un controlador de dos parámetros para \(G=1/(s+2)\) con \(T_d=9/(s^2+6s+9)\) y \(P=s\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
 \[
 \begin{aligned}
-CA &= \begin{bmatrix}0&1\end{bmatrix} \\
-\mathcal O &= \begin{bmatrix}1&0\\0&1\end{bmatrix}, \qquad \det=1
+Q &= 9 \\
+s(s+2)+R_c &= s^2+6s+9 \implies R_c=4s+9 \\
+U &= \frac{9}{s}R-\frac{4s+9}{s}Y
 \end{aligned}
 \]
-
-Rango 2: observable.
 
 </details>
 
-### Tema 3: Ubicación de polos por realimentación de estados
+#### Ejercicio 4 (Nivel 3 · Tipo Parcial)
 
-Con \(u=-Kx\), la dinámica del lazo cerrado es
-
-\[
-\begin{aligned}
-\dot x &= (A-BK)x
-\end{aligned}
-\]
-
-Los polos son los valores propios de \(A-BK\). Si el sistema es controlable, se pueden colocar arbitrariamente.
-
-**Método por coeficientes.** Se escribe el polinomio deseado y se iguala con \(\det(sI-A+BK)\).
-
-**Ejemplo resuelto.** Coloca los polos de \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\) en \(-3\pm j4\).
-
-Polinomio deseado:
-
-\[
-\begin{aligned}
-(s+3)^2+16 &= s^2+6s+25
-\end{aligned}
-\]
-
-Con \(K=\begin{bmatrix}k_1&k_2\end{bmatrix}\):
-
-\[
-\begin{aligned}
-A-BK &= \begin{bmatrix}0&1\\-2-k_1&-3-k_2\end{bmatrix} \\
-\det(sI-A+BK) &= s^2+(3+k_2)s+(2+k_1)
-\end{aligned}
-\]
-
-Igualando:
-
-\[
-\begin{aligned}
-3+k_2 &= 6 \implies k_2=3 \\
-2+k_1 &= 25 \implies k_1=23 \\
-K &= \begin{bmatrix}23&3\end{bmatrix}
-\end{aligned}
-\]
-
-**Fórmula de Ackermann.** Para no expandir el determinante:
-
-\[
-\begin{aligned}
-K &= \begin{bmatrix}0&\cdots&0&1\end{bmatrix}\mathcal C^{-1}\phi(A)
-\end{aligned}
-\]
-
-con \(\phi(s)\) el polinomio deseado y \(\mathcal C\) la matriz de controlabilidad.
-
-**Ganancia de referencia.** Para que la salida siga un escalón con error cero:
-
-\[
-\begin{aligned}
-N &= \frac{1}{C(-A+BK)^{-1}B}
-\end{aligned}
-\]
-
-y se aplica \(u=Nr-Kx\).
-
-**Ejemplo resuelto (continuación).** Con \(K=[23\;\;3]\):
-
-\[
-\begin{aligned}
--A+BK &= \begin{bmatrix}0&-1\\25&6\end{bmatrix} \\
-(-A+BK)^{-1} &= \frac{1}{25}\begin{bmatrix}6&1\\-25&0\end{bmatrix} \\
-C(-A+BK)^{-1}B &= \begin{bmatrix}1&0\end{bmatrix}\frac{1}{25}\begin{bmatrix}6&1\\-25&0\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix} = \frac{1}{25} \\
-N &= 25
-\end{aligned}
-\]
-
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Para el mismo sistema, coloca los polos en \(-2\) y \(-4\).
+¿Qué condición debe cumplir \(T_d\) para que \(C=T_d/[G(1-T_d)]\) sea propia?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-(s+2)(s+4) &= s^2+6s+8 \\
-3+k_2 &= 6 \implies k_2=3 \\
-2+k_1 &= 8 \implies k_1=6 \\
-K &= \begin{bmatrix}6&3\end{bmatrix}
-\end{aligned}
-\]
+El grado relativo de \(T_d\) debe ser mayor o igual que el de \(G\). Si \(T_d\) cae más rápido que \(G\) en alta frecuencia, \(C\) resulta impropia (más ceros que polos) y no se puede implementar sin derivadores puros.
 
 </details>
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Un sistema tiene \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\). Verifica controlabilidad y halla \(K\) para polos en \(-10,-10\).
+Para \(G=\dfrac{s+3}{(s+1)(s+2)}\), ¿se puede cancelar el cero \(-3\) con un polo del controlador? ¿Y el polo \(-1\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-AB &= \begin{bmatrix}1\\-5\end{bmatrix}, \qquad
-\mathcal C=\begin{bmatrix}0&1\\1&-5\end{bmatrix}, \quad \det=-1
-\end{aligned}
-\]
-
-Controlable. Polinomio deseado: \((s+10)^2=s^2+20s+100\).
-
-\[
-\begin{aligned}
-A-BK &= \begin{bmatrix}0&1\\-6-k_1&-5-k_2\end{bmatrix} \\
-s^2+(5+k_2)s+(6+k_1) &= s^2+20s+100 \\
-k_2 &= 15, \qquad k_1=94 \\
-K &= \begin{bmatrix}94&15\end{bmatrix}
-\end{aligned}
-\]
+El cero \(-3\) es estable y de fase mínima: se puede cancelar, aunque es preferible no hacerlo para conservar robustez. El polo \(-1\) también es estable, pero cancelarlo elimina el modo lento dominante; el lazo dependerá solo de \(-2\). Ninguna de las dos cancelaciones es inestable, pero ambas reducen la robustez ante errores de modelado.
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 9; Nise, *Sistemas de control moderno*, Cap. 12.
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 9; Astrom & Murray, *Feedback Systems*, Cap. 7.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 24](/curso/control-1/24) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 26](/curso/control-1/26) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 26](/curso/control-1/26).
+Continúa ahora con el [Módulo 28](/curso/control-1/28).

@@ -1,5 +1,10 @@
 # Módulo 0: Fundamentos del computador, Linux esencial y laboratorio aislado desde cero
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `linux` y `python` (requisito para scripting de seguridad en M3).
+> - **Resultado verificable:** Ejecutar reconocimiento, escaneo Nmap, análisis CVE/OWASP, hardening y detección Blue Team/SIEM.
+> - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña fundamentos de Python (`python`) ni administración básica Linux (`linux`).
+
 **Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Fundamentos del computador, Linux esencial y laboratorio aislado desde cero**, comprobando su comportamiento con pruebas reproducibles.
 
 ## Objetivos de aprendizaje

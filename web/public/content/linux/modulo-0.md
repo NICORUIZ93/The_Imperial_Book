@@ -1,5 +1,10 @@
 # Módulo 0: Tu primer contacto con la terminal Linux: sin miedo a la pantalla negra
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `foundations`.
+> - **Resultado verificable:** Administrar terminal, tuberías, permisos, procesos, SSH, Bash, systemd y hardening.
+> - **Qué NO cubre (Fuente Única de Verdad):** **Es dueño único de Linux y shell.**
+
 **Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Tu primer contacto con la terminal Linux: sin miedo a la pantalla negra**, comprobando su comportamiento con pruebas reproducibles.
 
 ## Aprende construyendo

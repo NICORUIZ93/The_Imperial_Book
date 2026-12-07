@@ -1,5 +1,10 @@
 # Módulo 0: Cómo estudiar Control 1
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `senales-sistemas` (dueño de Laplace), `algebra-lineal` (matrices y autovalores para espacio de estados) y `circuitos-electronica` (op-amps).
+> - **Resultado verificable:** Modelar plantas, evaluar estabilidad (Routh, Lugar de Raíces, Bode, Nyquist), sintonizar PID/compensadores y diseñar en espacio de estados.
+> - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña Laplace (`senales-sistemas` M5–M8), complejos (`matematicas-base` M15/M19) ni álgebra matricial (`algebra-lineal`). Las evaluaciones y parciales van al final como anexos (M27–M29).
+
 Este curso empieza en cero y termina en el nivel de Ogata: cada fórmula se deduce antes de usarse. Aquí tienes el mapa, el método de estudio y el plan para llegar al examen.
 
 **Objetivo:** Trazar la ruta de modelado, análisis de estabilidad y diseño de controladores para un sistema físico dado su diagrama o ecuación.

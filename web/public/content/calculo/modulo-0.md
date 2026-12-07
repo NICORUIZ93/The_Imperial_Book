@@ -1,5 +1,10 @@
 # Módulo 0: Límites: la idea de acercarse
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `matematicas-base` (especialmente álgebra, exponenciales, logaritmos y trigonometría).
+> - **Resultado verificable:** Calcular límites, derivadas, integrales, series de Taylor, derivadas parciales y resolver EDOs lineales de 1.º y 2.º orden.
+> - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña complejos (`matematicas-base`), álgebra lineal matricial (`algebra-lineal`) ni Transformada de Laplace (`senales-sistemas`).
+
 **Vienes de:** [Matemáticas Base, módulo 14](/curso/matematicas-base/14) — ya dominas álgebra, factorización, funciones y trigonometría.
 **Necesitas:** Factorización ([Matemáticas Base, módulo 2](/curso/matematicas-base/2)) y gráficas ([Matemáticas Base, módulo 6](/curso/matematicas-base/6)).
 **Al terminar podrás:**

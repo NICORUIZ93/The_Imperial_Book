@@ -1,5 +1,10 @@
 # Módulo 0: Qué es observabilidad y los 3 pilares explicados sin jerga
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `docker` y `probabilidad-estadistica` (para percentiles p95/p99 y Error Budgets/SLOs).
+> - **Resultado verificable:** Instrumentar métricas (Prometheus), logs (Loki), trazas (OpenTelemetry) y alertas basadas en SLO.
+> - **Qué NO cubre (Fuente Única de Verdad):** **Es dueño único de Observabilidad y SRE.**
+
 **Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es observabilidad y los 3 pilares explicados sin jerga**, comprobando su comportamiento con pruebas reproducibles.
 
 ## Aprende construyendo

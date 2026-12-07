@@ -1,5 +1,10 @@
 # Módulo 0: Qué es Git y tu primer repositorio desde cero absoluto
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `foundations`.
+> - **Resultado verificable:** Gestionar historial, ramas, merge, rebase, reflog, Pull Requests y flujos de equipo.
+> - **Qué NO cubre (Fuente Única de Verdad):** **Es dueño único de Git y control de versiones.**
+
 **Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es Git y tu primer repositorio desde cero absoluto**, comprobando su comportamiento con pruebas reproducibles.
 
 ## Aprende construyendo

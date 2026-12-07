@@ -1,5 +1,10 @@
 # Módulo 0: Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `foundations` y `linux`.
+> - **Resultado verificable:** Aplicar criptografía práctica, **JWT/OAuth2/OIDC**, prevención OWASP (SQLi, XSS, CSRF, BOLA) y DevSecOps.
+> - **Qué NO cubre (Fuente Única de Verdad):** **Es dueño único de JWT, OAuth2 y AppSec.** Los cursos de backend (`spring-boot`, `node-microservices`, `spring-microservices`) referencian aquí.
+
 **Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad**, comprobando su comportamiento con pruebas reproducibles.
 
 ## Aprende construyendo

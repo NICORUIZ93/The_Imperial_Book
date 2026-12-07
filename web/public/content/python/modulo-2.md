@@ -1,0 +1,67 @@
+# Módulo 2: Estructuras de datos: listas, diccionarios, tuplas y sets
+
+**Objetivo:** Indexación, slicing, comprehensions, tablas hash (`dict` y `set`) e inmutabilidad (`tuple`).
+
+#### Problema de apertura
+Tienes un log con 10 000 IPs repetidas y debes contar cuántas veces aparece cada IP única.
+
+#### Marco teórico y modelo mental
+Elegir la estructura adecuada cambia la velocidad de O(n) a O(1): usa `list` para orden secuencial, `tuple` para registros inmutables, `set` para pertenencia única sin duplicados y `dict` para búsquedas rápidas por clave.
+
+### Tema 1: Estructuras de datos: listas, diccionarios, tuplas y sets · Fundamentos · 2 h
+
+Elegir la estructura adecuada cambia la velocidad de O(n) a O(1): usa `list` para orden secuencial, `tuple` para registros inmutables, `set` para pertenencia única sin duplicados y `dict` para búsquedas rápidas por clave.
+
+#### Procedimiento y ejemplo resuelto paso a paso
+
+```python
+ips = ['10.0.0.1', '10.0.0.2', '10.0.0.1']
+conteo = {}
+for ip in ips:
+    conteo[ip] = conteo.get(ip, 0) + 1
+print(conteo)  # {'10.0.0.1': 2, '10.0.0.2': 1}
+```
+Paso 1: `dict.get(ip, 0)` evita `KeyError`. Paso 2: la complejidad es lineal O(n).
+
+#### Práctica guiada (predice antes de desplegar)
+¿Qué devuelve `len({1, 2, 2, 3})`?
+
+<details>
+<summary>Comprobar predicción</summary>
+
+Devuelve `3` porque un `set` elimina duplicados automáticamente.
+
+</details>
+
+#### Detecta el error
+Un estudiante copia una lista haciendo `b = a` y al modificar `b.append(9)` altera `a`. Usa `b = a.copy()`.
+
+### Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Base)
+Aplica directamente el concepto central de **Estructuras de datos: listas, diccionarios, tuplas y sets** al caso planteado en la práctica guiada y comprueba tus cálculos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Devuelve `3` porque un `set` elimina duplicados automáticamente.
+
+</details>
+
+#### Ejercicio 2 (Nivel 2 · Análisis de error)
+Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un estudiante copia una lista haciendo `b = a` y al modificar `b.append(9)` altera `a`. Usa `b = a.copy()`.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Estructuras de datos: listas, diccionarios, tuplas y sets** verificando dimensiones/tipos/condiciones antes de concluir.
+
+</details>
+
+### Verificación autónoma y rutas de retorno
+1. **Criterio 1:** ¿Puedo explicar con mis palabras el porqué de **Estructuras de datos: listas, diccionarios, tuplas y sets** sin leer fórmulas? — Si fallas, relee *Marco teórico y modelo mental*.
+2. **Criterio 2:** ¿Resolví el ejemplo paso a paso y el Ejercicio 1 sin consultar la solución hasta terminar? — Si fallas, repite el *Procedimiento paso a paso*.
+3. **Criterio 3:** ¿Detecté y corregí el error típico del Ejercicio 2? — Si fallas, repasa *Detecta el error*.
+
+#### Puente al siguiente módulo
+Con **Estructuras de datos: listas, diccionarios, tuplas y sets** consolidado, ya cuentas con el prerrequisito exacto para avanzar al siguiente módulo de la secuencia.

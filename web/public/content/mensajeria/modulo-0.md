@@ -1,5 +1,10 @@
 # Módulo 0: Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** `arquitectura`.
+> - **Resultado verificable:** Implementar **RabbitMQ (AMQP), Apache Kafka**, idempotencia, DLQ, Transactional Outbox y Sagas.
+> - **Qué NO cubre (Fuente Única de Verdad):** **Es dueño único de Kafka y RabbitMQ.** Los cursos de microservicios y `spring-boot` referencian aquí.
+
 **Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento**, comprobando su comportamiento con pruebas reproducibles.
 
 ## Aprende construyendo

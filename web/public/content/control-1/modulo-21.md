@@ -1,217 +1,175 @@
-# Módulo 21: Parciales resueltos
+# Módulo 21: Criterio de Nyquist
 
-Dos parciales completos, con el mismo formato del examen. Resuelve cada punto en papel antes de abrir la solución.
+Bode dice cuánto margen hay; Nyquist dice además **cuántas** raíces inestables hay. Aquí deduces el criterio \(Z=N+P\) y lo aplicas a plantas inestables.
 
-## Parcial 1
-
-**Objetivo:** Resolver ejercicios integradores de nivel parcial combinando modelado, reducción de bloques, Routh-Hurwitz, error estacionario y lugar de raíces.
+**Objetivo:** Aplicar el criterio de Nyquist \(N = Z - P\) contando rodeos al punto crítico \(-1 + j0\) para determinar estabilidad en lazo cerrado incluso con retardos o polos inestables.
 
 #### Problema de apertura
-En un parcial no te preguntan un tema aislado: te dan un diagrama físico, te piden estabilidad por Routh, luego error a rampa y finalmente el ajuste de ganancia para un \(M_p\) dado.
+Cuando una planta ya es inestable en lazo abierto (\(P > 0\)) o tiene un retardo puro \(e^{-Ts}\), Routh-Hurwitz o Bode básico pueden fallar o no aplicar directo. ¿Cómo usas el contorno cerrado en frecuencia para saber exactamente cuántos polos inestables quedan en lazo cerrado?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Parciales resueltos**.
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Criterio de Nyquist**.
 
-### Tema 1: Parcial 1 resuelto paso a paso
+### Tema 1: Del Bode al diagrama polar
 
-#### Ejercicio 1 (Nivel 3 · Tipo Parcial) — Elementos del lazo
+**Fundamento teórico:** En **Del Bode al diagrama polar**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
-**Enunciado.** Un tanque se llena por una válvula motorizada. Un sensor de presión mide el nivel y un PLC compara con la consigna de \(1.5\,\text{m}\). Describe los elementos del lazo y explica por qué es de lazo cerrado.
+El diagrama de Nyquist es el lugar de \(L(j\omega)\) en el plano complejo cuando \(\omega\) va de \(0\) a \(\infty\), completado con su simétrico para \(\omega<0\).
 
-![Lazo cerrado: referencia, comparador, controlador, planta y sensor](/content/figures/control-1/lazo-cerrado.svg)
+- \(|L(j\omega)|\) es la distancia al origen.
+- \(\angle L(j\omega)\) es el ángulo.
+- El punto crítico es \(-1\).
 
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Referencia \(r\):** nivel deseado, \(1.5\,\text{m}\).
-- **Sensor \(H\):** transductor de presión que entrega una señal proporcional al nivel.
-- **Comparador:** resta \(e=r-y\) en el PLC.
-- **Controlador \(C\):** algoritmo PI/PID que decide la apertura.
-- **Actuador:** motor de la válvula.
-- **Planta \(G_p\):** tanque, tubería y válvula.
-- **Perturbación:** fuga o cambio de demanda aguas abajo.
-
-Es lazo cerrado porque la salida medida \(y\) se resta de la referencia y el resultado modifica la acción. Sin el sensor sería lazo abierto: la válvula se abriría siempre lo mismo.
-
-</details>
-
-#### Ejercicio 2 (Nivel 3 · Tipo Parcial) — Circuito con op-amp
-
-**Enunciado.** Op-amp inversor con \(R_1=10\,\text{k}\Omega\) de entrada, \(R_2=100\,\text{k}\Omega\) y \(C=1\,\mu\text{F}\) en paralelo con \(R_2\) en la realimentación. Halla \(G(s)\), la ganancia de continua, el polo y el tipo de acción.
-
-![Op-amp inversor con impedancia de entrada y realimentación](/content/figures/control-1/opamp-inversor.svg)
-
-<details>
-<summary>Ver solución paso a paso</summary>
+**Ejemplo.** \(L(s)=\dfrac{K}{(s+1)(s+2)(s+3)}\). Evaluando en \(j\omega\):
 
 \[
 \begin{aligned}
-Z_1 &= R_1 = 10\,\text{k}\Omega \\
-Z_2 &= R_2\parallel\frac{1}{sC} = \frac{R_2}{1+sR_2C} \\
-G(s) &= -\frac{Z_2}{Z_1} = -\frac{R_2}{R_1(1+sR_2C)} = -\frac{10}{1+0.1s}
+L(j\omega) &= \frac{K}{(6-6\omega^2)+j\omega(11-\omega^2)}
 \end{aligned}
 \]
 
-- Ganancia de continua: \(G(0)=-10\).
-- Polo: \(s=-1/(R_2C)=-10\,\text{rad/s}\).
-- Acción: proporcional con filtro de primer orden (no es integrador puro).
-
-Verificación en continua: el condensador se abre, \(Z_2=R_2=100\,\text{k}\Omega\), \(G=-100/10=-10\). \(\checkmark\)
-
-</details>
-
-#### Ejercicio 3 (Nivel 3 · Tipo Parcial) — Primer orden con retardo
-
-**Enunciado.** Un horno responde a \(G(s)=\dfrac{2e^{-5s}}{10s+1}\). Se aplica un escalón de \(50\,^\circ\text{C}\). Halla el valor final, el tiempo al 95% y la temperatura en \(t=20\,\text{s}\).
-
-![Respuesta al escalón de un primer orden](/content/figures/control-1/primer-orden-escalon.svg)
-
-<details>
-<summary>Ver solución paso a paso</summary>
+En \(\omega=0\), \(L=K/6\) (ángulo \(0^\circ\)). En \(\omega=\sqrt{11}=3.317\), la parte imaginaria se anula y
 
 \[
 \begin{aligned}
-K &= 2, \quad \tau=10\,\text{s}, \quad T=5\,\text{s} \\
-y_\infty &= 2(50)=100\,^\circ\text{C} \\
-95\% &: t=T+3\tau=5+30=35\,\text{s} \\
-y(20) &= 100\left(1-e^{-(20-5)/10}\right) = 100\left(1-e^{-1.5}\right) \\
-&= 100(1-0.2231)=77.69\,^\circ\text{C}
+L(j\sqrt{11}) &= \frac{K}{6-6(11)} = -\frac{K}{60}
 \end{aligned}
 \]
 
-El retardo se suma al tiempo de subida; no se multiplica por \(\tau\).
+El cruce del eje real negativo está en \(-K/60\).
 
-</details>
+![Nyquist de \(K/((s+1)(s+2)(s+3))\) para dos ganancias](/content/figures/control-1/nyquist-tercer-orden.svg)
 
-#### Ejercicio 4 (Nivel 3 · Tipo Parcial) — Acciones de control
+#### Procedimiento y ejemplo resuelto paso a paso (Del Bode al diagrama polar)
 
-**Enunciado.** Para \(G(s)=\dfrac{2}{s+1}\), un control P con \(K_p=4\). Calcula el error ante escalón. Explica qué cambia con I y con D, con un número en cada caso.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-\[
-\begin{aligned}
-e_{ss} &= \frac{1}{1+K_pG(0)} = \frac{1}{1+4(2)}=\frac{1}{9}=0.111
-\end{aligned}
-\]
-
-Queda un \(11.1\%\) del escalón sin corregir.
-
-- **I:** agrega un polo en \(s=0\); el lazo pasa a tipo 1 y \(e_{ss}=0\) ante escalón. El costo es fase negativa y posible oscilación.
-- **D:** con \(T_d=0.1\,\text{s}\) agrega un cero en \(-10\). No cambia el error estacionario (la derivada de un error constante es cero), pero reduce el sobrepico y adelanta la respuesta.
-- **Ruido:** D amplifica el ruido \(\omega\) veces; con sensor ruidoso hay que filtrarlo.
-
-</details>
-
-## Parcial 2
-
-#### Procedimiento y ejemplo resuelto paso a paso (Parcial 1 resuelto paso a paso)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Parcial 1 resuelto paso a paso**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Del Bode al diagrama polar**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
 - **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
 - **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
 
 *Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
-### Tema 2: Parcial 2 resuelto paso a paso
+### Tema 2: El criterio \(Z=N+P\)
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial) — Lugar de las raíces
+Sea \(P\) el número de polos de \(L(s)\) en el semiplano derecho, \(N\) el número de vueltas **horarias** alrededor de \(-1\) (las antihorarias cuentan como negativas), y \(Z\) el número de polos del lazo cerrado en el semiplano derecho. Entonces
 
-**Enunciado.** Para \(G(s)=\dfrac{K}{s(s+2)}\) con realimentación unitaria, halla \(K\) para \(\zeta=0.5\), los polos y el quiebre del lugar.
+\[
+\begin{aligned}
+Z &= N+P
+\end{aligned}
+\]
+
+El lazo cerrado es estable si \(Z=0\), es decir, si
+
+\[
+\begin{aligned}
+N &= -P
+\end{aligned}
+\]
+
+**De dónde sale.** El criterio de Cauchy aplicado a \(1+L(s)\): los ceros de \(1+L\) son los polos del lazo cerrado. Al recorrer el contorno del semiplano derecho, el número de vueltas de \(1+L\) alrededor del origen es \(Z-P\). Contar alrededor de \(-1\) en \(L\) es lo mismo que contar alrededor de \(0\) en \(1+L\).
+
+**Lectura práctica.**
+- Planta estable (\(P=0\)): no debe haber vueltas. \(N=0\).
+- Planta con un polo inestable (\(P=1\)): hace falta **una** vuelta antihoraria. \(N=-1\).
+
+#### Procedimiento y ejemplo resuelto paso a paso (El criterio \(Z=N+P\))
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **El criterio \(Z=N+P\)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
+### Tema 3: Polos en el origen y estabilidad relativa
+
+Un polo en \(s=0\) no está dentro del semiplano derecho, pero el contorno lo rodea con un semicírculo de radio \(\varepsilon\). Ese rodeo se traduce en un arco de radio infinito en \(L(j\omega)\), que se recorre en sentido horario. Por eso los integradores aportan \(-90^\circ\) por cada uno y el diagrama se cierra por el infinito.
+
+**Ejemplo resuelto 1.** \(L(s)=\dfrac{K}{(s+1)(s+2)(s+3)}\), \(P=0\). El cruce está en \(-K/60\). Para \(K<60\), \(-1\) queda fuera del lazo y \(N=0\): estable. Para \(K>60\), el diagrama rodea a \(-1\) dos veces en sentido horario: \(N=2\), y \(Z=N+P=2\). Hay dos polos inestables. El límite es \(K=60\). \(\checkmark\)
+
+**Ejemplo resuelto 2.** \(L(s)=\dfrac{K}{s-1}\), \(P=1\). El diagrama es un círculo de diámetro \([-K,0]\). Para \(K>1\), el punto \(-1\) queda dentro y se recorre una vez en sentido antihorario: \(N=-1\). Entonces
+
+\[
+\begin{aligned}
+Z &= N+P = -1+1=0 \quad \text{estable}
+\end{aligned}
+\]
+
+Para \(K<1\), \(-1\) queda fuera, \(N=0\), \(Z=1\): inestable. Cuanto más grande la ganancia, más estable: es lo contrario de una planta estable.
+
+**Por qué los márgenes de Bode engañan aquí.** Para \(K/(s-1)\), el margen de ganancia calculado con la fórmula clásica puede ser menor que 1 y aun así el lazo ser estable. La razón: la fórmula supone \(P=0\). Con plantas inestables hay que contar vueltas, no solo medir distancias.
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+
+¿Cuántas vueltas y en qué sentido hacen falta si \(P=2\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-T(s) &= \frac{K}{s^2+2s+K} \\
-\omega_n &= \sqrt K, \qquad 2\zeta\omega_n=2 \\
-\zeta=0.5 &\implies \omega_n=2 \implies K=4 \\
-s &= -1\pm j\sqrt3
-\end{aligned}
-\]
-
-Quiebre: \(K=-s(s+2)=-s^2-2s\), \(dK/ds=-2s-2=0 \implies s=-1\), \(K=1\). Las ramas salen de \(0\) y \(-2\), se juntan en \(-1\) y suben verticales.
+\(N=-P=-2\): dos vueltas antihorarias (es decir, dos horarias negativas) alrededor de \(-1\) para que \(Z=0\).
 
 </details>
 
-#### Ejercicio 6 (Nivel 3 · Tipo Parcial) — Bode y márgenes
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-**Enunciado.** Para \(L(s)=\dfrac{10}{s(0.1s+1)}\), halla \(\omega_{gc}\), el margen de fase y el margen de ganancia.
-
-![Bode de magnitud con asíntotas](/content/figures/control-1/bode-magnitud.svg)
+¿Qué representa el punto \(-1\) en el diagrama?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-|L(j\omega)| &= \frac{10}{\omega\sqrt{1+0.01\omega^2}}=1 \\
-100 &= \omega^2(1+0.01\omega^2) \implies \omega_{gc}=7.862\,\text{rad/s} \\
-\angle L &= -90^\circ-\arctan(0.7862)=-128.17^\circ \\
-\text{MF} &= 180-128.17=51.83^\circ
-\end{aligned}
-\]
-
-La fase tiende a \(-180^\circ\) pero no lo alcanza en frecuencia finita: \(\text{MG}=\infty\). El lazo es estable y con buen margen.
+Es el punto donde \(L=-1\), es decir, \(1+L=0\): el límite de estabilidad. Si el diagrama lo rodea, hay polos del lazo cerrado en el semiplano derecho (según \(P\)).
 
 </details>
 
-#### Ejercicio 7 (Nivel 3 · Tipo Parcial) — Sintonía PID
+#### Ejercicio 3 (Nivel 2 · Aplicación)
 
-**Enunciado.** Un ensayo de ganancia crítica da \(K_u=8\) y \(T_u=2\,\text{s}\). Calcula los parámetros PID de Ziegler-Nichols en forma estándar y paralela.
+Para \(L=\dfrac{K}{(s+1)(s+2)(s+3)}\), ¿qué pasa en \(K=60\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-K_p &= 0.6K_u=4.8 \\
-T_i &= \frac{T_u}{2}=1\,\text{s}, \qquad T_d=\frac{T_u}{8}=0.25\,\text{s} \\
-K_i &= \frac{K_p}{T_i}=4.8, \qquad K_d=K_pT_d=1.2
-\end{aligned}
-\]
-
-Forma paralela: \(C(s)=4.8+\dfrac{4.8}{s}+1.2s\). Es una sintonía agresiva: verifica el sobrepico y el límite del actuador.
+El cruce cae exactamente en \(-1\): el lazo es marginal, con polos sobre el eje \(j\omega\). Para \(K<60\), estable; para \(K>60\), inestable.
 
 </details>
 
-#### Ejercicio 8 (Nivel 3 · Tipo Parcial) — Espacio de estados
+#### Ejercicio 4 (Nivel 2 · Aplicación)
 
-**Enunciado.** Para \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\), \(D=0\), halla \(G(s)\), sus polos y la ganancia de continua.
+Dibuja cualitativamente el Nyquist de \(L=\dfrac{1}{s(s+1)}\) e indica si rodea \(-1\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+Por el integrador, en \(\omega\to0^+\) la magnitud tiende a infinito y la fase empieza en \(-90^\circ\). Para \(\omega>0\),
+
 \[
 \begin{aligned}
-\det(sI-A) &= \begin{vmatrix}s&-1\\2&s+3\end{vmatrix}=s(s+3)+2=s^2+3s+2 \\
-(sI-A)^{-1} &= \frac{1}{s^2+3s+2}\begin{bmatrix}s+3&1\\-2&s\end{bmatrix} \\
-G(s) &= C(sI-A)^{-1}B = \frac{1}{s^2+3s+2} \\
-\text{polos} &= -1,\,-2, \qquad G(0)=\frac{1}{2}
+L(j\omega) &= \frac{1}{-\omega^2+j\omega}
+= -\frac{1}{1+\omega^2}-j\frac{1}{\omega(1+\omega^2)}
 \end{aligned}
 \]
 
-Verificación: \(C(-A)^{-1}B=1/2\). \(\checkmark\)
+La parte real es siempre negativa y la imaginaria siempre negativa: la rama vive en el tercer cuadrante. En \(\omega=1\), \(L=-0.5-j0.5\). Cuando \(\omega\to\infty\), \(L\to0\) con fase \(-180^\circ\). El eje real solo se alcanza en el límite \(\omega\to\infty\), no en \(\omega=1\). La curva no encierra \(-1\): el lazo es estable.
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), caps. 2–8; los módulos 1–20 de este curso.
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Para \(L=\dfrac{K}{s-1}\), demuestra con \(Z=N+P\) que el lazo es estable para \(K>1\) y explica por qué subir \(K\) estabiliza.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Con \(P=1\): para \(K>1\), el círculo de diámetro \([-K,0]\) contiene a \(-1\) y se recorre una vez antihoraria, \(N=-1\). \(Z=-1+1=0\): estable. Para \(K<1\), \(-1\) queda fuera, \(N=0\), \(Z=1\): inestable.
+
+Subir \(K\) agranda el círculo y obliga a que \(-1\) quede dentro. Físicamente, la realimentación gana autoridad suficiente para invertir la dinámica inestable.
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 10.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 20](/curso/control-1/20) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 22](/curso/control-1/22) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 22](/curso/control-1/22).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Parcial 2 resuelto paso a paso)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Parcial 2 resuelto paso a paso**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
+Continúa ahora con el [Módulo 24](/curso/control-1/24).

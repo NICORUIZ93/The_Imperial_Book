@@ -1,5 +1,10 @@
 # Módulo 0: Arquitectura de un proyecto KMP
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** Haber completado la capa previa de fundamentos correspondiente en `learning-paths`.
+> - **Resultado verificable:** Construir y verificar soluciones prácticas en **kotlin-multiplatform** con pruebas reproducibles.
+> - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña Git (`git`), Linux (`linux`), SQL (`sql`), Seguridad JWT/OAuth2 (`seguridad`), Mensajería Kafka/RabbitMQ (`mensajeria`) ni Observabilidad (`observabilidad`): consulta los cursos dueños.
+
 **Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Arquitectura de un proyecto KMP**, comprobando su comportamiento con pruebas reproducibles.
 
 ## Antes de comenzar (sin requisitos ocultos)

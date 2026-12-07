@@ -1,5 +1,10 @@
 # Módulo 0: Qué es arquitectura de software desde cero: modularidad, cohesión y acoplamiento
 
+> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
+> - **Prerrequisitos declarados:** Haber completado la capa previa de fundamentos correspondiente en `learning-paths`.
+> - **Resultado verificable:** Construir y verificar soluciones prácticas en **arquitectura** con pruebas reproducibles.
+> - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña Git (`git`), Linux (`linux`), SQL (`sql`), Seguridad JWT/OAuth2 (`seguridad`), Mensajería Kafka/RabbitMQ (`mensajeria`) ni Observabilidad (`observabilidad`): consulta los cursos dueños.
+
 **Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Qué es arquitectura de software desde cero: modularidad, cohesión y acoplamiento**, comprobando su comportamiento con pruebas reproducibles.
 
 ## Aprende construyendo
