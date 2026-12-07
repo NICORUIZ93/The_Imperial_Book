@@ -1,32 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 252" width="560" height="252">
   <rect width="560" height="252" rx="10" fill="#ffffff"/>
 
-  <text x="280" y="23" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#7c3aed">Frecuencias de media potencia</text>
-  <rect x="52" y="38" width="446" height="148" rx="12" fill="none" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="6,4" opacity="0.6"/>
-  <circle cx="85" cy="112" r="22" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/>
-  <text x="85" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">+</text>
-  <text x="85" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16a34a">Vi</text>
-  <line x1="85" y1="58" x2="85" y2="90" stroke="#16a34a" stroke-width="2.2"/>
-  <line x1="85" y1="134" x2="85" y2="172" stroke="#64748b" stroke-width="2"/>
-  <path d="M 85 58 L 145 58 L 152 46 L 164 70 L 176 46 L 188 70 L 200 58 L 265 58" stroke="#7c3aed" stroke-width="2.4" fill="none"/>
-  <text x="175" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">R1</text>
-  <circle cx="265" cy="58" r="5" fill="#2563eb"/>
-  <text x="265" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Nodo</text>
-  <path d="M 265 58 L 265 86 L 275 92 L 255 102 L 275 112 L 255 122 L 265 128 L 265 172" stroke="#2563eb" stroke-width="2.2" fill="none"/>
-  <text x="288" y="115" font-size="11" font-weight="700" fill="#2563eb">R2</text>
-  <line x1="265" y1="58" x2="435" y2="58" stroke="#0f172a" stroke-width="2"/>
-  <circle cx="435" cy="58" r="4.5" fill="#dc2626"/>
-  <path d="M 435 58 L 435 88 L 445 94 L 425 104 L 445 114 L 425 124 L 435 130 L 435 172" stroke="#dc2626" stroke-width="2.4" fill="none"/>
-  <text x="455" y="114" font-size="11" font-weight="700" fill="#dc2626">Salida</text>
-  <line x1="85" y1="172" x2="435" y2="172" stroke="#64748b" stroke-width="2"/>
+  <text x="280" y="23" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c3aed">Ancho de banda en resonancia: ω₀ = 10 000 rad/s, B = 250 rad/s</text>
+  <line x1="85" y1="172" x2="475" y2="172" stroke="#64748b" stroke-width="1.8"/>
+  <line x1="85" y1="172" x2="85" y2="48" stroke="#64748b" stroke-width="1.8"/>
+  <!-- Curva resonancia -->
+  <path d="M 105 168 Q 200 165 245 100 Q 280 52 315 100 Q 360 165 455 168" stroke="#2563eb" stroke-width="2.6" fill="none"/>
+  <!-- Nivel 0.707 -->
+  <line x1="85" y1="100" x2="360" y2="100" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="92" y="95" font-size="9.5" font-weight="700" fill="#dc2626">0.707 I_máx</text>
+  <line x1="245" y1="100" x2="245" y2="172" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <line x1="315" y1="100" x2="315" y2="172" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <line x1="280" y1="56" x2="280" y2="172" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <text x="245" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">ω₁ ≈ 9875</text>
+  <text x="280" y="200" text-anchor="middle" font-size="10" font-weight="700" fill="#16a34a">ω₀ = 10000</text>
+  <text x="322" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">ω₂ ≈ 10125</text>
 
 
   <rect x="8" y="218" width="544" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-  <circle cx="24" cy="231" r="4.5" fill="#16a34a"/><text x="33" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Entrada</text>
-  <circle cx="96" cy="231" r="4.5" fill="#ea580c"/><text x="105" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">C / L / Activo</text>
-  <circle cx="192" cy="231" r="4.5" fill="#2563eb"/><text x="201" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo LCK</text>
-  <circle cx="268" cy="231" r="4.5" fill="#7c3aed"/><text x="277" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Malla LVK</text>
-  <circle cx="352" cy="231" r="4.5" fill="#dc2626"/><text x="361" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Carga</text>
-  <circle cx="458" cy="231" r="4.5" fill="#64748b"/><text x="467" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Ref.</text>
+  <circle cx="22" cy="231" r="4.5" fill="#16a34a"/><text x="31" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Fuente AC/DC</text>
+  <circle cx="116" cy="231" r="4.5" fill="#ea580c"/><text x="125" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">L / C / Activo</text>
+  <circle cx="224" cy="231" r="4.5" fill="#2563eb"/><text x="233" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo</text>
+  <circle cx="282" cy="231" r="4.5" fill="#7c3aed"/><text x="291" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">R / Z</text>
+  <circle cx="348" cy="231" r="4.5" fill="#dc2626"/><text x="357" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Carga</text>
+  <circle cx="468" cy="231" r="4.5" fill="#64748b"/><text x="477" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">GND</text>
 
 </svg>

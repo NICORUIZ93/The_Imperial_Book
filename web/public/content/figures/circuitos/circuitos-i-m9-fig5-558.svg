@@ -1,32 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 252" width="560" height="252">
   <rect width="560" height="252" rx="10" fill="#ffffff"/>
 
-  <text x="280" y="23" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#7c3aed">Corriente de carga usando Thévenin</text>
-  <rect x="52" y="38" width="446" height="148" rx="12" fill="none" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="6,4" opacity="0.6"/>
-  <circle cx="85" cy="112" r="22" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/>
-  <text x="85" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">+</text>
-  <text x="85" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16a34a">5 V</text>
-  <line x1="85" y1="58" x2="85" y2="90" stroke="#16a34a" stroke-width="2.2"/>
-  <line x1="85" y1="134" x2="85" y2="172" stroke="#64748b" stroke-width="2"/>
-  <path d="M 85 58 L 145 58 L 152 46 L 164 70 L 176 46 L 188 70 L 200 58 L 265 58" stroke="#7c3aed" stroke-width="2.4" fill="none"/>
-  <text x="175" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">4 Ω</text>
-  <circle cx="265" cy="58" r="5" fill="#2563eb"/>
-  <text x="265" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Nodo</text>
-  <path d="M 265 58 L 265 86 L 275 92 L 255 102 L 275 112 L 255 122 L 265 128 L 265 172" stroke="#2563eb" stroke-width="2.2" fill="none"/>
-  <text x="288" y="115" font-size="11" font-weight="700" fill="#2563eb">6 Ω</text>
-  <line x1="265" y1="58" x2="435" y2="58" stroke="#0f172a" stroke-width="2"/>
-  <circle cx="435" cy="58" r="4.5" fill="#dc2626"/>
-  <path d="M 435 58 L 435 88 L 445 94 L 425 104 L 445 114 L 425 124 L 435 130 L 435 172" stroke="#dc2626" stroke-width="2.4" fill="none"/>
-  <text x="455" y="114" font-size="11" font-weight="700" fill="#dc2626">Salida</text>
-  <line x1="85" y1="172" x2="435" y2="172" stroke="#64748b" stroke-width="2"/>
+  <text x="280" y="23" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c3aed">Corriente de carga con Thévenin: Vth = 5 V, Rth = 4 Ω, RL = 6 Ω</text>
+  <line x1="90" y1="68" x2="90" y2="105" stroke="#16a34a" stroke-width="2.2"/><circle cx="90" cy="123" r="18" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/><text x="90" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">+</text><text x="90" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">−</text><line x1="90" y1="141" x2="90" y2="178" stroke="#64748b" stroke-width="2"/><text x="66" y="127" text-anchor="end" font-size="10.5" font-weight="700" fill="#16a34a">Vth = 5 V</text>
+  <path d="M 90 68 L 170 68 L 174 60 L 181 76 L 188 60 L 195 76 L 202 60 L 209 76 L 212 68 L 290 68" stroke="#7c3aed" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+  <text x="190" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">Rth = 4 Ω</text>
+  <circle cx="290" cy="68" r="4.5" fill="#2563eb"/>
+  <line x1="290" y1="68" x2="375" y2="68" stroke="#dc2626" stroke-width="2.2"/>
+  <polygon points="342,68 332,63 332,73" fill="#dc2626"/>
+  <text x="335" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">IL = ?</text>
+  <path d="M 375 68 L 375 103 L 383 107 L 367 114 L 383 121 L 367 128 L 383 135 L 367 142 L 375 145 L 375 178" stroke="#dc2626" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+  <text x="394" y="118" font-size="11" font-weight="700" fill="#dc2626">RL = 6 Ω</text>
+  <text x="394" y="134" font-size="10.5" font-weight="700" fill="#dc2626">+ VL −</text>
+  <line x1="90" y1="178" x2="375" y2="178" stroke="#64748b" stroke-width="2.2"/>
+  <line x1="210" y1="178" x2="210" y2="188" stroke="#64748b" stroke-width="2"/><line x1="198" y1="188" x2="222" y2="188" stroke="#64748b" stroke-width="2"/><line x1="203" y1="193" x2="217" y2="193" stroke="#64748b" stroke-width="2"/><line x1="207" y1="198" x2="213" y2="198" stroke="#64748b" stroke-width="2"/>
 
 
   <rect x="8" y="218" width="544" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-  <circle cx="24" cy="231" r="4.5" fill="#16a34a"/><text x="33" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Entrada</text>
-  <circle cx="96" cy="231" r="4.5" fill="#ea580c"/><text x="105" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">C / L / Activo</text>
-  <circle cx="192" cy="231" r="4.5" fill="#2563eb"/><text x="201" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo LCK</text>
-  <circle cx="268" cy="231" r="4.5" fill="#7c3aed"/><text x="277" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Malla LVK</text>
-  <circle cx="352" cy="231" r="4.5" fill="#dc2626"/><text x="361" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Carga</text>
-  <circle cx="458" cy="231" r="4.5" fill="#64748b"/><text x="467" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Ref.</text>
+  <circle cx="22" cy="231" r="4.5" fill="#16a34a"/><text x="31" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Fuente</text>
+  <circle cx="88" cy="231" r="4.5" fill="#ea580c"/><text x="97" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Dependiente / Activo</text>
+  <circle cx="224" cy="231" r="4.5" fill="#2563eb"/><text x="233" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo</text>
+  <circle cx="282" cy="231" r="4.5" fill="#7c3aed"/><text x="291" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Resistencia</text>
+  <circle cx="378" cy="231" r="4.5" fill="#dc2626"/><text x="387" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Carga</text>
+  <circle cx="486" cy="231" r="4.5" fill="#64748b"/><text x="495" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">GND</text>
 
 </svg>
