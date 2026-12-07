@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Arquitectura en Capas (N-Tier): cuándo brilla y dónde empieza a doler**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Arquitectura en Capas vs Arquitectura Hexagonal (Puertos y Adaptadores)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La arquitectura de software trata sobre las **decisiones difíciles de cambiar**: fronteras entre módulos, dirección de dependencias y flujo de datos. La regla de oro es proteger las reglas del negocio (dominio) de los detalles cambiantes (frameworks, bases de datos, APIs externas) logrando alta cohesión interna y bajo acoplamiento entre fronteras. En este módulo aplicas exactamente ese principio al trabajar con **Arquitectura en Capas vs Arquitectura Hexagonal (Puertos y Adaptadores)**.
+
 ### Tema 1: Arquitectura en Capas (N-Tier): cuándo brilla y dónde empieza a doler · Básico · 40 min
 
 <details open>

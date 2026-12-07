@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Monitoreo clásico vs Observabilidad: los 3 pilares**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es observabilidad y los 3 pilares explicados sin jerga**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Monitorear dice si algo está caído; **observar** permite explicar *por qué* ocurre un comportamiento inédito combinando los tres pilares: **métricas** (agregados numéricos y percentiles p95/p99), **logs estructurados** (eventos discretos con contexto JSON) y **trazas distribuidas** (recorrido completo de una petición). En este módulo aplicas exactamente ese principio al trabajar con **Qué es observabilidad y los 3 pilares explicados sin jerga**.
+
 ### Tema 1: Monitoreo clásico vs Observabilidad: los 3 pilares · Básico · 40 min
 
 <details open>

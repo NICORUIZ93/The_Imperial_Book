@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Inicializar build.gradle.kts y estructura estándar src/main/kotlin + src/test/kotlin**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Kotlin distingue en el propio sistema de tipos entre referencias anulables (`T?`) y no anulables (`T`), eliminando gran parte de los `NullPointerException` en compilación. Las funciones de orden superior, clases de datos (`data class`), `sealed class` y **corrutinas** permiten modelar estados exhaustivos y asincronía secuencial sin bloquear hilos. En este módulo aplicas exactamente ese principio al trabajar con **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5**.
+
 ### Tema 1: Inicializar build.gradle.kts y estructura estándar src/main/kotlin + src/test/kotlin · Intermedio · 45 min
 
 <details open>

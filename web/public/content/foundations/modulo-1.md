@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Del problema al algoritmo y a los casos de prueba**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Pensamiento computacional y programación**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En programación e ingeniería web, cada instrucción manipula **datos en memoria**, **flujo de control** o **estado del DOM**. Antes de escribir código, distingue qué parte pertenece al modelo de datos (variables/objetos), qué reglas deciden qué rama ejecutar y cómo se refleja ese estado en la interfaz. En este módulo aplicas exactamente ese principio al trabajar con **Pensamiento computacional y programación**.
+
 ### Tema 1: Del problema al algoritmo y a los casos de prueba · Básico · 45 min
 
 <details open>

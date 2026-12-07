@@ -8,7 +8,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Una señal representa la evolución de una magnitud física y un sistema LTI se caracteriza por completo mediante su **respuesta al impulso** \(h(t)\) en el tiempo (convolución) o su **función de transferencia / respuesta en frecuencia** \(H(s), H(j\omega)\) en el dominio transformado, donde las ecuaciones diferenciales se vuelven productos algebraicos. En este módulo aplicas exactamente ese principio al trabajar con **Operaciones con señales y señales singulares**.
+
 ### Tema 1: Desplazamiento, escalamiento e inversión en el tiempo · Básico · 25 min
+
+**Fundamento teórico:** Para transformar \(x(t)\) en \(x(at - b)\) sin cometer errores de orden, **desplaza primero y escala después** (o factoriza \(x(a(t - b/a))\)). El parámetro \(b\) traslada en el tiempo (retardo si es \(t - t_0\), adelanto si es \(t + t_0\)), mientras que \(|a|>1\) comprime temporalmente la señal y \(a<0\) la refleja respecto a \(t=0\).
 
 #### Problema de apertura
 ¿Cómo representas un pulso de ancho cero y área 1 (un golpe instantáneo) para probar la respuesta de cualquier sistema?
@@ -16,6 +21,8 @@
 En \(y(t) = x(a t - b)\): si \(b > 0\), \(x(t - b)\) **retrasa** (mueve a la derecha) \(b\) segundos; si \(a = -1\), \(x(-t)\) **invierte** respecto a \(t=0\); si \(\lvert a\rvert > 1\) **comprime** la señal.
 
 ### Tema 2: Escalón, rampa e impulso de Dirac · Básico · 35 min
+
+**Fundamento teórico:** El escalón unitario \(u(t)\) enciende una señal en \(t=0\); su derivada formal es el impulso de Dirac \(\delta(t)\), una distribución ideal de área unitaria concentrada en un instante de duración nula. Su propiedad más útil es el **muestreo**: \(\int_{-\infty}^{\infty} f(t)\delta(t-t_0)\,dt = f(t_0)\), que extrae el valor puntual de cualquier señal continua.
 
 - **Escalón unitario:** \(u(t) = 1\) para \(t > 0\) y \(0\) para \(t < 0\).
 - **Impulso de Dirac \(\delta(t)\):** límite de un pulso rectangular de ancho \(\varepsilon \to 0\) y altura \(1/\varepsilon\) (área unitaria \(\int_{-\infty}^\infty \delta(t)\,dt = 1\)). Como solo es distinto de cero en \(t = t_0\), al multiplicar por una función continua \(f(t)\) extrae su valor exacto en \(t_0\) (**propiedad de muestreo**):

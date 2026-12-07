@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Amplificador operacional ideal**.
+
 ### Tema 1: Modelo del op-amp y por qué v+ = v- e i = 0 · Aplicación · 30 min
+
+**Fundamento teórico:** En **Modelo del op-amp y por qué v+ = v- e i = 0**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 #### Problema de apertura
 Un amplificador operacional real tiene ganancia \(10^5\), pero en lazo abierto satura al instante. ¿Qué logra conectarle una resistencia desde su salida hacia su entrada inversora?

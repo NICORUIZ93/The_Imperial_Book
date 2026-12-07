@@ -7,6 +7,9 @@ Los polos de un sistema subamortiguado son complejos. Aquí deduces por qué apa
 #### Problema de apertura
 Al resolver la ecuación característica de un circuito RLC aparece \(s^2 + 4s + 13 = 0\). Sus raíces no están en la recta real: ¿cómo lees en \(s = -2 \pm j3\) qué tan rápido se apaga la respuesta y a qué frecuencia oscila?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Números complejos**.
+
 ### Tema 1: De dónde salen los números complejos
 
 La ecuación \(x^2+1=0\) no tiene solución real: ningún número real al cuadrado da \(-1\). Para resolverla se define la unidad imaginaria:

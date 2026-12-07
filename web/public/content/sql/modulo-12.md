@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Prevenir SQL Injection y aplicar principio de mínimo privilegio**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad SQL, backups verificados y migraciones sin caídas (Expand & Contract)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Una base de datos relacional opera sobre **conjuntos y álgebra relacional**, no fila por fila como un bucle imperativo. Las cláusulas `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING` y `SELECT` tienen un orden lógico de evaluación distinto al orden en que las escribes; comprender ese orden y cómo el optimizador usa los índices (B-Tree) evita errores silenciosos y consultas lentas. En este módulo aplicas exactamente ese principio al trabajar con **Seguridad SQL, backups verificados y migraciones sin caídas (Expand & Contract)**.
+
 ### Tema 1: Prevenir SQL Injection y aplicar principio de mínimo privilegio · Avanzado · 45 min
 
 <details open>

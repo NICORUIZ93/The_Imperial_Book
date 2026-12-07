@@ -8,6 +8,9 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Una señal representa la evolución de una magnitud física y un sistema LTI se caracteriza por completo mediante su **respuesta al impulso** \(h(t)\) en el tiempo (convolución) o su **función de transferencia / respuesta en frecuencia** \(H(s), H(j\omega)\) en el dominio transformado, donde las ecuaciones diferenciales se vuelven productos algebraicos. En este módulo aplicas exactamente ese principio al trabajar con **Transformada de Laplace: definición y pares básicos**.
+
 ### Tema 1: Definición F(s) = ∫₀^∞ f(t)e^{-st} dt y pares deducidos · Aplicación · 45 min
 
 #### Problema de apertura

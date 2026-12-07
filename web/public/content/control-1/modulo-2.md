@@ -7,6 +7,9 @@ Vas a entender qué hace la transformada, de dónde sale la regla \(d/dt \to s\)
 #### Problema de apertura
 Necesitas resolver \(\ddot{y} + 5\dot{y} + 6y = 2u(t)\) con \(y(0^-)=1\) y \(\dot{y}(0^-)=0\) sin adivinar soluciones particulares. ¿Qué herramienta convierte derivadas en multiplicaciones por \(s\) incorporando las condiciones iniciales en un solo paso?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Transformada de Laplace**.
+
 ### Tema 1: La idea de la transformada de Laplace: del tiempo al dominio s
 
 **Qué es.** La transformada de Laplace convierte una función del tiempo \(f(t)\) en una función de una variable compleja \(s\):
@@ -67,6 +70,8 @@ El polo sigue en \(s=-2\); el factor 3 cambia la amplitud, no la posición del p
 
 ### Tema 2: La tabla de transformadas de Laplace
 
+**Fundamento teórico:** En **La tabla de transformadas de Laplace**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
 **De dónde salen las filas de la tabla.** Todas se deducen de la definición. Las tres básicas:
 
 \[
@@ -113,6 +118,8 @@ a=2,\;\omega=3 &\implies F(s) = \frac{3}{(s+2)^2+9}
 </details>
 
 ### Tema 3: Propiedades de la transformada de Laplace
+
+**Fundamento teórico:** En **Propiedades de la transformada de Laplace**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 **Linealidad.** \(\mathcal{L}\{af+bg\}=aF+bG\).
 

@@ -14,6 +14,9 @@ una evidencia independiente y termina integrándose en RutaFlow.
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Permisos en tiempo de ejecución y alternativas sin permiso**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Android profesional — privacidad, datos, escala e identidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Una aplicación Android responde a eventos del sistema con un **ciclo de vida estricto** (`onCreate`, `onStart`, `onResume`, `onPause`, `onStop`, `onDestroy`) donde el sistema operativo puede destruir y recrear pantallas ante rotaciones o falta de memoria. Separar la UI (Compose/Activity) del estado persistente (`ViewModel` + `StateFlow`) y ejecutar I/O fuera del hilo `Main` garantiza fluidez y estabilidad. En este módulo aplicas exactamente ese principio al trabajar con **Android profesional — privacidad, datos, escala e identidad**.
+
 ### Tema 1: Permisos en tiempo de ejecución y alternativas sin permiso · Avanzado · 45 min
 
 <details open>

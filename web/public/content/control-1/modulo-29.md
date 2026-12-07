@@ -7,7 +7,12 @@ Este módulo conecta el software con el mundo físico. Cada tema responde tres p
 #### Problema de apertura
 Ya diseñaste un PID continuo perfecto en papel, pero ahora debes programarlo en un ESP32 con un sensor de temperatura que lee cada \(T_s\) segundos. ¿Qué ocurre con el término integral cuando el actuador llega al \(100\%\) y cómo discretizas sin inestabilidad?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Electrónica, sensores y control para software e IoT**.
+
 ### Tema 1: Matemáticas aplicadas: derivada, integral y modelos
+
+**Fundamento teórico:** En **Matemáticas aplicadas: derivada, integral y modelos**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 La derivada mide una razón de cambio; la integral, una acumulación:
 
@@ -20,6 +25,8 @@ v(t)=\frac{dx}{dt}, \qquad x(t)=x(0)+\int_0^t v(\tau)d\tau
 De ahí salen las leyes de los componentes: \(i_C=C\,dv/dt\) (el condensador integra corriente) y \(v_L=L\,di/dt\) (la bobina integra voltaje). Un modelo de primer orden, \(\tau\dot y+y=Ku\), aparece en sensores, hornos y tanques.
 
 ### Tema 2: Circuitos DC y AC: Kirchhoff, Thévenin y Norton
+
+**Fundamento teórico:** En **Circuitos DC y AC: Kirchhoff, Thévenin y Norton**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 **Divisor de voltaje.** Con dos resistencias en serie, la misma corriente las recorre; de ahí
 
@@ -51,6 +58,8 @@ V_{out} &= 12\frac{5}{15}=4\,\text{V}, \qquad I=\frac{12}{15\,\text{k}}=0.8\,\te
 
 ### Tema 3: Electrónica analógica: diodos, transistores y amplificadores
 
+**Fundamento teórico:** En **Electrónica analógica: diodos, transistores y amplificadores**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
 **Diodo.** Conduce con caída aproximadamente constante \(V_D\approx0.7\,\text{V}\) en silicio. En un rectificador de puente, dos diodos conducen por semiciclo:
 
 \[
@@ -66,6 +75,8 @@ V_{p,out} &= V_{p,in}-2V_D
 **Ejemplo.** No inversor con \(R_1=1\,\text{k}\Omega\), \(R_f=10\,\text{k}\Omega\): \(A_v=11\). Con \(V_i=0.2\,\text{V}\), \(V_o=2.2\,\text{V}\) (si la alimentación lo permite).
 
 ### Tema 4: Electrónica digital: lógica y máquinas de estados
+
+**Fundamento teórico:** En **Electrónica digital: lógica y máquinas de estados**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Las compuertas operan con \(\{0,1\}\): AND (\(A\cdot B\)), OR (\(A+B\)), NOT (\(\bar A\)). De Morgan:
 
@@ -86,6 +97,8 @@ Q_{n+1} &= D \quad (\text{en el flanco de reloj})
 **Ejemplo.** \(F(A,B,C)=\sum m(1,3,5,7)\). Los cuatro mintérminos tienen \(C=1\): \(F=C\).
 
 ### Tema 5: Microcontroladores: GPIO, ADC, PWM e interrupciones
+
+**Fundamento teórico:** En **Microcontroladores: GPIO, ADC, PWM e interrupciones**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 **ADC.** Un conversor de \(N\) bits con referencia \(V_{ref}\) tiene \(2^N\) niveles:
 
@@ -109,6 +122,8 @@ V_{prom} &= D\,V_{cc}
 
 ### Tema 6: Comunicaciones: modulación y detección de errores
 
+**Fundamento teórico:** En **Comunicaciones: modulación y detección de errores**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
 Modular es montar la información sobre una portadora. AM varía la amplitud; FM, la frecuencia. La capacidad máxima de un canal con ruido es
 
 \[
@@ -129,6 +144,8 @@ C &= 10^6\log_2(101)=6.66\,\text{Mbit/s}
 
 ### Tema 7: Señales y sistemas: muestreo, Fourier y convolución
 
+**Fundamento teórico:** En **Señales y sistemas: muestreo, Fourier y convolución**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
 **Teorema de muestreo.** Para reconstruir una señal de ancho de banda \(f_{\max}\):
 
 \[
@@ -144,6 +161,8 @@ En la práctica se usan 5–10 veces \(f_{\max}\) para dejar margen al filtro an
 **Convolución.** La salida es \(y(t)=\int x(\tau)h(t-\tau)d\tau\): cada entrada pasada pesa según la respuesta al impulso.
 
 ### Tema 8: DSP: filtros digitales y compresión
+
+**Fundamento teórico:** En **DSP: filtros digitales y compresión**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Un filtro FIR de orden \(M\) calcula
 
@@ -161,6 +180,8 @@ Es siempre estable (no tiene polos) y de fase lineal si los coeficientes son sim
 
 ### Tema 9: Instrumentación: calibración, DAQ e incertidumbre
 
+**Fundamento teórico:** En **Instrumentación: calibración, DAQ e incertidumbre**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
 **Calibración lineal.** Se ajusta \(y=mx+b\) con patrones conocidos. La sensibilidad es \(m\); el offset, \(b\).
 
 **Resolución y exactitud no son lo mismo.** Resolución es el cambio mínimo detectable; exactitud, la cercanía al valor real. Un ADC de 16 bits puede ser preciso y estar mal calibrado.
@@ -177,6 +198,8 @@ u_{total} &= \sqrt{u_1^2+u_2^2+\cdots}
 
 ### Tema 10: Control automático: realimentación, PID y estabilidad
 
+**Fundamento teórico:** En **Control automático: realimentación, PID y estabilidad**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
 PID en forma paralela:
 
 \[
@@ -190,6 +213,8 @@ El integrador elimina el error ante escalón; el derivativo anticipa pero amplif
 **Tiempo de muestreo.** Debe ser al menos 10 veces menor que la constante de tiempo dominante. Si el lazo es más rápido que el muestreo, el control discreto se vuelve inestable aunque el continuo no lo sea.
 
 ### Tema 11: Potencia: conversión, eficiencia y disipación
+
+**Fundamento teórico:** En **Potencia: conversión, eficiencia y disipación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 **Eficiencia.**
 
@@ -213,6 +238,8 @@ P_{dis} &= (V_{in}-V_{out})I
 
 ### Tema 12: PCB: esquemático, ERC, DRC y fabricación
 
+**Fundamento teórico:** En **PCB: esquemático, ERC, DRC y fabricación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
 **Resistencia de una pista.** \(R=\rho L/A\), con \(\rho\approx1.68\times10^{-8}\,\Omega\cdot\text{m}\) para cobre. Una pista de \(1\,\text{mm}\) de ancho y \(35\,\mu\text{m}\) de espesor tiene sección \(3.5\times10^{-8}\,\text{m}^2\).
 
 **Caída de voltaje.** \(V=IR\). Si la caída es grande, el sensor mide mal o el regulador pierde regulación.
@@ -230,6 +257,8 @@ V &= IR=0.048\,\text{V}=48\,\text{mV}
 
 ### Tema 13: Sistemas embebidos: RTOS, buses y firmware
 
+**Fundamento teórico:** En **Sistemas embebidos: RTOS, buses y firmware**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
 Un RTOS planifica tareas por prioridad. El **priority inversion** ocurre cuando una tarea de baja prioridad retiene un recurso que necesita una de alta; se resuelve con herencia de prioridad o con un mutex acotado.
 
 **Buses.**
@@ -241,11 +270,15 @@ Un RTOS planifica tareas por prioridad. El **priority inversion** ocurre cuando 
 
 ### Tema 14: Programación de bajo nivel: C, memoria y depuración
 
+**Fundamento teórico:** En **Programación de bajo nivel: C, memoria y depuración**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
 En C, un puntero guarda una dirección; la aritmética avanza en unidades del tipo apuntado. `volatile` impide que el compilador optimice accesos a registros de hardware o variables modificadas por una interrupción.
 
 **Errores típicos.** Buffer overflow, uso después de liberar, condición de carrera y desbordamiento de enteros. Se detectan con sanitizers, revisiones y pruebas de estrés, no “leyendo el código”.
 
 ### Tema 15: Electromagnetismo: Faraday y líneas de transmisión
+
+**Fundamento teórico:** En **Electromagnetismo: Faraday y líneas de transmisión**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 **Ley de Faraday.**
 
@@ -269,6 +302,8 @@ y una línea mal terminada refleja parte de la señal. En baja frecuencia se des
 
 ### Tema 16: Gestión profesional: requisitos, riesgos y evidencia
 
+**Fundamento teórico:** En **Gestión profesional: requisitos, riesgos y evidencia**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
+
 Un requisito verificable tiene condición, umbral y método de prueba. “El sensor debe ser preciso” no es verificable; “error ≤ 0.5 °C entre 0 y 50 °C, calibrado contra patrón” sí.
 
 **Riesgo.** Se prioriza con \(RPN=S\times O\times D\) (severidad, ocurrencia, detección). Un fallo de seguridad con \(S=10\) no se acepta aunque sea improbable.
@@ -276,6 +311,8 @@ Un requisito verificable tiene condición, umbral y método de prueba. “El sen
 **Evidencia.** Registro de calibración, versión de firmware, condiciones de prueba y resultados. Sin evidencia, la simulación no acredita el dispositivo.
 
 ### Tema 17: PLC y control industrial: ciclo de scan e IEC 61131-3
+
+**Fundamento teórico:** En **PLC y control industrial: ciclo de scan e IEC 61131-3**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Un PLC ejecuta un ciclo repetido: lee entradas, resuelve la lógica, escribe salidas y actualiza el watchdog. El **tiempo de scan** debe ser menor que la dinámica del proceso; si no, el control llega tarde.
 

@@ -7,6 +7,9 @@ Vas a deducir de dónde salen \(\zeta\), \(\omega_n\), \(M_p\), \(t_s\) y \(t_p\
 #### Problema de apertura
 Antes de mover una sola ganancia, necesitas dibujar en el plano \(s\) la zona donde deben caer los polos cerrados para garantizar simultáneamente \(M_p \le 15\%\) y \(t_s \le 2\,\text{s}\).
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Plano s, estabilidad y zona de diseño**.
+
 ### Tema 1: Geometría de un polo en el plano s
 
 **La ecuación de segundo orden.** Un sistema subamortiguado tiene la forma estándar:

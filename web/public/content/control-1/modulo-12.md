@@ -7,7 +7,12 @@ Vas a deducir de dónde salen \(M_p\), \(t_p\), \(t_s\) y \(t_r\), y a diseñar 
 #### Problema de apertura
 El pliego técnico de un dron exige sobreimpulso menor al \(10\%\) y tiempo de establecimiento al \(2\%\) menor a \(1.5\,\text{s}\). ¿En qué región exacta del plano \(s\) debes ubicar sus polos dominantes?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas de segundo orden**.
+
 ### Tema 1: Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)
+
+**Fundamento teórico:** En **Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Un segundo orden se normaliza así:
 
@@ -40,6 +45,8 @@ G(s) &= \frac{100}{100\left(\frac{s^2}{100}+\frac{10}{100}s+1\right)} = \frac{1}
 Comparando: \(\omega_n^2=100 \implies \omega_n=10\); \(2\zeta\omega_n=10 \implies \zeta=0.5\).
 
 ### Tema 2: Los cuatro casos según \(\zeta\)
+
+**Fundamento teórico:** En **Los cuatro casos según \(\zeta\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 | \(\zeta\) | Polos | Respuesta |
 |---|---|---|

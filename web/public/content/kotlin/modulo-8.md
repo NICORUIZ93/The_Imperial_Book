@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Qué es una corrutina y cómo suspende sin bloquear un hilo**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Corrutinas desde cero: suspend, launch, async y concurrencia estructurada**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Kotlin distingue en el propio sistema de tipos entre referencias anulables (`T?`) y no anulables (`T`), eliminando gran parte de los `NullPointerException` en compilación. Las funciones de orden superior, clases de datos (`data class`), `sealed class` y **corrutinas** permiten modelar estados exhaustivos y asincronía secuencial sin bloquear hilos. En este módulo aplicas exactamente ese principio al trabajar con **Corrutinas desde cero: suspend, launch, async y concurrencia estructurada**.
+
 ### Tema 1: Qué es una corrutina y cómo suspende sin bloquear un hilo · Avanzado · 50 min
 
 <details open>

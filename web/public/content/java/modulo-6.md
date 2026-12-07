@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **NIO.2 moderno: Path, Files y UTF-8 explícito**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Archivos con NIO.2 (Path, Files) y serialización JSON**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Java combina tipado estático fuerte con compilación a bytecode ejecutado sobre la **JVM** (gestión automática de memoria Heap/Stack y recolección de basura). Los tipos primitivos viven por valor, mientras que las variables de objeto almacenan referencias; diseñar con interfaces, inmutabilidad y manejo explícito de excepciones previene fallos en tiempo de ejecución. En este módulo aplicas exactamente ese principio al trabajar con **Archivos con NIO.2 (Path, Files) y serialización JSON**.
+
 ### Tema 1: NIO.2 moderno: Path, Files y UTF-8 explícito · Básico · 40 min
 
 <details open>

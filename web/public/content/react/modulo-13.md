@@ -11,6 +11,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Next.js ISR, Metadata y Proxy (antes Middleware)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+React modela la interfaz como una función pura del estado: `UI = f(estado)`. En lugar de mutar el DOM manualmente, describes un árbol virtual declarativo; cuando cambia el estado mediante `setState`/hooks, React reconcilia diferencias (*reconciliation*) usando las `key` para identificar nodos estables y sincroniza efectos secundarios tras el render. En este módulo aplicas exactamente ese principio al trabajar con **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n**.
+
 ### Tema 1: Next.js ISR, Metadata y Proxy (antes Middleware) · Avanzado · 45 min
 
 <details open>

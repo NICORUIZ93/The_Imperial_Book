@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Por qué fracasa el «Modelo Único de Empresa» y nacen los Bounded Contexts**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **DDD estratégico: Bounded Contexts, Subdominios y Context Mapping**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La arquitectura de software trata sobre las **decisiones difíciles de cambiar**: fronteras entre módulos, dirección de dependencias y flujo de datos. La regla de oro es proteger las reglas del negocio (dominio) de los detalles cambiantes (frameworks, bases de datos, APIs externas) logrando alta cohesión interna y bajo acoplamiento entre fronteras. En este módulo aplicas exactamente ese principio al trabajar con **DDD estratégico: Bounded Contexts, Subdominios y Context Mapping**.
+
 ### Tema 1: Por qué fracasa el «Modelo Único de Empresa» y nacen los Bounded Contexts · Intermedio · 40 min
 
 <details open>

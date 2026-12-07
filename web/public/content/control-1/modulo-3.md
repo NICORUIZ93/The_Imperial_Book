@@ -7,6 +7,9 @@ Antitransformar es volver de \(Y(s)\) a \(y(t)\). Aquí deduces por qué funcion
 #### Problema de apertura
 Obtuviste la salida en Laplace \(Y(s) = \frac{10(s+2)}{s(s+1)^2(s^2+4s+13)}\). El sistema tiene un polo en el origen, un polo doble y un par complejo: ¿cómo evitas el error típico de olvidar términos al descomponer en fracciones parciales?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Transformada inversa**.
+
 ### Tema 1: Polos reales distintos y el método del tapado
 
 Para una función racional propia con polos distintos,
@@ -125,6 +128,8 @@ F(s) &= 4\cdot\frac{1}{(s+2)^2} \implies f(t) = 4t\,e^{-2t}
 </details>
 
 ### Tema 3: Polos complejos: completar el cuadrado
+
+**Fundamento teórico:** En **Polos complejos: completar el cuadrado**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Si el denominador tiene polos complejos, se escribe como un cuadrado más una constante:
 

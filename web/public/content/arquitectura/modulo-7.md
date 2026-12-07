@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **ADRs (Architecture Decision Records): la memoria histórica de tu sistema**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Atributos de calidad, ADRs, Diagramas C4 y Fitness Functions automatizadas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La arquitectura de software trata sobre las **decisiones difíciles de cambiar**: fronteras entre módulos, dirección de dependencias y flujo de datos. La regla de oro es proteger las reglas del negocio (dominio) de los detalles cambiantes (frameworks, bases de datos, APIs externas) logrando alta cohesión interna y bajo acoplamiento entre fronteras. En este módulo aplicas exactamente ese principio al trabajar con **Atributos de calidad, ADRs, Diagramas C4 y Fitness Functions automatizadas**.
+
 ### Tema 1: ADRs (Architecture Decision Records): la memoria histórica de tu sistema · Avanzado · 40 min
 
 <details open>

@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Construir el tablero operativo maestro scripts/23_ops_master.sh**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final master Linux: suite operativa completa de administración de servidor**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En sistemas tipo UNIX/Linux, «todo se comporta como un archivo» o flujo de bytes (archivos regulares, dispositivos, sockets, tuberías). Los permisos (`rwx` para usuario, grupo y otros), las variables de entorno y la redirección `stdin`/`stdout`/`stderr` permiten componer herramientas pequeñas y predecibles. En este módulo aplicas exactamente ese principio al trabajar con **Proyecto final master Linux: suite operativa completa de administración de servidor**.
+
 ### Tema 1: Construir el tablero operativo maestro scripts/23_ops_master.sh · Avanzado · 60 min
 
 <details open>

@@ -18,6 +18,9 @@ Al terminar este módulo podrás:
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Decorator: agregar comportamiento sin heredar**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Catálogo de patrones de diseño**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En programación e ingeniería web, cada instrucción manipula **datos en memoria**, **flujo de control** o **estado del DOM**. Antes de escribir código, distingue qué parte pertenece al modelo de datos (variables/objetos), qué reglas deciden qué rama ejecutar y cómo se refleja ese estado en la interfaz. En este módulo aplicas exactamente ese principio al trabajar con **Catálogo de patrones de diseño**.
+
 ### Tema 1: Decorator: agregar comportamiento sin heredar · Avanzado · 60 min
 
 <details open>

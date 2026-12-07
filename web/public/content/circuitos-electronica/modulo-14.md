@@ -8,7 +8,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Senoides y fasores**.
+
 ### Tema 1: Por qué funcionan los fasores: Euler y Re{V e^(jωt)} · Integración · 30 min
+
+**Fundamento teórico:** En **Por qué funcionan los fasores: Euler y Re{V e^(jωt)}**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 #### Problema de apertura
 Resolver EDO cada vez que aplicas una senoide en AC es larguísimo. ¿Cómo usas la fórmula de Euler para convertir derivadas en multiplicaciones algebraicas?
@@ -28,6 +33,8 @@ Al complejo \(\mathbf{V} = V_m \angle \phi\) (que guarda amplitud y fase, sin el
 ¡Derivar en el tiempo equivale simplemente a **multiplicar por \(j\omega\)** en el dominio fasorial!
 
 ### Tema 2: Impedancias de R, L y C deducidas · Integración · 30 min
+
+**Fundamento teórico:** En **Impedancias de R, L y C deducidas**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 Aplicando la regla \(\frac{d}{dt} \leftrightarrow j\omega\) a las leyes de cada elemento:
 - **Resistor:** \(v = R i \implies \mathbf{V} = R\mathbf{I} \implies \boxed{\,Z_R = R\,}\).

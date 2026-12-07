@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Checklist de Revisión Arquitectónica (Atributos de calidad y Trade-offs)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final Master: Blueprint Arquitectónico y Auditoría de Tienda Aurora**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La arquitectura de software trata sobre las **decisiones difíciles de cambiar**: fronteras entre módulos, dirección de dependencias y flujo de datos. La regla de oro es proteger las reglas del negocio (dominio) de los detalles cambiantes (frameworks, bases de datos, APIs externas) logrando alta cohesión interna y bajo acoplamiento entre fronteras. En este módulo aplicas exactamente ese principio al trabajar con **Proyecto final Master: Blueprint Arquitectónico y Auditoría de Tienda Aurora**.
+
 ### Tema 1: Checklist de Revisión Arquitectónica (Atributos de calidad y Trade-offs) · Avanzado · 40 min
 
 <details open>

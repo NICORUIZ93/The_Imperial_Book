@@ -7,6 +7,9 @@ Si no puedes medir todos los estados, los estimas. Aquí deduces el observador d
 #### Problema de apertura
 Tu ley de control \(u = -Kx\) necesita los 3 estados, pero en la máquina real solo hay un sensor para la salida \(y\). ¿Cómo reconstruyes los estados faltantes en tiempo real?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Observadores de estado**.
+
 ### Tema 1: El observador de orden completo
 
 Se copia el modelo y se corrige con la diferencia entre la salida medida y la estimada:

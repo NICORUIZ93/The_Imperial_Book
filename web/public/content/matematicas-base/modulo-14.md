@@ -4,6 +4,9 @@
 
 **Objetivo:** Deducirás la fórmula general cuadrática completando el cuadrado y resolverás cualquier ecuación de segundo grado con raíces reales.
 
+#### Marco teórico y modelo mental
+Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Completar el cuadrado y fórmula general cuadrática**.
+
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura

@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Logs estructurados JSON con correlación (estilo Pino)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Observabilidad en Node.js: logs JSON, OpenTelemetry y Prometheus**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En microservicios con Node.js, la ligereza del proceso facilita escalar horizontalmente, pero exige disciplina estricta en **contratos de API**, correlación distribuida (`trace_id`), propagación de *timeouts* con `AbortController` y manejo elegante de apagado (*graceful shutdown*) para no cortar peticiones en vuelo. En este módulo aplicas exactamente ese principio al trabajar con **Observabilidad en Node.js: logs JSON, OpenTelemetry y Prometheus**.
+
 ### Tema 1: Logs estructurados JSON con correlación (estilo Pino) · Intermedio · 45 min
 
 <details open>

@@ -5,6 +5,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Continuous Profiling y lectura de Flamegraphs en producción**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Profiling continuo, respuesta a incidentes y cultura SRE**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Monitorear dice si algo está caído; **observar** permite explicar *por qué* ocurre un comportamiento inédito combinando los tres pilares: **métricas** (agregados numéricos y percentiles p95/p99), **logs estructurados** (eventos discretos con contexto JSON) y **trazas distribuidas** (recorrido completo de una petición). En este módulo aplicas exactamente ese principio al trabajar con **Profiling continuo, respuesta a incidentes y cultura SRE**.
+
 ### Tema 1: Continuous Profiling y lectura de Flamegraphs en producción · Avanzado · 40 min
 
 <details open>

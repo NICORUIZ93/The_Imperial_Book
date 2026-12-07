@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Flujo oficial de in_app_purchase y suscripción temprana a purchaseStream**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Compras dentro de la app (in_app_purchase), suscripciones y verificación en servidor**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Flutter dibuja cada píxel directamente sobre el motor gráfico (Impeller/Skia) a partir de un árbol inmutable de **Widgets** ligero, respaldado por árboles de `Element` y `RenderObject` que reutilizan la geometría cuando cambia el estado. Mantener el método `build()` puro y rápido garantiza animaciones constantes a 60/120 FPS. En este módulo aplicas exactamente ese principio al trabajar con **Compras dentro de la app (in_app_purchase), suscripciones y verificación en servidor**.
+
 ### Tema 1: Flujo oficial de in_app_purchase y suscripción temprana a purchaseStream · Avanzado · 50 min
 
 <details open>

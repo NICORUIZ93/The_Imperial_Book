@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Configuración profesional de ~/.ssh/config y endurecimiento de sshd**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En sistemas tipo UNIX/Linux, «todo se comporta como un archivo» o flujo de bytes (archivos regulares, dispositivos, sockets, tuberías). Los permisos (`rwx` para usuario, grupo y otros), las variables de entorno y la redirección `stdin`/`stdout`/`stderr` permiten componer herramientas pequeñas y predecibles. En este módulo aplicas exactamente ese principio al trabajar con **SSH profesional: llaves Ed25519, ~/.ssh/config, SCP/rsync y túneles seguros**.
+
 ### Tema 1: Configuración profesional de ~/.ssh/config y endurecimiento de sshd · Intermedio · 40 min
 
 <details open>

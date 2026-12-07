@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Confidencialidad, Integridad y Disponibilidad (Tríada CIA) explicadas fácil**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La seguridad en aplicaciones parte de asumir que toda entrada externa es hostil y aplicar **defensa en profundidad**: validación estricta en el servidor, consultas parametrizadas, hashing lento para contraseñas (`Argon2`/`bcrypt`), control de acceso por recurso (evitando IDOR) y gestión segura de secretos. En este módulo aplicas exactamente ese principio al trabajar con **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad**.
+
 ### Tema 1: Confidencialidad, Integridad y Disponibilidad (Tríada CIA) explicadas fácil · Básico · 40 min
 
 <details open>

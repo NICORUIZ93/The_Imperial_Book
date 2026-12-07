@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Resistencias en paralelo, divisor de corriente y redes mixtas**.
+
 ### Tema 1: Por qué en paralelo el voltaje es el mismo · Básico · 20 min
+
+**Fundamento teórico:** En **Por qué en paralelo el voltaje es el mismo**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 #### Problema de apertura
 Conectas \(3\,\Omega\) y \(6\,\Omega\) en paralelo con una fuente de \(6\,\text{A}\). ¿La resistencia equivalente será mayor o menor que \(3\,\Omega\)?
@@ -17,6 +22,8 @@ Conectas \(3\,\Omega\) y \(6\,\Omega\) en paralelo con una fuente de \(6\,\text{
 Dos elementos están en **paralelo** cuando están conectados entre exactamente el **mismo par de nodos**. Como la diferencia de potencial entre dos nodos tiene un único valor \(V\), todos los elementos en paralelo comparten el **mismo voltaje \(V\)**.
 
 ### Tema 2: Resistencia equivalente en paralelo y atajo producto/suma · Básico · 25 min
+
+**Fundamento teórico:** En **Resistencia equivalente en paralelo y atajo producto/suma**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 La corriente total \(I\) que entra al nodo se reparte entre las ramas: \(I = I_1 + I_2 + \dots + I_n\). Por Ley de Ohm:
 
@@ -30,6 +37,8 @@ Para **dos** resistores: \(\frac{1}{R_{\text{eq}}} = \frac{R_1 + R_2}{R_1 R_2} \
 
 ### Tema 3: Divisor de corriente deducido · Básico · 25 min
 
+**Fundamento teórico:** En **Divisor de corriente deducido**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
+
 En dos ramas paralelas alimentadas por \(I_s\), el voltaje común vale \(V = I_s R_{\text{eq}} = I_s \frac{R_1 R_2}{R_1 + R_2}\). La corriente por \(R_1\) es \(I_1 = V / R_1\):
 
 \[
@@ -41,6 +50,8 @@ En dos ramas paralelas alimentadas por \(I_s\), el voltaje común vale \(V = I_s
 ![Divisor de corriente en paralelo](/content/figures/circuitos/c03-divisor-corriente.svg)
 
 ### Tema 4: Reducción de redes mixtas y transformación Y–Δ · Intermedio · 30 min
+
+**Fundamento teórico:** En **Reducción de redes mixtas y transformación Y–Δ**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 Para reducir una red mixta, identifica grupos puros en serie o paralelo empezando desde el extremo más alejado de la fuente. Cuando ninguna pareja está en serie ni en paralelo (configuración puente), convierte el triángulo (\(\Delta\)) en estrella (\(Y\)):
 

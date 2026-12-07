@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Secrets Manager y por qué no usar variables de entorno hardcodeadas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La arquitectura en la nube se apoya en el modelo de **responsabilidad compartida**, elasticidad bajo demanda, aislamiento de redes (VPC, subredes públicas/privadas) y control de identidad bajo el principio de **mínimo privilegio (IAM)**. Cada decisión técnica impacta directamente en disponibilidad, superficie de ataque y costo operativo. En este módulo aplicas exactamente ese principio al trabajar con **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager**.
+
 ### Tema 1: Secrets Manager y por qué no usar variables de entorno hardcodeadas · Básico · 40 min
 
 <details open>

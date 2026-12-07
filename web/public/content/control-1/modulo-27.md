@@ -7,6 +7,9 @@ Vas a igualar la función de transferencia del lazo cerrado a un modelo deseado 
 #### Problema de apertura
 En lugar de tantear valores en el lugar de las raíces o en Bode, quieres imponer un polinomio característico exacto de orden superior mediante un controlador racional \(C(s) = B_c(s)/A_c(s)\).
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Método algebraico de diseño**.
+
 ### Tema 1: Igualación de modelos
 
 Con planta \(G(s)=\dfrac{B(s)}{A(s)}\) y controlador \(C(s)=\dfrac{Q(s)}{P(s)}\), el lazo cerrado unitario es
@@ -53,6 +56,8 @@ Porque la cancelación no elimina el modo inestable: sigue presente en la dinám
 </details>
 
 ### Tema 2: Ubicación de polos con la ecuación diofántica
+
+**Fundamento teórico:** En **Ubicación de polos con la ecuación diofántica**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Se elige un polinomio característico deseado \(D(s)\) y se resuelve
 

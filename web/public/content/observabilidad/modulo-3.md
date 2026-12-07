@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Diseño de dashboards orientados a decisiones (Jerarquía de 3 filas)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Dashboards efectivos en Grafana y correlación con Logs (Loki)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Monitorear dice si algo está caído; **observar** permite explicar *por qué* ocurre un comportamiento inédito combinando los tres pilares: **métricas** (agregados numéricos y percentiles p95/p99), **logs estructurados** (eventos discretos con contexto JSON) y **trazas distribuidas** (recorrido completo de una petición). En este módulo aplicas exactamente ese principio al trabajar con **Dashboards efectivos en Grafana y correlación con Logs (Loki)**.
+
 ### Tema 1: Diseño de dashboards orientados a decisiones (Jerarquía de 3 filas) · Intermedio · 40 min
 
 <details open>

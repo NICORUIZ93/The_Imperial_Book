@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Funciones y estructuras genéricas (<T>) con inferencia automática**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Genéricos desde cero: funciones, restricciones extends y keyof**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+TypeScript añade un sistema de **tipos estructurales en tiempo de compilación** encima de JavaScript (se borra por completo al transpilar a JS). Dos tipos son compatibles si comparten la misma forma estructural; usar uniones discriminadas, genéricos y `unknown` traslada errores de producción al editor antes de ejecutar una línea. En este módulo aplicas exactamente ese principio al trabajar con **Genéricos desde cero: funciones, restricciones extends y keyof**.
+
 ### Tema 1: Funciones y estructuras genéricas (<T>) con inferencia automática · Intermedio · 40 min
 
 <details open>

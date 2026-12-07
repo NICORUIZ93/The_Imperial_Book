@@ -7,7 +7,12 @@ Vas a leer ganancia y fase de un sistema senoidal, dibujar Bode por factores y c
 #### Problema de apertura
 En laboratorio no tienes las ecuaciones del motor, pero puedes inyectar senoides a distintas frecuencias y medir amplitud y desfase. ¿Cómo graficas y lees en escala logarítmica la dinámica completa del sistema?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Respuesta en frecuencia y diagramas de Bode**.
+
 ### Tema 1: Qué es la respuesta en frecuencia
+
+**Fundamento teórico:** En **Qué es la respuesta en frecuencia**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Si a un sistema LTI estable se le aplica \(u(t)=A\sin\omega t\), en régimen la salida es otra senoidal de la misma frecuencia:
 
@@ -22,6 +27,8 @@ y(t) &= A|G(j\omega)|\sin\left(\omega t+\angle G(j\omega)\right)
 \(|G(j\omega)|\) es la ganancia a esa frecuencia y \(\angle G(j\omega)\) el desfase.
 
 ### Tema 2: Decibeles y escala logarítmica
+
+**Fundamento teórico:** En **Decibeles y escala logarítmica**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 La ganancia se expresa en decibeles:
 

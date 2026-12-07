@@ -8,7 +8,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Electrónica digital secuencial**.
+
 ### Tema 1: Flip-flops D y JK, reloj y máquinas de estado · Experto · 40 min
+
+**Fundamento teórico:** En **Flip-flops D y JK, reloj y máquinas de estado**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 #### Problema de apertura
 La lógica combinacional no recuerda qué pasó hace un segundo. ¿Cómo almacenas un bit de estado sincronizado con un reloj?

@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Etiquetado inmutable (git SHA + SemVer) y flujo de promoción sin recompilar**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Docker en CI/CD: empaquetado automatizado, tags inmutables y pruebas en contenedores**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Un contenedor no es una máquina virtual completa: es un proceso aislado del kernel Linux mediante **namespaces** (visibilidad de procesos, red, archivos) y **cgroups** (límites de CPU y memoria), construido desde un sistema de archivos por **capas inmutables en caché**. Ordenar capas de menor a mayor frecuencia de cambio y usar imágenes mínimas define calidad y seguridad. En este módulo aplicas exactamente ese principio al trabajar con **Docker en CI/CD: empaquetado automatizado, tags inmutables y pruebas en contenedores**.
+
 ### Tema 1: Etiquetado inmutable (git SHA + SemVer) y flujo de promoción sin recompilar · Avanzado · 40 min
 
 <details open>

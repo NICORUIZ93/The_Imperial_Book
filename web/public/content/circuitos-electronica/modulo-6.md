@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Análisis de mallas**.
+
 ### Tema 1: Corrientes de malla y método paso a paso · Aplicación · 35 min
+
+**Fundamento teórico:** En **Corrientes de malla y método paso a paso**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 #### Problema de apertura
 En un circuito plano de dos ventanas alimentado por fuentes de voltaje, ¿cómo reduces las incógnitas a las corrientes de cada malla?
@@ -20,11 +25,15 @@ Una **malla** es un lazo que no contiene ningún otro lazo en su interior (como 
 
 ### Tema 2: Mallas con fuentes de corriente: supermalla · Aplicación · 30 min
 
+**Fundamento teórico:** En **Mallas con fuentes de corriente: supermalla**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
+
 Si una fuente de corriente \(I_s\) está en la rama **exterior** de una malla, fija directamente esa corriente de malla. Si está **compartida** entre dos mallas 1 y 2:
 1. Escribimos la restricción \(I_2 - I_1 = I_s\) (según la flecha).
 2. Excluimos esa rama y aplicamos **LKV al contorno exterior (supermalla)** que rodea ambas mallas.
 
 ### Tema 3: Nodos o mallas: cómo elegir · Básico · 15 min
+
+**Fundamento teórico:** En **Nodos o mallas: cómo elegir**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 Elige el método que produzca **menos ecuaciones** (el número de nodos esenciales menos 1 frente al número de mallas), o el que tenga fuentes que ya fijen variables directamente (fuentes de voltaje a tierra favorecen nodos; fuentes de corriente exteriores favorecen mallas).
 

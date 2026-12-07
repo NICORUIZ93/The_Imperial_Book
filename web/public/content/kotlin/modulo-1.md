@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Tipos no nulos (String) vs anulables (String?)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Null Safety de verdad: adiós a los NullPointerException**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Kotlin distingue en el propio sistema de tipos entre referencias anulables (`T?`) y no anulables (`T`), eliminando gran parte de los `NullPointerException` en compilación. Las funciones de orden superior, clases de datos (`data class`), `sealed class` y **corrutinas** permiten modelar estados exhaustivos y asincronía secuencial sin bloquear hilos. En este módulo aplicas exactamente ese principio al trabajar con **Null Safety de verdad: adiós a los NullPointerException**.
+
 ### Tema 1: Tipos no nulos (String) vs anulables (String?) · Básico · 40 min
 
 <details open>

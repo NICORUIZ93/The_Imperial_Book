@@ -11,6 +11,9 @@ Cada tema verifica su garantía con herramientas reales del ecosistema: `vitest-
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Accesibilidad es comportamiento, no una puntuación**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Angular en producción — accesibilidad, seguridad e internacionalización**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Angular organiza la aplicación mediante un árbol de componentes *standalone*, **inyección de dependencias jerárquica** y reactividad explícita basada en **Signals** y RxJS. La detección de cambios actualiza el DOM de forma granular cuando cambian las señales leídas en la plantilla, evitando ciclos innecesarios si mantienes el estado predecible e inmutable. En este módulo aplicas exactamente ese principio al trabajar con **Angular en producción — accesibilidad, seguridad e internacionalización**.
+
 ### Tema 1: Accesibilidad es comportamiento, no una puntuación · Avanzado · 45 min
 
 <details open>

@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Detectar deriva (Drift) y traer recursos legados con bloques import {}**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La Infraestructura como Código (IaC) sustituye clics manuales irreproducibles por definiciones versionables, revisables e **idempotentes** respaldadas por un archivo de estado (`state`). El ciclo `plan → review → apply` permite predecir exactamente qué recursos se crearán, modificarán o destruirán antes de tocar producción. En este módulo aplicas exactamente ese principio al trabajar con **Operación avanzada: Drift Detection, Import, refactor seguro (moved) y testing IaC**.
+
 ### Tema 1: Detectar deriva (Drift) y traer recursos legados con bloques import {} · Avanzado · 40 min
 
 <details open>

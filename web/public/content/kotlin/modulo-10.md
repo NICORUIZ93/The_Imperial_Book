@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Construir tu propio DSL tipado con lambdas con receptor (PedidoDsl)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **DSLs tipados, interoperabilidad Java y proyecto final master Kotlin**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Kotlin distingue en el propio sistema de tipos entre referencias anulables (`T?`) y no anulables (`T`), eliminando gran parte de los `NullPointerException` en compilación. Las funciones de orden superior, clases de datos (`data class`), `sealed class` y **corrutinas** permiten modelar estados exhaustivos y asincronía secuencial sin bloquear hilos. En este módulo aplicas exactamente ese principio al trabajar con **DSLs tipados, interoperabilidad Java y proyecto final master Kotlin**.
+
 ### Tema 1: Construir tu propio DSL tipado con lambdas con receptor (PedidoDsl) · Avanzado · 50 min
 
 <details open>

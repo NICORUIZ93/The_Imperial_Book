@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Entender rwx y el sistema octal (644, 600, 755) de una vez por todas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Usuarios, grupos y permisos Linux: rwx, chmod, chown y principio de mínimo privilegio**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En sistemas tipo UNIX/Linux, «todo se comporta como un archivo» o flujo de bytes (archivos regulares, dispositivos, sockets, tuberías). Los permisos (`rwx` para usuario, grupo y otros), las variables de entorno y la redirección `stdin`/`stdout`/`stderr` permiten componer herramientas pequeñas y predecibles. En este módulo aplicas exactamente ese principio al trabajar con **Usuarios, grupos y permisos Linux: rwx, chmod, chown y principio de mínimo privilegio**.
+
 ### Tema 1: Entender rwx y el sistema octal (644, 600, 755) de una vez por todas · Intermedio · 45 min
 
 <details open>

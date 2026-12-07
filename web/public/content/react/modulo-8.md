@@ -11,6 +11,9 @@ Cada ejemplo reemplaza `src/App.tsx`. `npm run dev` lo sirve en `http://localhos
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Tipado de props y children**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **TypeScript con React**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+React modela la interfaz como una función pura del estado: `UI = f(estado)`. En lugar de mutar el DOM manualmente, describes un árbol virtual declarativo; cuando cambia el estado mediante `setState`/hooks, React reconcilia diferencias (*reconciliation*) usando las `key` para identificar nodos estables y sincroniza efectos secundarios tras el render. En este módulo aplicas exactamente ese principio al trabajar con **TypeScript con React**.
+
 ### Tema 1: Tipado de props y children · Intermedio · 40 min
 
 <details open>

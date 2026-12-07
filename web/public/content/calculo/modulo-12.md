@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Ecuaciones diferenciales de primer orden**.
+
 ### Tema 1: Qué es una ecuación diferencial y ecuaciones separables · Básico · 30 min
+
+**Fundamento teórico:** Una ecuación diferencial ordinaria (EDO) relaciona una función desconocida con sus derivadas. Una EDO de primer orden es *separable* si puedes factorizarla como \(y' = g(x)h(y)\), permitiendo agrupar todas las \(y\) con \(dy\) a un lado y las \(x\) con \(dx\) al otro antes de integrar.
 
 #### Problema de apertura
 En un circuito RC o un tanque térmico aparece \(\tau \frac{dx}{dt} + x = K\). ¿Cómo llegas desde cero a la fórmula \(x(t) = x(\infty) + [x(0)-x(\infty)]e^{-t/\tau}\)?
@@ -17,6 +22,8 @@ En un circuito RC o un tanque térmico aparece \(\tau \frac{dx}{dt} + x = K\). �
 Una **ecuación diferencial ordinaria (EDO)** relaciona una función desconocida \(y(t)\) con sus derivadas. Si puede escribirse separando las variables a lados opuestos, \(g(y)\,dy = f(t)\,dt\), se resuelve integrando directamente ambos lados.
 
 ### Tema 2: EDO lineales: factor integrante deducido · Intermedio · 35 min
+
+**Fundamento teórico:** En la EDO lineal \(y' + P(x)y = Q(x)\), el lado izquierdo casi parece la derivada de un producto. Multiplicar toda la ecuación por el **factor integrante** \(\mu(x) = e^{\int P(x)\,dx}\) convierte el lado izquierdo exactamente en \((\mu(x)y)'\), dejando lista la integración directa.
 
 #### De dónde sale el factor integrante \(\mu(t) = e^{\int P(t)\,dt}\)
 Queremos resolver \(y' + P(t)y = Q(t)\). Multiplicamos toda la ecuación por una función desconocida \(\mu(t)\) elegida para que el lado izquierdo sea exactamente la **derivada de un producto** \((\mu y)' = \mu y' + \mu' y\):

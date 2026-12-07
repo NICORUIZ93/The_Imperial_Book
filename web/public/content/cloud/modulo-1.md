@@ -13,6 +13,9 @@ El objetivo no es memorizar comandos, sino aprender a **verificar el entorno ant
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Floci desde cero: instalar, aislar y verificar**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Laboratorio DevOps con Floci: ejercicios verificables**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La arquitectura en la nube se apoya en el modelo de **responsabilidad compartida**, elasticidad bajo demanda, aislamiento de redes (VPC, subredes públicas/privadas) y control de identidad bajo el principio de **mínimo privilegio (IAM)**. Cada decisión técnica impacta directamente en disponibilidad, superficie de ataque y costo operativo. En este módulo aplicas exactamente ese principio al trabajar con **Laboratorio DevOps con Floci: ejercicios verificables**.
+
 ### Tema 1: Floci desde cero: instalar, aislar y verificar · Avanzado · 45 min
 
 <details open>

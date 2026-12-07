@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Prevenir BOLA/IDOR con @EnableMethodSecurity y @PreAuthorize por propietario**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Spring Boot construye un **Contenedor de Inversión de Control (IoC)** que instancia y conecta tus *beans* mediante inyección de dependencias, envueltos por proxies dinámicos (AOP) para manejar transacciones (`@Transactional`), seguridad y persistencia JPA. Entender el ciclo de vida del bean, la frontera transaccional y la separación Controlador → Servicio → Repositorio evita fugas y acoplamiento. En este módulo aplicas exactamente ese principio al trabajar con **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos**.
+
 ### Tema 1: Prevenir BOLA/IDOR con @EnableMethodSecurity y @PreAuthorize por propietario · Avanzado · 50 min
 
 <details open>

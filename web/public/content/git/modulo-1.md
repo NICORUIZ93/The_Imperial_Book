@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Leer cambios línea por línea con git diff y git diff --staged**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Inspeccionar cambios e historial: status, diff, log y show**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Git no guarda diferencias entre archivos como parches sueltos: guarda **instantáneas completas (snapshots)** enlazadas mediante hashes SHA-1/SHA-256 en un grafo acíclico dirigido (DAG). Una rama no es una carpeta copiada, sino un **puntero móvil** hacia un commit concreto, lo que explica por qué crear ramas o moverse entre ellas es instantáneo. En este módulo aplicas exactamente ese principio al trabajar con **Inspeccionar cambios e historial: status, diff, log y show**.
+
 ### Tema 1: Leer cambios línea por línea con git diff y git diff --staged · Básico · 40 min
 
 <details open>

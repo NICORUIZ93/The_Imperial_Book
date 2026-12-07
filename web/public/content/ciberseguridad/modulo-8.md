@@ -12,6 +12,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **De la versión al CVE, escala CVSS y priorización por riesgo real**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Análisis de vulnerabilidades: CVE, CVSS y validación antes de explotar**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La ciberseguridad analiza la tríada **Confidencialidad, Integridad y Disponibilidad (CIA)** desde la mentalidad de superficie de ataque y modelo de amenazas. Toda práctica defensiva u ofensiva ética exige entornos aislados, evidencia reproducible y mitigaciones verificables sobre configuraciones reales. En este módulo aplicas exactamente ese principio al trabajar con **Análisis de vulnerabilidades: CVE, CVSS y validación antes de explotar**.
+
 ### Tema 1: De la versión al CVE, escala CVSS y priorización por riesgo real · Intermedio · 45 min
 
 <details open>

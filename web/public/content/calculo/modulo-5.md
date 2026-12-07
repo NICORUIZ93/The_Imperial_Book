@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **La integral indefinida (antiderivada)**.
+
 ### Tema 1: Antiderivada como operación inversa de la derivada · Básico · 25 min
+
+**Fundamento teórico:** Si derivar responde «¿cuál es la tasa de cambio de esta función?», antiderivar responde el problema inverso: «conocida la velocidad o tasa \(f(x)\), ¿qué función \(F(x)\) la produjo?». Como la derivada de cualquier constante \(C\) es cero, existen infinitas antiderivadas paralelas verticalmente \(F(x)+C\), llamadas integral indefinida.
 
 #### Problema de apertura
 Conoces la corriente \(i(t)\) que entra a un capacitor y su voltaje inicial \(v_C(0) = 3\,\text{V}\). ¿Cómo reconstruyes \(v_C(t)\) en cualquier instante?
@@ -52,6 +57,8 @@ Calcula la integral indefinida siguiente:
 **Comprobación:** Derivando: \(\frac{2\sqrt{5}}{15}\cdot\frac{3}{2} x^{1/2} + 2\sqrt{5}\cdot\frac{1}{2}x^{-1/2} = \frac{\sqrt{5x}}{5} + \frac{5}{\sqrt{5x}}\). Verificación exacta.
 
 ### Tema 3: Condiciones iniciales: de la aceleración a la posición, de i(t) a q(t) · Intermedio · 30 min
+
+**Fundamento teórico:** La familia \(F(x)+C\) describe infinitas trayectorias posibles con la misma dinámica; para seleccionar la única trayectoria física real necesitas una **condición inicial** (como posición inicial \(x(0)\) o carga inicial \(q(0)\) en un condensador). Al integrar la corriente \(i(t)\) desde \(t_0\) hasta \(t\), obtienes \(q(t) = q(t_0) + \int_{t_0}^t i(\tau)\,d\tau\).
 
 #### Ejemplo resuelto 3.1: Voltaje en un capacitor a partir de la corriente
 Un capacitor de \(C = 2\,\text{mF}\) tiene voltaje inicial \(v_C(0) = 3\,\text{V}\) y recibe \(i(t) = 6 e^{-10t}\,\text{mA}\). Halla \(v_C(t)\) usando \(v_C(t) = \frac{1}{C}\int i(t)\,dt\).

@@ -9,6 +9,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Detectar y corregir recomposición innecesaria**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Performance, Material 3 y accesibilidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Una aplicación Android responde a eventos del sistema con un **ciclo de vida estricto** (`onCreate`, `onStart`, `onResume`, `onPause`, `onStop`, `onDestroy`) donde el sistema operativo puede destruir y recrear pantallas ante rotaciones o falta de memoria. Separar la UI (Compose/Activity) del estado persistente (`ViewModel` + `StateFlow`) y ejecutar I/O fuera del hilo `Main` garantiza fluidez y estabilidad. En este módulo aplicas exactamente ese principio al trabajar con **Performance, Material 3 y accesibilidad**.
+
 ### Tema 1: Detectar y corregir recomposición innecesaria · Avanzado · 45 min
 
 <details open>

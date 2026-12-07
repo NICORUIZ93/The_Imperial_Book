@@ -12,6 +12,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Las 4 preguntas del escaneo, flags de Nmap y lectura de resultados**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Escaneo de puertos y enumeración de servicios con Nmap**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La ciberseguridad analiza la tríada **Confidencialidad, Integridad y Disponibilidad (CIA)** desde la mentalidad de superficie de ataque y modelo de amenazas. Toda práctica defensiva u ofensiva ética exige entornos aislados, evidencia reproducible y mitigaciones verificables sobre configuraciones reales. En este módulo aplicas exactamente ese principio al trabajar con **Escaneo de puertos y enumeración de servicios con Nmap**.
+
 ### Tema 1: Las 4 preguntas del escaneo, flags de Nmap y lectura de resultados · Intermedio · 45 min
 
 <details open>

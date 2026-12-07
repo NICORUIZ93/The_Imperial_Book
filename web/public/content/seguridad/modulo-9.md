@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Modelado de amenazas práctico con STRIDE antes de escribir código**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La seguridad en aplicaciones parte de asumir que toda entrada externa es hostil y aplicar **defensa en profundidad**: validación estricta en el servidor, consultas parametrizadas, hashing lento para contraseñas (`Argon2`/`bcrypt`), control de acceso por recurso (evitando IDOR) y gestión segura de secretos. En este módulo aplicas exactamente ese principio al trabajar con **Modelado de amenazas (STRIDE), auditoría y proyecto final master Seguridad**.
+
 ### Tema 1: Modelado de amenazas práctico con STRIDE antes de escribir código · Avanzado · 40 min
 
 <details open>

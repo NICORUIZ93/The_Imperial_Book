@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Continuidad y límites notables**.
+
 ### Tema 1: Definición de continuidad y tipos de discontinuidad · Básico · 25 min
+
+**Fundamento teórico:** La continuidad formal exige tres condiciones simultáneas en \(x=a\): (1) \(f(a)\) existe, (2) \(\lim_{x\to a} f(x)\) existe y (3) ambos coinciden. Cuando falla (1) o (3) pero el límite existe, la discontinuidad es *evitable* (un hueco rellenable). Cuando los límites laterales difieren, es de *salto*; cuando alguno tiende a \(\pm\infty\), es *esencial/infinita*.
 
 #### Problema de apertura
 Un puente de función tiene un hueco en \(x=1\): \(\frac{\operatorname{sen}(x-1)}{2x^2-7x+5}\). ¿Cómo garantizas que no hay salto y evalúas el hueco?
@@ -24,6 +29,8 @@ Una función \(f\) es **continua** en \(x = a\) si su gráfica no tiene saltos, 
 Si el límite existe pero difiere de \(f(a)\) (un hueco), la discontinuidad es **evitable**; si los límites laterales son distintos, es **de salto**; si tiende a \(\pm\infty\), es **infinita**.
 
 ### Tema 2: Teorema del valor intermedio · Básico · 20 min
+
+**Fundamento teórico:** El Teorema del Valor Intermedio (TVI) garantiza que una función continua en un intervalo cerrado \([a,b]\) no puede saltar de una altura \(f(a)\) a otra \(f(b)\) sin atravesar **todos** los valores intermedios. Su aplicación más potente es el *Teorema de Bolzano*: si \(f\) es continua en \([a,b]\) y \(f(a)\cdot f(b) < 0\) (cambio de signo), existe al menos una raíz \(c\in(a,b)\) donde \(f(c)=0\).
 
 Si \(f\) es continua en un intervalo cerrado \([a, b]\) y \(f(a)\) y \(f(b)\) tienen signos opuestos, la gráfica **tiene que cruzar** el eje \(x\) al menos una vez: existe algún \(c \in (a, b)\) con \(f(c) = 0\).
 
@@ -71,6 +78,8 @@ Calcula el límite trigonométrico de la gráfica:
 **Comprobación:** Para \(x = 1.001\), \(\frac{\operatorname{sen}(0.001)}{2(1.001)^2 - 7(1.001) + 5} = \frac{0.001}{-0.002998} \approx -0.3335 \approx -\frac{1}{3}\).
 
 ### Tema 4: El límite que define a e y límites exponenciales · Intermedio · 25 min
+
+**Fundamento teórico:** La constante \(e = \lim_{n\to\infty}(1+1/n)^n \approx 2.71828\) surge al capitalizar un crecimiento de forma continua en lugar de hacerlo en pasos discretos. En general, \(\lim_{x\to\infty}(1 + a/x)^{bx} = e^{ab}\), porque cada incremento infinitesimal aporta una tasa proporcional al valor acumulado, base de toda dinámica exponencial y de las ecuaciones diferenciales lineales.
 
 Del estudio numérico del [Módulo 7 de Matemáticas Base](/curso/matematicas-base/7), el límite fundamental exponencial es:
 

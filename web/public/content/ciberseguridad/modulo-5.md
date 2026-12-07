@@ -10,6 +10,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Metodología de 5 fases, bitácora y entorno víctima en Docker Compose**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La ciberseguridad analiza la tríada **Confidencialidad, Integridad y Disponibilidad (CIA)** desde la mentalidad de superficie de ataque y modelo de amenazas. Toda práctica defensiva u ofensiva ética exige entornos aislados, evidencia reproducible y mitigaciones verificables sobre configuraciones reales. En este módulo aplicas exactamente ese principio al trabajar con **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima**.
+
 ### Tema 1: Metodología de 5 fases, bitácora y entorno víctima en Docker Compose · Intermedio · 45 min
 
 <details open>

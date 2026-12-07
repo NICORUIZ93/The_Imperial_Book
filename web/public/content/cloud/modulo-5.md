@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Objetos, buckets y su nomenclatura**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Almacenamiento en la nube con S3**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La arquitectura en la nube se apoya en el modelo de **responsabilidad compartida**, elasticidad bajo demanda, aislamiento de redes (VPC, subredes públicas/privadas) y control de identidad bajo el principio de **mínimo privilegio (IAM)**. Cada decisión técnica impacta directamente en disponibilidad, superficie de ataque y costo operativo. En este módulo aplicas exactamente ese principio al trabajar con **Almacenamiento en la nube con S3**.
+
 ### Tema 1: Objetos, buckets y su nomenclatura · Intermedio · 30 min
 
 <details open>

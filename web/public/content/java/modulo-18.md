@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Encapsulación fuerte: module-info.java, exports y requires**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Sistema de módulos de Java (JPMS y module-info.java)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Java combina tipado estático fuerte con compilación a bytecode ejecutado sobre la **JVM** (gestión automática de memoria Heap/Stack y recolección de basura). Los tipos primitivos viven por valor, mientras que las variables de objeto almacenan referencias; diseñar con interfaces, inmutabilidad y manejo explícito de excepciones previene fallos en tiempo de ejecución. En este módulo aplicas exactamente ese principio al trabajar con **Sistema de módulos de Java (JPMS y module-info.java)**.
+
 ### Tema 1: Encapsulación fuerte: module-info.java, exports y requires · Intermedio · 50 min
 
 <details open>

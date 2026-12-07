@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Ecuaciones diferenciales lineales de segundo orden**.
+
 ### Tema 1: Ecuación homogénea y de dónde sale la ecuación característica · Básico · 30 min
+
+**Fundamento teórico:** En una EDO lineal homogénea de coeficientes constantes \(ay'' + by' + cy = 0\), buscamos una función cuya forma no cambie al derivarse: la exponencial \(y = e^{rx}\). Al sustituir \(y' = re^{rx}\) y \(y'' = r^2 e^{rx}\) y factorizar \(e^{rx} \neq 0\), el problema diferencial se reduce al polinomio algebraico \(ar^2 + br + c = 0\) (ecuación característica).
 
 #### Problema de apertura
 Al cerrar una malla RLC obtienes \(y'' + 2y' + 5y = 0\). ¿Cómo sabes antes de resolverla si oscilará o decaerá sin oscilar?
@@ -31,6 +36,8 @@ Como \(e^{rt} \neq 0\) siempre, la exponencial se cancela y queda la **ecuación
 
 ### Tema 2: Tres casos: raíces reales distintas, repetidas y complejas · Intermedio · 40 min
 
+**Fundamento teórico:** Las dos raíces de \(ar^2+br+c=0\) determinan la física completa del sistema: raíces reales distintas producen decaimiento exponencial puro (sobreamortiguado); raíz doble \(r\) requiere multiplicar por \(x\) (\(e^{rx}, x e^{rx}\)) para mantener independencia lineal (críticamente amortiguado); raíces complejas \(\alpha \pm j\beta\) generan oscilaciones amortiguadas \(e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)\).
+
 1. **Dos raíces reales distintas (\(r_1 \neq r_2\)) — Sobreamortiguado:**
 \[y(t) = C_1 e^{r_1 t} + C_2 e^{r_2 t}\]
 
@@ -48,6 +55,8 @@ Al sustituir \(e^{(\sigma \pm j\omega)t} = e^{\sigma t} e^{\pm j\omega t}\) y ap
 ![Tres casos de la EDO de 2.º orden](/content/figures/calculo/m13-edo-segundo-orden.svg)
 
 ### Tema 3: Ecuación no homogénea: coeficientes indeterminados · Intermedio · 30 min
+
+**Fundamento teórico:** Por linealidad, la solución general de \(ay'' + by' + cy = g(x)\) es la suma \(y = y_h + y_p\), donde \(y_h\) describe la respuesta natural sin entrada y \(y_p\) es cualquier solución particular forzada por \(g(x)\). Si la entrada \(g(x)\) coincide con un modo ya presente en \(y_h\) (resonancia), debes multiplicar la propuesta de \(y_p\) por \(x\) (o \(x^2\)) hasta romper la duplicación.
 
 La solución total de \(a y'' + b y' + c y = g(t)\) es \(y(t) = y_h(t) + y_p(t)\), donde \(y_h\) resuelve la homogénea y \(y_p\) es una solución particular con la forma de \(g(t)\) (constante si \(g\) es constante, exponencial si \(g\) es exponencial, etc.). **Ojo:** las condiciones iniciales \(y(0), y'(0)\) se aplican al final, sobre \(y_h + y_p\) completa.
 

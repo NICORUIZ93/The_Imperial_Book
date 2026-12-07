@@ -9,6 +9,9 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Magnetismo e inductores: Biot-Savart, Faraday y v = L di/dt**.
+
 ### Tema 1: Campo magnético de una corriente: ley de Biot-Savart · Aplicación · 30 min
 
 #### Problema de apertura
@@ -65,6 +68,8 @@ Para un **solenoide** largo de longitud \(\ell\), área \(A\), \(N\) espiras y p
 ![Circuito RL con inductor](/content/figures/circuitos/c11-inductor.svg)
 
 ### Tema 3: Energía w = ½Li², continuidad y DC estable · Aplicación · 25 min
+
+**Fundamento teórico:** En **Energía w = ½Li², continuidad y DC estable**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 #### De dónde sale \(w_L = \frac{1}{2} L i^2\)
 Integramos la potencia instantánea \(p(t) = v_L\,i_L = \left(L\frac{di_L}{dt}\right) i_L\):

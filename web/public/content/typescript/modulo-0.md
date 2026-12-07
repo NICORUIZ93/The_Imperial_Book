@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Por qué existe TypeScript (explicado simple) y tu carpeta del curso**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es TypeScript y tu primer archivo tipado desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+TypeScript añade un sistema de **tipos estructurales en tiempo de compilación** encima de JavaScript (se borra por completo al transpilar a JS). Dos tipos son compatibles si comparten la misma forma estructural; usar uniones discriminadas, genéricos y `unknown` traslada errores de producción al editor antes de ejecutar una línea. En este módulo aplicas exactamente ese principio al trabajar con **Qué es TypeScript y tu primer archivo tipado desde cero**.
+
 ### Tema 1: Por qué existe TypeScript (explicado simple) y tu carpeta del curso · Básico · 40 min
 
 <details open>

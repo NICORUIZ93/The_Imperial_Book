@@ -7,6 +7,9 @@ Este curso empieza en cero y termina en el nivel de Ogata: cada fórmula se dedu
 #### Problema de apertura
 Tienes un motor de corriente continua cuya velocidad cae cada vez que aplicas una carga mecánica. ¿Por qué medir solo la entrada no basta para mantener la velocidad constante, y qué bloque matemático necesitas construir antes de diseñar un compensador?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Cómo estudiar Control 1**.
+
 ### Tema 1: El mapa del curso
 
 El curso está ordenado por dependencia matemática, no por capítulos del libro:
@@ -23,6 +26,8 @@ El curso está ordenado por dependencia matemática, no por capítulos del libro
 **Por qué este orden.** No se puede analizar estabilidad sin polos, ni calcular polos sin resolver \(s^2+bs+c=0\), ni obtener \(G(s)\) sin Laplace. Cada módulo usa solo lo anterior.
 
 ### Tema 2: Cómo está armado cada módulo
+
+**Fundamento teórico:** En **Cómo está armado cada módulo**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Cada tema sigue tres pasos:
 

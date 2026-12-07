@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Entender NULL: por qué = NULL nunca funciona y cómo usar IS NULL y COALESCE**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **El misterio de NULL, funciones de texto/fecha y lógica con CASE**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Una base de datos relacional opera sobre **conjuntos y álgebra relacional**, no fila por fila como un bucle imperativo. Las cláusulas `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING` y `SELECT` tienen un orden lógico de evaluación distinto al orden en que las escribes; comprender ese orden y cómo el optimizador usa los índices (B-Tree) evita errores silenciosos y consultas lentas. En este módulo aplicas exactamente ese principio al trabajar con **El misterio de NULL, funciones de texto/fecha y lógica con CASE**.
+
 ### Tema 1: Entender NULL: por qué = NULL nunca funciona y cómo usar IS NULL y COALESCE · Básico · 40 min
 
 <details open>

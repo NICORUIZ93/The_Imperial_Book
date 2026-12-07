@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Anatomía de una VPC multi-zona: subredes públicas, privadas y aisladas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Redes en la nube como código: VPC, subredes públicas/privadas y Security Groups**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La Infraestructura como Código (IaC) sustituye clics manuales irreproducibles por definiciones versionables, revisables e **idempotentes** respaldadas por un archivo de estado (`state`). El ciclo `plan → review → apply` permite predecir exactamente qué recursos se crearán, modificarán o destruirán antes de tocar producción. En este módulo aplicas exactamente ese principio al trabajar con **Redes en la nube como código: VPC, subredes públicas/privadas y Security Groups**.
+
 ### Tema 1: Anatomía de una VPC multi-zona: subredes públicas, privadas y aisladas · Intermedio · 40 min
 
 <details open>

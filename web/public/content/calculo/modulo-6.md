@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **La integral definida y el Teorema Fundamental del Cálculo**.
+
 ### Tema 1: Área bajo la curva y sumas de Riemann · Básico · 25 min
+
+**Fundamento teórico:** Cuando la tasa de cambio no es constante, no puedes multiplicar «base por altura» una sola vez. Divides el intervalo \([a,b]\) en \(n\) subintervalos de ancho \(\Delta x\), aproximas el área de cada franja por un rectángulo \(f(x_i^*)\Delta x\) y sumas. La integral definida \(\int_a^b f(x)\,dx\) es el límite exacto de estas sumas de Riemann cuando \(n\to\infty\) y \(\Delta x\to 0\).
 
 #### Problema de apertura
 Una onda senoidal \(V_m\operatorname{sen}(\omega t)\) tiene promedio cero en un ciclo, pero aun así calienta una resistencia. ¿Cómo calculas su valor DC equivalente (RMS)?
@@ -24,6 +29,8 @@ Dividimos \([a, b]\) en \(n\) subintervalos de ancho \(\Delta x = \frac{b-a}{n}\
 
 ### Tema 2: Teorema Fundamental del Cálculo (justificado) · Intermedio · 35 min
 
+**Fundamento teórico:** El Teorema Fundamental del Cálculo (TFC) unifica las dos ramas del cálculo: (1) la tasa a la que crece el área acumulada \(A(x) = \int_a^x f(t)\,dt\) es exactamente la altura actual \(f(x)\); (2) la acumulación neta \(\int_a^b f(x)\,dx\) equivale al cambio neto de cualquier antiderivada \(F(b)-F(a)\), evitando calcular límites de sumas infinitas.
+
 #### De dónde sale \(\int_a^b f(x)\,dx = F(b) - F(a)\)
 Define la función área acumulada \(A(x) = \int_a^x f(t)\,dt\). Cuando \(x\) aumenta un paso pequeño \(h\), el área extra \(A(x+h) - A(x)\) es un rectángulo delgado de ancho \(h\) y altura aproximada \(f(x)\), es decir, \(\frac{A(x+h)-A(x)}{h} \approx f(x)\). Tomando \(h \to 0\), **la derivada del área acumulada es la propia función**: \(A'(x) = f(x)\). Como \(A\) y cualquier antiderivada \(F\) difieren en una constante (\(A(x) = F(x) + C\)) y \(A(a) = 0\), entonces \(C = -F(a)\), y evaluando en \(x = b\):
 
@@ -32,6 +39,8 @@ Define la función área acumulada \(A(x) = \int_a^x f(t)\,dt\). Cuando \(x\) au
 \]
 
 ### Tema 3: Área entre curvas, valor medio y valor eficaz (RMS) deducidos · Intermedio · 35 min
+
+**Fundamento teórico:** El valor promedio de una función en \([a,b]\) es la altura constante que produciría la misma área: \(\bar{f} = \frac{1}{b-a}\int_a^b f(x)\,dx\). En señales alternas (como corriente sinusoidal), el promedio en un ciclo es cero aunque disipen calor en una resistencia; por eso se define el **valor eficaz (RMS)** como la raíz del promedio del cuadrado: \(X_{\text{RMS}} = \sqrt{\frac{1}{T}\int_0^T x^2(t)\,dt}\).
 
 #### De dónde sale \(V_{\text{rms}} = \dfrac{V_m}{\sqrt{2}}\)
 El **valor eficaz (RMS)** de una señal periódica \(v(t)\) de periodo \(T\) es la corriente continua equivalente que disiparía la **misma potencia media** en una resistencia \(R\): \(\frac{V_{\text{rms}}^2}{R} = \frac{1}{T}\int_0^T \frac{v^2(t)}{R}\,dt\). Para \(v(t) = V_m \operatorname{sen}(\omega t)\) con \(\omega T = 2\pi\), usando \(\operatorname{sen}^2(\omega t) = \frac{1 - \cos(2\omega t)}{2}\):

@@ -20,6 +20,9 @@ Partimos desde cero absoluto sin asumir herramientas preinstaladas:
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Qué hace un servidor Node.js y tus primeras 15 líneas HTTP**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tu primer microservicio en Node.js desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En microservicios con Node.js, la ligereza del proceso facilita escalar horizontalmente, pero exige disciplina estricta en **contratos de API**, correlación distribuida (`trace_id`), propagación de *timeouts* con `AbortController` y manejo elegante de apagado (*graceful shutdown*) para no cortar peticiones en vuelo. En este módulo aplicas exactamente ese principio al trabajar con **Tu primer microservicio en Node.js desde cero**.
+
 ### Tema 1: Qué hace un servidor Node.js y tus primeras 15 líneas HTTP · Básico · 40 min
 
 <details open>

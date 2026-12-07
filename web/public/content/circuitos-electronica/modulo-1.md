@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Elementos de circuito: resistencia, Ley de Ohm y fuentes**.
+
 ### Tema 1: Resistencia y resistividad: R = ρL/A · Básico · 20 min
+
+**Fundamento teórico:** Todo material opone resistencia al paso de portadores debido a colisiones con la red cristalina. La resistencia física \(R = \rho\frac{\ell}{A}\) crece linealmente con la longitud \(\ell\) (más camino de choques) y disminuye con el área transversal \(A\) (más carriles en paralelo), siendo \(\rho\) la resistividad intrínseca del material.
 
 #### Problema de apertura
 Necesitas alimentar una carga de \(8\,\Omega\) desde \(24\,\text{V}\) y saber cuánta potencia se disipa en calor sin quemar el resistor.
@@ -21,6 +26,8 @@ Todo material real opone resistencia al paso de los electrones: cuanto más larg
 \]
 
 ### Tema 2: Ley de Ohm y potencia disipada (P = I²R = V²/R deducidas) · Básico · 30 min
+
+**Fundamento teórico:** En un resistor lineal óhmico, la tensión entre sus bornes es proporcional a la corriente que lo atraviesa: \(v = iR\). Sustituyendo la Ley de Ohm en \(p = vi\) obtienes \(p = i^2 R = \frac{v^2}{R}\), lo cual demuestra que un resistor ideal **siempre absorbe** potencia (nunca entrega energía), disipándola como calor por efecto Joule.
 
 Georg Ohm comprobó que en un resistor lineal el voltaje entre sus extremos es directamente proporcional a la corriente: \(V = I\,R\). Combinando esta relación con \(P = V I\) ([Módulo 0](/curso/circuitos-electronica/0)):
 
@@ -35,12 +42,16 @@ Como \(R > 0\) y \(I^2 \ge 0\), un resistor **siempre absorbe potencia** y la di
 
 ### Tema 3: Fuentes independientes y dependientes · Básico · 25 min
 
+**Fundamento teórico:** Una fuente **independiente** fija su voltaje (o su corriente) sin importar qué red conectes a sus bornes (mientras no viole las leyes de Kirchhoff, como cortocircuitar una fuente ideal de voltaje). Una fuente **dependiente** (representada con rombo) modela amplificadores o transistores, pues su salida es controlada por otra tensión o corriente del circuito.
+
 - **Fuente independiente** (círculo): fija su voltaje \(V_s\) (o corriente \(I_s\)) sin importar qué se conecte.
 - **Fuente dependiente** (rombo): su valor depende de otra variable del circuito (\(k V_x\) o \(k I_x\)); modela transistores y amplificadores.
 
 ![Circuito con fuente independiente y fuente dependiente VCVS](/content/figures/circuitos/c01-fuentes.svg)
 
 ### Tema 4: Nodos, ramas y lazos · Básico · 15 min
+
+**Fundamento teórico:** La topología de circuitos reduce cualquier plano físico a tres objetos abstractos: una **rama** es un único elemento de dos terminales; un **nodo** es el punto de conexión equipotencial donde se unen dos o más ramas (todo cable ideal continuo forma un único nodo); y un **lazo** es cualquier trayectoria cerrada que vuelve al nodo de partida sin repetir nodos intermedios.
 
 - **Rama:** cualquier elemento único de dos terminales.
 - **Nodo:** punto de conexión entre dos o más ramas (todo cable ideal sin elementos es el mismo nodo).

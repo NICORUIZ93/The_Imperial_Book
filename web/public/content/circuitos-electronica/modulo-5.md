@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Análisis nodal**.
+
 ### Tema 1: Método de nodos paso a paso · Aplicación · 35 min
+
+**Fundamento teórico:** En **Método de nodos paso a paso**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 #### Problema de apertura
 Tienes un circuito con 3 mallas pero solo 2 nodos esenciales. ¿Cómo planteas un sistema mínimo usando los voltajes de nodo?
@@ -33,6 +38,8 @@ Si una fuente de voltaje \(V_s\) conecta dos nodos no de referencia \(V_1\) y \(
 4. **Elimina variables de control:** antes de resolver, reescribe cualquier \(I_x\) o \(V_x\) de fuente dependiente en términos de \(V_1, V_2, \dots\) usando Ley de Ohm.
 
 ### Tema 3: Nodos con fuentes dependientes · Aplicación · 25 min
+
+**Fundamento teórico:** En **Nodos con fuentes dependientes**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 Se plantea exactamente igual, y al final se expresa la variable de control (\(V_x\) o \(I_x\)) en función de los voltajes nodales antes de resolver el sistema.
 

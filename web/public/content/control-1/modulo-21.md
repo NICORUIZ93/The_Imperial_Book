@@ -9,6 +9,9 @@ Dos parciales completos, con el mismo formato del examen. Resuelve cada punto en
 #### Problema de apertura
 En un parcial no te preguntan un tema aislado: te dan un diagrama físico, te piden estabilidad por Routh, luego error a rampa y finalmente el ajuste de ganancia para un \(M_p\) dado.
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Parciales resueltos**.
+
 ### Tema 1: Parcial 1 resuelto paso a paso
 
 #### Ejercicio 1 (Nivel 3 · Tipo Parcial) — Elementos del lazo

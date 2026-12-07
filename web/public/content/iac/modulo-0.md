@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Por qué dejar de crear infraestructura con clics (ClickOps vs IaC)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es Infraestructura como Código (IaC) y tu primer recurso desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La Infraestructura como Código (IaC) sustituye clics manuales irreproducibles por definiciones versionables, revisables e **idempotentes** respaldadas por un archivo de estado (`state`). El ciclo `plan → review → apply` permite predecir exactamente qué recursos se crearán, modificarán o destruirán antes de tocar producción. En este módulo aplicas exactamente ese principio al trabajar con **Qué es Infraestructura como Código (IaC) y tu primer recurso desde cero**.
+
 ### Tema 1: Por qué dejar de crear infraestructura con clics (ClickOps vs IaC) · Básico · 40 min
 
 <details open>

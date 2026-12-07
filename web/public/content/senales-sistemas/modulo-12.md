@@ -9,6 +9,9 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Una señal representa la evolución de una magnitud física y un sistema LTI se caracteriza por completo mediante su **respuesta al impulso** \(h(t)\) en el tiempo (convolución) o su **función de transferencia / respuesta en frecuencia** \(H(s), H(j\omega)\) en el dominio transformado, donde las ecuaciones diferenciales se vuelven productos algebraicos. En este módulo aplicas exactamente ese principio al trabajar con **Puente a Ogata: modelado de sistemas físicos y diagramas de bloques**.
+
 ### Tema 1: Sistemas mecánicos, motor DC y lazo cerrado deducido · Experto · 45 min
 
 #### Problema de apertura

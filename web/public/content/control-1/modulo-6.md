@@ -7,6 +7,9 @@ Vas a mover bloques sin cambiar la función de transferencia y a resolver cualqu
 #### Problema de apertura
 Cuando un diagrama tiene tres lazos traslapados y dos trayectorias directas, mover puntos de suma a mano se vuelve propenso a errores. ¿Cómo garantizas que ningún lazo ni término de acoplamiento quede fuera del denominador?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Reducción de diagramas de bloques y regla de Mason**.
+
 ### Tema 1: Reglas para mover bloques
 
 Mover un bloque cambia el dibujo, no la relación entre señales. Las dos reglas que más se usan:
@@ -32,6 +35,8 @@ G(X+Z) &= GX+GZ
 ![Diagrama de bloques de un lazo cerrado](/content/figures/control-1/lazo-cerrado.svg)
 
 ### Tema 2: Grafos de flujo de señal
+
+**Fundamento teórico:** En **Grafos de flujo de señal**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Un grafo de flujo representa las mismas ecuaciones que el diagrama, pero sin bloques: nodos (señales) y ramas (transmitancias).
 

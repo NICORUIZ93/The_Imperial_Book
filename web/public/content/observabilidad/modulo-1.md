@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Counters, Gauges e Histograms: los 3 tipos fundamentales de métricas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Monitorear dice si algo está caído; **observar** permite explicar *por qué* ocurre un comportamiento inédito combinando los tres pilares: **métricas** (agregados numéricos y percentiles p95/p99), **logs estructurados** (eventos discretos con contexto JSON) y **trazas distribuidas** (recorrido completo de una petición). En este módulo aplicas exactamente ese principio al trabajar con **Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE**.
+
 ### Tema 1: Counters, Gauges e Histograms: los 3 tipos fundamentales de métricas · Básico · 40 min
 
 <details open>

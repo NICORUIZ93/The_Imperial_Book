@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Qué es un programa y tu primer saludo en pantalla**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tu primer programa en Java: hablar con la computadora desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Java combina tipado estático fuerte con compilación a bytecode ejecutado sobre la **JVM** (gestión automática de memoria Heap/Stack y recolección de basura). Los tipos primitivos viven por valor, mientras que las variables de objeto almacenan referencias; diseñar con interfaces, inmutabilidad y manejo explícito de excepciones previene fallos en tiempo de ejecución. En este módulo aplicas exactamente ese principio al trabajar con **Tu primer programa en Java: hablar con la computadora desde cero**.
+
 ### Tema 1: Qué es un programa y tu primer saludo en pantalla · Básico · 35 min
 
 <details open>

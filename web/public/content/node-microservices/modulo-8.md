@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Verificación estricta de JWT y prevención de algoritmos inseguros**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad en microservicios Node: JWT, cabeceras, CORS y OWASP**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En microservicios con Node.js, la ligereza del proceso facilita escalar horizontalmente, pero exige disciplina estricta en **contratos de API**, correlación distribuida (`trace_id`), propagación de *timeouts* con `AbortController` y manejo elegante de apagado (*graceful shutdown*) para no cortar peticiones en vuelo. En este módulo aplicas exactamente ese principio al trabajar con **Seguridad en microservicios Node: JWT, cabeceras, CORS y OWASP**.
+
 ### Tema 1: Verificación estricta de JWT y prevención de algoritmos inseguros · Avanzado · 45 min
 
 <details open>

@@ -7,7 +7,12 @@ Vas a decidir si un sistema se puede controlar y observar, y a calcular la ganan
 #### Problema de apertura
 Con una sola entrada \(u\) quieres ubicar arbitrariamente **todos** los polos de un sistema de orden 3. ¿Cuándo es físicamente posible mover todos los modos internos y cómo calculas el vector \(K\)?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Controlabilidad, observabilidad y ubicación de polos**.
+
 ### Tema 1: Controlabilidad
+
+**Fundamento teórico:** En **Controlabilidad**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Un sistema es **controlable** si la entrada puede llevar cualquier estado inicial al origen en tiempo finito. Se comprueba con la matriz de controlabilidad:
 
@@ -50,6 +55,8 @@ Que hay estados que la entrada no puede alcanzar: el sistema no es controlable. 
 </details>
 
 ### Tema 2: Observabilidad
+
+**Fundamento teórico:** En **Observabilidad**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Un sistema es **observable** si el estado inicial se puede reconstruir a partir de la salida y la entrada. Se comprueba con
 

@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Guardar trabajo a medias limpiamente con git stash push -m**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Git no guarda diferencias entre archivos como parches sueltos: guarda **instantáneas completas (snapshots)** enlazadas mediante hashes SHA-1/SHA-256 en un grafo acíclico dirigido (DAG). Una rama no es una carpeta copiada, sino un **puntero móvil** hacia un commit concreto, lo que explica por qué crear ramas o moverse entre ellas es instantáneo. En este módulo aplicas exactamente ese principio al trabajar con **Herramientas de precisión: stash, cherry-pick y búsqueda binaria con bisect**.
+
 ### Tema 1: Guardar trabajo a medias limpiamente con git stash push -m · Intermedio · 40 min
 
 <details open>

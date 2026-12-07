@@ -8,7 +8,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Integrales impropias**.
+
 ### Tema 1: Límites de integración infinitos · Básico · 25 min
+
+**Fundamento teórico:** Una integral impropia en \([a,\infty)\) no se evalúa sustituyendo el símbolo \(\infty\); se define como \(\lim_{b\to\infty}\int_a^b f(x)\,dx\). Para funciones potencia \(\int_1^\infty x^{-p}\,dx\), la integral converge únicamente si \(p > 1\) (la cola decae suficientemente rápido como para encerrar área finita).
 
 #### Problema de apertura
 La integral de Laplace va de \(0\) a \(\infty\): \(\int_0^\infty e^{-st}\,dt\). ¿Para qué valores de \(s\) da un número finito y para cuáles explota?
@@ -22,6 +27,8 @@ Una integral sobre \([a, \infty)\) se define reemplazando \(\infty\) por una var
 Si el límite es finito, la integral **converge**; si es \(\pm\infty\) o no existe, **diverge**.
 
 ### Tema 2: Integrandos no acotados · Básico · 20 min
+
+**Fundamento teórico:** Si \(f(x)\) tiene una asíntota vertical en un extremo o dentro de \([a,b]\), aplicar el TFC directamente produce resultados falsos (por ejemplo, calcular \(\int_{-1}^1 x^{-2}\,dx = -2\) para una función positiva). Debes partir la integral en la discontinuidad y evaluar límites laterales hacia el punto singular.
 
 Si \(f(t)\) tiene una asíntota vertical en un extremo (p. ej. \(t = 0\) en \(\int_0^1 \frac{dt}{\sqrt{t}}\)), se reemplaza el extremo conflictivo por \(a \to 0^+\): \(\lim_{a\to 0^+}\bigl[2\sqrt{t}\bigr]_a^1 = 2 - 0 = 2\).
 

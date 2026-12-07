@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Escalado horizontal (Stateless), Balanceadores y réplicas de lectura**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La arquitectura de software trata sobre las **decisiones difíciles de cambiar**: fronteras entre módulos, dirección de dependencias y flujo de datos. La regla de oro es proteger las reglas del negocio (dominio) de los detalles cambiantes (frameworks, bases de datos, APIs externas) logrando alta cohesión interna y bajo acoplamiento entre fronteras. En este módulo aplicas exactamente ese principio al trabajar con **Escalabilidad, Caching, Teorema CAP y Resiliencia en sistemas distribuidos**.
+
 ### Tema 1: Escalado horizontal (Stateless), Balanceadores y réplicas de lectura · Intermedio · 40 min
 
 <details open>

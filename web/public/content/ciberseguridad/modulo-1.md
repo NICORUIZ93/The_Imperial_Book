@@ -12,6 +12,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **IP, MAC y DNS: del nombre legible a la dirección física**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Redes para ciberseguridad: IP, MAC, DNS, puertos, TCP/UDP y HTTP/HTTPS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La ciberseguridad analiza la tríada **Confidencialidad, Integridad y Disponibilidad (CIA)** desde la mentalidad de superficie de ataque y modelo de amenazas. Toda práctica defensiva u ofensiva ética exige entornos aislados, evidencia reproducible y mitigaciones verificables sobre configuraciones reales. En este módulo aplicas exactamente ese principio al trabajar con **Redes para ciberseguridad: IP, MAC, DNS, puertos, TCP/UDP y HTTP/HTTPS**.
+
 ### Tema 1: IP, MAC y DNS: del nombre legible a la dirección física · Básico · 35 min
 
 <details open>

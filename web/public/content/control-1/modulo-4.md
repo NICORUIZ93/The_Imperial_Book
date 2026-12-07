@@ -7,6 +7,9 @@ Vas a pasar de una ecuación diferencial a \(G(s)\), entender por qué \(G(s)\) 
 #### Problema de apertura
 Dos ingenieros modelan la misma suspensión automotriz con distintas condiciones iniciales: uno parte en reposo y otro con desplazamiento previo. ¿Por qué ambos obtienen exactamente la misma función de transferencia \(G(s)\)?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Ecuaciones diferenciales y función de transferencia**.
+
 ### Tema 1: Qué es la función de transferencia
 
 **De la ecuación diferencial a \(G(s)\).** Un sistema lineal e invariante en el tiempo (LTI) se describe por una ecuación diferencial con coeficientes constantes:

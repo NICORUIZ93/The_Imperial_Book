@@ -29,6 +29,9 @@ concurrencia estricta de Swift 6, con la app en el simulador) → Tema 5 (`Async
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **`async`/`await` y `Task`: esperar sin bloquear**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Concurrencia moderna: async/await, tareas, actores, `Sendable` y la concurrencia estricta de Swift 6**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En iOS, Swift combina seguridad de tipos, semántica de **valor (`struct`/`enum`) frente a referencia (`class`)** y gestión automática de memoria por conteo de referencias (**ARC**). Todo cambio visual debe ejecutarse en el hilo principal (`MainActor`), evitando ciclos de retención mediante referencias `[weak self]` en cierres asíncronos. En este módulo aplicas exactamente ese principio al trabajar con **Concurrencia moderna: async/await, tareas, actores, `Sendable` y la concurrencia estricta de Swift 6**.
+
 ### Tema 1: `async`/`await` y `Task`: esperar sin bloquear · Intermedio · 40 min
 
 <details open>

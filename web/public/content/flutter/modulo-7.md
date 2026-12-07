@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Elegir almacenamiento correcto: shared_preferences vs SecureStorage vs SQLite**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Persistencia local y arquitectura offline-first con SQLite**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Flutter dibuja cada píxel directamente sobre el motor gráfico (Impeller/Skia) a partir de un árbol inmutable de **Widgets** ligero, respaldado por árboles de `Element` y `RenderObject` que reutilizan la geometría cuando cambia el estado. Mantener el método `build()` puro y rápido garantiza animaciones constantes a 60/120 FPS. En este módulo aplicas exactamente ese principio al trabajar con **Persistencia local y arquitectura offline-first con SQLite**.
+
 ### Tema 1: Elegir almacenamiento correcto: shared_preferences vs SecureStorage vs SQLite · Básico · 45 min
 
 <details open>

@@ -15,6 +15,9 @@ Al terminar este módulo podrás:
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Depurar con evidencia, no con cambios aleatorios**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing, depuración, Git y CI**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En programación e ingeniería web, cada instrucción manipula **datos en memoria**, **flujo de control** o **estado del DOM**. Antes de escribir código, distingue qué parte pertenece al modelo de datos (variables/objetos), qué reglas deciden qué rama ejecutar y cómo se refleja ese estado en la interfaz. En este módulo aplicas exactamente ese principio al trabajar con **Testing, depuración, Git y CI**.
+
 ### Tema 1: Depurar con evidencia, no con cambios aleatorios · Intermedio · 50 min
 
 <details open>

@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Fail-Fast: ordenar los checks de más rápido a más lento**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Puertas automáticas de calidad: formato, linter, tipos y tests rápidos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Integración Continua (CI) y Entrega/Despliegue Continuo (CD) automatizan compilación, pruebas y empaquetado de artefactos **inmutables** ante cada cambio de código. El principio clave es «construir una sola vez, promover el mismo artefacto» entre entornos cambiando únicamente configuración externa e inyectando secretos de forma segura. En este módulo aplicas exactamente ese principio al trabajar con **Puertas automáticas de calidad: formato, linter, tipos y tests rápidos**.
+
 ### Tema 1: Fail-Fast: ordenar los checks de más rápido a más lento · Básico · 40 min
 
 <details open>

@@ -7,6 +7,9 @@ Un sistema de tercer orden no siempre necesita análisis de tercer orden. Aquí 
 #### Problema de apertura
 Agregaste un compensador que introduce un cero cerca del origen o un tercer polo en \(s = -15\) frente a tus polos dominantes en \(-1 \pm j2\). ¿Cuál de los dos elementos puede disparar el sobreimpulso aunque \(\zeta\) no haya cambiado?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Polos dominantes, polos adicionales y ceros**.
+
 ### Tema 1: Polos dominantes
 
 En la descomposición en fracciones parciales, cada polo aporta un término \(A_i e^{s_i t}\). El que decae más lento domina la respuesta.

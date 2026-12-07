@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Cómo funciona terraform.tfstate y el grafo de dependencias (DAG)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **El estado (state) por dentro, grafo de dependencias y data sources**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La Infraestructura como Código (IaC) sustituye clics manuales irreproducibles por definiciones versionables, revisables e **idempotentes** respaldadas por un archivo de estado (`state`). El ciclo `plan → review → apply` permite predecir exactamente qué recursos se crearán, modificarán o destruirán antes de tocar producción. En este módulo aplicas exactamente ese principio al trabajar con **El estado (state) por dentro, grafo de dependencias y data sources**.
+
 ### Tema 1: Cómo funciona terraform.tfstate y el grafo de dependencias (DAG) · Básico · 40 min
 
 <details open>

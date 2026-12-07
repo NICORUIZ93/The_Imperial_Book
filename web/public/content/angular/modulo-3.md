@@ -9,6 +9,9 @@ Cada tema verifica su garantía con comparaciones reales de identidad de objeto 
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **@Injectable y providedIn: root**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Servicios e inyección de dependencias**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Angular organiza la aplicación mediante un árbol de componentes *standalone*, **inyección de dependencias jerárquica** y reactividad explícita basada en **Signals** y RxJS. La detección de cambios actualiza el DOM de forma granular cuando cambian las señales leídas en la plantilla, evitando ciclos innecesarios si mantienes el estado predecible e inmutable. En este módulo aplicas exactamente ese principio al trabajar con **Servicios e inyección de dependencias**.
+
 ### Tema 1: @Injectable y providedIn: root · Básico · 30 min
 
 <details open>

@@ -23,6 +23,9 @@ Proyecto 42.
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Una petición GET con async/await y Codable**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Red con URLSession**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En iOS, Swift combina seguridad de tipos, semántica de **valor (`struct`/`enum`) frente a referencia (`class`)** y gestión automática de memoria por conteo de referencias (**ARC**). Todo cambio visual debe ejecutarse en el hilo principal (`MainActor`), evitando ciclos de retención mediante referencias `[weak self]` en cierres asíncronos. En este módulo aplicas exactamente ese principio al trabajar con **Red con URLSession**.
+
 ### Tema 1: Una petición GET con async/await y Codable · Intermedio · 45 min
 
 <details open>

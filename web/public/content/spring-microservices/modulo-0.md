@@ -22,6 +22,9 @@ No asumimos nada instalado en tu máquina. Instala y verifica estas cuatro herra
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Cuándo elegir microservicios frente a un monolito modular**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es un microservicio y tu primer servicio Spring desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Pasar de un monolito a microservicios intercambia llamadas en memoria por **llamadas de red no confiables** con latencia variable y fallos parciales. Por ello cada servicio debe ser dueño exclusivo de sus datos, protegerse con *timeouts*, *circuit breakers* y consistencia eventual (Sagas/Outbox) en lugar de transacciones distribuidas bloqueantes. En este módulo aplicas exactamente ese principio al trabajar con **Qué es un microservicio y tu primer servicio Spring desde cero**.
+
 ### Tema 1: Cuándo elegir microservicios frente a un monolito modular · Básico · 45 min
 
 <details open>

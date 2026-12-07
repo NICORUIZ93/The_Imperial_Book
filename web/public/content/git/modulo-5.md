@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Descartar cambios locales con git restore (sin tocar commits)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Git no guarda diferencias entre archivos como parches sueltos: guarda **instantáneas completas (snapshots)** enlazadas mediante hashes SHA-1/SHA-256 en un grafo acíclico dirigido (DAG). Una rama no es una carpeta copiada, sino un **puntero móvil** hacia un commit concreto, lo que explica por qué crear ramas o moverse entre ellas es instantáneo. En este módulo aplicas exactamente ese principio al trabajar con **Deshacer errores sin miedo: restore, reset, revert y la red de seguridad reflog**.
+
 ### Tema 1: Descartar cambios locales con git restore (sin tocar commits) · Básico · 35 min
 
 <details open>

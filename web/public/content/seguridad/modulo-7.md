@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Hardening de contenedores: usuario non-root, sistema de archivos solo lectura y cero capabilities extra**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La seguridad en aplicaciones parte de asumir que toda entrada externa es hostil y aplicar **defensa en profundidad**: validación estricta en el servidor, consultas parametrizadas, hashing lento para contraseñas (`Argon2`/`bcrypt`), control de acceso por recurso (evitando IDOR) y gestión segura de secretos. En este módulo aplicas exactamente ese principio al trabajar con **Seguridad en Contenedores, Cloud e Identidad de Servicios (Zero Trust)**.
+
 ### Tema 1: Hardening de contenedores: usuario non-root, sistema de archivos solo lectura y cero capabilities extra · Intermedio · 40 min
 
 <details open>

@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Lambdas, trailing lambda y transformaciones con filter y map**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Colecciones funcionales, lambdas y rendimiento con Sequence**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Kotlin distingue en el propio sistema de tipos entre referencias anulables (`T?`) y no anulables (`T`), eliminando gran parte de los `NullPointerException` en compilación. Las funciones de orden superior, clases de datos (`data class`), `sealed class` y **corrutinas** permiten modelar estados exhaustivos y asincronía secuencial sin bloquear hilos. En este módulo aplicas exactamente ese principio al trabajar con **Colecciones funcionales, lambdas y rendimiento con Sequence**.
+
 ### Tema 1: Lambdas, trailing lambda y transformaciones con filter y map · Intermedio · 40 min
 
 <details open>

@@ -19,6 +19,9 @@ prueba de regresión, prueba unitaria, JUnit, Gradle, linter y formateador (Mód
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Nombres que revelan intención y funciones pequeñas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Código limpio**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En programación e ingeniería web, cada instrucción manipula **datos en memoria**, **flujo de control** o **estado del DOM**. Antes de escribir código, distingue qué parte pertenece al modelo de datos (variables/objetos), qué reglas deciden qué rama ejecutar y cómo se refleja ese estado en la interfaz. En este módulo aplicas exactamente ese principio al trabajar con **Código limpio**.
+
 ### Tema 1: Nombres que revelan intención y funciones pequeñas · Avanzado · 60 min
 
 <details open>

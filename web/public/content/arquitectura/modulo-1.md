@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **SRP, OCP y el poder real de DIP (Inversión de Dependencias)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La arquitectura de software trata sobre las **decisiones difíciles de cambiar**: fronteras entre módulos, dirección de dependencias y flujo de datos. La regla de oro es proteger las reglas del negocio (dominio) de los detalles cambiantes (frameworks, bases de datos, APIs externas) logrando alta cohesión interna y bajo acoplamiento entre fronteras. En este módulo aplicas exactamente ese principio al trabajar con **Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)**.
+
 ### Tema 1: SRP, OCP y el poder real de DIP (Inversión de Dependencias) · Básico · 40 min
 
 <details open>

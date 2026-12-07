@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Por qué los eventos son una API pública: contratos estrictos y Schema Registry**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Contratos de eventos, Schema Registry y evolución sin romper consumidores**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Los sistemas de mensajería asíncrona desacoplan productores y consumidores en el tiempo y en capacidad de carga mediante colas o *topics* persistentes. En entornos distribuidos la red falla y reintenta: por eso la garantía realista suele ser **at-least-once**, haciendo obligatoria la **idempotencia** en los consumidores y el uso de *Dead Letter Queues*. En este módulo aplicas exactamente ese principio al trabajar con **Contratos de eventos, Schema Registry y evolución sin romper consumidores**.
+
 ### Tema 1: Por qué los eventos son una API pública: contratos estrictos y Schema Registry · Intermedio · 40 min
 
 <details open>

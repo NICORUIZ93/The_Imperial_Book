@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Crear tu primer módulo reutilizable (variables, recursos y outputs)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Módulos reutilizables y diseño limpio de componentes IaC**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La Infraestructura como Código (IaC) sustituye clics manuales irreproducibles por definiciones versionables, revisables e **idempotentes** respaldadas por un archivo de estado (`state`). El ciclo `plan → review → apply` permite predecir exactamente qué recursos se crearán, modificarán o destruirán antes de tocar producción. En este módulo aplicas exactamente ese principio al trabajar con **Módulos reutilizables y diseño limpio de componentes IaC**.
+
 ### Tema 1: Crear tu primer módulo reutilizable (variables, recursos y outputs) · Intermedio · 40 min
 
 <details open>

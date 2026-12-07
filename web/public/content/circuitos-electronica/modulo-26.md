@@ -8,6 +8,9 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Taller integrador de Circuitos y Electrónica**.
+
 ### Tema 1: Problemas tipo parcial de DC y teoremas · Aplicación · 45 min
 
 #### Problema de apertura
@@ -67,6 +70,8 @@ Entrega \(20(3.636) = \mathbf{72.73\,\text{W}}\).
 
 ### Tema 2: Problemas tipo parcial de transitorios y AC · Aplicación · 45 min
 
+**Fundamento teórico:** En **Problemas tipo parcial de transitorios y AC**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
+
 #### Ejercicio 1 (Examen · Primer orden)
 
 ![RC con interruptor](/content/figures/circuitos/c13-rlc-serie.svg)
@@ -120,6 +125,8 @@ Una carga de \(1200\,\text{W}\) con \(\text{fp}=0.6\) atraso a \(120\,\text{V}, 
 </details>
 
 ### Tema 3: Problemas tipo parcial de electrónica analógica · Aplicación · 45 min
+
+**Fundamento teórico:** En **Problemas tipo parcial de electrónica analógica**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 #### Ejercicio 1 (Examen · Zener)
 

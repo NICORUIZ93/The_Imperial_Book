@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Anatomía de una traza: Trace, Root Span, Child Spans y atributos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Trazas distribuidas: TraceId, Spans y propagación W3C traceparent**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Monitorear dice si algo está caído; **observar** permite explicar *por qué* ocurre un comportamiento inédito combinando los tres pilares: **métricas** (agregados numéricos y percentiles p95/p99), **logs estructurados** (eventos discretos con contexto JSON) y **trazas distribuidas** (recorrido completo de una petición). En este módulo aplicas exactamente ese principio al trabajar con **Trazas distribuidas: TraceId, Spans y propagación W3C traceparent**.
+
 ### Tema 1: Anatomía de una traza: Trace, Root Span, Child Spans y atributos · Intermedio · 40 min
 
 <details open>

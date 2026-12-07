@@ -21,6 +21,9 @@ accesibilidad) → Tema 3 (Dynamic Type) → Tema 4 (contraste, modo oscuro y gu
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Medir antes de optimizar: reloj, `measure` y signposts**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Rendimiento, accesibilidad y guías de interfaz de Apple**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En iOS, Swift combina seguridad de tipos, semántica de **valor (`struct`/`enum`) frente a referencia (`class`)** y gestión automática de memoria por conteo de referencias (**ARC**). Todo cambio visual debe ejecutarse en el hilo principal (`MainActor`), evitando ciclos de retención mediante referencias `[weak self]` en cierres asíncronos. En este módulo aplicas exactamente ese principio al trabajar con **Rendimiento, accesibilidad y guías de interfaz de Apple**.
+
 ### Tema 1: Medir antes de optimizar: reloj, `measure` y signposts · Intermedio · 45 min
 
 <details open>

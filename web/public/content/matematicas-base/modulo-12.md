@@ -4,6 +4,9 @@
 
 **Objetivo:** Resolverás sistemas lineales \(2\times 2\) de corrientes o voltajes eliminando incógnitas sistemáticamente e interpretando su cruce gráfico.
 
+#### Marco teórico y modelo mental
+Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas lineales 2×2 por eliminación**.
+
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura

@@ -9,6 +9,9 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Teoremas de Thévenin y Norton y máxima transferencia de potencia**.
+
 ### Tema 1: Teorema de Thévenin y Norton · Aplicación · 35 min
 
 #### Problema de apertura
@@ -24,6 +27,8 @@ Cualquier red lineal vista desde dos terminales \(a\text{–}b\) se comporta hac
 Una fuente dependiente responde al voltaje o corriente de otra parte del circuito; por tanto cambia la pendiente \(\Delta V / \Delta I\) vista desde los terminales \(a\text{–}b\) (incluso puede hacer que \(R_{\text{th}}\) parezca menor o mayor que cualquier resistor aislado). Por eso **nunca se apagan las fuentes dependientes**: apagas solo las independientes, conectas una fuente de prueba \(V_t = 1\,\text{V}\) en \(a\text{–}b\), calculas la corriente \(I_t\) que entra al puerto y obtienes \(R_{\text{th}} = V_t / I_t\).
 
 ### Tema 2: Thévenin con fuentes dependientes y máxima transferencia de potencia · Aplicación · 35 min
+
+**Fundamento teórico:** En **Thévenin con fuentes dependientes y máxima transferencia de potencia**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 Si hay fuentes dependientes, no se pueden apagar; para hallar \(R_{\text{th}}\), apagamos solo las fuentes independientes y conectamos una **fuente de prueba** \(V_t = 1\,\text{V}\) en \(a\text{–}b\) para medir \(I_t\): entonces \(R_{\text{th}} = V_t / I_t\).
 

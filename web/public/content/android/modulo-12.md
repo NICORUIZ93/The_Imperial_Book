@@ -11,6 +11,9 @@ que depende de archivos secretos o pasos manuales en el portátil del autor.
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Gradle, version catalogs y resolución de dependencias**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Build profesional — variantes, módulos, optimización y CI**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Una aplicación Android responde a eventos del sistema con un **ciclo de vida estricto** (`onCreate`, `onStart`, `onResume`, `onPause`, `onStop`, `onDestroy`) donde el sistema operativo puede destruir y recrear pantallas ante rotaciones o falta de memoria. Separar la UI (Compose/Activity) del estado persistente (`ViewModel` + `StateFlow`) y ejecutar I/O fuera del hilo `Main` garantiza fluidez y estabilidad. En este módulo aplicas exactamente ese principio al trabajar con **Build profesional — variantes, módulos, optimización y CI**.
+
 ### Tema 1: Gradle, version catalogs y resolución de dependencias · Avanzado · 45 min
 
 <details open>

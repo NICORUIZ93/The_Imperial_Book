@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Git Hooks versionables con core.hooksPath (pre-commit anti-secretos)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Automatización y productividad avanzada: Hooks, Worktrees y .gitattributes**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Git no guarda diferencias entre archivos como parches sueltos: guarda **instantáneas completas (snapshots)** enlazadas mediante hashes SHA-1/SHA-256 en un grafo acíclico dirigido (DAG). Una rama no es una carpeta copiada, sino un **puntero móvil** hacia un commit concreto, lo que explica por qué crear ramas o moverse entre ellas es instantáneo. En este módulo aplicas exactamente ese principio al trabajar con **Automatización y productividad avanzada: Hooks, Worktrees y .gitattributes**.
+
 ### Tema 1: Git Hooks versionables con core.hooksPath (pre-commit anti-secretos) · Avanzado · 45 min
 
 <details open>

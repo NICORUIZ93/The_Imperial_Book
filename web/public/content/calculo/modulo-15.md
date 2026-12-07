@@ -8,7 +8,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Taller integrador de Cálculo para Ingeniería**.
+
 ### Tema 1: Problemas combinados de límites y derivadas · Aplicación · 45 min
+
+**Fundamento teórico:** En problemas integradores de análisis de curvas y optimización, primero determinas el dominio y asíntotas (límites), luego hallas puntos críticos donde \(f'(x)=0\) o no existe, y clasificas máximos, mínimos y concavidad mediante \(f'(x)\) y \(f''(x)\).
 
 #### Problema de apertura
 Integra todo lo aprendido en Cálculo en problemas combinados de nivel parcial antes de entrar a Circuitos.
@@ -59,6 +64,8 @@ Linealiza \(f(x, u) = \operatorname{sen}(x) + u^2\) alrededor de \((0, 1)\).
 
 ### Tema 2: Problemas combinados de integración · Aplicación · 45 min
 
+**Fundamento teórico:** Antes de elegir una técnica de integración, clasifica la estructura del integrando: ¿simplificación algebraica directa?, ¿derivada interna visible (sustitución)?, ¿producto de funciones de familias distintas (partes)?, ¿radical cuadrático (sustitución trigonométrica)? o ¿función racional propia (fracciones parciales)?
+
 #### Ejercicio 5 (Examen · Por partes)
 
 Calcula \(\int_0^\infty t e^{-4t}\,dt\).
@@ -104,6 +111,8 @@ Usa la serie de \(e^x\) para verificar los tres primeros términos de \(e^{-0.2}
 </details>
 
 ### Tema 3: Problemas combinados de ecuaciones diferenciales · Aplicación · 45 min
+
+**Fundamento teórico:** Al modelar sistemas físicos con EDO de 1.º y 2.º orden, recuerda separar tres etapas limpias: (1) plantear la ecuación según la ley física, (2) hallar la solución general \(y_h + y_p\) y (3) imponer las condiciones iniciales al final sobre la solución completa (nunca solo sobre \(y_h\)).
 
 #### Ejercicio 9 (Examen · EDO 1.er orden)
 

@@ -7,6 +7,9 @@ La función de transferencia dice qué sale para qué entra, pero no qué guarda
 #### Problema de apertura
 Para un sistema MIMO o con variables internas importantes (como corriente y velocidad a la vez), la función de transferencia esconde estados internos. ¿Cómo escribes todas las dinámicas de primer orden en forma matricial compacta?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Introducción al espacio de estados**.
+
 ### Tema 1: La forma de espacio de estados
 
 Un sistema lineal se escribe como un sistema de ecuaciones de primer orden:

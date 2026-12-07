@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Codificación (Base64) vs Hashing (SHA-256) vs Cifrado vs Firma (HMAC)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La seguridad en aplicaciones parte de asumir que toda entrada externa es hostil y aplicar **defensa en profundidad**: validación estricta en el servidor, consultas parametrizadas, hashing lento para contraseñas (`Argon2`/`bcrypt`), control de acceso por recurso (evitando IDOR) y gestión segura de secretos. En este módulo aplicas exactamente ese principio al trabajar con **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS**.
+
 ### Tema 1: Codificación (Base64) vs Hashing (SHA-256) vs Cifrado vs Firma (HMAC) · Básico · 40 min
 
 <details open>

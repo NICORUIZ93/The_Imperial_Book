@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Técnicas de integración I: sustitución y por partes**.
+
 ### Tema 1: Sustitución deducida de la regla de la cadena · Básico · 30 min
+
+**Fundamento teórico:** La integración por sustitución (\(u = g(x)\), \(du = g'(x)\,dx\)) es exactamente la regla de la cadena leída al revés. Solo funciona limpiamente cuando el integrando contiene tanto la función compuesta \(f(g(x))\) como la derivada interna \(g'(x)\) (salvo factores constantes). Si sobra una \(x\) sin cancelar, se requiere otra técnica como integración por partes.
 
 #### Problema de apertura
 Necesitas calcular \(\int t\,e^{-st}\,dt\) para la Transformada de Laplace, pero ninguna sustitución simple elimina la \(t\). ¿Cómo la resuelves?
@@ -57,6 +62,8 @@ Cuando aplicas \(\int u\,dv = uv - \int v\,du\), el objetivo es que la nueva int
 - En \(\int \ln x\,dx\): Logaritmo gana a \(1\cdot dx\), así que \(u = \ln x\) y \(dv = dx\).
 
 ### Tema 3: Integrales cíclicas e^{at} cos(bt) · Intermedio · 35 min
+
+**Fundamento teórico:** Integrales como \(I = \int e^{at}\cos(bt)\,dt\) aparecen constantemente en circuitos RLC subamortiguados y en transformadas de Laplace. Al aplicar integración por partes **dos veces** conservando la misma elección de \(u\) (exponencial o trigonométrica en ambas rondas), reaparece la integral original \(I\) con signo opuesto, permitiéndote despejar \(I\) algebraicamente.
 
 Al integrar \(I = \int e^{at}\cos(bt)\,dt\) por partes dos veces seguidas, reaparece \(I\) en el lado derecho; despejándolo algebraicamente obtenemos:
 

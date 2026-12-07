@@ -8,7 +8,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Una señal representa la evolución de una magnitud física y un sistema LTI se caracteriza por completo mediante su **respuesta al impulso** \(h(t)\) en el tiempo (convolución) o su **función de transferencia / respuesta en frecuencia** \(H(s), H(j\omega)\) en el dominio transformado, donde las ecuaciones diferenciales se vuelven productos algebraicos. En este módulo aplicas exactamente ese principio al trabajar con **Señales: clasificación, energía y potencia**.
+
 ### Tema 1: Qué es una señal: continua, discreta, analógica y digital · Básico · 25 min
+
+**Fundamento teórico:** Una **señal** es una función que transporta información física sobre un fenómeno (voltaje, presión sonora, posición). Si la variable independiente \(t\) pertenece a un continuo real hablamos de tiempo continuo \(x(t)\); si solo se define en instantes enteros \(n\), de tiempo discreto \(x[n]\). Por su parte, *analógico vs digital* se refiere a si la **amplitud** es continua o cuantizada en niveles finitos.
 
 #### Problema de apertura
 ¿Cómo mides el tamaño de una señal que se extingue con el tiempo frente a una señal periódica que dura para siempre?
@@ -19,6 +24,8 @@ Una **señal** es una función que transporta información sobre un fenómeno f�
 
 ### Tema 2: Señales periódicas, pares e impares · Básico · 20 min
 
+**Fundamento teórico:** Una señal es periódica si existe \(T>0\) tal que \(x(t+T)=x(t)\) para todo \(t\); el menor \(T>0\) es su periodo fundamental \(T_0\). Además, toda señal admite una descomposición única en parte par (simétrica: \(x_p(t)=\frac{1}{2}[x(t)+x(-t)]\)) y parte impar (antisimétrica: \(x_i(t)=\frac{1}{2}[x(t)-x(-t)]\)), propiedad clave para simplificar integrales y series de Fourier.
+
 Una señal es **periódica** de periodo fundamental \(T > 0\) si \(x(t + T) = x(t)\) para todo \(t\). Toda señal se descompone en parte **par** (\(x_p(-t) = x_p(t)\)) e **impar** (\(x_i(-t) = -x_i(t)\)):
 
 \[
@@ -26,6 +33,8 @@ Una señal es **periódica** de periodo fundamental \(T > 0\) si \(x(t + T) = x(
 \]
 
 ### Tema 3: Energía y potencia de una señal · Básico · 30 min
+
+**Fundamento teórico:** Por convención normalizada sobre una carga de \(1\,\Omega\), la potencia instantánea es \(|x(t)|^2\). Si la integral total \(E = \int_{-\infty}^{\infty} |x(t)|^2\,dt\) es finita (típico de pulsos y transitorios que se apagan), la señal es de **energía** (y su potencia promedio es 0). Si \(E=\infty\) pero el promedio temporal \(P = \lim_{T\to\infty}\frac{1}{2T}\int_{-T}^T |x(t)|^2\,dt\) es finito y positivo (típico de señales periódicas), es de **potencia**.
 
 Tomando una resistencia unitaria \(R = 1\,\Omega\), la potencia instantánea es \(\lvert x(t)\rvert^2\). Integrando en todo el tiempo obtenemos la **energía total** \(E\), y promediando en un intervalo grande la **potencia media** \(P\):
 

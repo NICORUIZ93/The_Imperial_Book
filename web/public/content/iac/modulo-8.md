@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Auditoría integral de estructura, módulos, pruebas y seguridad de aurora-infra**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final master IaC: plataforma completa Tienda Aurora validada y auditable**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La Infraestructura como Código (IaC) sustituye clics manuales irreproducibles por definiciones versionables, revisables e **idempotentes** respaldadas por un archivo de estado (`state`). El ciclo `plan → review → apply` permite predecir exactamente qué recursos se crearán, modificarán o destruirán antes de tocar producción. En este módulo aplicas exactamente ese principio al trabajar con **Proyecto final master IaC: plataforma completa Tienda Aurora validada y auditable**.
+
 ### Tema 1: Auditoría integral de estructura, módulos, pruebas y seguridad de aurora-infra · Avanzado · 40 min
 
 <details open>

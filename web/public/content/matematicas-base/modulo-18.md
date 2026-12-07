@@ -4,6 +4,9 @@
 
 **Objetivo:** Convertirás grados a radianes, demostrarás Pitágoras y leerás amplitud, frecuencia y fase de senoides \(A\operatorname{sen}(\omega t + \phi)\).
 
+#### Marco teórico y modelo mental
+Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Radianes, círculo unitario, Pitágoras y senoides**.
+
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura

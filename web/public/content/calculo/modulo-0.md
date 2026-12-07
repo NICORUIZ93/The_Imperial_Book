@@ -10,6 +10,9 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Límites: la idea de acercarse**.
+
 ### Tema 1: Del problema de la velocidad instantánea al límite · Básico · 25 min
 
 #### Problema de apertura
@@ -21,6 +24,8 @@ Si un vehículo recorre una distancia \(s(t) = t^2\) metros en \(t\) segundos, s
 ![Límite en x = 2 aunque exista un hueco](/content/figures/calculo/m00-limite-hueco.svg)
 
 ### Tema 2: Límites por tabla y por gráfica; límites laterales · Básico · 30 min
+
+**Fundamento teórico:** El límite \(\lim_{x\to a} f(x) = L\) describe el valor al que se acerca la *salida* \(f(x)\) cuando la *entrada* \(x\) se aproxima a \(a\) desde ambos lados, sin importar si \(f(a)\) está definida o vale algo distinto. Para que el límite bilateral exista, deben existir y coincidir el límite por la izquierda (\(x\to a^-\)) y el límite por la derecha (\(x\to a^+\)). Si ambos existen pero son diferentes, hay un salto y el límite no existe.
 
 #### Idea intuitiva
 Nos podemos acercar a \(x = a\) por la izquierda (\(x \to a^-\), valores menores que \(a\)) o por la derecha (\(x \to a^+\), valores mayores que \(a\)). El límite bilateral existe si y solo si ambos límites laterales existen y son iguales:
@@ -52,6 +57,8 @@ L &= \lim_{x \to 4} \frac{(\sqrt{x} - 2)(\sqrt{x} + 2)}{(x - 4)(\sqrt{x} + 2)} \
 **Comprobación:** Con \(x = 4.001\), \(\frac{\sqrt{4.001}-2}{0.001} \approx 0.24998 \approx 0.25\).
 
 ### Tema 4: Límites al infinito y asíntotas · Intermedio · 30 min
+
+**Fundamento teórico:** Un límite al infinito \(\lim_{x\to\pm\infty} f(x) = L\) responde qué altura estabiliza la gráfica cuando te alejas indefinidamente en el eje horizontal. En funciones racionales \(P(x)/Q(x)\), el término de mayor grado domina el crecimiento cuando \(|x|\) es enorme; por eso dividir numerador y denominador entre la mayor potencia de \(x\) del denominador convierte los términos menores en \(c/x^k \to 0\), revelando asíntotas horizontales u oblicuas.
 
 #### Idea intuitiva
 Cuando \(x \to \infty\), cualquier fracción del tipo \(\frac{c}{x^k}\) (con \(k > 0\)) tiende a \(0\). Dividiendo numerador y denominador entre la mayor potencia de \(x\) del denominador, se evalúa cualquier cociente de polinomios al instante.

@@ -11,6 +11,9 @@ Una SPA puede aprobar el flujo feliz y aun desaparecer ante un error de render, 
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Diseñar estados de carga, error y recuperación**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **React en producción — resiliencia, accesibilidad y seguridad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+React modela la interfaz como una función pura del estado: `UI = f(estado)`. En lugar de mutar el DOM manualmente, describes un árbol virtual declarativo; cuando cambia el estado mediante `setState`/hooks, React reconcilia diferencias (*reconciliation*) usando las `key` para identificar nodos estables y sincroniza efectos secundarios tras el render. En este módulo aplicas exactamente ese principio al trabajar con **React en producción — resiliencia, accesibilidad y seguridad**.
+
 ### Tema 1: Diseñar estados de carga, error y recuperación · Avanzado · 45 min
 
 <details open>

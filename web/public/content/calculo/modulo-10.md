@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Sucesiones, series y series de Taylor**.
+
 ### Tema 1: Sucesiones, series y la serie geométrica · Básico · 25 min
+
+**Fundamento teórico:** Una *sucesión* es una lista ordenada \(a_n\), mientras que una *serie* es la suma acumulada de sus términos \(S = \sum a_n\). Que \(a_n \to 0\) es necesario pero **no suficiente** para que la serie converja (ejemplo clásico: la serie armónica \(\sum 1/n\) diverge). En la serie geométrica \(\sum ar^n\), converge a \(\frac{a}{1-r}\) si y solo si \(|r| < 1\).
 
 #### Problema de apertura
 ¿Cómo calcula una computadora \(\operatorname{sen}(0.1)\) o demuestra que \(e^{j\theta} = \cos\theta + j\operatorname{sen}\theta\) usando solo sumas y potencias?
@@ -22,9 +27,13 @@ Una **serie geométrica** suma potencias sucesivas de una razón \(r\): \(S_n = 
 
 ### Tema 2: Criterio de la razón · Básico · 20 min
 
+**Fundamento teórico:** El criterio de la razón compara términos consecutivos mediante \(L = \lim_{n\to\infty}|a_{n+1}/a_n|\) para ver si la serie se comporta asintóticamente como una geométrica de razón \(L\). Si \(L<1\) converge absolutamente; si \(L>1\) diverge; si \(L=1\) el criterio no decide y debes usar otro método (integral o comparación).
+
 Si en una serie \(\sum a_k\) el cociente \(\lim_{k\to\infty}\left\lvert\frac{a_{k+1}}{a_k}\right\rvert = L < 1\), la serie converge absolutamente. Con este criterio todas las series de Taylor de \(e^x, \operatorname{sen} x, \cos x\) convergen para todo \(x \in \mathbb{R}\).
 
 ### Tema 3: Polinomios y series de Taylor y Maclaurin deducidos · Intermedio · 35 min
+
+**Fundamento teórico:** Para dominar **Polinomios y series de Taylor y Maclaurin deducidos**, identifica primero qué hipótesis matemáticas exige el teorema o método, qué magnitud física o geométrica representa cada símbolo y en qué casos límite pierde validez. Comprobar unidades, signos y casos extremos mentalmente antes de operar reduce la mayoría de errores en problemas avanzados.
 
 #### De dónde sale \(a_k = \dfrac{f^{(k)}(0)}{k!}\)
 Queremos representar una función suave como un polinomio infinito alrededor de \(x = 0\):

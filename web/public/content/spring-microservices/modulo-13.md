@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Documentación viva: ADRs inmutables y diagramas C4 en Git**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Pasar de un monolito a microservicios intercambia llamadas en memoria por **llamadas de red no confiables** con latencia variable y fallos parciales. Por ello cada servicio debe ser dueño exclusivo de sus datos, protegerse con *timeouts*, *circuit breakers* y consistencia eventual (Sagas/Outbox) en lugar de transacciones distribuidas bloqueantes. En este módulo aplicas exactamente ese principio al trabajar con **Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps**.
+
 ### Tema 1: Documentación viva: ADRs inmutables y diagramas C4 en Git · Intermedio · 45 min
 
 <details open>

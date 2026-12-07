@@ -12,6 +12,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Command Injection reproducible, corrección segura y anatomía de shells**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Explotación controlada: credenciales débiles, OWASP Web, Command Injection y shells**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La ciberseguridad analiza la tríada **Confidencialidad, Integridad y Disponibilidad (CIA)** desde la mentalidad de superficie de ataque y modelo de amenazas. Toda práctica defensiva u ofensiva ética exige entornos aislados, evidencia reproducible y mitigaciones verificables sobre configuraciones reales. En este módulo aplicas exactamente ese principio al trabajar con **Explotación controlada: credenciales débiles, OWASP Web, Command Injection y shells**.
+
 ### Tema 1: Command Injection reproducible, corrección segura y anatomía de shells · Intermedio · 50 min
 
 <details open>

@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Qué es el control de versiones (como puntos de guardado en un videojuego)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Qué es Git y tu primer repositorio desde cero absoluto**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Git no guarda diferencias entre archivos como parches sueltos: guarda **instantáneas completas (snapshots)** enlazadas mediante hashes SHA-1/SHA-256 en un grafo acíclico dirigido (DAG). Una rama no es una carpeta copiada, sino un **puntero móvil** hacia un commit concreto, lo que explica por qué crear ramas o moverse entre ellas es instantáneo. En este módulo aplicas exactamente ese principio al trabajar con **Qué es Git y tu primer repositorio desde cero absoluto**.
+
 ### Tema 1: Qué es el control de versiones (como puntos de guardado en un videojuego) · Básico · 35 min
 
 <details open>

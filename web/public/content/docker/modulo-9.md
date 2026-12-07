@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **BuildKit: cache mounts y secret mounts sin dejar rastros en la imagen**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **BuildKit avanzado, caché remota y compilación multi-arquitectura (amd64/arm64)**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Un contenedor no es una máquina virtual completa: es un proceso aislado del kernel Linux mediante **namespaces** (visibilidad de procesos, red, archivos) y **cgroups** (límites de CPU y memoria), construido desde un sistema de archivos por **capas inmutables en caché**. Ordenar capas de menor a mayor frecuencia de cambio y usar imágenes mínimas define calidad y seguridad. En este módulo aplicas exactamente ese principio al trabajar con **BuildKit avanzado, caché remota y compilación multi-arquitectura (amd64/arm64)**.
+
 ### Tema 1: BuildKit: cache mounts y secret mounts sin dejar rastros en la imagen · Avanzado · 45 min
 
 <details open>

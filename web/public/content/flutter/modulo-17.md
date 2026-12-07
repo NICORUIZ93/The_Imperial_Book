@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Consentimiento de privacidad (UMP / ATT) e inicialización segura del SDK**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Flutter dibuja cada píxel directamente sobre el motor gráfico (Impeller/Skia) a partir de un árbol inmutable de **Widgets** ligero, respaldado por árboles de `Element` y `RenderObject` que reutilizan la geometría cuando cambia el estado. Mantener el método `build()` puro y rápido garantiza animaciones constantes a 60/120 FPS. En este módulo aplicas exactamente ese principio al trabajar con **Monetización responsable: anuncios (google_mobile_ads), espacio reservado sin saltos y consentimiento**.
+
 ### Tema 1: Consentimiento de privacidad (UMP / ATT) e inicialización segura del SDK · Avanzado · 45 min
 
 <details open>

@@ -9,7 +9,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía**.
+
 ### Tema 1: Carga eléctrica y corriente i = dq/dt · Básico · 25 min
+
+**Fundamento teórico:** La carga eléctrica \(q\) (en culombios, \(\text{C}\)) es una propiedad conservada de la materia. La **corriente eléctrica** \(i(t) = \frac{dq}{dt}\) (en amperios, \(1\,\text{A} = 1\,\text{C/s}\)) mide el flujo neto de carga positiva que atraviesa una sección transversal del conductor por unidad de tiempo. Por convención histórica, la corriente apunta en sentido del flujo de carga positiva (opuesto al movimiento real de los electrones).
 
 #### Problema de apertura
 Un resistor de \(6\,\Omega\) recibe \(12\,\text{V}\), pero una fuente entrega \(2\,\text{A}\) saliendo de su terminal positivo. ¿Cómo distingues quién absorbe energía y quién la entrega?
@@ -24,6 +29,8 @@ La materia contiene electrones (carga negativa \(-1.602\times 10^{-19}\,\text{C}
 Por convención histórica, la flecha de corriente apunta en el sentido en que se moverían cargas **positivas**.
 
 ### Tema 2: Voltaje como energía por unidad de carga · Básico · 20 min
+
+**Fundamento teórico:** El **voltaje o tensión** \(v_{ab} = \frac{dw}{dq}\) (en voltios, \(1\,\text{V} = 1\,\text{J/C}\)) es el trabajo o energía necesaria para trasladar una carga unitaria positiva desde el terminal \(b\) hasta el terminal \(a\). A diferencia de la corriente (que *atraviesa* un elemento), el voltaje siempre se mide **entre dos puntos** como diferencia de potencial.
 
 Para mover una carga \(dq\) desde un punto \(b\) (menor potencial) hasta un punto \(a\) (mayor potencial) hace falta realizar un trabajo \(dw\). El **voltaje** (o diferencia de potencial) \(v_{ab}\) es esa energía por unidad de carga:
 
@@ -53,6 +60,8 @@ En la figura anterior, \(V = 12\,\text{V}\) e \(I = 2\,\text{A}\) sale del termi
 - Suma total: \(-24 + 24 = \mathbf{0\,\text{W}}\) (conservación de la energía).
 
 ### Tema 4: Energía y balance de potencia en un circuito · Básico · 20 min
+
+**Fundamento teórico:** La potencia instantánea es \(p(t) = v(t)i(t)\) (en vatios, \(\text{W} = \text{J/s}\)). Según la **convención pasiva de signos**, si la corriente entra por el terminal positivo (+), \(p > 0\) indica potencia *absorbida* (disipada o almacenada) y \(p < 0\) potencia *suministrada*. Por conservación de la energía (Teorema de Tellegen), la suma algebraica de todas las potencias en cualquier circuito cerrado es siempre exactamente cero: \(\sum p_k = 0\).
 
 La energía total transferida entre \(t_0\) y \(t_1\) es la integral de la potencia: \(w = \int_{t_0}^{t_1} p(t)\,dt\) (en julios \(\text{J}\), o \(\text{kWh}\) donde \(1\,\text{kWh} = 3.6\times 10^6\,\text{J}\)). En todo circuito cerrado, \(\sum p_{\text{absorbida}} + \sum p_{\text{entregada}} = 0\).
 

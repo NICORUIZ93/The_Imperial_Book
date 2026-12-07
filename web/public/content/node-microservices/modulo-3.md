@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Configuración fail-fast al arrancar (nunca fallar media hora después)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Configuración validada por entorno, secretos y discovery**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En microservicios con Node.js, la ligereza del proceso facilita escalar horizontalmente, pero exige disciplina estricta en **contratos de API**, correlación distribuida (`trace_id`), propagación de *timeouts* con `AbortController` y manejo elegante de apagado (*graceful shutdown*) para no cortar peticiones en vuelo. En este módulo aplicas exactamente ese principio al trabajar con **Configuración validada por entorno, secretos y discovery**.
+
 ### Tema 1: Configuración fail-fast al arrancar (nunca fallar media hora después) · Intermedio · 45 min
 
 <details open>

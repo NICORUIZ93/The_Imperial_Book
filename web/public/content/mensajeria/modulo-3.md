@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Tópicos, Particiones y Offsets: por qué Kafka escala a millones de eventos/s**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Apache Kafka paso a paso: Tópicos, Particiones, Offsets y Consumer Groups**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Los sistemas de mensajería asíncrona desacoplan productores y consumidores en el tiempo y en capacidad de carga mediante colas o *topics* persistentes. En entornos distribuidos la red falla y reintenta: por eso la garantía realista suele ser **at-least-once**, haciendo obligatoria la **idempotencia** en los consumidores y el uso de *Dead Letter Queues*. En este módulo aplicas exactamente ese principio al trabajar con **Apache Kafka paso a paso: Tópicos, Particiones, Offsets y Consumer Groups**.
+
 ### Tema 1: Tópicos, Particiones y Offsets: por qué Kafka escala a millones de eventos/s · Intermedio · 40 min
 
 <details open>

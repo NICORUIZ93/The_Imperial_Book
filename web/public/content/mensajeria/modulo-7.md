@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **El problema del Dual-Write: por qué «guardar en BD y luego publicar» falla**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Los sistemas de mensajería asíncrona desacoplan productores y consumidores en el tiempo y en capacidad de carga mediante colas o *topics* persistentes. En entornos distribuidos la red falla y reintenta: por eso la garantía realista suele ser **at-least-once**, haciendo obligatoria la **idempotencia** en los consumidores y el uso de *Dead Letter Queues*. En este módulo aplicas exactamente ese principio al trabajar con **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem**.
+
 ### Tema 1: El problema del Dual-Write: por qué «guardar en BD y luego publicar» falla · Intermedio · 40 min
 
 <details open>

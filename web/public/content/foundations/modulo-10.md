@@ -26,6 +26,9 @@ Al terminar este módulo podrás:
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Sistemas, arquitectura y sistemas operativos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Ciencias de la Computación: mapa de especializaciones**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En programación e ingeniería web, cada instrucción manipula **datos en memoria**, **flujo de control** o **estado del DOM**. Antes de escribir código, distingue qué parte pertenece al modelo de datos (variables/objetos), qué reglas deciden qué rama ejecutar y cómo se refleja ese estado en la interfaz. En este módulo aplicas exactamente ese principio al trabajar con **Ciencias de la Computación: mapa de especializaciones**.
+
 ### Tema 1: Sistemas, arquitectura y sistemas operativos · Avanzado · 60 min
 
 <details open>

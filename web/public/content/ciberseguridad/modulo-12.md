@@ -12,6 +12,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Dónde viven los logs, Event IDs clave y caza de ataques con tuberías**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Logs y telemetría (Blue Team): el diario del sistema Linux y Windows**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La ciberseguridad analiza la tríada **Confidencialidad, Integridad y Disponibilidad (CIA)** desde la mentalidad de superficie de ataque y modelo de amenazas. Toda práctica defensiva u ofensiva ética exige entornos aislados, evidencia reproducible y mitigaciones verificables sobre configuraciones reales. En este módulo aplicas exactamente ese principio al trabajar con **Logs y telemetría (Blue Team): el diario del sistema Linux y Windows**.
+
 ### Tema 1: Dónde viven los logs, Event IDs clave y caza de ataques con tuberías · Avanzado · 45 min
 
 <details open>

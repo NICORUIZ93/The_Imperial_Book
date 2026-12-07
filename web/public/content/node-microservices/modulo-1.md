@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Estructura por capas y validación estricta de entrada (DTOs)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **APIs estructuradas con Express/NestJS, validación y DTOs**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En microservicios con Node.js, la ligereza del proceso facilita escalar horizontalmente, pero exige disciplina estricta en **contratos de API**, correlación distribuida (`trace_id`), propagación de *timeouts* con `AbortController` y manejo elegante de apagado (*graceful shutdown*) para no cortar peticiones en vuelo. En este módulo aplicas exactamente ese principio al trabajar con **APIs estructuradas con Express/NestJS, validación y DTOs**.
+
 ### Tema 1: Estructura por capas y validación estricta de entrada (DTOs) · Intermedio · 50 min
 
 <details open>

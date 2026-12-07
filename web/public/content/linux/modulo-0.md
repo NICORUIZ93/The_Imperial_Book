@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Qué es la terminal y cómo saber siempre dónde estás (pwd, ls, cd)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tu primer contacto con la terminal Linux: sin miedo a la pantalla negra**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En sistemas tipo UNIX/Linux, «todo se comporta como un archivo» o flujo de bytes (archivos regulares, dispositivos, sockets, tuberías). Los permisos (`rwx` para usuario, grupo y otros), las variables de entorno y la redirección `stdin`/`stdout`/`stderr` permiten componer herramientas pequeñas y predecibles. En este módulo aplicas exactamente ese principio al trabajar con **Tu primer contacto con la terminal Linux: sin miedo a la pantalla negra**.
+
 ### Tema 1: Qué es la terminal y cómo saber siempre dónde estás (pwd, ls, cd) · Básico · 35 min
 
 <details open>

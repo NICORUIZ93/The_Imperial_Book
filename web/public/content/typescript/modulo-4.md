@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Partial, Required, Pick, Omit y Readonly aplicados a DTOs reales**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Utility Types y Mapped Types: transformar tipos sin repetir código**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+TypeScript añade un sistema de **tipos estructurales en tiempo de compilación** encima de JavaScript (se borra por completo al transpilar a JS). Dos tipos son compatibles si comparten la misma forma estructural; usar uniones discriminadas, genéricos y `unknown` traslada errores de producción al editor antes de ejecutar una línea. En este módulo aplicas exactamente ese principio al trabajar con **Utility Types y Mapped Types: transformar tipos sin repetir código**.
+
 ### Tema 1: Partial, Required, Pick, Omit y Readonly aplicados a DTOs reales · Intermedio · 45 min
 
 <details open>

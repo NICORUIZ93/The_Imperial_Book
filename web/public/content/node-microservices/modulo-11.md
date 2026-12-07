@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Transactional Outbox en Node: eliminar el problema de escritura dual**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Mensajería avanzada: Outbox, consumidores idempotentes, Sagas y CQRS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En microservicios con Node.js, la ligereza del proceso facilita escalar horizontalmente, pero exige disciplina estricta en **contratos de API**, correlación distribuida (`trace_id`), propagación de *timeouts* con `AbortController` y manejo elegante de apagado (*graceful shutdown*) para no cortar peticiones en vuelo. En este módulo aplicas exactamente ese principio al trabajar con **Mensajería avanzada: Outbox, consumidores idempotentes, Sagas y CQRS**.
+
 ### Tema 1: Transactional Outbox en Node: eliminar el problema de escritura dual · Avanzado · 50 min
 
 <details open>

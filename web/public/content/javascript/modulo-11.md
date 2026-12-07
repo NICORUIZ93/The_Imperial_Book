@@ -9,6 +9,9 @@ Una aplicación no está terminada cuando muestra datos. En producción recibe e
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Datos no confiables y seguridad en el navegador**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **JavaScript en producción — seguridad, memoria y compatibilidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+JavaScript es un lenguaje de **un solo hilo de ejecución** apoyado en un **Event Loop**, Call Stack, Web APIs y colas de microtareas (Promises) y macrotareas (`setTimeout`). Los objetos se enlazan por cadena de prototipos, las funciones forman clausuras (*closures*) sobre su ámbito léxico y nunca debes bloquear el hilo principal con cómputo síncrono pesado. En este módulo aplicas exactamente ese principio al trabajar con **JavaScript en producción — seguridad, memoria y compatibilidad**.
+
 ### Tema 1: Datos no confiables y seguridad en el navegador · Avanzado · 45 min
 
 <details open>

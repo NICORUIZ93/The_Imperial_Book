@@ -7,6 +7,9 @@ Casi ningún sistema real es lineal. Aquí deduces cómo reemplazar una curva po
 #### Problema de apertura
 Un levitador magnético o un péndulo invertido tiene términos con \(\sin\theta\) o \(1/x^2\), por lo que no admite función de transferencia global. ¿Cómo obtienes un modelo lineal válido cerca del punto de operación?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Linealización**.
+
 ### Tema 1: La recta tangente como modelo
 
 Para una función de una variable, la aproximación de Taylor de primer orden alrededor de \(x_0\) es

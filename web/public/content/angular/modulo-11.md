@@ -9,6 +9,9 @@ Cada tema verifica su garantía con la API real correspondiente: `renderApplicat
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Server-Side Rendering**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Performance, SSR y zoneless**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Angular organiza la aplicación mediante un árbol de componentes *standalone*, **inyección de dependencias jerárquica** y reactividad explícita basada en **Signals** y RxJS. La detección de cambios actualiza el DOM de forma granular cuando cambian las señales leídas en la plantilla, evitando ciclos innecesarios si mantienes el estado predecible e inmutable. En este módulo aplicas exactamente ese principio al trabajar con **Performance, SSR y zoneless**.
+
 ### Tema 1: Server-Side Rendering · Avanzado · 40 min
 
 <details open>

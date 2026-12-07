@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Las 4 métricas DORA: velocidad y estabilidad como sistema único**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Métricas DORA, auditoría de pipelines y optimización continua**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Integración Continua (CI) y Entrega/Despliegue Continuo (CD) automatizan compilación, pruebas y empaquetado de artefactos **inmutables** ante cada cambio de código. El principio clave es «construir una sola vez, promover el mismo artefacto» entre entornos cambiando únicamente configuración externa e inyectando secretos de forma segura. En este módulo aplicas exactamente ese principio al trabajar con **Métricas DORA, auditoría de pipelines y optimización continua**.
+
 ### Tema 1: Las 4 métricas DORA: velocidad y estabilidad como sistema único · Avanzado · 40 min
 
 <details open>

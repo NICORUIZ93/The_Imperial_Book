@@ -8,7 +8,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Leyes de Kirchhoff**.
+
 ### Tema 1: Ley de corrientes (LKC) desde la conservación de la carga · Básico · 25 min
+
+**Fundamento teórico:** En **Ley de corrientes (LKC) desde la conservación de la carga**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 #### Problema de apertura
 Un circuito tiene dos fuentes en lazos distintos y no puede reducirse a serie ni paralelo. ¿Qué dos leyes físicas garantizan resolver cualquier red?
@@ -21,6 +26,8 @@ Un nodo es un punto de unión sin capacidad de almacenar carga. Por conservació
 
 ### Tema 2: Ley de voltajes (LKV) desde la conservación de la energía · Básico · 25 min
 
+**Fundamento teórico:** En **Ley de voltajes (LKV) desde la conservación de la energía**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
+
 El voltaje es energía por unidad de carga. Si una carga da una vuelta completa por cualquier lazo cerrado y regresa al mismo punto de partida, el cambio neto de energía potencial eléctrica es cero:
 
 \[
@@ -28,6 +35,8 @@ El voltaje es energía por unidad de carga. Si una carga da una vuelta completa 
 \]
 
 ### Tema 3: Aplicar LKC y LKV con signos sin errores · Básico · 30 min
+
+**Fundamento teórico:** En **Aplicar LKC y LKV con signos sin errores**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 **Regla infalible para LKV:** elige un sentido de recorrido (horario). Si al atravesar un elemento pasas de **\(-\) a \(+\)** (subida de potencial), anota **\(+v\)**; si pasas de **\(+\) a \(-\)** (caída de potencial), anota **\(-v\)**.
 

@@ -7,7 +7,12 @@ Vas a obtener funciones de transferencia de sistemas mecánicos, eléctricos, t�
 #### Problema de apertura
 Un servo motor mueve un brazo robótico a través de una caja reductora de relación \(N\). ¿Cómo se refleja la inercia de la carga en el eje del motor cuando diseñas el lazo eléctrico?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Modelado de sistemas físicos**.
+
 ### Tema 1: Mecánico de traslación
+
+**Fundamento teórico:** En **Mecánico de traslación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Para una masa \(m\) sobre un resorte \(k\) y un amortiguador \(b\), la segunda ley de Newton da
 
@@ -57,6 +62,8 @@ Para \(m=2\,\text{kg}\), \(b=4\,\text{N·s/m}\), \(k=20\,\text{N/m}\), halla \(\
 </details>
 
 ### Tema 2: Mecánico de rotación
+
+**Fundamento teórico:** En **Mecánico de rotación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Para un eje con inercia \(J\), fricción viscosa \(b\) y resorte torsional \(k\):
 
@@ -155,6 +162,8 @@ Sin fricción, la única limitación es la contraelectromotriz; la velocidad de 
 </details>
 
 ### Tema 4: Sistemas térmicos e hidráulicos
+
+**Fundamento teórico:** En **Sistemas térmicos e hidráulicos**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 **Térmico.** Balance de energía: calor que entra menos calor que sale.
 

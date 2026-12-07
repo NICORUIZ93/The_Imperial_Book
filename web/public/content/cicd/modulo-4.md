@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Secret Scanning (Gitleaks) y Push Protection antes de llegar al historial**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **DevSecOps en el pipeline: secretos, SCA, SAST y seguridad de la cadena de suministro**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Integración Continua (CI) y Entrega/Despliegue Continuo (CD) automatizan compilación, pruebas y empaquetado de artefactos **inmutables** ante cada cambio de código. El principio clave es «construir una sola vez, promover el mismo artefacto» entre entornos cambiando únicamente configuración externa e inyectando secretos de forma segura. En este módulo aplicas exactamente ese principio al trabajar con **DevSecOps en el pipeline: secretos, SCA, SAST y seguridad de la cadena de suministro**.
+
 ### Tema 1: Secret Scanning (Gitleaks) y Push Protection antes de llegar al historial · Intermedio · 40 min
 
 <details open>

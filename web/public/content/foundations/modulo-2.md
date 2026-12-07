@@ -28,6 +28,9 @@ Al terminar este módulo podrás:
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Elegir estructuras según las operaciones**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Estructuras de datos, algoritmos y complejidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En programación e ingeniería web, cada instrucción manipula **datos en memoria**, **flujo de control** o **estado del DOM**. Antes de escribir código, distingue qué parte pertenece al modelo de datos (variables/objetos), qué reglas deciden qué rama ejecutar y cómo se refleja ese estado en la interfaz. En este módulo aplicas exactamente ese principio al trabajar con **Estructuras de datos, algoritmos y complejidad**.
+
 ### Tema 1: Elegir estructuras según las operaciones · Básico · 50 min
 
 <details open>

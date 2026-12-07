@@ -9,6 +9,9 @@ Los ejemplos son laboratorios locales. Las claves de firma y de sesión se leen 
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Hashing de contraseñas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Autenticación y autorización**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Node.js ejecuta JavaScript fuera del navegador sobre V8 y **libuv**, delegando I/O de red y disco de forma asíncrona no bloqueante. Su modelo brilla en aplicaciones intensivas en entrada/salida siempre que respetes el Event Loop, propagues errores en promesas/streams y gestiones correctamente la contrapresión (*backpressure*). En este módulo aplicas exactamente ese principio al trabajar con **Autenticación y autorización**.
+
 ### Tema 1: Hashing de contraseñas · Avanzado · 45 min
 
 <details open>

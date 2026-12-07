@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **ServiceAccounts dedicados y RBAC (Role + RoleBinding) de mínimo privilegio**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad en Kubernetes: ServiceAccounts, RBAC y Pod Security Standards**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Kubernetes funciona bajo un **bucle de reconciliación declarativo**: tú defines el estado deseado en manifiestos YAML (réplicas, sondas de salud, recursos) y los controladores observan continuamente el estado real del clúster para converger hacia él. Los Pods son efímeros por diseño; la estabilidad reside en Services, Deployments y probes bien configuradas. En este módulo aplicas exactamente ese principio al trabajar con **Seguridad en Kubernetes: ServiceAccounts, RBAC y Pod Security Standards**.
+
 ### Tema 1: ServiceAccounts dedicados y RBAC (Role + RoleBinding) de mínimo privilegio · Intermedio · 40 min
 
 <details open>

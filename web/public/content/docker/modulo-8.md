@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Correr sin root, eliminar capabilities (--cap-drop=ALL) y --read-only**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Seguridad en contenedores: usuario non-root, capabilities, solo lectura y escaneo**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Un contenedor no es una máquina virtual completa: es un proceso aislado del kernel Linux mediante **namespaces** (visibilidad de procesos, red, archivos) y **cgroups** (límites de CPU y memoria), construido desde un sistema de archivos por **capas inmutables en caché**. Ordenar capas de menor a mayor frecuencia de cambio y usar imágenes mínimas define calidad y seguridad. En este módulo aplicas exactamente ese principio al trabajar con **Seguridad en contenedores: usuario non-root, capabilities, solo lectura y escaneo**.
+
 ### Tema 1: Correr sin root, eliminar capabilities (--cap-drop=ALL) y --read-only · Avanzado · 50 min
 
 <details open>

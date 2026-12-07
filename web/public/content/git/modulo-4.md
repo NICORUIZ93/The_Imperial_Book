@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Rebase vs Merge: cuándo preferir historia lineal**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Git no guarda diferencias entre archivos como parches sueltos: guarda **instantáneas completas (snapshots)** enlazadas mediante hashes SHA-1/SHA-256 en un grafo acíclico dirigido (DAG). Una rama no es una carpeta copiada, sino un **puntero móvil** hacia un commit concreto, lo que explica por qué crear ramas o moverse entre ellas es instantáneo. En este módulo aplicas exactamente ese principio al trabajar con **Rebase limpio, rebase interactivo y la regla de oro de no reescribir historia pública**.
+
 ### Tema 1: Rebase vs Merge: cuándo preferir historia lineal · Intermedio · 45 min
 
 <details open>

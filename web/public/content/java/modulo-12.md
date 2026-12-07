@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Anatomía de un test JUnit 5: Arrange-Act-Assert y ciclo de vida**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Java combina tipado estático fuerte con compilación a bytecode ejecutado sobre la **JVM** (gestión automática de memoria Heap/Stack y recolección de basura). Los tipos primitivos viven por valor, mientras que las variables de objeto almacenan referencias; diseñar con interfaces, inmutabilidad y manejo explícito de excepciones previene fallos en tiempo de ejecución. En este módulo aplicas exactamente ese principio al trabajar con **Testing automatizado con JUnit 5, Mockito y pruebas parametrizadas**.
+
 ### Tema 1: Anatomía de un test JUnit 5: Arrange-Act-Assert y ciclo de vida · Básico · 45 min
 
 <details open>

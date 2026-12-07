@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **data class: igualdad por valor, toString y copy() gratis**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Clases, data class, object y diseño de modelos de dominio**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Kotlin distingue en el propio sistema de tipos entre referencias anulables (`T?`) y no anulables (`T`), eliminando gran parte de los `NullPointerException` en compilación. Las funciones de orden superior, clases de datos (`data class`), `sealed class` y **corrutinas** permiten modelar estados exhaustivos y asincronía secuencial sin bloquear hilos. En este módulo aplicas exactamente ese principio al trabajar con **Clases, data class, object y diseño de modelos de dominio**.
+
 ### Tema 1: data class: igualdad por valor, toString y copy() gratis · Básico · 40 min
 
 <details open>

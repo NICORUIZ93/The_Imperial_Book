@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Point-to-Point (Cola de tareas) y Competing Consumers para escalar trabajo**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Patrones base de comunicación: Point-to-Point, Pub/Sub y Competing Consumers**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Los sistemas de mensajería asíncrona desacoplan productores y consumidores en el tiempo y en capacidad de carga mediante colas o *topics* persistentes. En entornos distribuidos la red falla y reintenta: por eso la garantía realista suele ser **at-least-once**, haciendo obligatoria la **idempotencia** en los consumidores y el uso de *Dead Letter Queues*. En este módulo aplicas exactamente ese principio al trabajar con **Patrones base de comunicación: Point-to-Point, Pub/Sub y Competing Consumers**.
+
 ### Tema 1: Point-to-Point (Cola de tareas) y Competing Consumers para escalar trabajo · Básico · 40 min
 
 <details open>

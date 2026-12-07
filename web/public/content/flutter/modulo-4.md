@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Navigator básico frente a rutas declarativas con go_router**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Navegación moderna con Navigator y go_router**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Flutter dibuja cada píxel directamente sobre el motor gráfico (Impeller/Skia) a partir de un árbol inmutable de **Widgets** ligero, respaldado por árboles de `Element` y `RenderObject` que reutilizan la geometría cuando cambia el estado. Mantener el método `build()` puro y rápido garantiza animaciones constantes a 60/120 FPS. En este módulo aplicas exactamente ese principio al trabajar con **Navegación moderna con Navigator y go_router**.
+
 ### Tema 1: Navigator básico frente a rutas declarativas con go_router · Básico · 45 min
 
 <details open>

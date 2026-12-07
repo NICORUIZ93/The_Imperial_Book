@@ -8,7 +8,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Una señal representa la evolución de una magnitud física y un sistema LTI se caracteriza por completo mediante su **respuesta al impulso** \(h(t)\) en el tiempo (convolución) o su **función de transferencia / respuesta en frecuencia** \(H(s), H(j\omega)\) en el dominio transformado, donde las ecuaciones diferenciales se vuelven productos algebraicos. En este módulo aplicas exactamente ese principio al trabajar con **Transformada de Fourier**.
+
 ### Tema 1: Del tiempo al espectro y relación s = jω · Integración · 35 min
+
+**Fundamento teórico:** La Transformada de Fourier \(X(j\omega) = \int_{-\infty}^\infty x(t)e^{-j\omega t}\,dt\) extiende la serie de Fourier a señales no periódicas haciendo tender el periodo \(T_0\to\infty\), de modo que el espectro discreto se vuelve continuo. Coincide exactamente con la Transformada de Laplace bilateral evaluada sobre el eje imaginario \(s = j\omega\), siempre que dicho eje pertenezca a la ROC de \(X(s)\).
 
 #### Problema de apertura
 ¿Cómo analizas el espectro de frecuencias de un pulso único que nunca se repite?

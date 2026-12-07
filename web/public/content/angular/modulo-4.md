@@ -9,6 +9,9 @@ Cada tema verifica su garantía con navegación real (`RouterTestingHarness` ofi
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Router config con rutas standalone**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Routing y navegación**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Angular organiza la aplicación mediante un árbol de componentes *standalone*, **inyección de dependencias jerárquica** y reactividad explícita basada en **Signals** y RxJS. La detección de cambios actualiza el DOM de forma granular cuando cambian las señales leídas en la plantilla, evitando ciclos innecesarios si mantienes el estado predecible e inmutable. En este módulo aplicas exactamente ese principio al trabajar con **Routing y navegación**.
+
 ### Tema 1: Router config con rutas standalone · Intermedio · 25 min
 
 <details open>

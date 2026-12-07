@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Tu primer saludo en 3 líneas con fun main()**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tu primer programa en Kotlin: hablar con la computadora sin rodeos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Kotlin distingue en el propio sistema de tipos entre referencias anulables (`T?`) y no anulables (`T`), eliminando gran parte de los `NullPointerException` en compilación. Las funciones de orden superior, clases de datos (`data class`), `sealed class` y **corrutinas** permiten modelar estados exhaustivos y asincronía secuencial sin bloquear hilos. En este módulo aplicas exactamente ese principio al trabajar con **Tu primer programa en Kotlin: hablar con la computadora sin rodeos**.
+
 ### Tema 1: Tu primer saludo en 3 líneas con fun main() · Básico · 35 min
 
 <details open>

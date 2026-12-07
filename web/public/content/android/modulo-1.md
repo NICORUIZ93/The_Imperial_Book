@@ -9,6 +9,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Composables y recomposición**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Jetpack Compose: UI declarativa**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Una aplicación Android responde a eventos del sistema con un **ciclo de vida estricto** (`onCreate`, `onStart`, `onResume`, `onPause`, `onStop`, `onDestroy`) donde el sistema operativo puede destruir y recrear pantallas ante rotaciones o falta de memoria. Separar la UI (Compose/Activity) del estado persistente (`ViewModel` + `StateFlow`) y ejecutar I/O fuera del hilo `Main` garantiza fluidez y estabilidad. En este módulo aplicas exactamente ese principio al trabajar con **Jetpack Compose: UI declarativa**.
+
 ### Tema 1: Composables y recomposición · Básico · 45 min
 
 <details open>

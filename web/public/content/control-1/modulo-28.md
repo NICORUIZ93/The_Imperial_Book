@@ -7,7 +7,12 @@ Seis puntos de frecuencia, Nyquist, compensación, estado y método algebraico. 
 #### Problema de apertura
 Estás frente al examen final completo: debes diagnosticar primero estabilidad en frecuencia, luego compensar márgenes y finalmente verificar controlabilidad y observador en espacio de estados.
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Simulacro de examen final**.
+
 ### Tema 1: Bloque A — Frecuencia, Nyquist y compensación
+
+**Fundamento teórico:** En **Bloque A — Frecuencia, Nyquist y compensación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 #### Ejercicio 1 (Nivel 3 · Tipo Parcial)
 

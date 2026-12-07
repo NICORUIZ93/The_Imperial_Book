@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Ejecutar la tubería local completa de extremo a extremo (calidad -> secretos -> empaquetado -> smoke)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final master CI/CD: auditoría y verificación integral de aurora-ci**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Integración Continua (CI) y Entrega/Despliegue Continuo (CD) automatizan compilación, pruebas y empaquetado de artefactos **inmutables** ante cada cambio de código. El principio clave es «construir una sola vez, promover el mismo artefacto» entre entornos cambiando únicamente configuración externa e inyectando secretos de forma segura. En este módulo aplicas exactamente ese principio al trabajar con **Proyecto final master CI/CD: auditoría y verificación integral de aurora-ci**.
+
 ### Tema 1: Ejecutar la tubería local completa de extremo a extremo (calidad -> secretos -> empaquetado -> smoke) · Avanzado · 40 min
 
 <details open>

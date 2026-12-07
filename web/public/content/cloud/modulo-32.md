@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **De cloud local a un proveedor cloud real**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **DevOps y este curso — del laboratorio a la nube**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La arquitectura en la nube se apoya en el modelo de **responsabilidad compartida**, elasticidad bajo demanda, aislamiento de redes (VPC, subredes públicas/privadas) y control de identidad bajo el principio de **mínimo privilegio (IAM)**. Cada decisión técnica impacta directamente en disponibilidad, superficie de ataque y costo operativo. En este módulo aplicas exactamente ese principio al trabajar con **DevOps y este curso — del laboratorio a la nube**.
+
 ### Tema 1: De cloud local a un proveedor cloud real · Avanzado · 20 min
 
 <details open>

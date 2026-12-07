@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Firewall en Linux (ufw y nftables): política «denegar todo por defecto»**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Hardening de servidores Linux: firewall (ufw/nftables), fail2ban y auditoría**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En sistemas tipo UNIX/Linux, «todo se comporta como un archivo» o flujo de bytes (archivos regulares, dispositivos, sockets, tuberías). Los permisos (`rwx` para usuario, grupo y otros), las variables de entorno y la redirección `stdin`/`stdout`/`stderr` permiten componer herramientas pequeñas y predecibles. En este módulo aplicas exactamente ese principio al trabajar con **Hardening de servidores Linux: firewall (ufw/nftables), fail2ban y auditoría**.
+
 ### Tema 1: Firewall en Linux (ufw y nftables): política «denegar todo por defecto» · Avanzado · 40 min
 
 <details open>

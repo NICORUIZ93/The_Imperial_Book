@@ -21,6 +21,9 @@ variables, condiciones, bucles, métodos y mapas (Módulo 1). Comprueba `java --
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **De una URL al servidor: red, DNS, IP y puertos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Fundamentos de web, redes y accesibilidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En programación e ingeniería web, cada instrucción manipula **datos en memoria**, **flujo de control** o **estado del DOM**. Antes de escribir código, distingue qué parte pertenece al modelo de datos (variables/objetos), qué reglas deciden qué rama ejecutar y cómo se refleja ese estado en la interfaz. En este módulo aplicas exactamente ese principio al trabajar con **Fundamentos de web, redes y accesibilidad**.
+
 ### Tema 1: De una URL al servidor: red, DNS, IP y puertos · Básico · 50 min
 
 <details open>

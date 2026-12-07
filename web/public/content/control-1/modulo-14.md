@@ -7,7 +7,12 @@ Vas a deducir la fórmula del error con el teorema del valor final, clasificar s
 #### Problema de apertura
 Un radar debe seguir un avión que se mueve a velocidad constante sin acumular error de seguimiento infinito. ¿Cuántos integradores puros como mínimo necesita el lazo abierto \(G(s)H(s)\)?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Error en estado estacionario**.
+
 ### Tema 1: Fórmula general del error
+
+**Fundamento teórico:** En **Fórmula general del error**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Con realimentación unitaria, el error es \(E(s)=R(s)-Y(s)\). Como \(Y=GE\),
 

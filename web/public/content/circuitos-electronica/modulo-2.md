@@ -8,7 +8,12 @@
 
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
+#### Marco teórico y modelo mental
+Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Resistencias en serie y divisor de voltaje**.
+
 ### Tema 1: Por qué en serie la corriente es la misma · Básico · 20 min
+
+**Fundamento teórico:** Dos o más elementos están en **serie** únicamente si comparten un nodo exclusivo sin ninguna tercera rama conectada en medio. Por conservación de carga (LKC en ese nodo interno), toda la carga que sale de un elemento entra íntegramente al siguiente, garantizando que compartan exactamente la misma corriente \(i\).
 
 #### Problema de apertura
 Tienes una fuente de \(12\,\text{V}\) pero tu sensor solo soporta \(8\,\text{V}\). ¿Cómo divides exactamente el voltaje usando dos resistores en serie?
@@ -16,6 +21,8 @@ Tienes una fuente de \(12\,\text{V}\) pero tu sensor solo soporta \(8\,\text{V}\
 Dos elementos están en **serie** cuando comparten un único nodo y no hay ningún otro cable conectado a ese nodo intermedio. Como la carga eléctrica no puede acumularse ni desaparecer en un nodo (conservación de la carga), toda carga que sale del primer elemento entra al segundo: **la corriente \(I\) es idéntica en todos los elementos en serie**.
 
 ### Tema 2: Resistencia equivalente en serie deducida · Básico · 25 min
+
+**Fundamento teórico:** En **Resistencia equivalente en serie deducida**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 Aplicando la Ley de Ohm a cada resistor en serie, la suma de las caídas de voltaje debe igualar al voltaje total \(V_i\) entregado por la fuente:
 
@@ -33,6 +40,8 @@ Para que un solo resistor equivalente \(R_{\text{eq}}\) absorba la misma corrien
 \]
 
 ### Tema 3: Divisor de voltaje deducido · Básico · 30 min
+
+**Fundamento teórico:** En **Divisor de voltaje deducido**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 En dos resistores en serie \(R_1\) y \(R_2\) alimentados por \(V_i\), la corriente única es \(I = \frac{V_i}{R_1 + R_2}\). Por Ley de Ohm, el voltaje sobre \(R_2\) vale:
 

@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Comparativa práctica: Recreate, Rolling, Blue-Green y Canary**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Integración Continua (CI) y Entrega/Despliegue Continuo (CD) automatizan compilación, pruebas y empaquetado de artefactos **inmutables** ante cada cambio de código. El principio clave es «construir una sola vez, promover el mismo artefacto» entre entornos cambiando únicamente configuración externa e inyectando secretos de forma segura. En este módulo aplicas exactamente ese principio al trabajar con **Despliegues sin caídas: Rolling, Blue-Green, Canary y rollback automático**.
+
 ### Tema 1: Comparativa práctica: Recreate, Rolling, Blue-Green y Canary · Intermedio · 40 min
 
 <details open>

@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Por qué for_each supera a count al gestionar listas de recursos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Bucles declarativos: for_each vs count, expresiones for y bloques dynamic**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+La Infraestructura como Código (IaC) sustituye clics manuales irreproducibles por definiciones versionables, revisables e **idempotentes** respaldadas por un archivo de estado (`state`). El ciclo `plan → review → apply` permite predecir exactamente qué recursos se crearán, modificarán o destruirán antes de tocar producción. En este módulo aplicas exactamente ese principio al trabajar con **Bucles declarativos: for_each vs count, expresiones for y bloques dynamic**.
+
 ### Tema 1: Por qué for_each supera a count al gestionar listas de recursos · Intermedio · 40 min
 
 <details open>

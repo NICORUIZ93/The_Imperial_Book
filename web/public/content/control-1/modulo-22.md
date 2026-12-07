@@ -7,7 +7,12 @@ Un examen de práctica de siete puntos y el formulario mínimo para resolverlo. 
 #### Problema de apertura
 Tienes 60 minutos para resolver una batería representativa de los primeros bloques del curso sin consultar apuntes paso a paso, identificando tus propios cuellos de botella.
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Simulacro y formulario**.
+
 ### Tema 1: Simulacro con solución
+
+**Fundamento teórico:** En **Simulacro con solución**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 

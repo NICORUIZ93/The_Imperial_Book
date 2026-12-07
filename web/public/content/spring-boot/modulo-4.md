@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **JpaRepository, consultas derivadas y open-in-view: false**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Spring Data JPA: repositorios, paginación y solución al problema N+1**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Spring Boot construye un **Contenedor de Inversión de Control (IoC)** que instancia y conecta tus *beans* mediante inyección de dependencias, envueltos por proxies dinámicos (AOP) para manejar transacciones (`@Transactional`), seguridad y persistencia JPA. Entender el ciclo de vida del bean, la frontera transaccional y la separación Controlador → Servicio → Repositorio evita fugas y acoplamiento. En este módulo aplicas exactamente ese principio al trabajar con **Spring Data JPA: repositorios, paginación y solución al problema N+1**.
+
 ### Tema 1: JpaRepository, consultas derivadas y open-in-view: false · Intermedio · 45 min
 
 <details open>

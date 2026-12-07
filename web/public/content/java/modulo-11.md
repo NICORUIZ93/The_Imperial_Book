@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Estructura estándar de proyecto y build.gradle.kts desde cero**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Builds profesionales con Gradle Kotlin DSL y Maven**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Java combina tipado estático fuerte con compilación a bytecode ejecutado sobre la **JVM** (gestión automática de memoria Heap/Stack y recolección de basura). Los tipos primitivos viven por valor, mientras que las variables de objeto almacenan referencias; diseñar con interfaces, inmutabilidad y manejo explícito de excepciones previene fallos en tiempo de ejecución. En este módulo aplicas exactamente ese principio al trabajar con **Builds profesionales con Gradle Kotlin DSL y Maven**.
+
 ### Tema 1: Estructura estándar de proyecto y build.gradle.kts desde cero · Básico · 50 min
 
 <details open>

@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Definir SLIs centrados en el usuario y SLOs realistas (nunca 100 %)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **SLIs, SLOs, Error Budgets y alertas accionables sin fatiga**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Monitorear dice si algo está caído; **observar** permite explicar *por qué* ocurre un comportamiento inédito combinando los tres pilares: **métricas** (agregados numéricos y percentiles p95/p99), **logs estructurados** (eventos discretos con contexto JSON) y **trazas distribuidas** (recorrido completo de una petición). En este módulo aplicas exactamente ese principio al trabajar con **SLIs, SLOs, Error Budgets y alertas accionables sin fatiga**.
+
 ### Tema 1: Definir SLIs centrados en el usuario y SLOs realistas (nunca 100 %) · Intermedio · 40 min
 
 <details open>

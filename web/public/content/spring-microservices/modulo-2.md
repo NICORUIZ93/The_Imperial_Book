@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Por qué los entornos E2E compartidos fallan y cómo diseñar la pirámide distribuida**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Testing de microservicios: MockMvc, Testcontainers y Pact**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Pasar de un monolito a microservicios intercambia llamadas en memoria por **llamadas de red no confiables** con latencia variable y fallos parciales. Por ello cada servicio debe ser dueño exclusivo de sus datos, protegerse con *timeouts*, *circuit breakers* y consistencia eventual (Sagas/Outbox) en lugar de transacciones distribuidas bloqueantes. En este módulo aplicas exactamente ese principio al trabajar con **Testing de microservicios: MockMvc, Testcontainers y Pact**.
+
 ### Tema 1: Por qué los entornos E2E compartidos fallan y cómo diseñar la pirámide distribuida · Intermedio · 45 min
 
 <details open>

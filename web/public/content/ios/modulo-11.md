@@ -22,6 +22,9 @@ Este módulo recorre ese camino con la app de reparto.
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Versiones, número de compilación y entornos con `.xcconfig`**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Publicación en App Store**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En iOS, Swift combina seguridad de tipos, semántica de **valor (`struct`/`enum`) frente a referencia (`class`)** y gestión automática de memoria por conteo de referencias (**ARC**). Todo cambio visual debe ejecutarse en el hilo principal (`MainActor`), evitando ciclos de retención mediante referencias `[weak self]` en cierres asíncronos. En este módulo aplicas exactamente ese principio al trabajar con **Publicación en App Store**.
+
 ### Tema 1: Versiones, número de compilación y entornos con `.xcconfig` · Intermedio · 45 min
 
 <details open>

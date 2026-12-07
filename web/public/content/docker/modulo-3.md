@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Por qué el disco del contenedor es efímero y cómo crear un volumen nombrado**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Un contenedor no es una máquina virtual completa: es un proceso aislado del kernel Linux mediante **namespaces** (visibilidad de procesos, red, archivos) y **cgroups** (límites de CPU y memoria), construido desde un sistema de archivos por **capas inmutables en caché**. Ordenar capas de menor a mayor frecuencia de cambio y usar imágenes mínimas define calidad y seguridad. En este módulo aplicas exactamente ese principio al trabajar con **Persistencia de datos: volúmenes nombrados, bind mounts y tmpfs**.
+
 ### Tema 1: Por qué el disco del contenedor es efímero y cómo crear un volumen nombrado · Intermedio · 40 min
 
 <details open>

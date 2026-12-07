@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Consumir APIs externas con RestClient moderno y timeouts reales**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Clientes HTTP (RestClient), timeouts, reintentos y caché Redis**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Spring Boot construye un **Contenedor de Inversión de Control (IoC)** que instancia y conecta tus *beans* mediante inyección de dependencias, envueltos por proxies dinámicos (AOP) para manejar transacciones (`@Transactional`), seguridad y persistencia JPA. Entender el ciclo de vida del bean, la frontera transaccional y la separación Controlador → Servicio → Repositorio evita fugas y acoplamiento. En este módulo aplicas exactamente ese principio al trabajar con **Clientes HTTP (RestClient), timeouts, reintentos y caché Redis**.
+
 ### Tema 1: Consumir APIs externas con RestClient moderno y timeouts reales · Intermedio · 45 min
 
 <details open>

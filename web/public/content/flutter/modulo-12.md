@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Permisos de ubicación responsables y modelo de coordenadas**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Flutter dibuja cada píxel directamente sobre el motor gráfico (Impeller/Skia) a partir de un árbol inmutable de **Widgets** ligero, respaldado por árboles de `Element` y `RenderObject` que reutilizan la geometría cuando cambia el estado. Mantener el método `build()` puro y rápido garantiza animaciones constantes a 60/120 FPS. En este módulo aplicas exactamente ese principio al trabajar con **Mapas interactivos (flutter_map), permisos GPS y tiempo real con WebSockets**.
+
 ### Tema 1: Permisos de ubicación responsables y modelo de coordenadas · Avanzado · 45 min
 
 <details open>

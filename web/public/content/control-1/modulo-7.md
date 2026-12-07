@@ -7,7 +7,12 @@ Vas a obtener funciones de transferencia de circuitos con impedancias en \(s\) y
 #### Problema de apertura
 En un controlador analógico implementado con un op-amp inversor, conectas una resistencia en serie con un condensador en la realimentación. ¿Qué acción de control (P, I, D o PI) acabas de construir físicamente?
 
+#### Marco teórico y modelo mental
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Circuitos y amplificadores operacionales**.
+
 ### Tema 1: Impedancias de resistencia, bobina y condensador en \(s\)
+
+**Fundamento teórico:** En **Impedancias de resistencia, bobina y condensador en \(s\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Las leyes en el tiempo son
 
@@ -37,6 +42,8 @@ Z_R = R, \qquad Z_L = sL, \qquad Z_C = \frac{1}{sC}
 **Comprobación física.** En continua (\(s=0\)), el inductor es un cortocircuito (\(Z_L=0\)) y el condensador un circuito abierto (\(Z_C\to\infty\)). En alta frecuencia ocurre al revés. Si tu resultado no cumple esos límites, está mal.
 
 ### Tema 2: Divisor de voltaje y circuitos pasivos
+
+**Fundamento teórico:** En **Divisor de voltaje y circuitos pasivos**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Para dos impedancias en serie, la misma corriente las atraviesa:
 
@@ -82,6 +89,8 @@ s &= -\frac{1}{RC} = -1000\,\text{rad/s}
 </details>
 
 ### Tema 3: El op-amp inversor y la tierra virtual
+
+**Fundamento teórico:** En **El op-amp inversor y la tierra virtual**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Un op-amp ideal con realimentación negativa tiene ganancia infinita. Si la salida no satura, la única forma de que la entrada diferencial sea finita es que sea cero:
 

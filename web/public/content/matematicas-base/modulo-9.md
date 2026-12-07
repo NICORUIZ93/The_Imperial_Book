@@ -4,6 +4,9 @@
 
 **Objetivo:** Factorizarás polinomios cuadráticos por factor común, diferencia de cuadrados y descomposición de trinomios.
 
+#### Marco teórico y modelo mental
+Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Factorización de expresiones cuadráticas**.
+
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura

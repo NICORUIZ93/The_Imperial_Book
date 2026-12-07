@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Mono, Flux, operadores reactivos y la regla de oro de no bloquear**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+Spring Boot construye un **Contenedor de Inversión de Control (IoC)** que instancia y conecta tus *beans* mediante inyección de dependencias, envueltos por proxies dinámicos (AOP) para manejar transacciones (`@Transactional`), seguridad y persistencia JPA. Entender el ciclo de vida del bean, la frontera transaccional y la separación Controlador → Servicio → Repositorio evita fugas y acoplamiento. En este módulo aplicas exactamente ese principio al trabajar con **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**.
+
 ### Tema 1: Mono, Flux, operadores reactivos y la regla de oro de no bloquear · Avanzado · 50 min
 
 <details open>

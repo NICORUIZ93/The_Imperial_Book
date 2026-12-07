@@ -7,6 +7,9 @@
 #### Problema de apertura
 Antes de escribir una sola línea de solución sobre **Qué pertenece al API Gateway y qué pertenece a un BFF**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **API Gateway, patrón BFF y políticas de borde en Node**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
 
+#### Marco teórico y modelo mental
+En microservicios con Node.js, la ligereza del proceso facilita escalar horizontalmente, pero exige disciplina estricta en **contratos de API**, correlación distribuida (`trace_id`), propagación de *timeouts* con `AbortController` y manejo elegante de apagado (*graceful shutdown*) para no cortar peticiones en vuelo. En este módulo aplicas exactamente ese principio al trabajar con **API Gateway, patrón BFF y políticas de borde en Node**.
+
 ### Tema 1: Qué pertenece al API Gateway y qué pertenece a un BFF · Avanzado · 45 min
 
 <details open>
