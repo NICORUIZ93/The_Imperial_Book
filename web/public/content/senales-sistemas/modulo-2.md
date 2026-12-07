@@ -1,114 +1,89 @@
-# Módulo 2: Transformada de Laplace: definición integral, tabla y Valor Final
+# Módulo 2: Sistemas y sus propiedades
 
-Deducirás la tabla maestra de Laplace desde la integral y aplicarás con seguridad el Teorema del Valor Final.
+**Vienes de:** [Señales y Sistemas, módulo 1](/curso/senales-sistemas/1).
+**Necesitas:** Funciones ([Matemáticas Base, módulo 6](/curso/matematicas-base/6)).
+**Al terminar podrás:**
+- Demostrar o refutar linealidad, invarianza temporal, causalidad y estabilidad BIBO de cualquier sistema.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Linealidad, invarianza temporal, causalidad y estabilidad BIBO · Básico · 45 min
 
-La Transformada de Laplace convierte derivadas en multiplicaciones por \(s\) y convoluciones en productos algebraicos \(Y(s) = G(s)X(s)\). El **Teorema del Valor Final** \(f(\infty) = \lim_{s\to 0} sF(s)\) solo es válido si **todos los polos de \(sF(s)\) tienen parte real estrictamente negativa**.
+Un sistema \(T\{\cdot\}\) transforma una entrada \(x(t)\) en una salida \(y(t) = T\{x(t)\}\):
+- **Lineal:** cumple **aditividad** y **homogeneidad** juntas: \(T\{a x_1(t) + b x_2(t)\} = a\,T\{x_1(t)\} + b\,T\{x_2(t)\}\). (Observa que \(y(t) = 2x(t) + 3\) **no es lineal** por el desplazamiento \(+3\): si \(x=0\), \(y=3 \neq 0\).)
+- **Invariante en el tiempo (TI):** si retrasar la entrada produce exactamente la salida retrasada: \(T\{x(t - t_0)\} = y(t - t_0)\).
+- **Causal:** \(y(t_0)\) depende solo de \(x(t)\) para \(t \le t_0\) (no ve el futuro).
+- **Estable BIBO:** toda entrada acotada (\(\lvert x(t)\rvert \le M_x < \infty\)) produce una salida acotada (\(\lvert y(t)\rvert \le M_y < \infty\)).
 
-\[
-F(s) = \int_0^{\infty} f(t)e^{-st}\,dt, \qquad \mathcal{L}\{e^{-at}\sin\omega t\} = \frac{\omega}{(s+a)^2 + \omega^2}, \qquad f(\infty) = \lim_{s\to 0} sF(s)
-\]
+![Señales elementales de prueba](/content/figures/senales/senales-elementales.svg)
 
-![Semiplano izquierdo estable en el plano s de Laplace](/content/figures/senales/plano-s-a-plano-z.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Transformada combinada usando desplazamiento en \(s\)
-
-Halla \(\mathcal{L}\{4 - 3e^{-5t} + 2e^{-2t}\sin(3t)\}\).
-
-\[
-\begin{aligned}
-F(s) &= \frac{4}{s} - \frac{3}{s+5} + 2\cdot\frac{3}{(s+2)^2 + 3^2} = \frac{4}{s} - \frac{3}{s+5} + \frac{6}{(s+2)^2 + 9}
-\end{aligned}
-\]
-
-#### Ejemplo 2: Valor final verificando primero los polos
-
-Halla \(y(\infty)\) para \(Y(s) = \frac{12}{s(s^2 + 5s + 4)}\).
-
-\[
-\begin{aligned}
-sY(s) &= \frac{12}{(s+1)(s+4)} \implies \text{polos en } -1,\; -4 < 0 \;(\text{válido}) \\ y(\infty) &= \lim_{s\to 0}\frac{12}{(s+1)(s+4)} = \frac{12}{4} = 3
-\end{aligned}
-\]
-
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Transforma \(t^2 + 5\cos(4t)\).
+![Prueba de linealidad](/content/figures/senales/senales-elementales.svg)
+
+Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{2}{s^3} + \frac{5s}{s^2 + 16}
-\end{aligned}
-\]
+**Lineal:** sí, \(t(ax_1 + bx_2) = a(tx_1) + b(tx_2)\). **No es invariante en el tiempo:** si entramos \(x(t-t_0)\) sale \(t\,x(t-t_0) \neq (t-t_0)x(t-t_0)\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Transforma \(e^{-3t}\cos(4t)\).
+![Sistema cuadrático](/content/figures/senales/senales-elementales.svg)
+
+¿Es lineal el sistema \(y(t) = x^2(t)\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{s + 3}{(s+3)^2 + 16}
-\end{aligned}
-\]
+**No:** \((2x)^2 = 4x^2 \neq 2x^2\) (viola homogeneidad).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-Halla \(y(\infty)\) para \(Y(s) = \frac{10}{s(s + 5)}\).
+![Causalidad](/content/figures/senales/senales-elementales.svg)
+
+Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) son causales.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{Polo de } sY(s) \text{ en } -5 < 0 \implies y(\infty) = \frac{10}{5} = 2
-\end{aligned}
-\]
+\(x(t+1)\) requiere el valor futuro en \(t+1\) (**no causal**). El integrador solo integra hasta \(t\) (**causal**).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-¿Puede aplicarse Valor Final a \(F(s) = \frac{1}{s - 2}\)?
+![Estabilidad BIBO del integrador](/content/figures/senales/senales-elementales.svg)
+
+¿Es BIBO estable el integrador ideal \(y(t) = \int_0^t x(\tau)\,d\tau\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{No: polo en } s = +2 > 0 \;(f(t) = e^{2t} \to \infty)
-\end{aligned}
-\]
+**No:** ante la entrada acotada \(x(t) = u(t)\) (\(\le 1\)), la salida \(y(t) = t\,u(t) \to \infty\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 3 · Examen)
 
-Obtén \(G(s) = Y(s)/U(s)\) de \(2\ddot{y} + 6\dot{y} + 10y = 5\dot{u} + 10u\) con condiciones iniciales nulas.
+![Prueba completa LTI](/content/figures/senales/senales-elementales.svg)
+
+Analiza linealidad, invarianza, causalidad y estabilidad BIBO de \(y(t) = 3x(t - 2) + \int_0^t e^{-\tau} x(t - \tau)\,d\tau\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-(2s^2 + 6s + 10)Y(s) = (5s + 10)U(s) \implies G(s) = \frac{5(s + 2)}{2s^2 + 6s + 10}
-\end{aligned}
-\]
+Es **lineal**, **invariante en el tiempo**, **causal** y **BIBO estable** (pues \(\int_0^\infty e^{-\tau}d\tau = 1 < \infty\)).
 
 </details>
 
-**Referencia de estudio:** Hsu, Cap. 3; Ogata, *Ingeniería de Control Moderna* (5ª ed.), Cap. 2.
+## Resumen de fórmulas
+Sistema **LTI** = Lineal + Invariante en el tiempo.
+
+## Bibliografía
+- Oppenheim, A. *Señales y sistemas*, Pearson, Cap. 1.5–1.6.

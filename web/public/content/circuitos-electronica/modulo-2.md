@@ -1,126 +1,154 @@
-# Módulo 2: Circuitos en paralelo, divisor de corriente y redes mixtas
+# Módulo 2: Resistencias en serie y divisor de voltaje
 
-Dominarás ramas en paralelo, la regla del divisor de corriente y la reducción ordenada de redes serie–paralelo.
+**Vienes de:** [Circuitos, módulo 1](/curso/circuitos-electronica/1) — ya dominas Ley de Ohm y potencia.
+**Necesitas:** Ley de Ohm ([Módulo 1](/curso/circuitos-electronica/1)).
+**Al terminar podrás:**
+- Justificar por qué en elementos en serie circula exactamente la misma corriente.
+- Deducir la resistencia equivalente en serie y la fórmula del divisor de voltaje.
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Por qué en serie la corriente es la misma · Básico · 20 min
 
-Dos o más ramas están en **paralelo** cuando comparten el mismo par de nodos, por lo que todas tienen el **mismo voltaje**. La resistencia equivalente \(R_{\text{eq}}\) es **siempre menor que la menor de las ramas**. En el **divisor de corriente** de dos ramas, la fracción que pasa por \(R_1\) lleva la resistencia **opuesta** \(R_2\) en el numerador.
+Dos elementos están en **serie** cuando comparten un único nodo y no hay ningún otro cable conectado a ese nodo intermedio. Como la carga eléctrica no puede acumularse ni desaparecer en un nodo (conservación de la carga), toda carga que sale del primer elemento entra al segundo: **la corriente \(I\) es idéntica en todos los elementos en serie**.
 
-\[
-\frac{1}{R_{\text{eq}}} = \sum_{k=1}^n \frac{1}{R_k}, \qquad R_1 \parallel R_2 = \frac{R_1 R_2}{R_1 + R_2}, \qquad I_1 = I_T \cdot \frac{R_2}{R_1 + R_2}
-\]
+### Tema 2: Resistencia equivalente en serie deducida · Básico · 25 min
 
-![Esquema de red mixta serie-paralelo](/content/figures/circuitos/m02-paralelo-mixta.svg)
-
-> **Nota clave:** Para reducir una red mixta, comienza siempre por el extremo más alejado de la fuente y redibuja cada simplificación.
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Reducción completa de red mixta y corrientes de rama
-
-En el circuito de la figura (\(V = 12\,\text{V}\), \(R_1 = 100\,\Omega\) en serie con \(R_2 = 300\,\Omega \parallel R_3 = 600\,\Omega\)), calcula \(R_{\text{eq}}\), \(I_T\), \(I_2\) e \(I_3\).
-
-**Desarrollo paso a paso:**
+Aplicando la Ley de Ohm a cada resistor en serie, la suma de las caídas de voltaje debe igualar al voltaje total \(V_i\) entregado por la fuente:
 
 \[
 \begin{aligned}
-R_{23} &= \frac{300 \cdot 600}{300 + 600} = \frac{180\,000}{900} = 200\,\Omega \\
-R_{\text{eq}} &= R_1 + R_{23} = 100 + 200 = 300\,\Omega \\
-I_T &= \frac{12\,\text{V}}{300\,\Omega} = 40\,\text{mA} \\
-I_2 &= 40\,\text{mA} \cdot \frac{600}{300 + 600} = 26.67\,\text{mA}, \qquad I_3 = 40\,\text{mA} \cdot \frac{300}{900} = 13.33\,\text{mA}
+V_i &= V_1 + V_2 + \dots + V_n \\
+    &= I R_1 + I R_2 + \dots + I R_n = I\,(R_1 + R_2 + \dots + R_n)
 \end{aligned}
 \]
 
-#### Ejemplo 2: Tres ramas iguales en paralelo
-
-Determina la resistencia equivalente de tres resistencias de \(60\,\Omega\) en paralelo con una de \(20\,\Omega\).
-
-**Desarrollo paso a paso:**
+Para que un solo resistor equivalente \(R_{\text{eq}}\) absorba la misma corriente \(I = V_i / R_{\text{eq}}\):
 
 \[
-\begin{aligned}
-R_{\text{tres}} &= \frac{60}{3} = 20\,\Omega \\
-R_{\text{eq}} &= 20\,\Omega \parallel 20\,\Omega = \frac{20}{2} = 10\,\Omega
-\end{aligned}
+\boxed{\,R_{\text{eq}} = R_1 + R_2 + \dots + R_n\,}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 3: Divisor de voltaje deducido · Básico · 30 min
 
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+En dos resistores en serie \(R_1\) y \(R_2\) alimentados por \(V_i\), la corriente única es \(I = \frac{V_i}{R_1 + R_2}\). Por Ley de Ohm, el voltaje sobre \(R_2\) vale:
+
+\[
+\boxed{\,V_o = I R_2 = V_i\,\frac{R_2}{R_1 + R_2}\,}
+\]
+
+![Divisor de voltaje con R1 y R2 en serie](/content/figures/circuitos/c02-divisor-voltaje.svg)
+
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Calcula \(60\,\Omega \parallel 30\,\Omega\) y \(100\,\Omega \parallel 100\,\Omega \parallel 50\,\Omega\).
+![Divisor de voltaje básico](/content/figures/circuitos/ex02-1.svg)
+
+Calcula \(R_{\text{eq}}\), la corriente \(I\) y el voltaje de salida \(V_o\) sobre \(R_2 = 4\,\text{k}\Omega\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-60 \parallel 30 &= \frac{1800}{90} = 20\,\Omega \\ 100 \parallel 100 \parallel 50 &= 50 \parallel 50 = 25\,\Omega
-\end{aligned}
-\]
+\[R_{\text{eq}} = 2 + 4 = \mathbf{6\,\text{k}\Omega}, \qquad I = \frac{12}{6\,\text{k}} = \mathbf{2\,\text{mA}}, \qquad V_o = 12\cdot\frac{4}{2+4} = \mathbf{8\,\text{V}}\]
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Una corriente total de \(I_T = 15\,\text{mA}\) se reparte entre \(R_1 = 2\,\text{k}\Omega\) y \(R_2 = 4\,\text{k}\Omega\) en paralelo. Halla \(I_1\) e \(I_2\).
+![Tres resistencias en serie](/content/figures/circuitos/ex02-2.svg)
+
+Halla \(R_{\text{eq}}\) y el voltaje sobre la resistencia de \(5\,\Omega\) si \(V_s = 24\,\text{V}\), \(R_1 = 3\,\Omega\), \(R_2 = 5\,\Omega\), \(R_3 = 4\,\Omega\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-I_1 &= 15\cdot \frac{4}{2+4} = 10\,\text{mA}, \qquad I_2 = 15\cdot \frac{2}{6} = 5\,\text{mA}
-\end{aligned}
-\]
+\(R_{\text{eq}} = 3+5+4 = \mathbf{12\,\Omega}\). \(V_{R2} = 24\cdot\frac{5}{12} = \mathbf{10\,\text{V}}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Halla \(R_{\text{eq}}\) de \(R_1 = 4\,\Omega\) en serie con \([12\,\Omega \parallel (2\,\Omega + 4\,\Omega)]\).
+![Diseño de divisor para 3.3 V](/content/figures/circuitos/ex02-3.svg)
+
+Con \(V_i = 12\,\text{V}\) y \(R_2 = 3.3\,\text{k}\Omega\), ¿qué valor debe tener \(R_1\) para obtener \(V_o = 3.3\,\text{V}\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-2 + 4 &= 6\,\Omega \implies 12 \parallel 6 = \frac{72}{18} = 4\,\Omega \\ R_{\text{eq}} &= 4 + 4 = 8\,\Omega
-\end{aligned}
-\]
+\[3.3 = 12\cdot\frac{3.3\,\text{k}}{R_1 + 3.3\,\text{k}} \implies R_1 + 3.3\,\text{k} = 12\,\text{k} \implies \mathbf{R_1 = 8.7\,\text{k}\Omega}\]
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-¿Qué resistencia \(R_x\) debes poner en paralelo con \(R_1 = 30\,\Omega\) para obtener \(R_{\text{eq}} = 10\,\Omega\)?
+![Divisor de potencia en serie](/content/figures/circuitos/ex02-4.svg)
+
+En el divisor \(V_i = 15\,\text{V}\), \(R_1 = 2\,\Omega\), \(R_2 = 3\,\Omega\), halla la potencia disipada en cada resistor y comprueba el total.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{1}{R_x} &= \frac{1}{10} - \frac{1}{30} = \frac{3 - 1}{30} = \frac{1}{15} \implies R_x = 15\,\Omega
-\end{aligned}
-\]
+\(I = 15/5 = 3\,\text{A}\). \(P_1 = 3^2(2) = \mathbf{18\,\text{W}}\), \(P_2 = 3^2(3) = \mathbf{27\,\text{W}}\). Total \(45\,\text{W} = 15(3)\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-En la red de la figura con \(V = 12\,\text{V}\), verifica el balance exacto de potencia: demuestra que \(P_{\text{fuente}} = P_{R1} + P_{R2} + P_{R3}\).
+![Potenciómetro como divisor](/content/figures/circuitos/ex02-5.svg)
+
+Un potenciómetro total de \(10\,\text{k}\Omega\) se alimenta con \(10\,\text{V}\) y su cursor está al \(30\%\) desde tierra. ¿Cuál es \(V_o\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-P_{\text{fuente}} &= (12)(0.04) = 480\,\text{mW} \\ P_{R1} &= (0.04)^2(100) = 160\,\text{mW}, \quad V_A = 12 - 4 = 8\,\text{V} \\ P_{R2} &= \frac{8^2}{300} = 213.33\,\text{mW}, \quad P_{R3} = \frac{8^2}{600} = 106.67\,\text{mW} \\ P_{\text{total}} &= 160 + 213.33 + 106.67 = 480\,\text{mW} \;\checkmark
-\end{aligned}
-\]
+\(R_2 = 3\,\text{k}\Omega\), \(R_1 = 7\,\text{k}\Omega \implies V_o = 10\cdot\frac{3}{10} = \mathbf{3\,\text{V}}\).
 
 </details>
 
-**Referencia de estudio:** Boylestad, Caps. 6–7; Alexander & Sadiku, Cap. 2.5–2.6.
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Divisor con punto de referencia negativo](/content/figures/circuitos/ex02-6.svg)
+
+La fuente inferior vale \(-5\,\text{V}\) respecto a la superior de \(+5\,\text{V}\) (total \(10\,\text{V}\) sobre \(2\,\text{k}\Omega + 8\,\text{k}\Omega\)). Halla el voltaje del nodo medio \(V_o\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(I = \frac{5 - (-5)}{10\,\text{k}} = 1\,\text{mA}\). \(V_o = 5 - 1\,\text{mA}(2\,\text{k}\Omega) = \mathbf{+3\,\text{V}}\).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Divisor cargado (anticipando paralelo)](/content/figures/circuitos/ex02-7.svg)
+
+Si al nodo \(V_o\) del divisor \(V_i = 12\,\text{V}, R_1 = 2\,\text{k}\Omega, R_2 = 2\,\text{k}\Omega\) se le conecta una carga \(R_L = 2\,\text{k}\Omega\) a tierra, la resistencia inferior pasa a ser \(1\,\text{k}\Omega\). ¿Cuánto cae \(V_o\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Sin carga: \(V_o = 6\,\text{V}\). Con carga (\(R_{2\parallel L} = 1\,\text{k}\Omega\)): \(V_o = 12\cdot\frac{1}{2+1} = \mathbf{4\,\text{V}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Cadena de 3 resistores para 3 voltajes](/content/figures/circuitos/ex02-8.svg)
+
+Diseña \(R_1, R_2, R_3\) en serie con \(V_i = 12\,\text{V}\) para que la corriente sea \(1\,\text{mA}\) y los nodos intermedios entreguen \(9\,\text{V}\) y \(3\,\text{V}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(R_{\text{tot}} = 12\,\text{V}/1\,\text{mA} = 12\,\text{k}\Omega\). Caídas: \(3\,\text{V}\) en \(R_1\), \(6\,\text{V}\) en \(R_2\), \(3\,\text{V}\) en \(R_3\) \(\implies \mathbf{R_1 = 3\,\text{k}\Omega,\; R_2 = 6\,\text{k}\Omega,\; R_3 = 3\,\text{k}\Omega}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(R_{\text{eq}} = \sum R_k\) | Resistencias en serie suman | Tema 2 |
+| \(V_o = V_i \frac{R_2}{R_1 + R_2}\) | Divisor de voltaje | Tema 3 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 2.5.

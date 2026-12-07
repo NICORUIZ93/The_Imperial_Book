@@ -1,125 +1,145 @@
-# Módulo 17: Electrónica secuencial (flip-flops, contadores) e integración de sistemas
+# Módulo 17: Circuitos trifásicos balanceados
 
-Añadirás memoria y reloj a la lógica digital mediante flip-flops síncronos, contadores y máquinas de estado finitas.
+**Vienes de:** [Circuitos, módulo 16](/curso/circuitos-electronica/16) — ya dominas potencia compleja en AC.
+**Necesitas:** Fasores ([Módulo 14](/curso/circuitos-electronica/14)) y suma de complejos ([Matemáticas Base, módulo 10](/curso/matematicas-base/10)).
+**Al terminar podrás:**
+- Deducir la relación entre voltajes de línea y de fase en conexión estrella (\(V_L = \sqrt{3} V_f \angle +30^\circ\)).
+- Analizar sistemas trifásicos balanceados reduciéndolos a un circuito equivalente monofásico por fase.
+- Calcular potencia activa, reactiva y aparente trifásica total.
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Conexión estrella (Y) y deducción de √3∠30° · Integración · 35 min
 
-A diferencia de un circuito combinacional, un circuito **secuencial** recuerda su estado previo usando celdas de memoria sincronizadas por un reloj (**Flip-Flops**). Un **Flip-Flop D** copia la entrada \(D\) a la salida \(Q\) exactamente en el **flanco de subida** (\(\uparrow\)) del reloj. Con \(k\) flip-flops se pueden codificar hasta \(2^k\) estados distintos.
-
-\[
-Q_{n+1} = D \quad (\text{en } \uparrow \text{CLK}), \qquad N_{\text{estados}} \le 2^k, \qquad f_{\text{out}} = \frac{f_{\text{CLK}}}{2^k}
-\]
-
-![Símbolo de Flip-Flop D disparado por flanco y diagrama temporal](/content/figures/circuitos/m17-flipflop-d.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Número mínimo de flip-flops y divisor de frecuencia
-
-Diseña un contador de décadas (0 a 9, módulo 10) y calcula la frecuencia de salida de un divisor binario de 4 bits con reloj de \(16\,\text{kHz}\).
-
-**Desarrollo paso a paso:**
+En un generador trifásico balanceado de secuencia positiva (\(abc\)), tres voltajes de fase de igual magnitud \(V_f\) están desfasados \(120^\circ\): \(\mathbf{V}_{an} = V_f\angle 0^\circ\), \(\mathbf{V}_{bn} = V_f\angle -120^\circ\), \(\mathbf{V}_{cn} = V_f\angle +120^\circ\). El **voltaje de línea** entre las fases \(a\) y \(b\) es:
 
 \[
 \begin{aligned}
-2^3 = 8 < 10 \le 2^4 = 16 &\implies \text{Se requieren } \mathbf{4\text{ flip-flops}} \\
-f_{\text{out}} &= \frac{16\,\text{kHz}}{2^4} = \frac{16\,\text{kHz}}{16} = 1\,\text{kHz}
+\mathbf{V}_{ab} &= \mathbf{V}_{an} - \mathbf{V}_{bn} = V_f(1\angle 0^\circ - 1\angle -120^\circ) \\
+&= V_f\left[1 - \left(-\frac{1}{2} - j\frac{\sqrt{3}}{2}\right)\right] = V_f\left(\frac{3}{2} + j\frac{\sqrt{3}}{2}\right) = \boxed{\,\sqrt{3}\,V_f\angle 30^\circ\,}
 \end{aligned}
 \]
 
-#### Ejemplo 2: Máquina de estados con histéresis para control de bomba
+En conexión **triángulo (\(\Delta\))**, ocurre el dual: \(V_L = V_f\) e \(I_L = \sqrt{3}\,I_f\angle -30^\circ\). Toda red Y–Y balanceada tiene corriente de neutro nula (\(I_n = 0\)) y se resuelve con **un solo circuito monofásico**:
 
-Una bomba se enciende si el nivel cae a \(\le 20\%\) y se apaga al llegar a \(\ge 80\%\). Determina su estado ante la secuencia de niveles \(50\%, 18\%, 45\%, 82\%, 60\%\) partiendo de APAGADA.
+![Equivalente monofásico de un sistema trifásico Y-Y](/content/figures/circuitos/c17-trifasico-monofasico.svg)
 
-**Desarrollo paso a paso:**
+La potencia trifásica total es 3 veces la de una fase (\(P_{3\phi} = 3 V_f I_f\cos\theta\)); sustituyendo \(V_f = V_L/\sqrt{3}\) (en Y) o \(I_f = I_L/\sqrt{3}\) (en \(\Delta\)):
 
 \[
-\begin{aligned}
-50\% &\to \text{APAGADA} \;(\text{conserva estado}) \\
-18\% &\to \text{ENCENDIDA} \;(\le 20\%) \\
-45\% &\to \text{ENCENDIDA} \;(\text{memoria activa}) \\
-82\% &\to \text{APAGADA} \;(\ge 80\%) \\
-60\% &\to \text{APAGADA} \;(\text{histéresis evita encendidos repetidos})
-\end{aligned}
+\boxed{\,P_{3\phi} = \sqrt{3}\,V_L I_L\cos\theta, \qquad Q_{3\phi} = \sqrt{3}\,V_L I_L\operatorname{sen}\theta, \qquad S_{3\phi} = \sqrt{3}\,V_L I_L\,}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
-
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-¿Cuántos estados máximos codifican 5 flip-flops?
+![Voltaje de línea desde fase](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+
+Un sistema en estrella tiene voltaje de fase \(V_f = 120\,\text{V}_{\text{rms}}\). Halla la magnitud de los voltajes de línea y \(\mathbf{V}_{ab}\) si \(\mathbf{V}_{an} = 120\angle 0^\circ\,\text{V}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-2^5 = 32 \text{ estados (del } 0 \text{ al } 31\text{)}
-\end{aligned}
-\]
+\(V_L = \sqrt{3}(120) \approx \mathbf{207.85\,\text{V}}\), \(\mathbf{V}_{ab} = \mathbf{207.85\angle 30^\circ\,\text{V}}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Un Flip-Flop T (toggle) recibe \(f_{\text{CLK}} = 1\,\text{kHz}\). ¿Cuál es la frecuencia en \(Q\)?
+![Corriente de fase en Y-Y](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+
+En el circuito monofásico equivalente de la figura (\(\mathbf{V}_{an} = 120\angle 0^\circ\,\text{V}\), \(Z_L = 10 + j5\,\Omega\)), halla \(\mathbf{I}_a, \mathbf{I}_b, \mathbf{I}_c\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-f_Q = \frac{1000}{2} = 500\,\text{Hz}
-\end{aligned}
-\]
+\(Z_L = 11.18\angle 26.57^\circ\,\Omega\). \(\mathbf{I}_a = \mathbf{10.73\angle -26.57^\circ\,\text{A}}\), \(\mathbf{I}_b = \mathbf{10.73\angle -146.57^\circ\,\text{A}}\), \(\mathbf{I}_c = \mathbf{10.73\angle +93.43^\circ\,\text{A}}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-¿Cuántos flip-flops mínimos necesita un contador de segundos (0 a 59, módulo 60)?
+![Potencia trifásica total](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+
+Una carga trifásica conectada a \(V_L = 480\,\text{V}\) absorbe \(I_L = 20\,\text{A}\) con \(\text{fp} = 0.85\) en atraso. Halla \(P_{3\phi}\) y \(S_{3\phi}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-2^5 = 32 < 60 \le 2^6 = 64 \implies 6\text{ flip-flops}
-\end{aligned}
-\]
+\(S_{3\phi} = \sqrt{3}(480)(20) \approx \mathbf{16.63\,\text{kVA}}\), \(P_{3\phi} = 16.63(0.85) \approx \mathbf{14.13\,\text{kW}}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Un registro de desplazamiento de 8 bits recibe datos serie a \(f_{\text{CLK}} = 1\,\text{MHz}\). ¿Cuánto tarda en cargarse un byte completo?
+![Conversión Δ → Y de carga](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+
+Una carga en triángulo tiene \(Z_\Delta = 18 - j9\,\Omega\) por fase y se alimenta con \(V_L = 208\,\text{V}\). Halla la impedancia equivalente por fase en estrella \(Z_Y\) y la corriente de línea \(I_L\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-T_{\text{byte}} = 8 \times T_{\text{CLK}} = 8 \times 1\,\mu\text{s} = 8\,\mu\text{s}
-\end{aligned}
-\]
+\(Z_Y = Z_\Delta / 3 = \mathbf{6 - j3\,\Omega} = 6.708\angle -26.57^\circ\,\Omega\). \(V_f = 208/\sqrt{3} = 120.1\,\text{V}\). \(I_L = 120.1/6.708 \approx \mathbf{17.90\,\text{A}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-Conecta toda la cadena: un sensor entrega \(0\text{–}100\,\text{mV}\) con ruido HF y quieres leerlo en un ADC de \(0\text{–}5\,\text{V}\). ¿Qué dos etapas analógicas van antes del ADC y con qué ganancia?
+![Potencia desde circuito monofásico](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+
+En el ejercicio 2 (\(V_f = 120\,\text{V}, I_a = 10.73\,\text{A}, Z_L = 10+j5\,\Omega\)), calcula la potencia activa total trifásica.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{1) Filtro pasa-bajos RC antialiasing} \quad + \quad \text{2) Op-Amp no inversor de ganancia } A_v = \frac{5\,\text{V}}{0.1\,\text{V}} = 50
-\end{aligned}
-\]
+\(P_{3\phi} = 3 I_a^2 R = 3(10.733^2)(10) \approx \mathbf{3456\,\text{W}}\).
 
 </details>
 
-**Referencia de estudio:** Floyd, *Fundamentos de Sistemas Digitales* (9ª ed.), Caps. 7–8. Siguiente curso: [Señales, Sistemas y Automatización](/curso/senales-sistemas/0).
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Impedancia de línea en Y-Y](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+
+Si la fuente da \(V_f = 120\angle 0^\circ\,\text{V}\), la línea tiene \(Z_{\text{lín}} = 1 + j1\,\Omega\) y la carga es \(Z_Y = 11 + j4\,\Omega\), halla \(\mathbf{I}_a\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(Z_{\text{tot}} = 12 + j5 = 13\angle 22.62^\circ\,\Omega \implies \mathbf{I}_a = \frac{120\angle 0^\circ}{13\angle 22.62^\circ} = \mathbf{9.231\angle -22.62^\circ\,\text{A}}\).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Motor trifásico y eficiencia](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+
+Un motor trifásico a \(440\,\text{V}\) entrega \(15\,\text{kW}\) mecánicos con eficiencia \(\eta = 90\%\) y \(\text{fp} = 0.8\). Halla la corriente de línea \(I_L\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(P_{\text{elec}} = 15\,\text{kW} / 0.9 = 16.667\,\text{kW}\). \(I_L = \frac{16\,667}{\sqrt{3}(440)(0.8)} \approx \mathbf{27.34\,\text{A}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Corrección de fp en sistema trifásico](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+
+Para el motor anterior (\(P = 16.67\,\text{kW}, \text{fp}=0.8\)), ¿qué potencia reactiva capacitiva total \(Q_{C,3\phi}\) lo lleva a \(\text{fp} = 0.95\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(Q_C = 16.67(\tan 36.87^\circ - \tan 18.19^\circ) = 16.67(0.75 - 0.3287) \approx \mathbf{7.02\,\text{kvar}}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(\mathbf{V}_{ab} = \sqrt{3}V_f\angle 30^\circ\) | Voltaje de línea en estrella | Tema 1 |
+| \(P_{3\phi} = \sqrt{3}V_L I_L \cos\theta\) | Potencia activa trifásica | Tema 1 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 12.

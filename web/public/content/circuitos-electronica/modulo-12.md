@@ -1,172 +1,189 @@
-# Módulo 12: Transistor BJT: polarización DC, punto Q, recta de carga y Par Darlington
+# Módulo 12: Circuitos de primer orden RC y RL
 
-Dominarás el análisis DC del transistor BJT y resolverás paso a paso **los 4 problemas reales de tus capturas** (realimentación de colector, recta de carga DC y par compuesto Darlington/Sziklai).
+**Vienes de:** [Circuitos, módulo 11](/curso/circuitos-electronica/11) — ya conoces las ecuaciones de \(C\) y \(L\) y su continuidad.
+**Necesitas:** EDO de primer orden ([Cálculo, módulo 12](/curso/calculo/12)) y Thévenin ([Módulo 8](/curso/circuitos-electronica/8)).
+**Al terminar podrás:**
+- Plantear la EDO de un circuito RC o RL desde Kirchhoff y deducir \(\tau = R_{\text{th}} C\) y \(\tau = L / R_{\text{th}}\).
+- Deducir la respuesta completa \(x(t) = x(\infty) + [x(0^+) - x(\infty)]e^{-t/\tau}\).
+- Resolver problemas reales de parciales con interruptores en \(t = 0\).
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Respuesta natural y de escalón deducidas (RC y RL) · Aplicación · 40 min
 
-En región activa, una pequeña corriente de base \(I_B\) controla la corriente de colector \(I_C = \beta I_B\) con \(V_{BE} \approx 0.7\,\text{V}\) e \(I_E = (\beta + 1)I_B\). Si \(\beta I_B\) supera \(I_{C,\text{sat}} \approx \frac{V_{CC} - 0.2}{R_C + R_E}\), el transistor entra en **saturación**. La **recta de carga DC** une los cortes \((V_{CC}, 0)\) y \((0, I_{C,\text{sat}})\) y contiene el **Punto \(Q\)** \((V_{CEQ}, I_{CQ})\).
-
-\[
-I_C = \beta I_B, \qquad I_E = (\beta + 1)I_B, \qquad V_{CEQ} = V_{CC} - I_C R_C - I_E R_E
-\]
-
-![Esquema de polarización BJT NPN y recta de carga DC con punto Q](/content/figures/circuitos/m12-bjt-punto-q.svg)
-
-[Simulador interactivo: BJT Punto Q y Recta de Carga DC (Pestaña 1)](/visuals/temas/ingenieria/electronica-lab.html)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Problema real #1 — Realimentación de colector con \(R_E\) (hallar \(V_{CEQ}\))
-
-Determina el valor en reposo \(V_{CEQ}\) del circuito con realimentación de colector de la imagen (\(V_{CC} = 10\,\text{V}\), \(R_C = 4.7\,\text{k}\Omega\), \(R_B = 250\,\text{k}\Omega\), \(R_E = 1.2\,\text{k}\Omega\), \(\beta = 90\), \(V_{BE} = 0.7\,\text{V}\)).
-
-![Problema real #1 — Realimentación de colector con \(R_E\) (hallar \(V_{CEQ}\))](/content/figures/parciales/bjt-punto-q.png)
-
-**Desarrollo paso a paso:**
+#### De dónde salen \(\tau = R_{\text{th}} C\) y \(\tau = L / R_{\text{th}}\)
+Considera el equivalente de Thévenin visto por un **capacitor** \(C\) para \(t > 0\): una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) y \(C\). Aplicando LKV:
 
 \[
-\begin{aligned}
-\text{En DC los capacitores son circuitos abiertos. LKV en la malla } V_{CC} \to R_C \to R_B \to V_{BE} \to R_E: \\
-V_{CC} - I_E R_C - I_B R_B - V_{BE} - I_E R_E &= 0 \quad \left(I_E = (\beta + 1)I_B = 91 I_B\right) \\
-I_B &= \frac{V_{CC} - V_{BE}}{R_B + (\beta + 1)(R_C + R_E)} = \frac{10 - 0.7}{250\,\text{k} + 91(4.7\,\text{k} + 1.2\,\text{k})} \\
-I_B &= \frac{9.3}{250\,\text{k} + 536.9\,\text{k}} = \frac{9.3}{786.9\,\text{k}} = 11.82\,\mu\text{A} \\
-I_E &= 91(11.82\,\mu\text{A}) = 1.076\,\text{mA} \\
-V_{CEQ} &= V_{CC} - I_E(R_C + R_E) = 10 - (1.076\,\text{mA})(5.9\,\text{k}\Omega) = \mathbf{3.65\,\text{V}}
-\end{aligned}
+V_{\text{th}} = R_{\text{th}} i_C + v_C = R_{\text{th}} C \frac{dv_C}{dt} + v_C
 \]
 
-Coincide exactamente con la **Opción B: \(3.65\,\text{V}\)**.
-
-#### Ejemplo 2: Problema real #2 — Realimentación de colector simple (hallar \(I_C\))
-
-Encuentra la corriente de colector \(I_C\) del circuito mostrado (\(V_{CC} = 10\,\text{V}\), \(R_C = 2.2\,\text{k}\Omega\), \(R_B = 330\,\text{k}\Omega\), \(\beta = 100\), \(V_{BE} = 0.7\,\text{V}\)).
-
-![Problema real #2 — Realimentación de colector simple (hallar \(I_C\))](/content/figures/parciales/bjt-polarizacion-fija.png)
-
-**Desarrollo paso a paso:**
+Si ahora miramos un **inductor** \(L\) conectado a \((V_{\text{th}}, R_{\text{th}})\), por LKV:
 
 \[
-\begin{aligned}
-V_{CC} - (I_C + I_B)R_C - I_B R_B - V_{BE} &= 0 \\
-I_B &= \frac{V_{CC} - V_{BE}}{R_B + (\beta + 1)R_C} = \frac{10 - 0.7}{330\,\text{k} + 101(2.2\,\text{k})} = \frac{9.3}{552.2\,\text{k}} = 16.84\,\mu\text{A} \\
-I_C &= \beta I_B = 100(16.84\,\mu\text{A}) = \mathbf{1.68\,\text{mA}} \quad \left(V_{CE} = 10 - 1.70(2.2) = 6.26\,\text{V}\right)
-\end{aligned}
+V_{\text{th}} = R_{\text{th}} i_L + L \frac{di_L}{dt} \iff \left(\frac{L}{R_{\text{th}}}\right)\frac{di_L}{dt} + i_L = \frac{V_{\text{th}}}{R_{\text{th}}}
 \]
 
-#### Ejemplo 3: Problema real #3 — Punto Q y trazado de la recta de carga DC
-
-Determina el punto \(Q\) y los extremos de la recta de carga DC para \(V_{BB} = 10\,\text{V}\), \(R_B = 47\,\text{k}\Omega\), \(V_{CC} = 20\,\text{V}\), \(R_C = 330\,\Omega\), \(\beta = 200\), \(V_{BE} = 0.7\,\text{V}\).
-
-![Problema real #3 — Punto Q y trazado de la recta de carga DC](/content/figures/parciales/bjt-recta-carga.png)
-
-**Desarrollo paso a paso:**
+¡Ambas ecuaciones tienen exactamente la forma estándar \(\tau \frac{dx}{dt} + x = K\) que resolvimos desde cero en [Cálculo, módulo 12](/curso/calculo/12)! Por comparación directa se leen las **constantes de tiempo** y la solución universal:
 
 \[
-\begin{aligned}
-I_B &= \frac{V_{BB} - V_{BE}}{R_B} = \frac{10 - 0.7}{47\,\text{k}\Omega} = 197.9\,\mu\text{A} \approx 198\,\mu\text{A} \\
-I_C &= \beta I_B = 200(198\,\mu\text{A}) = 39.6\,\text{mA} \\
-V_{CEQ} &= V_{CC} - I_C R_C = 20 - (39.6\times 10^{-3})(330) = 20 - 13.07 = \mathbf{6.93\,\text{V}} \\
-\text{Extremos recta de carga: } &\text{Corte } B(20\,\text{V},\; 0), \qquad \text{Saturación } A\!\left(0,\; \frac{20}{330} = 60.6\,\text{mA}\right)
-\end{aligned}
+\boxed{\,\tau_{RC} = R_{\text{th}} C, \qquad \tau_{RL} = \frac{L}{R_{\text{th}}}, \qquad x(t) = x(\infty) + \bigl[x(0^+) - x(\infty)\bigr]e^{-t/\tau}\,}
 \]
 
-#### Ejemplo 4: Problema real #4 — Par compuesto Sziklai/Darlington (hallar \(I_{C2}\))
+![Circuito RC con interruptor en t = 0](/content/figures/circuitos/c12-rc-escalon.svg)
 
-Calcula la corriente \(I_{C2}\) en el par compuesto realimentado de la imagen (\(V_{CC} = +18\,\text{V}\), \(R_C = 75\,\Omega\), \(R_B = 2\,\text{M}\Omega\), \(\beta_1 = 140\), \(\beta_2 = 180\)).
+### Tema 2: Circuitos con interruptores: x(0⁻), x(0⁺) y x(∞) · Aplicación · 45 min
 
-![Problema real #4 — Par compuesto Sziklai/Darlington (hallar \(I_{C2}\))](/content/figures/parciales/bjt-darlington.png)
+1. **En \(t = 0^-\)** (justo antes de conmutar): supone estado DC estable (\(C\) abierto, \(L\) corto) y halla \(v_C(0^-)\) o \(i_L(0^-)\).
+2. **En \(t = 0^+\)** (justo después): por continuidad, \(v_C(0^+) = v_C(0^-)\) e \(i_L(0^+) = i_L(0^-)\).
+3. **Para \(t > 0\)**: halla \(R_{\text{th}}\) visto por \(C\) o \(L\) y el nuevo estado final \(x(\infty)\) en DC estable; sustituye en la fórmula universal.
 
-**Desarrollo paso a paso:**
+#### Ejemplo resuelto 2.1: Captura real — Transitorio RL con dos bobinas (Enginerdmath #1995)
+En el circuito mostrado, el interruptor lleva mucho tiempo abierto y se cierra en \(t = 0\). Halla \(v_o(t)\) para \(t > 0\):
+
+![Problema real: Transitorio RL #1995](/content/figures/parciales/rl-transitorio-1995.png)
+
+**Solución paso a paso:**
+1. **En \(t = 0^-\)** (interruptor abierto, DC estable): los inductores \(45\,\text{mH}\) y \(15\,\text{mH}\) están en serie (\(L_{\text{eq}} = 60\,\text{mH}\)) y actúan como cortocircuito:
 
 \[
-\begin{aligned}
-\beta_{\text{tot}} &= \beta_1 \beta_2 = (140)(180) = 25\,200, \qquad I_C \approx I_{C2} = \beta_{\text{tot}} I_{B1} \\
-\text{Malla } V_{CC} \to R_C \to V_{EB1}(0.7\,\text{V}) \to R_B \to \text{tierra}: \\
-V_{CC} - I_C R_C - 0.7 - I_{B1} R_B &= 0 \\
-I_{B1} &= \frac{18 - 0.7}{R_B + \beta_{\text{tot}} R_C} = \frac{17.3}{2\times 10^6 + (25\,200)(75)} = \frac{17.3}{3.89\times 10^6} = 4.447\,\mu\text{A} \\
-I_{C2} &= (25\,200)(4.447\,\mu\text{A}) = \mathbf{112.1\,\text{mA}}
-\end{aligned}
+i_L(0^-) = \frac{80\,\text{V}}{2\,\text{k}\Omega} = 40\,\text{mA} \implies i_L(0^+) = 40\,\text{mA}
 \]
 
-Coincide exactamente con la **Opción B: \(112.1\,\text{mA}\)**.
+2. **En \(t \to \infty\)** (interruptor cerrado, nuevo DC estable): la fuente de \(10\,\text{mA}\) en paralelo con \(3\,\text{k}\Omega\) equivale a \(30\,\text{V}\) en serie con \(3\,\text{k}\Omega\); el paralelo visto por \(L_{\text{eq}}\) es \(R_{\text{th}} = 2\,\text{k}\Omega \parallel 3\,\text{k}\Omega = \mathbf{1.2\,\text{k}\Omega}\). Aplicando superposición (o nodos con \(L_{\text{eq}}\) en corto a tierra):
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+\[
+i_L(\infty) = \frac{80\,\text{V}}{2\,\text{k}\Omega} + 10\,\text{mA} = 40 + 10 = \mathbf{50\,\text{mA}}
+\]
 
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+3. **Constante de tiempo y \(i_L(t)\):**
+
+\[
+\tau = \frac{L_{\text{eq}}}{R_{\text{th}}} = \frac{60\,\text{mH}}{1.2\,\text{k}\Omega} = 50\,\mu\text{s} \implies \frac{1}{\tau} = 20\,000\,\text{s}^{-1}
+\]
+
+\[
+i_L(t) = 50 + (40 - 50)e^{-20\,000 t} = 50 - 10 e^{-20\,000 t}\,\text{mA} \quad (t > 0)
+\]
+
+4. **Voltaje pedido \(v_o(t)\)** sobre la bobina de \(45\,\text{mH}\):
+
+\[
+v_o(t) = (45\times 10^{-3})\frac{di_L}{dt} = (45\times 10^{-3})(-10\times 10^{-3})(-20\,000)e^{-20\,000 t} = \mathbf{9\,e^{-20\,000 t}\,\text{V}} \quad (t > 0)
+\]
+
+**Comprobación en \(t = 0^+\):** en \(t = 0^+\), \(L_{\text{eq}}\) soporta \(V_o^{\text{tot}}(0^+) = (i_L(\infty) - i_L(0^+))R_{\text{th}} = (10\,\text{mA})(1.2\,\text{k}\Omega) = 12\,\text{V}\); por divisor inductivo sobre \(45\,\text{mH}\) de \(60\,\text{mH}\): \(v_o(0^+) = \frac{45}{60}(12\,\text{V}) = \mathbf{9\,\text{V}}\).
+
+### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-En polarización fija NPN con \(V_{CC} = 12\,\text{V}\), \(R_B = 240\,\text{k}\Omega\), \(R_C = 2.2\,\text{k}\Omega\), \(\beta = 50\), halla \(I_B, I_C\) y \(V_{CEQ}\).
+![Constante de tiempo RC](/content/figures/circuitos/c12-rc-escalon.svg)
+
+El capacitor de \(C = 50\,\mu\text{F}\) parte descargado (\(v_C(0)=0\)) y en \(t=0\) se cierra el interruptor hacia \(12\,\text{V}\) y \(10\,\text{k}\Omega\). Halla \(\tau\) y \(v_C(t)\) para \(t \ge 0\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-I_B &= \frac{12 - 0.7}{240\,\text{k}} = 47.08\,\mu\text{A}, \quad I_C = 50(47.08\,\mu\text{A}) = 2.354\,\text{mA} \\ V_{CEQ} &= 12 - (2.354\,\text{mA})(2.2\,\text{k}\Omega) = 6.82\,\text{V}
-\end{aligned}
-\]
+\(\tau = R C = (10\times 10^3)(50\times 10^{-6}) = \mathbf{0.5\,\text{s}}\), \(v_C(\infty) = 12\,\text{V}\).\n\[v_C(t) = 12 + (0 - 12)e^{-t/0.5} = \mathbf{12(1 - e^{-2t})\,\text{V}}\]
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Para el circuito anterior, halla los puntos de corte y saturación de la recta de carga DC.
+![Descarga natural RL](/content/figures/circuitos/ex12-2.svg)
+
+Un inductor \(L = 0.2\,\text{H}\) con corriente inicial \(i_L(0) = 5\,\text{A}\) se descarga sobre \(R = 10\,\Omega\) (sin fuentes). Halla \(\tau\) e \(i_L(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_{CE,\text{corte}} &= 12\,\text{V}, \qquad I_{C,\text{sat}} = \frac{12}{2.2\,\text{k}} = 5.45\,\text{mA}
-\end{aligned}
-\]
+\(\tau = \frac{L}{R} = \frac{0.2}{10} = \mathbf{20\,\text{ms}}\), \(i_L(\infty) = 0\).\n\[i_L(t) = \mathbf{5 e^{-50t}\,\text{A}}\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Repite el Ejercicio 1 subiendo \(\beta\) a \(150\). ¿Sigue en activa o entra en saturación?
+![Tiempo para alcanzar 95 % en RC](/content/figures/circuitos/c12-rc-escalon.svg)
+
+En el circuito del ejercicio 1 (\(\tau = 0.5\,\text{s}\)), ¿cuánto tarda \(v_C(t)\) en llegar al \(95\%\) de \(12\,\text{V}\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\beta I_B &= 150(47.08\,\mu\text{A}) = 7.06\,\text{mA} > I_{C,\text{sat}} (5.45\,\text{mA}) \implies \text{SATURACIÓN } (V_{CE} \approx 0.2\,\text{V})
-\end{aligned}
-\]
+\(1 - e^{-t/0.5} = 0.95 \implies e^{-2t} = 0.05 \implies t = -\frac{\ln(0.05)}{2} \approx \mathbf{1.498\,\text{s}}\) (casi \(3\tau\)).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-En un par Darlington NPN–NPN estándar (\(\beta_1 = 100, \beta_2 = 120\)), ¿cuánto valen \(\beta_{\text{tot}}\) y \(V_{BE,\text{tot}}\)?
+![Thévenin visto por el capacitor](/content/figures/circuitos/ex12-4.svg)
+
+Fuente de \(18\,\text{V}\) en serie con \(6\,\text{k}\Omega\), nodo \(v_C\) con \(3\,\text{k}\Omega\) a tierra y \(C = 100\,\mu\text{F}\) (descargado inicialmente). Halla \(v_C(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\beta_{\text{tot}} &= 100 \times 120 = 12\,000, \qquad V_{BE,\text{tot}} = 2(0.7) = 1.4\,\text{V}
-\end{aligned}
-\]
+Thévenin visto por \(C\): \(V_{\text{th}} = 18\cdot\frac{3}{9} = 6\,\text{V} = v_C(\infty)\); \(R_{\text{th}} = 6\,\text{k}\parallel 3\,\text{k} = 2\,\text{k}\Omega\).\n\(\tau = R_{\text{th}}C = 2\,\text{k}(100\,\mu\text{F}) = 0.2\,\text{s}\).\n**Respuesta:** \(\mathbf{v_C(t) = 6(1 - e^{-5t})\,\text{V}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-En un BJT con resistencia de emisor (\(V_{CC}=20\,\text{V}, R_B=430\,\text{k}\Omega, R_C=2\,\text{k}\Omega, R_E=1\,\text{k}\Omega, \beta=50\)), calcula \(I_B, I_C, V_{CEQ}\).
+![Interruptor que cambia estado en RL](/content/figures/circuitos/ex12-5.svg)
+
+En \(t < 0\), \(V_s = 20\,\text{V}\) en serie con \(5\,\Omega\) alimenta \(L = 0.5\,\text{H}\) (en paralelo hay \(20\,\Omega\) desconectada). En \(t=0\) se abre la rama de la fuente, dejando \(L\) descargándose en \(20\,\Omega\). Halla \(i_L(t)\) para \(t>0\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-I_B &= \frac{20 - 0.7}{430\,\text{k} + 51(1\,\text{k})} = \frac{19.3}{481\,\text{k}} = 40.12\,\mu\text{A} \\ I_C &= 2.006\,\text{mA}, \qquad V_{CEQ} = 20 - (2.006)(3) \approx 13.98\,\text{V}
-\end{aligned}
-\]
+En \(t = 0^-\): \(L\) es corto, \(i_L(0^-) = 20/5 = 4\,\text{A} = i_L(0^+)\). Para \(t>0\): \(R_{\text{th}} = 20\,\Omega\), \(\tau = 0.5/20 = 25\,\text{ms}\), \(i_L(\infty)=0\).\n**Respuesta:** \(\mathbf{i_L(t) = 4 e^{-40t}\,\text{A}}\).
 
 </details>
 
-**Referencia de estudio:** Boylestad & Nashelsky, *Electrónica* (10ª ed.), Cap. 4; Malvino & Bates, Caps. 7–8.
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Corriente por el capacitor](/content/figures/circuitos/ex12-6.svg)
+
+Para el ejercicio 4 (\(v_C(t) = 6(1 - e^{-5t})\,\text{V}\), \(C = 100\,\mu\text{F}\)), halla la corriente \(i_C(t)\) para \(t > 0\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[i_C(t) = C\frac{dv_C}{dt} = (100\times 10^{-6})(30 e^{-5t}) = \mathbf{3 e^{-5t}\,\text{mA}}\]
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![RC con condición inicial no nula](/content/figures/circuitos/ex12-7.svg)
+
+Un capacitor tiene \(v_C(0^-) = 10\,\text{V}\). En \(t = 0\) se conecta a \(V_{\text{th}} = 2\,\text{V}\) mediante \(R_{\text{th}} = 4\,\text{k}\Omega\) (\(C = 25\,\mu\text{F}\)). Halla \(v_C(t)\) y el instante en que cruza \(4\,\text{V}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(\tau = 4\,\text{k}(25\,\mu\text{F}) = 0.1\,\text{s}\). \(v_C(t) = 2 + (10 - 2)e^{-10t} = \mathbf{2 + 8e^{-10t}\,\text{V}}\).\nPara \(v_C = 4\): \(8e^{-10t} = 2 \implies e^{-10t} = 0.25 \implies t = \frac{\ln 4}{10} \approx \mathbf{0.1386\,\text{s}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Energía disipada en descarga RC](/content/figures/circuitos/ex12-8.svg)
+
+Un capacitor de \(10\,\mu\text{F}\) cargado a \(100\,\text{V}\) se descarga totalmente sobre una resistencia \(R\). ¿Cuánta energía se disipa en \(R\) (sin importar cuánto valga \(R\))?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Toda la energía inicial se transforma en calor en \(R\): \(W = \frac{1}{2}CV_0^2 = \frac{1}{2}(10\times 10^{-6})(100^2) = \mathbf{50\,\text{mJ}}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(\tau_{RC} = R_{\text{th}}C,\; \tau_{RL} = L/R_{\text{th}}\) | Constantes de tiempo | Tema 1 |
+| \(x(t) = x(\infty) + [x(0^+)-x(\infty)]e^{-t/\tau}\) | Respuesta completa de 1.er orden | [Cálculo, módulo 12](/curso/calculo/12) |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 7.

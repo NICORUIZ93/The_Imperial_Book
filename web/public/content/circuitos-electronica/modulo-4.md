@@ -1,126 +1,145 @@
-# Módulo 4: Teoremas de red: superposición, Thévenin, Norton y máxima transferencia
+# Módulo 4: Leyes de Kirchhoff
 
-Simplificarás cualquier red lineal compleja a un único equivalente de dos elementos y hallarás la carga exacta de máxima potencia.
+**Vienes de:** [Circuitos, módulo 3](/curso/circuitos-electronica/3) — ya reduces redes serie-paralelo.
+**Necesitas:** Corriente, voltaje y potencia ([Módulo 0](/curso/circuitos-electronica/0)).
+**Al terminar podrás:**
+- Justificar LKC desde la conservación de la carga y LKV desde la conservación de la energía.
+- Aplicar LKC y LKV con convenio de signos consistente en cualquier red.
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Ley de corrientes (LKC) desde la conservación de la carga · Básico · 25 min
 
-Por el **Teorema de Thévenin**, toda red lineal vista desde dos bornes \(a\text{–}b\) equivale a una fuente \(V_{\text{th}}\) (voltaje en circuito abierto) en serie con \(R_{\text{th}}\) (resistencia vista con fuentes independientes apagadas: **fuente de voltaje → cortocircuito**, **fuente de corriente → circuito abierto**). Su dual es **Norton** (\(I_N = V_{\text{th}}/R_{\text{th}}\) en paralelo con \(R_{\text{th}}\)). La máxima potencia en una carga \(R_L\) ocurre exactamente cuando \(R_L = R_{\text{th}}\).
-
-\[
-I_N = \frac{V_{\text{th}}}{R_{\text{th}}}, \qquad P_{\max} = \frac{V_{\text{th}}^2}{4 R_{\text{th}}} \quad (R_L = R_{\text{th}})
-\]
-
-![Equivalentes de Thévenin y Norton](/content/figures/circuitos/m04-thevenin-norton.svg)
-
-> **Nota clave:** La superposición solo se aplica a voltajes y corrientes (lineales); **nunca** sumes potencias individuales porque \(P = I^2 R\) es cuadrática.
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Equivalente de Thévenin, Norton y potencia máxima
-
-Un divisor de \(12\,\text{V}\) con \(R_1 = 6\,\Omega\) y \(R_2 = 3\,\Omega\) entrega salida en bornes \(a\text{–}b\) sobre \(R_2\). Halla \(V_{\text{th}}\), \(R_{\text{th}}\), \(I_N\) y \(P_{\max}\).
-
-**Desarrollo paso a paso:**
+Un nodo es un punto de unión sin capacidad de almacenar carga. Por conservación de la carga, la suma algebraica de todas las corrientes que entran a un nodo en cualquier instante es cero:
 
 \[
-\begin{aligned}
-V_{\text{th}} &= 12\,\text{V} \cdot \frac{3}{6 + 3} = 4\,\text{V} \\
-R_{\text{th}} &= 6\,\Omega \parallel 3\,\Omega = \frac{18}{9} = 2\,\Omega \quad (\text{fuente de } 12\,\text{V en cortocircuito}) \\
-I_N &= \frac{V_{\text{th}}}{R_{\text{th}}} = \frac{4}{2} = 2\,\text{A}, \qquad P_{\max} = \frac{4^2}{4(2)} = 2\,\text{W} \;(\text{en } R_L = 2\,\Omega)
-\end{aligned}
+\boxed{\,\sum I_{\text{entran}} = \sum I_{\text{salen}}\,}
 \]
 
-#### Ejemplo 2: Superposición con fuente de voltaje y fuente de corriente
+### Tema 2: Ley de voltajes (LKV) desde la conservación de la energía · Básico · 25 min
 
-Una resistencia \(R_2 = 4\,\Omega\) está conectada en paralelo con una fuente de corriente de \(2\,\text{A}\) y alimentada a través de \(R_1 = 4\,\Omega\) por una fuente de \(12\,\text{V}\). Halla \(V_{R2}\) por superposición.
-
-**Desarrollo paso a paso:**
+El voltaje es energía por unidad de carga. Si una carga da una vuelta completa por cualquier lazo cerrado y regresa al mismo punto de partida, el cambio neto de energía potencial eléctrica es cero:
 
 \[
-\begin{aligned}
-\text{1) Solo } 12\,\text{V (fuente de } 2\,\text{A abierta): } V' &= 12 \cdot \frac{4}{4 + 4} = 6\,\text{V} \\
-\text{2) Solo } 2\,\text{A (fuente de } 12\,\text{V en corto): } R_p &= 4 \parallel 4 = 2\,\Omega \implies V'' = (2\,\text{A})(2\,\Omega) = 4\,\text{V} \\
-V_{R2} &= V' + V'' = 6 + 4 = 10\,\text{V}
-\end{aligned}
+\boxed{\,\sum_{\text{lazo}} v_k = 0\,}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 3: Aplicar LKC y LKV con signos sin errores · Básico · 30 min
 
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+**Regla infalible para LKV:** elige un sentido de recorrido (horario). Si al atravesar un elemento pasas de **\(-\) a \(+\)** (subida de potencial), anota **\(+v\)**; si pasas de **\(+\) a \(-\)** (caída de potencial), anota **\(-v\)**.
+
+![Circuito de dos lazos para aplicar LKC y LKV](/content/figures/circuitos/c04-kirchhoff.svg)
+
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Convierte un equivalente Thévenin de \(V_{\text{th}} = 10\,\text{V}, R_{\text{th}} = 5\,\Omega\) a su equivalente Norton.
+![LKC en un nodo](/content/figures/circuitos/ex04-1.svg)
+
+En el nodo \(A\), entra \(I_1 = 5\,\text{A}\) desde la izquierda y salen \(I_2 = 2\,\text{A}\) hacia abajo. ¿Cuánto vale \(I_3\) saliendo hacia la derecha?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-I_N &= \frac{10}{5} = 2\,\text{A}, \qquad R_N = 5\,\Omega \;(\text{en paralelo})
-\end{aligned}
-\]
+Por LKC (\(\sum I_{\text{entran}} = \sum I_{\text{salen}}\)): \(5 = 2 + I_3 \implies \mathbf{I_3 = 3\,\text{A}}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Para el equivalente anterior, calcula la potencia máxima transferible a una carga \(R_L\).
+![LKV en un lazo único](/content/figures/circuitos/ex04-2.svg)
+
+Recorriendo el lazo en sentido horario: fuente \(12\,\text{V}\) (de \(-\) a \(+\)), caída \(V_1 = 4\,\text{V}\), caída \(V_2\) y fuente opuesta de \(3\,\text{V}\) (de \(+\) a \(-\)). Halla \(V_2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-P_{\max} &= \frac{10^2}{4(5)} = 5\,\text{W} \;(\text{con } R_L = 5\,\Omega)
-\end{aligned}
-\]
+LKV: \(+12 - 4 - V_2 - 3 = 0 \implies \mathbf{V_2 = 5\,\text{V}}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Una red entrega \(V_{ab} = 15\,\text{V}\) en circuito abierto e \(I_{sc} = 3\,\text{A}\) en cortocircuito. Halla su Thévenin.
+![Corrientes en nodo con 4 ramas](/content/figures/circuitos/ex04-3.svg)
+
+Al nodo \(A\) entran \(3\,\text{A}\) y \(I_x\), y salen \(4\,\text{A}\) y \(1.5\,\text{A}\). Halla \(I_x\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_{\text{th}} &= 15\,\text{V}, \qquad R_{\text{th}} = \frac{V_{ab}}{I_{sc}} = \frac{15}{3} = 5\,\Omega
-\end{aligned}
-\]
+\(3 + I_x = 4 + 1.5 \implies \mathbf{I_x = 2.5\,\text{A}}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Del circuito del Ejemplo 1 (\(V_{\text{th}} = 4\,\text{V}, R_{\text{th}} = 2\,\Omega\)), calcula la potencia en \(R_L = 6\,\Omega\) y compárala con \(P_{\max}\).
+![LKC + LKV combinadas en dos lazos](/content/figures/circuitos/c04-kirchhoff.svg)
+
+Resuelve el circuito de dos lazos del Tema 3 (\(12\,\text{V}, 2\,\Omega, 4\,\Omega, 2\,\Omega, 4\,\text{V}\)) para hallar \(V_A\), \(I_1, I_2, I_3\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-I &= \frac{4}{2 + 6} = 0.5\,\text{A} \implies P_L = (0.5)^2(6) = 1.5\,\text{W} < 2\,\text{W}
-\end{aligned}
-\]
+Por LKC en \(A\): \(\frac{12 - V_A}{2} = \frac{V_A}{4} + \frac{V_A - 4}{2}\). Multiplicamos por 4: \(24 - 2V_A = V_A + 2V_A - 8 \implies 5V_A = 32 \implies \mathbf{V_A = 6.4\,\text{V}}\).\nCorrientes: \(I_1 = 2.8\,\text{A},\; I_2 = 1.6\,\text{A},\; I_3 = 1.2\,\text{A}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-Demuestra por qué la eficiencia \(\eta = \frac{P_L}{P_{\text{total}}}\) en condición de máxima transferencia de potencia es exactamente del \(50\%\).
+![Lazo con fuente dependiente](/content/figures/circuitos/ex04-5.svg)
+
+En el lazo, una fuente de \(10\,\text{V}\) alimenta \(2\,\Omega\), \(3\,\Omega\) y una fuente controlada \(2V_x\) (opuesta) donde \(V_x\) es la caída en \(2\,\Omega\). Halla la corriente \(I\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\eta &= \frac{I^2 R_L}{I^2(R_{\text{th}} + R_L)} = \frac{R_L}{R_{\text{th}} + R_L} \xrightarrow{R_L = R_{\text{th}}} \frac{R_{\text{th}}}{2 R_{\text{th}}} = 0.50 = 50\%
-\end{aligned}
-\]
+\(V_x = 2I\). LKV: \(10 - 2I - 3I - 2(2I) = 0 \implies 9I = 10 \implies \mathbf{I = \frac{10}{9}\,\text{A} \approx 1.11\,\text{A}}\).
 
 </details>
 
-**Referencia de estudio:** Alexander & Sadiku, Cap. 4 (Teoremas de circuitos); Dorf, Cap. 5.
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Lazo abierto (voltaje \(V_{ab}\))](/content/figures/circuitos/c02-divisor-voltaje.svg)
+
+En el circuito abierto a la derecha, usa LKV en la trayectoria cerrada izquierda para hallar \(V_x\) y luego el voltaje abierto \(V_{ab}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+En la malla cerrada izquierda: \(I = 12/(4+8) = 1\,\text{A}\). \(V_{ab} = 8(1) = \mathbf{8\,\text{V}}\) (por la rama de \(2\,\Omega\) no circula corriente).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Dos mallas con polaridad invertida](/content/figures/circuitos/ex04-7.svg)
+
+Si la fuente derecha de la figura se invierte (ahora \(-4\,\text{V}\) respecto a tierra), recalcula \(V_A\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(\frac{12 - V_A}{2} = \frac{V_A}{4} + \frac{V_A - (-4)}{2} \implies 24 - 2V_A = V_A + 2V_A + 8 \implies 5V_A = 16 \implies \mathbf{V_A = 3.2\,\text{V}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Potencias con LKC/LKV](/content/figures/circuitos/c04-kirchhoff.svg)
+
+Comprueba el balance de potencia para el circuito del ejercicio 4 (\(V_A = 6.4\,\text{V}\)).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Fuente \(12\,\text{V}\): \(-12(2.8) = -33.6\,\text{W}\). Fuente \(4\,\text{V}\) (absorbe \(1.2\,\text{A}\)): \(+4(1.2) = +4.8\,\text{W}\). Resistores: \(2.8^2(2) + 1.6^2(4) + 1.2^2(2) = 15.68 + 10.24 + 2.88 = +28.8\,\text{W}\). Total: \(-33.6 + 4.8 + 28.8 = \mathbf{0\,\text{W}}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Ley | Principio físico | Dónde se dedujo |
+|---|---|---|
+| \(\sum I_{\text{entran}} = \sum I_{\text{salen}}\) | Conservación de la carga (LKC) | Tema 1 |
+| \(\sum_{\text{lazo}} v_k = 0\) | Conservación de la energía (LKV) | Tema 2 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 2.4.

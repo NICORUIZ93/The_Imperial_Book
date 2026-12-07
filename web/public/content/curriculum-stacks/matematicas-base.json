@@ -6,37 +6,59 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Enteros y ley de signos",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-enteros-y-ley-de-signos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Fracciones: simplificar, sumar, multiplicar y dividir",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-fracciones-simplificar-sumar-multiplicar-y-dividir"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Potencias y raíces: leyes de los exponentes deducidas",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-potencias-y-raices-leyes-de-los-exponentes-deducidas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Notación científica y prefijos SI (k, M, m, µ, n, p)",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 4,
+      "fragment": "tema-4-notacion-cientifica-y-prefijos-si-k-m-m-n-p"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -47,37 +69,48 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Variables, términos semejantes y evaluación de expresiones",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-variables-terminos-semejantes-y-evaluacion-de-expresiones"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Operaciones con polinomios: suma, producto y división larga",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-operaciones-con-polinomios-suma-producto-y-division-larga"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Productos notables deducidos geométricamente",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-productos-notables-deducidos-geometricamente"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 4,
+      "fragment": "tema-4-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -88,37 +121,59 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Factor común, agrupación y diferencia de cuadrados",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-factor-comun-agrupacion-y-diferencia-de-cuadrados"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Trinomios \\(x^2+bx+c\\) y \\(ax^2+bx+c\\)",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-trinomios-x2-bx-c-y-ax2-bx-c"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Teorema del factor y raíces racionales",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-teorema-del-factor-y-raices-racionales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Fracciones algebraicas: simplificar, sumar y fracciones complejas",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 4,
+      "fragment": "tema-4-fracciones-algebraicas-simplificar-sumar-y-fracciones-complejas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -129,37 +184,48 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Qué es una ecuación y por qué las operaciones inversas la conservan",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-que-es-una-ecuacion-y-por-que-las-operaciones-inversas-la-conservan"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Despeje de fórmulas de física y circuitos",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-despeje-de-formulas-de-fisica-y-circuitos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Ecuaciones con radicales y exponentes fraccionarios",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-ecuaciones-con-radicales-y-exponentes-fraccionarios"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 4,
+      "fragment": "tema-4-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -170,37 +236,59 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Interpretación gráfica: rectas que se cortan, paralelas o coincidentes",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-interpretacion-grafica-rectas-que-se-cortan-paralelas-o-coincidentes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Sustitución e igualación",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-sustitucion-e-igualacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Eliminación (reducción) paso a paso",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-eliminacion-reduccion-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Sistemas 3×3 por eliminación",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 4,
+      "fragment": "tema-4-sistemas-3-3-por-eliminacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -211,37 +299,59 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Resolución por factorización",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-resolucion-por-factorizacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Completar el cuadrado (con figura geométrica)",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-completar-el-cuadrado-con-figura-geometrica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Deducción de la fórmula general y el discriminante",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-deduccion-de-la-formula-general-y-el-discriminante"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Raíces complejas: cuando el discriminante es negativo",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 4,
+      "fragment": "tema-4-raices-complejas-cuando-el-discriminante-es-negativo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -252,37 +362,70 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Qué es una función: dominio, rango y tabla de valores",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-que-es-una-funcion-dominio-rango-y-tabla-de-valores"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "La recta: pendiente como razón de cambio y ecuación punto-pendiente",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-la-recta-pendiente-como-razon-de-cambio-y-ecuacion-punto-pendiente"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "La parábola: vértice, eje y raíces",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-la-parabola-vertice-eje-y-raices"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Transformaciones: desplazar, estirar y reflejar gráficas",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 4,
+      "fragment": "tema-4-transformaciones-desplazar-estirar-y-reflejar-graficas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Composición e inversa de funciones",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 5,
+      "fragment": "tema-5-composicion-e-inversa-de-funciones"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 6,
+      "fragment": "tema-6-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -293,37 +436,70 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Crecimiento y decaimiento exponencial",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-crecimiento-y-decaimiento-exponencial"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "El número e: de dónde sale (interés compuesto)",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-el-numero-e-de-donde-sale-interes-compuesto"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Logaritmo como inversa de la exponencial y sus propiedades demostradas",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-logaritmo-como-inversa-de-la-exponencial-y-sus-propiedades-demostradas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ecuaciones exponenciales y logarítmicas",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 4,
+      "fragment": "tema-4-ecuaciones-exponenciales-y-logaritmicas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Decibeles: 20 log₁₀ y 10 log₁₀",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 5,
+      "fragment": "tema-5-decibeles-20-log-y-10-log"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 6,
+      "fragment": "tema-6-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -334,37 +510,59 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Ángulos en grados y radianes: de dónde sale π rad = 180°",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-angulos-en-grados-y-radianes-de-donde-sale-rad-180"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Razones trigonométricas en el triángulo rectángulo",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-razones-trigonometricas-en-el-triangulo-rectangulo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Teorema de Pitágoras demostrado",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-teorema-de-pitagoras-demostrado"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ley de senos y ley de cosenos",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 4,
+      "fragment": "tema-4-ley-de-senos-y-ley-de-cosenos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -375,37 +573,59 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Círculo unitario: seno y coseno de cualquier ángulo",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-circulo-unitario-seno-y-coseno-de-cualquier-angulo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Gráficas de seno y coseno y senoide general A sen(ωt + φ)",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-graficas-de-seno-y-coseno-y-senoide-general-a-sen-t"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Identidades fundamentales y suma de ángulos (demostradas)",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-identidades-fundamentales-y-suma-de-angulos-demostradas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Suma de senoides de igual frecuencia",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 4,
+      "fragment": "tema-4-suma-de-senoides-de-igual-frecuencia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -416,37 +636,70 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "El número j y el plano complejo",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-el-numero-j-y-el-plano-complejo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Operaciones en forma rectangular y conjugado",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-operaciones-en-forma-rectangular-y-conjugado"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Forma polar: módulo y ángulo (cuidado con el cuadrante)",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-forma-polar-modulo-y-angulo-cuidado-con-el-cuadrante"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Fórmula de Euler e^(jθ) y forma exponencial",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 4,
+      "fragment": "tema-4-formula-de-euler-e-j-y-forma-exponencial"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Multiplicación, división, potencias y raíces en forma polar",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 5,
+      "fragment": "tema-5-multiplicacion-division-potencias-y-raices-en-forma-polar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 6,
+      "fragment": "tema-6-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -457,37 +710,59 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Vectores en el plano y el espacio",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-vectores-en-el-plano-y-el-espacio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Matrices: suma, producto y por qué el producto no conmuta",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-matrices-suma-producto-y-por-que-el-producto-no-conmuta"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Determinantes 2×2 y 3×3 (Sarrus y cofactores)",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-determinantes-2-2-y-3-3-sarrus-y-cofactores"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Regla de Cramer deducida",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 4,
+      "fragment": "tema-4-regla-de-cramer-deducida"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -498,37 +773,59 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Operaciones elementales de fila y forma escalonada",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-operaciones-elementales-de-fila-y-forma-escalonada"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Eliminación de Gauss-Jordan paso a paso",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-eliminacion-de-gauss-jordan-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Matriz inversa por Gauss-Jordan y fórmula 2×2",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-matriz-inversa-por-gauss-jordan-y-formula-2-2"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Sistemas sin solución o con infinitas soluciones",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 4,
+      "fragment": "tema-4-sistemas-sin-solucion-o-con-infinitas-soluciones"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -539,37 +836,59 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Idea geométrica: vectores que la matriz solo estira",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-idea-geometrica-vectores-que-la-matriz-solo-estira"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Polinomio característico det(A - λI) = 0 deducido",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-polinomio-caracteristico-det-a-i-0-deducido"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Autovalores, autovectores y diagonalización 2×2",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-autovalores-autovectores-y-diagonalizacion-2-2"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Autovalores complejos y su significado (rotación)",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 4,
+      "fragment": "tema-4-autovalores-complejos-y-su-significado-rotacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -580,78 +899,48 @@
    "id": "14",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Problemas combinados de álgebra, funciones y logaritmos",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-problemas-combinados-de-algebra-funciones-y-logaritmos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Problemas combinados de trigonometría y complejos",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-problemas-combinados-de-trigonometria-y-complejos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Problemas combinados de sistemas, matrices y autovalores",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "15",
-   "kind": "current",
-   "title": null,
-   "topicCount": 3,
-   "topics": [
-    {
-     "title": "Teoría puntual y representación visual",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-3-problemas-combinados-de-sistemas-matrices-y-autovalores"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Simulacro de examen con solución",
      "status": "actual",
      "current": {
-      "module": "15",
-      "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "module": "14",
+      "order": 4,
+      "fragment": "tema-4-simulacro-de-examen-con-solucion"
      },
      "sources": [],
      "courseSources": []

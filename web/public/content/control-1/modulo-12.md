@@ -1,433 +1,216 @@
 # Módulo 12: Sistemas de segundo orden
 
-Es el tema más preguntado de los dos parciales. Un RLC, una masa con resorte o un motor con su control se comportan así.
+Vas a deducir de dónde salen \(M_p\), \(t_p\), \(t_s\) y \(t_r\), y a diseñar un segundo orden a partir de las especificaciones del examen.
 
-**Al terminar podrás:**
+### Tema 1: Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)
 
-- Leer \(K\), \(\omega_n\) y \(\zeta\) de cualquier \(G(s)\) de segundo orden.
-- Clasificar el sistema (sub, crítica o sobreamortiguado) y predecir su forma.
-- Calcular \(M_p\), \(t_p\), \(t_s\) y \(t_r\), y escribir \(y(t)\).
-- Hacer el camino inverso: de una gráfica o de unas especificaciones a \(G(s)\).
+Un segundo orden se normaliza así:
 
-## Aprende construyendo
-
-### Tema 1: Forma estándar de segundo orden: K, ωn y ζ · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Reescribir cualquier función de transferencia de segundo orden sin ceros en su forma canónica \(G(s) = \frac{K\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}\).
-- Extraer directamente la ganancia estática \(K\), la frecuencia natural no amortiguada \(\omega_n\) y el factor de amortiguamiento \(\zeta\).
-- Interpretar geométricamente el significado de \(K\), \(\omega_n\) y \(\zeta\) en el plano complejo \(s\).
-
-**Problema real:** Un servomotor controlado en posición, un filtro RLC y un brazo mecánico comparten la misma forma polinómica de segundo orden. Normalizar el denominador para que el coeficiente de \(s^2\) sea \(1\) es el primer paso obligatorio para diagnosticar su rapidez y tendencia a oscilar.
-
-**Modelo mental:** Tres números resumen toda la personalidad de un sistema de segundo orden: \(K\) dice **adónde llega** (valor final ante escalón unitario), \(\omega_n\) dice **qué tan rápido** intenta moverse sin fricción, y \(\zeta\) dice **qué tan frenado** está para evitar rebotes.
-
-#### CÓMO FUNCIONA
-La forma canónica de un sistema de segundo orden sin ceros es:
 \[
-G(s) = \frac{K\,\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}
-\]
-Si la función viene dada como \(G(s) = \frac{N}{a s^2 + b s + c}\), primero divides numerador y denominador por \(a\) para hacer mónico el denominador (\(s^2 + \frac{b}{a}s + \frac{c}{a}\)), y luego identificas:
-\[
-\omega_n = \sqrt{\frac{c}{a}}, \qquad \zeta = \frac{b/a}{2\omega_n}, \qquad K = \frac{N}{c} = G(0)
-\]
-Los polos del sistema son \(s_{1,2} = -\zeta\omega_n \pm \omega_n\sqrt{\zeta^2 - 1}\). Su distancia al origen en el plano \(s\) (cuando \(\zeta \le 1\)) es exactamente \(\omega_n\).
-
-#### Conceptos clave
-- **Frecuencia natural no amortiguada (\(\omega_n\)):**
-- **Factor de amortiguamiento (\(\zeta\)):**
-- **Ganancia estática (\(K\)):**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import sqrt, Rational, N
-
-num, b, c = 370, 2, 37
-wn = sqrt(c)
-zeta = Rational(b, 1) / (2 * wn)
-K = Rational(num, c)
-print("wn:", N(wn, 4))
-print("zeta:", N(zeta, 4))
-print("K:", K)
-```
-
-```bash
-python3 verificacion.py
-```
-
-> **Trampa común:** Extraer \(\omega_n\) y \(\zeta\) directamente de un denominador no mónico como \(2s^2 + 8s + 50\). Si no divides primero por \(2\) para obtener \(s^2 + 4s + 25\), calcularás erróneamente \(\omega_n = \sqrt{50}\) en vez de \(\omega_n = 5\ \text{rad/s}\).
-
-#### Ejercicio verificable 1
-Dada la función de transferencia \(G(s) = \frac{75}{3s^2 + 12s + 75}\), determina la forma canónica mónica y calcula \(K\), \(\omega_n\) y \(\zeta\).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Dividimos numerador y denominador por \(a = 3\):
-\[
-G(s) = \frac{25}{s^2 + 4s + 25}
-\]
-2. Identificamos \(\omega_n^2 = 25 \;\Rightarrow\; \omega_n = 5\ \text{rad/s}\).
-3. De \(2\zeta\omega_n = 4\) obtenemos \(\zeta = \frac{4}{2 \cdot 5} = 0.4\).
-4. La ganancia estática es \(K = G(0) = \frac{25}{25} = 1\).
-
-</details>
-
-**Respuesta esperada:** \(G(s) = \frac{25}{s^2 + 4s + 25}\); \(K = 1\), \(\omega_n = 5\ \text{rad/s}\), \(\zeta = 0.4\).
-
-</details>
-
-### Tema 2: Simulador: mueve ζ y ωn · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Visualizar en tiempo real cómo los cambios en \(\zeta\) y \(\omega_n\) deforman la respuesta al escalón \(y(t)\) y mueven los polos en el plano \(s\).
-- Comprobar el compromiso fundamental entre rapidez (\(t_s\), \(t_p\)) y sobreimpulso (\(M_p\%\)) al ajustar \(\zeta\) y \(\omega_n\).
-- Contrastar la lectura gráfica del simulador con el cálculo numérico en Python.
-
-**Problema real:** Al sintonizar un lazo de posición industrial, aumentar demasiado la ganancia reduce el tiempo de subida pero dispara el sobreimpulso y puede hacer chocar un cabezal mecánico contra su tope físico. Explorar el espacio \((\zeta, \omega_n)\) da intuición inmediata para equilibrar rapidez y suavidad.
-
-**Modelo mental:** Mover \(\omega_n\) con \(\zeta\) fijo equivale a **estirar o encoger el eje del tiempo** sin cambiar la forma de la curva ni el porcentaje de sobreimpulso \(M_p\%\). Mover \(\zeta\) con \(\omega_n\) fijo cambia el **ángulo de los polos**, alterando directamente el sobreimpulso.
-
-#### CÓMO FUNCIONA
-En la respuesta al escalón de un sistema subamortiguado (\(0 < \zeta < 1\)), la envolvente exponencial decae como \(e^{-\sigma t}\) con \(\sigma = \zeta\omega_n\), mientras la señal oscila a la frecuencia amortiguada \(\omega_d = \omega_n\sqrt{1 - \zeta^2}\):
-- Si duplicas \(\omega_n\) manteniendo \(\zeta\) constante, \(M_p\%\) permanece **exactamente igual**, pero \(t_p\) y \(t_s\) se reducen a la mitad.
-- Si reduces \(\zeta\) hacia \(0\) manteniendo \(\omega_n\) constante, los polos se acercan al eje imaginario: \(M_p\%\) crece rápidamente hacia \(100\%\) y \(t_s \approx \frac{4}{\zeta\omega_n}\) se dispara.
-- En el rango práctico \(\zeta \in [0.5,\;0.8]\), el sistema logra un buen compromiso entre respuesta ágil y sobreimpulso moderado (\(< 16\%\)).
-
-#### Conceptos clave
-- **Envolvente exponencial (\(e^{-\zeta\omega_n t}\)):**
-- **Frecuencia natural amortiguada (\(\omega_d\)):**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```anatomy
-control-1-segundo-orden
-```
-
-```python
-# verificacion.py
-from sympy import exp, pi, sqrt, N
-
-zeta, wn = 0.1, 2
-Mp = N(exp(-zeta * pi / sqrt(1 - zeta ** 2)) * 100, 3)
-ts = N(4 / (zeta * wn), 3)
-wd = wn * sqrt(1 - zeta ** 2)
-tp = N(pi / wd, 3)
-print("Mp%:", Mp)
-print("ts:", ts)
-print("tp:", tp)
-```
-
-```bash
-python3 verificacion.py
-```
-
-> **Trampa común:** Interpretar que un sistema con \(\zeta = 0.1\) y \(\omega_n = 10\) se asienta "igual de mal" que uno con \(\zeta = 0.1\) y \(\omega_n = 2\). Ambos tienen el mismo sobreimpulso (\(M_p\% \approx 72.9\%\)), pero el de \(\omega_n = 10\) se asienta \(5\) veces más rápido (\(t_s = 4\ \text{s}\) frente a \(20\ \text{s}\)).
-
-#### Ejercicio verificable 2
-Un sistema de segundo orden tiene \(\zeta = 0.5\) y \(\omega_n = 4\ \text{rad/s}\). Si el diseñador duplica la frecuencia natural a \(\omega_n = 8\ \text{rad/s}\) manteniendo \(\zeta = 0.5\), ¿cómo cambian \(M_p\%\), \(t_p\) y \(t_s\) (criterio del \(2\%\))?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. **Sobreimpulso \(M_p\%\):** depende solo de \(\zeta = 0.5\), así que **no cambia**:
-\[
-M_p\% = e^{-0.5\pi/\sqrt{1 - 0.25}} \times 100\% \approx 16.3\%
-\]
-2. **Tiempo pico \(t_p = \frac{\pi}{\omega_n\sqrt{1-\zeta^2}}\):** al duplicar \(\omega_n\), \(t_p\) **se reduce a la mitad**: pasa de \(\frac{\pi}{4\sqrt{0.75}} \approx 0.907\ \text{s}\) a \(0.453\ \text{s}\).
-3. **Tiempo de asentamiento \(t_s \approx \frac{4}{\zeta\omega_n}\):** también **se reduce a la mitad**: pasa de \(\frac{4}{0.5 \cdot 4} = 2\ \text{s}\) a \(1\ \text{s}\).
-
-</details>
-
-**Respuesta esperada:** \(M_p\% \approx 16.3\%\) no cambia; \(t_p\) se reduce de \(0.907\ \text{s}\) a \(0.453\ \text{s}\) y \(t_s\) de \(2\ \text{s}\) a \(1\ \text{s}\).
-
-</details>
-
-### Tema 3: Los cuatro casos según ζ · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Clasificar cualquier sistema de segundo orden en **no amortiguado** (\(\zeta = 0\)), **subamortiguado** (\(0 < \zeta < 1\)), **críticamente amortiguado** (\(\zeta = 1\)) o **sobreamortiguado** (\(\zeta > 1\)).
-- Relacionar cada régimen con la ubicación exacta de sus polos en el plano complejo \(s\).
-- Predecir la presencia o ausencia de sobreimpulso y oscilaciones antes de resolver la transformada inversa de Laplace.
-
-**Problema real:** Una puerta automática hidráulica debe cerrar rápido sin golpear el marco (amortiguamiento crítico, \(\zeta = 1\)), mientras que un oscilador electrónico busca sostener una onda senoidal (\(\zeta = 0\)) y una suspensión deportiva admite un leve sobreimpulso rápido (\(0 < \zeta < 1\)). Elegir el régimen equivocado arruina el comportamiento del producto.
-
-**Modelo mental:** El discriminante de la ecuación cuadrática \(s^2 + 2\zeta\omega_n s + \omega_n^2 = 0\) es proporcional a \(\zeta^2 - 1\). Por eso \(\zeta = 1\) es la frontera exacta entre dos polos reales distintos (respuesta monótona sin rebote) y un par de polos complejos conjugados (oscilación amortiguada).
-
-#### CÓMO FUNCIONA
-![Efecto de ζ en la respuesta al escalón](content/figures/control-1/segundo-orden-zetas.svg)
-
-Según el valor de \(\zeta \ge 0\), los polos \(s_{1,2} = -\zeta\omega_n \pm \omega_n\sqrt{\zeta^2 - 1}\) definen cuatro regímenes clásicos:
-1. **No amortiguado (\(\zeta = 0\)):** polos puramente imaginarios \(s = \pm j\omega_n\). La respuesta al escalón oscila permanentemente con amplitud constante sin asentarse jamás.
-2. **Subamortiguado (\(0 < \zeta < 1\)):** polos complejos conjugados en el semiplano izquierdo \(s = -\sigma \pm j\omega_d\). Presenta sobreimpulso y oscilación decreciente.
-3. **Críticamente amortiguado (\(\zeta = 1\)):** polo real doble \(s_{1,2} = -\omega_n\). Es la respuesta **más rápida posible sin sobreimpulso**.
-4. **Sobreamortiguado (\(\zeta > 1\)):** dos polos reales distintos y negativos. No hay sobreimpulso, pero el polo más cercano al origen domina y vuelve más lenta la respuesta.
-
-(Nota: si \(\zeta < 0\), los polos caen en el semiplano derecho y el sistema es **inestable**.)
-
-#### Conceptos clave
-- **Amortiguamiento crítico (\(\zeta = 1\)):**
-- **Polo dominante (en caso sobreamortiguado):**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import sqrt, Rational, N
-
-num, b, c = 9, 2, 9
-wn = sqrt(c)
-zeta = Rational(b, 1) / (2 * wn)
-print("wn:", wn)
-print("zeta:", N(zeta, 3))
-```
-
-```bash
-python3 verificacion.py
-```
-
-**Trampa común:** Asumir que un sistema con \(\zeta = 0\) es "asintóticamente estable" solo porque sus polos no están en el semiplano derecho. Al tener polos sobre el eje imaginario (\(s = \pm j\omega_n\)), es **marginalmente estable**: no diverge ante un escalón, pero nunca converge a un valor constante y resuena ilimitadamente ante una entrada senoidal de frecuencia \(\omega_n\).
-
-#### Ejercicio verificable 3
-Clasifica los siguientes tres sistemas según su valor de \(\zeta\) y calcula la ubicación exacta de sus polos:
-a) \(G_a(s) = \frac{16}{s^2 + 8s + 16}\), b) \(G_b(s) = \frac{16}{s^2 + 10s + 16}\), c) \(G_c(s) = \frac{16}{s^2 + 4s + 16}\).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-En los tres casos \(\omega_n = \sqrt{16} = 4\ \text{rad/s}\):
-- **a)** \(\zeta = \frac{8}{2\cdot 4} = 1\): **críticamente amortiguado**, polo doble en \(s_{1,2} = -4\).
-- **b)** \(\zeta = \frac{10}{2\cdot 4} = 1.25 > 1\): **sobreamortiguado**, polos reales en \(s_1 = -2\) y \(s_2 = -8\) (desde \((s+2)(s+8)=0\)).
-- **c)** \(\zeta = \frac{4}{2\cdot 4} = 0.5\): **subamortiguado**, polos complejos conjugados en \(s_{1,2} = -2 \pm j2\sqrt{3} \approx -2 \pm j3.464\).
-
-</details>
-
-**Respuesta esperada:** a) \(\zeta = 1\) (crítico, \(s = -4, -4\)); b) \(\zeta = 1.25\) (sobreamortiguado, \(s = -2, -8\)); c) \(\zeta = 0.5\) (subamortiguado, \(s = -2 \pm j3.464\)).
-
-</details>
-
-### Tema 4: Fórmulas del caso subamortiguado · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Calcular el sobreimpulso porcentual \(M_p\%\), el tiempo pico \(t_p\), el tiempo de asentamiento \(t_s\) (criterios del \(2\%\) y \(5\%\)) y el tiempo de subida \(t_r\) a partir de \(\zeta\) y \(\omega_n\).
-- Escribir la expresión temporal completa \(y(t)\) de la respuesta al escalón unitario para \(0 < \zeta < 1\).
-- Relacionar cada métrica temporal con las coordenadas \((\sigma, \omega_d)\) de los polos complejos conjugados.
-
-**Problema real:** Las especificaciones de un contrato de ingeniería de control no se redactan en términos de polinomios, sino de desempeño temporal: "el robot debe alcanzar la posición en menos de \(1.5\ \text{s}\) con un sobreimpulso inferior al \(10\%\)". Estas fórmulas son el puente directo entre el plano \(s\) y las curvas de osciloscopio.
-
-**Modelo mental:** Cada métrica mira una coordenada distinta del polo \(s = -\sigma \pm j\omega_d\): la parte horizontal \(\sigma = \zeta\omega_n\) manda en el tiempo de asentamiento \(t_s \approx 4/\sigma\), la parte vertical \(\omega_d\) manda en el tiempo pico \(t_p = \pi/\omega_d\), y el ángulo respecto al eje real manda en el sobreimpulso \(M_p\%\).
-
-#### CÓMO FUNCIONA
-Para un sistema subamortiguado (\(0 < \zeta < 1\)) con polos \(s = -\sigma \pm j\omega_d\), donde \(\sigma = \zeta\omega_n\) y \(\omega_d = \omega_n\sqrt{1 - \zeta^2}\), la respuesta al escalón unitario es:
-\[
-y(t) = K\left[1 - \frac{e^{-\sigma t}}{\sqrt{1-\zeta^2}}\sin(\omega_d t + \phi)\right], \qquad \phi = \arccos(\zeta)
-\]
-Derivando e igualando a cero se obtienen las métricas exactas y aproximadas:
-- **Tiempo pico:** \(t_p = \frac{\pi}{\omega_d}\)
-- **Sobreimpulso máximo:** \(M_p = \exp\!\left(-\frac{\zeta\pi}{\sqrt{1-\zeta^2}}\right) = \exp\!\left(-\frac{\sigma\pi}{\omega_d}\right)\) (en porcentaje: \(M_p\% = 100\,M_p\))
-- **Tiempo de asentamiento:** \(t_s(2\%) \approx \frac{4}{\sigma} = \frac{4}{\zeta\omega_n}\) y \(t_s(5\%) \approx \frac{3}{\sigma} = \frac{3}{\zeta\omega_n}\)
-- **Tiempo de subida (0 a 100%):** \(t_r = \frac{\pi - \phi}{\omega_d}\) (con \(\phi\) en radianes)
-
-#### Conceptos clave
-- **Sobreimpulso porcentual (\(M_p\%\)):**
-- **Tiempo de asentamiento (\(t_s\)):**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import sqrt, exp, pi, N
-
-wn, zeta = 5, 0.6
-sigma = zeta * wn
-wd = wn * sqrt(1 - zeta ** 2)
-Mp = N(exp(-sigma * pi / wd) * 100, 3)
-tp = N(pi / wd, 3)
-ts = N(4 / sigma, 3)
-print("sigma:", sigma, "wd:", float(wd))
-print("Mp%:", Mp, "tp:", tp, "ts:", ts)
-```
-
-```bash
-python3 verificacion.py
-```
-
-**Trampa común:** Usar grados en lugar de radianes al calcular \(\phi = \arccos(\zeta)\) en la fórmula del tiempo de subida \(t_r = \frac{\pi - \phi}{\omega_d}\). Toda operación con \(\pi\) exige \(\phi\) en radianes.
-
-#### Ejercicio verificable 4
-Un sistema de segundo orden tiene \(G(s) = \frac{100}{s^2 + 12s + 100}\). Calcula \(\sigma\), \(\omega_d\), \(M_p\%\), \(t_p\) y \(t_s\) (criterio del \(2\%\)) ante un escalón unitario.
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. De \(s^2 + 12s + 100\), tenemos \(\omega_n = 10\ \text{rad/s}\) y \(2\zeta\omega_n = 12 \;\Rightarrow\; \zeta = 0.6\).
-2. Coordenadas de los polos:
-   - \(\sigma = \zeta\omega_n = 6\ \text{s}^{-1}\)
-   - \(\omega_d = \omega_n\sqrt{1 - 0.6^2} = 10 \times 0.8 = 8\ \text{rad/s}\)
-3. Métricas temporales:
-   - \(M_p\% = e^{-6\pi/8} \times 100\% = e^{-0.75\pi} \times 100\% \approx 9.48\%\)
-   - \(t_p = \frac{\pi}{8} \approx 0.393\ \text{s}\)
-   - \(t_s(2\%) \approx \frac{4}{6} \approx 0.667\ \text{s}\)
-
-</details>
-
-**Respuesta esperada:** \(\sigma = 6\ \text{s}^{-1}\), \(\omega_d = 8\ \text{rad/s}\), \(M_p\% \approx 9.48\%\), \(t_p \approx 0.393\ \text{s}\), \(t_s \approx 0.667\ \text{s}\).
-
-</details>
-
-### Tema 5: De las especificaciones a la función de transferencia · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Invertir la fórmula de sobreimpulso para calcular \(\zeta = \frac{-\ln(M_p)}{\sqrt{\pi^2 + \ln^2(M_p)}}\) a partir de una especificación de \(M_p\).
-- Determinar \(\omega_n\) y el polinomio característico deseado a partir de \(t_s\) o \(t_p\).
-- Reconstruir \(G(s)\) completa (incluyendo la ganancia \(K\)) a partir de requisitos de diseño o de una gráfica experimental al escalón.
-
-**Problema real:** En diseño de controladores y en identificación experimental, casi nunca empiezas con \(G(s)\): empiezas midiendo una curva en el laboratorio (o leyendo un pliego de especificaciones con \(M_p\% \le 10\%\) y \(t_s \le 2\ \text{s}\)) y debes hallar los polos deseados y la función de transferencia que los cumple.
-
-**Modelo mental:** Es el camino inverso exacto del Tema 4: el sobreimpulso \(M_p\) despeja primero \(\zeta\) (en solitario), luego \(t_s\) o \(t_p\) despeja \(\omega_n\), y el valor final \(y_{\infty}\) fija la ganancia \(K\).
-
-#### CÓMO FUNCIONA
-Para diseñar o identificar \(G(s) = \frac{K\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}\) en orden secuencial:
-1. **Desde el sobreimpulso \(M_p\) (en forma decimal, ej. \(10\% \to 0.10\)):**
-\[
-\zeta = \frac{-\ln(M_p)}{\sqrt{\pi^2 + \ln^2(M_p)}}
-\]
-2. **Desde el tiempo de asentamiento \(t_s\) (criterio del \(2\%\)) o tiempo pico \(t_p\):**
-\[
-\sigma = \frac{4}{t_s} \;\Longrightarrow\; \omega_n = \frac{\sigma}{\zeta} \qquad \text{o bien} \qquad \omega_d = \frac{\pi}{t_p} \;\Longrightarrow\; \omega_n = \frac{\omega_d}{\sqrt{1-\zeta^2}}
-\]
-3. **Desde el valor estacionario \(y_{\infty}\) para un escalón de amplitud \(A\):**
-\[
-K = \frac{y_{\infty}}{A}
-\]
-Sustituyendo \(K\), \(\omega_n\) y \(\zeta\) en la forma canónica queda completamente determinada \(G(s)\).
-
-#### Conceptos clave
-- **Problema inverso de especificaciones:**
-- **Identificación gráfica al escalón:**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import log, sqrt, pi, N
-
-Mp, ts = 0.10, 2
-zeta = N(-log(Mp) / sqrt(pi ** 2 + log(Mp) ** 2), 4)
-sigma = 4 / ts
-wn = N(sigma / zeta, 4)
-print("zeta:", zeta)
-print("wn:", wn)
-print("wn^2:", N(wn ** 2, 5))
-```
-
-```bash
-python3 verificacion.py
-```
-
-**Trampa común:** Usar logaritmo en base \(10\) (`log10`) en lugar de logaritmo natural (`ln`) en la fórmula de \(\zeta\). En `sympy`, `log(x)` es logaritmo natural, pero en calculadoras de bolsillo `log` suele ser base \(10\) y produce un \(\zeta\) completamente incorrecto.
-
-#### Ejercicio verificable 5
-Diseña la función de transferencia canónica de segundo orden \(G(s)\) con ganancia unitaria (\(K = 1\)) que cumpla exactamente \(M_p\% = 16.3\%\) (equivalente a \(\zeta = 0.5\)) y tiempo de asentamiento al \(2\%\) de \(t_s = 1\ \text{s}\).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Ya conocemos \(\zeta = 0.5\) (verificable con \(-\ln(0.163)/\sqrt{\pi^2+\ln^2(0.163)} \approx 0.500\)).
-2. De \(t_s = \frac{4}{\sigma} = 1\ \text{s}\) obtenemos \(\sigma = 4\ \text{s}^{-1}\).
-3. Despejamos \(\omega_n = \frac{\sigma}{\zeta} = \frac{4}{0.5} = 8\ \text{rad/s}\), por lo que \(\omega_n^2 = 64\) y \(2\zeta\omega_n = 2\sigma = 8\).
-4. Con \(K = 1\), la función de transferencia es:
-\[
-G(s) = \frac{64}{s^2 + 8s + 64}
+\begin{aligned}
+G(s) &= \frac{K\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}
+\end{aligned}
 \]
 
-</details>
+- \(K=G(0)\): ganancia de continua.
+- \(\omega_n\): frecuencia natural (rad/s), la distancia del polo al origen.
+- \(\zeta\): amortiguamiento, adimensional.
 
-**Respuesta esperada:** \(\zeta = 0.5\), \(\omega_n = 8\ \text{rad/s}\), \(G(s) = \frac{64}{s^2 + 8s + 64}\).
+Los polos salen de la fórmula cuadrática:
 
-</details>
+\[
+\begin{aligned}
+s_{1,2} &= -\zeta\omega_n \pm j\omega_n\sqrt{1-\zeta^2}
+\end{aligned}
+\]
 
-## Ejercicios propuestos (con solución paso a paso)
+**Cómo normalizar.** Para \(G(s)=\dfrac{100}{s^2+10s+100}\), se divide el denominador por 100 para que el término independiente sea 1:
+
+\[
+\begin{aligned}
+G(s) &= \frac{100}{100\left(\frac{s^2}{100}+\frac{10}{100}s+1\right)} = \frac{1}{\frac{s^2}{100}+0.1s+1}
+\end{aligned}
+\]
+
+Comparando: \(\omega_n^2=100 \implies \omega_n=10\); \(2\zeta\omega_n=10 \implies \zeta=0.5\).
+
+### Tema 2: Los cuatro casos según \(\zeta\)
+
+| \(\zeta\) | Polos | Respuesta |
+|---|---|---|
+| \(\zeta=0\) | \(\pm j\omega_n\) | Oscila sin decaer (marginal) |
+| \(0<\zeta<1\) | complejos conjugados | Subamortiguada: sobrepico y oscilación |
+| \(\zeta=1\) | reales iguales \(-\omega_n\) | Crítica: la más rápida sin sobrepico |
+| \(\zeta>1\) | reales distintos | Sobreamortiguada: lenta, sin oscilar |
+
+**Por qué el caso crítico es el límite.** Para \(\zeta<1\) hay oscilación; para \(\zeta>1\), dos exponenciales de distinta velocidad. En \(\zeta=1\) se funden en una sola \(e^{-\omega_n t}(1+\omega_n t)\).
+
+![Respuesta al escalón para distintos valores de \(\zeta\)](/content/figures/control-1/segundo-orden-zetas.svg)
+
+[Simulador: mueve \(\zeta\) y \(\omega_n\) y observa el escalón (Pestaña 2)](/visuals/temas/ingenieria/control-lab.html)
+
+### Tema 3: Fórmulas del caso subamortiguado
+
+La respuesta al escalón unitario, con \(K=1\), es
+
+\[
+\begin{aligned}
+y(t) &= 1-\frac{e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}}\sin\left(\omega_d t+\varphi\right), \qquad
+\omega_d=\omega_n\sqrt{1-\zeta^2}, \quad \varphi=\arccos\zeta
+\end{aligned}
+\]
+
+**Sobrepico \(M_p\).** El máximo ocurre cuando la derivada se anula por primera vez:
+
+\[
+\begin{aligned}
+\frac{dy}{dt}=0 &\implies \omega_d t=\pi \implies t_p=\frac{\pi}{\omega_d}
+\end{aligned}
+\]
+
+Sustituyendo \(t_p\) en \(y(t)\) y simplificando:
+
+\[
+\begin{aligned}
+M_p &= e^{-\pi\zeta/\sqrt{1-\zeta^2}}
+\end{aligned}
+\]
+
+\(M_p\) solo depende de \(\zeta\), no de \(\omega_n\). Es un porcentaje sobre el valor final.
+
+**Tiempo de establecimiento \(t_s\) (criterio del 2%).** La envolvente es \(e^{-\zeta\omega_n t}\). Se pide que baje a 0.02:
+
+\[
+\begin{aligned}
+e^{-\zeta\omega_n t_s} &= 0.02 \implies \zeta\omega_n t_s=\ln 50 \approx 3.912 \implies t_s\approx\frac{4}{\zeta\omega_n}
+\end{aligned}
+\]
+
+**Tiempo de subida \(t_r\) (0 al 100%).** Ocurre en el primer cruce de \(y=1\):
+
+\[
+\begin{aligned}
+t_r &= \frac{\pi-\varphi}{\omega_d}
+\end{aligned}
+\]
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{100}{s^2+10s+100}\). Ya se obtuvo \(\omega_n=10\), \(\zeta=0.5\).
+
+\[
+\begin{aligned}
+\omega_d &= 10\sqrt{1-0.25}=8.660 \\
+M_p &= e^{-\pi(0.5)/\sqrt{0.75}} = e^{-1.814} = 0.163 = 16.3\% \\
+t_p &= \frac{\pi}{8.660}=0.363\,\text{s}, \qquad t_s\approx\frac{4}{5}=0.8\,\text{s} \\
+t_r &= \frac{\pi-\arccos(0.5)}{8.660} = \frac{3.1416-1.0472}{8.660}=0.242\,\text{s}
+\end{aligned}
+\]
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Sistemas de segundo orden** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+Para \(G(s)=\dfrac{25}{s^2+4s+25}\), halla \(\omega_n\), \(\zeta\) y clasifica el caso.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+\[
+\begin{aligned}
+\omega_n &= 5, \qquad 2\zeta\omega_n=4 \implies \zeta=0.4
+\end{aligned}
+\]
+
+Subamortiguado (\(0<\zeta<1\)).
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Sistemas de segundo orden** y corrígelo con una validación explícita.
+#### Ejercicio 2 (Nivel 1 · Básico)
+
+Calcula \(M_p\) y \(t_p\) del ejercicio anterior.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+\[
+\begin{aligned}
+M_p &= e^{-\pi(0.4)/\sqrt{0.84}} = e^{-1.371}=0.254=25.4\% \\
+\omega_d &= 5\sqrt{0.84}=4.583, \qquad t_p=\frac{\pi}{4.583}=0.686\,\text{s}
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Sistemas de segundo orden** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+### Tema 4: De las especificaciones a la función de transferencia
+
+El procedimiento inverso:
+
+1. De \(M_p\), despejar \(\zeta\).
+2. De \(t_s\), despejar \(\zeta\omega_n\) y luego \(\omega_n\).
+3. Armar el denominador \(s^2+2\zeta\omega_n s+\omega_n^2\).
+4. El numerador es \(K\omega_n^2\); si se pide ganancia unitaria, \(K=1\).
+
+**De \(M_p\) a \(\zeta\).**
+
+\[
+\begin{aligned}
+M_p &= e^{-\pi\zeta/\sqrt{1-\zeta^2}} \implies \ln M_p = -\frac{\pi\zeta}{\sqrt{1-\zeta^2}} \\
+\zeta &= \frac{|\ln M_p|}{\sqrt{\pi^2+\ln^2 M_p}}
+\end{aligned}
+\]
+
+**Ejemplo resuelto.** Diseña \(G(s)\) con \(M_p=10\%\) y \(t_s=2\,\text{s}\) (criterio 2%).
+
+\[
+\begin{aligned}
+\zeta &= \frac{2.3026}{\sqrt{9.8696+5.302}} = \frac{2.3026}{3.897}=0.591 \\
+\zeta\omega_n &= \frac{4}{2}=2 \implies \omega_n=\frac{2}{0.591}=3.384 \\
+\omega_n^2 &= 11.45, \qquad 2\zeta\omega_n=4 \\
+G(s) &= \frac{11.45}{s^2+4s+11.45}
+\end{aligned}
+\]
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+\[
+\begin{aligned}
+\zeta &= \frac{2.9957}{\sqrt{9.8696+8.974}} = \frac{2.9957}{4.342}=0.690 \\
+\zeta\omega_n &= 4 \implies \omega_n=5.797, \quad \omega_n^2=33.61 \\
+G(s) &= \frac{33.61}{s^2+8s+33.61}
+\end{aligned}
+\]
 
 </details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+¿Qué \(\zeta\) da \(M_p=0\%\)? ¿Y \(M_p=100\%\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(M_p=0\) exige \(\zeta\ge1\) (sin sobrepico). \(M_p=100\%\) exige \(e^{-\pi\zeta/\sqrt{1-\zeta^2}}=1\), es decir, \(\zeta=0\): oscilación sostenida.
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Para \(G(s)=\dfrac{K}{s(s+2)}\) en lazo cerrado unitario, halla \(K\) para \(\zeta=0.5\) y calcula \(M_p\), \(t_p\) y \(t_s\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+T(s) &= \frac{K}{s^2+2s+K} \implies \omega_n=\sqrt K, \quad \zeta=\frac{1}{\sqrt K} \\
+\zeta=0.5 &\implies \sqrt K=2 \implies K=4 \\
+\omega_n &= 2, \quad \omega_d=2\sqrt{0.75}=1.732 \\
+M_p &= 16.3\%, \qquad t_p=\frac{\pi}{1.732}=1.814\,\text{s}, \qquad t_s=\frac{4}{1}=4\,\text{s}
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 5; Nise, *Sistemas de control moderno*, Cap. 4.

@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1772,
+  "currentTopics": 1855,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1772,
+  "provisionalTopics": 1855,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -326,12 +326,12 @@
    "id": "calculo",
    "asset": "content/curriculum-stacks/calculo.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 42,
+   "currentTopicCount": 71,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 42,
-   "moduleCount": 14,
+   "topicCount": 71,
+   "moduleCount": 16,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -340,85 +340,97 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "1",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "3",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 6
     },
     {
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "7",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "8",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "9",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "10",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "11",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "12",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "13",
      "kind": "current",
      "title": null,
+     "topicCount": 4
+    },
+    {
+     "id": "14",
+     "kind": "current",
+     "title": null,
      "topicCount": 3
+    },
+    {
+     "id": "15",
+     "kind": "current",
+     "title": null,
+     "topicCount": 4
     }
    ]
   },
@@ -614,12 +626,12 @@
    "id": "circuitos-electronica",
    "asset": "content/curriculum-stacks/circuitos-electronica.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 54,
+   "currentTopicCount": 87,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 54,
-   "moduleCount": 18,
+   "topicCount": 87,
+   "moduleCount": 27,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -628,43 +640,43 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "1",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "3",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "7",
@@ -688,13 +700,13 @@
      "id": "10",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "11",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "12",
@@ -718,7 +730,7 @@
      "id": "15",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
     },
     {
      "id": "16",
@@ -730,7 +742,61 @@
      "id": "17",
      "kind": "current",
      "title": null,
+     "topicCount": 2
+    },
+    {
+     "id": "18",
+     "kind": "current",
+     "title": null,
      "topicCount": 3
+    },
+    {
+     "id": "19",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "20",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "21",
+     "kind": "current",
+     "title": null,
+     "topicCount": 2
+    },
+    {
+     "id": "22",
+     "kind": "current",
+     "title": null,
+     "topicCount": 2
+    },
+    {
+     "id": "23",
+     "kind": "current",
+     "title": null,
+     "topicCount": 2
+    },
+    {
+     "id": "24",
+     "kind": "current",
+     "title": null,
+     "topicCount": 2
+    },
+    {
+     "id": "25",
+     "kind": "current",
+     "title": null,
+     "topicCount": 2
+    },
+    {
+     "id": "26",
+     "kind": "current",
+     "title": null,
+     "topicCount": 4
     }
    ]
   },
@@ -984,7 +1050,7 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 2
+     "topicCount": 4
     },
     {
      "id": "1",
@@ -1020,7 +1086,7 @@
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 4
+     "topicCount": 3
     },
     {
      "id": "7",
@@ -1032,13 +1098,13 @@
      "id": "8",
      "kind": "current",
      "title": null,
-     "topicCount": 6
+     "topicCount": 5
     },
     {
      "id": "9",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 3
     },
     {
      "id": "10",
@@ -1056,7 +1122,7 @@
      "id": "12",
      "kind": "current",
      "title": null,
-     "topicCount": 5
+     "topicCount": 4
     },
     {
      "id": "13",
@@ -1086,7 +1152,7 @@
      "id": "17",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
     },
     {
      "id": "18",
@@ -1152,13 +1218,13 @@
      "id": "28",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
     },
     {
      "id": "29",
      "kind": "current",
      "title": null,
-     "topicCount": 17
+     "topicCount": 18
     }
    ]
   },
@@ -2354,12 +2420,12 @@
    "id": "matematicas-base",
    "asset": "content/curriculum-stacks/matematicas-base.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 48,
+   "currentTopicCount": 75,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 48,
-   "moduleCount": 16,
+   "topicCount": 75,
+   "moduleCount": 15,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -2368,97 +2434,91 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "1",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "3",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 6
     },
     {
      "id": "7",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 6
     },
     {
      "id": "8",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "9",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "10",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 6
     },
     {
      "id": "11",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "12",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "13",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 5
     },
     {
      "id": "14",
      "kind": "current",
      "title": null,
-     "topicCount": 3
-    },
-    {
-     "id": "15",
-     "kind": "current",
-     "title": null,
-     "topicCount": 3
+     "topicCount": 4
     }
    ]
   },
@@ -3012,12 +3072,12 @@
    "id": "senales-sistemas",
    "asset": "content/curriculum-stacks/senales-sistemas.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 36,
+   "currentTopicCount": 30,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 36,
-   "moduleCount": 12,
+   "topicCount": 30,
+   "moduleCount": 13,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -3026,7 +3086,7 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 4
     },
     {
      "id": "1",
@@ -3038,7 +3098,7 @@
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
     },
     {
      "id": "3",
@@ -3050,49 +3110,55 @@
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
     },
     {
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
     },
     {
      "id": "7",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
     },
     {
      "id": "8",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
     },
     {
      "id": "9",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
     },
     {
      "id": "10",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
     },
     {
      "id": "11",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 2
+    },
+    {
+     "id": "12",
+     "kind": "current",
+     "title": null,
+     "topicCount": 2
     }
    ]
   },

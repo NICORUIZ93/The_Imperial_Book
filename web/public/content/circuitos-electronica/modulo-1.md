@@ -1,125 +1,158 @@
-# Módulo 1: Circuitos en serie y divisor de voltaje
+# Módulo 1: Elementos de circuito: resistencia, Ley de Ohm y fuentes
 
-Aprenderás a calcular resistencias equivalentes, caídas parciales de tensión y divisores de voltaje con y sin carga.
+**Vienes de:** [Circuitos, módulo 0](/curso/circuitos-electronica/0) — ya dominas corriente, voltaje y potencia.
+**Necesitas:** Despejes básicos ([Matemáticas Base, módulo 3](/curso/matematicas-base/3)).
+**Al terminar podrás:**
+- Calcular resistencias a partir de su geometría (\(R = \rho\ell/A\)) y aplicar la Ley de Ohm.
+- Deducir \(P = I^2 R = V^2/R\) y distinguir fuentes independientes de dependientes.
+- Identificar nodos, ramas y lazos en cualquier diagrama eléctrico.
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Resistencia y resistividad: R = ρL/A · Básico · 20 min
 
-Dos o más elementos están en **serie** cuando comparten exactamente un nodo sin ramificaciones intermedias: por todos circula la **misma corriente** \(I\). La resistencia equivalente es la suma directa \(R_{\text{eq}} = R_1 + R_2 + \cdots + R_n\), y la tensión de la fuente se reparte proporcionalmente a cada resistencia mediante la regla del **divisor de voltaje**.
+Todo material real opone resistencia al paso de los electrones: cuanto más largo es el cable (\(\ell\)) más colisiones sufren, y cuanto mayor es su área transversal (\(A\)) más espacio hay para circular. La constante del material es su **resistividad** \(\rho\):
 
 \[
-R_{\text{eq}} = \sum_{k=1}^{n} R_k, \qquad V_k = V_{\text{in}} \cdot \frac{R_k}{R_{\text{eq}}}
+\boxed{\,R = \rho\frac{\ell}{A} \quad [\Omega]\,}
 \]
 
-![Esquema de circuito en serie y divisor de voltaje](/content/figures/circuitos/m01-divisor-voltaje.svg)
+### Tema 2: Ley de Ohm y potencia disipada (P = I²R = V²/R deducidas) · Básico · 30 min
 
-> **Nota clave:** Si conectas una carga \(R_L\) en paralelo con \(R_2\), el voltaje de salida cae (efecto de carga) salvo que \(R_L \ge 10 R_2\).
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Divisor de voltaje básico
-
-Con \(V_{\text{in}} = 12\,\text{V}\), \(R_1 = 1\,\text{k}\Omega\) y \(R_2 = 3\,\text{k}\Omega\), calcula \(I\), \(V_{R1}\) y \(V_{R2}\).
-
-**Desarrollo paso a paso:**
+Georg Ohm comprobó que en un resistor lineal el voltaje entre sus extremos es directamente proporcional a la corriente: \(V = I\,R\). Combinando esta relación con \(P = V I\) ([Módulo 0](/curso/circuitos-electronica/0)):
 
 \[
 \begin{aligned}
-R_{\text{eq}} &= R_1 + R_2 = 1\,\text{k}\Omega + 3\,\text{k}\Omega = 4\,\text{k}\Omega \\
-I &= \frac{V_{\text{in}}}{R_{\text{eq}}} = \frac{12\,\text{V}}{4\,\text{k}\Omega} = 3\,\text{mA} \\
-V_{R1} &= 12\,\text{V} \cdot \frac{1}{4} = 3\,\text{V}, \qquad V_{R2} = 12\,\text{V} \cdot \frac{3}{4} = 9\,\text{V} \quad (3 + 9 = 12\,\text{V})
+P &= (I R)\cdot I = \boxed{\,I^2 R\,} && \text{(sustituyendo } V = IR\text{)} \\
+P &= V \cdot \left(\frac{V}{R}\right) = \boxed{\,\frac{V^2}{R}\,} && \text{(sustituyendo } I = V/R\text{)}
 \end{aligned}
 \]
 
-#### Ejemplo 2: Efecto de carga sobre un divisor
+Como \(R > 0\) y \(I^2 \ge 0\), un resistor **siempre absorbe potencia** y la disipa en calor.
 
-A un divisor con \(V_{\text{in}} = 10\,\text{V}\) y \(R_1 = R_2 = 1\,\text{k}\Omega\) (salida sin carga \(5\,\text{V}\)) se le conecta una carga \(R_L = 1\,\text{k}\Omega\) sobre \(R_2\). Calcula el nuevo voltaje de salida.
+### Tema 3: Fuentes independientes y dependientes · Básico · 25 min
 
-**Desarrollo paso a paso:**
+- **Fuente independiente** (círculo): fija su voltaje \(V_s\) (o corriente \(I_s\)) sin importar qué se conecte.
+- **Fuente dependiente** (rombo): su valor depende de otra variable del circuito (\(k V_x\) o \(k I_x\)); modela transistores y amplificadores.
 
-\[
-\begin{aligned}
-R_{2\parallel L} &= \frac{R_2 R_L}{R_2 + R_L} = \frac{1\,\text{k}\cdot 1\,\text{k}}{2\,\text{k}} = 0.5\,\text{k}\Omega \\
-V_{\text{out}} &= 10\,\text{V} \cdot \frac{0.5\,\text{k}\Omega}{1\,\text{k}\Omega + 0.5\,\text{k}\Omega} = \frac{10}{3} \approx 3.33\,\text{V}
-\end{aligned}
-\]
+![Circuito con fuente independiente y fuente dependiente VCVS](/content/figures/circuitos/c01-fuentes.svg)
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 4: Nodos, ramas y lazos · Básico · 15 min
 
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+- **Rama:** cualquier elemento único de dos terminales.
+- **Nodo:** punto de conexión entre dos o más ramas (todo cable ideal sin elementos es el mismo nodo).
+- **Lazo:** cualquier trayectoria cerrada que vuelve al nodo de partida sin repetir nodos intermedios.
+
+### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Tres resistencias de \(220\,\Omega\), \(330\,\Omega\) y \(450\,\Omega\) están en serie con una fuente de \(20\,\text{V}\). Halla \(R_{\text{eq}}\), \(I\) y la caída en \(330\,\Omega\).
+![Ley de Ohm directa](/content/figures/circuitos/ex01-1.svg)
+
+Calcula la corriente \(I\) y la potencia disipada si \(V = 18\,\text{V}\) y \(R = 6\,\Omega\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-R_{\text{eq}} &= 220 + 330 + 450 = 1000\,\Omega = 1\,\text{k}\Omega \\ I &= \frac{20}{1\,\text{k}} = 20\,\text{mA}, \qquad V_{330} = (20\,\text{mA})(330\,\Omega) = 6.6\,\text{V}
-\end{aligned}
-\]
+\[I = \frac{18}{6} = \mathbf{3\,\text{A}}, \qquad P = I^2 R = 9(6) = \mathbf{54\,\text{W}}\]
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-En un divisor con \(V_{\text{in}} = 16\,\text{V}\), \(R_1 = 2\,\text{k}\Omega\) y \(R_2 = 6\,\text{k}\Omega\), calcula \(V_{R2}\).
+![Resistividad de un cable](/content/figures/circuitos/ex01-2.svg)
+
+Un cable de cobre (\(\rho = 1.72\times 10^{-8}\,\Omega\cdot\text{m}\)) mide \(\ell = 100\,\text{m}\) y tiene área transversal \(A = 2\,\text{mm}^2 = 2\times 10^{-6}\,\text{m}^2\). Halla su resistencia \(R\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_{R2} &= 16\cdot \frac{6}{2+6} = 16\cdot \frac{3}{4} = 12\,\text{V}
-\end{aligned}
-\]
+\[R = \rho\frac{\ell}{A} = \frac{1.72\times 10^{-8}\cdot 100}{2\times 10^{-6}} = \mathbf{0.86\,\Omega}\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Diseña un divisor con \(R_2 = 10\,\text{k}\Omega\) que entregue exactamente \(3.3\,\text{V}\) desde una batería de \(12\,\text{V}\). Halla \(R_1\).
+![Conductancia G = 1/R](/content/figures/circuitos/ex01-3.svg)
+
+Si \(R = 250\,\Omega\) recibe \(V = 10\,\text{V}\), halla su conductancia \(G\) en siemens (\(\text{S}\)) y la corriente \(I = G V\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-3.3 &= 12\cdot \frac{10\,\text{k}}{R_1 + 10\,\text{k}} \implies R_1 + 10\,\text{k} = \frac{120\,\text{k}}{3.3} = 36.36\,\text{k}\Omega \\ R_1 &= 26.36\,\text{k}\Omega \;(\text{comercial: } 27\,\text{k}\Omega)
-\end{aligned}
-\]
+\[G = \frac{1}{250} = \mathbf{4\,\text{mS}}, \qquad I = (4\times 10^{-3})(10) = \mathbf{40\,\text{mA}}\]
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Un LED requiere \(V_F = 2.0\,\text{V}\) y \(I = 15\,\text{mA}\) desde una fuente de \(5\,\text{V}\). Calcula la resistencia serie limitadora \(R\).
+![Fuente dependiente VCVS](/content/figures/circuitos/c01-fuentes.svg)
+
+En el circuito de la figura, \(V_x\) es el voltaje sobre el resistor de \(8\,\Omega\). Si la fuente controlada vale \(2V_x\) y se mide \(V_x = 12\,\text{V}\), halla la corriente y potencia de la fuente dependiente si por ella bajan \(1.5\,\text{A}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-R &= \frac{V_{\text{in}} - V_F}{I} = \frac{5 - 2}{15\times 10^{-3}} = 200\,\Omega \;(\text{comercial: } 220\,\Omega)
-\end{aligned}
-\]
+\(2V_x = 24\,\text{V}\). Con \(1.5\,\text{A}\) entrando por el terminal superior \(+\): \(P = +24(1.5) = \mathbf{36\,\text{W}}\) (absorbe).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-Un divisor de \(V_{\text{in}} = 24\,\text{V}\) tiene \(R_1 = 2\,\text{k}\Omega\) y \(R_2 = 2\,\text{k}\Omega\). ¿Qué resistencia mínima de carga \(R_L\) garantiza que \(V_{\text{out}}\) no caiga por debajo de \(11\,\text{V}\)?
+![Cálculo de R desde potencia](/content/figures/circuitos/ex01-5.svg)
+
+Un calentador conectado a \(120\,\text{V}\) disipa \(1440\,\text{W}\). Halla su resistencia \(R\) y corriente \(I\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-11 &= 24\cdot \frac{R_p}{2\,\text{k} + R_p} \implies 22\,\text{k} + 11 R_p = 24 R_p \implies R_p = \frac{22}{13}\,\text{k}\Omega = 1.692\,\text{k}\Omega \\ \frac{1}{R_L} &= \frac{1}{R_p} - \frac{1}{2\,\text{k}} = \frac{13 - 11}{22\,\text{k}} = \frac{1}{11\,\text{k}} \implies R_L \ge 11\,\text{k}\Omega
-\end{aligned}
-\]
+\[P = \frac{V^2}{R} \implies R = \frac{120^2}{1440} = \mathbf{10\,\Omega}, \qquad I = \frac{120}{10} = \mathbf{12\,\text{A}}\]
 
 </details>
 
-**Referencia de estudio:** Boylestad, Cap. 5 (Circuitos en serie); Robbins & Miller, Cap. 5.
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Efecto de duplicar el diámetro](/content/figures/circuitos/ex01-6.svg)
+
+Un alambre cilíndrico tiene resistencia \(R_1 = 8\,\Omega\). Si se reemplaza por otro del mismo material y longitud pero **doble diámetro**, ¿cuál es su nueva resistencia \(R_2\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+El área \(A = \pi d^2/4\) crece por \(2^2 = 4\), luego \(R_2 = R_1 / 4 = \mathbf{2\,\Omega}\).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Fuente dependiente de corriente](/content/figures/circuitos/ex01-7.svg)
+
+En el lazo simple, la fuente dependiente vale \(3I_x\) y alimenta \(R = 6\,\Omega\) en serie con una fuente de \(12\,\text{V}\). Si \(I_x\) circula en sentido horario y vale \(I_x = 4\,\text{A}\), verifica la igualdad de voltajes.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Si \(12 + 3I_x = 6I_x \implies 3I_x = 12 \implies I_x = \mathbf{4\,\text{A}}\) (coherente; voltaje en \(R\) es \(24\,\text{V}\)).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Cortocircuito vs circuito abierto](/content/figures/circuitos/ex01-8.svg)
+
+En el divisor mostrado, ¿qué corriente pasa por \(R_2\) si se abre el lazo antes de \(R_2\)? ¿Y qué voltaje hay en un cortocircuito ideal?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+En circuito abierto \(I = \mathbf{0\,\text{A}}\) (toda la fuente cae en la abertura). En un cortocircuito ideal \(R = 0 \implies V = I\cdot 0 = \mathbf{0\,\text{V}}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(V = IR\) | Ley de Ohm | Tema 2 |
+| \(P = I^2R = V^2/R\) | Potencia disipada en un resistor | Tema 2 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 2.1–2.3.

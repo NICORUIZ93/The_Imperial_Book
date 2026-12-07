@@ -1,239 +1,236 @@
 # Módulo 19: Compensadores de adelanto y atraso
 
-Cuando ajustar solo una ganancia proporcional \(K\) no alcanza para cumplir rapidez y error estacionario a la vez, añades un compensador dinámico \(G_c(s) = K_c \frac{s+z}{s+p}\): un cero y un polo colocados estratégicamente para moldear el lugar de las raíces o la respuesta en frecuencia.
+Vas a diseñar compensadores con la condición de ángulo del lugar de raíces y a implementarlos con redes RC y op-amps.
 
-\[G_c(s) = K_c\,\frac{s+z}{s+p}\qquad \text{adelanto: } z<p \qquad \text{atraso: } z>p\]
+### Tema 1: Compensador de adelanto
 
-## Aprende construyendo
+Un adelanto tiene la forma
 
-### Tema 1: Diseño de un compensador de adelanto (Lead) · Avanzado · 40 min
+\[
+\begin{aligned}
+C(s) &= K_c\frac{s+z}{s+p}, \qquad p>z
+\end{aligned}
+\]
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+El cero está más cerca del origen que el polo. Su aporte de fase es positivo:
 
-#### Objetivos
-Al terminar este tema podrás:
-- distinguir cuándo elegir un compensador de **adelanto** (\(z < p\)) frente a uno de atraso;
-- calcular la deficiencia angular \(\phi\) necesaria para forzar el lugar de las raíces por un polo deseado \(s_d\);
-- ubicar \(z\) y \(p\) con bisectriz geométrica o cancelación y ajustar \(K_c\) por condición de magnitud.
+\[
+\begin{aligned}
+\phi(\omega) &= \arctan\frac{\omega}{z}-\arctan\frac{\omega}{p} > 0
+\end{aligned}
+\]
 
-**Conceptos clave:** `compensador de adelanto`, `condición de ángulo`, `deficiencia angular`, `transitorio`
+**Para qué sirve.** Agrega fase en la zona del cruce, aumenta el margen de fase y permite más ganancia. Acelera la respuesta.
 
-**Problema real:** Necesitas un tiempo de asentamiento dos veces menor y menor sobrepaso en un servo, pero subir la ganancia \(K\) vuelve el lazo inestable porque las ramas del lugar de las raíces se doblan hacia el semiplano derecho.
+**Diseño por condición de ángulo.** Se elige el polo deseado \(s_d\) del lazo cerrado. La planta debe cumplir:
 
-**Modelo mental:** Un compensador de adelanto es como mirar un paso adelante en una curva (similar a un PD): como el cero \(z\) está más cerca del origen que el polo \(p\), aporta ángulo positivo que «jala» todo el lugar de las raíces hacia la izquierda (más rápido y más amortiguado).
+\[
+\begin{aligned}
+\angle G(s_d)+\angle C(s_d) &= -180^\circ
+\end{aligned}
+\]
 
-#### Conceptos clave
-- **compensador de adelanto (lead):** Red dinámica de primer orden \(G_c(s) = K_c \frac{s+z}{s+p}\) con \(0 < z < p\), que aporta adelanto de fase positivo para mejorar el transitorio y el margen de fase.
-- **Dónde se rompe la comparación:** Aunque reduce el error algo al aumentar la ganancia en altas/medias frecuencias, su foco no es multiplicar \(K_v\) por 10x como el atraso, sino mover polos dominantes a la izquierda.
+Si \(\angle G(s_d)\) no llega a \(-180^\circ\), el compensador aporta el déficit \(\phi_c\).
 
-#### CÓMO FUNCIONA
+**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s(s+2)}\). Se desea \(\zeta=0.5\), \(\omega_n=6\), es decir, \(s_d=-3\pm j5.196\).
 
-```mermaid
-flowchart LR
-  P["Polo deseado s_d"] --> A["Medir deficiencia angular phi"]
-  A --> B["Ubicar cero z < polo p"]
-  B --> C["Calcular ganancia K_c por magnitud"]
-```
+\[
+\begin{aligned}
+\angle G(s_d) &= -\angle s_d-\angle(s_d+2) \\
+&= -120^\circ-100.9^\circ=-220.9^\circ \equiv 139.1^\circ
+\end{aligned}
+\]
 
-> **Trampa común:** El ángulo que aporta un solo par cero-polo de adelanto práctico suele limitarse a \(\phi \le 60^\circ\) para evitar una relación \(p/z\) enorme que amplifique ruido de alta frecuencia.
+Faltan \(40.9^\circ\) para \(-180^\circ\). Se elige el cero en \(z=3\) (sobre la parte real del polo deseado). Ese cero aporta \(\angle(s_d+3)=90^\circ\). El polo debe aportar:
 
-#### Checkpoint 1.1
-En \(G_c(s) = K_c \frac{s+z}{s+p}\), ¿qué relación entre \(z\) y \(p\) define a un compensador de adelanto?
+\[
+\begin{aligned}
+90^\circ-\angle(s_d+p) &= 40.9^\circ \implies \angle(s_d+p)=49.1^\circ \\
+\tan 49.1^\circ &= \frac{5.196}{p-3} \implies p=3+\frac{5.196}{1.154}=7.5
+\end{aligned}
+\]
 
-Respuesta: \(z < p\) (el cero está más cerca del origen que el polo).
+\[
+\begin{aligned}
+C(s) &= K_c\frac{s+3}{s+7.5}
+\end{aligned}
+\]
 
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import sin, pi, N
-
-phi = pi / 6  # 30 grados
-alpha = N((1 - sin(phi)) / (1 + sin(phi)), 3)
-print("alpha:", alpha)
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Ejercicio verificable 1
-Avanzado. Para \(\phi = 30^\circ\), ¿qué valor exacto tiene \(\alpha = \frac{1 - \operatorname{sen}\phi}{1 + \operatorname{sen}\phi}\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-\(\operatorname{sen}(30^\circ) = 0.5\), luego \(\alpha = \frac{1 - 0.5}{1 + 0.5} = \frac{0.5}{1.5} = \frac{1}{3} \approx 0.333\).
-
-</details>
-
-**Respuesta esperada:** 0.333
-
-</details>
-
-### Tema 2: Diseño de un compensador de atraso (Lag) · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- multiplicar la constante de error estático (\(K_p\) o \(K_v\)) en un factor \(\beta = z/p > 1\);
-- colocar el par dipolo \(z, p\) muy cerca del origen para que aporte menos de \(5^\circ\) de atraso en \(s_d\);
-- conservar casi intactos los polos dominantes ya logrados mientras mejoras la precisión en estado estacionario.
-
-**Conceptos clave:** `compensador de atraso`, `error estacionario`, `factor β = z/p`, `dipolo`
-
-**Problema real:** El sistema ya responde rápido y bien amortiguado, pero el error en estado estacionario ante rampa sigue siendo 10 veces mayor de lo permitido por especificación.
-
-**Modelo mental:** Un compensador de atraso coloca un cero y un polo pegados cerca del origen como una pareja silenciosa: lejos de ahí (en el polo rápido \(s_d\)) sus ángulos se cancelan casi por completo, pero en \(s = 0\) (bajas frecuencias) multiplican la ganancia por \(\beta = z/p\).
-
-#### CÓMO FUNCIONA
-
-En \(s \to 0\):
-\[G_c(0) = \frac{z}{p} = \beta > 1 \qquad (z > p \text{ y ambos } \ll |s_d|)\]
-Si quieres mejorar \(K_v\) por 10 sin mover los polos dominantes, eliges \(p = 0.01\) y \(z = 0.1\) (\(\beta = 10\)).
-
-> **Trampa común:** Ubicar el cero \(z\) demasiado lejos del origen resta demasiado ángulo negativo sobre \(s_d\), desestabilizando el transitorio.
-
-#### Checkpoint 2.1
-Si un compensador de atraso tiene \(z = 0.1\) y \(p = 0.01\), ¿en qué factor \(\beta\) multiplica a \(K_v\) (asumiendo \(K_c \approx 1\))?
-
-Respuesta: \(\beta = z/p = 0.1 / 0.01 = 10\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-z, p = 0.1, 0.01
-print("beta:", z / p)
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Ejercicio verificable 2
-Avanzado. ¿En qué relación deben estar el cero \(z\) y el polo \(p\) en un compensador de **atraso** para aumentar la ganancia DC por \(\beta = z/p > 1\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Para que \(\beta = z/p > 1\), se cumple \(z > p\) (el polo está más cerca del origen que el cero).
-
-</details>
-
-**Respuesta esperada:** z > p
-
-</details>
-
-### Tema 3: Implementación física con amplificadores operacionales · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- traducir un cero \(-z\) y un polo \(-p\) matemáticos en valores concretos de resistencias \(R_1, R_2\) y condensadores \(C_1, C_2\);
-- calcular las frecuencias de corte reales \(\omega_z = \frac{1}{R_1 C_1}\) y \(\omega_p = \frac{1}{R_2 C_2}\);
-- verificar valores comerciales realistas (evitando resistencias de \(0.1\,\Omega\) o capacitores de \(10\text{ F}\)).
-
-**Conceptos clave:** `op-amp`, `redes RC`, `implementación analógica`
-
-#### CÓMO FUNCIONA
-
-Una red inversora con impedancias RC en entrada (\(R_1 \parallel C_1\)) y realimentación (\(R_2 \parallel C_2\)) implementa:
-\[G_c(s) = -\frac{R_2}{R_1}\cdot\frac{R_1 C_1 s + 1}{R_2 C_2 s + 1} = -\frac{C_1}{C_2}\cdot\frac{s + \frac{1}{R_1 C_1}}{s + \frac{1}{R_2 C_2}}\]
-Seguida de una etapa inversora unitaria para recuperar signo positivo.
-
-**Trampa común:** Olvidar el signo negativo de la configuración inversora del op-amp y omitir el inversor unitario de salida.
-
-#### Checkpoint 3.1
-Con \(R_1 = 100\text{ k}\Omega\) y \(C_1 = 1\,\mu\text{F}\), ¿en qué frecuencia \(s = -1/(R_1 C_1)\) queda el cero de la red?
-
-Respuesta: En \(s = -1 / (10^5 \cdot 10^{-6}) = -10\text{ rad/s}\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-R1, C1, R2, C2 = 100e3, 1e-6, 10e3, 1e-6
-cero = -1 / (R1 * C1)
-polo = -1 / (R2 * C2)
-print("cero:", cero)
-print("polo:", polo)
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Resumen
-- **Adelanto (`z < p`)** aporta fase positiva y acelera la respuesta transitoria.
-- **Atraso (`z > p`)** multiplica ganancia en baja frecuencia sin alterar casi los polos dominantes.
-- Con redes RC + op-amp trasladas \(z = 1/(R_1 C_1)\) y \(p = 1/(R_2 C_2)\) a circuito real.
-
-#### Ejercicio verificable 3
-Avanzado. Con \(R_2 = 10\,\text{k}\Omega\) y \(C_2 = 1\,\mu\text{F}\), ¿qué valor numérico (con signo) tiene el polo \(-1/(R_2 C_2)\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-\(R_2 C_2 = 10^4 \cdot 10^{-6} = 0.01\text{ s}\), por lo que el polo está en \(-1 / 0.01 = -100\).
-
-</details>
-
-**Respuesta esperada:** -100
-
-</details>
-
-## Ejercicios propuestos (con solución paso a paso)
+La ganancia \(K_c\) se ajusta con la condición de magnitud: \(|C(s_d)G(s_d)|=1\).
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Compensadores de adelanto y atraso** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+¿Qué signo tiene la fase de un adelanto? ¿Y la de un atraso?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+Adelanto: fase positiva (el cero actúa antes que el polo). Atraso: fase negativa (el polo actúa antes que el cero).
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Compensadores de adelanto y atraso** y corrígelo con una validación explícita.
+#### Ejercicio 2 (Nivel 2 · Aplicación)
+
+Para el ejemplo, calcula \(K_c\) con \(s_d=-3+j5.196\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+\[
+\begin{aligned}
+|G(s_d)| &= \frac{1}{|s_d||s_d+2|} = \frac{1}{(6)(5.292)}=0.0315 \\
+|C(s_d)| &= K_c\frac{|s_d+3|}{|s_d+7.5|} = K_c\frac{5.196}{6.874}=0.756K_c \\
+|C G| &= 1 \implies 0.756K_c(0.0315)=1 \implies K_c=42.0
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Compensadores de adelanto y atraso** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+### Tema 2: Compensador de atraso
+
+Un atraso tiene
+
+\[
+\begin{aligned}
+C(s) &= K_c\frac{s+z}{s+p}, \qquad p<z
+\end{aligned}
+\]
+
+El polo está más cerca del origen. Aporta fase negativa, pero **aumenta la ganancia de baja frecuencia**, que es lo que reduce el error estacionario.
+
+**Para qué sirve.** Mejora la precisión sin mover mucho el cruce de ganancia. Se coloca el cero una década por debajo del cruce y el polo una década más abajo.
+
+**Diseño típico.** Si se necesita multiplicar \(K_v\) por \(\beta\):
+
+\[
+\begin{aligned}
+C(s) &= K_c\frac{s+z}{s+z/\beta}, \qquad \beta>1
+\end{aligned}
+\]
+
+En baja frecuencia, \(C(0)=K_c\beta\). En alta, \(C(\infty)=K_c\).
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s(s+1)}\), se quiere \(K_v=20\) con poco cambio de fase en el cruce. El atraso con \(z=0.1\), \(p=0.01\) da \(\beta=10\). Para llegar a \(K_v=20\) hace falta \(K_c=2\):
+
+\[
+\begin{aligned}
+C(s) &= 2\frac{s+0.1}{s+0.01}
+\end{aligned}
+\]
+
+En continua vale \(2(0.1/0.01)=20\); en alta frecuencia, 2. El cero y el polo están muy por debajo del cruce (\(\approx4.5\,\text{rad/s}\)), así que su fase en el cruce es pequeña.
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Diseña un atraso con \(\beta=5\), cero en \(0.2\), y escribe \(C(s)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+\[
+\begin{aligned}
+p &= \frac{z}{\beta}=\frac{0.2}{5}=0.04 \\
+C(s) &= K_c\frac{s+0.2}{s+0.04}
+\end{aligned}
+\]
+
+En continua, el factor es \(0.2/0.04=5\).
 
 </details>
+
+### Tema 3: Implementación con RC y op-amps
+
+**Red pasiva de adelanto.** \(R_1\) en serie, \(R_2\) en paralelo con \(C\):
+
+\[
+\begin{aligned}
+\frac{V_o}{V_i} &= \frac{R_2}{R_1+R_2}\cdot\frac{1+sR_1C}{1+s(R_1\parallel R_2)C}
+\end{aligned}
+\]
+
+El cero está en \(-1/(R_1C)\) y el polo en \(-1/((R_1\parallel R_2)C)\). Como \(R_1\parallel R_2<R_1\), el polo está más a la izquierda: adelanto.
+
+**Red pasiva de atraso.** \(R_1\) en serie con la entrada y el paralelo \(R_2\parallel C\) a la salida:
+
+\[
+\begin{aligned}
+\frac{V_o}{V_i} &= \frac{1+sR_2C}{1+s(R_1+R_2)C}
+\end{aligned}
+\]
+
+El cero está en \(-1/(R_2C)\) y el polo en \(-1/((R_1+R_2)C)\). Como \(R_1+R_2>R_2\), el polo está más cerca del origen: atraso.
+
+**Con op-amp inversor.** La forma general es
+
+\[
+\begin{aligned}
+C(s) &= -\frac{Z_2(s)}{Z_1(s)}
+\end{aligned}
+\]
+
+Para un atraso, \(Z_1=R_1\), \(Z_2=R_2\parallel\frac{1}{sC}\):
+
+\[
+\begin{aligned}
+C(s) &= -\frac{R_2}{R_1}\cdot\frac{1}{1+sR_2C}
+\end{aligned}
+\]
+
+Para un adelanto, \(Z_1=R_1\parallel\frac{1}{sC}\), \(Z_2=R_2\):
+
+\[
+\begin{aligned}
+C(s) &= -\frac{R_2}{R_1}\left(1+sR_1C\right)
+\end{aligned}
+\]
+
+Algebraicamente es un cero, pero en la práctica se agrega un polo lejano para limitar el ruido.
+
+**Ejemplo resuelto.** Adelanto pasivo con \(R_1=10\,\text{k}\Omega\), \(R_2=10\,\text{k}\Omega\), \(C=1\,\mu\text{F}\).
+
+\[
+\begin{aligned}
+z &= \frac{1}{R_1C}=\frac{1}{(10^4)(10^{-6})}=100\,\text{rad/s} \\
+p &= \frac{1}{(R_1\parallel R_2)C}=\frac{1}{(5000)(10^{-6})}=200\,\text{rad/s} \\
+\frac{V_o}{V_i} &= 0.5\cdot\frac{1+s/100}{1+s/200}
+\end{aligned}
+\]
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Halla cero y polo de un atraso con \(R_1=100\,\text{k}\Omega\), \(R_2=10\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) en la red pasiva de atraso.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+En la red de atraso, el polo está en \(-1/((R_1+R_2)C)\) y el cero en \(-1/(R_2C)\):
+
+\[
+\begin{aligned}
+p &= -\frac{1}{(1.1\times10^5)(10^{-6})}=-9.09\,\text{rad/s} \\
+z &= -\frac{1}{(10^4)(10^{-6})}=-100\,\text{rad/s}
+\end{aligned}
+\]
+
+El polo está más cerca del origen: atraso.
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Un adelanto debe aportar \(30^\circ\) en \(\omega=10\,\text{rad/s}\). Elige \(z=10\) y calcula el polo \(p\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+30^\circ &= \arctan\frac{10}{10}-\arctan\frac{10}{p} \\
+45^\circ-\arctan\frac{10}{p} &= 30^\circ \implies \arctan\frac{10}{p}=15^\circ \\
+\frac{10}{p} &= \tan15^\circ=0.268 \implies p=37.3\,\text{rad/s}
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 9.

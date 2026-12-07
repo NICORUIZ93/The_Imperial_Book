@@ -1,114 +1,147 @@
-# Módulo 7: Técnicas de integración II: fracciones parciales, impropias y valor RMS
+# Módulo 7: Técnicas de integración I: sustitución y por partes
 
-Integrarás funciones racionales, evaluarás integrales impropias hasta infinito (fundamento de Laplace) y deducirás el valor RMS.
+**Vienes de:** [Cálculo, módulo 6](/curso/calculo/6) — ya dominas integrales definidas y el TFC.
+**Necesitas:** Regla de la cadena y regla del producto ([Módulo 3](/curso/calculo/3)).
+**Al terminar podrás:**
+- Deducir y aplicar la sustitución (\(u = g(x)\)) como inversa de la regla de la cadena.
+- Deducir y aplicar la integración por partes como inversa de la regla del producto.
+- Resolver integrales cíclicas de la forma \(\int e^{at}\cos(bt)\,dt\) (clave para Laplace).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Sustitución deducida de la regla de la cadena · Básico · 30 min
 
-Al descomponer un cociente racional en fracciones simples, cada término integra a un logaritmo o arcotangente. Una **integral impropia** \(\int_0^\infty f(t)\,dt\) se evalúa como límite cuando el extremo superior tiende a \(\infty\).
+Si \(F'(u) = f(u)\) y \(u = g(x)\), por la regla de la cadena \(\frac{d}{dx}[F(g(x))] = f(g(x))\,g'(x)\). Integrando ambos lados, si escribimos \(du = g'(x)\,dx\):
 
 \[
-\int_0^{\infty} e^{-at}\,dt = \frac{1}{a} \;(a > 0), \qquad V_{\text{rms}} = \sqrt{\frac{1}{T}\int_0^T [v(t)]^2\,dt}
+\boxed{\,\int f(g(x))\,g'(x)\,dx = \int f(u)\,du = F(u) + C\,}
 \]
 
-![Área finita bajo exponencial decreciente hasta infinito](/content/figures/matematicas/exponencial-logaritmo.svg)
+#### Ejemplo resuelto 1.1: Sustitución definida
+Calcula \(\int_0^1 x\,e^{x^2}\,dx\).
 
-### Tema 2: Ejemplos resueltos paso a paso
+**Solución paso a paso:** Sea \(u = x^2 \implies du = 2x\,dx \implies x\,dx = \frac{du}{2}\). Nuevos límites: \(x=0 \to u=0\); \(x=1 \to u=1\):
 
-#### Ejemplo 1: Integral impropia base de la Transformada de Laplace
+\[
+\int_0^1 e^u \frac{du}{2} = \frac{1}{2}\bigl[e^u\bigr]_0^1 = \mathbf{\frac{e - 1}{2} \approx 0.859}
+\]
 
-Evalúa \(\int_0^{\infty} 5e^{-2t}\,dt\).
+### Tema 2: Integración por partes deducida de la regla del producto · Intermedio · 35 min
+
+Partimos de la regla del producto \(\frac{d}{dx}(uv) = u\frac{dv}{dx} + v\frac{du}{dx}\) e integramos ambos lados:
 
 \[
 \begin{aligned}
-\lim_{b\to\infty}\left[-\frac{5}{2}e^{-2t}\right]_0^b &= \lim_{b\to\infty}\left(-\frac{5}{2}e^{-2b} + \frac{5}{2}\right) = \frac{5}{2} = 2.5
+uv &= \int u\,dv + \int v\,du \implies \boxed{\,\int u\,dv = uv - \int v\,du\,}
 \end{aligned}
 \]
 
-#### Ejemplo 2: Fracciones parciales
+#### Ejemplo resuelto 2.1: Base de la Transformada de Laplace de \(t\)
+Calcula \(\int t\,e^{-st}\,dt\) (\(s > 0\)).
 
-Calcula \(\int \frac{2}{x^2 - 1}\,dx\).
+**Solución paso a paso:** Elegimos \(u = t\) (\(du = dt\)) y \(dv = e^{-st}\,dt\) (\(v = -\frac{1}{s}e^{-st}\)):
 
 \[
 \begin{aligned}
-\frac{2}{(x-1)(x+1)} &= \frac{1}{x-1} - \frac{1}{x+1} \implies \ln|x-1| - \ln|x+1| + C = \ln\left|\frac{x-1}{x+1}\right| + C
+\int t\,e^{-st}\,dt &= -\frac{t}{s}e^{-st} - \int \left(-\frac{1}{s}e^{-st}\right) dt \\
+&= -\frac{t}{s}e^{-st} - \frac{1}{s^2}e^{-st} + C = \mathbf{-e^{-st}\left(\frac{t}{s} + \frac{1}{s^2}\right) + C}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 3: Integrales cíclicas e^{at} cos(bt) · Intermedio · 35 min
+
+Al integrar \(I = \int e^{at}\cos(bt)\,dt\) por partes dos veces seguidas, reaparece \(I\) en el lado derecho; despejándolo algebraicamente obtenemos:
+
+\[
+\boxed{\,\int e^{at}\cos(bt)\,dt = \frac{e^{at}\bigl(a\cos bt + b\operatorname{sen} bt\bigr)}{a^2 + b^2} + C\,}
+\]
+
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Evalúa \(\int_0^\infty e^{-4t}\,dt\).
+Calcula \(\int \cos(3x + 2)\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{1}{4}
-\end{aligned}
-\]
+Con \(u = 3x + 2,\; du = 3\,dx\): \(\mathbf{\frac{1}{3}\operatorname{sen}(3x + 2) + C}\).
 
 </details>
-
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Evalúa \(\int_1^\infty \frac{1}{x^2}\,dx\).
+Calcula \(\int \dfrac{2x}{x^2 + 5}\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\left[-\frac{1}{x}\right]_1^\infty = 0 - (-1) = 1
-\end{aligned}
-\]
+Con \(u = x^2 + 5,\; du = 2x\,dx\): \(\mathbf{\ln(x^2 + 5) + C}\).
 
 </details>
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
-
-Calcula \(\int \frac{1}{x(x+1)}\,dx\).
+Calcula \(\int \ln x\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\ln|x| - \ln|x+1| + C
-\end{aligned}
-\]
+\(u = \ln x\; (du = dx/x)\), \(dv = dx\; (v = x)\):\n\[\int \ln x\,dx = x\ln x - \int x\cdot\frac{1}{x}\,dx = \mathbf{x\ln x - x + C}\]
 
 </details>
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Halla el valor medio de \(f(x) = x^2\) en \([0, 3]\).
+Calcula \(\int t\operatorname{sen}(2t)\,dt\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{1}{3}\int_0^3 x^2\,dx = \frac{1}{3}(9) = 3
-\end{aligned}
-\]
+\(u = t, dv = \operatorname{sen}(2t)dt \implies v = -\frac{1}{2}\cos 2t\):\n\[\mathbf{-\frac{t}{2}\cos(2t) + \frac{1}{4}\operatorname{sen}(2t) + C}\]
 
 </details>
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
-
-Deduce \(V_{\text{rms}} = \frac{V_p}{\sqrt{2}}\) para \(v(t) = V_p\sin(\omega t)\) en un periodo \(T = 2\pi/\omega\).
+Calcula \(\int x^2 e^x\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_{\text{rms}}^2 &= \frac{V_p^2}{T}\int_0^T \frac{1 - \cos(2\omega t)}{2}\,dt = \frac{V_p^2}{2} \implies V_{\text{rms}} = \frac{V_p}{\sqrt{2}}
-\end{aligned}
-\]
+Aplicando partes dos veces: \(\mathbf{e^x(x^2 - 2x + 2) + C}\).
+
+</details>
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+Calcula \(\int_0^{\pi/2} \operatorname{sen}^3 x \cos x\,dx\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Con \(u = \operatorname{sen} x, du = \cos x\,dx\): \(\int_0^1 u^3\,du = \mathbf{\frac{1}{4}}\).
+
+</details>
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+Calcula paso a paso \(I = \int e^{-2t}\operatorname{sen}(3t)\,dt\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Partes 1 (\(u=e^{-2t}, dv=\operatorname{sen} 3t\,dt\)): \(I = -\frac{1}{3}e^{-2t}\cos 3t - \frac{2}{3}\int e^{-2t}\cos 3t\,dt\).\nPartes 2: \(I = -\frac{1}{3}e^{-2t}\cos 3t - \frac{2}{3}\left[\frac{1}{3}e^{-2t}\operatorname{sen} 3t + \frac{2}{3}I\right]\).\nDespejando \((1 + 4/9)I = \frac{13}{9}I\): **Respuesta:** \(\mathbf{-\frac{e^{-2t}(2\operatorname{sen} 3t + 3\cos 3t)}{13} + C}\).
+
+</details>
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+Calcula \(\int x\sqrt{x + 1}\,dx\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Sea \(u = x + 1 \implies x = u - 1, dx = du\):\n\[\int (u-1)u^{1/2}\,du = \int (u^{3/2} - u^{1/2})\,du = \mathbf{\frac{2}{5}(x+1)^{5/2} - \frac{2}{3}(x+1)^{3/2} + C}\]
 
 </details>
 
-**Referencia de estudio:** Stewart, *Cálculo de una Variable* (7ª ed.), Cap. 7.4 y 7.8.
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(\int u\,dv = uv - \int v\,du\) | Integración por partes | Tema 2 |
+
+## Bibliografía
+- Stewart, J. *Cálculo de una variable*, Cengage, Caps. 5.5 y 7.1.

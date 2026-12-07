@@ -1,114 +1,156 @@
-# Módulo 10: Ecuaciones diferenciales de 2.º orden (coeficientes constantes)
+# Módulo 10: Sucesiones, series y series de Taylor
 
-Resolverás EDOs lineales de segundo orden (masa-resorte y RLC) usando su ecuación característica en los tres casos de raíces.
+**Vienes de:** [Cálculo, módulo 9](/curso/calculo/9) — ya manejas límites e integrales impropias.
+**Necesitas:** Derivadas de orden superior ([Módulo 3](/curso/calculo/3)) y complejos ([Matemáticas Base, módulo 10](/curso/matematicas-base/10)).
+**Al terminar podrás:**
+- Calcular la suma de una serie geométrica convergente.
+- Deducir los coeficientes de la serie de Taylor y Maclaurin.
+- Demostrar rigurosamente la fórmula de Euler \(e^{j\theta} = \cos\theta + j\operatorname{sen}\theta\).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Sucesiones, series y la serie geométrica · Básico · 25 min
 
-La EDO homogénea \(ay'' + by' + cy = 0\) se resuelve planteando la **ecuación característica** \(ar^2 + br + c = 0\): (1) raíces reales distintas \(r_1, r_2 \to C_1 e^{r_1 t} + C_2 e^{r_2 t}\); (2) raíz doble \(r \to (C_1 + C_2 t)e^{rt}\); (3) complejas \(\alpha \pm j\beta \to e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t)\).
+Una **serie geométrica** suma potencias sucesivas de una razón \(r\): \(S_n = a + ar + ar^2 + \dots + ar^{n-1}\). Multiplicando por \(r\) y restando: \(S_n - r S_n = a(1 - r^n) \implies S_n = \frac{a(1 - r^n)}{1 - r}\). Si \(\lvert r\rvert < 1\), \(r^n \to 0\) cuando \(n \to \infty\):
 
 \[
-a r^2 + b r + c = 0 \implies y_h(t) = \begin{cases} C_1 e^{r_1 t} + C_2 e^{r_2 t} & \Delta > 0 \\ (C_1 + C_2 t)e^{rt} & \Delta = 0 \\ e^{\alpha t}(C_1\cos\beta t + C_2\sin\beta t) & \Delta < 0 \end{cases}
+\boxed{\,\sum_{k=0}^\infty a\,r^k = \frac{a}{1 - r} \qquad (\lvert r\rvert < 1)\,}
 \]
 
-![Raíces características y respuesta de segundo orden](/content/figures/matematicas/circulo-unitario-complejos.svg)
+### Tema 2: Criterio de la razón · Básico · 20 min
 
-### Tema 2: Ejemplos resueltos paso a paso
+Si en una serie \(\sum a_k\) el cociente \(\lim_{k\to\infty}\left\lvert\frac{a_{k+1}}{a_k}\right\rvert = L < 1\), la serie converge absolutamente. Con este criterio todas las series de Taylor de \(e^x, \operatorname{sen} x, \cos x\) convergen para todo \(x \in \mathbb{R}\).
 
-#### Ejemplo 1: Caso sobreamortiguado (raíces reales distintas)
+### Tema 3: Polinomios y series de Taylor y Maclaurin deducidos · Intermedio · 35 min
 
-Resuelve \(y'' + 5y' + 6y = 0\) con \(y(0) = 2,\; y'(0) = -5\).
+#### De dónde sale \(a_k = \dfrac{f^{(k)}(0)}{k!}\)
+Queremos representar una función suave como un polinomio infinito alrededor de \(x = 0\):
+
+\[
+f(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3 + \dots + c_k x^k + \dots
+\]
+
+Al evaluar en \(x = 0\), solo sobrevive \(c_0 = f(0)\). Derivamos término a término y volvemos a evaluar en \(x = 0\):
+- \(f'(0) = 1\cdot c_1 \implies c_1 = f'(0)\).
+- \(f''(0) = 2\cdot 1\,c_2 \implies c_2 = \frac{f''(0)}{2!}\).
+- En general, al derivar \(k\) veces el término \(c_k x^k\) baja \(k(k-1)\cdots 1 = k!\), de modo que \(f^{(k)}(0) = k!\,c_k\):
+
+\[
+\boxed{\,f(x) = \sum_{k=0}^\infty \frac{f^{(k)}(x_0)}{k!}(x - x_0)^k\,}
+\]
+
+![Aproximación de sen(x) mediante polinomios de Taylor](/content/figures/calculo/m10-taylor-seno.svg)
+
+### Tema 4: Series de e^x, sen x, cos x y demostración de la fórmula de Euler · Intermedio · 35 min
+
+Calculando las derivadas sucesivas en \(x_0 = 0\) (para \(e^x\) todas valen \(1\); para \(\operatorname{sen} x\) alternan \(0, 1, 0, -1\); para \(\cos x\) alternan \(1, 0, -1, 0\)):
 
 \[
 \begin{aligned}
-r^2 + 5r + 6 &= (r+2)(r+3) = 0 \implies y(t) = C_1 e^{-2t} + C_2 e^{-3t} \\ C_1 + C_2 &= 2, \quad -2C_1 - 3C_2 = -5 \implies C_1 = 1,\; C_2 = 1 \implies y(t) = e^{-2t} + e^{-3t}
+e^x &= 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \frac{x^5}{5!} + \dots \\
+\cos x &= 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \dots \\
+\operatorname{sen} x &= x - \frac{x^3}{3!} + \frac{x^5}{5!} - \dots
 \end{aligned}
 \]
 
-#### Ejemplo 2: Caso subamortiguado (raíces complejas)
-
-Halla la solución general de \(y'' + 4y' + 20y = 0\).
+#### Demostración de la fórmula de Euler
+Sustituimos \(x = j\theta\) en la serie de \(e^x\), recordando que \(j^2 = -1\), \(j^3 = -j\), \(j^4 = 1\), \(j^5 = j\):
 
 \[
 \begin{aligned}
-(r + 2)^2 + 4^2 = 0 \implies r = -2 \pm 4j \implies y(t) = e^{-2t}\left(C_1\cos 4t + C_2\sin 4t\right)
+e^{j\theta} &= 1 + j\theta + \frac{(j\theta)^2}{2!} + \frac{(j\theta)^3}{3!} + \frac{(j\theta)^4}{4!} + \frac{(j\theta)^5}{5!} + \dots \\
+&= \left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \dots\right) + j\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \dots\right) \\
+&= \boxed{\,\cos\theta + j\operatorname{sen}\theta\,}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Solución general de \(y'' - 9y = 0\).
+Calcula la suma exacta de \(\sum_{k=0}^\infty 3\left(\frac{1}{4}\right)^k\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-r = \pm 3 \implies y(t) = C_1 e^{3t} + C_2 e^{-3t}
-\end{aligned}
-\]
+Con \(a = 3\) y \(r = 1/4\): \(S = \frac{3}{1 - 1/4} = \mathbf{4}\).
 
 </details>
-
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Solución general de \(y'' + 6y' + 9y = 0\).
+Escribe los cuatro primeros términos de la serie de Maclaurin de \(e^{-2x}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-(r+3)^2 = 0 \implies y(t) = (C_1 + C_2 t)e^{-3t}
-\end{aligned}
-\]
+Sustituyendo \(-2x\) en \(e^u\): \(\mathbf{1 - 2x + 2x^2 - \frac{4}{3}x^3 + \dots}\).
 
 </details>
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
-
-Solución general de \(y'' + 16y = 0\).
+Usa \(\cos x \approx 1 - x^2/2\) para aproximar \(\cos(0.1)\) y compara con el error.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-r = \pm 4j \implies y(t) = C_1\cos 4t + C_2\sin 4t
-\end{aligned}
-\]
+\(1 - 0.01/2 = \mathbf{0.995}\) (valor real \(0.995004\); error menor que \(5\times 10^{-6}\)).
 
 </details>
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Halla una solución particular constante \(y_p\) de \(y'' + 5y' + 6y = 18\).
+A partir de la serie geométrica \(\frac{1}{1 - u} = \sum_{k=0}^\infty u^k\), halla la serie de \(\frac{1}{1 + x^2}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-6 y_p = 18 \implies y_p = 3
-\end{aligned}
-\]
+Con \(u = -x^2\): \(\mathbf{1 - x^2 + x^4 - x^6 + \dots}\) para \(\lvert x\rvert < 1\).
 
 </details>
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
-
-Resuelve \(y'' + 2y' + 5y = 0\) con \(y(0) = 1,\; y'(0) = 1\).
+Halla los 3 primeros términos de Taylor de \(f(x) = \ln x\) alrededor de \(x_0 = 1\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-r = -1 \pm 2j \implies y(t) = e^{-t}(C_1\cos 2t + C_2\sin 2t) \\ C_1 = 1,\; -C_1 + 2C_2 = 1 \implies C_2 = 1 \implies y(t) = e^{-t}(\cos 2t + \sin 2t)
-\end{aligned}
-\]
+\(f(1)=0,\; f'(1)=1,\; f''(1)=-1 \implies \mathbf{(x-1) - \frac{1}{2}(x-1)^2 + \dots}\).
+
+</details>
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+Usa series de Maclaurin para calcular \(\lim_{x \to 0} \dfrac{\operatorname{sen} x - x}{x^3}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[\lim_{x\to 0}\frac{(x - x^3/6 + \dots) - x}{x^3} = \mathbf{-\frac{1}{6}}\]
+
+</details>
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+Expande \(e^{-Ts}\) hasta orden 2 y compárala con la fracción \(\frac{1 - Ts/2}{1 + Ts/2}\) hasta orden 2.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(e^{-Ts} = 1 - Ts + \frac{1}{2}T^2 s^2 - \dots\). Por otro lado, \(\frac{1 - Ts/2}{1 + Ts/2} = (1 - \frac{Ts}{2})(1 - \frac{Ts}{2} + \frac{T^2s^2}{4} - \dots) = 1 - Ts + \frac{1}{2}T^2s^2 - \dots\): ¡coinciden hasta segundo orden!
+
+</details>
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+Demuestra que \(\cos(j\theta) = \cosh\theta = \dfrac{e^\theta + e^{-\theta}}{2}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+De Euler: \(e^{j(j\theta)} = e^{-\theta}\) y \(e^{-j(j\theta)} = e^\theta\); sumando \(\cos(j\theta) = \frac{e^{j(j\theta)} + e^{-j(j\theta)}}{2} = \mathbf{\frac{e^\theta + e^{-\theta}}{2}}\).
 
 </details>
 
-**Referencia de estudio:** Zill, *Ecuaciones Diferenciales* (9ª ed.), Cap. 4.3–4.4.
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(\sum_{k=0}^\infty a r^k = \frac{a}{1-r}\) | Suma geométrica (\(\lvert r\rvert < 1\)) | Tema 1 |
+| \(e^{j\theta} = \cos\theta + j\operatorname{sen}\theta\) | Fórmula de Euler demostrada | Tema 4 |
+
+## Bibliografía
+- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 11.

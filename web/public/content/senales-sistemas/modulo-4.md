@@ -1,114 +1,81 @@
-# Módulo 4: Series y Transformada de Fourier continua: del tiempo al espectro
+# Módulo 4: Sistemas descritos por ecuaciones diferenciales
 
-Descompondrás señales periódicas y aperiódicas en sus componentes de frecuencia y conectarás \(H(j\omega)\) con filtrado y Bode.
+**Vienes de:** [Señales y Sistemas, módulo 3](/curso/senales-sistemas/3).
+**Necesitas:** EDO de 1.er y 2.º orden ([Cálculo, módulos 12 y 13](/curso/calculo/13)).
+**Al terminar podrás:**
+- Separar la respuesta total en respuesta de **entrada cero** + **estado cero** (y natural + forzada).
+- Hallar la respuesta al impulso \(h(t)\) de un sistema LTI de primer orden.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Entrada cero, estado cero y respuesta al impulso · Aplicación · 35 min
 
-Toda señal periódica se expresa como suma de armónicos \(k f_0\). Para señales aperiódicas estables, la Transformada de Fourier es simplemente la evaluación de Laplace sobre el eje imaginario \(s = j\omega\). En un sistema LTI, \(Y(j\omega) = H(j\omega)X(j\omega)\).
+En todo sistema LTI descrito por una EDO lineal, la respuesta total es la suma de dos términos independientes:
+- **Respuesta de entrada cero (\(y_{zi}\)):** debida solo a las condiciones iniciales (con entrada \(u(t) = 0\)).
+- **Respuesta de estado cero (\(y_{zs}\)):** debida solo a la entrada \(u(t)\) (con todas las condiciones iniciales en cero).
 
-\[
-X(j\omega) = \int_{-\infty}^{\infty} x(t)e^{-j\omega t}\,dt, \qquad x_{\text{cuad}}(t) = \frac{4}{\pi}\sum_{k=1,3,5,\dots} \frac{\sin(k\omega_0 t)}{k}
-\]
-
-![Señales en tiempo y descomposición espectral](/content/figures/senales/senales-elementales.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Transformada de Fourier de un pulso exponencial
-
-Calcula \(X(j\omega)\) de \(x(t) = e^{-at}u(t)\) (\(a > 0\)).
+Para un sistema \(\tau \dot{y} + y = K\,u(t)\) en reposo inicial, si \(u(t) = \delta(t)\) (un impulso de área 1 en \(t=0\)), al integrar entre \(0^-\) y \(0^+\) resulta \(\tau y(0^+) = K \implies y(0^+) = K/\tau\), y luego decae libremente:
 
 \[
-\begin{aligned}
-X(j\omega) &= \int_0^{\infty} e^{-(a + j\omega)t}\,dt = \frac{1}{a + j\omega}, \qquad |X(j\omega)| = \frac{1}{\sqrt{a^2 + \omega^2}}
-\end{aligned}
+\boxed{\,h(t) = \frac{K}{\tau} e^{-t/\tau}\,u(t)\,}
 \]
 
-#### Ejemplo 2: Armónicos de una onda cuadrada de \(100\,\text{Hz}\)
+![Respuesta de entrada cero vs forzada](/content/figures/senales/s03-convolucion.svg)
 
-Lista las tres primeras frecuencias presentes y sus amplitudes relativas.
-
-\[
-\begin{aligned}
-f_1 = 100\,\text{Hz}\;(1), \qquad f_3 = 300\,\text{Hz}\;\left(\tfrac{1}{3}\right), \qquad f_5 = 500\,\text{Hz}\;\left(\tfrac{1}{5}\right)
-\end{aligned}
-\]
-
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-¿Cuál es la frecuencia fundamental de una señal de periodo \(T = 20\,\text{ms}\)?
+![Entrada cero vs estado cero](/content/figures/senales/s03-convolucion.svg)
+
+Para \(\dot{y} + 2y = 6u(t)\) con \(y(0^-) = 4\), halla \(y_{zi}(t)\) y \(y_{zs}(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-f_0 = \frac{1}{0.02} = 50\,\text{Hz}
-\end{aligned}
-\]
+\(y_{zi}(t) = \mathbf{4e^{-2t}}\) (para \(t\ge 0\)); \(y_{zs}(t) = \mathbf{3(1 - e^{-2t})}\) (respuesta al escalón desde cero). Total: \(y(t) = 3 + e^{-2t}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿Cuál es la Transformada de Fourier del impulso \(\delta(t)\)?
+![Respuesta al impulso de 1.er orden](/content/figures/senales/s03-convolucion.svg)
+
+Halla \(h(t)\) del sistema \(2\dot{y} + 4y = 8x(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\int_{-\infty}^{\infty} \delta(t)e^{-j\omega t}\,dt = 1
-\end{aligned}
-\]
+Dividiendo entre 4: \(0.5\dot{y} + y = 2x(t)\) (\(\tau = 0.5, K = 2\)). Luego \(h(t) = \frac{2}{0.5}e^{-2t}u(t) = \mathbf{4e^{-2t}u(t)}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-Calcula \(|H(j\omega)|\) en \(\omega = 4\) para \(H(s) = \frac{10}{s + 3}\).
+![Respuesta transitoria vs permanente](/content/figures/senales/s03-convolucion.svg)
+
+En \(y(t) = 5 + 3e^{-2t} - e^{-5t}\) (\(t\ge 0\)), identifica la parte transitoria y la parte permanente.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-|H(j4)| = \frac{10}{\sqrt{3^2 + 4^2}} = 2
-\end{aligned}
-\]
+Transitoria: \(\mathbf{3e^{-2t} - e^{-5t}}\) (tiende a 0); Permanente: \(\mathbf{5}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 3 · Examen)
 
-Calcula la fase \(\angle H(j4)\) del sistema anterior.
+![Comprobación por convolución](/content/figures/senales/s03-convolucion.svg)
+
+Calcula la respuesta al escalón \(y(t) = \int_0^t h(\tau)\,d\tau\) para \(h(t) = 4e^{-2t}u(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
--\arctan(4/3) = -53.13^\circ
-\end{aligned}
-\]
+\[y(t) = \int_0^t 4e^{-2\tau}\,d\tau = \mathbf{2(1 - e^{-2t})u(t)}\]
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+## Resumen de fórmulas
+\(y_{\text{total}} = y_{zi} + y_{zs}\); \(h(t) = \frac{K}{\tau}e^{-t/\tau}u(t)\).
 
-Demuestra que para \(x(t) = e^{-a|t|}\) (bilateral, \(a>0\)), su espectro es puramente real \(X(j\omega) = \frac{2a}{a^2 + \omega^2}\).
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-\[
-\begin{aligned}
-\frac{1}{a+j\omega} + \frac{1}{a-j\omega} = \frac{2a}{a^2 + \omega^2}
-\end{aligned}
-\]
-
-</details>
-
-**Referencia de estudio:** Hsu, *Señales y Sistemas (Schaum)*, Cap. 5.
+## Bibliografía
+- Oppenheim, A. *Señales y sistemas*, Pearson, Cap. 2.4.

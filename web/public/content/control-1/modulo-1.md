@@ -1,309 +1,215 @@
 # Módulo 1: Números complejos
 
-Los polos de un sistema casi siempre son números complejos. Si los manejas con soltura desde cero, el plano \(s\), las respuestas subamortiguadas y los diagramas de Bode se vuelven directos e intuitivos.
+Los polos de un sistema subamortiguado son complejos. Aquí deduces por qué aparecen, cómo se opera con ellos y qué significan su módulo y su ángulo.
 
-## Aprende construyendo
+### Tema 1: De dónde salen los números complejos
 
-### Tema 1: ¿Qué es un número complejo? · Básico · 45 min
+La ecuación \(x^2+1=0\) no tiene solución real: ningún número real al cuadrado da \(-1\). Para resolverla se define la unidad imaginaria:
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+\[
+\begin{aligned}
+j^2 &= -1, \qquad z = a + jb
+\end{aligned}
+\]
 
-#### Objetivos
-Al terminar este tema podrás:
-- representar cualquier número complejo \(z = a + jb\) en el plano complejo (parte real vs imaginaria);
-- calcular magnitud \(|z|\) y fase \(\theta = \arg(z)\) con signos exactos según el cuadrante;
-- interpretar la aparición de raíces imaginarias \(j = \sqrt{-1}\) al analizar sistemas oscilatorios.
+\(a=\operatorname{Re}(z)\) es la parte real y \(b=\operatorname{Im}(z)\) la imaginaria. Un número complejo es un punto del plano: \(a\) en el eje horizontal y \(b\) en el vertical.
 
-**Conceptos clave:** `número complejo`, `plano complejo`, `magnitud`, `argumento`
+**Por qué los polos complejos vienen en parejas conjugadas.** Si un polinomio tiene coeficientes reales y \(z\) es raíz, entonces \(\bar z\) también lo es. La razón: conjugar no cambia los coeficientes,
 
-**Problema real:** Un sistema masa-resorte oscila sin apagarse en la línea imaginaria o vibra mientras decae. Cuando intentas resolver su ecuación característica \(s^2 + 2s + 37 = 0\) con números reales solamente, aparece \(\sqrt{-144}\) y parece «no tener solución», aunque el sistema físico claramente oscila.
+\[
+\begin{aligned}
+p(\bar z) &= a_n\bar z^n + \cdots + a_0 = \overline{a_n z^n + \cdots + a_0} = \overline{p(z)} = 0
+\end{aligned}
+\]
 
-**Modelo mental:** Un número real solo camina hacia la derecha o izquierda sobre una calle horizontal. Un número complejo te da el mapa completo de la ciudad en 2D: el eje horizontal es cuánto avanzas (`parte real`) y el vertical (`ejes imaginario j`) marca qué tan rápido gira u oscila el sistema.
+Por eso un sistema físico real nunca tiene un polo complejo solo: siempre aparece con su conjugado.
 
-#### Conceptos clave
-- **magnitud y fase:** Dado \(z = a + jb\), su magnitud es \(|z| = \sqrt{a^2 + b^2}\) y su argumento (ángulo) es \(\theta = \operatorname{atan2}(b, a)\).
-- **Dónde se rompe la comparación:** Usar \(\arctan(b/a)\) a ciegas falla cuando \(a < 0\) porque devuelve ángulos en cuadrantes incorrectos; usa siempre `atan2` o dibuja el cuadrante.
+![Puntos \(2+j\), \(-3+4j\) y su conjugado \(-3-4j\) en el plano complejo](/content/figures/control-1/plano-complejo.svg)
 
-#### CÓMO FUNCIONA
+### Tema 2: Operaciones, módulo y forma polar
 
-![Plano complejo con los puntos -3+4j, 2+1j y -3-4j](content/figures/control-1/plano-complejo.svg)
+**Suma y producto.** Se suman partes reales e imaginarias por separado; el producto se expande usando \(j^2=-1\):
 
-En ingeniería eléctrica y de control usamos \(j = \sqrt{-1}\) (reservando \(i\) para la corriente). Todo número complejo \(z = a + jb\) tiene su **conjugado** \(\bar{z} = a - jb\), reflejado respecto al eje real.
+\[
+\begin{aligned}
+(a+jb)+(c+jd) &= (a+c)+j(b+d) \\
+(a+jb)(c+jd) &= (ac-bd)+j(ad+bc)
+\end{aligned}
+\]
 
-> **Trampa común:** Nunca tomes la fórmula de \(\arctan(b/a)\) sin verificar en qué cuadrante está \((a, b)\). Si \(a = -3\) y \(b = 4\), el punto está en el cuadrante II (\(\approx 126.87^\circ\)), no en el IV.
+**División.** Multiplicar numerador y denominador por el conjugado elimina la parte imaginaria del denominador:
 
-#### Checkpoint 1.1
-¿Cuál es el conjugado de \(z = -3 + 4j\) y cuál es su magnitud?
+\[
+\begin{aligned}
+\frac{a+jb}{c+jd} &= \frac{(a+jb)(c-jd)}{(c+jd)(c-jd)} = \frac{(ac+bd)+j(bc-ad)}{c^2+d^2}
+\end{aligned}
+\]
 
-Respuesta: Su conjugado es \(\bar{z} = -3 - 4j\) y su magnitud es \(\sqrt{(-3)^2 + 4^2} = 5\).
+**Módulo y ángulo.** El módulo es la distancia al origen y el ángulo se mide desde el eje real positivo:
 
-</details>
+\[
+\begin{aligned}
+|z| &= \sqrt{a^2+b^2}, \qquad \theta = \operatorname{atan2}(b,a)
+\end{aligned}
+\]
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+**Forma polar y Euler.** Con \(z=|z|(\cos\theta+j\sin\theta)\) y \(e^{j\theta}=\cos\theta+j\sin\theta\):
 
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import I, Abs, arg, deg, N
+\[
+\begin{aligned}
+z &= |z|\,e^{j\theta}
+\end{aligned}
+\]
 
-z = 3 + 4 * I
-print("magnitud:", N(Abs(z)))
-print("angulo_grados:", N(deg(arg(z))))
-```
+En forma polar, multiplicar multiplica módulos y suma ángulos; dividir divide módulos y resta ángulos. Sale directo de \(e^{j\theta_1}e^{j\theta_2}=e^{j(\theta_1+\theta_2)}\).
 
-```bash
-python3 verificacion.py
-```
+**Ejemplo resuelto.** Calcula \((3-2j)(4+j)\) y \((3-2j)/(4+j)\).
 
-#### Ejercicio verificable 1
-Básico. ¿Qué magnitud exacta tiene el número complejo \(z = 3 + 4j\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-\(|z| = \sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5\).
-
-</details>
-
-**Respuesta esperada:** 5
-
-</details>
-
-### Tema 2: Operaciones con números complejos: suma, producto y división · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- sumar y multiplicar complejos en forma rectangular usando \(j^2 = -1\);
-- dividir complejos multiplicando numerador y denominador por el conjugado;
-- elegir cuándo conviene operar en rectangular vs forma polar.
-
-**Conceptos clave:** `conjugado`, `producto complejo`, `división`, `j² = -1`
-
-**Problema real:** Necesitas calcular la impedancia equivalente o evaluar \(G(j\omega) = \frac{10}{(1+2j)(3-4j)}\) a mano en un parcial sin calculadora de complejos.
-
-**Modelo mental:** Sumar en forma rectangular es sumar desplazamientos horizontales y verticales por separado. Multiplicar o dividir es mucho más limpio en forma polar porque solo multiplicas (o divides) largos y sumas (o restas) ángulos.
-
-#### CÓMO FUNCIONA
-
-Para dividir \(\frac{1 + 2j}{3 - 4j}\), multiplicas arriba y abajo por el conjugado del denominador \((3 + 4j)\):
-\[\frac{(1 + 2j)(3 + 4j)}{(3 - 4j)(3 + 4j)} = \frac{3 + 4j + 6j + 8j^2}{9 + 16} = \frac{-5 + 10j}{25} = -\frac{1}{5} + \frac{2}{5}j\]
-
-> **Trampa común:** Olvidar que \(j^2 = -1\) al multiplicar los dos términos imaginarios, causando signos invertidos en la parte real.
-
-#### Checkpoint 2.1
-¿Cuánto da \((3 - 4j)(3 + 4j)\)?
-
-Respuesta: \(3^2 + 4^2 = 25\) (siempre un número real positivo igual a \(|z|^2\)).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import I, expand, nsimplify
-
-producto = expand((2 + 3 * I) * (1 - 5 * I))
-division = nsimplify((1 + 2 * I) / (3 - 4 * I))
-potencia = expand((1 + I) ** 6)
-print("producto:", producto)
-print("division:", division)
-print("potencia:", potencia)
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Ejercicio verificable 2
-Básico. Al multiplicar un número complejo \(z = a + jb\) por su conjugado \(\bar{z} = a - jb\), ¿qué tipo de número obtienes siempre?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-\((a+jb)(a-jb) = a^2 + b^2 = |z|^2\), siempre es un número **real** no negativo (sin parte imaginaria).
-
-</details>
-
-**Respuesta esperada:** real
-
-</details>
-
-### Tema 3: Raíces de s²+bs+c · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- identificar mediante el discriminante \(\Delta = b^2 - 4c\) si los polos son reales o complejos conjugados;
-- completar el cuadrado en \(s^2 + bs + c\) para leer directamente parte real y frecuencia de oscilación;
-- reconstruir un polinomio real a partir de un par de polos conjugados.
-
-**Conceptos clave:** `polos conjugados`, `discriminante`, `completar el cuadrado`
-
-**Problema real:** En un ejercicio te dicen que el sistema debe tener polos en \(s = -2 \pm 5j\) y debes hallar el polinomio característico \(s^2 + bs + c\) para ajustar la ganancia de un controlador.
-
-**Modelo mental:** En sistemas físicos reales, los polos complejos nunca viajan solos: siempre aparecen en parejas simétricas respecto al eje horizontal (\(s = -\sigma \pm j\omega_d\)), donde \(\sigma\) marca qué tan rápido se apaga la vibración y \(\omega_d\) marca qué tan rápido oscila.
-
-#### CÓMO FUNCIONA
-
-Si los polos están en \(-\sigma \pm j\omega_d\):
-\[(s + \sigma - j\omega_d)(s + \sigma + j\omega_d) = (s + \sigma)^2 + \omega_d^2 = s^2 + 2\sigma s + (\sigma^2 + \omega_d^2)\]
-
-Para \(s^2 + 2s + 37\), completando el cuadrado obtienes \((s + 1)^2 + 36 = 0 \implies s = -1 \pm 6j\).
-
-**Trampa común:** Invertir los signos al armar el polinomio: si el polo está en \(s = -1 \pm 6j\), el factor es \((s + 1)^2 + 6^2\), no \((s - 1)^2\).
-
-#### Checkpoint 3.1
-¿Qué polos tiene \(s^2 + 4s + 13 = 0\)?
-
-Respuesta: Completando el cuadrado: \((s + 2)^2 + 9 = 0 \implies s = -2 \pm 3j\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, solve
-
-s = symbols("s")
-raices = solve(s ** 2 + 2 * s + 37, s)
-print("raices:", raices)
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Ejercicio verificable 3
-Básico. ¿Cuáles son las raíces complejas de \((s + 1)^2 + 36 = 0\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-\((s+1)^2 = -36 \implies s+1 = \pm 6j \implies s = -1 \pm 6j\).
-
-</details>
-
-**Respuesta esperada:** -1+6j y -1-6j
-
-</details>
-
-### Tema 4: Forma polar, fórmula de Euler y evaluación de G(jω) · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- convertir entre \(a + jb\), forma polar \(r\angle\theta\) y exponencial compleja \(re^{j\theta}\);
-- aplicar la fórmula de Euler \(e^{j\theta} = \cos\theta + j\operatorname{sen}\theta\);
-- evaluar \(G(s)\) en \(s = j\omega\) para obtener ganancia y ángulo (base de Bode y Nyquist).
-
-**Conceptos clave:** `forma polar`, `Euler`, `evaluación en frecuencia`, `G(jω)`
-
-**Problema real:** Para dibujar diagramas de Bode o comprobar el criterio de estabilidad de Nyquist necesitas evaluar \(G(j\omega) = \frac{10}{j\omega + 2}\) y separar en segundos su amplitud y su desfase en grados.
-
-**Modelo mental:** La fórmula de Euler convierte cada multiplicación en rotación pura: cuando multiplicas por \(r\angle\theta\), estiras la señal \(r\) veces y la adelantas \(\theta\) grados; cuando divides por un polo \(r\angle\theta\), la reduces \(1/r\) y la atrasas \(-\theta\) grados.
-
-#### CÓMO FUNCIONA
-
-Para \(G(j\omega) = \frac{10}{2 + j2}\) en \(\omega = 2\):
-- Numerador: \(10\angle 0^\circ\).
-- Denominador: \(|2 + 2j| = \sqrt{8} = 2\sqrt{2}\), ángulo \(45^\circ\).
-- Resultado: \(|G(2j)| = \frac{10}{2\sqrt{2}} \approx 3.535\), fase \(= 0^\circ - 45^\circ = -45^\circ\).
-
-**Trampa común:** Olvidar el signo negativo en la fase de los polos del denominador: un polo aporta fase negativa (atraso), mientras que un cero aporta fase positiva (adelanto).
-
-#### Checkpoint 4.1
-Si \(G(s) = \frac{10}{s + 2}\), ¿cuál es la fase en grados de \(G(j\omega)\) cuando \(\omega = 2\)?
-
-Respuesta: \(-45^\circ\) (porque \(\arg(10) - \arg(2 + 2j) = 0^\circ - 45^\circ\)).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import I, Abs, arg, deg, N
-
-s = 2 * I
-G = 10 / (s + 2)
-print("magnitud:", N(Abs(G)))
-print("fase_grados:", N(deg(arg(G))))
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Resumen
-- Un complejo \(a+jb\) ubica magnitud y fase en el plano 2D.
-- Los polos complejos de sistemas reales aparecen como pares conjugados \(-\sigma \pm j\omega_d\).
-- Evaluar \(G(j\omega)\) da directamente ganancia y desfase de estado estacionario senoidal.
-
-#### Ejercicio verificable 4
-Básico. ¿Qué signo tiene la contribución de fase de un polo estable \((s + a)\) en el denominador cuando evalúas \(G(j\omega)\) para \(\omega > 0\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Negativo (atraso de fase), pues dividir por \(a + j\omega\) resta \(\arctan(\omega/a)\) al ángulo total.
-
-</details>
-
-**Respuesta esperada:** negativo
-
-</details>
-
-## Ejercicios propuestos (con solución paso a paso)
+\[
+\begin{aligned}
+(3-2j)(4+j) &= 12+3j-8j-2j^2 = 12-5j+2 = 14-5j \\
+\frac{3-2j}{4+j} &= \frac{(3-2j)(4-j)}{4^2+1^2} = \frac{12-3j-8j+2j^2}{17} = \frac{10-11j}{17}
+\end{aligned}
+\]
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Números complejos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+Para \(z_1=2+3j\) y \(z_2=1-4j\), calcula \(z_1+z_2\), \(z_1z_2\) y \(|z_1|\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+\[
+\begin{aligned}
+z_1+z_2 &= 3-j \\
+z_1z_2 &= (2+3j)(1-4j) = 2-8j+3j-12j^2 = 14-5j \\
+|z_1| &= \sqrt{2^2+3^2} = \sqrt{13} = 3.606
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Números complejos** y corrígelo con una validación explícita.
+### Tema 3: Raíces de \(s^2+bs+c\)
+
+Completar el cuadrado muestra de dónde salen los polos:
+
+\[
+\begin{aligned}
+s^2+bs+c &= \left(s+\frac{b}{2}\right)^2 + \left(c-\frac{b^2}{4}\right) = 0 \\
+s &= -\frac{b}{2} \pm \sqrt{\frac{b^2}{4}-c}
+\end{aligned}
+\]
+
+Si el discriminante \(b^2-4c\) es negativo, la raíz es imaginaria y aparecen dos polos conjugados:
+
+\[
+\begin{aligned}
+s_{1,2} &= -\frac{b}{2} \pm j\sqrt{c-\frac{b^2}{4}}
+\end{aligned}
+\]
+
+**Ejemplo resuelto.** Polos de \(s^2+6s+25\).
+
+\[
+\begin{aligned}
+s &= \frac{-6\pm\sqrt{36-100}}{2} = \frac{-6\pm j8}{2} = -3\pm j4
+\end{aligned}
+\]
+
+La parte real \(-3\) fija el decaimiento \(e^{-3t}\); la imaginaria \(4\), la oscilación \(\sin 4t\). El módulo es \(\sqrt{9+16}=5\) y el ángulo \(126.87^\circ\).
+
+**Camino inverso.** Si los polos son \(-2\pm j5\), el denominador es
+
+\[
+\begin{aligned}
+(s+2)^2+25 &= s^2+4s+29
+\end{aligned}
+\]
+
+#### Ejercicio 2 (Nivel 1 · Básico)
+
+Halla las raíces de \(s^2+4s+13\) y su módulo.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+\[
+\begin{aligned}
+s &= \frac{-4\pm\sqrt{16-52}}{2} = \frac{-4\pm j6}{2} = -2\pm j3 \\
+|s| &= \sqrt{4+9} = \sqrt{13} = 3.606
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Números complejos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Construye el denominador de segundo orden con polos en \(-1\pm j2\) y escribe su forma estándar.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+\[
+\begin{aligned}
+(s+1)^2+4 &= s^2+2s+5 \\
+\omega_n &= \sqrt{5} = 2.236, \qquad 2\zeta\omega_n = 2 \implies \zeta = \frac{1}{\sqrt5} = 0.447
+\end{aligned}
+\]
 
 </details>
+
+### Tema 4: Evaluar \(G(j\omega)\)
+
+En régimen senoidal permanente, \(s=j\omega\). El valor \(G(j\omega)\) es un complejo: su módulo es la ganancia y su ángulo, el desfase entre salida y entrada:
+
+\[
+\begin{aligned}
+|G(j\omega)| &= \frac{|N(j\omega)|}{|D(j\omega)|}, \qquad \angle G(j\omega) = \angle N(j\omega)-\angle D(j\omega)
+\end{aligned}
+\]
+
+**Ejemplo resuelto.** Para \(G(s)=\frac{10}{s+2}\), evalúa en \(\omega=3\).
+
+\[
+\begin{aligned}
+G(j3) &= \frac{10}{2+j3} = \frac{10(2-j3)}{13} = \frac{20-j30}{13} \\
+|G(j3)| &= \frac{10}{\sqrt{13}} = 2.774, \qquad \angle G(j3) = -\arctan\frac{3}{2} = -56.31^\circ
+\end{aligned}
+\]
+
+Una senoidal de entrada de amplitud 1 sale con amplitud \(2.774\), retrasada \(56.31^\circ\).
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Divide \(\frac{5+j}{2-3j}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\frac{5+j}{2-3j} &= \frac{(5+j)(2+3j)}{4+9} = \frac{10+15j+2j+3j^2}{13} = \frac{7+17j}{13}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Para \(G(s)=\frac{25}{s^2+4s+25}\), calcula \(|G(j5)|\) y \(\angle G(j5)\). ¿Qué le hace a una senoidal de \(5\,\text{rad/s}\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+G(j5) &= \frac{25}{(j5)^2+4(j5)+25} = \frac{25}{-25+j20+25} = \frac{25}{j20} = -j1.25 \\
+|G(j5)| &= 1.25, \qquad \angle G(j5) = -90^\circ
+\end{aligned}
+\]
+
+A \(5\,\text{rad/s}\) —la frecuencia natural— el sistema amplifica \(1.25\) veces y retrasa \(90^\circ\). Es la resonancia del segundo orden.
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 2; Nise, *Sistemas de control moderno*, Apéndice A.

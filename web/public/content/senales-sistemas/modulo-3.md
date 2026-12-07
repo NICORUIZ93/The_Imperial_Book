@@ -1,116 +1,96 @@
-# Módulo 3: Transformada inversa de Laplace, fracciones parciales y circuitos en s
+# Módulo 3: Respuesta al impulso y convolución
 
-Volverás del dominio \(s\) al tiempo en los tres casos de polos (reales, repetidos y complejos) y resolverás circuitos en \(s\).
+**Vienes de:** [Señales y Sistemas, módulo 2](/curso/senales-sistemas/2).
+**Necesitas:** Propiedad de muestreo del impulso ([Módulo 1](/curso/senales-sistemas/1)) e integrales ([Cálculo, módulo 6](/curso/calculo/6)).
+**Al terminar podrás:**
+- Deducir la integral de convolución \(y(t) = \int_{-\infty}^\infty x(\tau)h(t-\tau)\,d\tau\) desde la linealidad e invarianza.
+- Calcular convoluciones gráficas paso a paso y determinar estabilidad BIBO desde \(h(t)\).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: De dónde sale la integral de convolución · Aplicación · 35 min
 
-Para invertir \(F(s)\): descompón por residuos en polos reales simples (\(\to e^{-at}\)), usa el término \(t e^{-at}\) en polos repetidos, y completa el cuadrado \((s+\sigma)^2 + \omega_d^2\) en polos complejos (\(\to e^{-\sigma t}\cos/\sin(\omega_d t)\)).
-
-\[
-\mathcal{L}^{-1}\left\{\frac{A}{s+a}\right\} = A e^{-at}, \qquad \mathcal{L}^{-1}\left\{\frac{\omega_d}{(s+\sigma)^2 + \omega_d^2}\right\} = e^{-\sigma t}\sin(\omega_d t)
-\]
-
-![Relación entre polos en el plano s y respuesta temporal](/content/figures/senales/plano-s-a-plano-z.svg)
-
-[Simulador interactivo: Plano s y respuesta temporal en vivo (Pestaña 1)](/visuals/temas/ingenieria/control-lab.html)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Polos reales simples (tapado)
-
-Invierte \(Y(s) = \frac{6}{s(s + 3)}\).
+Cualquier señal \(x(t)\) se puede escribir por la propiedad de muestreo del impulso ([Módulo 1](/curso/senales-sistemas/1)) como una suma continua de impulsos desplazados: \(x(t) = \int_{-\infty}^\infty x(\tau)\,\delta(t - \tau)\,d\tau\). Si la respuesta al impulso \(\delta(t)\) es \(h(t)\):
+- Por **invarianza temporal**, la respuesta a \(\delta(t - \tau)\) es \(h(t - \tau)\).
+- Por **linealidad**, la respuesta a la suma ponderada es la suma ponderada de respuestas:
 
 \[
-\begin{aligned}
-Y(s) &= \frac{2}{s} - \frac{2}{s+3} \implies y(t) = 2\left(1 - e^{-3t}\right)
-\end{aligned}
+\boxed{\,y(t) = (x * h)(t) = \int_{-\infty}^{\infty} x(\tau)\,h(t - \tau)\,d\tau\,}
 \]
 
-#### Ejemplo 2: Polos complejos conjugados (completar cuadrado)
+![Convolución de un pulso rectangular con exponencial causal](/content/figures/senales/s03-convolucion.svg)
 
-Invierte \(F(s) = \frac{20}{s^2 + 4s + 20}\).
+### Tema 2: Convolución gráfica y estabilidad BIBO · Aplicación · 35 min
 
-\[
-\begin{aligned}
-F(s) &= \frac{20}{(s+2)^2 + 4^2} = 5\cdot\frac{4}{(s+2)^2 + 4^2} \implies f(t) = 5e^{-2t}\sin(4t)
-\end{aligned}
-\]
+Para evaluar \(\int x(\tau)h(t-\tau)\,d\tau\) gráficamente: (1) dibuja \(x(\tau)\) y \(h(\tau)\); (2) **voltea** \(h(-\tau)\); (3) **desplaza** a \(h(t-\tau)\); (4) **multiplica e integra** el área superpuesta según los intervalos de \(t\). Además, un sistema LTI es BIBO estable si y solo si su respuesta al impulso es absolutamente integrable: \(\boxed{\,\int_{-\infty}^\infty \lvert h(t)\rvert\,dt < \infty\,}\).
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Invierte \(\frac{12}{s(s+4)}\).
+![Convolución con impulso desplazado](/content/figures/senales/s03-convolucion.svg)
+
+Calcula \(x(t) * \delta(t - 3)\) si \(x(t) = e^{-2t}u(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-3 - 3e^{-4t}
-\end{aligned}
-\]
+\[\int_{-\infty}^\infty x(\tau)\delta(t - 3 - \tau)\,d\tau = x(t - 3) = \mathbf{e^{-2(t-3)}u(t - 3)}\]
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Invierte \(\frac{s + 2}{(s+2)^2 + 9}\).
+![Estabilidad BIBO desde h(t)](/content/figures/senales/s03-convolucion.svg)
+
+¿Es BIBO estable un sistema con \(h(t) = e^{-3t}u(t)\)? ¿Y con \(h(t) = u(t)\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-e^{-2t}\cos(3t)
-\end{aligned}
-\]
+1. \(\int_0^\infty e^{-3t}dt = 1/3 < \infty\) (**estable**).\n2. \(\int_0^\infty 1\,dt = \infty\) (**inestable**).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-Invierte \(\frac{9}{s(s+3)^2}\).
+![Convolución de escalón con exponencial](/content/figures/senales/s03-convolucion.svg)
+
+Calcula \(y(t) = u(t) * e^{-2t}u(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{1}{s} - \frac{1}{s+3} - \frac{3}{(s+3)^2} \implies 1 - e^{-3t} - 3te^{-3t}
-\end{aligned}
-\]
+Para \(t \ge 0\): \(y(t) = \int_0^t e^{-2\tau}\,d\tau = \mathbf{\frac{1}{2}(1 - e^{-2t})u(t)}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Invierte \(\frac{2s + 10}{s^2 + 6s + 25}\).
+![Convolución de pulso rectangular con exponencial](/content/figures/senales/s03-convolucion.svg)
+
+Calcula la convolución mostrada en la figura: \(x(t) = u(t) - u(t-1)\) y \(h(t) = e^{-t}u(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{2(s+3) + 4}{(s+3)^2 + 4^2} \implies e^{-3t}\left(2\cos 4t + \sin 4t\right)
-\end{aligned}
-\]
+- Para \(0 \le t \le 1\): \(\int_0^t e^{-(t-\tau)}d\tau = \mathbf{1 - e^{-t}}\).\n- Para \(t > 1\): \(\int_0^1 e^{-(t-\tau)}d\tau = \mathbf{(e - 1)e^{-t}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 3 · Examen)
 
-Resuelve por Laplace \(\dot{y} + 4y = 8u(t)\) con \(y(0) = 1\).
+![Convolución discreta](/content/figures/senales/s03-convolucion.svg)
+
+Calcula \(y[n] = x[n] * h[n]\) para \(x[n] = \{1, 2, 1\}\) y \(h[n] = \{1, -1\}\) (empezando en \(n=0\)).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-(sY - 1) + 4Y = \frac{8}{s} \implies Y(s) = \frac{1}{s+4} + \frac{8}{s(s+4)} = \frac{2}{s} - \frac{1}{s+4} \implies y(t) = 2 - e^{-4t}
-\end{aligned}
-\]
+\(y[0]=1\), \(y[1]=2-1=1\), \(y[2]=1-2=-1\), \(y[3]=-1 \implies \mathbf{y[n] = \{1, 1, -1, -1\}}\).
 
 </details>
 
-**Referencia de estudio:** Ogata, Cap. 2; Hsu, Cap. 3.
+## Resumen de fórmulas
+\(y(t) = \int_{-\infty}^\infty x(\tau)h(t - \tau)\,d\tau\); BIBO \(\iff \int_{-\infty}^\infty \lvert h(t)\rvert\,dt < \infty\).
+
+## Bibliografía
+- Oppenheim, A. *Señales y sistemas*, Pearson, Cap. 2.

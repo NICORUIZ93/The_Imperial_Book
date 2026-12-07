@@ -1,122 +1,127 @@
-# Módulo 15: Filtros activos, fuentes reguladas (Zener + Op-Amp) y acondicionamiento ADC
+# Módulo 15: Análisis de circuitos AC en estado estacionario
 
-Combinarás Zener, Op-Amps y transistores para diseñar fuentes reguladas precisas y etapas de entrada seguras para sensores y microcontroladores.
+**Vienes de:** [Circuitos, módulo 14](/curso/circuitos-electronica/14) — ya dominas fasores e impedancias.
+**Necesitas:** Nodos, mallas, superposición y Thévenin ([Módulos 5–8](/curso/circuitos-electronica/5)) con números complejos.
+**Al terminar podrás:**
+- Aplicar nodos, mallas, Thévenin y op-amps directamente sobre impedancias complejas \(Z(j\omega)\).
+- Usar superposición correctamente cuando hay fuentes a distintas frecuencias.
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Nodos, mallas y Thévenin con fasores · Integración · 35 min
 
-Al combinar una referencia Zener \(V_Z\) en la entrada no inversora de un Op-Amp con un transistor de paso NPN, el voltaje de salida queda regulado con alta corriente y baja impedancia: \(V_{\text{reg}} = V_Z\left(1 + \frac{R_1}{R_2}\right)\). Para conectar señales de \(0\text{–}25\,\text{V}\) a un conversor ADC de \(0\text{–}5\,\text{V}\) (por ejemplo Arduino, 10 bits = 1024 niveles), se interpone un divisor resistivo más un buffer Op-Amp.
+Todas las leyes de Kirchhoff y teoremas de red que aprendiste en DC (nodos, mallas, superposición, Thévenin, op-amp ideal) son **100 % válidos en AC**: solo reemplaza cada resistencia \(R\) por su impedancia compleja \(Z(j\omega)\) y opera con aritmética compleja ([Matemáticas Base, módulo 10](/curso/matematicas-base/10)).
 
-\[
-V_{\text{reg}} = V_Z\left(1 + \frac{R_1}{R_2}\right), \qquad \Delta V_{\text{ADC}} = \frac{V_{\text{ref}}}{2^N - 1}
-\]
+**Regla crucial para superposición multifrecuencia:** si dos fuentes oscilan a frecuencias distintas (p. ej. \(\omega_1 = 0\,\text{rad/s}\) DC y \(\omega_2 = 100\,\text{rad/s}\) AC), **no puedes sumar sus fasores**; calcula la respuesta temporal \(v_1(t)\) y \(v_2(t)\) por separado (recalculando \(Z(j\omega)\) para cada frecuencia) y suma en el tiempo: \(v(t) = v_1(t) + v_2(t)\).
 
-![Esquema de fuente regulada Zener + Op-Amp + BJT de paso](/content/figures/circuitos/m15-fuente-regulada-adc.svg)
+![Circuito AC para análisis nodal y de mallas](/content/figures/circuitos/c14-fasor-rlc.svg)
 
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Diseño de fuente regulada de \(9.4\,\text{V}\)
-
-Con \(V_Z = 4.7\,\text{V}\), \(R_1 = 10\,\text{k}\Omega\) y \(R_2 = 10\,\text{k}\Omega\), calcula \(V_{\text{reg}}\) y la potencia en el transistor de paso si \(V_{\text{in}} = 15\,\text{V}\) e \(I_{\text{carga}} = 0.5\,\text{A}\).
-
-**Desarrollo paso a paso:**
-
-\[
-\begin{aligned}
-V_{\text{reg}} &= 4.7\left(1 + \frac{10\,\text{k}}{10\,\text{k}}\right) = 9.4\,\text{V} \\
-P_{\text{BJT}} &= (V_{\text{in}} - V_{\text{reg}})\cdot I_{\text{carga}} = (15 - 9.4)(0.5) = 2.8\,\text{W} \;(\text{requiere disipador})
-\end{aligned}
-\]
-
-#### Ejemplo 2: Acondicionamiento para voltímetro ADC (\(0\text{–}25\,\text{V} \to 0\text{–}5\,\text{V}\))
-
-Diseña el divisor con \(R_2 = 10\,\text{k}\Omega\) y calcula la lectura entera de un ADC de 10 bits cuando la batería mide \(14.4\,\text{V}\).
-
-**Desarrollo paso a paso:**
-
-\[
-\begin{aligned}
-\frac{R_2}{R_1 + R_2} &= \frac{5}{25} = \frac{1}{5} \implies R_1 = 4 R_2 = 40\,\text{k}\Omega \\
-V_{\text{ADC}} &= \frac{14.4}{5} = 2.88\,\text{V} \implies \text{cuenta} = \text{round}\!\left(\frac{2.88}{5.0}\cdot 1023\right) = 589
-\end{aligned}
-\]
-
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
-
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Con \(V_Z = 3.3\,\text{V}\), \(R_1 = 20\,\text{k}\Omega\), \(R_2 = 10\,\text{k}\Omega\), calcula \(V_{\text{reg}}\).
+![Análisis nodal en AC](/content/figures/circuitos/c14-fasor-rlc.svg)
+
+Al nodo \(\mathbf{V}_1\) entra \(2\angle 0^\circ\,\text{A}\) y se conectan a tierra \(R = 4\,\Omega\) y \(Z_C = -j4\,\Omega\). Halla \(\mathbf{V}_1\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_{\text{reg}} = 3.3\left(1 + \frac{20}{10}\right) = 9.9\,\text{V}
-\end{aligned}
-\]
+\(Y = \frac{1}{4} + \frac{1}{-j4} = 0.25 + j0.25 = 0.3536\angle 45^\circ\,\text{S}\). \(\mathbf{V}_1 = \frac{2\angle 0^\circ}{0.3536\angle 45^\circ} = \mathbf{5.657\angle -45^\circ\,\text{V}}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Calcula la resolución por paso (\(\Delta V\)) de un ADC de 10 bits y de uno de 12 bits con \(V_{\text{ref}} = 5\,\text{V}\).
+![Malla única AC](/content/figures/circuitos/c14-fasor-rlc.svg)
+
+Halla \(\mathbf{I}\) si \(\mathbf{V}_s = 24\angle 30^\circ\,\text{V}\) alimenta \(6\,\Omega\) en serie con \(j8\,\Omega\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-10\text{ bits: } \frac{5}{1023} = 4.89\,\text{mV}; \qquad 12\text{ bits: } \frac{5}{4095} = 1.22\,\text{mV}
-\end{aligned}
-\]
+\(Z = 6+j8 = 10\angle 53.13^\circ\,\Omega \implies \mathbf{I} = 2.4\angle -23.13^\circ\,\text{A}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Una señal PWM de \(5\,\text{V}\) tiene ciclo de trabajo del \(40\%\). ¿Cuál es su valor DC promedio tras filtrarla?
+![Thévenin en AC](/content/figures/circuitos/c08-thevenin.svg)
+
+Una fuente \(10\angle 0^\circ\,\text{V}\) en serie con \(j5\,\Omega\) y \(5\,\Omega\) a tierra (salida en el paralelo sobre \(5\,\Omega\)). Halla \(\mathbf{V}_{\text{th}}\) y \(Z_{\text{th}}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_{\text{prom}} = 0.40 \times 5\,\text{V} = 2.0\,\text{V}
-\end{aligned}
-\]
+\(\mathbf{V}_{\text{th}} = 10\frac{5}{5+j5} = \mathbf{7.071\angle -45^\circ\,\text{V}}\), \(Z_{\text{th}} = 5\parallel j5 = \mathbf{2.5 + j2.5\,\Omega}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Diseña \(R_1\) (con \(R_2 = 10\,\text{k}\Omega\)) para una fuente regulada de \(12\,\text{V}\) usando un Zener de \(V_Z = 5.1\,\text{V}\).
+![Superposición DC + AC](/content/figures/circuitos/c10-capacitor.svg)
+
+Una fuente \(v_s(t) = 10 + 10\cos(100t)\,\text{V}\) alimenta \(R = 10\,\Omega\) en serie con \(C = 1\,\text{mF}\). Halla \(v_C(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-12 &= 5.1\left(1 + \frac{R_1}{10\,\text{k}}\right) \implies R_1 = 10\,\text{k}\left(\frac{12}{5.1} - 1\right) = 13.53\,\text{k}\Omega
-\end{aligned}
-\]
+1. En DC (\(\omega=0\)): \(C\) abierto \(\implies V_{C,1} = 10\,\text{V}\).\n2. En AC (\(\omega=100\)): \(Z_C = -j10\,\Omega\), divisor \(\mathbf{V}_{C,2} = 7.071\angle -45^\circ\,\text{V}\).\n**Respuesta:** \(\mathbf{v_C(t) = 10 + 7.071\cos(100t - 45^\circ)\,\text{V}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-En la fuente del Ejemplo 1, calcula su eficiencia eléctrica \(\eta = \frac{P_{\text{carga}}}{P_{\text{entrada}}}\).
+![Op-amp integrador/filtro en AC](/content/figures/circuitos/c09-opamp-inversor.svg)
+
+Un op-amp inversor tiene \(R_1 = 10\,\text{k}\Omega\) y en la realimentación \(R_f = 10\,\text{k}\Omega \parallel C_f = 10\,\text{nF}\). Calcula la ganancia \(\mathbf{V}_o/\mathbf{V}_i\) a \(\omega = 10\,000\,\text{rad/s}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\eta \approx \frac{V_{\text{reg}}}{V_{\text{in}}} = \frac{9.4}{15} = 62.7\%
-\end{aligned}
-\]
+\(Z_C = -j10\,\text{k}\Omega\); \(Z_f = 10\,\text{k}\parallel(-j10\,\text{k}) = 5 - j5\,\text{k}\Omega\). Ganancia \(-Z_f/R_1 = \mathbf{-0.5 + j0.5 = 0.707\angle 135^\circ}\).
 
 </details>
 
-**Referencia de estudio:** Malvino & Bates, Cap. 24 (Fuentes reguladas); Sergio Franco, Caps. 3–4 (Filtros activos).
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Dos mallas AC](/content/figures/circuitos/c06-mallas.svg)
+
+Malla 1: \(10\angle 0^\circ\,\text{V}\), \(4\,\Omega\) y \(j4\,\Omega\) compartida con Malla 2; Malla 2 tiene \(-j4\,\Omega\) y \(4\,\Omega\). Halla \(\mathbf{I}_2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\((4+j4)\mathbf{I}_1 - j4\mathbf{I}_2 = 10\); \(-j4\mathbf{I}_1 + 4\mathbf{I}_2 = 0 \implies \mathbf{I}_1 = -j\mathbf{I}_2\). Sustituyendo: \((-j4+4)\mathbf{I}_2 - j4\mathbf{I}_2 = (4-j8)\mathbf{I}_2 = 10 \implies \mathbf{I}_2 = \frac{10}{4-j8} = \mathbf{0.5 + j1\,\text{A}}\).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Fuente dependiente en AC](/content/figures/circuitos/c05-nodal.svg)
+
+Un circuito tiene nodo \(\mathbf{V}_o\) con \(5\,\Omega\) y \(-j5\,\Omega\) a tierra, alimentado por \(10\angle 0^\circ\,\text{V}\) vía \(5\,\Omega\) y una fuente de corriente dependiente \(0.1\mathbf{V}_o\) entrando al nodo. Halla \(\mathbf{V}_o\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+LKC: \(\frac{10 - \mathbf{V}_o}{5} + 0.1\mathbf{V}_o = \frac{\mathbf{V}_o}{5} + \frac{\mathbf{V}_o}{-j5} \implies 2 = \mathbf{V}_o(0.4 - 0.1 + j0.2) = \mathbf{V}_o(0.3 + j0.2) \implies \mathbf{V}_o = \frac{2}{0.3+j0.2} = \mathbf{5.547\angle -33.69^\circ\,\text{V}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Puente de impedancias equilibrado](/content/figures/circuitos/c14-fasor-rlc.svg)
+
+Un puente de Wheatstone AC tiene en sus 4 brazos \(Z_1 = 10\,\Omega\), \(Z_2 = 20\,\Omega\), \(Z_3 = 5 - j5\,\Omega\). ¿Qué \(Z_4\) anula la corriente central (\(Z_1 Z_4 = Z_2 Z_3\))?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[Z_4 = \frac{Z_2 Z_3}{Z_1} = \frac{20(5 - j5)}{10} = \mathbf{10 - j10\,\Omega}\]
+
+</details>
+
+## Resumen de fórmulas
+En régimen senoidal permanente a una sola frecuencia \(\omega\), toda ecuación DC se mantiene reemplazando \(R \to Z(j\omega)\).
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 10.

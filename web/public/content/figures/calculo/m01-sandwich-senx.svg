@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="377.439141pt" height="239.050359pt" viewBox="0 0 377.439141 239.050359" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-06T21:11:41.487678</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.9.4, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 239.050359 
+L 377.439141 239.050359 
+L 377.439141 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 265.32757 203.122359 
+L 265.316856 201.096546 
+L 265.284714 199.070959 
+L 265.231148 197.045826 
+L 265.156164 195.021372 
+L 265.059771 192.997825 
+L 264.941979 190.97541 
+L 264.802801 188.954355 
+L 264.642253 186.934885 
+L 264.460353 184.917226 
+L 264.257121 182.901604 
+L 264.032581 180.888244 
+L 263.786756 178.877373 
+L 263.519675 176.869214 
+L 263.231368 174.863992 
+L 262.921866 172.861932 
+L 262.591205 170.863258 
+L 262.239421 168.868193 
+L 261.866554 166.876961 
+L 261.472646 164.889784 
+L 261.05774 162.906885 
+L 260.621883 160.928486 
+L 260.165124 158.954808 
+L 259.687514 156.986071 
+L 259.189106 155.022497 
+L 258.669956 153.064304 
+L 258.130122 151.111712 
+L 257.569665 149.16494 
+L 256.988647 147.224205 
+L 256.387133 145.289724 
+L 255.765191 143.361714 
+L 255.12289 141.44039 
+L 254.460302 139.525968 
+L 253.777501 137.618662 
+L 253.074564 135.718684 
+L 252.351569 133.826248 
+L 251.608597 131.941566 
+L 250.845731 130.064848 
+L 250.063057 128.196304 
+L 249.260662 126.336143 
+L 248.438636 124.484574 
+L 247.597071 122.641804 
+L 246.736061 120.808038 
+L 245.855702 118.983482 
+L 244.956094 117.16834 
+L 244.037335 115.362816 
+L 243.099531 113.567111 
+L 242.142784 111.781426 
+L 241.167203 110.00596 
+L 240.172896 108.240914 
+L 239.159975 106.486483 
+L 238.128554 104.742865 
+L 237.078746 103.010255 
+L 236.010671 101.288845 
+L 234.924447 99.57883 
+L 233.820196 97.8804 
+L 232.698042 96.193745 
+L 231.558109 94.519054 
+L 230.400526 92.856515 
+L 229.225423 91.206313 
+L 228.03293 89.568633 
+L 226.823181 87.943658 
+L 225.596312 86.33157 
+L 224.352459 84.73255 
+L 223.091762 83.146777 
+L 221.814362 81.574427 
+L 220.520402 80.015676 
+L 219.210027 78.4707 
+L 217.883382 76.939671 
+L 216.540618 75.42276 
+L 215.181883 73.920138 
+L 213.80733 72.431971 
+L 212.417113 70.958427 
+L 211.011388 69.499671 
+L 209.59031 68.055865 
+L 208.154041 66.627172 
+L 206.702739 65.21375 
+L 205.236569 63.81576 
+L 203.755693 62.433355 
+L 202.260277 61.066693 
+L 200.750489 59.715924 
+L 199.226498 58.381201 
+L 197.688474 57.062673 
+L 196.136589 55.760487 
+L 194.571017 54.474789 
+L 192.991933 53.205722 
+L 191.399514 51.95343 
+L 189.793938 50.718052 
+L 188.175384 49.499725 
+L 186.544034 48.298588 
+L 184.90007 47.114773 
+L 183.243676 45.948414 
+L 181.575037 44.79964 
+L 179.894341 43.668581 
+L 178.201775 42.555363 
+L 176.497528 41.46011 
+L 174.781792 40.382945 
+L 173.054758 39.323989 
+L 171.316619 38.28336 
+L 169.56757 37.261174 
+" clip-path="url(#p5d7abc2b50)" style="fill: none; stroke: #0f172a; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 73.80757 203.122359 
+L 265.32757 203.122359 
+L 265.32757 48.247533 
+L 73.80757 203.122359 
+" clip-path="url(#p5d7abc2b50)" style="fill: none; stroke: #ea580c; stroke-width: 1.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 222.728297 203.122359 
+L 222.728297 82.695919 
+" clip-path="url(#p5d7abc2b50)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #0284c7; stroke-width: 1.8"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 73.80757 203.122359 
+L 222.728297 82.695919 
+" clip-path="url(#p5d7abc2b50)" style="fill: none; stroke: #0f172a; stroke-width: 1.8; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font: 700 11px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="115.94197" y="187.800759" transform="rotate(-0 115.94197 187.800759)">x</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #0284c7; font: 700 9.5px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="197.830697" y="142.909139" transform="rotate(-0 197.830697 142.909139)">sen x</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #ea580c; font: 700 9.5px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="271.07317" y="125.684946" transform="rotate(-0 271.07317 125.684946)">tan x</text>
+   </g>
+   <g id="text_4">
+    <text style="font: 9.5px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="169.56757" y="218.443959" transform="rotate(-0 169.56757 218.443959)">R = 1</text>
+   </g>
+   <g id="text_5">
+    <text style="font: 700 10.5px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="188.71957" y="15.178359" transform="rotate(-0 188.71957 15.178359)">Teorema del sándwich: sen(x) &lt; x &lt; tan(x) en círculo unitario</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p5d7abc2b50">
+   <rect x="54.65557" y="21.178359" width="268.128" height="210.672"/>
+  </clipPath>
+ </defs>
+</svg>

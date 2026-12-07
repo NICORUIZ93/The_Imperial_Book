@@ -1,0 +1,147 @@
+# Módulo 18: Respuesta en frecuencia, función de transferencia, resonancia y filtros pasivos
+
+**Vienes de:** [Circuitos, módulo 17](/curso/circuitos-electronica/17) — ya dominas circuitos AC a frecuencia fija.
+**Necesitas:** Decibeles ([Matemáticas Base, módulo 7](/curso/matematicas-base/7)) y fasores ([Módulo 14](/curso/circuitos-electronica/14)).
+**Al terminar podrás:**
+- Definir la función de transferencia \(H(j\omega) = \mathbf{V}_o / \mathbf{V}_i\) y trazar su diagrama de Bode asintótico.
+- Deducir la frecuencia de resonancia \(\omega_0 = 1/\sqrt{LC}\), el factor de calidad \(Q\) y el ancho de banda \(B\).
+- Clasificar filtros pasivos pasa-bajas, pasa-altas, pasa-banda y rechaza-banda.
+
+### Tema 1: Función de transferencia H(jω) y diagramas de Bode · Integración · 35 min
+
+En lugar de fijar \(\omega\), dejamos la frecuencia libre y calculamos la razón fasorial \(H(j\omega) = \frac{\mathbf{V}_o(j\omega)}{\mathbf{V}_i(j\omega)}\). Para un filtro **pasa-bajas RC** (\(R\) en serie, salida en \(C\)):
+
+\[
+H(j\omega) = \frac{\frac{1}{j\omega C}}{R + \frac{1}{j\omega C}} = \boxed{\,\frac{1}{1 + j(\omega / \omega_c)}, \qquad \omega_c = \frac{1}{RC}\,}
+\]
+
+En escala de decibeles ([Matemáticas Base, módulo 7](/curso/matematicas-base/7)), \(\lvert H\rvert_{\text{dB}} = -20\log_{10}\sqrt{1 + (\omega/\omega_c)^2}\):
+- Para \(\omega \ll \omega_c\): \(0\,\text{dB}\) (asíntota horizontal).
+- En \(\omega = \omega_c\): \(-20\log_{10}(\sqrt{2}) = \mathbf{-3.01\,\text{dB}}\) y fase \(\mathbf{-45^\circ}\).
+- Para \(\omega \gg \omega_c\): cae a razón de **\(-20\,\text{dB/década}\)** y la fase tiende a \(-90^\circ\).
+
+![Diagrama de Bode de un filtro pasa-bajas RC](/content/figures/circuitos/c18-bode-rc.svg)
+
+### Tema 2: Resonancia RLC, factor de calidad Q y ancho de banda · Integración · 30 min
+
+En un RLC serie, la reactancia total \(X(\omega) = \omega L - \frac{1}{\omega C}\) se anula exactamente en la **frecuencia de resonancia** \(\omega_0 = \frac{1}{\sqrt{LC}}\), donde la impedancia es puramente resistiva mínima (\(Z = R\)) y la corriente es máxima. El **ancho de banda** \(B = \omega_2 - \omega_1\) (puntos de \(-3\,\text{dB}\) / mitad de potencia) mide la selectividad mediante el **factor de calidad** \(Q\):
+
+\[
+\boxed{\,Q = \frac{\omega_0 L}{R} = \frac{1}{\omega_0 R C}, \qquad B = \frac{R}{L} = \frac{\omega_0}{Q}\,}
+\]
+
+### Tema 3: Ejercicios propuestos · Aplicación · 60 min
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+
+![Frecuencia de corte de filtro RC](/content/figures/circuitos/c18-bode-rc.svg)
+
+Un filtro pasa-bajas RC usa \(R = 10\,\text{k}\Omega\) y \(C = 10\,\text{nF}\). Calcula \(\omega_c\) y \(f_c\) en Hz.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(\omega_c = \frac{1}{RC} = \frac{1}{10^4 \cdot 10^{-8}} = \mathbf{10\,000\,\text{rad/s}}\), \(f_c = \frac{10\,000}{2\pi} \approx \mathbf{1591.5\,\text{Hz}}\).
+
+</details>
+
+#### Ejercicio 2 (Nivel 1 · Básico)
+
+![Atenuación en Bode a 10 ω_c](/content/figures/circuitos/c18-bode-rc.svg)
+
+Para el filtro pasa-bajas de la figura (\(\omega_c = 1000\,\text{rad/s}\)), estima por asíntota y calcula exactamente \(\lvert H\rvert_{\text{dB}}\) en \(\omega = 10\,000\,\text{rad/s}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Asíntota (1 década arriba): \(\mathbf{-20\,\text{dB}}\). Exacto: \(-20\log_{10}\sqrt{1 + 100} = \mathbf{-20.04\,\text{dB}}\).
+
+</details>
+
+#### Ejercicio 3 (Nivel 1 · Básico)
+
+![Filtro pasa-altas RC](/content/figures/circuitos/c18-bode-rc.svg)
+
+Si intercambiamos \(R\) y \(C\) (salida ahora sobre \(R\)), escribe \(H(j\omega)\) y halla su límite cuando \(\omega \to 0\) y \(\omega \to \infty\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(H(j\omega) = \frac{j\omega RC}{1 + j\omega RC}\). En \(\omega \to 0\) vale \(\mathbf{0}\) (bloquea DC); en \(\omega \to \infty\) vale \(\mathbf{1}\) (\(0\,\text{dB}\)).
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Intermedio)
+
+![Resonancia, Q y ancho de banda](/content/figures/circuitos/c18-bode-rc.svg)
+
+Un RLC serie tiene \(R = 5\,\Omega, L = 20\,\text{mH}, C = 0.5\,\mu\text{F}\). Halla \(\omega_0, Q\) y el ancho de banda \(B\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(\omega_0 = \frac{1}{\sqrt{0.02 \cdot 0.5\times 10^{-6}}} = \mathbf{10\,000\,\text{rad/s}}\). \(Q = \frac{10000(0.02)}{5} = \mathbf{40}\). \(B = \frac{\omega_0}{Q} = \mathbf{250\,\text{rad/s}}\).
+
+</details>
+
+#### Ejercicio 5 (Nivel 2 · Intermedio)
+
+![Frecuencias de media potencia](/content/figures/circuitos/c18-bode-rc.svg)
+
+Para el circuito del ejercicio 4 (\(\omega_0 = 10\,000, B = 250\,\text{rad/s}\)), estima \(\omega_1\) y \(\omega_2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Para \(Q \ge 10\): \(\omega_1 \approx \omega_0 - B/2 = \mathbf{9875\,\text{rad/s}}\), \(\omega_2 \approx \omega_0 + B/2 = \mathbf{10\,125\,\text{rad/s}}\).
+
+</details>
+
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Bode con ganancia K](/content/figures/circuitos/c18-bode-rc.svg)
+
+Si \(H(j\omega) = \dfrac{10}{1 + j(\omega/100)}\), halla la ganancia en baja frecuencia en dB y la pendiente después de \(\omega = 100\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+En baja frecuencia \(20\log_{10}(10) = \mathbf{20\,\text{dB}}\). Después de \(100\,\text{rad/s}\) cae a \(\mathbf{-20\,\text{dB/déc}}\).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Filtro RL pasa-bajas](/content/figures/circuitos/c18-bode-rc.svg)
+
+Plantea \(H(j\omega) = \mathbf{V}_o / \mathbf{V}_i\) para un inductor \(L\) en serie con una resistencia \(R\) (salida en \(R\)) y halla su \(\omega_c\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(H(j\omega) = \frac{R}{R + j\omega L} = \frac{1}{1 + j\omega(L/R)} \implies \mathbf{\omega_c = \frac{R}{L}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Factor de sobretensión en resonancia](/content/figures/circuitos/c18-bode-rc.svg)
+
+En el RLC serie del ejercicio 4 (\(Q = 40\)) alimentado con \(10\,\text{V}\) a \(\omega = \omega_0\), halla el voltaje sobre el capacitor \(\lvert\mathbf{V}_C\rvert\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+En resonancia el voltaje en \(C\) y en \(L\) se amplifica \(Q\) veces: \(\lvert\mathbf{V}_C\rvert = Q V_s = 40(10) = \mathbf{400\,\text{V}}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(H(j\omega) = \frac{1}{1 + j\omega/\omega_c}\) | Filtro pasa-bajas de 1.er orden | Tema 1 |
+| \(Q = \frac{\omega_0 L}{R},\; B = \frac{\omega_0}{Q}\) | Selectividad y ancho de banda | Tema 2 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 14.

@@ -1,135 +1,140 @@
-# Módulo 6: Inductores, transitorios RL y circuitos RLC de segundo orden
+# Módulo 6: Análisis de mallas
 
-Dominarás inductores, resolverás el problema real de conmutación RL (Enginerdmath #1995) y clasificarás los regímenes de un circuito RLC.
+**Vienes de:** [Circuitos, módulo 5](/curso/circuitos-electronica/5) — ya dominas el análisis nodal.
+**Necesitas:** LKV ([Módulo 4](/curso/circuitos-electronica/4)) y sistemas lineales ([Matemáticas Base, módulo 4](/curso/matematicas-base/4)).
+**Al terminar podrás:**
+- Plantear ecuaciones de corrientes de malla aplicando LKV sistemáticamente.
+- Resolver redes con fuentes de corriente compartidas mediante **supermallas**.
+- Elegir con criterio entre análisis nodal y de mallas según la topología.
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Corrientes de malla y método paso a paso · Aplicación · 35 min
 
-Un inductor almacena energía magnética (\(E = \frac{1}{2}LI^2\)) y cumple \(v_L = L\frac{di_L}{dt}\). Su corriente \(i_L(t)\) es continua (\(i_L(0^+) = i_L(0^-)\)), y en DC estable se comporta como **cortocircuito** (\(v_L = 0\)). La constante de tiempo de un RL es \(\tau = L / R_{\text{th}}\). En un **RLC serie**, la respuesta depende de comparar el coeficiente de amortiguamiento \(\alpha = \frac{R}{2L}\) con la frecuencia natural \(\omega_0 = \frac{1}{\sqrt{LC}}\).
+Una **malla** es un lazo que no contiene ningún otro lazo en su interior (como los cuadros de una ventana). Asignamos a cada malla una corriente ficticia horaria \(I_1, I_2, \dots\) y aplicamos **LKV** en cada una: la corriente real por una rama compartida es la diferencia \(I_1 - I_2\).
 
-\[
-i_L(t) = i_L(\infty) + \left[i_L(0) - i_L(\infty)\right]e^{-t/(L/R_{\text{th}})}, \qquad \alpha = \frac{R}{2L}, \quad \omega_0 = \frac{1}{\sqrt{LC}}
-\]
+![Circuito de dos mallas](/content/figures/circuitos/c06-mallas.svg)
 
-![Esquema de circuito transitorio RL y RLC serie](/content/figures/circuitos/m06-transitorio-rl-rlc.svg)
+### Tema 2: Mallas con fuentes de corriente: supermalla · Aplicación · 30 min
 
-> **Nota clave:** En un RLC serie: \(\alpha > \omega_0\) sobreamortiguado; \(\alpha = \omega_0\) críticamente amortiguado; \(\alpha < \omega_0\) subamortiguado (oscila).
+Si una fuente de corriente \(I_s\) está en la rama **exterior** de una malla, fija directamente esa corriente de malla. Si está **compartida** entre dos mallas 1 y 2:
+1. Escribimos la restricción \(I_2 - I_1 = I_s\) (según la flecha).
+2. Excluimos esa rama y aplicamos **LKV al contorno exterior (supermalla)** que rodea ambas mallas.
 
-### Tema 2: Ejemplos resueltos paso a paso
+### Tema 3: Nodos o mallas: cómo elegir · Básico · 15 min
 
-#### Ejemplo 1: Problema real (Enginerdmath #1995) — Hallar \(v_o(t)\) para \(t \ge 0\)
+Elige el método que produzca **menos ecuaciones** (el número de nodos esenciales menos 1 frente al número de mallas), o el que tenga fuentes que ya fijen variables directamente (fuentes de voltaje a tierra favorecen nodos; fuentes de corriente exteriores favorecen mallas).
 
-El interruptor del circuito de la imagen se **cierra** en \(t = 0\). Determina \(v_o(t)\) sobre el inductor de \(45\,\text{mH}\) para \(t > 0\).
-
-![Problema real (Enginerdmath #1995) — Hallar \(v_o(t)\) para \(t \ge 0\)](/content/figures/parciales/rl-transitorio-1995.png)
-
-**Desarrollo paso a paso:**
-
-\[
-\begin{aligned}
-\text{1) Inductancia equivalente: } L_{\text{eq}} &= 45\,\text{mH} + 15\,\text{mH} = 60\,\text{mH} \\
-\text{2) Para } t < 0 \text{ (abierto, DC estable): } i_L(0^-) &= \frac{80\,\text{V}}{2\,\text{k}\Omega} = 40\,\text{mA} \;(\text{hacia abajo}) \\
-\text{3) Para } t > 0 \text{ (cerrado): } R_{\text{th}} &= 2\,\text{k}\Omega \parallel 3\,\text{k}\Omega = \frac{6}{5}\,\text{k}\Omega = 1.2\,\text{k}\Omega \\
-\tau &= \frac{L_{\text{eq}}}{R_{\text{th}}} = \frac{60\times 10^{-3}}{1.2\times 10^3} = 50\,\mu\text{s} \implies \frac{1}{\tau} = 20\,000\,\text{s}^{-1} \\
-\text{4) Corriente final } (t \to \infty,\; L \text{ en corto } \Rightarrow V_{\text{nodo}} = 0\,\text{V}): \\
-i_L(\infty) &= \frac{80\,\text{V}}{2\,\text{k}\Omega} + 10\,\text{mA} = 40 + 10 = 50\,\text{mA} \\
-\text{5) Corriente transitoria: } i_L(t) &= 50 + (40 - 50)e^{-20\,000 t} = 50 - 10e^{-20\,000 t}\,\text{mA} \\
-\text{6) Voltaje en } 45\,\text{mH}: v_o(t) &= L_1 \frac{di_L}{dt} = (45\times 10^{-3})(10\times 10^{-3})(20\,000)e^{-20\,000 t} = \mathbf{9\,e^{-20\,000 t}\,\text{V}}
-\end{aligned}
-\]
-
-Comprobación rápida en \(t = 0^+\): la fuente de \(10\,\text{mA}\) produce un salto total sobre ambos inductores de \((10\,\text{mA})(1.2\,\text{k}\Omega) = 12\,\text{V}\), y por divisor inductivo sobre \(45\,\text{mH}\) cae \(\frac{45}{60}(12\,\text{V}) = 9\,\text{V}\).
-
-#### Ejemplo 2: Clasificación de un circuito RLC serie
-
-Un RLC serie tiene \(L = 10\,\text{mH}\) y \(C = 10\,\mu\text{F}\). Clasifícalo para \(R = 20\,\Omega\) y halla el valor crítico \(R_{\text{crit}}\).
-
-**Desarrollo paso a paso:**
-
-\[
-\begin{aligned}
-\omega_0 &= \frac{1}{\sqrt{(10\times 10^{-3})(10\times 10^{-6})}} = 3162.3\,\text{rad/s} \\
-\alpha &= \frac{20}{2(10\times 10^{-3})} = 1000\,\text{Np/s} < \omega_0 \implies \text{Subamortiguado (oscila)} \\
-R_{\text{crit}} &= 2\sqrt{\frac{L}{C}} = 2\sqrt{\frac{10^{-2}}{10^{-5}}} = 2\sqrt{1000} \approx 63.25\,\Omega
-\end{aligned}
-\]
-
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
-
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Calcula \(\tau\) para un inductor de \(L = 200\,\text{mH}\) y \(R_{\text{th}} = 100\,\Omega\).
+![Análisis de dos mallas](/content/figures/circuitos/c06-mallas.svg)
+
+En el circuito de dos mallas de la figura (\(20\,\text{V}, 2\,\Omega, 4\,\Omega, 6\,\Omega, 10\,\text{V}\)), halla las corrientes de malla \(I_1, I_2\) en sentido horario.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\tau &= \frac{0.2}{100} = 2\times 10^{-3}\,\text{s} = 2\,\text{ms}
-\end{aligned}
-\]
+Malla 1: \(6 I_1 - 4 I_2 = 20\).\nMalla 2: \(-4 I_1 + 10 I_2 = -10\).\nDe (1) \(3I_1 - 2I_2 = 10\); multiplicando por 5: \(15I_1 - 10I_2 = 50\). Sumando con (2): \(11I_1 = 40 \implies \mathbf{I_1 = 40/11 \approx 3.636\,\text{A}}\), \(\mathbf{I_2 = 5/11 \approx 0.455\,\text{A}}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Un inductor de \(2\,\text{H}\) transporta \(3\,\text{A}\). ¿Cuánta energía magnética almacena?
+![Corriente en la rama central](/content/figures/circuitos/c06-mallas.svg)
+
+Para el ejercicio 1, halla la corriente real que baja por la resistencia central de \(4\,\Omega\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-E &= \frac{1}{2} L I^2 = \frac{1}{2}(2)(3^2) = 9\,\text{J}
-\end{aligned}
-\]
+\(I_{4\Omega} = I_1 - I_2 = \frac{40 - 5}{11} = \mathbf{\frac{35}{11} \approx 3.182\,\text{A}}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Un RL con \(i_L(0) = 2\,\text{A}\), \(L = 0.5\,\text{H}\) se descarga en \(t = 0\) sobre \(R = 10\,\Omega\). Halla \(i_L(t)\) y \(v_L(t)\).
+![Malla con fuente de corriente exterior](/content/figures/circuitos/ex06-3.svg)
+
+La malla 1 tiene \(10\,\text{V}\) y \(2\,\Omega\) más \(4\,\Omega\) compartida con la malla 2; la malla 2 tiene en su borde exterior una fuente de corriente de \(3\,\text{A}\) subiendo (opuesta a \(I_2\)). Halla \(I_1, I_2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\tau &= \frac{0.5}{10} = 0.05\,\text{s} \implies i_L(t) = 2e^{-20t}\,\text{A} \\ v_L(t) &= L\frac{di_L}{dt} = (0.5)(-40e^{-20t}) = -20e^{-20t}\,\text{V}
-\end{aligned}
-\]
+\(I_2 = -3\,\text{A}\) directamente. Malla 1: \(6I_1 - 4(-3) = 10 \implies 6I_1 = -2 \implies \mathbf{I_1 = -1/3\,\text{A}}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Clasifica el RLC serie con \(R = 10\,\Omega\), \(L = 1\,\text{H}\) y \(C = 0.04\,\text{F}\).
+![Supermalla](/content/figures/circuitos/c06-mallas.svg)
+
+Entre la malla 1 y la malla 2 hay una fuente de corriente de \(4\,\text{A}\) hacia arriba (y ninguna resistencia en esa rama). Malla 1 tiene \(12\,\text{V}\) y \(2\,\Omega\); malla 2 tiene \(4\,\Omega\) y \(6\,\Omega\) a tierra. Halla \(I_1, I_2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\alpha &= \frac{10}{2(1)} = 5, \qquad \omega_0 = \frac{1}{\sqrt{0.04}} = 5 \implies \alpha = \omega_0 \;(\text{críticamente amortiguado})
-\end{aligned}
-\]
+Restricción: \(I_2 - I_1 = 4 \implies I_2 = I_1 + 4\). Supermalla: \(12 - 2I_1 - 10I_2 = 0 \implies 2I_1 + 10(I_1+4) = 12 \implies 12I_1 = -28 \implies \mathbf{I_1 = -7/3\,\text{A}},\; \mathbf{I_2 = 5/3\,\text{A}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-En el problema real Enginerdmath #1995 de arriba, calcula el voltaje sobre el segundo inductor de \(15\,\text{mH}\) para \(t > 0\).
+![Mallas con fuente dependiente](/content/figures/circuitos/c06-mallas.svg)
+
+En el circuito de la figura, reemplaza la fuente de \(10\,\text{V}\) derecha por una fuente dependiente \(2 I_x\) (con \(+\) arriba) donde \(I_x = I_1 - I_2\) baja por \(4\,\Omega\). Halla \(I_1, I_2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-v_{15}(t) &= (15\times 10^{-3})\frac{di_L}{dt} = \frac{15}{45} v_o(t) = 3e^{-20\,000 t}\,\text{V}
-\end{aligned}
-\]
+Malla 1: \(6I_1 - 4I_2 = 20\). Malla 2: \(-4I_1 + 10I_2 + 2(I_1 - I_2) = 0 \implies -2I_1 + 8I_2 = 0 \implies I_1 = 4I_2\).\nSustituyendo: \(24I_2 - 4I_2 = 20 \implies \mathbf{I_2 = 1\,\text{A},\; I_1 = 4\,\text{A}}\).
 
 </details>
 
-**Referencia de estudio:** Alexander & Sadiku, Caps. 7–8 (Circuitos de primer y segundo orden).
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Elección nodos vs mallas](/content/figures/circuitos/c05-nodal.svg)
+
+Un circuito tiene 2 nodos no de referencia y 4 mallas independientes. ¿Qué método genera menos ecuaciones y por qué?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+**Análisis nodal** genera solo 2 ecuaciones frente a 4 de mallas.
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Tres mallas simétricas](/content/figures/circuitos/c06-mallas.svg)
+
+Tres mallas en fila tienen \(R = 2\,\Omega\) en sus ramas superiores y \(R = 2\,\Omega\) en las dos ramas compartidas; la malla 1 tiene fuente de \(14\,\text{V}\). Halla \(I_1, I_2, I_3\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Sistema: \(4I_1 - 2I_2 = 14\), \(-2I_1 + 6I_2 - 2I_3 = 0\), \(-2I_2 + 4I_3 = 0 \implies I_2 = 2I_3\).\nLuego \(-2I_1 + 10I_3 = 0 \implies I_1 = 5I_3\). En ec. 1: \(20I_3 - 4I_3 = 14 \implies \mathbf{I_3 = 0.875\,\text{A},\; I_2 = 1.75\,\text{A},\; I_1 = 4.375\,\text{A}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Potencia en fuente dependiente](/content/figures/circuitos/c06-mallas.svg)
+
+Calcula la potencia de la fuente dependiente \(2I_x\) del ejercicio 5 (\(I_1=4\,\text{A}, I_2=1\,\text{A}\)).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(I_x = 3\,\text{A}\), voltaje \(6\,\text{V}\) (\(+\) arriba), corriente horaria \(I_2 = 1\,\text{A}\) entra por el \(+\): \(P = +6(1) = \mathbf{+6\,\text{W}}\) (absorbe).
+
+</details>
+
+## Resumen de fórmulas
+
+| Concepto | Regla | Dónde se dedujo |
+|---|---|---|
+| Malla | LKV por cada ventana interior | Tema 1 |
+| Supermalla | LKV alrededor de la fuente de corriente compartida | Tema 2 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 3.4–3.6.

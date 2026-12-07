@@ -1,307 +1,226 @@
 # Módulo 3: Transformada inversa
 
-Para saber cómo se comporta la salida en el tiempo hay que volver de \(Y(s)\) a \(y(t)\). Casi siempre \(Y(s)\) no viene lista en la tabla: necesitas descomponerla en fracciones parciales según si sus polos son reales distintos, repetidos o complejos conjugados.
+Antitransformar es volver de \(Y(s)\) a \(y(t)\). Aquí deduces por qué funcionan las fracciones parciales y resuelves los tres casos que aparecen en control.
 
-## Aprende construyendo
+### Tema 1: Polos reales distintos y el método del tapado
 
-### Tema 1: Caso 1: polos reales distintos · Básico · 45 min
+Para una función racional propia con polos distintos,
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+\[
+\begin{aligned}
+F(s) &= \frac{N(s)}{(s+a)(s+b)} = \frac{A}{s+a} + \frac{B}{s+b}
+\end{aligned}
+\]
 
-#### Objetivos
-Al terminar este tema podrás:
-- descomponer cocientes racionales con factores lineales simples \((s+a)(s+b)\);
-- usar el método de «tapar el factor» (*Heaviside cover-up*) para obtener residuos en segundos;
-- traducir cada término \(A/(s+a)\) a exponenciales decrecientes \(A e^{-at}\).
+**De dónde sale el tapado.** Multiplica todo por \((s+a)\):
 
-**Conceptos clave:** `fracciones parciales`, `residuos`, `Heaviside`, `polos simples`
+\[
+\begin{aligned}
+(s+a)F(s) &= A + \frac{B(s+a)}{s+b}
+\end{aligned}
+\]
 
-**Problema real:** Tienes la respuesta al escalón \(Y(s) = \frac{6}{s(s+3)}\) de un motor y necesitas saber el valor exacto \(y(t)\) en el tiempo, pero las tablas directas de Laplace solo tienen \(\frac{1}{s}\) y \(\frac{1}{s+3}\) por separado.
+Al evaluar en \(s=-a\), el segundo término se anula y queda \(A=(s+a)F(s)\big|_{s=-a}\). Lo mismo para \(B\). Por eso se tapa el factor y se evalúa el resto.
 
-**Modelo mental:** Descomponer en fracciones parciales es desarmar un acorde musical en notas puras: cada polo en el denominador es un instrumento independiente, y calcular su residuo te dice con qué volumen suena esa exponencial dentro de la respuesta total.
+Cada término se antitransforma con la tabla:
 
-#### Conceptos clave
-- **fracciones parciales:** Descomposición algebraica de una función racional propia \(N(s)/D(s)\) en suma de fracciones simples asociadas a cada factor de \(D(s)\).
-- **Dónde se rompe la comparación:** Solo funciona directamente cuando el grado del numerador es **estrictamente menor** que el del denominador; si son iguales o mayores, primero haz división polinómica.
+\[
+\begin{aligned}
+\frac{1}{s+a} &\longleftrightarrow e^{-at}, \qquad \frac{1}{s} \longleftrightarrow 1
+\end{aligned}
+\]
 
-#### CÓMO FUNCIONA
+**Ejemplo resuelto.** Antitransforma \(F(s)=\dfrac{6}{s(s+3)}\).
 
-1. Plantea \(\frac{N(s)}{(s+a)(s+b)} = \frac{A}{s+a} + \frac{B}{s+b}\).
-2. Tapa \((s+a)\) en el denominador izquierdo y evalúa en \(s = -a\) para obtener \(A\).
-3. Tapa \((s+b)\) y evalúa en \(s = -b\) para obtener \(B\).
+\[
+\begin{aligned}
+F(s) &= \frac{A}{s} + \frac{B}{s+3} \\
+A &= \left.\frac{6}{s+3}\right|_{s=0} = 2, \qquad
+B = \left.\frac{6}{s}\right|_{s=-3} = -2 \\
+F(s) &= \frac{2}{s} - \frac{2}{s+3} \implies f(t) = 2 - 2e^{-3t}, \quad t\ge0
+\end{aligned}
+\]
 
-> **Trampa común:** Verifica siempre al terminar el teorema del valor inicial (\(y(0^+) = \lim_{s\to\infty} sY(s)\)) y final: detecta errores de signo en los residuos en diez segundos.
-
-#### Checkpoint 1.1
-En \(Y(s) = \frac{6}{s(s+3)}\), ¿cuánto vale \(y(t)\) para \(t \ge 0\)?
-
-Respuesta: \(y(t) = 2 - 2e^{-3t}\) (porque \(A = 6/3 = 2\) y \(B = 6/(-3) = -2\)).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, apart
-
-s = symbols("s")
-Y = 6 / (s * (s + 3))
-print("fracciones:", apart(Y))
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Ejercicio verificable 1
-Básico. Si \(Y(s) = \frac{4}{s(s+2)}\), ¿cuál es el residuo \(A\) asociado al polo en \(s = 0\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Tapando \(s\) y evaluando en \(s = 0\): \(A = \frac{4}{0 + 2} = 2\).
-
-</details>
-
-**Respuesta esperada:** 2
-
-</details>
-
-### Tema 2: Caso 2: polos repetidos · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- plantear todos los términos necesarios para un polo de multiplicidad \(k\): \((s+a), (s+a)^2, \dots, (s+a)^k\);
-- calcular los coeficientes faltantes igualando numeradores o evaluando puntos auxiliares;
-- antitransformar potencias \(\frac{1}{(s+a)^2} \leftrightarrow t e^{-at}\).
-
-**Conceptos clave:** `multiplicidad`, `polos repetidos`, `t·e^(-at)`
-
-**Problema real:** Un estudiante aplica una rampa \(1/s^2\) a un integrador puro o encuentra un polo doble \((s+1)^2\) y solo escribe \(\frac{A}{s+1}\) en su planteamiento: el sistema de ecuaciones nunca cuadra.
-
-**Modelo mental:** Un polo doble en \((s+1)^2\) necesita dos escalones en la descomposición — uno para \((s+1)^1\) y otro para \((s+1)^2\) — igual que una escalera de dos pisos no puede saltarse el primer peldaño.
-
-#### CÓMO FUNCIONA
-
-Para \(Y(s) = \frac{1}{s(s+1)^2}\):
-\[\frac{1}{s(s+1)^2} = \frac{A}{s} + \frac{B}{s+1} + \frac{C}{(s+1)^2}\]
-- \(A = \left.\frac{1}{(s+1)^2}\right|_{s=0} = 1\).
-- \(C = \left.\frac{1}{s}\right|_{s=-1} = -1\).
-- Evaluando en \(s=1\) o igualando coeficientes de \(s^2\): \(A + B = 0 \implies B = -1\).
-- Resultado: \(y(t) = (1 - e^{-t} - t e^{-t}) u(t)\).
-
-> **Trampa común:** Olvidar el término lineal \(\frac{B}{s+a}\) y escribir únicamente \(\frac{A}{s} + \frac{C}{(s+a)^2}\).
-
-#### Checkpoint 2.1
-¿Cuál es la transformada inversa de \(\frac{1}{(s+2)^2}\) para \(t \ge 0\)?
-
-Respuesta: \(t e^{-2t}\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, apart
-
-s = symbols("s")
-Y = 1 / (s * (s + 1) ** 2)
-print("fracciones:", apart(Y))
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Ejercicio verificable 2
-Básico. Para un polo doble \((s+3)^2\), ¿cuántas fracciones parciales debes incluir asociadas a ese polo en la descomposición?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Debes incluir **2** fracciones: \(\frac{B_1}{s+3}\) y \(\frac{B_2}{(s+3)^2}\).
-
-</details>
-
-**Respuesta esperada:** 2
-
-</details>
-
-### Tema 3: Caso 3: polos complejos (completar el cuadrado) · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- completar el cuadrado en polinomios cuadráticos irreducibles \(s^2 + bs + c = (s+\sigma)^2 + \omega_d^2\);
-- separar el numerador en múltiplo de \((s+\sigma)\) (coseno amortiguado) y constante por \(\omega_d\) (seno amortiguado);
-- antitransformar directamente al dominio del tiempo sin aritmética compleja tediosa.
-
-**Conceptos clave:** `completar el cuadrado`, `seno amortiguado`, `coseno amortiguado`
-
-**Problema real:** Te aparece \(\frac{s+5}{s^2+2s+37}\) tras sacar el escalón y quieres la expresión real con senos y cosenos amortiguados sin pelear con exponenciales imaginarias.
-
-**Modelo mental:** Completar el cuadrado centra la parábola en \(-\sigma\) para que el desplazamiento en frecuencia \(s \to s+\sigma\) corresponda exactamente a multiplicar por \(e^{-\sigma t}\) en el tiempo.
-
-#### CÓMO FUNCIONA
-
-1. Escribe \(s^2 + 2s + 37 = (s + 1)^2 + 36 = (s + 1)^2 + 6^2\).
-2. Ajusta el numerador alrededor de \((s + 1)\): \(s + 5 = (s + 1) + 4 = (s + 1) + \frac{4}{6}\cdot 6\).
-3. Antitransforma directo: \(e^{-t}\cos(6t) + \frac{2}{3}e^{-t}\operatorname{sen}(6t)\).
-
-**Trampa común:** Olvidar multiplicar y dividir por \(\omega_d\) en la parte de \(\operatorname{sen}(\omega_d t)\), cambiando la amplitud del seno por un factor de \(\omega_d\).
-
-#### Checkpoint 3.1
-Al completar el cuadrado en \(s^2 + 4s + 13\), ¿cuáles son \(\sigma\) y \(\omega_d\)?
-
-Respuesta: \(\sigma = 2\) y \(\omega_d = 3\), porque \(s^2 + 4s + 13 = (s+2)^2 + 3^2\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, expand
-
-s = symbols("s")
-completado = expand((s + 1) ** 2 + 36)
-print("completado:", completado)
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Ejercicio verificable 3
-Básico. Al completar el cuadrado de \(s^2 + 2s + 37 = (s + 1)^2 + \omega_d^2\), ¿cuánto vale \(\omega_d\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-\(\omega_d^2 = 36 \implies \omega_d = 6\).
-
-</details>
-
-**Respuesta esperada:** 6
-
-</details>
-
-### Tema 4: Resolver una ecuación diferencial completa · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- transformar una EDO con condiciones iniciales no nulas al dominio de Laplace;
-- despejar \(Y(s)\) combinando respuesta libre (por condición inicial) y respuesta forzada (por entrada);
-- recuperar \(y(t)\) mediante fracciones parciales y verificar derivando o simulando en SymPy.
-
-**Conceptos clave:** `EDO`, `condiciones iniciales`, `respuesta libre`, `respuesta forzada`
-
-**Problema real:** Un circuito RC tiene voltaje inicial de \(3\text{ V}\) en el capacitor antes de conectar una fuente escalón; si asumes condiciones iniciales cero obtienes una curva falsa.
-
-**Modelo mental:** En Laplace, la derivada \(\dot{y}(t)\) aporta \(-y(0^-)\) al numerador como una inyección inicial de energía que se suma naturalmente a la entrada externa.
-
-#### CÓMO FUNCIONA
-
-Para \(\dot{y}(t) + 2y(t) = 4\) con \(y(0)=0\):
-\[sY(s) - y(0) + 2Y(s) = \frac{4}{s} \implies Y(s) = \frac{4}{s(s+2)} = \frac{2}{s} - \frac{2}{s+2} \implies y(t) = 2(1 - e^{-2t})\]
-
-**Trampa común:** Usar función de transferencia directa \(G(s)U(s)\) cuando \(y(0) \neq 0\); las condiciones iniciales deben aplicarse término a término sobre cada derivada.
-
-#### Checkpoint 4.1
-¿Qué valor alcanza \(y(t) = 2(1 - e^{-2t})\) en estado estacionario (\(t \to \infty\))?
-
-Respuesta: \(y(\infty) = 2\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, Function, dsolve, Eq, Derivative
-
-t = symbols("t")
-y = Function("y")
-sol = dsolve(Eq(Derivative(y(t), t) + 2 * y(t), 4), y(t), ics={y(0): 0})
-print("y(t):", sol)
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Resumen
-- Polos simples → residuos directos con cover-up; polos repetidos → términos \(1/(s+a)^k\).
-- Polos complejos → completar el cuadrado para obtener \(e^{-\sigma t}(\cos + \operatorname{sen})\).
-- Con condiciones iniciales no nulas, transforma término a término cada derivada.
-
-#### Ejercicio verificable 4
-Básico. En \(\dot{y}(t) + 2y(t) = 4\) con \(y(0) = 0\), ¿a qué valor converge \(y(t)\) cuando \(t \to \infty\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-En equilibrio \(\dot{y} = 0\), luego \(2y(\infty) = 4 \implies y(\infty) = 2\).
-
-</details>
-
-**Respuesta esperada:** 2
-
-</details>
-
-## Ejercicios propuestos (con solución paso a paso)
+Comprobación: \(f(0)=0\) y \(f(\infty)=2\). El valor final también sale de \(\lim_{s\to0}sF(s)=6/3=2\).
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Transformada inversa** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+Antitransforma \(F(s)=\dfrac{5}{s(s+5)}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+\[
+\begin{aligned}
+F(s) &= \frac{1}{s} - \frac{1}{s+5} \implies f(t) = 1 - e^{-5t}
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Transformada inversa** y corrígelo con una validación explícita.
+### Tema 2: Polos repetidos
+
+Si el polo \(s=-a\) aparece dos veces,
+
+\[
+\begin{aligned}
+F(s) &= \frac{N(s)}{(s+a)^2} = \frac{A}{s+a} + \frac{B}{(s+a)^2}
+\end{aligned}
+\]
+
+El coeficiente del término de mayor potencia sale tapando:
+
+\[
+\begin{aligned}
+B &= (s+a)^2F(s)\big|_{s=-a}
+\end{aligned}
+\]
+
+Para \(A\) hay que derivar, porque al multiplicar por \((s+a)\) queda \(A + B/(s+a)\), que ya no se puede evaluar en \(s=-a\):
+
+\[
+\begin{aligned}
+A &= \frac{d}{ds}\left[(s+a)^2F(s)\right]_{s=-a}
+\end{aligned}
+\]
+
+Cada término tiene su antitransformada:
+
+\[
+\begin{aligned}
+\frac{1}{(s+a)^2} &\longleftrightarrow t\,e^{-at}
+\end{aligned}
+\]
+
+**Ejemplo resuelto.** Antitransforma \(F(s)=\dfrac{9}{s(s+3)^2}\).
+
+\[
+\begin{aligned}
+F(s) &= \frac{A}{s} + \frac{B}{s+3} + \frac{C}{(s+3)^2} \\
+A &= \left.\frac{9}{(s+3)^2}\right|_{s=0} = 1 \\
+C &= \left.\frac{9}{s}\right|_{s=-3} = -3 \\
+B &= \frac{d}{ds}\left[\frac{9}{s}\right]_{s=-3} = -\frac{9}{s^2}\bigg|_{s=-3} = -1 \\
+f(t) &= 1 - e^{-3t} - 3t\,e^{-3t}
+\end{aligned}
+\]
+
+#### Ejercicio 2 (Nivel 1 · Básico)
+
+Antitransforma \(F(s)=\dfrac{4}{(s+2)^2}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+\[
+\begin{aligned}
+F(s) &= 4\cdot\frac{1}{(s+2)^2} \implies f(t) = 4t\,e^{-2t}
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Transformada inversa** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+### Tema 3: Polos complejos: completar el cuadrado
+
+Si el denominador tiene polos complejos, se escribe como un cuadrado más una constante:
+
+\[
+\begin{aligned}
+s^2+2\sigma s+\sigma^2+\omega^2 &= (s+\sigma)^2+\omega^2
+\end{aligned}
+\]
+
+y se usan las transformadas
+
+\[
+\begin{aligned}
+\frac{\omega}{(s+\sigma)^2+\omega^2} &\longleftrightarrow e^{-\sigma t}\sin\omega t \\
+\frac{s+\sigma}{(s+\sigma)^2+\omega^2} &\longleftrightarrow e^{-\sigma t}\cos\omega t
+\end{aligned}
+\]
+
+**Ejemplo resuelto.** Antitransforma \(F(s)=\dfrac{20}{s^2+4s+20}\).
+
+\[
+\begin{aligned}
+s^2+4s+20 &= (s+2)^2+16 \\
+F(s) &= \frac{20}{(s+2)^2+4^2} = 5\cdot\frac{4}{(s+2)^2+4^2} \\
+f(t) &= 5e^{-2t}\sin 4t
+\end{aligned}
+\]
+
+El \(5\) sale de \(20/4\): el numerador debe quedar igual al \(\omega\) de la tabla, no a \(\omega^2\).
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Antitransforma \(F(s)=\dfrac{10}{s^2+6s+25}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+\[
+\begin{aligned}
+s^2+6s+25 &= (s+3)^2+16 \\
+F(s) &= \frac{10}{(s+3)^2+4^2} = 2.5\cdot\frac{4}{(s+3)^2+4^2} \\
+f(t) &= 2.5e^{-3t}\sin 4t
+\end{aligned}
+\]
 
 </details>
+
+### Tema 4: Resolver una ecuación diferencial completa
+
+El procedimiento es siempre el mismo: transformar, despejar \(Y(s)\), fracciones parciales y antitransformar.
+
+**Ejemplo resuelto.** Resuelve \(\dot y+2y=4\) con \(y(0)=0\).
+
+\[
+\begin{aligned}
+sY(s)-0+2Y(s) &= \frac{4}{s} \\
+(s+2)Y(s) &= \frac{4}{s} \\
+Y(s) &= \frac{4}{s(s+2)} = \frac{2}{s} - \frac{2}{s+2} \\
+y(t) &= 2\left(1-e^{-2t}\right)
+\end{aligned}
+\]
+
+Comprobación: \(y(0)=0\), \(\dot y=4e^{-2t}\), y \(\dot y+2y=4e^{-2t}+4-4e^{-2t}=4\). \(\checkmark\)
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Resuelve \(\ddot y+3\dot y+2y=0\) con \(y(0)=0\), \(\dot y(0)=2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+s^2Y-2+3sY+2Y &= 0 \implies Y(s) = \frac{2}{(s+1)(s+2)} \\
+Y(s) &= \frac{2}{s+1} - \frac{2}{s+2} \\
+y(t) &= 2e^{-t} - 2e^{-2t}
+\end{aligned}
+\]
+
+Verificación: \(y(0)=0\), \(\dot y(0)=2\). \(\checkmark\)
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Resuelve \(\ddot y+2\dot y+5y=0\) con \(y(0)=1\), \(\dot y(0)=0\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+s^2Y-s+2(sY-1)+5Y &= 0 \\
+(s^2+2s+5)Y &= s+2 \\
+Y(s) &= \frac{s+2}{(s+1)^2+4} = \frac{s+1}{(s+1)^2+4} + \frac{1}{2}\cdot\frac{2}{(s+1)^2+4} \\
+y(t) &= e^{-t}\cos 2t + \frac{1}{2}e^{-t}\sin 2t
+\end{aligned}
+\]
+
+Comprobación: \(y(0)=1\). \(\checkmark\) El sistema es estable (parte real \(-1\)) y subamortiguado.
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 2; Nise, *Sistemas de control moderno*, Cap. 2.

@@ -824,198 +824,318 @@
   "calculo": {
     "0": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Del problema de la velocidad instantánea al límite",
+        "fragment": "tema-1-del-problema-de-la-velocidad-instantanea-al-limite"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Límites por tabla y por gráfica; límites laterales",
+        "fragment": "tema-2-limites-por-tabla-y-por-grafica-limites-laterales"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Leyes de los límites y cálculo algebraico (indeterminación 0/0)",
+        "fragment": "tema-3-leyes-de-los-limites-y-calculo-algebraico-indeterminacion-0-0"
+      },
+      {
+        "title": "Límites al infinito y asíntotas",
+        "fragment": "tema-4-limites-al-infinito-y-asintotas"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "1": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Definición de continuidad y tipos de discontinuidad",
+        "fragment": "tema-1-definicion-de-continuidad-y-tipos-de-discontinuidad"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Teorema del valor intermedio",
+        "fragment": "tema-2-teorema-del-valor-intermedio"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "El límite sen(x)/x = 1 demostrado geométricamente",
+        "fragment": "tema-3-el-limite-sen-x-x-1-demostrado-geometricamente"
+      },
+      {
+        "title": "El límite que define a e y límites exponenciales",
+        "fragment": "tema-4-el-limite-que-define-a-e-y-limites-exponenciales"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "2": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Pendiente de la recta tangente como límite de secantes",
+        "fragment": "tema-1-pendiente-de-la-recta-tangente-como-limite-de-secantes"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Definición formal f'(x) = lim (f(x+h)-f(x))/h",
+        "fragment": "tema-2-definicion-formal-f-x-lim-f-x-h-f-x-h"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Derivadas por definición: constante, x^n, raíz",
+        "fragment": "tema-3-derivadas-por-definicion-constante-xn-raiz"
+      },
+      {
+        "title": "La derivada como razón de cambio (velocidad, corriente i = dq/dt)",
+        "fragment": "tema-4-la-derivada-como-razon-de-cambio-velocidad-corriente-i-dq-dt"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "3": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Regla de la suma, producto y cociente (demostradas)",
+        "fragment": "tema-1-regla-de-la-suma-producto-y-cociente-demostradas"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Regla de la cadena",
+        "fragment": "tema-2-regla-de-la-cadena"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Derivadas de e^x y ln x deducidas",
+        "fragment": "tema-3-derivadas-de-ex-y-ln-x-deducidas"
+      },
+      {
+        "title": "Derivadas de seno y coseno deducidas",
+        "fragment": "tema-4-derivadas-de-seno-y-coseno-deducidas"
+      },
+      {
+        "title": "Derivación implícita y derivadas de orden superior",
+        "fragment": "tema-5-derivacion-implicita-y-derivadas-de-orden-superior"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-6-ejercicios-propuestos"
       }
     ],
     "4": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Tasas relacionadas",
+        "fragment": "tema-1-tasas-relacionadas"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Máximos, mínimos y problemas de optimización",
+        "fragment": "tema-2-maximos-minimos-y-problemas-de-optimizacion"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Regla de L'Hôpital",
+        "fragment": "tema-3-regla-de-l-hopital"
+      },
+      {
+        "title": "Aproximación lineal (linealización) y diferenciales",
+        "fragment": "tema-4-aproximacion-lineal-linealizacion-y-diferenciales"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "5": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Antiderivada como operación inversa de la derivada",
+        "fragment": "tema-1-antiderivada-como-operacion-inversa-de-la-derivada"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Tabla de integrales básicas deducida de la tabla de derivadas",
+        "fragment": "tema-2-tabla-de-integrales-basicas-deducida-de-la-tabla-de-derivadas"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Condiciones iniciales: de la aceleración a la posición, de i(t) a q(t)",
+        "fragment": "tema-3-condiciones-iniciales-de-la-aceleracion-a-la-posicion-de-i-t-a-q-t"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "6": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Área bajo la curva y sumas de Riemann",
+        "fragment": "tema-1-area-bajo-la-curva-y-sumas-de-riemann"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Teorema Fundamental del Cálculo (justificado)",
+        "fragment": "tema-2-teorema-fundamental-del-calculo-justificado"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Área entre curvas, valor medio y valor eficaz (RMS) deducidos",
+        "fragment": "tema-3-area-entre-curvas-valor-medio-y-valor-eficaz-rms-deducidos"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "7": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Sustitución deducida de la regla de la cadena",
+        "fragment": "tema-1-sustitucion-deducida-de-la-regla-de-la-cadena"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Integración por partes deducida de la regla del producto",
+        "fragment": "tema-2-integracion-por-partes-deducida-de-la-regla-del-producto"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Integrales cíclicas e^{at} cos(bt)",
+        "fragment": "tema-3-integrales-ciclicas-e-at-cos-bt"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "8": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Integrales de potencias de seno y coseno",
+        "fragment": "tema-1-integrales-de-potencias-de-seno-y-coseno"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Sustitución trigonométrica",
+        "fragment": "tema-2-sustitucion-trigonometrica"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Fracciones parciales: factores lineales distintos (método de cubrimiento)",
+        "fragment": "tema-3-fracciones-parciales-factores-lineales-distintos-metodo-de-cubrimiento"
+      },
+      {
+        "title": "Factores repetidos y cuadráticos irreducibles",
+        "fragment": "tema-4-factores-repetidos-y-cuadraticos-irreducibles"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "9": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Límites de integración infinitos",
+        "fragment": "tema-1-limites-de-integracion-infinitos"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Integrandos no acotados",
+        "fragment": "tema-2-integrandos-no-acotados"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Convergencia de ∫₀^∞ e^{-st} f(t) dt (antesala de Laplace)",
+        "fragment": "tema-3-convergencia-de-e-st-f-t-dt-antesala-de-laplace"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "10": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Sucesiones, series y la serie geométrica",
+        "fragment": "tema-1-sucesiones-series-y-la-serie-geometrica"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Criterio de la razón",
+        "fragment": "tema-2-criterio-de-la-razon"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Polinomios y series de Taylor y Maclaurin deducidos",
+        "fragment": "tema-3-polinomios-y-series-de-taylor-y-maclaurin-deducidos"
+      },
+      {
+        "title": "Series de e^x, sen x, cos x y demostración de la fórmula de Euler",
+        "fragment": "tema-4-series-de-ex-sen-x-cos-x-y-demostracion-de-la-formula-de-euler"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "11": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Funciones de dos variables y derivadas parciales",
+        "fragment": "tema-1-funciones-de-dos-variables-y-derivadas-parciales"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Regla de la cadena multivariable y diferencial total",
+        "fragment": "tema-2-regla-de-la-cadena-multivariable-y-diferencial-total"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Linealización de funciones de varias variables (puente a Ogata)",
+        "fragment": "tema-3-linealizacion-de-funciones-de-varias-variables-puente-a-ogata"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "12": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Qué es una ecuación diferencial y ecuaciones separables",
+        "fragment": "tema-1-que-es-una-ecuacion-diferencial-y-ecuaciones-separables"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "EDO lineales: factor integrante deducido",
+        "fragment": "tema-2-edo-lineales-factor-integrante-deducido"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Deducción de x(t) = x(∞) + [x(0) - x(∞)] e^{-t/τ}",
+        "fragment": "tema-3-deduccion-de-x-t-x-x-0-x-e-t"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "13": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Ecuación homogénea y de dónde sale la ecuación característica",
+        "fragment": "tema-1-ecuacion-homogenea-y-de-donde-sale-la-ecuacion-caracteristica"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Tres casos: raíces reales distintas, repetidas y complejas",
+        "fragment": "tema-2-tres-casos-raices-reales-distintas-repetidas-y-complejas"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ecuación no homogénea: coeficientes indeterminados",
+        "fragment": "tema-3-ecuacion-no-homogenea-coeficientes-indeterminados"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
+      }
+    ],
+    "14": [
+      {
+        "title": "Convertir una EDO de orden n en un sistema de primer orden",
+        "fragment": "tema-1-convertir-una-edo-de-orden-n-en-un-sistema-de-primer-orden"
+      },
+      {
+        "title": "Solución con autovalores y autovectores (2×2)",
+        "fragment": "tema-2-solucion-con-autovalores-y-autovectores-2-2"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
+      }
+    ],
+    "15": [
+      {
+        "title": "Problemas combinados de límites y derivadas",
+        "fragment": "tema-1-problemas-combinados-de-limites-y-derivadas"
+      },
+      {
+        "title": "Problemas combinados de integración",
+        "fragment": "tema-2-problemas-combinados-de-integracion"
+      },
+      {
+        "title": "Problemas combinados de ecuaciones diferenciales",
+        "fragment": "tema-3-problemas-combinados-de-ecuaciones-diferenciales"
+      },
+      {
+        "title": "Simulacro de examen con solución",
+        "fragment": "tema-4-simulacro-de-examen-con-solucion"
       }
     ]
   },
@@ -1330,254 +1450,404 @@
   "circuitos-electronica": {
     "0": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Carga eléctrica y corriente i = dq/dt",
+        "fragment": "tema-1-carga-electrica-y-corriente-i-dq-dt"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Voltaje como energía por unidad de carga",
+        "fragment": "tema-2-voltaje-como-energia-por-unidad-de-carga"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Potencia p = v·i deducida y convención pasiva de signos",
+        "fragment": "tema-3-potencia-p-vi-deducida-y-convencion-pasiva-de-signos"
+      },
+      {
+        "title": "Energía y balance de potencia en un circuito",
+        "fragment": "tema-4-energia-y-balance-de-potencia-en-un-circuito"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "1": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Resistencia y resistividad: R = ρL/A",
+        "fragment": "tema-1-resistencia-y-resistividad-r-l-a"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Ley de Ohm y potencia disipada (P = I²R = V²/R deducidas)",
+        "fragment": "tema-2-ley-de-ohm-y-potencia-disipada-p-i-r-v-r-deducidas"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Fuentes independientes y dependientes",
+        "fragment": "tema-3-fuentes-independientes-y-dependientes"
+      },
+      {
+        "title": "Nodos, ramas y lazos",
+        "fragment": "tema-4-nodos-ramas-y-lazos"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "2": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Por qué en serie la corriente es la misma",
+        "fragment": "tema-1-por-que-en-serie-la-corriente-es-la-misma"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Resistencia equivalente en serie deducida",
+        "fragment": "tema-2-resistencia-equivalente-en-serie-deducida"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Divisor de voltaje deducido",
+        "fragment": "tema-3-divisor-de-voltaje-deducido"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "3": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Por qué en paralelo el voltaje es el mismo",
+        "fragment": "tema-1-por-que-en-paralelo-el-voltaje-es-el-mismo"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Resistencia equivalente en paralelo y atajo producto/suma",
+        "fragment": "tema-2-resistencia-equivalente-en-paralelo-y-atajo-producto-suma"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Divisor de corriente deducido",
+        "fragment": "tema-3-divisor-de-corriente-deducido"
+      },
+      {
+        "title": "Reducción de redes mixtas y transformación Y–Δ",
+        "fragment": "tema-4-reduccion-de-redes-mixtas-y-transformacion-y"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "4": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Ley de corrientes (LKC) desde la conservación de la carga",
+        "fragment": "tema-1-ley-de-corrientes-lkc-desde-la-conservacion-de-la-carga"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Ley de voltajes (LKV) desde la conservación de la energía",
+        "fragment": "tema-2-ley-de-voltajes-lkv-desde-la-conservacion-de-la-energia"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Aplicar LKC y LKV con signos sin errores",
+        "fragment": "tema-3-aplicar-lkc-y-lkv-con-signos-sin-errores"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "5": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Método de nodos paso a paso",
+        "fragment": "tema-1-metodo-de-nodos-paso-a-paso"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Supernodo (fuente de voltaje entre dos nodos)",
+        "fragment": "tema-2-supernodo-fuente-de-voltaje-entre-dos-nodos"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Nodos con fuentes dependientes",
+        "fragment": "tema-3-nodos-con-fuentes-dependientes"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "6": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Corrientes de malla y método paso a paso",
+        "fragment": "tema-1-corrientes-de-malla-y-metodo-paso-a-paso"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Mallas con fuentes de corriente: supermalla",
+        "fragment": "tema-2-mallas-con-fuentes-de-corriente-supermalla"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Nodos o mallas: cómo elegir",
+        "fragment": "tema-3-nodos-o-mallas-como-elegir"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "7": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Principio de superposición paso a paso",
+        "fragment": "tema-1-principio-de-superposicion-paso-a-paso"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Transformación de fuentes deducida",
+        "fragment": "tema-2-transformacion-de-fuentes-deducida"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
     "8": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Teorema de Thévenin y Norton",
+        "fragment": "tema-1-teorema-de-thevenin-y-norton"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Thévenin con fuentes dependientes y máxima transferencia de potencia",
+        "fragment": "tema-2-thevenin-con-fuentes-dependientes-y-maxima-transferencia-de-potencia"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
     "9": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Modelo del op-amp y por qué v+ = v- e i = 0",
+        "fragment": "tema-1-modelo-del-op-amp-y-por-que-v-v-e-i-0"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Amplificador inversor y no inversor deducidos",
+        "fragment": "tema-2-amplificador-inversor-y-no-inversor-deducidos"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
     "10": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "De dónde sale C = εA/d e i = C dv/dt",
+        "fragment": "tema-1-de-donde-sale-c-a-d-e-i-c-dv-dt"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Energía w = ½Cv² deducida y continuidad de v_C",
+        "fragment": "tema-2-energia-w-cv-deducida-y-continuidad-de-v-c"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Capacitores en serie y en paralelo",
+        "fragment": "tema-3-capacitores-en-serie-y-en-paralelo"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "11": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Campo magnético de una corriente: ley de Biot-Savart",
+        "fragment": "tema-1-campo-magnetico-de-una-corriente-ley-de-biot-savart"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Ley de Faraday, Lenz y deducción de v = L di/dt",
+        "fragment": "tema-2-ley-de-faraday-lenz-y-deduccion-de-v-l-di-dt"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Energía w = ½Li², continuidad y DC estable",
+        "fragment": "tema-3-energia-w-li-continuidad-y-dc-estable"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "12": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Respuesta natural y de escalón deducidas (RC y RL)",
+        "fragment": "tema-1-respuesta-natural-y-de-escalon-deducidas-rc-y-rl"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Circuitos con interruptores: x(0⁻), x(0⁺) y x(∞)",
+        "fragment": "tema-2-circuitos-con-interruptores-x-0-x-0-y-x"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
     "13": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "RLC serie sin fuente: EDO y deducción de α y ω₀",
+        "fragment": "tema-1-rlc-serie-sin-fuente-edo-y-deduccion-de-y"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Sobreamortiguado, crítico, subamortiguado y RLC paralelo",
+        "fragment": "tema-2-sobreamortiguado-critico-subamortiguado-y-rlc-paralelo"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
     "14": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Por qué funcionan los fasores: Euler y Re{V e^(jωt)}",
+        "fragment": "tema-1-por-que-funcionan-los-fasores-euler-y-re-v-e-j-t"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Impedancias de R, L y C deducidas",
+        "fragment": "tema-2-impedancias-de-r-l-y-c-deducidas"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
     "15": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Nodos, mallas y Thévenin con fasores",
+        "fragment": "tema-1-nodos-mallas-y-thevenin-con-fasores"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-      },
-      {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
       }
     ],
     "16": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Potencia instantánea, media y triángulo de potencias deducidos",
+        "fragment": "tema-1-potencia-instantanea-media-y-triangulo-de-potencias-deducidos"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Corrección del factor de potencia y máxima transferencia AC",
+        "fragment": "tema-2-correccion-del-factor-de-potencia-y-maxima-transferencia-ac"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
     "17": [
       {
-        "title": "Teoría puntual y esquema eléctrico",
-        "fragment": "tema-1-teoria-puntual-y-esquema-electrico"
+        "title": "Conexión estrella (Y) y deducción de √3∠30°",
+        "fragment": "tema-1-conexion-estrella-y-y-deduccion-de-3-30"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
+      }
+    ],
+    "18": [
+      {
+        "title": "Función de transferencia H(jω) y diagramas de Bode",
+        "fragment": "tema-1-funcion-de-transferencia-h-j-y-diagramas-de-bode"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Resonancia RLC, factor de calidad Q y ancho de banda",
+        "fragment": "tema-2-resonancia-rlc-factor-de-calidad-q-y-ancho-de-banda"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
+      }
+    ],
+    "19": [
+      {
+        "title": "Semiconductores, unión PN y modelos del diodo",
+        "fragment": "tema-1-semiconductores-union-pn-y-modelos-del-diodo"
+      },
+      {
+        "title": "Diodo Zener como regulador y rectificadores",
+        "fragment": "tema-2-diodo-zener-como-regulador-y-rectificadores"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
+      }
+    ],
+    "20": [
+      {
+        "title": "Cómo funciona el BJT, recta de carga y punto Q",
+        "fragment": "tema-1-como-funciona-el-bjt-recta-de-carga-y-punto-q"
+      },
+      {
+        "title": "Problemas reales de polarización resueltos paso a paso",
+        "fragment": "tema-2-problemas-reales-de-polarizacion-resueltos-paso-a-paso"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
+      }
+    ],
+    "21": [
+      {
+        "title": "Modelo de pequeña señal r_π y g_m deducidos",
+        "fragment": "tema-1-modelo-de-pequena-senal-r-y-g-m-deducidos"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
+      }
+    ],
+    "22": [
+      {
+        "title": "Regiones de corte, triodo y saturación e interruptor",
+        "fragment": "tema-1-regiones-de-corte-triodo-y-saturacion-e-interruptor"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
+      }
+    ],
+    "23": [
+      {
+        "title": "Integrador, derivador y controlador PI con op-amps",
+        "fragment": "tema-1-integrador-derivador-y-controlador-pi-con-op-amps"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
+      }
+    ],
+    "24": [
+      {
+        "title": "Sistemas numéricos, Boole, De Morgan y Mapas de Karnaugh",
+        "fragment": "tema-1-sistemas-numericos-boole-de-morgan-y-mapas-de-karnaugh"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
+      }
+    ],
+    "25": [
+      {
+        "title": "Flip-flops D y JK, reloj y máquinas de estado",
+        "fragment": "tema-1-flip-flops-d-y-jk-reloj-y-maquinas-de-estado"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
+      }
+    ],
+    "26": [
+      {
+        "title": "Problemas tipo parcial de DC y teoremas",
+        "fragment": "tema-1-problemas-tipo-parcial-de-dc-y-teoremas"
+      },
+      {
+        "title": "Problemas tipo parcial de transitorios y AC",
+        "fragment": "tema-2-problemas-tipo-parcial-de-transitorios-y-ac"
+      },
+      {
+        "title": "Problemas tipo parcial de electrónica analógica",
+        "fragment": "tema-3-problemas-tipo-parcial-de-electronica-analogica"
+      },
+      {
+        "title": "Simulacro de examen con solución",
+        "fragment": "tema-4-simulacro-de-examen-con-solucion"
       }
     ]
   },
@@ -2354,30 +2624,38 @@
   "control-1": {
     "0": [
       {
-        "title": "Cómo está armado cada capítulo",
-        "fragment": "tema-1-como-esta-armado-cada-capitulo"
+        "title": "El mapa del curso",
+        "fragment": "tema-1-el-mapa-del-curso"
       },
       {
-        "title": "Lazo abierto vs lazo cerrado (tu primera intuición de control)",
-        "fragment": "tema-2-lazo-abierto-vs-lazo-cerrado-tu-primera-intuicion-de-control"
+        "title": "Cómo está armado cada módulo",
+        "fragment": "tema-2-como-esta-armado-cada-modulo"
+      },
+      {
+        "title": "Plan de estudio y diagnóstico",
+        "fragment": "tema-3-plan-de-estudio-y-diagnostico"
+      },
+      {
+        "title": "Entorno de trabajo (opcional)",
+        "fragment": "tema-4-entorno-de-trabajo-opcional"
       }
     ],
     "1": [
       {
-        "title": "¿Qué es un número complejo?",
-        "fragment": "tema-1-que-es-un-numero-complejo"
+        "title": "De dónde salen los números complejos",
+        "fragment": "tema-1-de-donde-salen-los-numeros-complejos"
       },
       {
-        "title": "Operaciones con números complejos: suma, producto y división",
-        "fragment": "tema-2-operaciones-con-numeros-complejos-suma-producto-y-division"
+        "title": "Operaciones, módulo y forma polar",
+        "fragment": "tema-2-operaciones-modulo-y-forma-polar"
       },
       {
-        "title": "Raíces de s²+bs+c",
-        "fragment": "tema-3-raices-de-s-bs-c"
+        "title": "Raíces de \\(s^2+bs+c\\)",
+        "fragment": "tema-3-raices-de-s2-bs-c"
       },
       {
-        "title": "Forma polar, fórmula de Euler y evaluación de G(jω)",
-        "fragment": "tema-4-forma-polar-formula-de-euler-y-evaluacion-de-g-j"
+        "title": "Evaluar \\(G(j\\omega)\\)",
+        "fragment": "tema-4-evaluar-g-j-omega"
       }
     ],
     "2": [
@@ -2400,16 +2678,16 @@
     ],
     "3": [
       {
-        "title": "Caso 1: polos reales distintos",
-        "fragment": "tema-1-caso-1-polos-reales-distintos"
+        "title": "Polos reales distintos y el método del tapado",
+        "fragment": "tema-1-polos-reales-distintos-y-el-metodo-del-tapado"
       },
       {
-        "title": "Caso 2: polos repetidos",
-        "fragment": "tema-2-caso-2-polos-repetidos"
+        "title": "Polos repetidos",
+        "fragment": "tema-2-polos-repetidos"
       },
       {
-        "title": "Caso 3: polos complejos (completar el cuadrado)",
-        "fragment": "tema-3-caso-3-polos-complejos-completar-el-cuadrado"
+        "title": "Polos complejos: completar el cuadrado",
+        "fragment": "tema-3-polos-complejos-completar-el-cuadrado"
       },
       {
         "title": "Resolver una ecuación diferencial completa",
@@ -2424,8 +2702,8 @@
     ],
     "5": [
       {
-        "title": "¿Qué es un sistema de control?",
-        "fragment": "tema-1-que-es-un-sistema-de-control"
+        "title": "Lazo abierto y lazo cerrado",
+        "fragment": "tema-1-lazo-abierto-y-lazo-cerrado"
       },
       {
         "title": "Los elementos de un lazo de control",
@@ -2438,8 +2716,8 @@
     ],
     "6": [
       {
-        "title": "Reglas para mover bloques en un diagrama",
-        "fragment": "tema-1-reglas-para-mover-bloques-en-un-diagrama"
+        "title": "Reglas para mover bloques",
+        "fragment": "tema-1-reglas-para-mover-bloques"
       },
       {
         "title": "Grafos de flujo de señal",
@@ -2448,28 +2726,24 @@
       {
         "title": "Regla de Mason",
         "fragment": "tema-3-regla-de-mason"
-      },
-      {
-        "title": "Referencia y perturbación juntas",
-        "fragment": "tema-4-referencia-y-perturbacion-juntas"
       }
     ],
     "7": [
       {
-        "title": "Impedancias de resistencia, bobina y condensador en s",
+        "title": "Impedancias de resistencia, bobina y condensador en \\(s\\)",
         "fragment": "tema-1-impedancias-de-resistencia-bobina-y-condensador-en-s"
       },
       {
-        "title": "Circuitos pasivos: divisor de voltaje",
-        "fragment": "tema-2-circuitos-pasivos-divisor-de-voltaje"
+        "title": "Divisor de voltaje y circuitos pasivos",
+        "fragment": "tema-2-divisor-de-voltaje-y-circuitos-pasivos"
       },
       {
-        "title": "El op-amp inversor",
-        "fragment": "tema-3-el-op-amp-inversor"
+        "title": "El op-amp inversor y la tierra virtual",
+        "fragment": "tema-3-el-op-amp-inversor-y-la-tierra-virtual"
       },
       {
-        "title": "El op-amp no inversor y el regulador de tensión en serie",
-        "fragment": "tema-4-el-op-amp-no-inversor-y-el-regulador-de-tension-en-serie"
+        "title": "No inversor y acciones P, I, D",
+        "fragment": "tema-4-no-inversor-y-acciones-p-i-d"
       }
     ],
     "8": [
@@ -2482,26 +2756,30 @@
         "fragment": "tema-2-mecanico-de-rotacion"
       },
       {
-        "title": "Motor DC (electromecánico)",
-        "fragment": "tema-3-motor-dc-electromecanico"
+        "title": "Motor DC",
+        "fragment": "tema-3-motor-dc"
       },
       {
         "title": "Sistemas térmicos e hidráulicos",
         "fragment": "tema-4-sistemas-termicos-e-hidraulicos"
       },
       {
-        "title": "Analogías entre sistemas eléctricos, mecánicos y térmicos",
-        "fragment": "tema-5-analogias-entre-sistemas-electricos-mecanicos-y-termicos"
-      },
-      {
-        "title": "Ejercicio resuelto: circuito RLC con dos fuentes",
-        "fragment": "tema-6-ejercicio-resuelto-circuito-rlc-con-dos-fuentes"
+        "title": "Analogías entre dominios",
+        "fragment": "tema-5-analogias-entre-dominios"
       }
     ],
     "9": [
       {
-        "title": "La idea de la linealización: aproximar con la recta tangente",
-        "fragment": "tema-1-la-idea-de-la-linealizacion-aproximar-con-la-recta-tangente"
+        "title": "La recta tangente como modelo",
+        "fragment": "tema-1-la-recta-tangente-como-modelo"
+      },
+      {
+        "title": "Tanque de Torricelli",
+        "fragment": "tema-2-tanque-de-torricelli"
+      },
+      {
+        "title": "Péndulo y linealización alrededor de dos equilibrios",
+        "fragment": "tema-3-pendulo-y-linealizacion-alrededor-de-dos-equilibrios"
       }
     ],
     "10": [
@@ -2516,12 +2794,12 @@
     ],
     "11": [
       {
-        "title": "Forma estándar de primer orden: K y τ",
-        "fragment": "tema-1-forma-estandar-de-primer-orden-k-y"
+        "title": "Forma estándar: \\(K\\) y \\(\\tau\\)",
+        "fragment": "tema-1-forma-estandar-k-y-tau"
       },
       {
-        "title": "Respuestas de primer orden al escalón, la rampa y el impulso",
-        "fragment": "tema-2-respuestas-de-primer-orden-al-escalon-la-rampa-y-el-impulso"
+        "title": "Respuestas al escalón, la rampa y el impulso",
+        "fragment": "tema-2-respuestas-al-escalon-la-rampa-y-el-impulso"
       },
       {
         "title": "Retardo o tiempo muerto",
@@ -2534,24 +2812,20 @@
     ],
     "12": [
       {
-        "title": "Forma estándar de segundo orden: K, ωn y ζ",
-        "fragment": "tema-1-forma-estandar-de-segundo-orden-k-n-y"
+        "title": "Forma estándar: \\(K\\), \\(\\omega_n\\) y \\(\\zeta\\)",
+        "fragment": "tema-1-forma-estandar-k-omega-n-y-zeta"
       },
       {
-        "title": "Simulador: mueve ζ y ωn",
-        "fragment": "tema-2-simulador-mueve-y-n"
-      },
-      {
-        "title": "Los cuatro casos según ζ",
-        "fragment": "tema-3-los-cuatro-casos-segun"
+        "title": "Los cuatro casos según \\(\\zeta\\)",
+        "fragment": "tema-2-los-cuatro-casos-segun-zeta"
       },
       {
         "title": "Fórmulas del caso subamortiguado",
-        "fragment": "tema-4-formulas-del-caso-subamortiguado"
+        "fragment": "tema-3-formulas-del-caso-subamortiguado"
       },
       {
         "title": "De las especificaciones a la función de transferencia",
-        "fragment": "tema-5-de-las-especificaciones-a-la-funcion-de-transferencia"
+        "fragment": "tema-4-de-las-especificaciones-a-la-funcion-de-transferencia"
       }
     ],
     "13": [
@@ -2560,18 +2834,18 @@
         "fragment": "tema-1-polos-dominantes"
       },
       {
-        "title": "Efecto de un cero",
-        "fragment": "tema-2-efecto-de-un-cero"
+        "title": "Efecto de un polo adicional",
+        "fragment": "tema-2-efecto-de-un-polo-adicional"
       },
       {
-        "title": "Cero de fase no mínima",
-        "fragment": "tema-3-cero-de-fase-no-minima"
+        "title": "Efecto de un cero",
+        "fragment": "tema-3-efecto-de-un-cero"
       }
     ],
     "14": [
       {
-        "title": "Fórmula general del error en estado estacionario",
-        "fragment": "tema-1-formula-general-del-error-en-estado-estacionario"
+        "title": "Fórmula general del error",
+        "fragment": "tema-1-formula-general-del-error"
       },
       {
         "title": "Tipo de sistema y constantes",
@@ -2580,19 +2854,19 @@
     ],
     "15": [
       {
-        "title": "Qué es estabilidad BIBO y relación con los polos",
-        "fragment": "tema-1-que-es-estabilidad-bibo-y-relacion-con-los-polos"
+        "title": "Estabilidad BIBO y polos",
+        "fragment": "tema-1-estabilidad-bibo-y-polos"
       },
       {
         "title": "El arreglo de Routh",
         "fragment": "tema-2-el-arreglo-de-routh"
       },
       {
-        "title": "Casos especiales del arreglo de Routh",
-        "fragment": "tema-3-casos-especiales-del-arreglo-de-routh"
+        "title": "Casos especiales",
+        "fragment": "tema-3-casos-especiales"
       },
       {
-        "title": "Rango de K para estabilidad",
+        "title": "Rango de \\(K\\) para estabilidad",
         "fragment": "tema-4-rango-de-k-para-estabilidad"
       }
     ],
@@ -2612,22 +2886,18 @@
     ],
     "17": [
       {
-        "title": "Las dos condiciones del lugar de las raíces",
-        "fragment": "tema-1-las-dos-condiciones-del-lugar-de-las-raices"
+        "title": "Las dos condiciones",
+        "fragment": "tema-1-las-dos-condiciones"
       },
       {
-        "title": "Reglas de construcción (con su porqué)",
-        "fragment": "tema-2-reglas-de-construccion-con-su-porque"
-      },
-      {
-        "title": "Elegir K desde el lugar de las raíces",
-        "fragment": "tema-3-elegir-k-desde-el-lugar-de-las-raices"
+        "title": "Reglas de construcción",
+        "fragment": "tema-2-reglas-de-construccion"
       }
     ],
     "18": [
       {
-        "title": "La idea de las acciones P, I y D: presente, pasado y tendencia",
-        "fragment": "tema-1-la-idea-de-las-acciones-p-i-y-d-presente-pasado-y-tendencia"
+        "title": "La idea: presente, pasado y tendencia",
+        "fragment": "tema-1-la-idea-presente-pasado-y-tendencia"
       },
       {
         "title": "Error en estado estacionario",
@@ -2638,26 +2908,26 @@
         "fragment": "tema-3-cada-accion-con-numeros"
       },
       {
-        "title": "Ventajas y desventajas (punto 4 del Parcial 1)",
-        "fragment": "tema-4-ventajas-y-desventajas-punto-4-del-parcial-1"
+        "title": "Sintonía de Ziegler-Nichols",
+        "fragment": "tema-4-sintonia-de-ziegler-nichols"
       },
       {
-        "title": "Sintonía de Ziegler-Nichols",
-        "fragment": "tema-5-sintonia-de-ziegler-nichols"
+        "title": "Ventajas y desventajas (punto de examen)",
+        "fragment": "tema-5-ventajas-y-desventajas-punto-de-examen"
       }
     ],
     "19": [
       {
-        "title": "Diseño de un compensador de adelanto (Lead)",
-        "fragment": "tema-1-diseno-de-un-compensador-de-adelanto-lead"
+        "title": "Compensador de adelanto",
+        "fragment": "tema-1-compensador-de-adelanto"
       },
       {
-        "title": "Diseño de un compensador de atraso (Lag)",
-        "fragment": "tema-2-diseno-de-un-compensador-de-atraso-lag"
+        "title": "Compensador de atraso",
+        "fragment": "tema-2-compensador-de-atraso"
       },
       {
-        "title": "Implementación física con amplificadores operacionales",
-        "fragment": "tema-3-implementacion-fisica-con-amplificadores-operacionales"
+        "title": "Implementación con RC y op-amps",
+        "fragment": "tema-3-implementacion-con-rc-y-op-amps"
       }
     ],
     "20": [
@@ -2666,12 +2936,12 @@
         "fragment": "tema-1-que-es-la-respuesta-en-frecuencia"
       },
       {
-        "title": "Decibeles y la escala logarítmica",
-        "fragment": "tema-2-decibeles-y-la-escala-logaritmica"
+        "title": "Decibeles y escala logarítmica",
+        "fragment": "tema-2-decibeles-y-escala-logaritmica"
       },
       {
-        "title": "Los bloques básicos del diagrama de Bode",
-        "fragment": "tema-3-los-bloques-basicos-del-diagrama-de-bode"
+        "title": "Los bloques básicos del Bode",
+        "fragment": "tema-3-los-bloques-basicos-del-bode"
       },
       {
         "title": "Márgenes de estabilidad",
@@ -2704,7 +2974,7 @@
         "fragment": "tema-1-del-bode-al-diagrama-polar"
       },
       {
-        "title": "El criterio Z = N + P",
+        "title": "El criterio \\(Z=N+P\\)",
         "fragment": "tema-2-el-criterio-z-n-p"
       },
       {
@@ -2714,12 +2984,12 @@
     ],
     "24": [
       {
-        "title": "Compensador de adelanto por margen de fase",
-        "fragment": "tema-1-compensador-de-adelanto-por-margen-de-fase"
+        "title": "Adelanto por margen de fase",
+        "fragment": "tema-1-adelanto-por-margen-de-fase"
       },
       {
-        "title": "Compensador de atraso por margen de fase",
-        "fragment": "tema-2-compensador-de-atraso-por-margen-de-fase"
+        "title": "Atraso por margen de fase y \\(K_v\\)",
+        "fragment": "tema-2-atraso-por-margen-de-fase-y-k-v"
       },
       {
         "title": "Atraso-adelanto y sensibilidad",
@@ -2746,8 +3016,8 @@
         "fragment": "tema-1-el-observador-de-orden-completo"
       },
       {
-        "title": "Elige la velocidad del observador",
-        "fragment": "tema-2-elige-la-velocidad-del-observador"
+        "title": "Elegir la velocidad del observador",
+        "fragment": "tema-2-elegir-la-velocidad-del-observador"
       },
       {
         "title": "Controlador con observador",
@@ -2770,16 +3040,12 @@
     ],
     "28": [
       {
-        "title": "Bloque A — Frecuencia, Nyquist y compensación (puntos 1 a 3)",
-        "fragment": "tema-1-bloque-a-frecuencia-nyquist-y-compensacion-puntos-1-a-3"
+        "title": "Bloque A — Frecuencia, Nyquist y compensación",
+        "fragment": "tema-1-bloque-a-frecuencia-nyquist-y-compensacion"
       },
       {
-        "title": "Bloque B — Espacio de estados, observadores y método algebraico (puntos 4 a 6)",
-        "fragment": "tema-2-bloque-b-espacio-de-estados-observadores-y-metodo-algebraico-puntos-4-a-6"
-      },
-      {
-        "title": "Corrige con python-control y planea el repaso",
-        "fragment": "tema-3-corrige-con-python-control-y-planea-el-repaso"
+        "title": "Bloque B — Estado y método algebraico",
+        "fragment": "tema-2-bloque-b-estado-y-metodo-algebraico"
       }
     ],
     "29": [
@@ -2850,6 +3116,10 @@
       {
         "title": "PLC y control industrial: ciclo de scan e IEC 61131-3",
         "fragment": "tema-17-plc-y-control-industrial-ciclo-de-scan-e-iec-61131-3"
+      },
+      {
+        "title": "Ejercicios integradores",
+        "fragment": "tema-18-ejercicios-integradores"
       }
     ]
   },
@@ -5644,226 +5914,332 @@
   "matematicas-base": {
     "0": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Enteros y ley de signos",
+        "fragment": "tema-1-enteros-y-ley-de-signos"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Fracciones: simplificar, sumar, multiplicar y dividir",
+        "fragment": "tema-2-fracciones-simplificar-sumar-multiplicar-y-dividir"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Potencias y raíces: leyes de los exponentes deducidas",
+        "fragment": "tema-3-potencias-y-raices-leyes-de-los-exponentes-deducidas"
+      },
+      {
+        "title": "Notación científica y prefijos SI (k, M, m, µ, n, p)",
+        "fragment": "tema-4-notacion-cientifica-y-prefijos-si-k-m-m-n-p"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "1": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Variables, términos semejantes y evaluación de expresiones",
+        "fragment": "tema-1-variables-terminos-semejantes-y-evaluacion-de-expresiones"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Operaciones con polinomios: suma, producto y división larga",
+        "fragment": "tema-2-operaciones-con-polinomios-suma-producto-y-division-larga"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Productos notables deducidos geométricamente",
+        "fragment": "tema-3-productos-notables-deducidos-geometricamente"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "2": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Factor común, agrupación y diferencia de cuadrados",
+        "fragment": "tema-1-factor-comun-agrupacion-y-diferencia-de-cuadrados"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Trinomios \\(x^2+bx+c\\) y \\(ax^2+bx+c\\)",
+        "fragment": "tema-2-trinomios-x2-bx-c-y-ax2-bx-c"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Teorema del factor y raíces racionales",
+        "fragment": "tema-3-teorema-del-factor-y-raices-racionales"
+      },
+      {
+        "title": "Fracciones algebraicas: simplificar, sumar y fracciones complejas",
+        "fragment": "tema-4-fracciones-algebraicas-simplificar-sumar-y-fracciones-complejas"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "3": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Qué es una ecuación y por qué las operaciones inversas la conservan",
+        "fragment": "tema-1-que-es-una-ecuacion-y-por-que-las-operaciones-inversas-la-conservan"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Despeje de fórmulas de física y circuitos",
+        "fragment": "tema-2-despeje-de-formulas-de-fisica-y-circuitos"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ecuaciones con radicales y exponentes fraccionarios",
+        "fragment": "tema-3-ecuaciones-con-radicales-y-exponentes-fraccionarios"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "4": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Interpretación gráfica: rectas que se cortan, paralelas o coincidentes",
+        "fragment": "tema-1-interpretacion-grafica-rectas-que-se-cortan-paralelas-o-coincidentes"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Sustitución e igualación",
+        "fragment": "tema-2-sustitucion-e-igualacion"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Eliminación (reducción) paso a paso",
+        "fragment": "tema-3-eliminacion-reduccion-paso-a-paso"
+      },
+      {
+        "title": "Sistemas 3×3 por eliminación",
+        "fragment": "tema-4-sistemas-3-3-por-eliminacion"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "5": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Resolución por factorización",
+        "fragment": "tema-1-resolucion-por-factorizacion"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Completar el cuadrado (con figura geométrica)",
+        "fragment": "tema-2-completar-el-cuadrado-con-figura-geometrica"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Deducción de la fórmula general y el discriminante",
+        "fragment": "tema-3-deduccion-de-la-formula-general-y-el-discriminante"
+      },
+      {
+        "title": "Raíces complejas: cuando el discriminante es negativo",
+        "fragment": "tema-4-raices-complejas-cuando-el-discriminante-es-negativo"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "6": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Qué es una función: dominio, rango y tabla de valores",
+        "fragment": "tema-1-que-es-una-funcion-dominio-rango-y-tabla-de-valores"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "La recta: pendiente como razón de cambio y ecuación punto-pendiente",
+        "fragment": "tema-2-la-recta-pendiente-como-razon-de-cambio-y-ecuacion-punto-pendiente"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "La parábola: vértice, eje y raíces",
+        "fragment": "tema-3-la-parabola-vertice-eje-y-raices"
+      },
+      {
+        "title": "Transformaciones: desplazar, estirar y reflejar gráficas",
+        "fragment": "tema-4-transformaciones-desplazar-estirar-y-reflejar-graficas"
+      },
+      {
+        "title": "Composición e inversa de funciones",
+        "fragment": "tema-5-composicion-e-inversa-de-funciones"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-6-ejercicios-propuestos"
       }
     ],
     "7": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Crecimiento y decaimiento exponencial",
+        "fragment": "tema-1-crecimiento-y-decaimiento-exponencial"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "El número e: de dónde sale (interés compuesto)",
+        "fragment": "tema-2-el-numero-e-de-donde-sale-interes-compuesto"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Logaritmo como inversa de la exponencial y sus propiedades demostradas",
+        "fragment": "tema-3-logaritmo-como-inversa-de-la-exponencial-y-sus-propiedades-demostradas"
+      },
+      {
+        "title": "Ecuaciones exponenciales y logarítmicas",
+        "fragment": "tema-4-ecuaciones-exponenciales-y-logaritmicas"
+      },
+      {
+        "title": "Decibeles: 20 log₁₀ y 10 log₁₀",
+        "fragment": "tema-5-decibeles-20-log-y-10-log"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-6-ejercicios-propuestos"
       }
     ],
     "8": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Ángulos en grados y radianes: de dónde sale π rad = 180°",
+        "fragment": "tema-1-angulos-en-grados-y-radianes-de-donde-sale-rad-180"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Razones trigonométricas en el triángulo rectángulo",
+        "fragment": "tema-2-razones-trigonometricas-en-el-triangulo-rectangulo"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Teorema de Pitágoras demostrado",
+        "fragment": "tema-3-teorema-de-pitagoras-demostrado"
+      },
+      {
+        "title": "Ley de senos y ley de cosenos",
+        "fragment": "tema-4-ley-de-senos-y-ley-de-cosenos"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "9": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Círculo unitario: seno y coseno de cualquier ángulo",
+        "fragment": "tema-1-circulo-unitario-seno-y-coseno-de-cualquier-angulo"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Gráficas de seno y coseno y senoide general A sen(ωt + φ)",
+        "fragment": "tema-2-graficas-de-seno-y-coseno-y-senoide-general-a-sen-t"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Identidades fundamentales y suma de ángulos (demostradas)",
+        "fragment": "tema-3-identidades-fundamentales-y-suma-de-angulos-demostradas"
+      },
+      {
+        "title": "Suma de senoides de igual frecuencia",
+        "fragment": "tema-4-suma-de-senoides-de-igual-frecuencia"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "10": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "El número j y el plano complejo",
+        "fragment": "tema-1-el-numero-j-y-el-plano-complejo"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Operaciones en forma rectangular y conjugado",
+        "fragment": "tema-2-operaciones-en-forma-rectangular-y-conjugado"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Forma polar: módulo y ángulo (cuidado con el cuadrante)",
+        "fragment": "tema-3-forma-polar-modulo-y-angulo-cuidado-con-el-cuadrante"
+      },
+      {
+        "title": "Fórmula de Euler e^(jθ) y forma exponencial",
+        "fragment": "tema-4-formula-de-euler-e-j-y-forma-exponencial"
+      },
+      {
+        "title": "Multiplicación, división, potencias y raíces en forma polar",
+        "fragment": "tema-5-multiplicacion-division-potencias-y-raices-en-forma-polar"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-6-ejercicios-propuestos"
       }
     ],
     "11": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Vectores en el plano y el espacio",
+        "fragment": "tema-1-vectores-en-el-plano-y-el-espacio"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Matrices: suma, producto y por qué el producto no conmuta",
+        "fragment": "tema-2-matrices-suma-producto-y-por-que-el-producto-no-conmuta"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Determinantes 2×2 y 3×3 (Sarrus y cofactores)",
+        "fragment": "tema-3-determinantes-2-2-y-3-3-sarrus-y-cofactores"
+      },
+      {
+        "title": "Regla de Cramer deducida",
+        "fragment": "tema-4-regla-de-cramer-deducida"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "12": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Operaciones elementales de fila y forma escalonada",
+        "fragment": "tema-1-operaciones-elementales-de-fila-y-forma-escalonada"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Eliminación de Gauss-Jordan paso a paso",
+        "fragment": "tema-2-eliminacion-de-gauss-jordan-paso-a-paso"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Matriz inversa por Gauss-Jordan y fórmula 2×2",
+        "fragment": "tema-3-matriz-inversa-por-gauss-jordan-y-formula-2-2"
+      },
+      {
+        "title": "Sistemas sin solución o con infinitas soluciones",
+        "fragment": "tema-4-sistemas-sin-solucion-o-con-infinitas-soluciones"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "13": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Idea geométrica: vectores que la matriz solo estira",
+        "fragment": "tema-1-idea-geometrica-vectores-que-la-matriz-solo-estira"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Polinomio característico det(A - λI) = 0 deducido",
+        "fragment": "tema-2-polinomio-caracteristico-det-a-i-0-deducido"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Autovalores, autovectores y diagonalización 2×2",
+        "fragment": "tema-3-autovalores-autovectores-y-diagonalizacion-2-2"
+      },
+      {
+        "title": "Autovalores complejos y su significado (rotación)",
+        "fragment": "tema-4-autovalores-complejos-y-su-significado-rotacion"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-5-ejercicios-propuestos"
       }
     ],
     "14": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Problemas combinados de álgebra, funciones y logaritmos",
+        "fragment": "tema-1-problemas-combinados-de-algebra-funciones-y-logaritmos"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Problemas combinados de trigonometría y complejos",
+        "fragment": "tema-2-problemas-combinados-de-trigonometria-y-complejos"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
-      }
-    ],
-    "15": [
-      {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Problemas combinados de sistemas, matrices y autovalores",
+        "fragment": "tema-3-problemas-combinados-de-sistemas-matrices-y-autovalores"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-      },
-      {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Simulacro de examen con solución",
+        "fragment": "tema-4-simulacro-de-examen-con-solucion"
       }
     ]
   },
@@ -7144,170 +7520,148 @@
   "senales-sistemas": {
     "0": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Qué es una señal: continua, discreta, analógica y digital",
+        "fragment": "tema-1-que-es-una-senal-continua-discreta-analogica-y-digital"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Señales periódicas, pares e impares",
+        "fragment": "tema-2-senales-periodicas-pares-e-impares"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Energía y potencia de una señal",
+        "fragment": "tema-3-energia-y-potencia-de-una-senal"
+      },
+      {
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-4-ejercicios-propuestos"
       }
     ],
     "1": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Desplazamiento, escalamiento e inversión en el tiempo",
+        "fragment": "tema-1-desplazamiento-escalamiento-e-inversion-en-el-tiempo"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Escalón, rampa e impulso de Dirac",
+        "fragment": "tema-2-escalon-rampa-e-impulso-de-dirac"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
     "2": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Linealidad, invarianza temporal, causalidad y estabilidad BIBO",
+        "fragment": "tema-1-linealidad-invarianza-temporal-causalidad-y-estabilidad-bibo"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-      },
-      {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
       }
     ],
     "3": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "De dónde sale la integral de convolución",
+        "fragment": "tema-1-de-donde-sale-la-integral-de-convolucion"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Convolución gráfica y estabilidad BIBO",
+        "fragment": "tema-2-convolucion-grafica-y-estabilidad-bibo"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-3-ejercicios-propuestos"
       }
     ],
     "4": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Entrada cero, estado cero y respuesta al impulso",
+        "fragment": "tema-1-entrada-cero-estado-cero-y-respuesta-al-impulso"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-      },
-      {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
       }
     ],
     "5": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Definición F(s) = ∫₀^∞ f(t)e^{-st} dt y pares deducidos",
+        "fragment": "tema-1-definicion-f-s-f-t-e-st-dt-y-pares-deducidos"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-      },
-      {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
       }
     ],
     "6": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Propiedades demostradas (derivada, integral, desplazamiento y valor final)",
+        "fragment": "tema-1-propiedades-demostradas-derivada-integral-desplazamiento-y-valor-final"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-      },
-      {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
       }
     ],
     "7": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Fracciones parciales para Laplace inversa",
+        "fragment": "tema-1-fracciones-parciales-para-laplace-inversa"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-      },
-      {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
       }
     ],
     "8": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Circuitos en s, función de transferencia, polos y ceros",
+        "fragment": "tema-1-circuitos-en-s-funcion-de-transferencia-polos-y-ceros"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-      },
-      {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
       }
     ],
     "9": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Ortogonalidad y deducción de los coeficientes de Fourier",
+        "fragment": "tema-1-ortogonalidad-y-deduccion-de-los-coeficientes-de-fourier"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-      },
-      {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
       }
     ],
     "10": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Del tiempo al espectro y relación s = jω",
+        "fragment": "tema-1-del-tiempo-al-espectro-y-relacion-s-j"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-      },
-      {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
       }
     ],
     "11": [
       {
-        "title": "Teoría puntual y representación visual",
-        "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+        "title": "Nyquist-Shannon, Transformada Z y plano s → plano z",
+        "fragment": "tema-1-nyquist-shannon-transformada-z-y-plano-s-plano-z"
       },
       {
-        "title": "Ejemplos resueltos paso a paso",
-        "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+        "title": "Ejercicios propuestos",
+        "fragment": "tema-2-ejercicios-propuestos"
+      }
+    ],
+    "12": [
+      {
+        "title": "Sistemas mecánicos, motor DC y lazo cerrado deducido",
+        "fragment": "tema-1-sistemas-mecanicos-motor-dc-y-lazo-cerrado-deducido"
       },
       {
-        "title": "Ejercicios propuestos (con solución paso a paso)",
-        "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+        "title": "Simulacro integrador y paso a Control 1 (Ogata)",
+        "fragment": "tema-2-simulacro-integrador-y-paso-a-control-1-ogata"
       }
     ]
   },

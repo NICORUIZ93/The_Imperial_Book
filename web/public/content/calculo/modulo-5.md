@@ -1,118 +1,153 @@
-# Módulo 5: La Integral definida, Teorema Fundamental e integrales directas
+# Módulo 5: La integral indefinida (antiderivada)
 
-Comprenderás la integral como área acumulada, aplicarás el Teorema Fundamental del Cálculo y resolverás el problema real de Granville #59.
+**Vienes de:** [Cálculo, módulo 4](/curso/calculo/4) — ya dominas la derivación y sus aplicaciones.
+**Necesitas:** Reglas de derivación ([Módulo 3](/curso/calculo/3)).
+**Al terminar podrás:**
+- Encontrar antiderivadas (primitivas) como operación inversa de la derivada.
+- Justificar cada fórmula de la tabla básica de integrales derivando el resultado.
+- Resolver problemas con condiciones iniciales en cinemática y circuitos (\(v_C = \frac{1}{C}\int i\,dt\)).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Antiderivada como operación inversa de la derivada · Básico · 25 min
 
-La integral definida \(\int_a^b f(x)\,dx\) representa el área neta bajo la curva entre \(a\) y \(b\). El **Teorema Fundamental del Cálculo** conecta derivar e integrar: si \(F'(x) = f(x)\), entonces \(\int_a^b f(x)\,dx = F(b) - F(a)\).
+Una función \(F(x)\) es una **antiderivada** de \(f(x)\) si \(F'(x) = f(x)\). Como la derivada de cualquier constante \(C\) es cero, todas las antiderivadas difieren en una constante arbitraria \(+ C\):
 
 \[
-\int x^n\,dx = \frac{x^{n+1}}{n+1} + C \;(n\neq -1), \qquad \int_a^b f(x)\,dx = F(b) - F(a)
+\boxed{\,\int f(x)\,dx = F(x) + C \iff F'(x) = f(x)\,}
 \]
 
-![Integral definida como suma de áreas de Riemann](/content/figures/matematicas/derivada-e-integral.svg)
+### Tema 2: Tabla de integrales básicas deducida de la tabla de derivadas · Básico · 35 min
 
-### Tema 2: Ejemplos resueltos paso a paso
+Cada regla se justifica derivando el lado derecho:
 
-#### Ejemplo 1: Problema real (Granville pág. 239, #59)
+| Integral | Resultado | Justificación (derivando) |
+|---|---|---|
+| \(\int x^n\,dx\) (\(n \neq -1\)) | \(\dfrac{x^{n+1}}{n+1} + C\) | \(\frac{d}{dx}\left(\frac{x^{n+1}}{n+1}\right) = x^n\) |
+| \(\int \dfrac{1}{x}\,dx\) | \(\ln\lvert x\rvert + C\) | \(\frac{d}{dx}(\ln\lvert x\rvert) = \frac{1}{x}\) |
+| \(\int e^{kx}\,dx\) | \(\dfrac{1}{k}e^{kx} + C\) | \(\frac{d}{dx}(\frac{1}{k}e^{kx}) = e^{kx}\) |
+| \(\int \operatorname{sen}(kx)\,dx\) | \(-\dfrac{1}{k}\cos(kx) + C\) | \(\frac{d}{dx}(-\frac{1}{k}\cos kx) = \operatorname{sen} kx\) |
+| \(\int \cos(kx)\,dx\) | \(\dfrac{1}{k}\operatorname{sen}(kx) + C\) | \(\frac{d}{dx}(\frac{1}{k}\operatorname{sen} kx) = \cos kx\) |
 
-Resuelve paso a paso la integral de la captura: \(\displaystyle \int \left(\sqrt{5x} + \frac{5}{\sqrt{5x}}\right)\,dx\).
+#### Ejemplo resuelto 2.1: Captura real — Granville pág. 239, problema 59
+Calcula la integral indefinida de la imagen:
 
-![Problema real (Granville pág. 239, #59)](/content/figures/parciales/integral-granville-59.png)
+![Problema real: Granville pág. 239 problema 59](/content/figures/parciales/integral-granville-59.png)
+
+**Planteamiento:** Separamos \(\sqrt{5x} = \sqrt{5}\,x^{1/2}\) y \(\frac{1}{\sqrt{5x}} = \frac{1}{\sqrt{5}}\,x^{-1/2}\) para aplicar directamente la regla de la potencia \(\int x^n\,dx = \frac{x^{n+1}}{n+1} + C\).
+
+**Solución paso a paso:**
 
 \[
 \begin{aligned}
-\int \left(\sqrt{5x} + \frac{5}{\sqrt{5x}}\right)\,dx &= \int \left(\sqrt{5}\,x^{1/2} + \sqrt{5}\,x^{-1/2}\right)\,dx \\
-&= \sqrt{5}\,\frac{x^{3/2}}{3/2} + \sqrt{5}\,\frac{x^{1/2}}{1/2} + C \\
-&= \mathbf{\frac{2\sqrt{5}}{3}x^{3/2} + 2\sqrt{5}\,x^{1/2} + C} = \frac{2}{3}x\sqrt{5x} + 2\sqrt{5x} + C
+\int \left(\frac{\sqrt{5x}}{5} + \frac{5}{\sqrt{5x}}\right) dx &= \frac{\sqrt{5}}{5} \int x^{1/2}\,dx + \frac{5}{\sqrt{5}} \int x^{-1/2}\,dx \\
+&= \frac{\sqrt{5}}{5} \cdot \frac{x^{3/2}}{3/2} + \sqrt{5} \cdot \frac{x^{1/2}}{1/2} + C && \text{(regla de la potencia)} \\
+&= \mathbf{\frac{2\sqrt{5}}{15}\,x^{3/2} + 2\sqrt{5}\,\sqrt{x} + C}
 \end{aligned}
 \]
 
-#### Ejemplo 2: Área bajo una parábola
+**Comprobación:** Derivando: \(\frac{2\sqrt{5}}{15}\cdot\frac{3}{2} x^{1/2} + 2\sqrt{5}\cdot\frac{1}{2}x^{-1/2} = \frac{\sqrt{5x}}{5} + \frac{5}{\sqrt{5x}}\). Coincide exactamente con la pizarra.
 
-Calcula \(\int_0^3 (x^2 + 1)\,dx\).
+### Tema 3: Condiciones iniciales: de la aceleración a la posición, de i(t) a q(t) · Intermedio · 30 min
+
+#### Ejemplo resuelto 3.1: Voltaje en un capacitor a partir de la corriente
+Un capacitor de \(C = 2\,\text{mF}\) tiene voltaje inicial \(v_C(0) = 3\,\text{V}\) y recibe \(i(t) = 6 e^{-10t}\,\text{mA}\). Halla \(v_C(t)\) usando \(v_C(t) = \frac{1}{C}\int i(t)\,dt\).
+
+**Solución paso a paso:**
 
 \[
 \begin{aligned}
-\left[\frac{x^3}{3} + x\right]_0^3 &= \left(\frac{27}{3} + 3\right) - 0 = 12
+v_C(t) &= \frac{1}{2\times 10^{-3}} \int 6\times 10^{-3} e^{-10t}\,dt = 3\left(-\frac{1}{10}e^{-10t}\right) + K = -0.3 e^{-10t} + K \\
+v_C(0) &= -0.3(1) + K = 3 \implies K = 3.3\,\text{V} \implies \mathbf{v_C(t) = 3.3 - 0.3 e^{-10t}\,\text{V}}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Calcula \(\int (6x^2 - 4x + 3)\,dx\).
+Calcula \(\int (6x^2 - 4x + 7)\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-2x^3 - 2x^2 + 3x + C
-\end{aligned}
-\]
+\(\mathbf{2x^3 - 2x^2 + 7x + C}\).
 
 </details>
-
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Evalúa \(\int_0^1 x^2\,dx\).
+Calcula \(\int \left(\frac{3}{x^2} + 4\sqrt{x}\right)\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\left[\frac{x^3}{3}\right]_0^1 = \frac{1}{3}
-\end{aligned}
-\]
+\[\int (3x^{-2} + 4x^{1/2})\,dx = \mathbf{-\frac{3}{x} + \frac{8}{3}x^{3/2} + C}\]
 
 </details>
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
-
-Calcula \(\int \frac{x^2 + 3}{x}\,dx\).
+Calcula \(\int (5e^{-2t} + 3\cos(4t))\,dt\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\int\left(x + \frac{3}{x}\right)dx = \frac{x^2}{2} + 3\ln|x| + C
-\end{aligned}
-\]
+\[\mathbf{-\frac{5}{2}e^{-2t} + \frac{3}{4}\operatorname{sen}(4t) + C}\]
 
 </details>
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Evalúa \(\int_0^{\pi} \sin(x)\,dx\).
+Calcula \(\int \dfrac{x^3 - 2x + 5}{x}\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-[-\cos x]_0^{\pi} = -(-1) - (-1) = 2
-\end{aligned}
-\]
+Separamos término a término: \(\int (x^2 - 2 + \frac{5}{x})\,dx = \mathbf{\frac{x^3}{3} - 2x + 5\ln\lvert x\rvert + C}\).
 
 </details>
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
-
-La velocidad de un móvil es \(v(t) = 3t^2 + 2t\,\text{m/s}\). Halla la distancia recorrida entre \(t = 0\) y \(t = 4\,\text{s}\).
+Una partícula tiene aceleración \(a(t) = 6t - 2\,\text{m/s}^2\), con \(v(0) = 4\,\text{m/s}\) y \(s(0) = 1\,\text{m}\). Halla \(s(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\int_0^4 (3t^2 + 2t)\,dt = [t^3 + t^2]_0^4 = 64 + 16 = 80\,\text{m}
-\end{aligned}
-\]
+\[v(t) = 3t^2 - 2t + 4, \qquad s(t) = \mathbf{t^3 - t^2 + 4t + 1}\]
+
+</details>
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+Calcula \(\int (2x + 1)(x - 3)\,dx\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Expandimos: \(\int (2x^2 - 5x - 3)\,dx = \mathbf{\frac{2}{3}x^3 - \frac{5}{2}x^2 - 3x + C}\).
+
+</details>
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+Halla \(f(x)\) sabiendo que \(f'(x) = \dfrac{4}{x} - 3e^x\) (\(x>0\)) y \(f(1) = 2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(f(x) = 4\ln x - 3e^x + C\). \(f(1) = 0 - 3e + C = 2 \implies C = 2 + 3e\). **Respuesta:** \(\mathbf{f(x) = 4\ln x - 3e^x + 2 + 3e}\).
+
+</details>
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+Un inductor de \(L = 0.25\,\text{H}\) con \(i_L(0) = 2\,\text{A}\) recibe \(v_L(t) = 5\cos(10t)\,\text{V}\). Halla \(i_L(t) = \frac{1}{L}\int v_L\,dt\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[i_L(t) = 4\int 5\cos(10t)\,dt = 2\operatorname{sen}(10t) + C\]\nCon \(i_L(0) = 0 + C = 2\), resulta \(\mathbf{i_L(t) = 2 + 2\operatorname{sen}(10t)\,\text{A}}\).
 
 </details>
 
-**Referencia de estudio:** Stewart, *Cálculo de una Variable* (7ª ed.), Cap. 5.1–5.4; Granville, Cap. XII.
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(\int x^n\,dx = \frac{x^{n+1}}{n+1} + C\) | Regla de la potencia (\(n \neq -1\)) | Tema 2 |
+
+## Bibliografía
+- Granville, W. A. *Cálculo Diferencial e Integral*, Limusa, pág. 239.

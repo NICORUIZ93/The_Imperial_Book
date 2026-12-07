@@ -6,26 +6,48 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Cómo está armado cada capítulo",
+     "title": "El mapa del curso",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-como-esta-armado-cada-capitulo"
+      "fragment": "tema-1-el-mapa-del-curso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Lazo abierto vs lazo cerrado (tu primera intuición de control)",
+     "title": "Cómo está armado cada módulo",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-lazo-abierto-vs-lazo-cerrado-tu-primera-intuicion-de-control"
+      "fragment": "tema-2-como-esta-armado-cada-modulo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Plan de estudio y diagnóstico",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 3,
+      "fragment": "tema-3-plan-de-estudio-y-diagnostico"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Entorno de trabajo (opcional)",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 4,
+      "fragment": "tema-4-entorno-de-trabajo-opcional"
      },
      "sources": [],
      "courseSources": []
@@ -39,45 +61,45 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "¿Qué es un número complejo?",
+     "title": "De dónde salen los números complejos",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-que-es-un-numero-complejo"
+      "fragment": "tema-1-de-donde-salen-los-numeros-complejos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Operaciones con números complejos: suma, producto y división",
+     "title": "Operaciones, módulo y forma polar",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-operaciones-con-numeros-complejos-suma-producto-y-division"
+      "fragment": "tema-2-operaciones-modulo-y-forma-polar"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Raíces de s²+bs+c",
+     "title": "Raíces de \\(s^2+bs+c\\)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-raices-de-s-bs-c"
+      "fragment": "tema-3-raices-de-s2-bs-c"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Forma polar, fórmula de Euler y evaluación de G(jω)",
+     "title": "Evaluar \\(G(j\\omega)\\)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 4,
-      "fragment": "tema-4-forma-polar-formula-de-euler-y-evaluacion-de-g-j"
+      "fragment": "tema-4-evaluar-g-j-omega"
      },
      "sources": [],
      "courseSources": []
@@ -143,34 +165,34 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Caso 1: polos reales distintos",
+     "title": "Polos reales distintos y el método del tapado",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-caso-1-polos-reales-distintos"
+      "fragment": "tema-1-polos-reales-distintos-y-el-metodo-del-tapado"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Caso 2: polos repetidos",
+     "title": "Polos repetidos",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-caso-2-polos-repetidos"
+      "fragment": "tema-2-polos-repetidos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Caso 3: polos complejos (completar el cuadrado)",
+     "title": "Polos complejos: completar el cuadrado",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-caso-3-polos-complejos-completar-el-cuadrado"
+      "fragment": "tema-3-polos-complejos-completar-el-cuadrado"
      },
      "sources": [],
      "courseSources": []
@@ -214,12 +236,12 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "¿Qué es un sistema de control?",
+     "title": "Lazo abierto y lazo cerrado",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-que-es-un-sistema-de-control"
+      "fragment": "tema-1-lazo-abierto-y-lazo-cerrado"
      },
      "sources": [],
      "courseSources": []
@@ -252,15 +274,15 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Reglas para mover bloques en un diagrama",
+     "title": "Reglas para mover bloques",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-reglas-para-mover-bloques-en-un-diagrama"
+      "fragment": "tema-1-reglas-para-mover-bloques"
      },
      "sources": [],
      "courseSources": []
@@ -286,17 +308,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Referencia y perturbación juntas",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 4,
-      "fragment": "tema-4-referencia-y-perturbacion-juntas"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -307,7 +318,7 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Impedancias de resistencia, bobina y condensador en s",
+     "title": "Impedancias de resistencia, bobina y condensador en \\(s\\)",
      "status": "actual",
      "current": {
       "module": "7",
@@ -318,34 +329,34 @@
      "courseSources": []
     },
     {
-     "title": "Circuitos pasivos: divisor de voltaje",
+     "title": "Divisor de voltaje y circuitos pasivos",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-circuitos-pasivos-divisor-de-voltaje"
+      "fragment": "tema-2-divisor-de-voltaje-y-circuitos-pasivos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El op-amp inversor",
+     "title": "El op-amp inversor y la tierra virtual",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-el-op-amp-inversor"
+      "fragment": "tema-3-el-op-amp-inversor-y-la-tierra-virtual"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El op-amp no inversor y el regulador de tensión en serie",
+     "title": "No inversor y acciones P, I, D",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 4,
-      "fragment": "tema-4-el-op-amp-no-inversor-y-el-regulador-de-tension-en-serie"
+      "fragment": "tema-4-no-inversor-y-acciones-p-i-d"
      },
      "sources": [],
      "courseSources": []
@@ -356,7 +367,7 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Mecánico de traslación",
@@ -381,12 +392,12 @@
      "courseSources": []
     },
     {
-     "title": "Motor DC (electromecánico)",
+     "title": "Motor DC",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-motor-dc-electromecanico"
+      "fragment": "tema-3-motor-dc"
      },
      "sources": [],
      "courseSources": []
@@ -403,23 +414,12 @@
      "courseSources": []
     },
     {
-     "title": "Analogías entre sistemas eléctricos, mecánicos y térmicos",
+     "title": "Analogías entre dominios",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 5,
-      "fragment": "tema-5-analogias-entre-sistemas-electricos-mecanicos-y-termicos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicio resuelto: circuito RLC con dos fuentes",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 6,
-      "fragment": "tema-6-ejercicio-resuelto-circuito-rlc-con-dos-fuentes"
+      "fragment": "tema-5-analogias-entre-dominios"
      },
      "sources": [],
      "courseSources": []
@@ -430,15 +430,37 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "La idea de la linealización: aproximar con la recta tangente",
+     "title": "La recta tangente como modelo",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-la-idea-de-la-linealizacion-aproximar-con-la-recta-tangente"
+      "fragment": "tema-1-la-recta-tangente-como-modelo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tanque de Torricelli",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-tanque-de-torricelli"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Péndulo y linealización alrededor de dos equilibrios",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-pendulo-y-linealizacion-alrededor-de-dos-equilibrios"
      },
      "sources": [],
      "courseSources": []
@@ -482,23 +504,23 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Forma estándar de primer orden: K y τ",
+     "title": "Forma estándar: \\(K\\) y \\(\\tau\\)",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-forma-estandar-de-primer-orden-k-y"
+      "fragment": "tema-1-forma-estandar-k-y-tau"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Respuestas de primer orden al escalón, la rampa y el impulso",
+     "title": "Respuestas al escalón, la rampa y el impulso",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-respuestas-de-primer-orden-al-escalon-la-rampa-y-el-impulso"
+      "fragment": "tema-2-respuestas-al-escalon-la-rampa-y-el-impulso"
      },
      "sources": [],
      "courseSources": []
@@ -531,37 +553,26 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Forma estándar de segundo orden: K, ωn y ζ",
+     "title": "Forma estándar: \\(K\\), \\(\\omega_n\\) y \\(\\zeta\\)",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-forma-estandar-de-segundo-orden-k-n-y"
+      "fragment": "tema-1-forma-estandar-k-omega-n-y-zeta"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Simulador: mueve ζ y ωn",
+     "title": "Los cuatro casos según \\(\\zeta\\)",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-simulador-mueve-y-n"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Los cuatro casos según ζ",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 3,
-      "fragment": "tema-3-los-cuatro-casos-segun"
+      "fragment": "tema-2-los-cuatro-casos-segun-zeta"
      },
      "sources": [],
      "courseSources": []
@@ -571,8 +582,8 @@
      "status": "actual",
      "current": {
       "module": "12",
-      "order": 4,
-      "fragment": "tema-4-formulas-del-caso-subamortiguado"
+      "order": 3,
+      "fragment": "tema-3-formulas-del-caso-subamortiguado"
      },
      "sources": [],
      "courseSources": []
@@ -582,8 +593,8 @@
      "status": "actual",
      "current": {
       "module": "12",
-      "order": 5,
-      "fragment": "tema-5-de-las-especificaciones-a-la-funcion-de-transferencia"
+      "order": 4,
+      "fragment": "tema-4-de-las-especificaciones-a-la-funcion-de-transferencia"
      },
      "sources": [],
      "courseSources": []
@@ -608,23 +619,23 @@
      "courseSources": []
     },
     {
-     "title": "Efecto de un cero",
+     "title": "Efecto de un polo adicional",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-efecto-de-un-cero"
+      "fragment": "tema-2-efecto-de-un-polo-adicional"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cero de fase no mínima",
+     "title": "Efecto de un cero",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-cero-de-fase-no-minima"
+      "fragment": "tema-3-efecto-de-un-cero"
      },
      "sources": [],
      "courseSources": []
@@ -638,12 +649,12 @@
    "topicCount": 2,
    "topics": [
     {
-     "title": "Fórmula general del error en estado estacionario",
+     "title": "Fórmula general del error",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-formula-general-del-error-en-estado-estacionario"
+      "fragment": "tema-1-formula-general-del-error"
      },
      "sources": [],
      "courseSources": []
@@ -668,12 +679,12 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Qué es estabilidad BIBO y relación con los polos",
+     "title": "Estabilidad BIBO y polos",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 1,
-      "fragment": "tema-1-que-es-estabilidad-bibo-y-relacion-con-los-polos"
+      "fragment": "tema-1-estabilidad-bibo-y-polos"
      },
      "sources": [],
      "courseSources": []
@@ -690,18 +701,18 @@
      "courseSources": []
     },
     {
-     "title": "Casos especiales del arreglo de Routh",
+     "title": "Casos especiales",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 3,
-      "fragment": "tema-3-casos-especiales-del-arreglo-de-routh"
+      "fragment": "tema-3-casos-especiales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Rango de K para estabilidad",
+     "title": "Rango de \\(K\\) para estabilidad",
      "status": "actual",
      "current": {
       "module": "15",
@@ -758,37 +769,26 @@
    "id": "17",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Las dos condiciones del lugar de las raíces",
+     "title": "Las dos condiciones",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 1,
-      "fragment": "tema-1-las-dos-condiciones-del-lugar-de-las-raices"
+      "fragment": "tema-1-las-dos-condiciones"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Reglas de construcción (con su porqué)",
+     "title": "Reglas de construcción",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 2,
-      "fragment": "tema-2-reglas-de-construccion-con-su-porque"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Elegir K desde el lugar de las raíces",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 3,
-      "fragment": "tema-3-elegir-k-desde-el-lugar-de-las-raices"
+      "fragment": "tema-2-reglas-de-construccion"
      },
      "sources": [],
      "courseSources": []
@@ -802,12 +802,12 @@
    "topicCount": 5,
    "topics": [
     {
-     "title": "La idea de las acciones P, I y D: presente, pasado y tendencia",
+     "title": "La idea: presente, pasado y tendencia",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 1,
-      "fragment": "tema-1-la-idea-de-las-acciones-p-i-y-d-presente-pasado-y-tendencia"
+      "fragment": "tema-1-la-idea-presente-pasado-y-tendencia"
      },
      "sources": [],
      "courseSources": []
@@ -835,23 +835,23 @@
      "courseSources": []
     },
     {
-     "title": "Ventajas y desventajas (punto 4 del Parcial 1)",
+     "title": "Sintonía de Ziegler-Nichols",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 4,
-      "fragment": "tema-4-ventajas-y-desventajas-punto-4-del-parcial-1"
+      "fragment": "tema-4-sintonia-de-ziegler-nichols"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Sintonía de Ziegler-Nichols",
+     "title": "Ventajas y desventajas (punto de examen)",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 5,
-      "fragment": "tema-5-sintonia-de-ziegler-nichols"
+      "fragment": "tema-5-ventajas-y-desventajas-punto-de-examen"
      },
      "sources": [],
      "courseSources": []
@@ -865,34 +865,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Diseño de un compensador de adelanto (Lead)",
+     "title": "Compensador de adelanto",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 1,
-      "fragment": "tema-1-diseno-de-un-compensador-de-adelanto-lead"
+      "fragment": "tema-1-compensador-de-adelanto"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Diseño de un compensador de atraso (Lag)",
+     "title": "Compensador de atraso",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 2,
-      "fragment": "tema-2-diseno-de-un-compensador-de-atraso-lag"
+      "fragment": "tema-2-compensador-de-atraso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Implementación física con amplificadores operacionales",
+     "title": "Implementación con RC y op-amps",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 3,
-      "fragment": "tema-3-implementacion-fisica-con-amplificadores-operacionales"
+      "fragment": "tema-3-implementacion-con-rc-y-op-amps"
      },
      "sources": [],
      "courseSources": []
@@ -917,23 +917,23 @@
      "courseSources": []
     },
     {
-     "title": "Decibeles y la escala logarítmica",
+     "title": "Decibeles y escala logarítmica",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 2,
-      "fragment": "tema-2-decibeles-y-la-escala-logaritmica"
+      "fragment": "tema-2-decibeles-y-escala-logaritmica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Los bloques básicos del diagrama de Bode",
+     "title": "Los bloques básicos del Bode",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 3,
-      "fragment": "tema-3-los-bloques-basicos-del-diagrama-de-bode"
+      "fragment": "tema-3-los-bloques-basicos-del-bode"
      },
      "sources": [],
      "courseSources": []
@@ -1029,7 +1029,7 @@
      "courseSources": []
     },
     {
-     "title": "El criterio Z = N + P",
+     "title": "El criterio \\(Z=N+P\\)",
      "status": "actual",
      "current": {
       "module": "23",
@@ -1059,23 +1059,23 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Compensador de adelanto por margen de fase",
+     "title": "Adelanto por margen de fase",
      "status": "actual",
      "current": {
       "module": "24",
       "order": 1,
-      "fragment": "tema-1-compensador-de-adelanto-por-margen-de-fase"
+      "fragment": "tema-1-adelanto-por-margen-de-fase"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Compensador de atraso por margen de fase",
+     "title": "Atraso por margen de fase y \\(K_v\\)",
      "status": "actual",
      "current": {
       "module": "24",
       "order": 2,
-      "fragment": "tema-2-compensador-de-atraso-por-margen-de-fase"
+      "fragment": "tema-2-atraso-por-margen-de-fase-y-k-v"
      },
      "sources": [],
      "courseSources": []
@@ -1152,12 +1152,12 @@
      "courseSources": []
     },
     {
-     "title": "Elige la velocidad del observador",
+     "title": "Elegir la velocidad del observador",
      "status": "actual",
      "current": {
       "module": "26",
       "order": 2,
-      "fragment": "tema-2-elige-la-velocidad-del-observador"
+      "fragment": "tema-2-elegir-la-velocidad-del-observador"
      },
      "sources": [],
      "courseSources": []
@@ -1220,37 +1220,26 @@
    "id": "28",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Bloque A — Frecuencia, Nyquist y compensación (puntos 1 a 3)",
+     "title": "Bloque A — Frecuencia, Nyquist y compensación",
      "status": "actual",
      "current": {
       "module": "28",
       "order": 1,
-      "fragment": "tema-1-bloque-a-frecuencia-nyquist-y-compensacion-puntos-1-a-3"
+      "fragment": "tema-1-bloque-a-frecuencia-nyquist-y-compensacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Bloque B — Espacio de estados, observadores y método algebraico (puntos 4 a 6)",
+     "title": "Bloque B — Estado y método algebraico",
      "status": "actual",
      "current": {
       "module": "28",
       "order": 2,
-      "fragment": "tema-2-bloque-b-espacio-de-estados-observadores-y-metodo-algebraico-puntos-4-a-6"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Corrige con python-control y planea el repaso",
-     "status": "actual",
-     "current": {
-      "module": "28",
-      "order": 3,
-      "fragment": "tema-3-corrige-con-python-control-y-planea-el-repaso"
+      "fragment": "tema-2-bloque-b-estado-y-metodo-algebraico"
      },
      "sources": [],
      "courseSources": []
@@ -1261,7 +1250,7 @@
    "id": "29",
    "kind": "current",
    "title": null,
-   "topicCount": 17,
+   "topicCount": 18,
    "topics": [
     {
      "title": "Matemáticas aplicadas: derivada, integral y modelos",
@@ -1446,6 +1435,17 @@
       "module": "29",
       "order": 17,
       "fragment": "tema-17-plc-y-control-industrial-ciclo-de-scan-e-iec-61131-3"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios integradores",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 18,
+      "fragment": "tema-18-ejercicios-integradores"
      },
      "sources": [],
      "courseSources": []

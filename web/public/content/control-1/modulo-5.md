@@ -1,345 +1,175 @@
 # Módulo 5: Sistemas de control y diagramas de bloques
 
-Qué es un sistema de control, cuáles son sus partes y cómo combinar bloques para llegar a una sola función de transferencia.
+Vas a deducir la fórmula del lazo cerrado, identificar los elementos de un lazo real y reducir diagramas sin equivocarte con los signos.
 
-**Al terminar podrás:**
+### Tema 1: Lazo abierto y lazo cerrado
 
-- Explicar lazo abierto y lazo cerrado con ejemplos.
-- Enumerar y definir los elementos de cualquier sistema (punto 1 del Parcial 1).
-- Reducir diagramas: serie, paralelo y realimentación.
+**Lazo abierto.** El controlador actúa sin medir la salida. Un temporizador que riega 5 minutos siempre riega igual en verano y en invierno: no corrige.
 
-## Aprende construyendo
+**Lazo cerrado.** Se mide la salida, se compara con la referencia y se actúa sobre el error:
 
-### Tema 1: ¿Qué es un sistema de control? · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Distinguir la arquitectura de lazo abierto frente a la de lazo cerrado mediante la presencia de realimentación de la salida \(Y(s)\).
-- Evaluar cuantitativamente el rechazo de perturbaciones \(D(s)\) usando la sensibilidad \(Y(s)/D(s) = \frac{1}{1 + C(s)G_p(s)}\).
-- Comparar el comportamiento de un proceso físico (como un tanque lineal) bajo control proporcional (P) y proporcional-integral (PI).
-
-**Problema real:** Un horno industrial que regula temperatura en lazo abierto con una potencia fija se enfría cada vez que se abre la puerta o cambia la temperatura ambiente. Sin medir la temperatura real ni corregir el error, el proceso pierde calidad y repetibilidad frente a cualquier perturbación externa.
-
-**Modelo mental:** El lazo abierto actúa "a ciegas" siguiendo una receta preestablecida; el lazo cerrado compara continuamente lo que quieres (\(R\)) con lo que realmente ocurre (\(Y\)) y usa la diferencia (\(E = R - Y\)) para empujar la planta hacia la referencia y atenuar perturbaciones por un factor \(1 + C G_p\).
-
-#### CÓMO FUNCIONA
-![Diagrama de bloques de lazo cerrado](content/figures/control-1/lazo-cerrado.svg)
-
-En un sistema en **lazo abierto**, la acción de control se calcula únicamente a partir de la referencia \(R(s)\), sin medir la salida real \(Y(s)\). Si aparece una perturbación aditiva \(D(s)\) a la salida de la planta \(G_p(s)\), el efecto sobre la salida es directo:
 \[
-Y_{\text{abierto}}(s) = G_p(s)\,U(s) + D(s)
+\begin{aligned}
+e(t) &= r(t)-y(t)
+\end{aligned}
 \]
 
-En un sistema en **lazo cerrado** con realimentación negativa unitaria, el controlador \(C(s)\) actúa sobre el error \(E(s) = R(s) - Y(s)\). Cuando la referencia es nula (\(R(s)=0\)) y entra una perturbación \(D(s)\), la ganancia de lazo \(L(s) = C(s)G_p(s)\) atenúa su impacto:
+**Por qué la realimentación reduce el error.** Si la planta tiene ganancia \(G\) y el sensor mide perfecto (\(H=1\)), la salida es
+
 \[
-\frac{Y(s)}{D(s)} = \frac{1}{1 + C(s)G_p(s)}
-\]
-Cuanto mayor es la magnitud de \(C(s)G_p(s)\), menor es la desviación causada por la perturbación, aunque aumentar demasiado la ganancia puede comprometer la estabilidad o saturar el actuador.
-
-#### Conceptos clave
-- **Lazo cerrado (realimentación negativa):**
-- **Perturbación (\(D(s)\)):**
-- **Saturación del actuador:**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-# Compara lazo abierto vs. lazo cerrado ante una perturbación D=1,
-# usando Y/D = 1/(1+C*Gp) (se demuestra más adelante, en el Tema 3).
-Gp = 10  # ganancia de la planta
-C = 10   # ganancia del controlador
-D = 1    # perturbación
-
-y_abierto = D
-y_cerrado = D / (1 + C * Gp)
-print("lazo_abierto:", y_abierto)
-print("lazo_cerrado:", y_cerrado)
-```
-
-```bash
-python3 verificacion.py
-```
-
-```python
-#!/usr/bin/env python3
-"""Simula un tanque lineal con control P y PI; solo usa la biblioteca estándar."""
-
-import argparse
-import csv
-from pathlib import Path
-
-AREA = 2.0       # m²
-SALIDA = 0.5     # m²/s; q_salida = SALIDA * altura
-PASO = 0.02      # s
-DURACION = 50.0  # s
-CAMBIO = 5.0     # s
-
-def simular(kp: float, ki: float) -> list[tuple[float, float, float, float]]:
-    altura = 1.0
-    integral = 0.0
-    filas = []
-    for n in range(round(DURACION / PASO) + 1):
-        tiempo = n * PASO
-        referencia = 1.0 if tiempo < CAMBIO else 1.5
-        error = referencia - altura
-        caudal_libre = 0.5 + kp * error + ki * integral
-        caudal = max(0.0, min(1.5, caudal_libre))
-        filas.append((tiempo, referencia, altura, caudal))
-        if n < round(DURACION / PASO):
-            if 0.0 < caudal_libre < 1.5 or (caudal == 0 and error > 0) or (caudal == 1.5 and error < 0):
-                integral += error * PASO
-            altura += (caudal - SALIDA * altura) / AREA * PASO
-    return filas
-
-def guardar_csv(ruta: Path, filas: list[tuple[float, float, float, float]]) -> None:
-    with ruta.open("w", newline="", encoding="utf-8") as archivo:
-        escritor = csv.writer(archivo)
-        escritor.writerow(("tiempo_s", "referencia_m", "altura_m", "caudal_m3_s"))
-        escritor.writerows((f"{valor:.4f}" for valor in fila) for fila in filas)
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--salida", type=Path, default=Path("."))
-    args = parser.parse_args()
-    args.salida.mkdir(parents=True, exist_ok=True)
-    for nombre, kp, ki in (("P", 0.8, 0.0), ("PI", 0.8, 0.15)):
-        filas = simular(kp, ki)
-        guardar_csv(args.salida / f"tanque-{nombre}.csv", filas)
-        final = filas[-1][2]
-        print(f"{nombre}: altura_final={final:.3f} m; error_final={1.5-final:.3f} m")
-
-if __name__ == "__main__":
-    main()
-```
-
-> **Trampa común:** Usar signo positivo en la realimentación (\(E = R + Y\)) en lugar de negativo (\(E = R - Y\)). En vez de atenuar la perturbación con \(1/(1 + C G_p)\), la realimentación positiva produce \(1/(1 - C G_p)\), lo que amplifica errores y desestabiliza la planta.
-
-#### Ejercicio verificable 1
-En un sistema con planta \(G_p = 5\) y controlador proporcional \(C = 4\) en realimentación negativa unitaria, ingresa una perturbación constante \(D = 2\) a la salida de la planta (con referencia \(R = 0\)). ¿Cuál es el valor de la salida en lazo abierto y en lazo cerrado, y en qué porcentaje se reduce el efecto de la perturbación?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. En **lazo abierto**, la perturbación pasa íntegra a la salida: \(y_{\text{abierto}} = D = 2\).
-2. En **lazo cerrado**, se aplica la función de sensibilidad:
-\[
-y_{\text{cerrado}} = \frac{D}{1 + C\,G_p} = \frac{2}{1 + 4 \cdot 5} = \frac{2}{21} \approx 0.0952
-\]
-3. La reducción porcentual es \(\frac{2 - 2/21}{2} \times 100\% = \frac{20}{21} \times 100\% \approx 95.24\%\).
-
-</details>
-
-**Respuesta esperada:** \(y_{\text{abierto}} = 2\), \(y_{\text{cerrado}} = 2/21 \approx 0.0952\) (reducción del \(95.24\%\)).
-
-</details>
-
-### Tema 2: Los elementos de un lazo de control · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Identificar y definir los seis componentes esenciales de un lazo de control: variable controlada, planta, sensor, actuador, controlador y perturbación.
-- Mapear cada señal física (\(r(t)\), \(e(t)\), \(u(t)\), \(y(t)\), \(d(t)\)) al bloque correspondiente en un proceso industrial o mecatrónico.
-- Diferenciar entre la variable manipulada (salida del actuador) y la variable controlada (salida de la planta).
-
-**Problema real:** Al diseñar o auditar el control de temperatura de un horno de tratamiento térmico, confundir el actuador (resistencia eléctrica) con el controlador (PLC o microcontrolador) lleva a especificaciones erróneas de potencia, cableado y modelado dinámico.
-
-**Modelo mental:** Un lazo de control funciona como un cuerpo humano regulando una tarea: el **sensor** son los ojos que miden la **variable controlada**, el **controlador** es el cerebro que compara con la referencia y decide, el **actuador** son los músculos que aplican energía sobre la **planta**, y la **perturbación** es cualquier empujón externo.
-
-#### CÓMO FUNCIONA
-Todo sistema de control realimentado se descompone en bloques funcionales bien definidos que intercambian señales físicas:
-
-1. **Referencia o setpoint (\(r(t)\)):** valor deseado para la variable de interés.
-2. **Comparador (punto suma):** calcula el error \(e(t) = r(t) - y_m(t)\), donde \(y_m(t)\) es la salida medida por el sensor.
-3. **Controlador (\(C(s)\)):** algoritmo o circuito que transforma el error \(e(t)\) en una señal de mando de baja potencia.
-4. **Actuador:** dispositivo de potencia (válvula proporcional, motor, resistencia con relé de estado sólido) que convierte la señal de mando en una **variable manipulada** capaz de modificar el estado físico de la planta.
-5. **Planta o proceso (\(G_p(s)\)):** sistema físico cuya dinámica se desea gobernar.
-6. **Sensor o transductor (\(H(s)\)):** mide la **variable controlada** \(y(t)\) y la traduce a una señal eléctrica o digital comparable con la referencia.
-7. **Perturbación (\(d(t)\)):** entrada no controlada que altera \(y(t)\).
-
-#### Conceptos clave
-- **Variable manipulada vs. variable controlada:**
-- **Transductor / Sensor (\(H(s)\)):**
-- **Actuador:**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-sistema = {
-    "variable": "temperatura (180 C)",
-    "planta": "horno con aire y paredes",
-    "sensor": "termopar",
-    "actuador": "resistencia electrica",
-    "controlador": "calcula error y decide la accion",
-    "perturbacion": "apertura de la puerta",
-}
-for elemento, definicion in sistema.items():
-    print(f"{elemento}: {definicion}")
-```
-
-```bash
-python3 verificacion.py
-```
-
-> **Trampa común:** Identificar la **perturbación** como si fuera la referencia o un fallo del sensor. La perturbación actúa físicamente sobre la planta (por ejemplo, abrir la puerta del horno o aumentar el caudal de salida de un tanque), mientras que el ruido de medición entra en la rama del sensor \(H(s)\).
-
-#### Ejercicio verificable 2
-En un sistema automático que mantiene el nivel de agua de un tanque industrial en \(1.5\ \text{m}\) mediante una electroválvula proporcional en la tubería de entrada, un sensor ultrasónico de nivel en el techo, un PLC con algoritmo PI y una válvula manual de drenaje que los operarios abren de forma variable, identifica los seis elementos del lazo de control.
-
-<details>
-<summary>Ver solución comentada</summary>
-
-- **Variable controlada:** nivel de agua en el tanque (referencia: \(1.5\ \text{m}\)).
-- **Planta:** el tanque de almacenamiento y el volumen de líquido contenido.
-- **Sensor:** sensor ultrasónico de nivel.
-- **Actuador:** electroválvula proporcional en la tubería de entrada (variable manipulada: caudal de entrada).
-- **Controlador:** PLC que ejecuta el algoritmo PI sobre el error de nivel.
-- **Perturbación:** variación del caudal de drenaje cuando los operarios abren o cierran la válvula manual.
-
-</details>
-
-**Respuesta esperada:** Variable: nivel (\(1.5\ \text{m}\)); Planta: tanque; Sensor: ultrasónico; Actuador: electroválvula proporcional; Controlador: PLC con PI; Perturbación: caudal de drenaje variable.
-
-</details>
-
-### Tema 3: Álgebra de bloques · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Reducir bloques conectados en serie (\(G_1 G_2\)), paralelo (\(G_1 \pm G_2\)) y realimentación negativa (\(\frac{G}{1 + GH}\)) a una única función de transferencia equivalente \(T(s)\).
-- Aplicar el movimiento de puntos de suma y puntos de ramificación preservando la equivalencia algebraica de las señales.
-- Verificar simbólicamente la reducción de lazos cerrados en Python con `sympy`.
-
-**Problema real:** Un servomecanismo real combina el controlador, la etapa de potencia, el motor DC, la caja reductora y el tacómetro en múltiples lazos anidados. Antes de analizar estabilidad o respuesta transitoria, necesitas colapsar ese diagrama en una sola función de transferencia \(T(s) = Y(s)/R(s)\).
-
-**Modelo mental:** El álgebra de bloques es simplemente álgebra lineal en el dominio de Laplace dibujada con flechas: cada bloque multiplica su entrada por \(G(s)\), cada punto suma combina señales y cada lazo cerrado resuelve una ecuación lineal en \(Y(s)\) de la forma \(Y = G(R - HY)\).
-
-#### CÓMO FUNCIONA
-Las tres reglas fundamentales del álgebra de bloques permiten reducir la gran mayoría de los diagramas de Control I:
-
-1. **Bloques en serie (cascada):** si la salida de \(G_1(s)\) entra directamente en \(G_2(s)\) sin efecto de carga, la transferencia equivalente es el producto:
-\[
-G_{\text{serie}}(s) = G_1(s)\,G_2(s)
-\]
-2. **Bloques en paralelo:** si una misma señal entra a \(G_1(s)\) y \(G_2(s)\) y sus salidas se suman o restan, la transferencia equivalente es la suma algebraica:
-\[
-G_{\text{paralelo}}(s) = G_1(s) \pm G_2(s)
-\]
-3. **Lazo de realimentación:** con rama directa \(G(s)\) y rama de realimentación \(H(s)\), se cumple \(Y(s) = G(s)\bigl(R(s) \mp H(s)Y(s)\bigr)\), de donde:
-\[
-T(s) = \frac{Y(s)}{R(s)} = \frac{G(s)}{1 \pm G(s)H(s)}
-\]
-El signo del denominador es **opuesto** al signo del punto suma: realimentación negativa (\(-\)) da \(1 + GH\), y realimentación positiva (\(+\)) da \(1 - GH\).
-
-Cuando hay lazos anidados, se reduce siempre **de adentro hacia afuera**, moviendo puntos de ramificación o suma solo cuando sea necesario para desacoplar lazos cruzados.
-
-#### Conceptos clave
-- **Función de transferencia en lazo cerrado (\(T(s)\)):**
-- **Ganancia de lazo (\(L(s) = G(s)H(s)\)):**
-- **Punto de ramificación (bifurcación):**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import symbols, simplify, together
-
-s = symbols("s")
-G = 10 / (s + 2)
-T = simplify(G / (1 + G))
-print("T(s):", together(T))
-```
-
-```bash
-python3 verificacion.py
-```
-
-**Trampa común:** Aplicar la fórmula \(\frac{G}{1 + GH}\) poniendo \(G(s)H(s)\) en el numerador cuando \(H(s) \ne 1\). Recuerda que \(H(s)\) solo multiplica en el denominador; si \(H(s) = 2\), el resultado es \(\frac{G}{1 + 2G}\), no \(\frac{2G}{1 + 2G}\).
-
-#### Ejercicio verificable 3
-Un lazo de control con realimentación negativa tiene dos bloques en serie en la rama directa, \(G_1(s) = 4\) y \(G_2(s) = \frac{1}{s + 3}\), y un sensor en la rama de realimentación con \(H(s) = \frac{1}{2}\). Obtén la función de transferencia en lazo cerrado \(T(s) = Y(s)/R(s)\) simplificada y calcula su ganancia estática \(T(0)\).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Combinamos los bloques en serie de la rama directa:
-\[
-G(s) = G_1(s)\,G_2(s) = \frac{4}{s + 3}
-\]
-2. Aplicamos la fórmula de realimentación negativa con \(H(s) = \frac{1}{2}\):
-\[
-T(s) = \frac{G(s)}{1 + G(s)H(s)} = \frac{\frac{4}{s+3}}{1 + \frac{4}{s+3}\cdot\frac{1}{2}} = \frac{\frac{4}{s+3}}{\frac{s+3+2}{s+3}} = \frac{4}{s + 5}
-\]
-3. Evaluamos la ganancia en estado estacionario (\(s = 0\)):
-\[
-T(0) = \frac{4}{5} = 0.8
+\begin{aligned}
+y &= G(r-y) \implies y(1+G)=Gr \implies \frac{y}{r} = \frac{G}{1+G}
+\end{aligned}
 \]
 
-</details>
+El error relativo queda \(e/r = 1/(1+G)\). Con \(G=100\), el error baja al \(1\%\); en lazo abierto sería del \(100\%\). El precio: más ganancia puede desestabilizar (módulos 15–17).
 
-**Respuesta esperada:** \(T(s) = \frac{4}{s + 5}\), con ganancia estática \(T(0) = 0.8\).
+![Lazo cerrado con referencia, error, controlador, planta y sensor](/content/figures/control-1/lazo-cerrado.svg)
 
-</details>
+### Tema 2: Los elementos de un lazo de control
 
-## Ejercicios propuestos (con solución paso a paso)
+| Elemento | Función | Ejemplo en un tanque |
+|---|---|---|
+| Referencia \(r\) | Valor deseado | Nivel de \(1.5\,\text{m}\) |
+| Comparador | Calcula \(e=r-y\) | Resta flotador vs consigna |
+| Controlador \(C\) | Decide la acción | Abre más o menos la válvula |
+| Actuador | Convierte la señal en acción física | Motor de la válvula |
+| Planta \(G_p\) | Proceso a controlar | Tanque y tuberías |
+| Sensor \(H\) | Mide la salida | Flotador o transductor de presión |
+| Perturbación \(d\) | Entrada no deseada | Fuga o cambio de demanda |
+
+**Controlador no es actuador.** El controlador calcula (electrónica o software); el actuador ejecuta (válvula, motor, resistencia). Confundirlos es el error más común al describir un lazo.
+
+**Sensor no es planta.** El sensor mide; si tiene retardo o ruido, aparece en \(H(s)\), no en \(G_p(s)\).
+
+### Tema 3: Álgebra de bloques
+
+**Serie.** Dos bloques encadenados multiplican:
+
+\[
+\begin{aligned}
+Y &= G_2(G_1U) \implies \frac{Y}{U}=G_1G_2
+\end{aligned}
+\]
+
+**Paralelo.** Dos bloques que reciben la misma entrada y se suman:
+
+\[
+\begin{aligned}
+Y &= (G_1\pm G_2)U
+\end{aligned}
+\]
+
+**Realimentación negativa.** Con entrada \(R\), salida \(Y\), planta \(G\) y sensor \(H\):
+
+\[
+\begin{aligned}
+E &= R-HY \\
+Y &= GE \\
+Y &= G(R-HY) \implies Y(1+GH)=GR \\
+T(s) &= \frac{Y}{R} = \frac{G}{1+GH}
+\end{aligned}
+\]
+
+**Regla de signos.** Si la realimentación es positiva, el denominador es \(1-GH\). Un signo mal puesto convierte un sistema estable en inestable en el papel.
+
+**Perturbación a la entrada de la planta.** Si \(D\) entra después del controlador:
+
+\[
+\begin{aligned}
+Y &= G(D+C(R-HY)) \\
+\frac{Y}{D}\bigg|_{R=0} &= \frac{G}{1+GCH}
+\end{aligned}
+\]
+
+La realimentación también atenúa la perturbación por el mismo factor \(1+GCH\).
+
+**Ejemplo resuelto.** Reduce el lazo \(G(s)=\dfrac{4}{s(s+1)}\), \(H=1\).
+
+\[
+\begin{aligned}
+T(s) &= \frac{\frac{4}{s(s+1)}}{1+\frac{4}{s(s+1)}} = \frac{4}{s^2+s+4}
+\end{aligned}
+\]
+
+Polos: \(s=-0.5\pm j1.936\). \(\omega_n=2\), \(\zeta=0.25\): subamortiguado y estable.
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Sistemas de control y diagramas de bloques** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+Identifica los elementos del lazo en un horno controlado por termostato.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+Referencia: temperatura deseada. Sensor: termopar. Comparador: electrónica del termostato. Controlador: relé o PID. Actuador: resistencia o válvula de gas. Planta: horno. Perturbación: puerta abierta o temperatura ambiente.
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Sistemas de control y diagramas de bloques** y corrígelo con una validación explícita.
+#### Ejercicio 2 (Nivel 1 · Básico)
+
+Reduce \(G_1=\frac{1}{s+1}\) en serie con \(G_2=\frac{2}{s+2}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+\[
+\begin{aligned}
+G_1G_2 &= \frac{2}{(s+1)(s+2)} = \frac{2}{s^2+3s+2}
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Sistemas de control y diagramas de bloques** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Para \(G=\frac{10}{s+1}\), \(C=2\), \(H=1\), calcula \(T(s)\) y la ganancia de continua.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+\[
+\begin{aligned}
+T(s) &= \frac{CG}{1+CGH} = \frac{\frac{20}{s+1}}{1+\frac{20}{s+1}} = \frac{20}{s+21} \\
+T(0) &= \frac{20}{21} = 0.952
+\end{aligned}
+\]
 
 </details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Con los datos anteriores, calcula el efecto de una perturbación \(D\) que entra en la planta: \(Y/D\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\frac{Y}{D} &= \frac{G}{1+CGH} = \frac{\frac{10}{s+1}}{1+\frac{20}{s+1}} = \frac{10}{s+21}
+\end{aligned}
+\]
+
+En continua vale \(10/21=0.476\). Sin realimentación sería \(G(0)=10\): la perturbación se reduce más de 20 veces.
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Un lazo tiene \(G=\frac{K}{s(s+2)}\), \(H=1\). Halla \(K\) para que \(\zeta=0.5\) y explica qué pasa si \(K\) crece demasiado.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+T(s) &= \frac{K}{s^2+2s+K} \\
+2\zeta\omega_n &= 2, \qquad \omega_n^2=K \\
+\zeta=0.5 &\implies \omega_n=2 \implies K=4
+\end{aligned}
+\]
+
+Con \(K=4\), polos en \(-1\pm j1.732\). Al crecer \(K\), \(\zeta=1/\sqrt K\) baja y el sobrepico aumenta; la parte real sigue en \(-1\), así que el sistema no se vuelve inestable para ningún \(K\) finito. El límite \(K\to\infty\) es una oscilación ideal de frecuencia infinita, no un caso físico.
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 2; Nise, *Sistemas de control moderno*, Cap. 2.

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="585.737371pt" height="244.678406pt" viewBox="0 0 585.737371 244.678406" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-06T21:05:25.149989</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.9.4, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 244.678406 
+L 585.737371 244.678406 
+L 585.737371 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 209.670201 200.161007 
+L 226.746001 200.161007 
+L 226.746001 183.085207 
+L 209.670201 183.085207 
+L 209.670201 200.161007 
+z
+" clip-path="url(#pbd9feb2cd2)" style="fill: none; stroke: #0f172a; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 31.594 200.161007 
+L 226.746001 200.161007 
+L 226.746001 53.797006 
+L 31.594 200.161007 
+" clip-path="url(#pbd9feb2cd2)" style="fill: none; stroke: #0f172a; stroke-width: 2.2; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #0284c7; font: 700 10px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="129.170001" y="217.236807" transform="rotate(-0 129.170001 217.236807)">c_ady = 4</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #ea580c; font: 700 10px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="236.503601" y="129.511037" transform="rotate(-0 236.503601 129.511037)">c_op = 3</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #16a34a; font: 700 10px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif" transform="translate(119.085244 112.757023) rotate(-36.8)">h = 5</text>
+   </g>
+   <g id="text_4">
+    <text style="font: 700 12px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="73.0638" y="187.964007" transform="rotate(-0 73.0638 187.964007)">θ</text>
+   </g>
+   <g id="text_5">
+    <text style="font: 700 10.5px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="146.245801" y="18.524206" transform="rotate(-0 146.245801 18.524206)">Triángulo rectángulo (3-4-5)</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_3">
+    <path d="M 349.58654 214.486917 
+L 524.321859 214.486917 
+L 524.321859 39.751598 
+L 349.58654 39.751598 
+L 349.58654 214.486917 
+z
+" clip-path="url(#p8510c58148)" style="fill: none; stroke: #0f172a; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 459.945689 214.486917 
+L 524.321859 104.127768 
+L 413.96271 39.751598 
+L 349.58654 150.110747 
+z
+" clip-path="url(#p8510c58148)" style="fill: #bae6fd; stroke: #0284c7; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_6">
+    <!-- $c^2$ -->
+    <g style="fill: #0369a1" transform="translate(429.464199 130.982382)">
+     <text>
+      <tspan style="font: oblique 14px 'DejaVu Sans'" x="0" y="-0.3671875">c</tspan>
+      <tspan style="font: 9.8px 'DejaVu Sans'" x="8.348776" y="-5.7265625">2</tspan>
+     </text>
+    </g>
+   </g>
+   <g id="text_7">
+    <text style="font: 700 10px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="404.766114" y="225.982662" transform="rotate(-0 404.766114 225.982662)">a</text>
+   </g>
+   <g id="text_8">
+    <text style="font: 700 10px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="492.133774" y="225.982662" transform="rotate(-0 492.133774 225.982662)">b</text>
+   </g>
+   <g id="text_9">
+    <text style="font: 700 10.2px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="436.954199" y="15.358406" transform="rotate(-0 436.954199 15.358406)">Demostración de Pitágoras: (a+b)² = c² + 4(½ab)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pbd9feb2cd2">
+   <rect x="7.2" y="24.524206" width="278.091601" height="209.788401"/>
+  </clipPath>
+  <clipPath id="p8510c58148">
+   <rect x="331.193348" y="21.358406" width="211.521702" height="216.12"/>
+  </clipPath>
+ </defs>
+</svg>

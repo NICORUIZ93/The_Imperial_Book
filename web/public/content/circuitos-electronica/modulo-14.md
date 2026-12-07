@@ -1,129 +1,149 @@
-# Módulo 14: Amplificadores operacionales ideales y controladores analógicos P/PI/PD
+# Módulo 14: Senoides y fasores
 
-Aplicarás las dos reglas de oro del Op-Amp ideal, resolverás el problema real con carga \(R_L = 25\,\text{k}\Omega\) y construirás bloques PID analógicos.
+**Vienes de:** [Circuitos, módulo 13](/curso/circuitos-electronica/13) — ya dominas respuestas transitorias en el tiempo.
+**Necesitas:** Fórmula de Euler y números complejos ([Matemáticas Base, módulo 10](/curso/matematicas-base/10)) y derivadas de senoides ([Cálculo, módulo 3](/curso/calculo/3)).
+**Al terminar podrás:**
+- Justificar por qué la representación fasorial \(v(t) = \operatorname{Re}\{\mathbf{V} e^{j\omega t}\}\) convierte derivadas en multiplicaciones por \(j\omega\).
+- Deducir las impedancias complejas \(Z_R = R\), \(Z_L = j\omega L\) y \(Z_C = \frac{1}{j\omega C} = -j\frac{1}{\omega C}\).
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Por qué funcionan los fasores: Euler y Re{V e^(jωt)} · Integración · 30 min
 
-Con **realimentación negativa** y sin saturar, un Op-Amp ideal cumple dos reglas exactas: (1) **cortocircuito virtual** entre entradas (\(v_- = v_+\)) y (2) **corrientes de entrada nulas** (\(i_- = i_+ = 0\)). La corriente de **salida** \(I_o\) NO es nula: se halla aplicando LKC en el nodo de salida.
-
-\[
-v_- = v_+, \quad i_- = i_+ = 0, \qquad A_{v,\text{inv}} = -\frac{R_f}{R_{\text{in}}}, \qquad A_{v,\text{no-inv}} = 1 + \frac{R_f}{R_1}
-\]
-
-![Esquema de Op-Amp ideal inversor con carga RL de 25 kΩ](/content/figures/circuitos/m14-opamp-inversor-carga.svg)
-
-[Simulador interactivo: Op-Amp Inversor y Saturación ±12 V (Pestaña 2)](/visuals/temas/ingenieria/electronica-lab.html)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Problema real — Op-Amp ideal inversor con carga \(R_L = 25\,\text{k}\Omega\)
-
-Del circuito de la imagen (\(V_i = 1\,\text{V}\), \(R_{\text{in}} = 10\,\text{k}\Omega\), \(R_f = 100\,\text{k}\Omega\), \(R_L = 25\,\text{k}\Omega\)), halla \(I\), \(V_o\), \(I_L\) y la corriente de salida \(I_o\).
-
-![Problema real — Op-Amp ideal inversor con carga \(R_L = 25\,\text{k}\Omega\)](/content/figures/parciales/opamp-inversor-carga.png)
-
-**Desarrollo paso a paso:**
+En estado estacionario senoidal (cuando todas las fuentes tienen la misma frecuencia \(\omega\)), cada voltaje \(v(t) = V_m\cos(\omega t + \phi)\) es, por la fórmula de Euler, la parte real de una exponencial compleja:
 
 \[
-\begin{aligned}
-\text{1) Tierra virtual: } v_p &= 0\,\text{V} \implies v_n = 0\,\text{V} \\
-\text{2) Corriente de entrada y realimentación: } I &= \frac{V_i - v_n}{10\,\text{k}\Omega} = \frac{1 - 0}{10\,\text{k}\Omega} = 0.1\,\text{mA} \\
-\text{3) Voltaje de salida: } V_o &= -\frac{R_f}{R_{\text{in}}}V_i = -\frac{100\,\text{k}}{10\,\text{k}}(1\,\text{V}) = \mathbf{-10\,\text{V}} \\
-\text{4) Corriente en la carga: } |I_L| &= \frac{|V_o|}{R_L} = \frac{10\,\text{V}}{25\,\text{k}\Omega} = \mathbf{0.4\,\text{mA}} \;(\text{subiendo desde tierra}) \\
-\text{5) LKC en el nodo de salida: } I_o &= I + |I_L| = 0.1\,\text{mA} + 0.4\,\text{mA} = \mathbf{0.5\,\text{mA}}
-\end{aligned}
+v(t) = \operatorname{Re}\!\left\{\underbrace{V_m e^{j\phi}}_{\mathbf{V}}\,e^{j\omega t}\right\}
 \]
 
-#### Ejemplo 2: Controlador analógico PI con Op-Amp (puente a Control 1)
-
-Un Op-Amp inversor tiene \(R_{\text{in}} = 10\,\text{k}\Omega\) y en la realimentación \(R_f = 50\,\text{k}\Omega\) en serie con \(C = 2\,\mu\text{F}\). Halla \(H(s) = V_o(s)/V_i(s)\).
-
-**Desarrollo paso a paso:**
+Al complejo \(\mathbf{V} = V_m \angle \phi\) (que guarda amplitud y fase, sin el tiempo) lo llamamos **fasor**. Su gran poder aparece al derivar respecto al tiempo:
 
 \[
-\begin{aligned}
-Z_f(s) &= R_f + \frac{1}{sC} \implies H(s) = -\frac{Z_f(s)}{R_{\text{in}}} = -\left(\frac{R_f}{R_{\text{in}}} + \frac{1}{R_{\text{in}} C s}\right) \\
-H(s) &= -\left(5 + \frac{1}{(10^4)(2\times 10^{-6}) s}\right) = -\left(5 + \frac{50}{s}\right) \;\left(K_p = 5,\; K_i = 50\right)
-\end{aligned}
+\frac{d}{dt}\bigl(\mathbf{V} e^{j\omega t}\bigr) = \boxed{\,j\omega\,\mathbf{V}\,e^{j\omega t}\,}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+¡Derivar en el tiempo equivale simplemente a **multiplicar por \(j\omega\)** en el dominio fasorial!
 
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+### Tema 2: Impedancias de R, L y C deducidas · Integración · 30 min
+
+Aplicando la regla \(\frac{d}{dt} \leftrightarrow j\omega\) a las leyes de cada elemento:
+- **Resistor:** \(v = R i \implies \mathbf{V} = R\mathbf{I} \implies \boxed{\,Z_R = R\,}\).
+- **Inductor:** \(v = L\frac{di}{dt} \implies \mathbf{V} = j\omega L\,\mathbf{I} \implies \boxed{\,Z_L = j\omega L\,}\) (el voltaje adelanta \(90^\circ\) a la corriente).
+- **Capacitor:** \(i = C\frac{dv}{dt} \implies \mathbf{I} = j\omega C\,\mathbf{V} \implies \boxed{\,Z_C = \frac{1}{j\omega C} = -j\frac{1}{\omega C}\,}\) (la corriente adelanta \(90^\circ\)).
+
+![Circuito RLC en dominio fasorial y diagrama de impedancia](/content/figures/circuitos/c14-fasor-rlc.svg)
+
+![Diagrama de impedancia Z = R + jX](/content/figures/circuitos/c14-diagrama-z.svg)
+
+### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Calcula \(V_o\) de un inversor con \(R_{\text{in}} = 2\,\text{k}\Omega\), \(R_f = 20\,\text{k}\Omega\) y \(V_i = 0.4\,\text{V}\).
+![Impedancia equivalente RLC serie](/content/figures/circuitos/c14-fasor-rlc.svg)
+
+En el circuito de la figura (\(R=3\,\Omega, Z_L=j4\,\Omega, Z_C=-j2\,\Omega\), \(\mathbf{V}_s = 12\angle 0^\circ\,\text{V}\)), halla \(Z_{\text{eq}}\) y el fasor corriente \(\mathbf{I}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_o &= -\frac{20}{2}(0.4) = -4.0\,\text{V}
-\end{aligned}
-\]
+\[Z_{\text{eq}} = 3 + j4 - j2 = 3 + j2 = \sqrt{13}\angle 33.69^\circ\,\Omega, \qquad \mathbf{I} = \frac{12\angle 0^\circ}{3.606\angle 33.69^\circ} = \mathbf{3.328\angle -33.69^\circ\,\text{A}}\]
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Calcula la ganancia de un **no inversor** con \(R_1 = 5\,\text{k}\Omega\) y \(R_f = 20\,\text{k}\Omega\).
+![De dominio temporal a fasor](/content/figures/circuitos/c14-diagrama-z.svg)
+
+Convierte \(v(t) = 20\operatorname{sen}(100t + 30^\circ)\,\text{V}\) a fasor coseno y calcula \(Z_C\) para \(C = 50\,\mu\text{F}\) a \(\omega = 100\,\text{rad/s}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-A_v &= 1 + \frac{20}{5} = +5
-\end{aligned}
-\]
+\(20\operatorname{sen}(\dots) = 20\cos(100t - 60^\circ) \implies \mathbf{V} = \mathbf{20\angle -60^\circ\,\text{V}}\). \(Z_C = -j\frac{1}{100(50\times 10^{-6})} = \mathbf{-j200\,\Omega}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-En un sumador inversor con \(R_f = 10\,\text{k}\Omega\), \(R_1 = 5\,\text{k}\Omega\) (\(V_1 = 1\,\text{V}\)) y \(R_2 = 10\,\text{k}\Omega\) (\(V_2 = 3\,\text{V}\)), calcula \(V_o\).
+![Impedancia inductiva](/content/figures/circuitos/c14-fasor-rlc.svg)
+
+Calcula \(Z_L\) de una bobina de \(L = 25\,\text{mH}\) a \(f = 60\,\text{Hz}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_o &= -R_f\left(\frac{V_1}{R_1} + \frac{V_2}{R_2}\right) = -10\,\text{k}\left(\frac{1}{5\,\text{k}} + \frac{3}{10\,\text{k}}\right) = -5\,\text{V}
-\end{aligned}
-\]
+\(\omega = 2\pi(60) = 120\pi \approx 377\,\text{rad/s}\). \(Z_L = j(377)(0.025) \approx \mathbf{j9.425\,\Omega}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-El inversor del Ejercicio 1 se alimenta con \(\pm 12\,\text{V}\) y recibe \(V_i = 2\,\text{V}\). ¿Cuál es la salida real?
+![Paralelo de impedancias](/content/figures/circuitos/c14-diagrama-z.svg)
+
+Calcula la impedancia equivalente de \(R = 4\,\Omega\) en paralelo con \(Z_C = -j4\,\Omega\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_{o,\text{teórico}} &= -10(2) = -20\,\text{V} \implies \text{se satura en } V_o \approx -12\,\text{V}
-\end{aligned}
-\]
+\[Z_{\text{eq}} = \frac{4(-j4)}{4 - j4} = \frac{-j16(4+j4)}{32} = \mathbf{2 - j2 = 2.828\angle -45^\circ\,\Omega}\]
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-Si al Op-Amp del Problema Real le cambias la carga a \(R_L = 5\,\text{k}\Omega\), calcula la nueva corriente total de salida \(I_o\).
+![Divisor de voltaje en AC](/content/figures/circuitos/c14-fasor-rlc.svg)
+
+Si \(\mathbf{V}_s = 10\angle 0^\circ\,\text{V}\) alimenta \(R = 10\,\Omega\) en serie con \(Z_C = -j10\,\Omega\), halla \(\mathbf{V}_C\) y \(v_C(t)\) (a \(\omega = 500\,\text{rad/s}\)).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-|I_L| &= \frac{10\,\text{V}}{5\,\text{k}\Omega} = 2.0\,\text{mA} \implies I_o = 0.1 + 2.0 = 2.1\,\text{mA}
-\end{aligned}
-\]
+\[\mathbf{V}_C = 10\angle 0^\circ\frac{-j10}{10 - j10} = 10\frac{10\angle -90^\circ}{10\sqrt{2}\angle -45^\circ} = \mathbf{7.071\angle -45^\circ\,\text{V}}\]\nEn el tiempo: \(v_C(t) = \mathbf{7.071\cos(500t - 45^\circ)\,\text{V}}\).
 
 </details>
 
-**Referencia de estudio:** Coughlin & Driscoll, *Amplificadores Operacionales* (5ª ed.), Caps. 1–3; Sergio Franco, Cap. 1–2.
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Resonancia serie en fasores](/content/figures/circuitos/c14-fasor-rlc.svg)
+
+¿A qué frecuencia \(\omega_0\) se cancelan \(Z_L\) y \(Z_C\) en serie si \(L = 10\,\text{mH}\) y \(C = 10\,\mu\text{F}\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Cuando \(\omega_0 L = \frac{1}{\omega_0 C} \implies \omega_0 = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{10^{-7}}} \approx \mathbf{3162.3\,\text{rad/s}}\).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Admitancia equivalente](/content/figures/circuitos/c14-diagrama-z.svg)
+
+Calcula la admitancia \(Y = 1/Z\) de \(Z = 6 + j8\,\Omega\) y exprésala como conductancia + susceptancia \(G + jB\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[Y = \frac{1}{6 + j8} = \frac{6 - j8}{100} = \mathbf{0.06 - j0.08\,\text{S}}\]
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Respuesta estacionaria temporal](/content/figures/circuitos/c14-fasor-rlc.svg)
+
+Una fuente \(i_s(t) = 5\cos(200t + 15^\circ)\,\text{A}\) entra a un paralelo de \(R = 10\,\Omega\) y \(Z_L = j10\,\Omega\). Halla \(v(t)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(Z_{\text{eq}} = \frac{10(j10)}{10 + j10} = 5 + j5 = 7.071\angle 45^\circ\,\Omega\).\n\(\mathbf{V} = (5\angle 15^\circ)(7.071\angle 45^\circ) = 35.36\angle 60^\circ\,\text{V}\). Luego \(v(t) = \mathbf{35.36\cos(200t + 60^\circ)\,\text{V}}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Elemento | Impedancia | Dónde se dedujo |
+|---|---|---|
+| \(R, L, C\) | \(Z_R = R,\; Z_L = j\omega L,\; Z_C = \frac{1}{j\omega C}\) | Tema 2 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 9.

@@ -1,114 +1,157 @@
-# Módulo 12: Matrices, determinantes, regla de Cramer y matriz inversa
+# Módulo 12: Gauss-Jordan y matriz inversa
 
-Operarás matrices, calcularás determinantes e inversas \(A^{-1}\) para dominar el lenguaje matricial del espacio de estados.
+**Vienes de:** [Matemáticas Base, módulo 11](/curso/matematicas-base/11) — ya manejas matrices y determinantes.
+**Necesitas:** Matrices y sistemas lineales ([Módulo 11](/curso/matematicas-base/11)).
+**Al terminar podrás:**
+- Transformar cualquier matriz aumentada \([A \mid \mathbf{b}]\) a forma escalonada reducida mediante Gauss-Jordan.
+- Calcular la matriz inversa \(A^{-1}\) por Gauss-Jordan y mediante la fórmula cerrada 2×2.
+- Diagnosticar sistemas sin solución o con infinitas soluciones.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Operaciones elementales de fila y forma escalonada · Básico · 25 min
 
-En el producto \(AB\), la entrada \((i,j)\) es el producto punto de la fila \(i\) de \(A\) con la columna \(j\) de \(B\) (en general \(AB \neq BA\)). Una matriz cuadrada tiene inversa \(A^{-1}\) si y solo si \(\det(A) \neq 0\).
+#### Idea intuitiva
+Las tres operaciones elementales de fila (intercambiar dos filas, multiplicar una fila por \(k \neq 0\) y sumar a una fila un múltiplo de otra) **no alteran el conjunto de soluciones** de un sistema lineal, porque equivalen a las operaciones válidas de ecuaciones del [Módulo 4](/curso/matematicas-base/4).
 
-\[
-A = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \implies \det(A) = ad - bc, \qquad A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}
-\]
+### Tema 2: Eliminación de Gauss-Jordan paso a paso · Intermedio · 35 min
 
-![Transformaciones lineales y determinante](/content/figures/matematicas/recta-y-parabola.svg)
+#### Ejemplo resuelto 2.1: Sistema 3×3 por Gauss-Jordan
+Resuelve \(\begin{cases} x + y + z = 6 \\ 2x - y + z = 3 \\ x + 2y - z = 2 \end{cases}\).
 
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Inversa \(2\times 2\) y verificación \(A A^{-1} = I\)
-
-Halla la inversa de \(A = \begin{pmatrix} 4 & 1 \\ 2 & 1 \end{pmatrix}\).
-
-\[
-\begin{aligned}
-\det(A) &= 4(1) - 1(2) = 2 \\ A^{-1} &= \frac{1}{2}\begin{pmatrix} 1 & -1 \\ -2 & 4 \end{pmatrix} = \begin{pmatrix} 0.5 & -0.5 \\ -1 & 2 \end{pmatrix}
-\end{aligned}
-\]
-
-#### Ejemplo 2: Matriz característica \(sI - A\) (puente directo al Ogata)
-
-Para \(A = \begin{pmatrix} 0 & 1 \\ -2 & -3 \end{pmatrix}\), calcula \(\det(sI - A)\).
+**Solución paso a paso:**
 
 \[
 \begin{aligned}
-sI - A &= \begin{pmatrix} s & -1 \\ 2 & s + 3 \end{pmatrix} \implies \det(sI - A) = s(s+3) + 2 = s^2 + 3s + 2
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 2 & -1 & 1 & 3 \\ 1 & 2 & -1 & 2 \end{array}\right)
+&\xrightarrow{F_2 - 2F_1,\; F_3 - F_1}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & -3 & -1 & -9 \\ 0 & 1 & -2 & -4 \end{array}\right) \\
+&\xrightarrow{F_2 \leftrightarrow F_3}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & 1 & -2 & -4 \\ 0 & -3 & -1 & -9 \end{array}\right) \\
+&\xrightarrow{F_3 + 3F_2}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & 1 & -2 & -4 \\ 0 & 0 & -7 & -21 \end{array}\right)
+\xrightarrow{-F_3/7}
+\left(\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & 1 & -2 & -4 \\ 0 & 0 & 1 & 3 \end{array}\right) \\
+&\xrightarrow{F_2+2F_3,\; F_1-F_3,\; F_1-F_2}
+\left(\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 0 & 1 & 0 & 2 \\ 0 & 0 & 1 & 3 \end{array}\right) \implies \mathbf{(x, y, z) = (1, 2, 3)}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 3: Matriz inversa por Gauss-Jordan y fórmula 2×2 · Intermedio · 35 min
 
-#### Ejercicio 1 (Nivel 1 · Básico)
+#### De dónde sale \(A^{-1}\)
+La inversa \(A^{-1}\) cumple \(A A^{-1} = I\) (existe si y solo si \(\det(A) \neq 0\)). Si aplicamos operaciones de fila a \([A \mid I]\) hasta convertir \(A\) en \(I\), la parte derecha se transforma automáticamente en \(A^{-1}\). Para \(2\times 2\), comprobando el producto se verifica:
 
-Calcula \(\det\begin{pmatrix} 5 & 2 \\ 3 & 4 \end{pmatrix}\).
+\[
+\boxed{\,A = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \implies A^{-1} = \frac{1}{ad - bc} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}\,}
+\]
+
+### Tema 4: Sistemas sin solución o con infinitas soluciones · Intermedio · 25 min
+
+Si al escalonar aparece una fila \([0 \; 0 \; 0 \mid k]\) con \(k \neq 0\), es \(0 = k\): **sistema incompatible (sin solución)**. Si aparece una fila toda de ceros \([0 \; 0 \; 0 \mid 0]\) y quedan menos pivotes que incógnitas, hay variables libres: **infinitas soluciones**.
+
+### Tema 5: Ejercicios propuestos · Aplicación · 60 min
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-20 - 6 = 14
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 2 (Nivel 1 · Básico)
 
-Multiplica \(\begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 3 \\ 4 \end{pmatrix}\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\begin{pmatrix} 11 \\ 4 \end{pmatrix}
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Halla \(A^{-1}\) para \(A = \begin{pmatrix} 3 & 2 \\ 1 & 4 \end{pmatrix}\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\det(A) = 10 \implies A^{-1} = \begin{pmatrix} 0.4 & -0.2 \\ -0.1 & 0.3 \end{pmatrix}
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
 
-¿Tiene inversa \(B = \begin{pmatrix} 2 & 4 \\ 1 & 2 \end{pmatrix}\)?
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\det(B) = 4 - 4 = 0 \implies \text{No (matriz singular)}
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Usa regla de Cramer para hallar \(x\) en \(3x + 2y = 12\), \(x + 4y = 14\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-x = \frac{\det\begin{pmatrix}12&2\\14&4\end{pmatrix}}{\det\begin{pmatrix}3&2\\1&4\end{pmatrix}} = \frac{48 - 28}{10} = 2
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-**Referencia de estudio:** Lay, *Álgebra Lineal* (4ª ed.), Caps. 2–3.
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \([A \mid I] \to [I \mid A^{-1}]\) | Cálculo universal de la inversa | Tema 3 |
+| \(A^{-1} = \frac{1}{ad-bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}\) | Inversa cerrada 2×2 | Tema 3 |
+
+## Bibliografía
+- Lay, D. *Álgebra lineal y sus aplicaciones*, Pearson, Cap. 1–2.

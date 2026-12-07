@@ -1,114 +1,197 @@
-# Módulo 5: Geometría analítica: rectas, pendientes, parábolas y circunferencias
+# Módulo 5: Ecuaciones cuadráticas: completar el cuadrado y fórmula general
 
-Leerás e interpretarás rectas (como las rectas de carga DC), vértices de parábolas y circunferencias en el plano cartesiano.
+**Vienes de:** [Matemáticas Base, módulo 4](/curso/matematicas-base/4) — ya resuelves ecuaciones y sistemas lineales.
+**Necesitas:** Productos notables ([Módulo 1](/curso/matematicas-base/1)) y factorización ([Módulo 2](/curso/matematicas-base/2)).
+**Al terminar podrás:**
+- Resolver ecuaciones cuadráticas por factorización usando la propiedad del producto cero.
+- Completar el cuadrado geométrica y algebraicamente.
+- Deducir la fórmula general desde cero y clasificar raíces mediante el discriminante.
+- Calcular raíces complejas conjugadas usando la unidad imaginaria \(j\) (base de los polos oscilatorios).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Resolución por factorización · Básico · 25 min
 
-La recta \(y = mx + b\) tiene pendiente \(m = \frac{y_2 - y_1}{x_2 - x_1}\). Dos rectas son perpendiculares si \(m_1 m_2 = -1\). La parábola \(y = ax^2 + bx + c\) tiene su vértice en \(x_v = -\frac{b}{2a}\). Una circunferencia de centro \((h, k)\) y radio \(r\) cumple \((x - h)^2 + (y - k)^2 = r^2\).
+#### Idea intuitiva
+Un producto de dos números reales (o complejos) es cero **si y solo si** al menos uno de los factores es cero: \(A \cdot B = 0 \iff A = 0 \text{ o } B = 0\). Por eso igualamos la cuadrática a cero y factorizamos.
 
-\[
-m = \frac{y_2 - y_1}{x_2 - x_1}, \qquad x_v = -\frac{b}{2a}, \qquad (x - h)^2 + (y - k)^2 = r^2
-\]
+#### Ejemplo resuelto 1.1: Raíces por factorización
+Resuelve \(2s^2 + 5s - 3 = 0\).
 
-![Gráfica de recta con pendiente m y parábola con vértice](/content/figures/matematicas/recta-y-parabola.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Ecuación de una recta de carga DC
-
-Halla la recta que pasa por \((0,\; 5\,\text{mA})\) y \((10\,\text{V},\; 0)\).
-
-\[
-\begin{aligned}
-m &= \frac{0 - 5}{10 - 0} = -0.5\,\text{mA/V} \\ I_C &= -0.5\,V_{CE} + 5 \;(\text{mA})
-\end{aligned}
-\]
-
-#### Ejemplo 2: Máximo de potencia como vértice de parábola
-
-Halla la corriente que maximiza \(P(I) = 12I - 2I^2\).
+**Solución paso a paso:**
 
 \[
 \begin{aligned}
-I_v &= -\frac{12}{2(-2)} = 3\,\text{A} \implies P_{\max} = 12(3) - 2(9) = 18\,\text{W}
+2s^2 + 6s - s - 3 &= 0 && \text{(buscamos producto \(-6\) y suma \(+5\))} \\
+2s(s + 3) - 1(s + 3) &= 0 \\
+(2s - 1)(s + 3) &= 0 \implies \mathbf{s_1 = \frac{1}{2}, \quad s_2 = -3}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 2: Completar el cuadrado (con figura geométrica) · Básico · 35 min
 
-#### Ejercicio 1 (Nivel 1 · Básico)
+#### Idea intuitiva y deducción
+Considera \(x^2 + bx\). Geométricamente, es un cuadrado de área \(x^2\) al que se le pegan dos rectángulos de área \(\frac{b}{2} x\) por dos lados adyacentes. Para completar un cuadrado perfecto de lado \(x + \frac{b}{2}\), falta exactamente el cuadradito de la esquina de área \(\left(\frac{b}{2}\right)^2\):
 
-Halla la pendiente y ecuación de la recta que pasa por \((1, 2)\) y \((4, 11)\).
+![Completar el cuadrado: falta (b/2)² en la esquina](/content/figures/matematicas-base/m05-completar-cuadrado.svg)
+
+\[
+\boxed{\,x^2 + bx = \left(x + \frac{b}{2}\right)^2 - \left(\frac{b}{2}\right)^2\,}
+\]
+
+### Tema 3: Deducción de la fórmula general y el discriminante · Intermedio · 40 min
+
+#### De dónde sale la fórmula general
+Tomamos la ecuación general \(ax^2 + bx + c = 0\) (con \(a \neq 0\)) y completamos el cuadrado paso a paso:
+
+\[
+\begin{aligned}
+x^2 + \frac{b}{a} x + \frac{c}{a} &= 0 && \text{(dividimos todo entre \(a\))} \\
+\left(x + \frac{b}{2a}\right)^2 - \frac{b^2}{4a^2} + \frac{c}{a} &= 0 && \text{(completamos el cuadrado con \(\frac{b}{2a}\))} \\
+\left(x + \frac{b}{2a}\right)^2 &= \frac{b^2 - 4ac}{4a^2} && \text{(despejamos el cuadrado con denominador \(4a^2\))} \\
+x + \frac{b}{2a} &= \pm \frac{\sqrt{b^2 - 4ac}}{2a} && \text{(raíz cuadrada a ambos lados)} \\
+\end{aligned}
+\]
+
+\[
+\boxed{\,x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}\,}
+\]
+
+Al radicando \(\Delta = b^2 - 4ac\) lo llamamos **discriminante**:
+- Si \(\Delta > 0\): dos raíces reales distintas.
+- Si \(\Delta = 0\): una raíz real repetida \(x = -b/(2a)\).
+- Si \(\Delta < 0\): dos raíces complejas conjugadas.
+
+### Tema 4: Raíces complejas: cuando el discriminante es negativo · Intermedio · 35 min
+
+#### Idea intuitiva
+Ningún número real elevado al cuadrado da negativo. Para resolver ecuaciones como \(s^2 + 1 = 0\), definimos la **unidad imaginaria** \(j\) (en matemáticas suele escribirse \(i\); en ingeniería eléctrica y control usamos \(j\) para no confundirla con la corriente \(i\)) tal que:
+
+\[
+\boxed{\,j^2 = -1, \qquad \sqrt{-k} = j\sqrt{k} \quad (k > 0)\,}
+\]
+
+#### Ejemplo resuelto 4.1: Ecuación característica con raíces complejas
+Resuelve \(s^2 + 2s + 5 = 0\) completando el cuadrado y con la fórmula general.
+
+**Solución paso a paso:**
+
+\[
+\begin{aligned}
+(s + 1)^2 - 1 + 5 &= 0 && \text{(completamos el cuadrado de \(s^2+2s\))} \\
+(s + 1)^2 &= -4 \\
+s + 1 &= \pm \sqrt{-4} = \pm j2 \implies \mathbf{s = -1 \pm j2}
+\end{aligned}
+\]
+
+**Comprobación:** Con fórmula general: \(s = \frac{-2 \pm \sqrt{4 - 20}}{2} = \frac{-2 \pm \sqrt{-16}}{2} = -1 \pm j2\). Además, \((-1+j2)^2 + 2(-1+j2) + 5 = (1 - j4 - 4) - 2 + j4 + 5 = 0\).
+
+#### Errores frecuentes
+- Escribir \(\sqrt{-4} = -2\) en vez de \(j2\).
+- Olvidar que \(j^2 = -1\) al comprobar la solución.
+
+### Tema 5: Ejercicios propuestos · Aplicación · 60 min
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-m = \frac{11-2}{4-1} = 3 \implies y - 2 = 3(x - 1) \implies y = 3x - 1
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 2 (Nivel 1 · Básico)
 
-Halla el vértice de \(y = x^2 - 6x + 5\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-x_v = 3, \quad y_v = 9 - 18 + 5 = -4 \implies (3, -4)
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Escribe la recta perpendicular a \(y = 2x + 1\) que pasa por \((0, 3)\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-m_2 = -\frac{1}{2} \implies y = -\frac{1}{2}x + 3
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
 
-Identifica centro y radio de \((x + 2)^2 + (y - 3)^2 = 16\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{Centro } (-2, 3), \qquad r = \sqrt{16} = 4
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Halla los puntos de intersección entre la parábola \(y = x^2\) y la recta \(y = 2x + 3\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-x^2 - 2x - 3 = (x - 3)(x + 1) = 0 \implies (3, 9) \text{ y } (-1, 1)
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-**Referencia de estudio:** Stewart, *Precálculo* (7ª ed.), Cap. 1.10 y 3.1.
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(x^2 + bx = (x+b/2)^2 - (b/2)^2\) | Completar el cuadrado | Tema 2 |
+| \(x = \frac{-b \pm \sqrt{b^2 - 4ac}{2a}\) | Fórmula general cuadrática | Tema 3 |
+
+## Bibliografía
+- Sullivan, M. *Álgebra y Trigonometría*, Pearson, Cap. 1.2–1.3.

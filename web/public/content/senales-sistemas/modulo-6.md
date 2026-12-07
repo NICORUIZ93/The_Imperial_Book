@@ -1,114 +1,100 @@
-# Módulo 6: Transformada Z, estabilidad en el círculo unitario y filtros digitales
+# Módulo 6: Propiedades de la transformada de Laplace
 
-Analizarás sistemas discretos con \(z^{-1}\), verificarás estabilidad en \(|z| < 1\) y diseñarás filtros digitales para PLC/MCU.
+**Vienes de:** [Señales y Sistemas, módulo 5](/curso/senales-sistemas/5).
+**Necesitas:** Integración por partes ([Cálculo, módulo 7](/curso/calculo/7)).
+**Al terminar podrás:**
+- Demostrar las propiedades de desplazamiento en \(s\), desplazamiento en \(t\) y **transformada de la derivada** (incluyendo condiciones iniciales).
+- Aplicar los teoremas del valor inicial y valor final.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Propiedades demostradas (derivada, integral, desplazamiento y valor final) · Aplicación · 45 min
 
-En tiempo discreto, \(z^{-1}\) representa un **retardo de 1 muestra**. El mapeo \(z = e^{sT}\) transforma el semiplano izquierdo estable de Laplace en el **interior del círculo unitario** \(|z| < 1\): un sistema discreto causal es estable si y solo si todos sus polos cumplen \(|p_i| < 1\).
-
-\[
-z = e^{sT}, \qquad |p_i| < 1 \;(\text{estabilidad}), \qquad y[n] = \alpha x[n] + (1 - \alpha)y[n - 1] \iff H(z) = \frac{\alpha z}{z - (1 - \alpha)}
-\]
-
-![Mapeo del semiplano izquierdo s al círculo unitario z](/content/figures/senales/plano-s-a-plano-z.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Estabilidad del filtro exponencial en un PLC
-
-Para \(y[n] = 0.25\,x[n] + 0.75\,y[n-1]\), halla \(H(z)\), su polo y su ganancia DC (\(z = 1\)).
+1. **Desplazamiento en \(s\):** \(\int_0^\infty e^{-at}f(t)e^{-st}\,dt = \int_0^\infty f(t)e^{-(s+a)t}\,dt = \boxed{\,F(s + a)\,}\).
+2. **Desplazamiento en \(t\) (retardo):** con \(u = t - T\), \(\int_T^\infty f(t - T)e^{-st}\,dt = \boxed{\,e^{-sT} F(s)\,}\).
+3. **Transformada de la derivada (demostrada por partes):** tomando \(u = e^{-st}\) (\(du = -s e^{-st}dt\)) y \(dv = f'(t)dt\) (\(v = f(t)\)):
 
 \[
 \begin{aligned}
-H(z) &= \frac{0.25}{1 - 0.75 z^{-1}} = \frac{0.25 z}{z - 0.75} \\ \text{Polo: } z &= 0.75 \;(|0.75| < 1 \implies \text{estable}); \qquad H(1) = \frac{0.25}{0.25} = 1
+\mathcal{L}\{f'(t)\} &= \Bigl[e^{-st} f(t)\Bigr]_{0^-}^\infty - \int_{0^-}^\infty f(t)(-s e^{-st})\,dt = \boxed{\,s F(s) - f(0^-)\,}
 \end{aligned}
 \]
 
-#### Ejemplo 2: Filtro FIR promedio móvil de 2 muestras
-
-Halla \(H(z)\) y polos de \(y[n] = 0.5x[n] + 0.5x[n-1]\).
+Aplicándolo dos veces: \(\boxed{\,\mathcal{L}\{f''(t)\} = s^2 F(s) - s f(0^-) - f'(0^-)\,}\).
+4. **Transformada de la integral:** \(\mathcal{L}\left\{\int_0^t f(\tau)d\tau\right\} = \boxed{\,\frac{F(s)}{s}\,}\).
+5. **Teoremas del valor inicial y final:** tomando \(s \to \infty\) en \(sF(s) - f(0^-) = \int_0^\infty f'(t)e^{-st}dt \to 0\):
 
 \[
-\begin{aligned}
-H(z) &= 0.5 + 0.5z^{-1} = \frac{0.5(z + 1)}{z} \implies \text{polo único en } z = 0 \;(\text{siempre estable})
-\end{aligned}
+\boxed{\,f(0^+) = \lim_{s\to\infty} s F(s), \qquad f(\infty) = \lim_{s\to 0} s F(s) \quad (\text{si los polos de } sF(s) \text{ tienen Re} < 0)\,}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-¿Es estable \(H(z) = \frac{z}{z - 0.6}\)? ¿Y \(\frac{z}{z + 1.2}\)?
+![Desplazamiento en s](/content/figures/senales/s07-plano-s.svg)
+
+Calcula \(\mathcal{L}\{e^{-3t}\cos(4t)\}\) y \(\mathcal{L}\{t^2 e^{-2t}\}\) usando desplazamiento en \(s\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-|0.6| < 1 \;(\text{estable}); \qquad |-1.2| > 1 \;(\text{inestable})
-\end{aligned}
-\]
+1. \(\mathbf{\frac{s + 3}{(s + 3)^2 + 16}}\).\n2. Como \(\mathcal{L}\{t^2\} = 2/s^3\): \(\mathbf{\frac{2}{(s + 2)^3}}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿A qué punto del plano \(z\) mapea el origen \(s = 0\) bajo \(z = e^{sT}\)?
+![Retardo en el tiempo](/content/figures/senales/s07-plano-s.svg)
+
+Calcula \(\mathcal{L}\{5(t - 3)u(t - 3)\}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-z = e^0 = 1
-\end{aligned}
-\]
+Con \(T = 3\) y \(f(t) = 5t\): \(\mathbf{\frac{5 e^{-3s}}{s^2}}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-Mapea el polo continuo \(s = -2\) muestreado a \(T = 0.1\,\text{s}\) al plano \(z\).
+![Teorema del valor final](/content/figures/senales/s07-plano-s.svg)
+
+Halla \(y(\infty)\) y \(y(0^+)\) para \(Y(s) = \dfrac{10(s + 2)}{s(s + 1)(s + 5)}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-z = e^{-2(0.1)} = e^{-0.2} \approx 0.8187 \;(|z| < 1)
-\end{aligned}
-\]
+Polos de \(sY(s)\) en \(-1, -5\) (todos estables):\n\(y(\infty) = \lim_{s\to 0} s Y(s) = \frac{10(2)}{1(5)} = \mathbf{4}\); \(y(0^+) = \lim_{s\to\infty} sY(s) = \mathbf{0}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Escribe la ecuación en diferencias de \(H(z) = \frac{0.2}{1 - 0.8 z^{-1}}\).
+![Peligro del teorema del valor final](/content/figures/senales/s07-plano-s.svg)
+
+¿Por qué NO puedes aplicar el teorema del valor final a \(F(s) = \dfrac{1}{s^2 + 4}\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-y[n] = 0.8\,y[n-1] + 0.2\,x[n]
-\end{aligned}
-\]
+Porque tiene polos en \(s = \pm j2\) (sobre el eje imaginario): \(\cos\)/\(\operatorname{sen}(2t)\) oscila y no tiene límite en \(t\to\infty\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 3 · Examen)
 
-Determina el rango de \(a\) real para que \(y[n] = a\,y[n-1] + x[n]\) sea estable.
+![Derivada de f(t) en s](/content/figures/senales/s07-plano-s.svg)
+
+Transforma la EDO \(y'' + 5y' + 6y = 12u(t)\) con \(y(0^-) = 1, y'(0^-) = 2\) al dominio \(s\) y despeja \(Y(s)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-|a| < 1 \iff -1 < a < 1
-\end{aligned}
-\]
+\([s^2 Y - s - 2] + 5[sY - 1] + 6Y = \frac{12}{s} \implies (s^2+5s+6)Y(s) = s + 7 + \frac{12}{s} \implies \mathbf{Y(s) = \frac{s^2 + 7s + 12}{s(s+2)(s+3)}}\).
 
 </details>
 
-**Referencia de estudio:** Hsu, Cap. 4; Ogata, *Control en Tiempo Discreto*, Cap. 2.
+## Resumen de fórmulas
+\(\mathcal{L}\{f'(t)\} = sF(s) - f(0^-)\), \(\mathcal{L}\{e^{-at}f(t)\} = F(s+a)\), \(f(\infty) = \lim_{s\to 0} sF(s)\).
+
+## Bibliografía
+- Ogata, K. *Ingeniería de control moderna*, Pearson, Cap. 2.2–2.3.

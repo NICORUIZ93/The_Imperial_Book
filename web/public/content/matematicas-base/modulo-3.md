@@ -1,119 +1,216 @@
-# Módulo 3: Despejes de fórmulas, ecuaciones racionales y exponentes fraccionarios
+# Módulo 3: Ecuaciones lineales y despeje de fórmulas
 
-Despejarás cualquier variable en ecuaciones físicas o de control y resolverás ecuaciones con raíces, incluyendo el problema real \((x+1)^{2/3} = x^2\).
+**Vienes de:** [Matemáticas Base, módulo 2](/curso/matematicas-base/2) — ya factorizas y simplificas fracciones algebraicas.
+**Necesitas:** Fracciones algebraicas y leyes de los exponentes.
+**Al terminar podrás:**
+- Resolver ecuaciones lineales con paréntesis y denominadores sin errores de signo.
+- Despejar cualquier variable de fórmulas físicas y eléctricas.
+- Resolver ecuaciones con radicales y exponentes verificando soluciones extrañas.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Qué es una ecuación y por qué las operaciones inversas la conservan · Básico · 25 min
 
-Para despejar una incógnita: elimina denominadores multiplicando por el MCD, agrupa los términos con la incógnita en un solo lado, saca **factor común** y divide. Si elevas ambos lados a una potencia par para quitar raíces, comprueba siempre las soluciones obtenidas en la ecuación original para descartar soluciones extrañas.
+#### Idea intuitiva
+Una ecuación \(A = B\) es una balanza equilibrada: ambos lados representan el mismo número. Si aplicas exactamente la misma operación reversible a ambos lados (sumar o restar lo mismo, multiplicar o dividir por un número distinto de cero), la balanza permanece en equilibrio y el conjunto de soluciones no cambia.
 
-\[
-T = \frac{G}{1 + GH} \iff G = \frac{T}{1 - TH}, \qquad (x+1)^{2/3} = x^2 \iff (x+1)^2 = x^6
-\]
+#### Ejemplo resuelto 1.1: Ecuación lineal con fracciones
+Resuelve \(\dfrac{2x - 1}{3} - \dfrac{x + 2}{4} = \dfrac{1}{2}\).
 
-![Intersección de curvas como raíces de una ecuación](/content/figures/matematicas/recta-y-parabola.svg)
+**Planteamiento:** Multiplicamos toda la ecuación por el mínimo común múltiplo de \(3, 4, 2\), que es \(12\), para eliminar todos los denominadores en un solo paso.
 
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Problema real — Ecuación con exponente fraccionario \((x+1)^{2/3} = x^2\)
-
-Encuentra las soluciones reales de la ecuación mostrada en la captura.
-
-![Problema real — Ecuación con exponente fraccionario \((x+1)^{2/3} = x^2\)](/content/figures/parciales/ecuacion-exponente-fraccionario.png)
-
-\[
-\begin{aligned}
-(x + 1)^{2/3} &= x^2 \quad (\text{elevando ambos lados al cubo}) \\
-(x + 1)^2 &= x^6 \implies x^6 - (x + 1)^2 = 0 \\
-\text{Diferencia de cuadrados: } (x^3 - x - 1)(x^3 + x + 1) &= 0 \\
-x^3 - x - 1 = 0 \implies x_1 \approx \mathbf{1.3247}, \qquad x^3 + x + 1 = 0 \implies x_2 \approx \mathbf{-0.6823}
-\end{aligned}
-\]
-
-#### Ejemplo 2: Despeje de una resistencia en paralelo
-
-Despeja \(R_2\) de \(\frac{1}{R_{\text{eq}}} = \frac{1}{R_1} + \frac{1}{R_2}\).
+**Solución paso a paso:**
 
 \[
 \begin{aligned}
-\frac{1}{R_2} &= \frac{1}{R_{\text{eq}}} - \frac{1}{R_1} = \frac{R_1 - R_{\text{eq}}}{R_1 R_{\text{eq}}} \implies R_2 = \frac{R_1 R_{\text{eq}}}{R_1 - R_{\text{eq}}}
+12\left(\frac{2x - 1}{3}\right) - 12\left(\frac{x + 2}{4}\right) &= 12\left(\frac{1}{2}\right) \\
+4(2x - 1) - 3(x + 2) &= 6 && \text{(cuidado con el signo menos delante de \(3(x+2)\))} \\
+8x - 4 - 3x - 6 &= 6 \\
+5x - 10 &= 6 \implies 5x = 16 \implies \mathbf{x = \frac{16}{5} = 3.2}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+**Comprobación:** \(\frac{6.4 - 1}{3} - \frac{3.2 + 2}{4} = 1.8 - 1.3 = 0.5 = \frac{1}{2}\).
 
-#### Ejercicio 1 (Nivel 1 · Básico)
+#### Errores frecuentes
+- Multiplicar solo las fracciones por 12 y olvidar multiplicar los términos enteros.
 
-Despeja \(C\) de la frecuencia de corte \(f_c = \frac{1}{2\pi R C}\).
+### Tema 2: Despeje de fórmulas de física y circuitos · Básico · 35 min
+
+#### Idea intuitiva
+Despejar una variable significa aislarla en un lado de la igualdad deshaciendo las operaciones en orden inverso al que se aplicaron (como quitar capas de una cebolla: primero sumas/restas externas, luego multiplicaciones/divisiones, al final potencias/raíces).
+
+#### Ejemplo resuelto 2.1: Despejar \(L\) de la frecuencia de resonancia
+En un circuito RLC la frecuencia natural en hercios es \(f = \dfrac{1}{2\pi\sqrt{LC}}\). Despeja la inductancia \(L\).
+
+**Planteamiento:** Como \(L\) está dentro de una raíz en el denominador, primero multiplicamos para sacarla del denominador, aislamos la raíz y elevamos al cuadrado.
+
+**Solución paso a paso:**
+
+\[
+\begin{aligned}
+2\pi f \sqrt{LC} &= 1 && \text{(multiplicamos por \(2\pi\sqrt{LC}\))} \\
+\sqrt{LC} &= \frac{1}{2\pi f} && \text{(dividimos entre \(2\pi f\))} \\
+LC &= \frac{1}{4\pi^2 f^2} && \text{(elevamos ambos lados al cuadrado)} \\
+\mathbf{L} &= \mathbf{\frac{1}{4\pi^2 f^2 C}} && \text{(dividimos entre \(C\))}
+\end{aligned}
+\]
+
+**Comprobación:** Si \(f = 1/(2\pi)\,\text{Hz}\) y \(C = 1\,\text{F}\), entonces \(L = \frac{1}{4\pi^2 (1/4\pi^2)(1)} = 1\,\text{H}\).
+
+#### Errores frecuentes
+- Elevar al cuadrado término a término una suma: \((a+b)^2 \neq a^2 + b^2\).
+
+### Tema 3: Ecuaciones con radicales y exponentes fraccionarios · Intermedio · 40 min
+
+#### Idea intuitiva
+Al elevar ambos lados de una ecuación al cuadrado (o a una potencia par), la operación **no es reversible**: \(a = b \implies a^2 = b^2\), pero \((-3)^2 = 3^2\) aunque \(-3 \neq 3\). Por eso, toda ecuación con radicales exige **comprobar** cada raíz encontrada en la ecuación original para descartar **soluciones extrañas**.
+
+#### Ejemplo resuelto 3.1: Captura real — Ecuación engañosa \((x + 1)^2 = x^2\)
+Resuelve la ecuación de la captura para hallar \(x\):
+
+![Problema real: Be careful (x+1)² = x²](/content/figures/parciales/ecuacion-exponente-fraccionario.png)
+
+**Planteamiento:** Un error muy común es "sacar raíz cuadrada" escribiendo \(x + 1 = x\) y concluir que no hay solución. Al sacar raíz cuadrada a ambos lados aparece valor absoluto \(\lvert x + 1\rvert = \lvert x\rvert\), lo cual equivale a expandir el binomio.
+
+**Solución paso a paso:**
+
+\[
+\begin{aligned}
+(x + 1)^2 &= x^2 \\
+x^2 + 2x + 1 &= x^2 && \text{(desarrollamos el binomio al cuadrado)} \\
+2x + 1 &= 0 && \text{(restamos \(x^2\) en ambos lados)} \\
+2x &= -1 \implies \mathbf{x = -\frac{1}{2}}
+\end{aligned}
+\]
+
+**Comprobación:** Lado izquierdo: \((-\frac{1}{2} + 1)^2 = (\frac{1}{2})^2 = \frac{1}{4}\). Lado derecho: \((-\frac{1}{2})^2 = \frac{1}{4}\). ¡Exacto!
+
+#### Ejemplo resuelto 3.2: Ecuación con raíz cuadrada y solución extraña
+Resuelve \(\sqrt{x + 7} = x + 1\).
+
+**Planteamiento:** Aislamos el radical (ya está aislado) y elevamos al cuadrado, recordando comprobar al final.
+
+**Solución paso a paso:**
+
+\[
+\begin{aligned}
+x + 7 &= (x + 1)^2 = x^2 + 2x + 1 \\
+0 &= x^2 + x - 6 = (x + 3)(x - 2) \\
+x_1 &= -3, \qquad x_2 = 2
+\end{aligned}
+\]
+
+**Comprobación:**
+- Para \(x = -3\): \(\sqrt{-3+7} = \sqrt{4} = 2\), pero \(x+1 = -2\) (\(2 \neq -2\) \(\Rightarrow\) **solución extraña, se descarta**).
+- Para \(x = 2\): \(\sqrt{2+7} = 3\) y \(2+1 = 3\). **Respuesta única: \(x = 2\).**
+
+#### Errores frecuentes
+- Olvidar \(\pm\) al extraer raíz cuadrada de una ecuación: \(u^2 = v^2 \iff u = \pm v\).
+- Aceptar soluciones extrañas sin verificar en la ecuación original.
+
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-C = \frac{1}{2\pi R f_c}
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 2 (Nivel 1 · Básico)
 
-Resuelve \(\frac{3}{x - 2} = 5\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-3 = 5(x - 2) = 5x - 10 \implies 5x = 13 \implies x = 2.6
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Resuelve \(\sqrt{2x + 3} = 5\) y comprueba la raíz.
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-2x + 3 = 25 \implies x = 11 \quad (\sqrt{25} = 5 \;\checkmark)
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
 
-Despeja \(G\) de \(T = \frac{G}{1 + G H}\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-T + TGH = G \implies T = G(1 - TH) \implies G = \frac{T}{1 - TH}
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Resuelve \(\sqrt{x + 6} = x\) y descarta la solución extraña.
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-x + 6 = x^2 \implies x^2 - x - 6 = (x - 3)(x + 2) = 0 \\ x = 3 \;(\sqrt{9}=3\;\checkmark), \quad x = -2 \;(\sqrt{4}=2 \neq -2,\;\text{extraña})
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-**Referencia de estudio:** Stewart, *Precálculo* (7ª ed.), Cap. 1.5.
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+## Resumen de fórmulas
+
+| Regla | Significado | Dónde se dedujo |
+|---|---|---|
+| \(A = B \implies A \pm c = B \pm c\) | Conservación de la igualdad | Tema 1 |
+| \(u^2 = v^2 \iff u = \pm v\) | Evitar pérdida o aparición de raíces | Tema 3 |
+
+## Bibliografía
+- Sullivan, M. *Álgebra y Trigonometría*, Pearson, Cap. 1.1 y 1.4.

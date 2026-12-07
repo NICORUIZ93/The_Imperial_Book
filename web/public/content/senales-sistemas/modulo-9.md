@@ -1,104 +1,83 @@
-# Módulo 9: Automatización secuencial estructurada con GRAFCET (IEC 60848)
+# Módulo 9: Series de Fourier
 
-Especificarás máquinas automáticas complejas sin conflictos de estados mediante etapas, transiciones y divergencias O/Y.
+**Vienes de:** [Señales y Sistemas, módulo 8](/curso/senales-sistemas/8).
+**Necesitas:** Integrales trigonométricas ([Cálculo, módulo 6](/curso/calculo/6)).
+**Al terminar podrás:**
+- Deducir los coeficientes \(a_0, a_n, b_n\) de la Serie de Fourier mediante ortogonalidad.
+- Interpretar espectros discretos de amplitud y el fenómeno de Gibbs.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Ortogonalidad y deducción de los coeficientes de Fourier · Integración · 40 min
 
-GRAFCET modela procesos secuenciales respetando la alternancia estricta **Etapa → Transición → Etapa**. La etapa inicial (doble cuadrado) arranca activa. Una transición se franquea cuando su etapa previa está activa **y** su receptividad booleana es verdadera. Usa **divergencia en O** para selección exclusiva de rama y **divergencia en Y** (doble barra) para ramas simultáneas sincronizadas.
-
-\[
-\text{Activar } E_{k+1} \iff E_k \land \text{Receptividad}_k, \qquad \text{Desactivar } E_k \text{ al franquear}
-\]
-
-![Lógica secuencial de enclavamiento y transición industrial](/content/figures/senales/mando-motor-trifasico-ladder.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Ecuaciones de activación de una secuencia lineal de 3 etapas
-
-Plantea las ecuaciones de memoria Set/Reset para \(E_0\) (Reposo) \(\xrightarrow{\text{Marcha}\cdot S_1}\) \(E_1\) (Llenar) \(\xrightarrow{\text{NivelAlto}}\) \(E_2\) (Tapar) \(\xrightarrow{T_{3s}}\) \(E_0\).
+Toda señal periódica \(x(t)\) de periodo \(T\) (\(\omega_0 = 2\pi/T\)) se expresa como suma de armónicos:
 
 \[
-\begin{aligned}
-\text{Set } E_1 &= E_0 \cdot \text{Marcha} \cdot S_1, & \text{Reset } E_1 &= E_2 \\ \text{Set } E_2 &= E_1 \cdot \text{NivelAlto}, & \text{Reset } E_2 &= E_0
-\end{aligned}
+x(t) = a_0 + \sum_{n=1}^{\infty} \bigl(a_n\cos(n\omega_0 t) + b_n\operatorname{sen}(n\omega_0 t)\bigr)
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+¿Cómo se despeja un coeficiente particular \(a_m\)? Multiplicando ambos lados por \(\cos(m\omega_0 t)\) e integrando sobre un periodo completo \(T\): todas las integrales cruzadas de frecuencias distintas dan **cero** (ortogonalidad), y solo sobrevive \(\int_0^T \cos^2(m\omega_0 t)\,dt = \frac{T}{2}\). Así nacen las fórmulas:
+
+\[
+\boxed{\,a_0 = \frac{1}{T}\int_0^T x(t)\,dt, \qquad a_n = \frac{2}{T}\int_0^T x(t)\cos(n\omega_0 t)\,dt, \qquad b_n = \frac{2}{T}\int_0^T x(t)\operatorname{sen}(n\omega_0 t)\,dt\,}
+\]
+
+![Aproximación de onda cuadrada por Serie de Fourier](/content/figures/senales/s09-fourier-cuadrada.svg)
+
+### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-¿Qué símbolo distingue a la etapa inicial en GRAFCET?
+![Componente DC (a₀)](/content/figures/senales/s09-fourier-cuadrada.svg)
+
+Calcula \(a_0\) para un tren de pulsos de periodo \(T = 4\,\text{ms}\) que vale \(12\,\text{V}\) durante \(1\,\text{ms}\) y \(0\,\text{V}\) el resto.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{Un cuadrado con doble borde}
-\end{aligned}
-\]
+\(a_0 = \frac{1}{4}\int_0^1 12\,dt = \mathbf{3\,\text{V}}\) (el promedio temporal).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿Pueden conectarse dos etapas directamente sin transición?
+![Simetría par e impar](/content/figures/senales/s09-fourier-cuadrada.svg)
+
+La onda cuadrada impar de la figura vale \(+1\) en \((0, \pi)\) y \(-1\) en \((-\pi, 0)\). ¿Qué coeficientes valen cero sin integrar?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{No: viola la regla de alternancia etapa–transición}
-\end{aligned}
-\]
+Al ser **impar**, \(a_0 = 0\) y todos los \(\mathbf{a_n = 0}\) (solo hay senos \(b_n\)).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-¿Qué condición debe cumplirse en una convergencia en Y (ramas \(E_3\) y \(E_5\)) para activar \(E_6\)?
+![Coeficientes b_n de la onda cuadrada](/content/figures/senales/s09-fourier-cuadrada.svg)
+
+Calcula \(b_n = \frac{2}{\pi}\int_0^\pi (1)\operatorname{sen}(nt)\,dt\) para la onda cuadrada impar.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-E_3 \land E_5 \land \text{Receptividad}
-\end{aligned}
-\]
+\[b_n = \frac{2}{n\pi}(1 - \cos n\pi) = \begin{cases} \mathbf{\frac{4}{n\pi}} & n\text{ impar} \\ \mathbf{0} & n\text{ par} \end{cases}\]
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 3 · Examen)
 
-En una divergencia en O hacia dos recetas (\(A\) o \(B\)), ¿qué error grave ocurre si ambas receptividades pueden ser ciertas a la vez?
+![Respuesta de un filtro RC a señal periódica](/content/figures/senales/s09-fourier-cuadrada.svg)
+
+La onda cuadrada anterior (\(\omega_0 = 100\,\text{rad/s}\)) entra a un filtro pasa-bajas RC con \(H(j\omega) = \frac{1}{1 + j\omega/100}\). Halla la amplitud de salida del primer armónico (\(n=1\)).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{Se activarían ambas ramas simultáneamente rompiendo la exclusividad}
-\end{aligned}
-\]
+Entrada en \(n=1\): \(b_1 = 4/\pi \approx 1.273\). Ganancia en \(\omega_0 = 100\): \(\lvert H(j100)\rvert = 1/\sqrt{2}\). Salida: \(\mathbf{\frac{4}{\pi\sqrt{2}} \approx 0.900}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+## Resumen de fórmulas
+\(a_0 = \frac{1}{T}\int_0^T x(t)dt\), \(a_n = \frac{2}{T}\int_0^T x(t)\cos(n\omega_0 t)dt\), \(b_n = \frac{2}{T}\int_0^T x(t)\operatorname{sen}(n\omega_0 t)dt\).
 
-Escribe las ecuaciones Set/Reset de la etapa \(E_0\) del Ejemplo 1 incluyendo el pulso de inicialización `FirstScan`.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-\[
-\begin{aligned}
-\text{Set } E_0 = \text{FirstScan} + (E_2 \cdot T_{3s}), \qquad \text{Reset } E_0 = E_1
-\end{aligned}
-\]
-
-</details>
-
-**Referencia de estudio:** *Automatización Industrial*, Cap. 5 (GRAFCET IEC 60848).
+## Bibliografía
+- Oppenheim, A. *Señales y sistemas*, Pearson, Cap. 3.

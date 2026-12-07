@@ -1,325 +1,189 @@
 # Módulo 24: Compensación en el dominio de la frecuencia
 
-En el módulo 19 diseñaste adelantos y atrasos con el lugar de las raíces, a partir de polos deseados. Aquí los diseñas con el diagrama de Bode, a partir de dos números que se leen directamente: la constante de error y el margen de fase. Es el método que pide la unidad 5 del programa de Control I.
+Vas a diseñar adelantos y atrasos con Bode a partir del margen de fase y de \(K_v\), y a medir la robustez con la sensibilidad.
 
-**Al terminar podrás:**
+### Tema 1: Adelanto por margen de fase
 
-- Diseñar un compensador de adelanto que cumpla \(K_v\) y un margen de fase mínimo.
-- Diseñar un compensador de atraso y un atraso-adelanto con el mismo procedimiento.
-- Medir la robustez con el pico de sensibilidad \(M_s\) y elegir el tipo de compensador.
+Forma del adelanto:
 
-## Aprende construyendo
+\[
+\begin{aligned}
+C(s) &= \frac{1+\alpha Ts}{1+Ts}, \qquad \alpha>1
+\end{aligned}
+\]
 
-### Tema 1: Compensador de adelanto por margen de fase · Avanzado · 40 min
+El cero está en \(-1/(\alpha T)\) y el polo en \(-1/T\). La fase máxima ocurre en la media geométrica:
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+\[
+\begin{aligned}
+\omega_m &= \frac{1}{T\sqrt\alpha}, \qquad \sin\phi_{\max}=\frac{\alpha-1}{\alpha+1}
+\end{aligned}
+\]
 
-#### Objetivos
-Al finalizar este tema podrás:
-- Determinar la ganancia \(K\) requerida para cumplir una especificación de error estacionario \(K_v\) y medir el déficit de margen de fase del sistema sin compensar.
-- Calcular los parámetros \(\phi_m\), \(\alpha\), \(\omega_m\) y \(T\) de un compensador de adelanto \(G_c(s) = K_c \dfrac{Ts+1}{\alpha Ts+1}\) (\(0 < \alpha < 1\)) para ubicar el pico de fase justo en la nueva frecuencia de cruce de ganancia.
-- Verificar en simulación la reducción del sobreimpulso \(M_p\) y del tiempo de asentamiento \(t_s\) frente al sistema solo con ganancia.
+**Procedimiento.**
 
-**Problema real:** Un telescopio robótico o un brazo industrial de seguimiento debe perseguir rampas de posición con error mínimo (alta \(K_v\)) y responder rápido sin vibrar al detenerse. Subir la ganancia proporcional reduce el error estacionario, pero destruye el margen de fase y dispara el sobreimpulso por encima del \(60\%\); un compensador de adelanto inyecta fase positiva alrededor del cruce de ganancia para recuperar amortiguamiento y acelerar el lazo.
+1. Calcula el margen de fase actual y el déficit \(\phi_d=\text{MF}_{d}-(\text{MF}_{actual})+5^\circ\) de seguridad.
+2. Despeja \(\alpha=\dfrac{1+\sin\phi_d}{1-\sin\phi_d}\).
+3. Encuentra el nuevo cruce \(\omega_m\) donde \(|G(j\omega_m)|=1/\sqrt\alpha\).
+4. Calcula \(T=\dfrac{1}{\omega_m\sqrt\alpha}\).
+5. Verifica el margen resultante.
 
-**Modelo mental:** Un compensador de adelanto actúa como un «impulsor de fase» localizado en una banda de frecuencias. Su cero está a menor frecuencia que su polo (\(1/T < 1/(\alpha T)\)), lo que genera una joroba positiva de fase cuyo máximo \(\phi_m\) aparece en la media geométrica \(\omega_m = 1/(T\sqrt{\alpha})\). Sin embargo, el adelanto también sube la magnitud en \(10\log_{10}(1/\alpha)\text{ dB}\) en \(\omega_m\), desplazando el cruce de ganancia hacia la derecha donde la planta ya tiene más retardo; por eso elegimos \(\omega_m\) donde \(|KG(j\omega_m)| = \sqrt{\alpha}\) y añadimos \(5^\circ\text{--}12^\circ\) extra de margen.
+**Ejemplo resuelto.** \(G(s)=\dfrac{10}{s(s+1)}\), objetivo \(\text{MF}\ge50^\circ\).
 
-#### CÓMO FUNCIONA
-En la planta \(G(s) = \dfrac{4}{s(s+2)}\), fijar \(K_v = 20\text{ s}^{-1}\) obliga a \(K = 10\), dejando un margen de fase insuficiente (\(18^\circ\)). El adelanto de fase aporta \(\sin\phi_m = \dfrac{1-\alpha}{1+\alpha}\), de donde \(\alpha = \dfrac{1-\sin\phi_m}{1+\sin\phi_m}\). Al colocar \(\omega_m\) exactamente donde \(|KG(j\omega)|\) cae a \(-10\log_{10}(1/\alpha)\text{ dB}\) (equivalente a \(|KG(j\omega_m)| = \sqrt{\alpha}\)), la subida de ganancia del compensador hace que el nuevo cruce de \(0\text{ dB}\) coincida con el máximo de fase \(\phi_m\).
+Cruce actual: \(|G|=1\) en \(\omega=3.084\), fase \(-162^\circ\), MF \(=18^\circ\). Déficit: \(50-18+5=37^\circ\).
 
-![Bode del lazo antes y después del adelanto](content/figures/control-1/adelanto-bode.svg)
+\[
+\begin{aligned}
+\alpha &= \frac{1+\sin37^\circ}{1-\sin37^\circ} = \frac{1.602}{0.398}=4.03 \\
+\omega_m &: \frac{10}{\omega\sqrt{\omega^2+1}}=\frac{1}{\sqrt{4.03}}=0.498 \implies \omega_m=4.43 \\
+T &= \frac{1}{4.43\sqrt{4.03}}=0.112\,\text{s} \\
+C(s) &= \frac{1+0.451s}{1+0.112s}
+\end{aligned}
+\]
 
-</details>
+Fase aportada en \(\omega_m\): \(37^\circ\). Fase de \(G\): \(-90^\circ-\arctan(4.43)=-167.3^\circ\). Total \(-130.3^\circ\): MF \(=49.7^\circ\). \(\checkmark\)
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# adelanto.py
-import numpy as np
-import control as ct
-
-G = ct.tf([4], [1, 2, 0])                # 4/(s(s+2))
-K = 20 / 2                               # Kv = 2K
-KG = K * G
-gm, pm0, w_pc, wc0 = ct.margin(KG)
-print("K =", K)
-print("MF sin compensar =", round(pm0, 1), "grados en wc =", round(wc0, 2))
-```
-
-```python
-extra = 8                                # grados de corrección
-phi_m = 50 - pm0 + extra
-alpha = (1 - np.sin(np.radians(phi_m))) / (1 + np.sin(np.radians(phi_m)))
-# nuevo cruce: donde |KG(jw)| = sqrt(alpha), es decir 40/(w*sqrt(w^2+4)) = sqrt(alpha)
-x = (-4 + np.sqrt(16 + 4 * 1600 / alpha)) / 2
-wm = np.sqrt(x)
-print("phi_m =", round(phi_m, 1), "alpha =", round(alpha, 3))
-print("ganancia del adelanto en wm =", round(10 * np.log10(1 / alpha), 2), "dB")
-print("nuevo cruce wm =", round(wm, 2))
-```
-
-```python
-T = 1 / (wm * np.sqrt(alpha))
-cero, polo, Kc = 1 / T, 1 / (alpha * T), K / alpha
-print("cero =", round(cero, 2), "polo =", round(polo, 2), "Kc =", round(Kc, 1))
-
-Gc = 46.1 * ct.tf([1, 4.27], [1, 19.7])  # valores redondeados
-L = Gc * G
-gm, pm, w_pc, wc = ct.margin(L)
-print("MF compensado =", round(pm, 1), "en wc =", round(wc, 2))
-for nombre, lazo in (("sin", KG), ("con", L)):
-    info = ct.step_info(ct.feedback(lazo, 1))
-    print(nombre, "compensador: Mp =", round(info["Overshoot"], 1), "% ts =", round(info["SettlingTime"], 2), "s")
-```
-
-```text
-cero = 4.27 polo = 19.66 Kc = 46.1
-MF compensado = 52.4 en wc = 9.15
-sin compensador: Mp = 60.3 % ts = 3.69 s
-con compensador: Mp = 19.8 % ts = 0.63 s
-```
-
-> **Trampa común:** Olvidar dividir la ganancia de baja frecuencia \(K\) por \(\alpha\) al escribir el compensador en forma polo-cero \(K_c \dfrac{s + 1/T}{s + 1/(\alpha T)}\). En forma de constantes de tiempo \(K \dfrac{Ts + 1}{\alpha Ts + 1}\) la ganancia DC es \(K\), pero al factorizar \(T\) y \(\alpha T\) aparece \(K_c = K/\alpha\); omitir el factor \(1/\alpha\) reduce \(K_v\) drásticamente y arruina el diseño.
-
-#### Ejercicio verificable 1
-Un compensador de adelanto debe aportar una fase máxima \(\phi_m = 45^\circ\) a la frecuencia \(\omega_m = 10\text{ rad/s}\). Calcula \(\alpha\), el aumento de magnitud en \(\omega_m\) (en \(\text{dB}\)), y las frecuencias exactas del cero \(z = 1/T\) y del polo \(p = 1/(\alpha T)\).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Calculamos \(\alpha = \dfrac{1 - \sin 45^\circ}{1 + \sin 45^\circ} = \dfrac{1 - 0.7071}{1 + 0.7071} \approx 0.1716\).
-2. La ganancia que suma el compensador en \(\omega_m\) es \(10\log_{10}(1/\alpha) = 10\log_{10}(5.828) \approx 7.66\text{ dB}\).
-3. La constante de tiempo es \(T = \dfrac{1}{\omega_m\sqrt{\alpha}} = \dfrac{1}{10\sqrt{0.1716}} \approx 0.2414\text{ s}\).
-4. El cero queda en \(z = 1/T \approx 4.14\text{ rad/s}\) y el polo en \(p = 1/(\alpha T) \approx 24.14\text{ rad/s}\) (comprobación: \(\sqrt{4.14 \times 24.14} = 10\text{ rad/s}\)).
-
-**Respuesta esperada:** \(\alpha \approx 0.172\), ganancia en \(\omega_m \approx 7.66\text{ dB}\), cero en \(4.14\text{ rad/s}\) y polo en \(24.14\text{ rad/s}\).
-
-</details>
-
-</details>
-
-### Tema 2: Compensador de atraso por margen de fase · Avanzado · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Diseñar un compensador de atraso \(G_c(s) = K \dfrac{Ts+1}{\beta Ts+1}\) (\(\beta > 1\)) encontrando la frecuencia \(\omega_1\) donde la planta ya posee el margen de fase deseado más un resguardo de \(5^\circ\text{--}12^\circ\).
-- Ubicar el cero del atraso aproximadamente una década por debajo de \(\omega_1\) para atenuar la magnitud en \(20\log_{10}(\beta)\text{ dB}\) sin degradar significativamente la fase en el nuevo cruce.
-- Comparar el ancho de banda y la velocidad de respuesta entre un compensador de adelanto y uno de atraso.
-
-**Problema real:** En un proceso térmico o en una planta con ruido de medición elevado, aumentar el ancho de banda con un compensador de adelanto amplificaría el ruido de alta frecuencia y desgastaría la válvula o el actuador. Si la velocidad natural del sistema ya es aceptable y solo necesitas eliminar error estacionario sin perder estabilidad, el compensador de atraso atenúa las frecuencias medias y altas preservando la ganancia DC.
-
-**Modelo mental:** A diferencia del adelanto (que intenta levantar la curva de fase en la zona de cruce), el compensador de atraso NO usa su fase negativa para estabilizar —de hecho, esconde su fase negativa una década más abajo—. Su verdadero truco es la **atenuación en alta frecuencia**: baja la curva de magnitud \(20\log_{10}(\beta)\text{ dB}\) para empujar la frecuencia de cruce \(\omega_c\) hacia la izquierda, hasta una zona tranquila \(\omega_1\) donde la propia planta ya tenía un margen de fase saludable. El precio es un lazo cerrado más lento (menor ancho de banda).
-
-#### CÓMO FUNCIONA
-Para \(G(s) = \dfrac{1}{s(s+1)(0.5s+1)}\) con \(K = 5\) (\(K_v = 5\)), el lazo sin compensar resulta inestable o con margen negativo. Buscamos \(\omega_1\) tal que \(\angle KG(j\omega_1) = -180^\circ + MF_{\text{des}} + \Delta\phi\), donde \(\Delta\phi \approx 5^\circ\text{--}12^\circ\) compensa el pequeño retraso residual que aún introduce el polo-cero del atraso. Luego fijamos \(\beta = |KG(j\omega_1)|\) para bajar la magnitud exactamente a \(0\text{ dB}\) en \(\omega_1\), y situamos el cero en \(1/T \approx \omega_1/10\) y el polo en \(1/(\beta T)\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# atraso.py
-import numpy as np
-import control as ct
-from scipy.optimize import brentq
-
-G = ct.tf([1], np.polymul([1, 1, 0], [0.5, 1]))   # 1/(s(s+1)(0.5s+1))
-K = 5
-KG = K * G
-gm, pm0, w_pc, wc0 = ct.margin(KG)
-print("MF sin compensar =", round(pm0, 1))
-
-objetivo = -180 + 40 + 12
-w1 = brentq(lambda w: np.degrees(np.angle(KG(1j * w))) - objetivo, 0.05, 1.4)
-beta = abs(KG(1j * w1))
-print("nuevo cruce w1 =", round(w1, 3), "|KG(j w1)| =", round(beta, 2))
-```
-
-```python
-T = 1 / 0.05                             # cero en 0.05 rad/s (cerca de w1/10)
-Gc = K * ct.tf([T, 1], [10 * T, 1])      # beta = 10
-L = Gc * G
-gm, pm, w_pc, wc = ct.margin(L)
-info = ct.step_info(ct.feedback(L, 1))
-print("Gc =", Gc)
-print("MF =", round(pm, 1), "MG =", round(20 * np.log10(gm), 1), "dB en wc =", round(wc, 3))
-print("Mp =", round(info["Overshoot"], 1), "% ts =", round(info["SettlingTime"], 1), "s")
-```
-
-```python
-# comparar.py
-import control as ct
-
-adelanto = 46.1 * ct.tf([1, 4.27], [1, 19.7]) * ct.tf([4], [1, 2, 0])
-atraso = 5 * ct.tf([20, 1], [200, 1]) * ct.tf([1], [0.5, 1.5, 1, 0])
-for nombre, L in (("adelanto", adelanto), ("atraso", atraso)):
-    T = ct.feedback(L, 1)
-    print(nombre, "ancho de banda =", round(ct.bandwidth(T), 2), "rad/s")
-```
-
-> **Trampa común:** Ubicar el cero del compensador de atraso demasiado bajo (por ejemplo \(\omega_1/100\)) para reducir aún más el atraso de fase en \(\omega_1\). Aunque el margen de fase en Bode luzca perfecto, el polo muy cercano al origen crea una «cola larga» en la respuesta al escalón que dispara enormemente el tiempo de asentamiento \(t_s\).
-
-#### Ejercicio verificable 2
-Supón que para cierta planta \(KG(s)\) encuentras que en \(\omega_1 = 0.8\text{ rad/s}\) la fase es \(-130^\circ\) y la magnitud es \(|KG(j0.8)| = 8\) (\(18.06\text{ dB}\)). Diseña los parámetros \(\beta\), cero \(z = 1/T\) y polo \(p = 1/(\beta T)\) de un compensador de atraso que cruce \(0\text{ dB}\) en \(\omega_1\), y estima el atraso de fase residual que aporta el compensador exactamente en \(\omega_1\).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Para llevar la magnitud a \(1\) (\(0\text{ dB}\)) en \(\omega_1 = 0.8\text{ rad/s}\), se elige \(\beta = |KG(j0.8)| = 8\).
-2. Colocando el cero una década por debajo de \(\omega_1\): \(z = 1/T = 0.8 / 10 = 0.08\text{ rad/s} \implies T = 12.5\text{ s}\).
-3. El polo se ubica en \(p = z / \beta = 0.08 / 8 = 0.01\text{ rad/s}\).
-4. La fase residual del compensador en \(\omega_1 = 0.8\) es \(\arctan(0.8/0.08) - \arctan(0.8/0.01) = \arctan(10) - \arctan(80) \approx 84.29^\circ - 89.28^\circ = -5.0^\circ\). El margen de fase resultante será aproximadamente \(180^\circ - 130^\circ - 5^\circ = 45^\circ\).
-
-**Respuesta esperada:** \(\beta = 8\), cero en \(0.08\text{ rad/s}\), polo en \(0.01\text{ rad/s}\) y atraso residual de \(-5.0^\circ\) en \(\omega_1\).
-
-</details>
-
-</details>
-
-### Tema 3: Atraso-adelanto y sensibilidad · Avanzado · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Combinar una etapa de atraso y una de adelanto cuando una sola red no basta para satisfacer simultáneamente una \(K_v\) elevada, un margen de fase alto y un tiempo de respuesta razonable.
-- Calcular el pico de sensibilidad \(M_s = \max_\omega |S(j\omega)|\) con \(S(s) = \dfrac{1}{1+L(s)}\) para cuantificar la robustez real del lazo cerrado.
-- Seleccionar justificadamente entre adelanto, atraso y atraso-adelanto a partir del déficit de fase y las restricciones de velocidad y ruido.
-
-**Problema real:** En un sistema de tercer orden con alta ganancia (como \(G(s) = 1/(s(s+1)(s+2))\) con \(K = 20\)), el déficit de fase supera los \(80^\circ\). Un adelanto puro requeriría un \(\alpha\) irrealizable y amplificaría demasiado el ruido, mientras que un atraso puro volvería el sistema exasperantemente lento. La arquitectura atraso-adelanto divide el trabajo: el atraso baja la ganancia en frecuencias medias y el adelanto recupera fase y velocidad cerca del cruce.
-
-**Modelo mental:** La función de sensibilidad \(S(s) = \dfrac{1}{1 + L(s)}\) es el recíproco exacto de la distancia de \(L(j\omega)\) al punto crítico \(-1\). Por eso su pico máximo \(M_s = \max_\omega |S(j\omega)|\) es el indicador más honesto de robustez: un \(M_s\) entre \(1.2\) y \(2.0\) (\(1.6\text{--}6\text{ dB}\)) garantiza que el lazo tolerará variaciones de planta sin resonar, mientras que un \(M_s > 2.5\) advierte fragilidad aunque \(MG\) o \(MF\) parezcan aceptables por separado.
-
-#### CÓMO FUNCIONA
-Un compensador atraso-adelanto tiene la estructura \(G_c(s) = K \left(\dfrac{T_1 s + 1}{\alpha T_1 s + 1}\right)\left(\dfrac{T_2 s + 1}{\beta T_2 s + 1}\right)\) con \(\alpha < 1\) y \(\beta > 1\) (frecuentemente \(\beta = 1/\alpha\) en redes pasivas, o independientes en implementaciones digitales). La sección de atraso actúa en baja frecuencia atenuando la ganancia para acercar el cruce a una región manejable, y la sección de adelanto aporta \(40^\circ\text{--}55^\circ\) de fase positiva en la frecuencia de cruce objetivo. Finalmente, evaluar \(S(j\omega) = 1/(1 + L(j\omega))\) sobre una malla logarítmica fina confirma si la robustez global cumple el criterio \(M_s \le 2.0\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# atraso_adelanto.py
-import numpy as np
-import control as ct
-
-G = ct.tf([1], [1, 3, 2, 0])
-K = 20
-gm0, pm0, _, _ = ct.margin(K * G)
-print("sin compensar: MF =", round(pm0, 1), "MG =", round(20 * np.log10(gm0), 1), "dB")
-
-adelanto = ct.tf([1 / 0.5, 1], [1 / 5, 1])        # cero 0.5, polo 5 (alpha = 0.1)
-atraso = ct.tf([1 / 0.15, 1], [1 / 0.015, 1])     # cero 0.15, polo 0.015 (beta = 10)
-L = K * adelanto * atraso * G
-gm, pm, _, wc = ct.margin(L)
-info = ct.step_info(ct.feedback(L, 1))
-print("compensado: MF =", round(pm, 1), "MG =", round(20 * np.log10(gm), 1), "dB en wc =", round(wc, 2))
-print("Mp =", round(info["Overshoot"], 1), "% ts =", round(info["SettlingTime"], 1), "s")
-```
-
-```text
-sin compensar: MF = -28.1 MG = -10.5 dB
-compensado: MF = 50.5 MG = 13.0 dB en wc = 1.38
-Mp = 19.1 % ts = 14.7 s
-```
-
-```python
-# sensibilidad.py
-import numpy as np
-import control as ct
-
-G = ct.tf([4], [1, 2, 0])
-lazos = {
-    "solo ganancia": 10 * G,
-    "con adelanto": 46.1 * ct.tf([1, 4.27], [1, 19.7]) * G,
-}
-w = np.logspace(-2, 3, 50000)
-for nombre, L in lazos.items():
-    S = ct.feedback(1, L)                 # S = 1/(1 + L)
-    Ms = np.max(np.abs(S(1j * w)))
-    print(nombre, ": Ms =", round(Ms, 2), "=", round(20 * np.log10(Ms), 1), "dB")
-```
-
-```python
-# elegir.py
-import numpy as np
-import control as ct
-
-casos = {
-    "4/(s(s+2)), K=10": 10 * ct.tf([4], [1, 2, 0]),
-    "1/(s(s+1)(s+2)), K=20": 20 * ct.tf([1], [1, 3, 2, 0]),
-}
-for nombre, L in casos.items():
-    _, pm, _, wc = ct.margin(L)
-    deficit = 50 - pm + 5
-    print(nombre, ": MF =", round(pm, 1), "deficit =", round(deficit, 1), "grados")
-```
-
-**Trampa común:** Diseñar un compensador atraso-adelanto sin separar suficientemente las frecuencias de ambas secciones. Si el cero del atraso queda demasiado cerca del cero del adelanto, el atraso de fase de la primera sección cancela el adelanto de fase de la segunda y el margen de fase resultante cae muy por debajo de lo esperado.
-
-#### Ejercicio verificable 3
-Un lazo de control compensado tiene un pico de sensibilidad medido de \(M_s = 1.6\). Calcula la distancia mínima \(d_{\min}\) de su curva de Nyquist al punto crítico \(-1 + j0\), así como las cotas inferiores garantizadas para el margen de ganancia (\(MG\) en veces y \(\text{dB}\)) y el margen de fase (\(MF\) en grados).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. La distancia mínima al punto \(-1\) es el inverso de \(M_s\): \(d_{\min} = \dfrac{1}{1.6} = 0.625\).
-2. Cota inferior del margen de ganancia: \(MG \ge \dfrac{M_s}{M_s - 1} = \dfrac{1.6}{0.6} \approx 2.67\), equivalente a \(20\log_{10}(2.67) \approx 8.52\text{ dB}\).
-3. Cota inferior del margen de fase: \(MF \ge 2\arcsin\!\left(\dfrac{1}{2M_s}\right) = 2\arcsin\!\left(\dfrac{1}{3.2}\right) = 2\arcsin(0.3125) \approx 36.4^\circ\).
-
-**Respuesta esperada:** \(d_{\min} = 0.625\), \(MG \ge 2.67\) (\(8.52\text{ dB}\)) y \(MF \ge 36.4^\circ\).
-
-</details>
-
-</details>
-
-## Ejercicios propuestos (con solución paso a paso)
+![Bode del lazo antes y después del adelanto](/content/figures/control-1/adelanto-bode.svg)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Compensación en el dominio de la frecuencia** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+¿Qué hace un adelanto con la ganancia de continua?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+No la cambia: \(C(0)=1\). El adelanto modifica la fase y la ganancia en la zona del cruce, no el error estacionario.
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Compensación en el dominio de la frecuencia** y corrígelo con una validación explícita.
+### Tema 2: Atraso por margen de fase y \(K_v\)
+
+Forma del atraso:
+
+\[
+\begin{aligned}
+C(s) &= \frac{s+z}{s+p}, \qquad z=\beta p, \quad \beta>1
+\end{aligned}
+\]
+
+En continua, \(C(0)=\beta\): multiplica \(K_v\) por \(\beta\). En alta frecuencia, \(C(\infty)=1\): no mueve el cruce si se coloca muy abajo.
+
+**Procedimiento.**
+
+1. Calcula el \(\beta\) necesario para el \(K_v\) pedido.
+2. Coloca el cero una década por debajo del cruce: \(z=\omega_{gc}/10\).
+3. Coloca el polo en \(p=z/\beta\).
+4. Verifica que la pérdida de fase en el cruce sea pequeña (5–10°).
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{1}{s(s+1)}\), se quiere \(K_v=10\) conservando MF \(\ge45^\circ\).
+
+El cruce actual es \(\omega_{gc}=0.786\), MF \(=51.8^\circ\). Se necesita \(\beta=10\).
+
+\[
+\begin{aligned}
+z &= \frac{0.786}{10}=0.0786, \qquad p=\frac{0.0786}{10}=0.00786 \\
+C(s) &= \frac{s+0.0786}{s+0.00786}
+\end{aligned}
+\]
+
+Pérdida de fase en el cruce:
+
+\[
+\begin{aligned}
+\phi &= \arctan\frac{0.786}{0.0786}-\arctan\frac{0.786}{0.00786} \\
+&= 84.3^\circ-89.4^\circ=-5.1^\circ
+\end{aligned}
+\]
+
+Nuevo MF: \(51.8-5.1=46.7^\circ\). \(\checkmark\) Y \(K_v=10\).
+
+#### Ejercicio 2 (Nivel 2 · Aplicación)
+
+Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+\(K_v\) actual \(=2\). Se necesita \(\beta=10\). El cruce actual: \(2/[\omega\sqrt{\omega^2+1}]=1\) implica \(\omega=1.250\). \(z=0.1250\), \(p=0.01250\):
+
+\[
+\begin{aligned}
+C(s) &= \frac{s+0.1272}{s+0.01272}
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Compensación en el dominio de la frecuencia** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+### Tema 3: Atraso-adelanto y sensibilidad
+
+**Atraso-adelanto.** Combina las dos ideas: el atraso mejora el régimen y el adelanto el margen. Se diseña primero el atraso para \(K_v\) y después el adelanto para el MF, verificando que las fases no se cancelen.
+
+**Sensibilidad.** La función de sensibilidad mide cuánto cambia la salida ante un cambio de la planta:
+
+\[
+\begin{aligned}
+S(s) &= \frac{1}{1+L(s)}
+\end{aligned}
+\]
+
+Su valor máximo \(M_s=\max|S(j\omega)|\) indica robustez. Valores típicos:
+
+| \(M_s\) | Interpretación |
+|---|---|
+| 1.2–1.5 | Robusto, conservador |
+| 1.5–2.0 | Aceptable, poco margen |
+| \(>2\) | Frágil, oscilatorio |
+
+**Relación con los márgenes.** Un MF pequeño implica \(M_s\) grande: el pico de sensibilidad crece cuando el diagrama pasa cerca de \(-1\).
+
+**Ejemplo resuelto.** \(L=\dfrac{10}{s(s+1)}\). En el cruce \(\omega=3.084\),
+
+\[
+\begin{aligned}
+L(j3.084) &= -0.951-j0.308 \\
+1+L &= 0.049-j0.308 \\
+|S| &= \frac{1}{|1+L|}=\frac{1}{0.312}=3.20
+\end{aligned}
+\]
+
+El máximo es \(M_s\approx3.35\) cerca de \(\omega=3.24\). Un margen de fase de \(18^\circ\) ya anuncia esa fragilidad: el diagrama pasa muy cerca de \(-1\).
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+¿Qué indica \(M_s=3\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+Un pico de sensibilidad muy alto: el lazo amplifica perturbaciones y cambios de planta casi al triple en alguna frecuencia. Es un diseño frágil, con poco margen de fase y sobrepico grande.
 
 </details>
+
+#### Ejercicio 4 (Nivel 3 · Tipo Parcial)
+
+Un adelanto tiene \(\alpha=9\). Calcula la fase máxima que aporta y la frecuencia donde ocurre si \(T=0.05\,\text{s}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\sin\phi_{\max} &= \frac{9-1}{9+1}=0.8 \implies \phi_{\max}=53.13^\circ \\
+\omega_m &= \frac{1}{0.05\sqrt9}=\frac{1}{0.15}=6.667\,\text{rad/s}
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+¿Por qué no conviene poner el polo del atraso justo en el cruce?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Porque el polo aporta \(-45^\circ\) exactamente en su frecuencia y más retraso por encima. En el cruce, esa fase negativa reduce el margen de fase y puede desestabilizar. Por eso el polo se coloca una década o más por debajo del cruce.
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 9.

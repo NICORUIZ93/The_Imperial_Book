@@ -6,37 +6,48 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Qué es una señal: continua, discreta, analógica y digital",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-que-es-una-senal-continua-discreta-analogica-y-digital"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Señales periódicas, pares e impares",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-senales-periodicas-pares-e-impares"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Energía y potencia de una señal",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-energia-y-potencia-de-una-senal"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 4,
+      "fragment": "tema-4-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -50,34 +61,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Desplazamiento, escalamiento e inversión en el tiempo",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-desplazamiento-escalamiento-e-inversion-en-el-tiempo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Escalón, rampa e impulso de Dirac",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-escalon-rampa-e-impulso-de-dirac"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Ejercicios propuestos",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -88,37 +99,26 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Linealidad, invarianza temporal, causalidad y estabilidad BIBO",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-linealidad-invarianza-temporal-causalidad-y-estabilidad-bibo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Ejercicios propuestos",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-2-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -132,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "De dónde sale la integral de convolución",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-de-donde-sale-la-integral-de-convolucion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Convolución gráfica y estabilidad BIBO",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-convolucion-grafica-y-estabilidad-bibo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Ejercicios propuestos",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -170,37 +170,26 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Entrada cero, estado cero y respuesta al impulso",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-entrada-cero-estado-cero-y-respuesta-al-impulso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Ejercicios propuestos",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-2-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -211,37 +200,26 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Definición F(s) = ∫₀^∞ f(t)e^{-st} dt y pares deducidos",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-definicion-f-s-f-t-e-st-dt-y-pares-deducidos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Ejercicios propuestos",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-2-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -252,37 +230,26 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Propiedades demostradas (derivada, integral, desplazamiento y valor final)",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-propiedades-demostradas-derivada-integral-desplazamiento-y-valor-final"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Ejercicios propuestos",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-2-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -293,37 +260,26 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Fracciones parciales para Laplace inversa",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-fracciones-parciales-para-laplace-inversa"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Ejercicios propuestos",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-2-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -334,37 +290,26 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Circuitos en s, función de transferencia, polos y ceros",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-circuitos-en-s-funcion-de-transferencia-polos-y-ceros"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Ejercicios propuestos",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-2-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -375,37 +320,26 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Ortogonalidad y deducción de los coeficientes de Fourier",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-ortogonalidad-y-deduccion-de-los-coeficientes-de-fourier"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Ejercicios propuestos",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-2-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -416,37 +350,26 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Del tiempo al espectro y relación s = jω",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-del-tiempo-al-espectro-y-relacion-s-j"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Ejercicios propuestos",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-2-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -457,37 +380,56 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Nyquist-Shannon, Transformada Z y plano s → plano z",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-nyquist-shannon-transformada-z-y-plano-s-plano-z"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Ejercicios propuestos",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-ejercicios-propuestos"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Sistemas mecánicos, motor DC y lazo cerrado deducido",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 1,
+      "fragment": "tema-1-sistemas-mecanicos-motor-dc-y-lazo-cerrado-deducido"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Simulacro integrador y paso a Control 1 (Ogata)",
      "status": "actual",
      "current": {
-      "module": "11",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "module": "12",
+      "order": 2,
+      "fragment": "tema-2-simulacro-integrador-y-paso-a-control-1-ogata"
      },
      "sources": [],
      "courseSources": []

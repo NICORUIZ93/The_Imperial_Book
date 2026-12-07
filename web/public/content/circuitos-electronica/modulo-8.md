@@ -1,125 +1,142 @@
-# Módulo 8: Fasores e impedancia compleja Z(jω)
+# Módulo 8: Teoremas de Thévenin y Norton y máxima transferencia de potencia
 
-Convertirás ecuaciones diferenciales de circuitos AC en álgebra compleja directa usando fasores e impedancias.
+**Vienes de:** [Circuitos, módulo 7](/curso/circuitos-electronica/7) — ya dominas transformación de fuentes.
+**Necesitas:** Transformación de fuentes ([Módulo 7](/curso/circuitos-electronica/7)) y optimización por derivada ([Cálculo, módulo 4](/curso/calculo/4)).
+**Al terminar podrás:**
+- Reemplazar cualquier red lineal compleja vista desde dos terminales por su equivalente de Thévenin o Norton.
+- Calcular \(R_{\text{th}}\) cuando existen fuentes dependientes mediante fuente de prueba.
+- Calcular la máxima potencia transferible a una carga \(R_L\).
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Teorema de Thévenin y Norton · Aplicación · 35 min
 
-En régimen permanente senoidal a frecuencia \(\omega\), cada onda \(A\cos(\omega t + \phi)\) se representa por su **fasor** \(\mathbf{A} = A\angle\phi\). Las impedancias generalizan la Ley de Ohm: la resistencia no desfasa (\(Z_R = R\)), el inductor adelanta el voltaje \(90^\circ\) (\(Z_L = j\omega L\)) y el capacitor atrasa el voltaje \(90^\circ\) (\(Z_C = \frac{1}{j\omega C} = -\frac{j}{\omega C}\)).
+Cualquier red lineal vista desde dos terminales \(a\text{–}b\) se comporta hacia afuera exactamente igual que una fuente \(V_{\text{th}} = V_{ab\text{ (abierto)}}\) en serie con \(R_{\text{th}}\) (o su transformada de **Norton** \(I_N = I_{ab\text{ (corto)}}\) en paralelo con \(R_{\text{th}}\)):
 
-\[
-Z_R = R, \qquad Z_L = j\omega L, \qquad Z_C = \frac{1}{j\omega C} = -j\frac{1}{\omega C}, \qquad \mathbf{I} = \frac{\mathbf{V}}{\mathbf{Z}}
-\]
+![Red original y equivalente de Thévenin](/content/figures/circuitos/c08-thevenin.svg)
 
-![Circuito RLC en fasores y triángulo de impedancia](/content/figures/circuitos/m08-fasores-impedancia.svg)
+![Circuito equivalente de Thévenin entre a y b](/content/figures/circuitos/c08-thevenin-eq.svg)
 
-[Simulador interactivo: Impedancia y Resonancia RLC (Pestaña 4)](/visuals/temas/ingenieria/circuitos-dc-ac-lab.html)
+### Tema 2: Thévenin con fuentes dependientes y máxima transferencia de potencia · Aplicación · 35 min
 
-### Tema 2: Ejemplos resueltos paso a paso
+Si hay fuentes dependientes, no se pueden apagar; para hallar \(R_{\text{th}}\), apagamos solo las fuentes independientes y conectamos una **fuente de prueba** \(V_t = 1\,\text{V}\) en \(a\text{–}b\) para medir \(I_t\): entonces \(R_{\text{th}} = V_t / I_t\).
 
-#### Ejemplo 1: Impedancia total y corriente fasorial en RLC serie
-
-Del esquema superior: \(\mathbf{V} = 120\angle 0^\circ\,\text{V}\), \(R = 30\,\Omega\), \(X_L = 70\,\Omega\), \(X_C = 30\,\Omega\). Calcula \(\mathbf{Z}\) e \(\mathbf{I}\).
-
-**Desarrollo paso a paso:**
-
-\[
-\begin{aligned}
-\mathbf{Z} &= 30 + j(70 - 30) = 30 + j40\,\Omega \\
-|\mathbf{Z}| &= \sqrt{30^2 + 40^2} = 50\,\Omega, \qquad \theta = \arctan\!\left(\frac{40}{30}\right) = 53.13^\circ \\
-\mathbf{I} &= \frac{120\angle 0^\circ}{50\angle 53.13^\circ} = 2.4\angle -53.13^\circ\,\text{A}
-\end{aligned}
-\]
-
-#### Ejemplo 2: Impedancias a una frecuencia angular dada
-
-Calcula \(Z_L\) y \(Z_C\) a \(\omega = 1000\,\text{rad/s}\) para \(L = 20\,\text{mH}\) y \(C = 50\,\mu\text{F}\).
-
-**Desarrollo paso a paso:**
+Conectando una carga \(R_L\) al equivalente de Thévenin, la potencia en la carga es \(P = \frac{V_{\text{th}}^2 R_L}{(R_{\text{th}} + R_L)^2}\). Como demostramos derivando en [Cálculo, módulo 4](/curso/calculo/4):
 
 \[
-\begin{aligned}
-Z_L &= j(1000)(20\times 10^{-3}) = +j20\,\Omega \\
-Z_C &= \frac{-j}{(1000)(50\times 10^{-6})} = -j20\,\Omega \implies Z_L + Z_C = 0\,\Omega \;(\text{resonancia})
-\end{aligned}
+\boxed{\,R_L = R_{\text{th}} \implies P_{\max} = \frac{V_{\text{th}}^2}{4 R_{\text{th}}}\,}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
-
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Escribe el fasor de \(v(t) = 15\cos(377t - 40^\circ)\,\text{V}\).
+![Equivalente de Thévenin básico](/content/figures/circuitos/c08-thevenin.svg)
+
+Halla \(V_{\text{th}}\) y \(R_{\text{th}}\) entre los terminales \(a\text{–}b\) de la figura (\(15\,\text{V}, 6\,\Omega, 3\,\Omega, 2\,\Omega\)).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\mathbf{V} = 15\angle -40^\circ\,\text{V}
-\end{aligned}
-\]
+1. Con \(a\text{–}b\) abierto, por \(2\,\Omega\) no pasa corriente: \(V_{\text{th}} = 15\cdot\frac{3}{6+3} = \mathbf{5\,\text{V}}\).\n2. Apagando \(15\,\text{V}\) (corto): \(R_{\text{th}} = (6\parallel 3) + 2 = 2 + 2 = \mathbf{4\,\Omega}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Calcula \(Z_L\) para \(L = 10\,\text{mH}\) a \(\omega = 500\,\text{rad/s}\).
+![Equivalente de Norton](/content/figures/circuitos/c08-thevenin-eq.svg)
+
+Convierte el Thévenin del ejercicio 1 (\(V_{\text{th}} = 5\,\text{V}, R_{\text{th}} = 4\,\Omega\)) a su equivalente de Norton.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-Z_L = j(500)(0.01) = j5\,\Omega
-\end{aligned}
-\]
+\[I_N = \frac{V_{\text{th}}}{R_{\text{th}}} = \frac{5}{4} = \mathbf{1.25\,\text{A}} \quad \text{en paralelo con } \mathbf{R_N = 4\,\Omega}\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Halla la impedancia en polar de \(R = 4\,\Omega\) en serie con \(Z_C = -j3\,\Omega\), y la corriente con \(\mathbf{V} = 20\angle 0^\circ\,\text{V}\).
+![Máxima transferencia de potencia](/content/figures/circuitos/c08-thevenin-eq.svg)
+
+¿Qué resistencia de carga \(R_L\) conectada entre \(a\text{–}b\) en el ejercicio 1 extrae la potencia máxima, y cuánto vale esa potencia?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\mathbf{Z} &= 4 - j3 = 5\angle -36.87^\circ\,\Omega \\ \mathbf{I} &= \frac{20\angle 0^\circ}{5\angle -36.87^\circ} = 4\angle +36.87^\circ\,\text{A}
-\end{aligned}
-\]
+Por el teorema demostrado con derivadas: \(R_L = R_{\text{th}} = \mathbf{4\,\Omega}\).\n\[P_{\max} = \frac{V_{\text{th}}^2}{4 R_{\text{th}}} = \frac{25}{16} = \mathbf{1.5625\,\text{W}}\]
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Calcula el paralelo de \(R = 10\,\Omega\) con \(Z_C = -j10\,\Omega\).
+![Thévenin con dos fuentes](/content/figures/circuitos/c07-superposicion.svg)
+
+En el circuito de superposición del Módulo 7 (\(12\,\text{V}, 6\,\Omega, 3\,\Omega, 2\,\text{A}\)), halla el equivalente de Thévenin visto desde el nodo \(V_x\) respecto a tierra.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\mathbf{Z}_p &= \frac{(10)(-j10)}{10 - j10} = \frac{-j100(10+j10)}{200} = 5 - j5\,\Omega = 7.07\angle -45^\circ\,\Omega
-\end{aligned}
-\]
+Ya hallamos \(V_{\text{th}} = V_x = \mathbf{8\,\text{V}}\). Apagando \(12\,\text{V}\) (corto) y \(2\,\text{A}\) (abierto): \(R_{\text{th}} = 6\parallel 3 = \mathbf{2\,\Omega}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-Una bobina real (\(R = 6\,\Omega, X_L = 8\,\Omega\)) se alimenta con \(100\angle 0^\circ\,\text{V}\). Halla \(\mathbf{I}\) y el voltaje sobre la reactancia \(\mathbf{V}_L\).
+![Thévenin con fuente dependiente (fuente de prueba)](/content/figures/circuitos/c08-thevenin-eq.svg)
+
+Un circuito sin fuentes independientes tiene entre \(a\text{–}b\) un resistor de \(4\,\Omega\) en paralelo con una fuente de corriente dependiente \(0.5 V_o\), donde \(V_o\) es el voltaje en terminales \(a\text{–}b\) (la flecha de \(0.5V_o\) baja hacia tierra). Halla \(R_{\text{th}}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\mathbf{Z} &= 6 + j8 = 10\angle 53.13^\circ\,\Omega \implies \mathbf{I} = 10\angle -53.13^\circ\,\text{A} \\ \mathbf{V}_L &= (10\angle -53.13^\circ)(8\angle 90^\circ) = 80\angle 36.87^\circ\,\text{V}
-\end{aligned}
-\]
+Aplicamos una fuente de prueba \(V_t = 1\,\text{V}\) (\(V_o = 1\,\text{V}\)). La corriente entrante por \(a\) es \(I_t = \frac{1}{4} + 0.5(1) = 0.75\,\text{A}\).\n\[R_{\text{th}} = \frac{V_t}{I_t} = \frac{1}{0.75} = \mathbf{\frac{4}{3}\,\Omega \approx 1.333\,\Omega}\]
 
 </details>
 
-**Referencia de estudio:** Alexander & Sadiku, Cap. 9 (Senoides y fasores); Boylestad, Cap. 14–15.
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Corriente de carga usando Thévenin](/content/figures/circuitos/c08-thevenin-eq.svg)
+
+Al equivalente \(V_{\text{th}} = 5\,\text{V}, R_{\text{th}} = 4\,\Omega\) se conecta \(R_L = 6\,\Omega\). Halla \(I_L\) y \(V_L\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(I_L = \frac{5}{4+6} = \mathbf{0.5\,\text{A}}\), \(V_L = 0.5(6) = \mathbf{3\,\text{V}}\).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Thévenin completo con fuente dependiente e independiente](/content/figures/circuitos/c08-thevenin.svg)
+
+Fuente de \(12\,\text{V}\) en serie con \(4\,\Omega\), nodo \(a\) (donde baja \(8\,\Omega\) a tierra), y fuente dependiente de corriente \(2 I_x\) entrando a \(a\), donde \(I_x\) baja por \(8\,\Omega\). Halla \(V_{\text{th}}, R_{\text{th}}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. En abierto: \(I_x = V_{\text{th}}/8\). LKC en \(a\): \(\frac{12-V_{\text{th}}}{4} + 2\frac{V_{\text{th}}}{8} = \frac{V_{\text{th}}}{8} \implies 3 - 0.25V_{\text{th}} + 0.25V_{\text{th}} = 0.125V_{\text{th}} \implies \mathbf{V_{\text{th}} = 24\,\text{V}}\).\n2. Apagando \(12\,\text{V}\) y poniendo \(V_t\) en \(a\): \(I_t = \frac{V_t}{4} + \frac{V_t}{8} - 2\frac{V_t}{8} = \frac{V_t}{8} \implies \mathbf{R_{\text{th}} = 8\,\Omega}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Eficiencia en máxima transferencia](/content/figures/circuitos/c08-thevenin-eq.svg)
+
+Cuando \(R_L = R_{\text{th}}\), ¿qué porcentaje de la potencia total entregada por \(V_{\text{th}}\) llega a la carga \(R_L\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Mitad cae en \(R_{\text{th}}\) y mitad en \(R_L\), por lo que la eficiencia es exactamente \(\mathbf{50\%}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(V_{\text{th}} = V_{ab,\text{oc}},\; I_N = V_{\text{th}}/R_{\text{th}}\) | Equivalentes Thévenin y Norton | Tema 1 |
+| \(P_{\max} = \frac{V_{\text{th}}^2}{4R_{\text{th}}}\) (\(R_L = R_{\text{th}}\)) | Máxima transferencia de potencia | [Cálculo, módulo 4](/curso/calculo/4) |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 4.5–4.8.

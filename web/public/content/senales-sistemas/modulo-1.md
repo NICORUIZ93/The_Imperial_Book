@@ -1,114 +1,95 @@
-# Módulo 1: Sistemas LTI, causalidad, estabilidad BIBO y convolución
+# Módulo 1: Operaciones con señales y señales singulares
 
-Comprobarás linealidad e invarianza temporal y calcularás la salida de cualquier sistema LTI mediante convolución.
+**Vienes de:** [Señales y Sistemas, módulo 0](/curso/senales-sistemas/0).
+**Necesitas:** Transformaciones de gráficas ([Matemáticas Base, módulo 6](/curso/matematicas-base/6)) e integrales ([Cálculo, módulo 6](/curso/calculo/6)).
+**Al terminar podrás:**
+- Desplazar, escalar e invertir señales en el tiempo sin errores de orden.
+- Definir escalón unitario \(u(t)\), rampa \(r(t)\) e impulso de Dirac \(\delta(t)\) con su propiedad de muestreo.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Desplazamiento, escalamiento e inversión en el tiempo · Básico · 25 min
 
-Un sistema **LTI** (Lineal e Invariante en el Tiempo) queda caracterizado por completo por su **respuesta al impulso \(h(t)\)**. Es **causal** si \(h(t)=0\) para \(t<0\) y **BIBO estable** si \(\int_{-\infty}^{\infty}|h(t)|\,dt < \infty\).
+En \(y(t) = x(a t - b)\): si \(b > 0\), \(x(t - b)\) **retrasa** (mueve a la derecha) \(b\) segundos; si \(a = -1\), \(x(-t)\) **invierte** respecto a \(t=0\); si \(\lvert a\rvert > 1\) **comprime** la señal.
 
-\[
-y(t) = (x * h)(t) = \int_{-\infty}^{\infty} x(\tau)h(t - \tau)\,d\tau, \qquad y[n] = \sum_{k} x[k]h[n - k]
-\]
+### Tema 2: Escalón, rampa e impulso de Dirac · Básico · 35 min
 
-![Respuesta al impulso y convolución en sistemas LTI](/content/figures/senales/senales-elementales.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Convolución discreta exacta
-
-Calcula \(y[n] = [1, 2] * [3, 4]\).
+- **Escalón unitario:** \(u(t) = 1\) para \(t > 0\) y \(0\) para \(t < 0\).
+- **Impulso de Dirac \(\delta(t)\):** límite de un pulso rectangular de ancho \(\varepsilon \to 0\) y altura \(1/\varepsilon\) (área unitaria \(\int_{-\infty}^\infty \delta(t)\,dt = 1\)). Como solo es distinto de cero en \(t = t_0\), al multiplicar por una función continua \(f(t)\) extrae su valor exacto en \(t_0\) (**propiedad de muestreo**):
 
 \[
-\begin{aligned}
-y[0] &= 1\cdot 3 = 3 \\ y[1] &= 1\cdot 4 + 2\cdot 3 = 10 \\ y[2] &= 2\cdot 4 = 8 \implies y = [3,\; 10,\; 8]
-\end{aligned}
+\boxed{\,\int_{-\infty}^\infty f(t)\,\delta(t - t_0)\,dt = f(t_0), \qquad \frac{du(t)}{dt} = \delta(t)\,}
 \]
 
-#### Ejemplo 2: Convolución continua de dos escalones
+![Señales elementales: impulso, escalón, rampa y exponencial](/content/figures/senales/senales-elementales.svg)
 
-Calcula \(u(t) * e^{-2t}u(t)\) para \(t \ge 0\).
-
-\[
-\begin{aligned}
-y(t) &= \int_0^t 1\cdot e^{-2\tau}\,d\tau = \left[-\frac{1}{2}e^{-2\tau}\right]_0^t = \frac{1}{2}\left(1 - e^{-2t}\right)
-\end{aligned}
-\]
-
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-¿Es lineal el sistema \(y(t) = 3x(t) + 1\)?
+![Propiedad de muestreo del impulso](/content/figures/senales/senales-elementales.svg)
+
+Evalúa \(\int_{-\infty}^{\infty} (t^2 + 3t + 5)\,\delta(t - 2)\,dt\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{No, porque } x=0 \implies y=1 \neq 0
-\end{aligned}
-\]
+Evaluando en \(t = 2\): \(2^2 + 3(2) + 5 = \mathbf{15}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Calcula \([1, 2, 1] * [1, -1]\).
+![Pulso rectangular con escalones](/content/figures/senales/senales-elementales.svg)
+
+Escribe un pulso de altura \(5\) activo entre \(t = 1\) y \(t = 4\) usando escalones unitarios.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-[1,\; 1,\; -1,\; -1]
-\end{aligned}
-\]
+\(x(t) = \mathbf{5\bigl[u(t - 1) - u(t - 4)\bigr]}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-¿Es BIBO estable \(h(t) = e^{-3t}u(t)\)? ¿Y \(h(t) = e^{+2t}u(t)\)?
+![Orden de desplazamiento e inversión](/content/figures/senales/senales-elementales.svg)
+
+Si \(x(t) = u(t) - u(t - 2)\) (activo en \([0, 2]\)), ¿en qué intervalo es distinto de cero \(x(3 - t)\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-e^{-3t}: \int_0^\infty e^{-3t}dt = \frac{1}{3} < \infty \;(\text{estable}); \qquad e^{+2t}: \text{diverge (inestable)}
-\end{aligned}
-\]
+Exigimos \(0 \le 3 - t \le 2 \implies -3 \le -t \le -1 \implies \mathbf{1 \le t \le 3}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Evalúa \(x(t) * \delta(t - 3)\).
+![Derivada de señal por tramos](/content/figures/senales/senales-elementales.svg)
+
+Calcula \(\frac{dx}{dt}\) para \(x(t) = 3u(t) - 3u(t - 2)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-x(t - 3)
-\end{aligned}
-\]
+\(\frac{dx}{dt} = \mathbf{3\delta(t) - 3\delta(t - 2)}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 3 · Examen)
 
-Calcula \(e^{-t}u(t) * e^{-2t}u(t)\) para \(t \ge 0\).
+![Muestreo con escalamiento en δ(at)](/content/figures/senales/senales-elementales.svg)
+
+Usa \(\delta(a t) = \frac{1}{\lvert a\rvert}\delta(t)\) para evaluar \(\int_{-\infty}^\infty \cos(\pi t)\,\delta(2t - 1)\,dt\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\int_0^t e^{-\tau}e^{-2(t-\tau)}\,d\tau = e^{-2t}\int_0^t e^{\tau}\,d\tau = e^{-t} - e^{-2t}
-\end{aligned}
-\]
+\(\delta(2(t - 0.5)) = \frac{1}{2}\delta(t - 0.5) \implies \frac{1}{2}\cos(0.5\pi) = \mathbf{0}\).
 
 </details>
 
-**Referencia de estudio:** Hsu, *Señales y Sistemas (Schaum)*, Cap. 2.
+## Resumen de fórmulas
+\(\int_{-\infty}^\infty f(t)\delta(t - t_0)\,dt = f(t_0)\); \(\frac{du}{dt} = \delta(t)\).
+
+## Bibliografía
+- Oppenheim, A. *Señales y sistemas*, Pearson, Cap. 1.2–1.4.

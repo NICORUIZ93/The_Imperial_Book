@@ -1,129 +1,142 @@
-# Módulo 5: Capacitores y respuesta transitoria RC de primer orden
+# Módulo 5: Análisis nodal
 
-Comprenderás cómo almacena energía un capacitor y resolverás cualquier carga o descarga RC mediante la fórmula universal de primer orden.
+**Vienes de:** [Circuitos, módulo 4](/curso/circuitos-electronica/4) — ya dominas LKC y LKV.
+**Necesitas:** LKC ([Módulo 4](/curso/circuitos-electronica/4)) y sistemas lineales/Cramer ([Matemáticas Base, módulos 4 y 11](/curso/matematicas-base/11)).
+**Al terminar podrás:**
+- Plantear ecuaciones de voltaje de nodo de forma sistemática.
+- Manejar fuentes de voltaje flotantes mediante **supernodos**.
+- Resolver redes nodales con fuentes dependientes.
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Método de nodos paso a paso · Aplicación · 35 min
 
-Un capacitor almacena energía en campo eléctrico (\(E = \frac{1}{2}CV^2\)) y obedece \(i_C = C\frac{dv_C}{dt}\). Su voltaje \(v_C(t)\) **no puede cambiar instantáneamente**: \(v_C(0^+) = v_C(0^-)\). En régimen permanente DC (\(t \to \infty\)) actúa como **circuito abierto**. Todo circuito RC de primer orden se resuelve en 3 pasos hallando \(v_C(0)\), \(v_C(\infty)\) y \(\tau = R_{\text{th}} C\).
+1. Elige un **nodo de referencia (tierra, \(0\,\text{V}\))** —conviene el que tenga más conexiones o el negativo de las fuentes—.
+2. Asigna incógnitas \(V_1, V_2, \dots, V_n\) a los demás nodos esenciales.
+3. Aplica **LKC** en cada nodo suponiendo que todas las corrientes por resistores salen del nodo: \(\sum \frac{V_k - V_{\text{vecino}}}{R} = \sum I_{\text{entran}}\).
 
-\[
-v_C(t) = v_C(\infty) + \left[v_C(0) - v_C(\infty)\right] e^{-t/\tau}, \qquad \tau = R_{\text{th}} C
-\]
+![Circuito para análisis nodal de dos nodos](/content/figures/circuitos/c05-nodal.svg)
 
-![Esquema de circuito RC y curva de carga exponencial](/content/figures/circuitos/m05-transitorio-rc.svg)
+### Tema 2: Supernodo (fuente de voltaje entre dos nodos) · Aplicación · 30 min
 
-> **Nota clave:** En \(t = 1\tau\) el capacitor alcanza el \(63.2\%\) de su cambio total; en \(t = 5\tau\) alcanza el \(99.3\%\) y se considera estable.
+Si una fuente de voltaje \(V_s\) conecta dos nodos no de referencia \(V_1\) y \(V_2\), no conocemos la corriente que la atraviesa. En lugar de inventar una incógnita extra:
+1. Escribimos la **ecuación de restricción**: \(V_1 - V_2 = V_s\).
+2. Encerramos ambos nodos y la fuente en un **supernodo** y aplicamos LKC a todas las demás ramas conectadas a ese bloque.
 
-[Simulador interactivo: Carga RC en tiempo real (Pestaña 3)](/visuals/temas/ingenieria/circuitos-dc-ac-lab.html)
+### Tema 3: Nodos con fuentes dependientes · Aplicación · 25 min
 
-### Tema 2: Ejemplos resueltos paso a paso
+Se plantea exactamente igual, y al final se expresa la variable de control (\(V_x\) o \(I_x\)) en función de los voltajes nodales antes de resolver el sistema.
 
-#### Ejemplo 1: Carga completa de un circuito RC
-
-Un capacitor descargado \(C = 100\,\mu\text{F}\) se conecta en \(t = 0\) a \(V_0 = 10\,\text{V}\) en serie con \(R = 10\,\text{k}\Omega\). Halla \(v_C(t)\), \(v_C(1\,\text{s})\) y el tiempo para alcanzar \(9\,\text{V}\).
-
-**Desarrollo paso a paso:**
-
-\[
-\begin{aligned}
-\tau &= R C = (10\times 10^3\,\Omega)(100\times 10^{-6}\,\text{F}) = 1.0\,\text{s} \\
-v_C(t) &= 10 + (0 - 10)e^{-t/1} = 10\left(1 - e^{-t}\right)\,\text{V} \\
-v_C(1\,\text{s}) &= 10(1 - e^{-1}) = 6.32\,\text{V} \\
-9 &= 10(1 - e^{-t}) \implies e^{-t} = 0.1 \implies t = -\ln(0.1) = 2.303\,\text{s}
-\end{aligned}
-\]
-
-#### Ejemplo 2: Descarga desde un voltaje inicial
-
-Un capacitor de \(47\,\mu\text{F}\) cargado a \(12\,\text{V}\) se descarga en \(t = 0\) sobre \(R = 10\,\text{k}\Omega\). Halla \(v_C(t)\) y la energía inicial almacenada.
-
-**Desarrollo paso a paso:**
-
-\[
-\begin{aligned}
-\tau &= (10\times 10^3)(47\times 10^{-6}) = 0.47\,\text{s} \\
-v_C(t) &= 0 + (12 - 0)e^{-t/0.47} = 12 e^{-2.128 t}\,\text{V} \\
-E_0 &= \frac{1}{2} C V_0^2 = \frac{1}{2}(47\times 10^{-6})(12^2) = 3.384\,\text{mJ}
-\end{aligned}
-\]
-
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
-
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Calcula la constante de tiempo \(\tau\) para \(R = 2\,\text{k}\Omega\) y \(C = 50\,\mu\text{F}\).
+![Análisis nodal con 2 nodos](/content/figures/circuitos/c05-nodal.svg)
+
+En el circuito de la figura (\(I_1 = 3\,\text{A}, I_2 = 2\,\text{A}\)), halla los voltajes nodales \(V_1\) y \(V_2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\tau &= (2\times 10^3)(50\times 10^{-6}) = 0.1\,\text{s} = 100\,\text{ms}
-\end{aligned}
-\]
+Nodo 1: \(3 = \frac{V_1}{4} + \frac{V_1 - V_2}{2} \implies 3V_1 - 2V_2 = 12\).\nNodo 2: \(\frac{V_1 - V_2}{2} + 2 = \frac{V_2}{6} \implies -3V_1 + 4V_2 = 12\).\nSumando: \(2V_2 = 24 \implies \mathbf{V_2 = 12\,\text{V}}\), y \(3V_1 = 36 \implies \mathbf{V_1 = 12\,\text{V}}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Calcula \(C_{\text{eq}}\) de \(10\,\mu\text{F}\) y \(20\,\mu\text{F}\) primero en paralelo y luego en serie.
+![Un solo nodo no de referencia](/content/figures/circuitos/ex05-2.svg)
+
+Halla \(V_1\) en el nodo central si entran \(5\,\text{A}\) y salen corrientes por \(4\,\Omega\), \(4\,\Omega\) y \(2\,\Omega\) a tierra.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-C_{\text{par}} &= 10 + 20 = 30\,\mu\text{F}, \qquad C_{\text{ser}} = \frac{10\cdot 20}{30} = 6.67\,\mu\text{F}
-\end{aligned}
-\]
+\(5 = V_1(\frac{1}{4} + \frac{1}{4} + \frac{1}{2}) = 1\cdot V_1 \implies \mathbf{V_1 = 5\,\text{V}}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Un capacitor con \(v_C(0) = 4\,\text{V}\) se carga hacia \(12\,\text{V}\) con \(\tau = 0.5\,\text{s}\). Escribe \(v_C(t)\) y evalúalo en \(t = 0.5\,\text{s}\).
+![Nodos con fuente de voltaje a tierra](/content/figures/circuitos/c04-kirchhoff.svg)
+
+Si \(V_1\) está fijado a \(12\,\text{V}\) por una fuente a tierra, halla \(V_2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-v_C(t) &= 12 + (4 - 12)e^{-2t} = 12 - 8e^{-2t}\,\text{V} \\ v_C(0.5) &= 12 - 8e^{-1} \approx 9.06\,\text{V}
-\end{aligned}
-\]
+En el nodo 2: \(\frac{V_2 - 12}{2} + \frac{V_2}{4} + \frac{V_2 - 4}{2} = 0\). Multiplicando por 4: \(2V_2 - 24 + V_2 + 2V_2 - 8 = 0 \implies 5V_2 = 32 \implies \mathbf{V_2 = 6.4\,\text{V}}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-¿Cuánto tiempo tarda un circuito RC en cargarse desde \(0\,\text{V}\) hasta el \(50\%\) de \(V_0\)?
+![Supernodo entre V1 y V2](/content/figures/circuitos/ex05-4.svg)
+
+Entre \(V_1\) y \(V_2\) hay una fuente de \(10\,\text{V}\) (con \(+\) en \(V_1\)). Además \(V_1\) tiene \(2\,\Omega\) a tierra y entra \(4\,\text{A}\); \(V_2\) tiene \(4\,\Omega\) a tierra. Halla \(V_1, V_2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-0.5 &= 1 - e^{-t/\tau} \implies e^{-t/\tau} = 0.5 \implies t = \tau \ln(2) \approx 0.693\,\tau
-\end{aligned}
-\]
+Restricción: \(V_1 - V_2 = 10\). Supernodo: \(4 = \frac{V_1}{2} + \frac{V_2}{4} \implies 2V_1 + V_2 = 16\).\nSustituyendo \(V_1 = V_2 + 10\): \(2V_2 + 20 + V_2 = 16 \implies \mathbf{V_2 = -\frac{4}{3}\,\text{V}},\; \mathbf{V_1 = \frac{26}{3}\,\text{V}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-Una fuente de \(10\,\text{V}\) alimenta un divisor \(R_1 = 6\,\text{k}\Omega\), \(R_2 = 6\,\text{k}\Omega\) con un capacitor \(C = 10\,\mu\text{F}\) en paralelo con \(R_2\), inicialmente descargado. Halla \(v_C(t)\).
+![Nodos con fuente dependiente](/content/figures/circuitos/c05-nodal.svg)
+
+En el nodo 1 entra \(2\,\text{A}\) y hay \(4\,\Omega\) a tierra; entre nodo 1 y 2 hay \(2\,\Omega\); en nodo 2 hay \(2\,\Omega\) a tierra y entra una fuente controlada \(0.5 V_1\). Halla \(V_1, V_2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-v_C(\infty) &= 10\cdot \frac{6}{12} = 5\,\text{V}, \qquad R_{\text{th}} = 6\,\text{k} \parallel 6\,\text{k} = 3\,\text{k}\Omega \\ \tau &= (3\times 10^3)(10\times 10^{-6}) = 0.03\,\text{s} = 30\,\text{ms} \\ v_C(t) &= 5\left(1 - e^{-t/0.03}\right)\,\text{V}
-\end{aligned}
-\]
+Nodo 1: \(2 = \frac{V_1}{4} + \frac{V_1 - V_2}{2} \implies 3V_1 - 2V_2 = 8\).\nNodo 2: \(0.5V_1 + \frac{V_1 - V_2}{2} = \frac{V_2}{2} \implies V_1 = V_2\).\nSustituyendo: \(V_1 = \mathbf{8\,\text{V}},\; V_2 = \mathbf{8\,\text{V}}\).
 
 </details>
 
-**Referencia de estudio:** Alexander & Sadiku, Caps. 6–7; Boylestad, Cap. 10.
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Corriente por rama entre nodos](/content/figures/circuitos/c05-nodal.svg)
+
+En el ejercicio 1 (\(V_1 = 12\,\text{V}, V_2 = 12\,\text{V}\)), ¿qué corriente pasa por la resistencia central de \(2\,\Omega\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(I_{2\Omega} = \frac{V_1 - V_2}{2} = \frac{12 - 12}{2} = \mathbf{0\,\text{A}}\).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Tres nodos por inspección](/content/figures/circuitos/c05-nodal.svg)
+
+Resuelve: \(V_1\) conectado a tierra por \(2\,\Omega\) y entra \(6\,\text{A}\); \(V_1\text{–}V_2\) por \(2\,\Omega\); \(V_2\) a tierra por \(4\,\Omega\); \(V_2\text{–}V_3\) por \(4\,\Omega\); \(V_3\) a tierra por \(2\,\Omega\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Sistema simétrico: \(V_1 - 0.5V_2 = 6\), \(-0.5V_1 + V_2 - 0.25V_3 = 0\), \(-0.25V_2 + 0.75V_3 = 0 \implies V_2 = 3V_3\).\nResolviendo: \(V_3 = 48/31\), \(\mathbf{V_2 = 144/31 \approx 4.65\,\text{V}}\), \(\mathbf{V_1 = 258/31 \approx 8.32\,\text{V}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Supernodo con fuente dependiente](/content/figures/circuitos/c05-nodal.svg)
+
+Entre \(V_1\) y \(V_2\) hay \(2 I_x\) (\(+\) en \(V_1\)), donde \(I_x = V_2/4\) baja por la resistencia de \(4\,\Omega\) del nodo 2. Al nodo 1 entra \(3\,\text{A}\) y tiene \(2\,\Omega\) a tierra. Halla \(V_1, V_2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(V_1 - V_2 = 2(V_2/4) = 0.5 V_2 \implies V_1 = 1.5 V_2\).\nSupernodo: \(3 = \frac{V_1}{2} + \frac{V_2}{4} = \frac{1.5V_2}{2} + 0.25 V_2 = V_2 \implies \mathbf{V_2 = 3\,\text{V},\; V_1 = 4.5\,\text{V}}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Regla | Significado | Dónde se dedujo |
+|---|---|---|
+| \(\sum \frac{V_k - V_j}{R_{kj}} = I_{\text{entra}}\) | Ecuación sistemática de nodo | Tema 1 |
+| \(V_1 - V_2 = V_s\) + LKC supernodo | Manejo de fuente de voltaje flotante | Tema 2 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 3.1–3.3.

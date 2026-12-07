@@ -1,122 +1,160 @@
-# Módulo 10: Respuesta en frecuencia, resonancia RLC, filtros pasivos y dominio s
+# Módulo 10: Capacitores: campo eléctrico, i = C dv/dt y energía
 
-Conectarás circuitos directamente con Señales y Control mediante funciones de transferencia \(H(s)\), filtros de corte \(-3\,\text{dB}\) y resonancia RLC.
+**Vienes de:** [Circuitos, módulo 9](/curso/circuitos-electronica/9) — ya dominas circuitos resistivos DC y op-amps ideales.
+**Necesitas:** Derivada e integral ([Cálculo, módulos 2 y 6](/curso/calculo/6)).
+**Al terminar podrás:**
+- Deducir \(i_C = C\frac{dv_C}{dt}\) desde la carga \(q = C v\) y la energía \(w_C = \frac{1}{2}Cv^2\) integrando la potencia.
+- Justificar por qué el voltaje de un capacitor es continuo y por qué en DC estable es un circuito abierto.
+- Combinar capacitores en serie y en paralelo.
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: De dónde sale C = εA/d e i = C dv/dt · Aplicación · 35 min
 
-Sustituyendo \(j\omega \to s\), las impedancias son \(R\), \(sL\) y \(\frac{1}{sC}\). Un filtro RC pasa-bajos tiene \(H(s) = \frac{1}{RCs + 1}\), cuya frecuencia de corte es \(f_c = \frac{1}{2\pi RC}\) (donde cae \(-3\,\text{dB}\) y desfasa \(-45^\circ\)). Un circuito RLC entra en **resonancia** en \(f_0 = \frac{1}{2\pi\sqrt{LC}}\), donde \(X_L = X_C\) se cancelan.
-
-\[
-H_{\text{RC}}(s) = \frac{1}{RCs + 1}, \qquad f_c = \frac{1}{2\pi RC}, \qquad f_0 = \frac{1}{2\pi\sqrt{LC}}, \qquad Q = \frac{1}{R}\sqrt{\frac{L}{C}}
-\]
-
-![Filtro RC pasa-bajos en el dominio s y curva de Bode](/content/figures/circuitos/m10-filtro-rc-bode.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Diseño de un filtro pasa-bajos RC de \(1\,\text{kHz}\)
-
-Con \(C = 100\,\text{nF}\), determina \(R\) para que la frecuencia de corte sea \(f_c = 1\,\text{kHz}\), y calcula la ganancia en \(\text{dB}\) a \(10\,\text{kHz}\).
-
-**Desarrollo paso a paso:**
+Un **capacitor** consta de dos placas conductoras paralelas de área \(A\) separadas por un aislante (dieléctrico) de espesor \(d\) y permitividad \(\varepsilon\). Al aplicar un voltaje \(v\), se acumula carga \(+q\) en una placa y \(-q\) en la otra, creando un campo eléctrico \(E = v/d\). Por la ley de Gauss, \(q = \varepsilon A E = \underbrace{\left(\frac{\varepsilon A}{d}\right)}_{C} v\):
 
 \[
-\begin{aligned}
-R &= \frac{1}{2\pi f_c C} = \frac{1}{2\pi (10^3)(10^{-7})} \approx 1591.5\,\Omega \;(\text{comercial: } 1.6\,\text{k}\Omega) \\
-|H(j\cdot 10 f_c)| &= \frac{1}{\sqrt{1 + 10^2}} = \frac{1}{\sqrt{101}} \approx 0.0995 \implies 20\log_{10}(0.0995) \approx -20.04\,\text{dB}
-\end{aligned}
+q(t) = C\,v_C(t)
 \]
 
-#### Ejemplo 2: Resonancia, factor \(Q\) y ancho de banda
+Derivando ambos lados respecto al tiempo \(t\) (como \(C\) es constante y \(i = dq/dt\)):
 
-Un RLC serie tiene \(R = 20\,\Omega\), \(L = 10\,\text{mH}\) y \(C = 10\,\mu\text{F}\). Halla \(f_0\), \(Q\) y \(\text{BW}\).
+\[
+\boxed{\,i_C(t) = C\,\frac{dv_C(t)}{dt}, \qquad v_C(t) = \frac{1}{C}\int_{t_0}^t i_C(\tau)\,d\tau + v_C(t_0)\,}
+\]
 
-**Desarrollo paso a paso:**
+![Circuito RC en corriente continua](/content/figures/circuitos/c10-capacitor.svg)
+
+### Tema 2: Energía w = ½Cv² deducida y continuidad de v_C · Aplicación · 30 min
+
+#### De dónde sale \(w_C = \frac{1}{2}C v^2\)
+La energía almacenada es la integral de la potencia \(p(t) = v\,i = v\left(C\frac{dv}{dt}\right)\):
 
 \[
 \begin{aligned}
-f_0 &= \frac{1}{2\pi\sqrt{(10^{-2})(10^{-5})}} \approx 503.3\,\text{Hz} \\
-Q &= \frac{1}{20}\sqrt{\frac{10^{-2}}{10^{-5}}} = \frac{31.62}{20} = 1.581, \qquad \text{BW} = \frac{f_0}{Q} \approx 318.3\,\text{Hz}
+w_C(t) &= \int_{-\infty}^t v(\tau)\,C\frac{dv(\tau)}{d\tau}\,d\tau = C \int_0^{v(t)} v\,dv = \boxed{\,\frac{1}{2}C\,v^2(t)\,}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+**Consecuencias físicas directas de \(i_C = C\,dv_C/dt\):**
+1. **En DC estable:** si \(v_C\) es constante, \(dv_C/dt = 0 \implies i_C = 0\): el capacitor se comporta como un **circuito abierto**.
+2. **Continuidad del voltaje:** si \(v_C\) diera un salto instantáneo, \(dv_C/dt\) sería infinito y exigiría una corriente infinita (imposible en circuitos reales); por tanto \(\boxed{\,v_C(0^+) = v_C(0^-)\,}\).
 
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+### Tema 3: Capacitores en serie y en paralelo · Básico · 20 min
+
+- **En paralelo** comparten voltaje \(v\): \(i = \sum C_k \frac{dv}{dt} \implies \boxed{\,C_{\text{eq}} = C_1 + C_2 + \dots\,}\) (suman, al revés que resistencias).
+- **En serie** comparten corriente \(i\): \(v = \sum \frac{1}{C_k}\int i\,dt \implies \boxed{\,\frac{1}{C_{\text{eq}}} = \frac{1}{C_1} + \frac{1}{C_2} + \dots\,}\).
+
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Obtén \(H(s)\) de un filtro RC **pasa-altos** (capacitor arriba, resistencia abajo).
+![Corriente en un capacitor](/content/figures/circuitos/c10-capacitor.svg)
+
+El voltaje en un capacitor de \(C = 10\,\mu\text{F}\) sube linealmente de \(0\,\text{V}\) a \(5\,\text{V}\) en \(2\,\text{ms}\). Calcula la corriente \(i_C\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-H(s) &= \frac{R}{R + \frac{1}{sC}} = \frac{RCs}{RCs + 1}
-\end{aligned}
-\]
+\[i_C = C\frac{dv}{dt} = (10\times 10^{-6})\frac{5 - 0}{2\times 10^{-3}} = \mathbf{25\,\text{mA}}\]
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿Qué atenuación en \(\text{dB}\) y qué fase tiene un filtro pasa-bajos RC exactamente en \(f = f_c\)?
+![Energía almacenada](/content/figures/circuitos/c10-capacitor.svg)
+
+Un capacitor de \(C = 220\,\mu\text{F}\) se carga a \(V = 10\,\text{V}\). Calcula su carga \(q\) y energía almacenada \(w_C\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-|H| &= \frac{1}{\sqrt{2}} \implies -3.01\,\text{dB}, \qquad \angle H = -\arctan(1) = -45^\circ
-\end{aligned}
-\]
+\[q = CV = 220\,\mu\text{F}(10\,\text{V}) = \mathbf{2.2\,\text{mC}}, \qquad w_C = \frac{1}{2}CV^2 = \frac{1}{2}(220\times 10^{-6})(100) = \mathbf{11\,\text{mJ}}\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Halla \(f_0\) de un sintonizador con \(L = 1\,\text{mH}\) y \(C = 1\,\mu\text{F}\).
+![Capacitores en paralelo y en serie](/content/figures/circuitos/ex10-3.svg)
+
+Calcula \(C_{\text{eq}}\) de \(6\,\mu\text{F}\) en serie con \((4\,\mu\text{F} \parallel 8\,\mu\text{F})\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-f_0 &= \frac{1}{2\pi\sqrt{10^{-9}}} \approx 5033\,\text{Hz} = 5.03\,\text{kHz}
-\end{aligned}
-\]
+Paralelo: \(4 + 8 = 12\,\mu\text{F}\). Serie con \(6\,\mu\text{F}\): \(C_{\text{eq}} = \frac{6\cdot 12}{6+12} = \mathbf{4\,\mu\text{F}}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Un circuito resonante tiene \(f_0 = 100\,\text{kHz}\) y \(Q = 25\). Halla su ancho de banda \(\text{BW}\) y sus frecuencias de corte \(f_1, f_2\).
+![Capacitor en DC estable](/content/figures/circuitos/c10-capacitor.svg)
+
+En el circuito DC de la figura en estado estable, halla \(v_C\) y la corriente \(I\) que entra al capacitor.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{BW} &= \frac{100\,\text{kHz}}{25} = 4\,\text{kHz} \implies f_1 \approx 98\,\text{kHz}, \quad f_2 \approx 102\,\text{kHz}
-\end{aligned}
-\]
+En DC estable \(dv_C/dt = 0 \implies i_C = \mathbf{0\,\text{A}}\) (circuito abierto), luego \(v_C = \mathbf{10\,\text{V}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-Obtén la función de transferencia \(H(s) = V_C(s)/V_i(s)\) de un RLC serie con salida sobre el capacitor.
+![Voltaje desde corriente exponencial](/content/figures/circuitos/ex10-5.svg)
+
+Un capacitor de \(C = 2\,\text{mF}\) descargado (\(v(0)=0\)) recibe \(i(t) = 10 e^{-5t}\,\text{mA}\). Halla \(v(t)\) para \(t \ge 0\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-H(s) &= \frac{\frac{1}{sC}}{R + sL + \frac{1}{sC}} = \frac{1}{LC s^2 + RCs + 1} = \frac{\frac{1}{LC}}{s^2 + \frac{R}{L}s + \frac{1}{LC}}
-\end{aligned}
-\]
+\[v(t) = \frac{1}{2\times 10^{-3}}\int_0^t 10\times 10^{-3} e^{-5\tau}\,d\tau = 5\left[-\frac{1}{5}e^{-5\tau}\right]_0^t = \mathbf{1 - e^{-5t}\,\text{V}}\]
 
 </details>
 
-**Referencia de estudio:** Alexander & Sadiku, Cap. 14 (Respuesta en frecuencia); Ogata, Cap. 3.
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Capacitancia geométrica](/content/figures/circuitos/c10-capacitor.svg)
+
+Dos placas paralelas de área \(A = 0.02\,\text{m}^2\) separadas \(d = 0.5\,\text{mm}\) en aire (\(\varepsilon_0 = 8.854\times 10^{-12}\,\text{F/m}\)). Calcula \(C\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[C = \varepsilon_0\frac{A}{d} = 8.854\times 10^{-12}\frac{0.02}{5\times 10^{-4}} \approx \mathbf{354.2\,\text{pF}}\]
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Divisor capacitivo en DC](/content/figures/circuitos/ex10-7.svg)
+
+Dos capacitores descargados \(C_1 = 3\,\mu\text{F}\) y \(C_2 = 6\,\mu\text{F}\) en serie se conectan a \(18\,\text{V}\). Halla el voltaje final en cada uno.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+En serie comparten la misma carga \(q = C_{\text{eq}} V = (2\,\mu\text{F})(18\,\text{V}) = 36\,\mu\text{C}\).\nLuego \(V_1 = 36/3 = \mathbf{12\,\text{V}}\) y \(V_2 = 36/6 = \mathbf{6\,\text{V}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Potencia instantánea en capacitor](/content/figures/circuitos/c10-capacitor.svg)
+
+Si \(v_C(t) = 10\operatorname{sen}(100t)\,\text{V}\) en \(C = 50\,\mu\text{F}\), halla \(i_C(t)\) y \(p_C(t)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(i_C(t) = C v_C'(t) = 50\times 10^{-6} \cdot 1000\cos(100t) = \mathbf{50\cos(100t)\,\text{mA}}\).\n\(p_C(t) = 0.5\operatorname{sen}(100t)\cos(100t) = \mathbf{0.25\operatorname{sen}(200t)\,\text{W}}\) (potencia media cero).
+
+</details>
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(i_C = C\,dv_C/dt\) | Ley constitutiva del capacitor | Tema 1 |
+| \(w_C = \frac{1}{2}Cv_C^2\) | Energía electrostática | Tema 2 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 6.1–6.3.

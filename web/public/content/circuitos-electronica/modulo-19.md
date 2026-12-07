@@ -1,0 +1,139 @@
+# Módulo 19: Semiconductores y diodos
+
+**Vienes de:** [Circuitos, módulo 18](/curso/circuitos-electronica/18) — ya dominas circuitos lineales DC, AC y filtros pasivos.
+**Necesitas:** Leyes de Kirchhoff ([Módulo 4](/curso/circuitos-electronica/4)) y Thévenin ([Módulo 8](/curso/circuitos-electronica/8)).
+**Al terminar podrás:**
+- Explicar la unión PN y la ecuación exponencial de Shockley del diodo.
+- Resolver circuitos con diodos usando el modelo de caída constante (\(V_\gamma \approx 0.7\,\text{V}\)).
+- Diseñar rectificadores con filtro capacitivo y reguladores con diodo Zener.
+
+### Tema 1: Semiconductores, unión PN y modelos del diodo · Integración · 30 min
+
+Un **diodo** se forma al unir silicio tipo P (exceso de huecos) con silicio tipo N (exceso de electrones). En la frontera aparece una barrera de potencial de \(\approx 0.7\,\text{V}\). Su curva \(I\text{–}V\) exacta sigue la ecuación de Shockley:
+
+\[
+i_D = I_S\left(e^{v_D / (n V_T)} - 1\right), \qquad V_T \approx 25.8\,\text{mV}\;\text{a } 300\,\text{K}
+\]
+
+En análisis práctico de circuitos usamos el **modelo de caída constante**: si conduce en directa, \(v_D = 0.7\,\text{V}\); si está en inversa (\(v_D < 0.7\,\text{V}\)), \(i_D = 0\,\text{A}\) (circuito abierto).
+
+### Tema 2: Diodo Zener como regulador y rectificadores · Integración · 35 min
+
+Un **diodo Zener** está diseñado para trabajar en **ruptura inversa** manteniendo un voltaje casi constante \(V_Z\) (por ejemplo \(5.1\,\text{V}\)). Para regular correctamente, el circuito sin el Zener debe entregar \(V_{\text{th}} > V_Z\), y la corriente inversa por el Zener \(I_Z = I_s - I_L\) debe permanecer positiva (\(I_Z \ge I_{Z,\min}\)).
+
+![Regulador de voltaje con diodo Zener](/content/figures/circuitos/c19-zener.svg)
+
+### Tema 3: Ejercicios propuestos · Aplicación · 60 min
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+
+![Diodo en directa](/content/figures/circuitos/c19-zener.svg)
+
+Una fuente de \(10\,\text{V}\) alimenta una resistencia de \(470\,\Omega\) en serie con un diodo de silicio (\(0.7\,\text{V}\)). Calcula la corriente \(I_D\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[I_D = \frac{10 - 0.7}{470} = \frac{9.3}{470} \approx \mathbf{19.79\,\text{mA}}\]
+
+</details>
+
+#### Ejercicio 2 (Nivel 1 · Básico)
+
+![Regulador Zener sin carga](/content/figures/circuitos/c19-zener.svg)
+
+En el regulador de la figura (\(V_i = 12\,\text{V}, R_s = 200\,\Omega, V_Z = 5.1\,\text{V}\)), desconecta \(R_L\) y calcula \(I_Z\) y la potencia en el Zener.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[I_Z = \frac{12 - 5.1}{200} = \mathbf{34.5\,\text{mA}}, \qquad P_Z = 5.1(0.0345) \approx \mathbf{176\,\text{mW}}\]
+
+</details>
+
+#### Ejercicio 3 (Nivel 1 · Básico)
+
+![Regulador Zener con carga](/content/figures/circuitos/c19-zener.svg)
+
+Con \(R_L = 510\,\Omega\) conectada en la figura, halla \(V_o, I_L, I_s\) e \(I_Z\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Voltaje Thévenin sin Zener: \(12\cdot\frac{510}{200+510} = 8.62\,\text{V} > 5.1\,\text{V}\) (conduce).\n\(V_o = \mathbf{5.1\,\text{V}}\), \(I_L = 5.1/510 = \mathbf{10\,\text{mA}}\), \(I_s = (12-5.1)/200 = 34.5\,\text{mA}\), \(I_Z = 34.5 - 10 = \mathbf{24.5\,\text{mA}}\).
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Intermedio)
+
+![Mínima resistencia de carga para regulación](/content/figures/circuitos/c19-zener.svg)
+
+En el circuito anterior (\(V_i = 12\,\text{V}, R_s = 200\,\Omega, V_Z = 5.1\,\text{V}\)), halla la mínima \(R_L\) antes de que el Zener deje de regular (\(I_Z = 0\)).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Divisor al límite: \(12\frac{R_{L,\min}}{200 + R_{L,\min}} = 5.1 \implies 6.9 R_{L,\min} = 1020 \implies \mathbf{R_{L,\min} \approx 147.8\,\Omega}\).
+
+</details>
+
+#### Ejercicio 5 (Nivel 2 · Intermedio)
+
+![Rectificador de media onda](/content/figures/circuitos/c19-zener.svg)
+
+Una señal senoidal \(v_s(t) = 15\operatorname{sen}(120\pi t)\,\text{V}\) pasa por un diodo de silicio (\(0.7\,\text{V}\)) hacia \(R_L = 1\,\text{k}\Omega\). Halla el voltaje pico de salida \(V_{o,\text{pico}}\) y la corriente pico.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(V_{o,\text{pico}} = 15 - 0.7 = \mathbf{14.3\,\text{V}}\), \(I_{\text{pico}} = \mathbf{14.3\,\text{mA}}\).
+
+</details>
+
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Voltaje de rizado con filtro capacitivo](/content/figures/circuitos/c19-zener.svg)
+
+Un rectificador de onda completa (\(f_{\text{rizado}} = 120\,\text{Hz}\)) entrega \(I_L = 50\,\text{mA}\) con un capacitor de filtro \(C = 1000\,\mu\text{F}\). Estima el rizado pico a pico \(V_r \approx \frac{I_L}{f_{\text{riz}} C}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[V_r \approx \frac{50\times 10^{-3}}{120 \cdot 1000\times 10^{-6}} = \frac{0.05}{0.12} \approx \mathbf{0.417\,\text{V}_{\text{pp}}}\]
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![LED con resistencia limitadora](/content/figures/circuitos/c19-zener.svg)
+
+Un LED azul (\(V_F = 3.2\,\text{V}\)) debe operar a \(15\,\text{mA}\) desde \(5\,\text{V}\). Halla la resistencia serie exacta y su potencia.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(R = \frac{5 - 3.2}{0.015} = \mathbf{120\,\Omega}\), \(P_R = (0.015)^2(120) = \mathbf{27\,\text{mW}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Puente de diodos](/content/figures/circuitos/c19-zener.svg)
+
+En un rectificador en puente completo (conducen 2 diodos de \(0.7\,\text{V}\) en serie cada semiciclo), si el secundario entrega \(12\,\text{V}_{\text{rms}}\), halla el voltaje DC pico en el capacitor.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(V_{s,\text{pico}} = 12\sqrt{2} \approx 16.97\,\text{V}\). Restando dos caídas: \(V_{\text{pico}} = 16.97 - 1.4 = \mathbf{15.57\,\text{V}}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(V_o = V_Z,\; I_Z = I_s - I_L\) | Regulador Zener | Tema 2 |
+
+## Bibliografía
+- Boylestad, R. *Electrónica: teoría de circuitos y dispositivos electrónicos*, Pearson, Caps. 1–2.

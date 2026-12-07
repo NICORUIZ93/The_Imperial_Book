@@ -1,128 +1,169 @@
-# Módulo 0: Electricidad desde cero: carga, voltaje, corriente, potencia y Ley de Ohm
+# Módulo 0: Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía
 
-Dominarás las cuatro magnitudes fundamentales de todo circuito eléctrico —voltaje \(V\), corriente \(I\), resistencia \(R\) y potencia \(P\)— junto con los prefijos métricos SI.
+**Vienes de:** [Cálculo, módulo 15](/curso/calculo/15) — ya dominas derivadas, integrales y ecuaciones diferenciales básicas.
+**Necesitas:** Derivada como razón de cambio ([Cálculo, módulo 2](/curso/calculo/2)) e integral definida ([Cálculo, módulo 6](/curso/calculo/6)).
+**Al terminar podrás:**
+- Definir carga \(q\), corriente \(i = dq/dt\) y voltaje \(v = dw/dq\) en unidades SI.
+- Deducir \(p = v\,i\) y aplicar la convención pasiva de signos para saber qué elemento entrega o absorbe potencia.
+- Verificar la conservación de energía (balance de potencias \(\sum p_k = 0\)) en cualquier circuito.
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Carga eléctrica y corriente i = dq/dt · Básico · 25 min
 
-El **voltaje** \(V\) (en voltios, \(\text{V}\)) es la diferencia de potencial entre dos puntos que impulsa a las cargas. La **corriente** \(I\) (en amperios, \(\text{A}\)) es el flujo de carga por segundo que atraviesa un elemento. La **resistencia** \(R\) (en ohmios, \(\Omega\)) limita ese flujo según la **Ley de Ohm**. Toda resistencia disipa energía en forma de calor a razón de la potencia \(P\) (en vatios, \(\text{W}\)).
-
-\[
-V = I \cdot R, \qquad I = \frac{V}{R}, \qquad P = V \cdot I = I^2 R = \frac{V^2}{R}
-\]
-
-![Esquema eléctrico elemental de la Ley de Ohm](/content/figures/circuitos/m00-ley-de-ohm.svg)
-
-> **Nota clave:** Atajo de unidades que evita el 80 % de errores: \(\frac{\text{V}}{\text{k}\Omega} = \text{mA}\) y \(\frac{\text{V}}{\text{M}\Omega} = \mu\text{A}\).
-
-[Simulador interactivo: Ley de Ohm y Divisor de Voltaje en vivo](/visuals/temas/ingenieria/circuitos-dc-ac-lab.html)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Corriente y potencia en un circuito DC elemental
-
-Una fuente de \(V = 12\,\text{V}\) alimenta una resistencia de \(R = 2\,\text{k}\Omega\). Determina la corriente \(I\) y la potencia disipada \(P\), y verifica si una resistencia comercial de \(\frac{1}{4}\,\text{W} = 250\,\text{mW}\) soporta el trabajo.
-
-**Desarrollo paso a paso:**
+#### Idea intuitiva
+La materia contiene electrones (carga negativa \(-1.602\times 10^{-19}\,\text{C}\)) y protones (carga positiva). Cuando una fuerza externa empuja cargas ordenadamente a través de un conductor, aparece una **corriente eléctrica** \(i(t)\), definida como la rapidez con la que cruza la carga por una sección transversal:
 
 \[
-\begin{aligned}
-I &= \frac{V}{R} = \frac{12\,\text{V}}{2\times 10^3\,\Omega} = 6\times 10^{-3}\,\text{A} = 6\,\text{mA} \\
-P &= V \cdot I = (12\,\text{V})(6\times 10^{-3}\,\text{A}) = 0.072\,\text{W} = 72\,\text{mW}
-\end{aligned}
+\boxed{\,i(t) = \frac{dq(t)}{dt} \quad [\text{A} = \text{C/s}], \qquad q(t) = \int_{t_0}^t i(\tau)\,d\tau + q(t_0)\,}
 \]
 
-Como \(72\,\text{mW} < 250\,\text{mW}\), la resistencia de \(\frac{1}{4}\,\text{W}\) opera holgadamente y sin sobrecalentarse.
+Por convención histórica, la flecha de corriente apunta en el sentido en que se moverían cargas **positivas**.
 
-#### Ejemplo 2: Resistencia mínima segura para no quemar un componente
+### Tema 2: Voltaje como energía por unidad de carga · Básico · 20 min
 
-Un calefactor pequeño absorbe \(P = 36\,\text{W}\) conectado a \(V = 12\,\text{V}\). Calcula su corriente nominal y su resistencia interna.
+Para mover una carga \(dq\) desde un punto \(b\) (menor potencial) hasta un punto \(a\) (mayor potencial) hace falta realizar un trabajo \(dw\). El **voltaje** (o diferencia de potencial) \(v_{ab}\) es esa energía por unidad de carga:
 
-**Desarrollo paso a paso:**
+\[
+\boxed{\,v_{ab} = \frac{dw}{dq} \quad [\text{V} = \text{J/C}]\,}
+\]
+
+### Tema 3: Potencia p = v·i deducida y convención pasiva de signos · Básico · 30 min
+
+#### De dónde sale \(p = v \cdot i\)
+La **potencia** \(p(t)\) es la rapidez con la que se entrega o consume energía (\(dw/dt\)). Aplicando la **regla de la cadena** ([Cálculo, módulo 3](/curso/calculo/3)):
 
 \[
 \begin{aligned}
-I &= \frac{P}{V} = \frac{36\,\text{W}}{12\,\text{V}} = 3\,\text{A} \\
-R &= \frac{V}{I} = \frac{12\,\text{V}}{3\,\text{A}} = 4\,\Omega \quad \left(\text{comprobación: } \frac{V^2}{R} = \frac{144}{4} = 36\,\text{W}\right)
+p(t) &= \frac{dw}{dt} = \frac{dw}{dq} \cdot \frac{dq}{dt} = \boxed{\,v(t)\,i(t)\,} \quad [\text{W} = \text{J/s}]
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+**Convención pasiva de signos:** Si la flecha de corriente \(i\) **entra por el terminal positivo (\(+\))** del elemento, entonces \(p = +v i\) representa la potencia **absorbida** por el elemento (si \(p > 0\) absorbe energía; si \(p < 0\) entrega energía al resto del circuito).
 
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+![Convención pasiva de signos en un circuito simple](/content/figures/circuitos/c00-convencion-pasiva.svg)
+
+#### Ejemplo resuelto 3.1: Verificación de balance de potencia
+En la figura anterior, \(V = 12\,\text{V}\) e \(I = 2\,\text{A}\) sale del terminal \(+\) de la fuente y entra al terminal \(+\) del resistor de \(6\,\Omega\).
+- Para la fuente: \(I\) entra por el terminal \(-\) \(\implies p_{\text{fuente}} = -12(2) = -24\,\text{W}\) (entrega \(24\,\text{W}\)).
+- Para el resistor: \(I\) entra por el terminal \(+\) \(\implies p_R = +12(2) = +24\,\text{W}\) (absorbe \(24\,\text{W}\)).
+- Suma total: \(-24 + 24 = \mathbf{0\,\text{W}}\) (conservación de la energía).
+
+### Tema 4: Energía y balance de potencia en un circuito · Básico · 20 min
+
+La energía total transferida entre \(t_0\) y \(t_1\) es la integral de la potencia: \(w = \int_{t_0}^{t_1} p(t)\,dt\) (en julios \(\text{J}\), o \(\text{kWh}\) donde \(1\,\text{kWh} = 3.6\times 10^6\,\text{J}\)). En todo circuito cerrado, \(\sum p_{\text{absorbida}} + \sum p_{\text{entregada}} = 0\).
+
+### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Por una resistencia de \(R = 330\,\Omega\) circula una corriente de \(I = 20\,\text{mA}\). Halla el voltaje \(V\) y la potencia \(P\).
+![Corriente y potencia en resistor](/content/figures/circuitos/ex00-1.svg)
+
+Calcula la corriente \(I\) y la potencia \(P\) absorbida por el resistor de \(2\,\text{k}\Omega\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V &= I\cdot R = (20\times 10^{-3}\,\text{A})(330\,\Omega) = 6.6\,\text{V} \\ P &= V\cdot I = (6.6)(20\times 10^{-3}) = 0.132\,\text{W} = 132\,\text{mW}
-\end{aligned}
-\]
+\[I = \frac{V}{R} = \frac{12\,\text{V}}{2\times 10^3\,\Omega} = \mathbf{6\,\text{mA}}, \qquad P = V I = 12(6\times 10^{-3}) = \mathbf{72\,\text{mW}}\]
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Convierte \(0.00047\,\text{F}\) a \(\mu\text{F}\) y \(150\,\mu\text{A}\) a \(\text{mA}\).
+![Carga acumulada](/content/figures/circuitos/ex00-2.svg)
+
+Por el circuito circula \(I = 2.5\,\text{A}\) constante durante \(4\,\text{min}\). ¿Cuánta carga total \(\Delta q\) atraviesa la sección del conductor?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-0.00047\,\text{F} &= 470\times 10^{-6}\,\text{F} = 470\,\mu\text{F} \\ 150\,\mu\text{A} &= 150\times 10^{-6}\,\text{A} = 0.15\,\text{mA}
-\end{aligned}
-\]
+Convertimos a segundos: \(\Delta t = 4 \times 60 = 240\,\text{s}\).\n\[\Delta q = I \Delta t = 2.5 \times 240 = \mathbf{600\,\text{C}}\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Se conecta una resistencia de \(R = 470\,\Omega\) a una batería de \(9\,\text{V}\). Calcula \(I\) y \(P\).
+![Convención pasiva de signos](/content/figures/circuitos/ex00-3.svg)
+
+El elemento recibe \(I = -3\,\text{A}\) entrando por el terminal positivo con \(V = 8\,\text{V}\). Calcula \(p\) e indica si absorbe o entrega potencia.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-I &= \frac{9}{470} \approx 0.01915\,\text{A} = 19.15\,\text{mA} \\ P &= \frac{V^2}{R} = \frac{81}{470} \approx 0.1723\,\text{W} = 172.3\,\text{mW}
-\end{aligned}
-\]
+\[p = V I = (8)(-3) = \mathbf{-24\,\text{W}}\]\nAl ser negativa en convención pasiva, el elemento **entrega \(24\,\text{W}\)** al circuito.
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Una lámpara de \(5\,\text{V}\) disipa \(0.5\,\text{W}\). Determina su corriente y su resistencia equivalente.
+![Corriente variable i = dq/dt](/content/figures/circuitos/ex00-4.svg)
+
+La carga que entra por la terminal positiva es \(q(t) = 4t^2 + 2t\,\text{mC}\). Calcula la corriente \(i(t)\) en \(t = 1.5\,\text{s}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-I &= \frac{P}{V} = \frac{0.5}{5} = 0.1\,\text{A} = 100\,\text{mA} \\ R &= \frac{V}{I} = \frac{5}{0.1} = 50\,\Omega
-\end{aligned}
-\]
+Por definición \(i(t) = \frac{dq}{dt} = 8t + 2\,\text{mA}\). En \(t = 1.5\,\text{s}\): \(i(1.5) = 8(1.5) + 2 = \mathbf{14\,\text{mA}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-¿Cuál es el voltaje máximo seguro que puedes aplicar a una resistencia de \(R = 100\,\Omega\) clasificada para \(P_{\max} = 0.25\,\text{W}\)?
+![Energía en kWh](/content/figures/circuitos/ex00-5.svg)
+
+Un calentador consume \(24\,\text{V}\) y \(10\,\text{A}\) durante \(5\,\text{h}\). Halla la energía consumida en \(\text{kWh}\) y en \(\text{MJ}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-P_{\max} &= \frac{V_{\max}^2}{R} \implies V_{\max} = \sqrt{P_{\max}\cdot R} \\ V_{\max} &= \sqrt{0.25 \times 100} = \sqrt{25} = 5\,\text{V}
-\end{aligned}
-\]
+\(P = 24\times 10 = 240\,\text{W} = 0.24\,\text{kW}\). \(E = 0.24\,\text{kW}\times 5\,\text{h} = \mathbf{1.2\,\text{kWh}} = 1.2 \times 3.6\,\text{MJ} = \mathbf{4.32\,\text{MJ}}\).
 
 </details>
 
-**Referencia de estudio:** Boylestad, *Introducción al análisis de circuitos* (12ª ed.), Caps. 2–4; Alexander & Sadiku, Cap. 1–2.
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Carga desde corriente senoidal](/content/figures/circuitos/ex00-6.svg)
+
+Si \(i(t) = 5\operatorname{sen}(10t)\,\text{A}\), calcula la carga transferida entre \(t = 0\) y \(t = \pi/10\,\text{s}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[q = \int_0^{\pi/10} 5\operatorname{sen}(10t)\,dt = \left[-\frac{5}{10}\cos(10t)\right]_0^{\pi/10} = -0.5(-1 - 1) = \mathbf{1\,\text{C}}\]
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Balance de potencia en lazo cerrado](/content/figures/circuitos/ex00-7.svg)
+
+En el lazo, la fuente entrega \(15\,\text{V}\) a un resistor de \(5\,\Omega\) en serie con un motor de \(10\,\text{V}\) que absorbe corriente. Verifica el balance de potencia.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(I = (15 - 10)/5 = 1\,\text{A}\). Fuente de \(15\,\text{V}\): \(p = -15(1) = -15\,\text{W}\) (entrega). Resistor: \(5(1)^2 = +5\,\text{W}\). Motor: \(+10(1) = +10\,\text{W}\). Suma: \(-15 + 5 + 10 = \mathbf{0\,\text{W}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Potencia con resistencia mínima](/content/figures/circuitos/ex00-8.svg)
+
+Un resistor de \(1\,\text{k}\Omega\) está especificado para máximo \(0.25\,\text{W}\). ¿Cuál es el voltaje máximo seguro aplicable?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(P = \frac{V^2}{R} \le 0.25 \implies V^2 \le 0.25 \times 1000 = 250 \implies V_{\max} = \sqrt{250} \approx \mathbf{15.81\,\text{V}}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(i = dq/dt\) | Corriente como tasa de carga | Tema 1 |
+| \(v = dw/dq\) | Voltaje como energía por carga | Tema 2 |
+| \(p = v\,i\) | Potencia instantánea (regla de la cadena) | Tema 3 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 1.

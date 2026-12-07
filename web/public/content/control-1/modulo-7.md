@@ -1,382 +1,227 @@
 # Módulo 7: Circuitos y amplificadores operacionales
 
-Con impedancias en Laplace, un circuito se resuelve como si solo tuviera resistencias. Es el atajo para el punto 2 del Parcial 1.
+Vas a obtener funciones de transferencia de circuitos con impedancias en \(s\) y a construir acciones P, I y D con op-amps.
 
-**Al terminar podrás:**
+### Tema 1: Impedancias de resistencia, bobina y condensador en \(s\)
 
-- Escribir la impedancia de R, C y L, y combinarlas en serie y en paralelo.
-- Hallar \(G(s)\) de circuitos RC, RL y RLC con divisor de voltaje.
-- Hallar \(G(s)\) de un op-amp inversor y de etapas en cascada.
-- Reconocer qué acción de control (P, I, D, PI, PD) implementa cada circuito.
+Las leyes en el tiempo son
 
-## Aprende construyendo
-
-### Tema 1: Impedancias de resistencia, bobina y condensador en s · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Escribir la impedancia operacional \(Z(s)\) de una resistencia (\(R\)), una bobina (\(sL\)) y un condensador (\(\frac{1}{sC}\)) asumiendo condiciones iniciales nulas.
-- Combinar impedancias en serie y en paralelo utilizando las mismas reglas algebraicas que en circuitos puramente resistivos.
-- Interpretar el comportamiento límite de \(Z_L(s)\) y \(Z_C(s)\) en continua (\(s \to 0\)) y a alta frecuencia (\(s \to \infty\)).
-
-**Problema real:** Un filtro analógico o una etapa de acondicionamiento de señal con bobinas y condensadores obedece ecuaciones integro-diferenciales en el tiempo. Resolverlas directamente para obtener la función de transferencia de una red de control sería lento y propenso a errores sin el dominio de Laplace.
-
-**Modelo mental:** La transformada de Laplace convierte derivadas en multiplicaciones por \(s\) e integrales en divisiones por \(s\); así, bobinas y condensadores se comportan como "resistencias que dependen de \(s\)" y toda la ley de Ohm se vuelve algebraica: \(V(s) = Z(s)I(s)\).
-
-#### CÓMO FUNCIONA
-Con condiciones iniciales nulas, las relaciones tensión-corriente en el dominio de Laplace son:
-- **Resistencia:** \(v(t) = R\,i(t) \;\Rightarrow\; Z_R(s) = \frac{V(s)}{I(s)} = R\).
-- **Bobina (inductor):** \(v(t) = L\frac{di(t)}{dt} \;\Rightarrow\; Z_L(s) = sL\). En continua (\(s=0\)) actúa como cortocircuito (\(0\ \Omega\)); a alta frecuencia se opone a cambios bruscos de corriente.
-- **Condensador (capacitor):** \(i(t) = C\frac{dv(t)}{dt} \;\Rightarrow\; Z_C(s) = \frac{1}{sC}\). En continua (\(s=0\)) actúa como circuito abierto (\(\infty\ \Omega\)); a alta frecuencia deja pasar la señal casi sin oposición.
-
-Para combinarlas se aplican las mismas fórmulas de circuitos resistivos:
 \[
-Z_{\text{serie}}(s) = Z_1(s) + Z_2(s), \qquad Z_{\text{paralelo}}(s) = \frac{Z_1(s)\,Z_2(s)}{Z_1(s) + Z_2(s)}
+\begin{aligned}
+v_R &= Ri_R, \qquad v_L = L\frac{di_L}{dt}, \qquad i_C = C\frac{dv_C}{dt}
+\end{aligned}
 \]
 
-#### Conceptos clave
-- **Impedancia operacional (\(Z(s)\)):**
-- **Admitancia operacional (\(Y(s)\)):**
+Con condiciones iniciales nulas, derivar en el tiempo equivale a multiplicar por \(s\):
 
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import symbols
-
-s = symbols("s")
-R, L = 2000, 0.5
-Z = R + L * s
-print("Z(s):", Z)
-```
-
-```bash
-python3 verificacion.py
-```
-
-> **Trampa común:** Mezclar unidades sin convertirlas al Sistema Internacional (por ejemplo, usar \(R\) en \(\text{k}\Omega\) y \(C\) en \(\mu\text{F}\) como enteros sin sus potencias de \(10^3\) y \(10^{-6}\)). En `sympy` y en cálculo manual, convierte siempre a \(\Omega\), \(\text{H}\) y \(\text{F}\) antes de sustituir.
-
-#### Ejercicio verificable 1
-Halla la impedancia equivalente \(Z_{\text{eq}}(s)\) de una resistencia \(R = 10\ \text{k}\Omega\) en paralelo con un condensador \(C = 10\ \mu\text{F}\), exprésala como una fracción racional simplificada y verifica su valor en continua (\(s = 0\)).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Convertimos a unidades SI: \(R = 10\,000\ \Omega\) y \(C = 10 \times 10^{-6} = 10^{-5}\ \text{F}\).
-2. Calculamos el paralelo de \(Z_R = R\) y \(Z_C = \frac{1}{sC}\):
 \[
-Z_{\text{eq}}(s) = \frac{R \cdot \frac{1}{sC}}{R + \frac{1}{sC}} = \frac{R}{RCs + 1}
-\]
-3. Como \(RC = 10\,000 \times 10^{-5} = 0.1\ \text{s}\):
-\[
-Z_{\text{eq}}(s) = \frac{10\,000}{0.1s + 1} = \frac{100\,000}{s + 10}
-\]
-4. En \(s = 0\), \(Z_{\text{eq}}(0) = 10\,000\ \Omega = R\), coherente con que el condensador se comporta como circuito abierto en continua.
-
-</details>
-
-**Respuesta esperada:** \(Z_{\text{eq}}(s) = \frac{10\,000}{0.1s + 1} = \frac{100\,000}{s + 10}\ \Omega\); en \(s = 0\) vale \(10\ \text{k}\Omega\).
-
-</details>
-
-### Tema 2: Circuitos pasivos: divisor de voltaje · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Deducir la función de transferencia \(G(s) = V_o(s)/V_i(s)\) de circuitos pasivos RC, RL y RLC mediante el divisor de voltaje en el dominio de Laplace.
-- Identificar la constante de tiempo \(\tau = RC\) o \(\tau = L/R\) y los polos del circuito directamente desde \(G(s)\).
-- Reconocer la condición de "sin carga" requerida para que el divisor de voltaje sea exacto.
-
-**Problema real:** Un sensor analógico de presión entrega ruido eléctrico de alta frecuencia superpuesto a la señal útil. Diseñar un filtro pasa-bajos RC antes de la entrada del conversor ADC exige obtener \(G(s) = V_o(s)/V_i(s)\) para elegir \(R\) y \(C\) sin deformar la dinámica lenta de la planta.
-
-**Modelo mental:** En el dominio \(s\), un divisor de voltaje reparte la tensión de entrada proporcionalmente a la impedancia donde mides la salida: \(G(s) = \frac{Z_{\text{salida}}(s)}{Z_{\text{total}}(s)}\). No necesitas plantear ecuaciones diferenciales cuando no circula corriente hacia la etapa siguiente.
-
-#### CÓMO FUNCIONA
-Considera dos impedancias en serie \(Z_1(s)\) y \(Z_2(s)\) alimentadas por \(V_i(s)\), tomando la salida \(V_o(s)\) sobre \(Z_2(s)\) en circuito abierto (\(I_o(s) = 0\)). La misma corriente \(I(s) = \frac{V_i(s)}{Z_1(s)+Z_2(s)}\) recorre ambos elementos, por lo que:
-\[
-G(s) = \frac{V_o(s)}{V_i(s)} = \frac{Z_2(s)}{Z_1(s) + Z_2(s)}
-\]
-Para un **filtro RC pasa-bajos** (\(Z_1 = R\), \(Z_2 = \frac{1}{sC}\)):
-\[
-G(s) = \frac{\frac{1}{sC}}{R + \frac{1}{sC}} = \frac{1}{RCs + 1}
-\]
-Este circuito es un sistema de primer orden con ganancia estática \(K = 1\), constante de tiempo \(\tau = RC\) y polo en \(s = -\frac{1}{RC}\).
-
-#### Conceptos clave
-- **Divisor de voltaje en Laplace:**
-- **Efecto de carga:**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import symbols, simplify, Rational
-
-s = symbols("s")
-R = 10000
-C = Rational(1, 10000)  # 100 microfaradios
-G = simplify((1 / (C * s)) / (R + 1 / (C * s)))
-print("G(s):", G)
-```
-
-```bash
-python3 verificacion.py
-```
-
-> **Trampa común:** Intercambiar el orden de \(R\) y \(C\) sin actualizar el numerador del divisor. Si tomas la salida sobre la resistencia \(R\) (con el condensador arriba), el circuito deja de ser pasa-bajos y se convierte en pasa-altos: \(G(s) = \frac{RCs}{RCs + 1}\), con un cero en el origen.
-
-#### Ejercicio verificable 2
-En un circuito RLC serie alimentado por \(V_i(s)\) con \(R = 4\ \Omega\), \(L = 1\ \text{H}\) y \(C = 0.25\ \text{F}\), se mide la salida \(V_o(s)\) en bornes del condensador (sin carga). Calcula \(G(s) = V_o(s)/V_i(s)\) en forma racional estándar y determina sus polos.
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Aplicamos el divisor de voltaje con \(Z_2(s) = \frac{1}{sC}\) y \(Z_{\text{total}}(s) = sL + R + \frac{1}{sC}\):
-\[
-G(s) = \frac{\frac{1}{sC}}{sL + R + \frac{1}{sC}} = \frac{1}{LCs^2 + RCs + 1}
-\]
-2. Sustituimos \(L = 1\), \(R = 4\), \(C = 0.25\): \(LC = 0.25\) y \(RC = 1\):
-\[
-G(s) = \frac{1}{0.25s^2 + s + 1} = \frac{4}{s^2 + 4s + 4} = \frac{4}{(s + 2)^2}
-\]
-3. El sistema tiene un polo doble real en \(s_{1,2} = -2\) (amortiguamiento crítico).
-
-</details>
-
-**Respuesta esperada:** \(G(s) = \frac{4}{s^2 + 4s + 4}\), con polo doble en \(s = -2\).
-
-</details>
-
-### Tema 3: El op-amp inversor · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Obtener la función de transferencia \(G(s) = -\frac{Z_f(s)}{Z_i(s)}\) de un amplificador operacional ideal en configuración inversora.
-- Reconocer y sintetizar controladores analógicos P, I, PI, PD y PID mediante la elección de redes RC en \(Z_i(s)\) y \(Z_f(s)\).
-- Explicar por qué las etapas basadas en op-amps pueden conectarse en cascada sin efecto de carga entre ellas.
-
-**Problema real:** Antes de digitalizar un controlador o en lazos analógicos ultrarrápidos (fuentes conmutadas, actuadores piezoeléctricos), las acciones proporcional, integral y derivativa se construyen con amplificadores operacionales, resistencias y condensadores cuya función de transferencia debe diseñarse con precisión.
-
-**Modelo mental:** Gracias a la realimentación negativa y la altísima ganancia del op-amp ideal, el nodo inversor (\(V_-\)) queda anclado a **tierra virtual** (\(0\ \text{V}\)) sin absorber corriente. Toda la corriente que entra por \(Z_i(s)\) tiene que escapar obligatoriamente por \(Z_f(s)\), fijando \(V_o(s)/V_i(s) = -Z_f(s)/Z_i(s)\).
-
-#### CÓMO FUNCIONA
-![Op-amp inversor con Zi a la entrada y Zf de realimentación](content/figures/control-1/opamp-inversor.svg)
-
-Bajo el modelo de **op-amp ideal** con realimentación negativa:
-1. Las corrientes en ambas entradas son nulas: \(I_+ = I_- = 0\).
-2. Las tensiones de entrada se igualan: \(V_- = V_+ = 0\) (tierra virtual).
-
-Aplicando la ley de corrientes de Kirchhoff en el nodo inversor:
-\[
-\frac{V_i(s) - 0}{Z_i(s)} + \frac{V_o(s) - 0}{Z_f(s)} = 0 \;\Longrightarrow\; G(s) = \frac{V_o(s)}{V_i(s)} = -\frac{Z_f(s)}{Z_i(s)}
+\begin{aligned}
+V_L(s) &= sL\,I_L(s) \implies Z_L = sL \\
+I_C(s) &= sC\,V_C(s) \implies Z_C = \frac{1}{sC}
+\end{aligned}
 \]
 
-Esta fórmula permite implementar acciones de control clásicas directamente:
-- **Control P:** \(Z_i = R_1\), \(Z_f = R_2 \;\Rightarrow\; G(s) = -\frac{R_2}{R_1}\).
-- **Control I (integrador):** \(Z_i = R_1\), \(Z_f = \frac{1}{sC} \;\Rightarrow\; G(s) = -\frac{1}{R_1 C s}\).
-- **Control PI:** \(Z_i = R_1\), \(Z_f = R_2 + \frac{1}{sC} \;\Rightarrow\; G(s) = -\left(\frac{R_2}{R_1} + \frac{1}{R_1 C s}\right)\).
+Por eso, en el dominio \(s\), un circuito se resuelve como uno resistivo con números complejos:
 
-Además, como la impedancia de salida del op-amp es idealmente nula, dos etapas inversoras en cascada simplemente multiplican sus ganancias (y cancelan el signo negativo).
-
-#### Conceptos clave
-- **Tierra virtual:**
-- **Controlador PI analógico:**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import symbols, simplify, Rational, apart
-
-s = symbols("s")
-R1, R2 = 10000, 100000
-C = Rational(1, 100000)  # 10 microfaradios
-Zf = R2 + 1 / (C * s)
-G = simplify(-Zf / R1)
-print("G(s):", apart(G))
-```
-
-```bash
-python3 verificacion.py
-```
-
-**Trampa común:** Olvidar el signo negativo de la configuración inversora (\(-Z_f/Z_i\)). Si conectas directamente una sola etapa inversora dentro de un lazo cerrado sin invertir de nuevo la señal, puedes convertir una realimentación negativa en positiva y desestabilizar el sistema.
-
-#### Ejercicio verificable 3
-Un amplificador operacional inversor tiene \(Z_i(s)\) formado por \(R_1 = 20\ \text{k}\Omega\) en paralelo con \(C_1 = 5\ \mu\text{F}\), y \(Z_f(s) = R_2 = 100\ \text{k}\Omega\). Obtén \(G(s) = V_o(s)/V_i(s)\) e identifica qué acción de control (P, PI o PD) implementa.
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. La admitancia de entrada es \(Y_i(s) = \frac{1}{Z_i(s)} = \frac{1}{R_1} + sC_1\).
-2. Aplicamos la fórmula del inversor:
 \[
-G(s) = -\frac{Z_f(s)}{Z_i(s)} = -R_2\left(\frac{1}{R_1} + sC_1\right) = -\left(\frac{R_2}{R_1} + R_2 C_1 s\right)
-\]
-3. Sustituimos \(R_1 = 20\,000\ \Omega\), \(R_2 = 100\,000\ \Omega\) y \(C_1 = 5 \times 10^{-6}\ \text{F}\):
-   - \(\frac{R_2}{R_1} = \frac{100\,000}{20\,000} = 5\)
-   - \(R_2 C_1 = 100\,000 \times 5 \times 10^{-6} = 0.5\ \text{s}\)
-4. Por tanto \(G(s) = -(5 + 0.5s)\), que corresponde a un **controlador PD ideal** (con inversión de signo).
-
-</details>
-
-**Respuesta esperada:** \(G(s) = -(5 + 0.5s)\); implementa una acción de control **PD** (proporcional-derivativa).
-
-</details>
-
-### Tema 4: El op-amp no inversor y el regulador de tensión en serie · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Deducir la ganancia de un amplificador operacional no inversor \(V_o = V_+\left(1 + \frac{R_1}{R_2}\right)\) a partir del divisor de realimentación.
-- Explicar el papel del diodo zener (referencia), el op-amp (controlador) y el transistor de paso \(Q_1\) (actuador) en un regulador de tensión serie.
-- Verificar los límites físicos de operación: margen de entrada \(V_i - V_o\) y disipación térmica en el transistor de paso.
-
-**Problema real:** Las fuentes de laboratorio y muchos cargadores deben entregar una tensión fija aunque varíe la tensión de entrada o la corriente demandada por la carga. Un divisor resistivo simple falla porque su voltaje cae en cuanto conectas corriente; se necesita un lazo cerrado de control de tensión.
-
-**Modelo mental:** Un regulador serie es un sistema de control en lazo cerrado completo dentro de un circuito analógico: el zener fija la referencia \(V_+\), el divisor resistivo sensa \(V_o\), el op-amp calcula el error \(V_+ - V_-\) y el transistor de paso \(Q_1\) actúa como una válvula regulable que entrega la corriente necesaria para mantener \(V_- = V_+\).
-
-#### CÓMO FUNCIONA
-En el **amplificador no inversor**, la señal entra por la entrada (+) y la salida se realimenta a la entrada (−) mediante un divisor \(R_1\) (de la salida a −) y \(R_2\) (de − a tierra). Con realimentación negativa, el op-amp ajusta su salida hasta que \(V_- = V_+\). Como \(V_- = V_o \cdot \frac{R_2}{R_1+R_2}\):
-
-\[ V_o = V_+ \left(1 + \frac{R_1}{R_2}\right) \]
-
-La ganancia es siempre \(\ge 1\) y no invierte el signo.
-
-Un **regulador serie** usa esa misma ecuación con tres piezas:
-- **Referencia:** un zener fija \(V_+\) a una tensión estable.
-- **Transistor de paso:** \(Q_1\) va entre la entrada y la salida y aporta la corriente que el op-amp no puede dar.
-- **Op-amp:** maneja la base de \(Q_1\) para que la salida cumpla la ecuación.
-
-**Reglas y casos límite:**
-- **Margen de entrada.** El regulador solo funciona si \(V_i - V_o\) supera la caída mínima del transistor (unos \(0.7\ \text{V}\) de \(V_{BE}\) más la saturación del op-amp).
-- **Potencia en \(Q_1\).** Disipa \((V_i - V_o)\cdot I_{\text{carga}}\). Cuando la diferencia es grande y la corriente es alta, requiere disipador o se reemplaza por un regulador conmutado.
-- **La resistencia del zener** limita su corriente de polarización: \(I_z \approx (V_i - V_z)/R_z\).
-
-#### Conceptos clave
-- **Amplificador no inversor:**
-- **Transistor de paso (\(Q_1\)):**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Ejemplo resuelto:** Entrada \(V_i = 36\) V. El zener de 6,2 V, polarizado con 1 kΩ, fija la entrada (+). El divisor de salida es de 30 kΩ (arriba) y 10 kΩ (abajo). ¿Cuánto vale \(V_o\)? Opciones: 12,4 V · 18,6 V · 24,8 V · 30,0 V.
-
-\[ V_o\,\frac{10}{30+10} = 6{,}2 \;\Rightarrow\; V_o = 6{,}2\left(1+\frac{30}{10}\right) = 24{,}8\ \text{V} \]
-
-**Archivo:** `regulador.py`
-
-```python
-# regulador.py — regulador serie: op-amp no inversor + transistor de paso
-from sympy import Rational, symbols, solve
-
-Vo = symbols("Vo")
-Vz, R1, R2, Vi = Rational(62, 10), 30_000, 10_000, 36
-
-# El op-amp iguala sus entradas: la tensión del divisor vale lo mismo que la del zener
-salida = solve(Vo * R2 / (R1 + R2) - Vz, Vo)[0]
-print("Vo =", float(salida), "V")
-print("Caída en Q1 =", float(Vi - salida), "V")
-```
-
-```text
-$ python3 regulador.py
-Vo = 24.8 V
-Caída en Q1 = 11.2 V
-```
-
-Respuesta: **24,8 V**. Las opciones 12,4 y 18,6 salen de errores típicos: usar el doble de \(V_z\) (12,4 V), o multiplicar solo por \(R_1/R_2\), que es la ganancia del inversor (18,6 V). Aquí sobran \(11{,}2\ \text{V}\) de margen, la potencia en \(Q_1\) con \(1\ \text{A}\) es \(11{,}2\ \text{W}\), y la corriente del zener es \((36 - 6{,}2)/1\,\text{k}\Omega \approx 29{,}8\ \text{mA}\).
-
-**Trampa común:** Invertir los roles de \(R_1\) (de la salida a \(V_-\)) y \(R_2\) (de \(V_-\) a tierra) en la fórmula \(1 + R_1/R_2\). Comprueba siempre que si \(R_1 = 0\) (cortocircuito de realimentación), obtienes un seguidor unitario con \(V_o = V_+\).
-
-#### Ejercicio verificable 4
-Con el mismo regulador serie del ejemplo (\(V_i = 36\ \text{V}\), zener \(V_z = 6{,}2\ \text{V}\) y \(R_2 = 10\ \text{k}\Omega\) abajo):
-1. ¿Qué resistencia superior \(R_1\) da exactamente \(V_o = 15\ \text{V}\) de salida?
-2. Si reemplazas el zener por uno de \(5{,}1\ \text{V}\) manteniendo el divisor original (\(R_1 = 30\ \text{k}\Omega\), \(R_2 = 10\ \text{k}\Omega\)), ¿cuánto vale \(V_o\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. De \(V_o = V_z\left(1 + \frac{R_1}{R_2}\right)\) despejamos \(R_1\):
-\[
-R_1 = R_2\left(\frac{V_o}{V_z} - 1\right) = 10\,\text{k}\Omega \left(\frac{15}{6{,}2} - 1\right) \approx 14{,}19\,\text{k}\Omega
-\]
-2. Con \(V_z = 5{,}1\ \text{V}\) y el divisor original (\(1 + 30/10 = 4\)):
-\[
-V_o = 5{,}1 \times 4 = 20{,}4\ \text{V}
+\begin{aligned}
+Z_R = R, \qquad Z_L = sL, \qquad Z_C = \frac{1}{sC}
+\end{aligned}
 \]
 
-</details>
+**Comprobación física.** En continua (\(s=0\)), el inductor es un cortocircuito (\(Z_L=0\)) y el condensador un circuito abierto (\(Z_C\to\infty\)). En alta frecuencia ocurre al revés. Si tu resultado no cumple esos límites, está mal.
 
-**Respuesta esperada:** 1) \(R_1 \approx 14{,}19\ \text{k}\Omega\); 2) \(V_o = 20{,}4\ \text{V}\).
+### Tema 2: Divisor de voltaje y circuitos pasivos
 
-</details>
+Para dos impedancias en serie, la misma corriente las atraviesa:
 
-## Ejercicios propuestos (con solución paso a paso)
+\[
+\begin{aligned}
+V_{out} &= V_{in}\frac{Z_2}{Z_1+Z_2}
+\end{aligned}
+\]
+
+**RC pasa-bajos.** \(R\) en serie y \(C\) a la salida:
+
+\[
+\begin{aligned}
+\frac{V_C}{V_i} &= \frac{\frac{1}{sC}}{R+\frac{1}{sC}} = \frac{1}{1+RCs}
+\end{aligned}
+\]
+
+Polo en \(s=-1/(RC)\). La constante de tiempo \(\tau=RC\) fija la rapidez de carga.
+
+**RLC serie con salida en el condensador.** \(R\), \(L\) y \(C\) en serie:
+
+\[
+\begin{aligned}
+\frac{V_C}{V_i} &= \frac{\frac{1}{sC}}{R+sL+\frac{1}{sC}} = \frac{1}{LCs^2+RCs+1} \\
+&= \frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}, \qquad \omega_n=\frac{1}{\sqrt{LC}}, \quad 2\zeta\omega_n=\frac{R}{L}
+\end{aligned}
+\]
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Circuitos y amplificadores operacionales** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+Para \(R=1\,\text{k}\Omega\) y \(C=1\,\mu\text{F}\), halla el polo del RC pasa-bajos y su constante de tiempo.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+\[
+\begin{aligned}
+\tau &= RC = (10^3)(10^{-6}) = 10^{-3}\,\text{s} = 1\,\text{ms} \\
+s &= -\frac{1}{RC} = -1000\,\text{rad/s}
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Circuitos y amplificadores operacionales** y corrígelo con una validación explícita.
+### Tema 3: El op-amp inversor y la tierra virtual
+
+Un op-amp ideal con realimentación negativa tiene ganancia infinita. Si la salida no satura, la única forma de que la entrada diferencial sea finita es que sea cero:
+
+\[
+\begin{aligned}
+v_+ &= v_- \qquad (\text{cortocircuito virtual}) \\
+i_+ &= i_- = 0 \qquad (\text{impedancia de entrada infinita})
+\end{aligned}
+\]
+
+**Derivación de la ganancia.** Con \(v_+=0\), el nodo inversor queda a \(0\,\text{V}\) (tierra virtual). La corriente que llega por \(Z_1\) no puede entrar al op-amp, así que pasa por \(Z_2\):
+
+\[
+\begin{aligned}
+\frac{V_i-0}{Z_1} + \frac{V_o-0}{Z_2} &= 0 \implies \frac{V_o}{V_i} = -\frac{Z_2}{Z_1}
+\end{aligned}
+\]
+
+El signo menos viene de que la entrada está en el terminal inversor.
+
+![Op-amp inversor con \(Z_1\) a la entrada y \(Z_2\) en la realimentación](/content/figures/control-1/opamp-inversor.svg)
+
+### Tema 4: No inversor y acciones P, I, D
+
+**No inversor.** La entrada va a \(v_+\) y la realimentación forma un divisor en \(v_-\):
+
+\[
+\begin{aligned}
+v_- &= V_o\frac{Z_1}{Z_1+Z_2}, \qquad v_+=V_i \\
+V_i &= V_o\frac{Z_1}{Z_1+Z_2} \implies \frac{V_o}{V_i} = 1+\frac{Z_2}{Z_1}
+\end{aligned}
+\]
+
+**Proporcional (P).** \(Z_1=R_1\), \(Z_2=R_2\):
+
+\[
+\begin{aligned}
+G_P &= -\frac{R_2}{R_1} = -K_p
+\end{aligned}
+\]
+
+**Integral (I).** \(Z_2=\frac{1}{sC}\):
+
+\[
+\begin{aligned}
+G_I &= -\frac{1}{R_1Cs} = -\frac{K_i}{s}, \qquad K_i=\frac{1}{R_1C}
+\end{aligned}
+\]
+
+**Proporcional-integral (PI).** \(Z_2=R_2+\frac{1}{sC}\):
+
+\[
+\begin{aligned}
+G_{PI} &= -\left(\frac{R_2}{R_1}+\frac{1}{R_1Cs}\right) = -\left(K_p+\frac{K_i}{s}\right)
+\end{aligned}
+\]
+
+**Derivativo (D).** \(Z_1=R_1+\frac{1}{sC}\), \(Z_2=R_2\):
+
+\[
+\begin{aligned}
+G_D &= -\frac{R_2}{R_1+\frac{1}{sC}} = -\frac{R_2Cs}{1+R_1Cs}
+\end{aligned}
+\]
+
+Un derivador puro (\(R_1=0\)) amplifica ruido sin límite; por eso se agrega \(R_1\), que limita la ganancia en alta frecuencia.
+
+**Ejemplo resuelto.** Diseña un PI con \(K_p=5\) y \(K_i=50\,\text{s}^{-1}\), usando \(R_1=10\,\text{k}\Omega\).
+
+\[
+\begin{aligned}
+K_p &= \frac{R_2}{R_1} \implies R_2 = 5(10\,\text{k})=50\,\text{k}\Omega \\
+K_i &= \frac{1}{R_1C} \implies C = \frac{1}{(10^4)(50)} = 2\,\mu\text{F} \\
+G(s) &= -\left(5+\frac{50}{s}\right)
+\end{aligned}
+\]
+
+#### Ejercicio 2 (Nivel 1 · Básico)
+
+Halla \(G(s)\) del inversor con \(Z_1=2\,\text{k}\Omega\) y \(Z_2=20\,\text{k}\Omega\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+\[
+\begin{aligned}
+G &= -\frac{20\,\text{k}}{2\,\text{k}} = -10
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Circuitos y amplificadores operacionales** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Obtén \(G(s)=V_C/V_i\) del RLC con \(R=10\,\Omega\), \(L=1\,\text{mH}\), \(C=1\,\mu\text{F}\). Indica \(\omega_n\) y \(\zeta\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+\[
+\begin{aligned}
+LC &= 10^{-9}, \qquad RC = 10^{-5} \\
+G(s) &= \frac{1}{10^{-9}s^2+10^{-5}s+1} = \frac{10^9}{s^2+10^4s+10^9} \\
+\omega_n &= \frac{1}{\sqrt{LC}} = 31623\,\text{rad/s} \\
+2\zeta\omega_n &= 10^4 \implies \zeta = \frac{10^4}{2(31623)} = 0.158
+\end{aligned}
+\]
+
+Subamortiguado: oscila con poco amortiguamiento.
 
 </details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Diseña un derivador con \(R_2=100\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) y \(R_1=1\,\text{k}\Omega\). ¿Qué ganancia tiene a \(1\,\text{kHz}\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+G(s) &= -\frac{R_2Cs}{1+R_1Cs} = -\frac{0.1s}{1+0.001s} \\
+|G(j2\pi1000)| &= \frac{0.1(6283)}{\sqrt{1+(6.283)^2}} = \frac{628.3}{6.362} = 98.8
+\end{aligned}
+\]
+
+A baja frecuencia se comporta como derivador; a alta, la ganancia se satura en \(R_2/R_1=100\).
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Dos etapas inversoras en cascada: \(A_1=-10\) y \(A_2=-5\). ¿Cuál es la ganancia total y el signo? ¿Por qué no se cancela la tierra virtual?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+A_{tot} &= (-10)(-5) = +50
+\end{aligned}
+\]
+
+Cada etapa tiene su propia tierra virtual en su nodo de entrada. La segunda etapa recibe la salida de la primera y la invierte otra vez; el signo total es positivo y la ganancia se multiplica.
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Coughlin & Driscoll, *Amplificadores operacionales*, caps. 1–3.

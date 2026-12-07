@@ -1,114 +1,168 @@
-# Módulo 3: La Derivada: reglas de derivación y Regla de la Cadena
+# Módulo 3: Reglas de derivación
 
-Dominarás el cálculo de derivadas con las reglas de potencia, producto, cociente y cadena.
+**Vienes de:** [Cálculo, módulo 2](/curso/calculo/2) — ya conoces la definición formal de derivada.
+**Necesitas:** Definición de derivada ([Módulo 2](/curso/calculo/2)) y límites notables ([Módulo 1](/curso/calculo/1)).
+**Al terminar podrás:**
+- Deducir y aplicar las reglas de suma, producto, cociente y cadena.
+- Deducir las derivadas de \(e^x\), \(\ln x\), \(\operatorname{sen} x\) y \(\cos x\).
+- Realizar derivación implícita y calcular derivadas de segundo orden.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Regla de la suma, producto y cociente (demostradas) · Básico · 35 min
 
-La derivada \(f'(x) = \lim_{h\to 0}\frac{f(x+h)-f(x)}{h}\) mide la pendiente de la recta tangente y la velocidad instantánea de cambio. La **Regla de la Cadena** permite derivar cualquier función compuesta multiplicando la derivada exterior por la interior.
-
-\[
-(x^n)' = n x^{n-1}, \qquad (uv)' = u'v + uv', \qquad \left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}, \qquad [f(g(x))]' = f'(g(x))\cdot g'(x)
-\]
-
-![Derivada como pendiente de la recta tangente](/content/figures/matematicas/derivada-e-integral.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Producto + Regla de la Cadena (respuesta subamortiguada)
-
-Deriva \(y(t) = e^{-2t}\sin(4t)\).
+#### De dónde salen las reglas del producto y del cociente
+La suma sale directo de la linealidad del límite: \((f + g)' = f' + g'\). Para el **producto** \(f(x)g(x)\), sumamos y restamos \(f(x+h)g(x)\) en el numerador del límite:
 
 \[
 \begin{aligned}
-y'(t) &= (-2e^{-2t})\sin(4t) + e^{-2t}(4\cos 4t) \\ &= e^{-2t}\left(4\cos 4t - 2\sin 4t\right)
+\frac{d}{dx}[f(x)g(x)] &= \lim_{h \to 0} \frac{f(x+h)g(x+h) - f(x+h)g(x) + f(x+h)g(x) - f(x)g(x)}{h} \\
+&= \lim_{h \to 0} f(x+h)\frac{g(x+h)-g(x)}{h} + g(x)\lim_{h \to 0}\frac{f(x+h)-f(x)}{h} \\
+&= \boxed{\,f(x)g'(x) + f'(x)g(x)\,}
 \end{aligned}
 \]
 
-#### Ejemplo 2: Regla del cociente
+Si aplicamos la definición (o la regla del producto sobre \(f = q \cdot g\)) a \(q(x) = \frac{f(x)}{g(x)}\), resulta \(f' = q' g + q g'\), de donde despejamos \(q'\):
 
-Deriva \(f(x) = \frac{x^2 + 1}{x - 1}\).
+\[
+\boxed{\,\frac{d}{dx}\left(\frac{f}{g}\right) = \frac{f' g - f g'}{g^2}\,}
+\]
+
+### Tema 2: Regla de la cadena · Intermedio · 30 min
+
+#### Idea intuitiva
+Si \(y = f(u)\) y \(u = g(x)\), al cambiar \(x\) en \(\Delta x\), \(u\) cambia en \(\Delta u \approx g'(x)\Delta x\), y por eso \(y\) cambia en \(\Delta y \approx f'(u)\Delta u \approx f'(g(x))g'(x)\Delta x\). Multiplicando ambas razones de cambio:
+
+\[
+\boxed{\,\frac{d}{dx}\bigl[f(g(x))\bigr] = f'(g(x)) \cdot g'(x)\,}
+\]
+
+### Tema 3: Derivadas de e^x y ln x deducidas · Intermedio · 30 min
+
+Para \(f(x) = e^x\):
+
+\[
+\frac{d}{dx}(e^x) = \lim_{h\to 0} \frac{e^{x+h} - e^x}{h} = e^x \lim_{h\to 0} \frac{e^h - 1}{h} = e^x \cdot 1 = \boxed{\,e^x\,}
+\]
+
+(Porque haciendo \(e^h - 1 = \frac{1}{n}\), \(h = \ln(1+1/n)\), luego \(\frac{e^h - 1}{h} = \frac{1}{\ln(1+1/n)^n} \to \frac{1}{\ln e} = 1\).)
+
+Para \(y = \ln x\) (\(x > 0\)), sabemos que \(e^y = x\). Derivamos ambos lados respecto a \(x\) usando la regla de la cadena:
+
+\[
+e^y \frac{dy}{dx} = 1 \implies \frac{dy}{dx} = \frac{1}{e^y} = \boxed{\,\frac{1}{x}\,}
+\]
+
+### Tema 4: Derivadas de seno y coseno deducidas · Intermedio · 30 min
+
+Usando \(\operatorname{sen}(x+h) = \operatorname{sen} x \cos h + \cos x \operatorname{sen} h\) ([Matemáticas Base, módulo 9](/curso/matematicas-base/9)) y los límites notables del [Módulo 1](/curso/calculo/1):
 
 \[
 \begin{aligned}
-f'(x) &= \frac{2x(x-1) - (x^2+1)(1)}{(x-1)^2} = \frac{x^2 - 2x - 1}{(x-1)^2}
+\frac{d}{dx}(\operatorname{sen} x) &= \lim_{h\to 0} \frac{\operatorname{sen} x (\cos h - 1) + \cos x \operatorname{sen} h}{h} \\
+&= \operatorname{sen} x \underbrace{\lim_{h\to 0}\frac{\cos h - 1}{h}}_{0} + \cos x \underbrace{\lim_{h\to 0}\frac{\operatorname{sen} h}{h}}_{1} = \boxed{\,\cos x\,}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+De forma análoga se obtiene \(\boxed{\,\frac{d}{dx}(\cos x) = -\operatorname{sen} x\,}\).
+
+#### Ejemplo resuelto 4.1: Tensión en un inductor con corriente senoidal
+Si \(i(t) = 2\operatorname{sen}(100\pi t)\,\text{A}\) circula por un inductor de \(L = 0.05\,\text{H}\), calcula \(v_L(t) = L\frac{di}{dt}\).
+
+**Solución paso a paso:** Por regla de la cadena, \(\frac{di}{dt} = 2\cos(100\pi t) \cdot (100\pi) = 200\pi\cos(100\pi t)\). Luego \(v_L(t) = 0.05 \cdot 200\pi \cos(100\pi t) = \mathbf{10\pi \cos(100\pi t)\,\text{V}}\).
+
+### Tema 5: Derivación implícita y derivadas de orden superior · Intermedio · 25 min
+
+Cuando \(x\) e \(y\) están ligadas sin despejar (p. ej. \(x^2 + y^2 = 25\)), derivamos término a término respecto a \(x\) recordando que \(y\) es función de \(x\) (regla de la cadena): \(2x + 2y\frac{dy}{dx} = 0 \implies \frac{dy}{dx} = -\frac{x}{y}\). La **segunda derivada** \(f''(x) = \frac{d^2 f}{dx^2}\) es simplemente la derivada de \(f'(x)\).
+
+### Tema 6: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Deriva \(f(x) = 4x^3 - 5x + 7\).
+Deriva \(y = x^3 e^x\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-f'(x) = 12x^2 - 5
-\end{aligned}
-\]
+\[y' = 3x^2 e^x + x^3 e^x = \mathbf{x^2(3 + x)e^x}\]
 
 </details>
-
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Deriva \(g(x) = \sqrt{x} + \frac{1}{x}\).
+Deriva \(f(t) = \dfrac{t^2 + 1}{t - 2}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-g'(x) = \frac{1}{2}x^{-1/2} - x^{-2} = \frac{1}{2\sqrt{x}} - \frac{1}{x^2}
-\end{aligned}
-\]
+\[f'(t) = \frac{2t(t-2) - (t^2+1)(1)}{(t-2)^2} = \mathbf{\frac{t^2 - 4t - 1}{(t-2)^2}}\]
 
 </details>
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
-
-Deriva \(h(x) = (3x^2 + 1)^5\).
+Deriva \(g(t) = e^{-5t}\cos(2t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-h'(x) = 5(3x^2+1)^4(6x) = 30x(3x^2+1)^4
-\end{aligned}
-\]
+\[g'(t) = -5e^{-5t}\cos(2t) + e^{-5t}(-2\operatorname{sen}(2t)) = \mathbf{-e^{-5t}\bigl(5\cos 2t + 2\operatorname{sen} 2t\bigr)}\]
 
 </details>
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Deriva \(f(x) = \ln(x^2 + 4)\).
+Deriva \(y = \ln(x^2 + 4x + 5)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-f'(x) = \frac{2x}{x^2 + 4}
-\end{aligned}
-\]
+\[y' = \mathbf{\frac{2x + 4}{x^2 + 4x + 5}}\]
 
 </details>
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
-
-Halla la recta tangente a \(y = x^3 - 2x\) en \(x = 2\).
+Usa la regla del cociente sobre \(\tan x = \dfrac{\operatorname{sen} x}{\cos x}\) para demostrar su derivada.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-y(2) = 4, \quad y'(x) = 3x^2 - 2 \implies m = y'(2) = 10 \implies y - 4 = 10(x - 2) \implies y = 10x - 16
-\end{aligned}
-\]
+\[(\tan x)' = \frac{\cos x\cos x - \operatorname{sen} x(-\operatorname{sen} x)}{\cos^2 x} = \frac{\cos^2 x + \operatorname{sen}^2 x}{\cos^2 x} = \frac{1}{\cos^2 x} = \mathbf{\sec^2 x}\]
+
+</details>
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+Halla \(\dfrac{dy}{dx}\) en \(x^2 y + y^3 = 10\) en el punto \((1, 2)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Derivando respecto a \(x\): \(2xy + x^2 y' + 3y^2 y' = 0\). En \((1, 2)\): \(4 + y' + 12y' = 0 \implies 13y' = -4 \implies \mathbf{y' = -\frac{4}{13}}\).
+
+</details>
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+Para \(y(t) = e^{-2t}\operatorname{sen}(3t)\), calcula \(y'(t)\) y \(y''(t)\) y verifica que cumple \(y'' + 4y' + 13y = 0\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[\begin{aligned} y' &= e^{-2t}(3\cos 3t - 2\operatorname{sen} 3t) \\ y'' &= e^{-2t}(-5\operatorname{sen} 3t - 12\cos 3t) \\ y'' + 4y' + 13y &= e^{-2t}[(-5 - 8 + 13)\operatorname{sen} 3t + (-12 + 12)\cos 3t] = \mathbf{0} \end{aligned}\]
+
+</details>
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+Usa \(a^x = e^{x\ln a}\) para deducir \(\dfrac{d}{dx}(a^x)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[\frac{d}{dx}(e^{x\ln a}) = e^{x\ln a}\cdot \ln a = \mathbf{a^x \ln a}\]
 
 </details>
 
-**Referencia de estudio:** Stewart, *Cálculo de una Variable* (7ª ed.), Cap. 3.1–3.4.
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \((fg)' = f'g + fg'\) | Regla del producto | Tema 1 |
+| \((f(g(x)))' = f'(g(x))g'(x)\) | Regla de la cadena | Tema 2 |
+| \((e^x)' = e^x,\; (\ln x)' = 1/x,\; (\operatorname{sen} x)' = \cos x\) | Derivadas trascendentes | Temas 3–4 |
+
+## Bibliografía
+- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 3.

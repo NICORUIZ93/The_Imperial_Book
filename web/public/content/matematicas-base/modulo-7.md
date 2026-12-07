@@ -1,114 +1,197 @@
-# Módulo 7: Exponenciales, número e, logaritmos y escala en decibelios (dB)
+# Módulo 7: Funciones exponenciales y logaritmos
 
-Dominarás el decaimiento exponencial \(e^{-t/\tau}\), el despeje con logaritmos y la escala de decibelios usada en diagramas de Bode.
+**Vienes de:** [Matemáticas Base, módulo 6](/curso/matematicas-base/6) — ya manejas funciones inversas y gráficas.
+**Necesitas:** Leyes de exponentes ([Módulo 0](/curso/matematicas-base/0)) y función inversa ([Módulo 6](/curso/matematicas-base/6)).
+**Al terminar podrás:**
+- Comprender el origen numérico del número \(e\) en fenómenos de crecimiento continuo.
+- Deducir las propiedades de los logaritmos directamente desde las leyes de los exponentes.
+- Resolver ecuaciones exponenciales (tiempos de descarga RC/RL) y calcular ganancias en decibeles (\(\text{dB}\)).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Crecimiento y decaimiento exponencial · Básico · 25 min
 
-El logaritmo es la operación inversa de la exponencial: \(\ln(e^x) = x\). Transforma productos en sumas (\(\log(ab) = \log a + \log b\)) y baja exponentes (\(\log(a^k) = k\log a\)). En ingeniería de control y filtros, las ganancias se miden en **decibelios**: \(|G|_{\text{dB}} = 20\log_{10}|G|\).
+#### Idea intuitiva
+En una función lineal sumas una cantidad fija en cada paso; en una **función exponencial** \(f(t) = A \cdot b^t\) **multiplicas** por un factor constante \(b\) en cada unidad de tiempo. Si \(b > 1\) hay crecimiento exponencial; si \(0 < b < 1\) hay decaimiento exponencial.
+
+### Tema 2: El número e: de dónde sale (interés compuesto) · Básico · 30 min
+
+#### De dónde sale \(e \approx 2.71828\)
+Imagina invertir \(1\) unidad a una tasa del \(100\%\) anual. Si el interés se capitaliza \(n\) veces al año, cada fracción agrega \(1/n\), dando al final del año \(\left(1 + \frac{1}{n}\right)^n\):
+
+| Capitalizaciones \(n\) | \(\left(1 + \frac{1}{n}\right)^n\) |
+|---|---|
+| \(1\) (anual) | \(2.00000\) |
+| \(12\) (mensual) | \(2.61304\) |
+| \(365\) (diario) | \(2.71457\) |
+| \(10\,000\) | \(2.71815\) |
+| \(n \to \infty\) (continuo) | \(\mathbf{e \approx 2.7182818}\) |
+
+Así nace la base natural \(e\), que aparecerá en todas las respuestas transitorias \(e^{-t/\tau}\) de Circuitos y Control.
+
+![Gráficas de e^x, ln(x) y decaimiento exponencial](/content/figures/matematicas-base/m07-exp-log-db.svg)
+
+### Tema 3: Logaritmo como inversa de la exponencial y sus propiedades demostradas · Intermedio · 40 min
+
+#### De dónde salen todas las leyes de logaritmos
+El **logaritmo en base \(b\)** (con \(b > 0, b \neq 1\)) es simplemente la pregunta inversa: *¿a qué exponente debo elevar \(b\) para obtener \(x\)?*
 
 \[
-\ln(e^x) = x, \qquad |G|_{\text{dB}} = 20\log_{10}|G|, \qquad e^{-t/\tau} = 0.02 \implies t \approx 3.91\tau
+\boxed{\,y = \log_b(x) \iff b^y = x \qquad (x > 0)\,}
 \]
 
-![Curva de decaimiento exponencial y escala en decibelios](/content/figures/matematicas/exponencial-logaritmo.svg)
+Casos especiales en ingeniería: **logaritmo natural** \(\ln(x) = \log_e(x)\) y **logaritmo decimal** \(\log_{10}(x)\).
 
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Despeje de tiempo en un transitorio exponencial
-
-Resuelve \(10(1 - e^{-t/2}) = 9.5\) para \(t\).
+Sean \(u = \log_b(M)\) y \(v = \log_b(N)\), es decir, \(M = b^u\) y \(N = b^v\). Usando las leyes de los exponentes deducimos las tres propiedades:
 
 \[
 \begin{aligned}
-1 - e^{-t/2} &= 0.95 \implies e^{-t/2} = 0.05 \\ -\frac{t}{2} &= \ln(0.05) \approx -2.996 \implies t \approx 5.99\,\text{s}
+M \cdot N &= b^u \cdot b^v = b^{u+v} &&\implies \log_b(MN) = u + v = \mathbf{\log_b(M) + \log_b(N)} \\
+\frac{M}{N} &= \frac{b^u}{b^v} = b^{u-v} &&\implies \log_b\!\left(\frac{M}{N}\right) = u - v = \mathbf{\log_b(M) - \log_b(N)} \\
+M^k &= (b^u)^k = b^{ku} &&\implies \log_b(M^k) = ku = \mathbf{k\log_b(M)}
 \end{aligned}
 \]
 
-#### Ejemplo 2: Conversión rápida a decibelios (Bode)
+Y para cambiar de base, si \(y = \log_b(x)\) entonces \(b^y = x\); tomando \(\ln\) a ambos lados: \(y \ln b = \ln x \implies \boxed{\,\log_b(x) = \frac{\ln x}{\ln b}\,}\).
 
-Convierte \(|G| = 100\), \(|G| = 0.7071\) y \(|G| = 0.01\) a \(\text{dB}\).
+### Tema 4: Ecuaciones exponenciales y logarítmicas · Intermedio · 30 min
+
+#### Ejemplo resuelto 4.1: Tiempo de descarga al 1 % en un circuito
+En un circuito RC, el voltaje sigue \(v(t) = 12\,e^{-t/0.02}\). ¿En qué instante \(t\) cae al \(1\%\) de su valor inicial (\(0.12\,\text{V}\))?
+
+**Solución paso a paso:**
 
 \[
 \begin{aligned}
-20\log_{10}(100) &= +40\,\text{dB}, \qquad 20\log_{10}(0.7071) \approx -3.01\,\text{dB}, \qquad 20\log_{10}(0.01) = -40\,\text{dB}
+12\,e^{-t/0.02} &= 0.12 \\
+e^{-t/0.02} &= 0.01 && \text{(dividimos entre 12)} \\
+-\frac{t}{0.02} &= \ln(0.01) \approx -4.6052 && \text{(aplicamos \(\ln\) en ambos lados)} \\
+t &= 0.02 \times 4.6052 = \mathbf{0.0921\,\text{s} = 92.1\,\text{ms}}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+**Comprobación:** \(92.1\,\text{ms} / 20\,\text{ms} = 4.605\) constantes de tiempo; \(e^{-4.605} \approx 0.01 = 1\%\).
 
-#### Ejercicio 1 (Nivel 1 · Básico)
+### Tema 5: Decibeles: 20 log₁₀ y 10 log₁₀ · Intermedio · 30 min
 
-Simplifica \(\ln(e^5) - \ln(1)\).
+#### De dónde sale 20 log₁₀ para voltaje y 10 log₁₀ para potencia
+En diagramas de Bode (Ogata) las ganancias abarcan órdenes de magnitud de \(10^{-4}\) a \(10^4\). Para volverlos sumables, el **decibel (dB)** se define originalmente como 10 veces el logaritmo de una **relación de potencias**:
+
+\[
+G_{\text{dB}} = 10\log_{10}\!\left(\frac{P_o}{P_i}\right)
+\]
+
+Como sobre una misma resistencia \(P = V^2/R\), al sustituir en la razón de potencias aparece un exponente 2 que baja multiplicando por la propiedad \(\log(M^2) = 2\log(M)\):
+
+\[
+\begin{aligned}
+G_{\text{dB}} &= 10\log_{10}\!\left(\frac{V_o^2 / R}{V_i^2 / R}\right) = 10\log_{10}\!\left(\left(\frac{V_o}{V_i}\right)^2\right) = \boxed{\,20\log_{10}\!\left(\frac{V_o}{V_i}\right)\,}
+\end{aligned}
+\]
+
+### Tema 6: Ejercicios propuestos · Aplicación · 60 min
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-5 - 0 = 5
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 2 (Nivel 1 · Básico)
 
-Convierte \(|G| = 10\) y \(|G| = 1\) a decibelios.
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-+20\,\text{dB} \text{ y } 0\,\text{dB}
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Despeja \(t\) de \(e^{-2t} = 0.05\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-t = -\frac{\ln(0.05)}{2} \approx 1.498\,\text{s}
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
 
-Si una señal cae \(-6\,\text{dB}\), ¿por qué factor lineal aproximado se multiplicó?
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-|G| = 10^{-6/20} = 10^{-0.3} \approx 0.501 \approx \frac{1}{2}
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Dos etapas en cascada tienen ganancias \(|G_1| = 20\) y \(|G_2| = 0.05\). Halla la ganancia total en dB.
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-|G_{\text{tot}}| = 20 \times 0.05 = 1 \implies 0\,\text{dB}
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-**Referencia de estudio:** Stewart, *Precálculo* (7ª ed.), Cap. 4.1–4.5.
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(\log_b(MN) = \log_b M + \log_b N\) | Producto a suma | Tema 3 |
+| \(\log_b(M^k) = k\log_b M\) | Potencia a múltiplo | Tema 3 |
+| \(G_{\text{dB} = 20\log_{10}(V_o/V_i)\) | Ganancia de tensión en dB | Tema 5 |
+
+## Bibliografía
+- Stewart, J. *Precálculo*, Cengage, Cap. 4.

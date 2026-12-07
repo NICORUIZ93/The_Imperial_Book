@@ -1,551 +1,232 @@
 # Módulo 8: Modelado de sistemas físicos
 
-Sistemas mecánicos, motores, hornos y tanques se describen con las mismas ecuaciones que un circuito. Aprende a obtener su función de transferencia a partir de las leyes físicas.
+Vas a obtener funciones de transferencia de sistemas mecánicos, eléctricos, térmicos e hidráulicos a partir de sus leyes, y a reconocer cuándo dos sistemas son el mismo modelo.
 
-**Al terminar podrás:**
+### Tema 1: Mecánico de traslación
 
-- Modelar masa-resorte-amortiguador y sistemas rotacionales.
-- Obtener la función de transferencia de un motor DC.
-- Modelar sistemas térmicos e hidráulicos de primer orden.
-- Usar las analogías entre dominios.
+Para una masa \(m\) sobre un resorte \(k\) y un amortiguador \(b\), la segunda ley de Newton da
 
-## Aprende construyendo
-
-### Tema 1: Mecánico de traslación · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Plantear la ecuación diferencial de un sistema masa-resorte-amortiguador aplicando la segunda ley de Newton (\(\sum F = m\ddot x\)).
-- Obtener su función de transferencia \(G(s) = X(s)/F(s) = \frac{1}{ms^2 + bs + k}\) con condiciones iniciales nulas.
-- Calcular la frecuencia natural \(\omega_n = \sqrt{k/m}\), el factor de amortiguamiento \(\zeta = \frac{b}{2\sqrt{km}}\) y el desplazamiento estacionario ante un escalón de fuerza.
-
-**Problema real:** La suspensión de un automóvil o una mesa antivibratoria de laboratorio debe absorber impactos del terreno sin rebotar indefinidamente. Modelar la masa, la rigidez del resorte y la fricción del amortiguador permite predecir las oscilaciones antes de fabricar el prototipo.
-
-**Modelo mental:** Toda masa \(m\) desplazándose linealmente obedece la segunda ley de Newton: la suma de fuerzas (aplicada, amortiguamiento \(b\dot x\) y resorte \(kx\)) iguala a \(m\ddot x\), produciendo exactamente la misma ecuación de segundo orden que un circuito RLC serie.
-
-#### CÓMO FUNCIONA
-Sobre una masa \(m\) que se desplaza una distancia \(x(t)\) bajo una fuerza externa \(f(t)\), las fuerzas restauradora y disipativa se oponen al movimiento:
 \[
-m\ddot x(t) + b\dot x(t) + kx(t) = f(t)
-\]
-Aplicando la transformada de Laplace con condiciones iniciales nulas:
-\[
-(ms^2 + bs + k)X(s) = F(s) \;\Longrightarrow\; G(s) = \frac{X(s)}{F(s)} = \frac{1}{ms^2 + bs + k}
-\]
-En estado estacionario (\(s \to 0\)), la masa queda quieta (\(\dot x = \ddot x = 0\)) y solo el resorte soporta la fuerza constante \(F_0\), por lo que \(x_{\infty} = F_0/k\).
-
-#### Conceptos clave
-- **Amortiguamiento viscoso (\(b\)):**
-- **Constante elástica (\(k\)):**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import sqrt, Rational, N
-
-m, b, k = 1, 4, 20
-wn = sqrt(Rational(k, m))
-zeta = Rational(b, 1) / (2 * sqrt(k * m))
-final = 10 * Rational(1, k)
-print("wn:", N(wn, 3))
-print("zeta:", N(zeta, 3))
-print("final:", final)
-```
-
-```bash
-python3 verificacion.py
-```
-
-> **Trampa común:** Escribir los signos de las fuerzas del resorte y del amortiguador sumando en el mismo lado que \(f(t)\) sin respetar la dirección opuesta al desplazamiento. Si \(m\ddot x - b\dot x - kx = f(t)\), los polos pasan al semiplano derecho y el modelo resulta artificialmente inestable.
-
-#### Ejercicio verificable 1
-Un sistema masa-resorte-amortiguador tiene \(m = 2\ \text{kg}\), \(b = 6\ \text{N}\cdot\text{s/m}\) y \(k = 18\ \text{N/m}\). Escribe \(G(s) = X(s)/F(s)\), calcula \(\omega_n\) y \(\zeta\), y halla la posición final si se aplica un escalón de fuerza de \(9\ \text{N}\).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. La función de transferencia es:
-\[
-G(s) = \frac{1}{2s^2 + 6s + 18} = \frac{0.5}{s^2 + 3s + 9}
-\]
-2. Frecuencia natural y amortiguamiento:
-\[
-\omega_n = \sqrt{\frac{k}{m}} = \sqrt{\frac{18}{2}} = 3\ \text{rad/s}, \qquad \zeta = \frac{b}{2\sqrt{km}} = \frac{6}{2\sqrt{36}} = 0.5
-\]
-3. Posición final por el teorema del valor final:
-\[
-x_{\infty} = \frac{F_0}{k} = \frac{9}{18} = 0.5\ \text{m}
+\begin{aligned}
+m\ddot x &= F(t)-b\dot x-kx \\
+m\ddot x+b\dot x+kx &= F(t)
+\end{aligned}
 \]
 
-</details>
+Con condiciones iniciales nulas y \(X(s)\), \(F(s)\):
 
-**Respuesta esperada:** \(G(s) = \frac{1}{2s^2 + 6s + 18}\), \(\omega_n = 3\ \text{rad/s}\), \(\zeta = 0.5\), \(x_{\infty} = 0.5\ \text{m}\).
-
-</details>
-
-### Tema 2: Mecánico de rotación · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Formular la ecuación de movimiento rotacional \(J\ddot\theta + B\dot\theta + K\theta = \tau(t)\) para ejes, volantes y brazos robóticos.
-- Obtener las funciones de transferencia de posición angular \(\Theta(s)/T(s)\) y de velocidad angular \(\Omega(s)/T(s) = s\,\Theta(s)/T(s)\).
-- Calcular la frecuencia natural torsional \(\omega_n = \sqrt{K/J}\) y el amortiguamiento \(\zeta = \frac{B}{2\sqrt{KJ}}\).
-
-**Problema real:** Un brazo robótico articulado o una antena parabólica gira impulsado por un par motor contra su propia inercia y la flexibilidad del eje. Conocer su frecuencia natural torsional evita que el controlador excite resonancias mecánicas destructivas.
-
-**Modelo mental:** En rotación sustituyes fuerza por par (\(\tau\)), masa por momento de inercia (\(J\)), desplazamiento lineal por ángulo (\(\theta\)), amortiguador por fricción viscosa (\(B\dot\theta\)) y resorte por rigidez torsional (\(K\theta\)).
-
-#### CÓMO FUNCIONA
-La segunda ley de Newton para rotación establece que la suma de pares iguala al producto del momento de inercia \(J\) por la aceleración angular \(\ddot\theta\):
 \[
-J\ddot\theta(t) + B\dot\theta(t) + K\theta(t) = \tau(t)
-\]
-En el dominio de Laplace con condiciones iniciales nulas:
-\[
-\frac{\Theta(s)}{T(s)} = \frac{1}{Js^2 + Bs + K}
-\]
-Si la variable controlada es la **velocidad angular** \(\omega(t) = \dot\theta(t)\) (por ejemplo, en un eje sin resorte torsional, \(K = 0\)), entonces \(\Omega(s) = s\Theta(s)\) y el modelo se reduce a primer orden:
-\[
-\frac{\Omega(s)}{T(s)} = \frac{1}{Js + B}
+\begin{aligned}
+(ms^2+bs+k)X(s) &= F(s) \implies \frac{X}{F} = \frac{1}{ms^2+bs+k}
+\end{aligned}
 \]
 
-#### Conceptos clave
-- **Momento de inercia (\(J\)):**
-- **Rigidez torsional (\(K\)):**
+Forma estándar: \(\omega_n=\sqrt{k/m}\), \(2\zeta\omega_n=b/m\).
 
-</details>
+**Ejemplo resuelto.** Suspensión con \(m=250\,\text{kg}\), \(b=1000\,\text{N·s/m}\), \(k=25000\,\text{N/m}\).
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import sqrt, Rational, N
-
-J, B, K = Rational(1, 2), 2, 10
-wn = sqrt(K / J)
-print("wn:", N(wn, 4))
-```
-
-```bash
-python3 verificacion.py
-```
-
-> **Trampa común:** Olvidar el factor \(s\) al pasar de velocidad angular \(\Omega(s)\) a posición angular \(\Theta(s)\). Si un eje sin resorte tiene \(\frac{\Omega(s)}{T(s)} = \frac{1}{Js + B}\), entonces su función de transferencia de posición incluye un integrador puro: \(\frac{\Theta(s)}{T(s)} = \frac{1}{s(Js + B)}\).
-
-#### Ejercicio verificable 2
-Un disco giratorio sin resorte torsional (\(K = 0\)) tiene momento de inercia \(J = 0.2\ \text{kg}\cdot\text{m}^2\) y fricción viscosa \(B = 0.8\ \text{N}\cdot\text{m}\cdot\text{s/rad}\). Halla \(\frac{\Omega(s)}{T(s)}\), su constante de tiempo mecánica \(\tau_m\) y la velocidad angular estacionaria ante un par constante de \(4\ \text{N}\cdot\text{m}\).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Con \(K = 0\), la transferencia de velocidad angular es:
 \[
-\frac{\Omega(s)}{T(s)} = \frac{1}{0.2s + 0.8} = \frac{1.25}{0.25s + 1}
-\]
-2. La constante de tiempo mecánica es \(\tau_m = \frac{J}{B} = \frac{0.2}{0.8} = 0.25\ \text{s}\).
-3. Ante un par escalón \(T_0 = 4\ \text{N}\cdot\text{m}\), la velocidad estacionaria es:
-\[
-\omega_{\infty} = \frac{T_0}{B} = \frac{4}{0.8} = 5\ \text{rad/s}
+\begin{aligned}
+\omega_n &= \sqrt{\frac{25000}{250}} = 10\,\text{rad/s} \\
+\zeta &= \frac{b}{2m\omega_n} = \frac{1000}{2(250)(10)} = 0.2 \\
+M_p &= e^{-\pi(0.2)/\sqrt{1-0.04}} = e^{-0.641} = 0.527 = 52.7\%
+\end{aligned}
 \]
 
-</details>
-
-**Respuesta esperada:** \(\frac{\Omega(s)}{T(s)} = \frac{1}{0.2s + 0.8}\), \(\tau_m = 0.25\ \text{s}\), \(\omega_{\infty} = 5\ \text{rad/s}\).
-
-</details>
-
-### Tema 3: Motor DC (electromecánico) · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Acoplar la ecuación eléctrica de armadura y la ecuación mecánica del rotor para obtener \(\frac{\Omega(s)}{V_a(s)}\) de un motor DC controlado por armadura.
-- Interpretar el papel del término de realimentación interna \(K_t K_b\) en el amortiguamiento y los polos del motor.
-- Identificar cuándo es válida la aproximación de primer orden despreciando la inductancia de armadura \(L \approx 0\).
-
-**Problema real:** Los motores de corriente continua mueven articulaciones robóticas, cintas transportadoras y válvulas motorizadas. Para diseñar su lazo de velocidad o posición necesitas un modelo que relacione directamente el voltaje aplicado \(V_a(s)\) con la velocidad \(\Omega(s)\) o el ángulo \(\Theta(s)\).
-
-**Modelo mental:** Un motor DC acopla dos mundos: la malla eléctrica de armadura (\(R, L\), fuerza contraelectromotriz \(e_b = K_b\omega\)) genera un par electromagnético (\(T_m = K_t i_a\)) que acelera el eje mecánico (\(J, B\)).
-
-#### CÓMO FUNCIONA
-Las cuatro ecuaciones que describen un motor DC controlado por armadura (flujo constante) en Laplace son:
-\[
-V_a(s) - E_b(s) = (Ls + R)I_a(s), \qquad E_b(s) = K_b\,\Omega(s)
-\]
-\[
-T_m(s) = K_t\,I_a(s), \qquad T_m(s) = (Js + B)\Omega(s)
-\]
-Eliminando \(I_a(s)\), \(T_m(s)\) y \(E_b(s)\) se obtiene la función de transferencia de velocidad angular:
-\[
-\frac{\Omega(s)}{V_a(s)} = \frac{K_t}{(Ls + R)(Js + B) + K_t K_b}
-\]
-Y la de posición angular añade un integrador puro: \(\frac{\Theta(s)}{V_a(s)} = \frac{1}{s}\frac{\Omega(s)}{V_a(s)}\). El término \(K_t K_b\) actúa como una realimentación negativa interna natural que frena eléctricamente al rotor.
-
-#### Conceptos clave
-- **Fuerza contraelectromotriz (\(e_b = K_b\omega\)):**
-- **Constante de par (\(K_t\)):**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import symbols, solve, N
-
-s = symbols("s")
-R, L, J, B, Kt, Kb = 1, 0.5, 0.01, 0.1, 0.01, 0.01
-den = (L * s + R) * (J * s + B) + Kt * Kb
-polos = solve(den, s)
-print("polos:", sorted(N(p, 3) for p in polos))
-```
-
-```bash
-python3 verificacion.py
-```
-
-**Trampa común:** Suponer que los polos del motor son simplemente \(-R/L\) y \(-B/J\). Eso solo ocurre si \(K_t K_b = 0\); el acoplamiento electromecánico \(+K_t K_b\) desplaza ambos polos y puede incluso volverlos complejos conjugados si \(K_t K_b\) es grande.
-
-#### Ejercicio verificable 3
-Un motor DC tiene inductancia despreciable (\(L \approx 0\)), \(R = 2\ \Omega\), \(J = 0.02\ \text{kg}\cdot\text{m}^2\), \(B = 0.01\ \text{N}\cdot\text{m}\cdot\text{s/rad}\) y \(K_t = K_b = 0.2\) (en unidades SI). Obtén \(\frac{\Omega(s)}{V_a(s)}\) y calcula la velocidad estacionaria cuando \(V_a = 12\ \text{V}\).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Con \(L = 0\), la fórmula se simplifica a:
-\[
-\frac{\Omega(s)}{V_a(s)} = \frac{K_t}{R(Js + B) + K_t K_b} = \frac{0.2}{2(0.02s + 0.01) + 0.04} = \frac{0.2}{0.04s + 0.06} = \frac{5}{s + 1.5}
-\]
-2. Evaluamos la ganancia estática en \(s = 0\): \(\frac{5}{1.5} = \frac{10}{3}\ \text{rad/(s}\cdot\text{V)}\).
-3. Para \(V_a = 12\ \text{V}\):
-\[
-\omega_{\infty} = 12 \times \frac{10}{3} = 40\ \text{rad/s}
-\]
-
-</details>
-
-**Respuesta esperada:** \(\frac{\Omega(s)}{V_a(s)} = \frac{5}{s + 1.5}\) y \(\omega_{\infty} = 40\ \text{rad/s}\).
-
-</details>
-
-### Tema 4: Sistemas térmicos e hidráulicos · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Deducir la función de transferencia de primer orden \(G(s) = \frac{R}{\tau s + 1}\) para un tanque hidráulico linealizado y un recinto térmico.
-- Relacionar los parámetros físicos (\(A, R\) en hidráulica; \(C_t, R_t\) en térmica) con la constante de tiempo \(\tau\) y la ganancia estática.
-- Explicar el significado físico de la acumulación de masa o energía frente a la resistencia al flujo de salida.
-
-**Problema real:** En plantas químicas, biorreactores y hornos industriales, las variables de nivel y temperatura cambian lentamente con constantes de tiempo de segundos a minutos. Modelar correctamente \(A\), \(R\), \(C_t\) y \(R_t\) evita sobrecalentamientos o desbordamientos al sintonizar el controlador.
-
-**Modelo mental:** Tanques hidráulicos y hornos térmicos almacenan energía/masa en una capacitancia (\(A\) o \(C_t\)) y pierden flujo a través de una resistencia (\(R\) o \(R_t\)), dando lugar a sistemas de primer orden con constante de tiempo \(\tau = RC\).
-
-#### CÓMO FUNCIONA
-En un **tanque hidráulico** de área transversal \(A\) con caudal de entrada \(q_i(t)\) y válvula de salida linealizada de resistencia hidráulica \(R\) (tal que \(q_o = h/R\)), el balance de volumen es:
-\[
-A\frac{dh(t)}{dt} = q_i(t) - \frac{h(t)}{R} \;\Longrightarrow\; \frac{H(s)}{Q_i(s)} = \frac{R}{ARs + 1}
-\]
-De forma análoga, en un **sistema térmico** de capacitancia térmica \(C_t = m c_p\) y resistencia térmica de aislamiento \(R_t\), el balance de calor ante un flujo térmico \(q_{\text{in}}(t)\) respecto a la temperatura ambiente (\(\Delta T = T - T_{\text{amb}}\)) produce:
-\[
-C_t\frac{d(\Delta T)}{dt} = q_{\text{in}}(t) - \frac{\Delta T}{R_t} \;\Longrightarrow\; \frac{\Delta T(s)}{Q_{\text{in}}(s)} = \frac{R_t}{R_t C_t s + 1}
-\]
-En ambos casos, el sistema no oscila por sí solo: responde exponencialmente con constante de tiempo \(\tau = AR\) (o \(\tau = R_t C_t\)).
-
-#### Conceptos clave
-- **Resistencia hidráulica (\(R\)):**
-- **Capacitancia térmica (\(C_t\)):**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import symbols
-
-s = symbols("s")
-A, R = 2, 5
-G = R / (A * R * s + 1)
-print("G(s):", G)
-```
-
-```bash
-python3 verificacion.py
-```
-
-**Trampa común:** Olvidar que el numerador de \(H(s)/Q_i(s)\) es \(R\) (la ganancia estática) y escribir \(\frac{1}{ARs + 1}\). Si cierras parcialmente la válvula de salida (aumentas \(R\)), no solo haces el tanque más lento (\(\tau = AR\) crece), sino que también sube la altura final alcanzada para un mismo caudal de entrada.
-
-#### Ejercicio verificable 4
-Un horno eléctrico tiene capacitancia térmica \(C_t = 400\ \text{J/K}\) y resistencia térmica hacia el ambiente \(R_t = 0.5\ \text{K/W}\). Halla la función de transferencia \(\frac{\Delta T(s)}{Q_{\text{in}}(s)}\), la constante de tiempo \(\tau\) y el aumento de temperatura estacionario cuando la resistencia entrega \(300\ \text{W}\) constantes.
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Calculamos \(\tau = R_t C_t = 0.5 \times 400 = 200\ \text{s}\).
-2. La función de transferencia es:
-\[
-\frac{\Delta T(s)}{Q_{\text{in}}(s)} = \frac{R_t}{R_t C_t s + 1} = \frac{0.5}{200s + 1}
-\]
-3. En estado estacionario (\(s = 0\)) con \(Q_{\text{in}} = 300\ \text{W}\):
-\[
-\Delta T_{\infty} = R_t \cdot Q_{\text{in}} = 0.5 \times 300 = 150\ ^\circ\text{C}
-\]
-
-</details>
-
-**Respuesta esperada:** \(\frac{\Delta T(s)}{Q_{\text{in}}(s)} = \frac{0.5}{200s + 1}\), \(\tau = 200\ \text{s}\), \(\Delta T_{\infty} = 150\ ^\circ\text{C}\).
-
-</details>
-
-### Tema 5: Analogías entre sistemas eléctricos, mecánicos y térmicos · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Traducir parámetros de un sistema mecánico \((m, b, k)\) a su circuito eléctrico análogo fuerza-tensión \((L, R, 1/C)\) y viceversa.
-- Identificar variables de esfuerzo (tensión, fuerza, par, temperatura, presión) y de flujo (corriente, velocidad, caudal, flujo de calor) entre dominios físicos.
-- Reutilizar la forma canónica de segundo orden (\(\omega_n\), \(\zeta\)) para analizar dinámicas equivalentes sin importar el dominio físico.
-
-**Problema real:** Un equipo multidisciplinario diseña un sistema mecatrónico que combina circuitos, actuadores mecánicos y disipación térmica. Usar analogías dinámicas permite simular sistemas mecánicos o térmicos con herramientas de circuitos (SPICE) y transferir intuiciones de filtrado y resonancia entre disciplinas.
-
-**Modelo mental:** Independientemente de si el sistema almacena energía cinética (\(m, J\)), magnética (\(L\)) o potencial/eléctrica (\(k, C\)), las ecuaciones dinámicas y criterios de \(\omega_n\) y \(\zeta\) son idénticos: dominar la forma canónica resuelve todos los dominios a la vez.
-
-#### CÓMO FUNCIONA
-En la **analogía fuerza-tensión** (comparando un circuito RLC serie \(L\ddot q + R\dot q + \frac{1}{C}q = v(t)\) con un sistema masa-resorte-amortiguador \(m\ddot x + b\dot x + kx = f(t)\)), la correspondencia exacta es:
-- Fuerza \(f(t)\) \(\leftrightarrow\) Tensión \(v(t)\)
-- Desplazamiento \(x(t)\) \(\leftrightarrow\) Carga \(q(t)\) (y velocidad \(\dot x \leftrightarrow\) corriente \(i\))
-- Masa \(m\) \(\leftrightarrow\) Inductancia \(L\)
-- Amortiguamiento \(b\) \(\leftrightarrow\) Resistencia \(R\)
-- Rigidez \(k\) \(\leftrightarrow\) Elastancia \(1/C\)
-
-Así, en un RLC serie, \(\omega_n = \sqrt{\frac{1/C}{L}} = \frac{1}{\sqrt{LC}}\) y \(\zeta = \frac{R}{2}\sqrt{\frac{C}{L}}\), exactamente la misma estructura que \(\omega_n = \sqrt{k/m}\) y \(\zeta = \frac{b}{2\sqrt{km}}\).
-
-#### Conceptos clave
-- **Analogía fuerza-tensión:**
-- **Variable de esfuerzo vs. variable de flujo:**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```python
-# verificacion.py
-from sympy import sqrt, Rational, N
-
-R, L, C = 4, 1, Rational(1, 20)
-M, B, K = L, R, 1 / C
-wn = sqrt(K / M)
-zeta = B / (2 * sqrt(K * M))
-print("wn:", N(wn, 3))
-print("zeta:", N(zeta, 3))
-```
-
-```bash
-python3 verificacion.py
-```
-
-**Trampa común:** Confundir la analogía **fuerza-tensión** (elementos mecánicos en serie pasan a circuito serie) con la analogía **fuerza-corriente** (donde la masa es un condensador \(C\) y el resorte es \(1/L\)). Elige una sola convención y manténla en todo el problema.
-
-#### Ejercicio verificable 5
-Usando la analogía fuerza-tensión, encuentra los valores de \(L\), \(R\) y \(C\) de un circuito RLC serie cuya ecuación diferencial de carga \(q(t)\) sea idéntica a un sistema mecánico con \(m = 2\ \text{kg}\), \(b = 8\ \text{N}\cdot\text{s/m}\) y \(k = 50\ \text{N/m}\), y calcula \(\omega_n\) y \(\zeta\).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Aplicamos la correspondencia directa:
-   - \(L = m = 2\ \text{H}\)
-   - \(R = b = 8\ \Omega\)
-   - \(C = 1/k = 1/50 = 0.02\ \text{F}\)
-2. Calculamos los parámetros canónicos:
-\[
-\omega_n = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{2 \times 0.02}} = \frac{1}{\sqrt{0.04}} = 5\ \text{rad/s}
-\]
-\[
-\zeta = \frac{R}{2}\sqrt{\frac{C}{L}} = \frac{8}{2}\sqrt{\frac{0.02}{2}} = 4 \times 0.1 = 0.4
-\]
-
-</details>
-
-**Respuesta esperada:** \(L = 2\ \text{H}\), \(R = 8\ \Omega\), \(C = 0.02\ \text{F}\); \(\omega_n = 5\ \text{rad/s}\), \(\zeta = 0.4\).
-
-</details>
-
-### Tema 6: Ejercicio resuelto: circuito RLC con dos fuentes · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Aplicar la ley de corrientes de Kirchhoff (LCK) en el dominio de Laplace a un circuito RLC excitado simultáneamente por dos fuentes independientes \(V_1(s)\) y \(V_2(s)\).
-- Aplicar el principio de superposición para separar las funciones de transferencia \(G_1(s) = V_R(s)/V_1(s)\) y \(G_2(s) = V_R(s)/V_2(s)\) y representarlas en un diagrama de bloques.
-- Interpretar el carácter pasa-bajos de \(G_1(s)\) y pasa-altos de \(G_2(s)\) a partir de sus ceros y del denominador común.
-
-**Problema real:** Muchas plantas reales (como una etapa de alimentación con una fuente principal y ruido acoplado capacitivamente desde otra línea) reciben dos entradas simultáneas: una referencia y una perturbación. El principio de superposición permite modelar ambas rutas con el mismo denominador dinámico pero distinta respuesta en frecuencia.
-
-**Modelo mental:** En un sistema lineal con dos entradas, el nodo central suma el efecto independiente de cada fuente. Los polos (el denominador) pertenecen a la estructura física del circuito y son idénticos para ambas entradas; lo que cambia entre una entrada y otra son los ceros del numerador.
-
-#### CÓMO FUNCIONA
-**Enunciado:** En el circuito, una fuente \(v_1\) alimenta una bobina \(L\) que llega a un nodo central. Del nodo central sale una resistencia \(R\) a tierra y un condensador \(C\) hacia una segunda fuente \(v_2\). Halla el modelo matemático y el diagrama de bloques.
-
-**Planteamiento:** Llama \(v_R\) a la tensión del nodo central y aplica:
-- la **ley de corrientes de Kirchhoff (LCK)** en ese nodo;
-- la ecuación de cada elemento.
-
-\[ i_L = \frac{v_R}{R} + i_C, \qquad L\frac{di_L}{dt} = v_1 - v_R, \qquad i_C = C\,\frac{d(v_R - v_2)}{dt} \]
-
-En Laplace, con condiciones iniciales nulas, cada elemento es una impedancia (Módulo 7): \(sL\), \(R\) y \(1/(sC)\). La LCK queda:
-
-\[ \frac{V_1 - V_R}{sL} = \frac{V_R}{R} + sC\,(V_R - V_2) \]
-
-Despejando \(V_R\):
-
-\[ V_R(s) = \frac{R\,V_1(s) + RLCs^2\,V_2(s)}{RLCs^2 + Ls + R} \]
-
-El sistema tiene dos entradas, así que hay una función de transferencia por cada una (superposición):
-
-\[ G_1(s) = \frac{V_R}{V_1} = \frac{R}{RLCs^2 + Ls + R}, \qquad G_2(s) = \frac{V_R}{V_2} = \frac{RLCs^2}{RLCs^2 + Ls + R} \]
-
-```mermaid
-flowchart LR
-  V1["V1(s)"] --> G1["G1(s) = R / (RLCs² + Ls + R)"]
-  V2["V2(s)"] --> G2["G2(s) = RLCs² / (RLCs² + Ls + R)"]
-  G1 --> S(("+"))
-  G2 --> S
-  S --> VR["V_R(s)"]
-```
-
-**Interpretación:**
-- **Polos:** las dos funciones tienen el mismo denominador, de segundo orden. Dividiéndolo por \(RLC\) queda \(s^2 + \frac{1}{RC}s + \frac{1}{LC}\), así que \(\omega_n = 1/\sqrt{LC}\) y \(2\zeta\omega_n = 1/(RC)\). Es la misma forma del Módulo 12.
-- **Desde \(v_1\) el circuito es un pasa-bajos:** en continua (\(s=0\)) \(G_1 = 1\), y la bobina deja pasar \(v_1\) entera.
-- **Desde \(v_2\) es un pasa-altos:** el condensador bloquea la continua (\(G_2(0)=0\)).
-
-#### Conceptos clave
-- **Principio de superposición (sistemas LTI):**
-- **Denominador común (polinomio característico):**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Archivo:** `rlc_dos_fuentes.py`
-
-```python
-# rlc_dos_fuentes.py — nodo central de un circuito L-R-C con dos fuentes
-from sympy import symbols, solve, simplify, factor
-
-s, R, L, C = symbols("s R L C", positive=True)
-V1, V2, VR = symbols("V1 V2 V_R")
-
-# LCK en el nodo central: corriente de la bobina = corriente en R + corriente en C
-ecuacion = (V1 - VR) / (s * L) - (VR / R + (VR - V2) * s * C)
-VR_s = solve(ecuacion, VR)[0]
-
-G1 = simplify(VR_s.diff(V1))   # V_R / V1
-G2 = simplify(VR_s.diff(V2))   # V_R / V2
-print("V_R/V1 =", factor(G1))
-print("V_R/V2 =", factor(G2))
-```
-
-```text
-$ python3 rlc_dos_fuentes.py
-V_R/V1 = R/(C*L*R*s**2 + L*s + R)
-V_R/V2 = C*L*R*s**2/(C*L*R*s**2 + L*s + R)
-```
-
-**Trampa común:** Invertir el signo de la diferencia de potencial en el condensador al escribir la LCK (\(sC(V_2 - V_R)\) sumando al mismo lado que \(V_R/R\)). Comprueba siempre el sentido de referencia de todas las corrientes que entran y salen del nodo central antes de despejar \(V_R\).
-
-#### Ejercicio verificable 6
-1. Con \(R = 1\ \text{k}\Omega\), \(L = 0{,}1\ \text{H}\) y \(C = 1\ \mu\text{F}\), calcula \(\omega_n\) y \(\zeta\) para determinar si el circuito es subamortiguado o sobreamortiguado.
-2. Si \(v_2 = 0\) (cortocircuito), ¿qué circuito conocido del Módulo 7 queda?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. Sustituimos \(R = 1000\ \Omega\), \(L = 0.1\ \text{H}\), \(C = 10^{-6}\ \text{F}\):
-\[
-\omega_n = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{10^{-7}}} \approx 3162{,}3\ \text{rad/s}
-\]
-\[
-2\zeta\omega_n = \frac{1}{RC} = \frac{1}{1000 \times 10^{-6}} = 1000\ \text{s}^{-1} \;\Longrightarrow\; \zeta = \frac{1000}{2 \times 3162{,}3} \approx 0{,}158
-\]
-Como \(0 < \zeta < 1\), el sistema es **subamortiguado**.
-2. Si \(v_2 = 0\), el condensador queda conectado a tierra en paralelo con \(R\), formando un **filtro RLC pasa-bajos** con la bobina \(L\) en serie y la combinación \(R \parallel C\) a la salida.
-
-</details>
-
-**Respuesta esperada:** 1) \(\omega_n \approx 3162{,}3\ \text{rad/s}\), \(\zeta \approx 0{,}158\) (subamortiguado); 2) un filtro RLC pasa-bajos con \(L\) en serie y \(R \parallel C\) a la salida.
-
-</details>
-
-## Ejercicios propuestos (con solución paso a paso)
+Un bache produce un rebote del 52.7%: suspensión blanda y subamortiguada.
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Modelado de sistemas físicos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+Para \(m=2\,\text{kg}\), \(b=4\,\text{N·s/m}\), \(k=20\,\text{N/m}\), halla \(\omega_n\) y \(\zeta\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+\[
+\begin{aligned}
+\omega_n &= \sqrt{\frac{20}{2}} = 3.162\,\text{rad/s} \\
+\zeta &= \frac{4}{2(2)(3.162)} = 0.316
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Modelado de sistemas físicos** y corrígelo con una validación explícita.
+### Tema 2: Mecánico de rotación
+
+Para un eje con inercia \(J\), fricción viscosa \(b\) y resorte torsional \(k\):
+
+\[
+\begin{aligned}
+J\ddot\theta+b\dot\theta+k\theta &= \tau(t) \\
+\frac{\Theta(s)}{T(s)} &= \frac{1}{Js^2+bs+k}
+\end{aligned}
+\]
+
+La estructura es idéntica a la traslación: cambian los nombres, no la matemática.
+
+### Tema 3: Motor DC
+
+Dos ecuaciones acopladas: la eléctrica y la mecánica.
+
+\[
+\begin{aligned}
+v &= Ri+L\frac{di}{dt}+e, \qquad e=K_b\omega \\
+J\frac{d\omega}{dt} &= K_t i-b\omega
+\end{aligned}
+\]
+
+**Derivación de \(\Omega/V\).** En Laplace, con condiciones iniciales nulas:
+
+\[
+\begin{aligned}
+V &= (Ls+R)I+K_b\Omega \\
+(K_t)I &= (Js+b)\Omega \implies I=\frac{Js+b}{K_t}\Omega
+\end{aligned}
+\]
+
+Sustituyendo \(I\):
+
+\[
+\begin{aligned}
+V &= \left[\frac{(Ls+R)(Js+b)}{K_t}+K_b\right]\Omega \\
+\frac{\Omega}{V} &= \frac{K_t}{(Ls+R)(Js+b)+K_tK_b}
+\end{aligned}
+\]
+
+El término \(K_tK_b\) es la **fuerza contraelectromotriz**: frena el motor cuando gira y aparece naturalmente del acople, no se agrega a mano.
+
+**Versión simplificada** (inductancia despreciable, \(L\approx0\)):
+
+\[
+\begin{aligned}
+\frac{\Omega}{V} &= \frac{K_t}{R(Js+b)+K_tK_b} = \frac{K}{Ts+1}
+\end{aligned}
+\]
+
+**Ejemplo resuelto.** \(R=1\,\Omega\), \(L=0.01\,\text{H}\), \(J=0.01\), \(b=0.1\), \(K_t=K_b=0.1\).
+
+\[
+\begin{aligned}
+(Ls+R)(Js+b) &= (0.01s+1)(0.01s+0.1) = 10^{-4}s^2+0.011s+0.1 \\
+K_tK_b &= 0.01 \\
+\frac{\Omega}{V} &= \frac{0.1}{10^{-4}s^2+0.011s+0.11} = \frac{1000}{s^2+110s+1100}
+\end{aligned}
+\]
+
+\(\omega_n=\sqrt{1100}=33.17\,\text{rad/s}\), \(\zeta=110/(2\cdot33.17)=1.66\): el motor es **sobreamortiguado**. Ganancia de continua: \(1000/1100=0.909\,\text{rad/s per V}\).
+
+#### Ejercicio 2 (Nivel 1 · Básico)
+
+¿Qué pasa con \(\Omega/V\) en continua (\(s=0\))?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+\[
+\begin{aligned}
+\frac{\Omega}{V}(0) &= \frac{K_t}{Rb+K_tK_b}
+\end{aligned}
+\]
+
+En continua el motor gira a velocidad proporcional al voltaje, limitada por la fricción y la contraelectromotriz.
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Modelado de sistemas físicos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Con los datos del ejemplo, ¿qué ganancia de continua tendría el motor si \(b=0\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+\[
+\begin{aligned}
+\frac{\Omega}{V}(0) &= \frac{0.1}{0+0.01} = 10\,\text{rad/s per V}
+\end{aligned}
+\]
+
+Sin fricción, la única limitación es la contraelectromotriz; la velocidad de continua sería mucho mayor (y el modelo más idealizado).
 
 </details>
+
+### Tema 4: Sistemas térmicos e hidráulicos
+
+**Térmico.** Balance de energía: calor que entra menos calor que sale.
+
+\[
+\begin{aligned}
+C_t\frac{dT}{dt} &= q_{in}-\frac{T-T_a}{R_t} \\
+\frac{T(s)}{Q_{in}(s)} &= \frac{R_t}{R_tC_t s+1}
+\end{aligned}
+\]
+
+\(\tau=R_tC_t\): masa térmica por resistencia térmica. Es un primer orden.
+
+**Hidráulico (tanque).** Con área \(A\), entrada \(q_{in}\) y salida por válvula \(q_{out}=h/R\):
+
+\[
+\begin{aligned}
+A\frac{dh}{dt} &= q_{in}-\frac{h}{R} \\
+\frac{H(s)}{Q_{in}(s)} &= \frac{R}{RAs+1}
+\end{aligned}
+\]
+
+\(\tau=RA\). Cuanto más grande el tanque o más estrecha la salida, más lento responde.
+
+**Ejemplo resuelto.** Tanque con \(A=2\,\text{m}^2\), \(R=0.5\,\text{s/m}^2\).
+
+\[
+\begin{aligned}
+\tau &= RA = (0.5)(2) = 1\,\text{s}, \qquad G(s)=\frac{0.5}{s+1}
+\end{aligned}
+\]
+
+Ante un escalón de \(0.2\,\text{m}^3/\text{s}\), el nivel final es \(0.5(0.2)=0.1\,\text{m}\).
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Un horno tiene \(R_t=0.02\,\text{K/W}\) y \(C_t=5000\,\text{J/K}\). Halla \(\tau\) y el valor final ante \(1000\,\text{W}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\tau &= R_tC_t = (0.02)(5000) = 100\,\text{s} \\
+\Delta T_{\infty} &= R_t(1000) = 20\,\text{K}
+\end{aligned}
+\]
+
+Tarda unos \(300\,\text{s}\) (3τ) en llegar al 95% del aumento de \(20\,\text{K}\).
+
+</details>
+
+### Tema 5: Analogías entre dominios
+
+| Concepto | Eléctrico | Mecánico traslación | Térmico | Hidráulico |
+|---|---|---|---|---|
+| Variable de flujo | Corriente \(i\) | Fuerza \(F\) | Calor \(q\) | Caudal \(q\) |
+| Variable de esfuerzo | Voltaje \(v\) | Velocidad \(\dot x\) | Temperatura \(T\) | Nivel \(h\) |
+| Almacenamiento | \(C\), \(L\) | \(m\), \(k\) | \(C_t\) | \(A\) |
+| Disipación | \(R\) | \(b\) | \(R_t\) | \(R\) |
+
+La analogía permite reutilizar la intuición: un tanque grande es un condensador grande; una válvula estrecha es una resistencia grande.
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Un motor DC tiene \(R=2\,\Omega\), \(L=0\), \(J=0.02\), \(b=0.02\), \(K_t=K_b=0.5\). Halla \(\Omega/V\), \(\tau\) y la ganancia de continua.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\frac{\Omega}{V} &= \frac{0.5}{2(0.02s+0.02)+0.25} = \frac{0.5}{0.04s+0.29} \\
+&= \frac{12.5}{s+7.25} \implies \tau = \frac{1}{7.25} = 0.138\,\text{s} \\
+G(0) &= \frac{12.5}{7.25} = 1.724\,\text{rad/s per V}
+\end{aligned}
+\]
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Nise, *Sistemas de control moderno*, Cap. 2.

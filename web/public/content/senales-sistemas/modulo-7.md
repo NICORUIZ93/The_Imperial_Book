@@ -1,116 +1,89 @@
-# Módulo 7: Modelado de sistemas físicos y analogías eléctrico–mecánico–hidráulico
+# Módulo 7: Transformada inversa de Laplace
 
-Obtendrás la función de transferencia \(G(s)\) de plantas mecánicas y de fluidos aprovechando las analogías exactas con circuitos RLC.
+**Vienes de:** [Señales y Sistemas, módulo 6](/curso/senales-sistemas/6).
+**Necesitas:** Fracciones parciales ([Cálculo, módulo 8](/curso/calculo/8)).
+**Al terminar podrás:**
+- Invertir funciones racionales \(F(s)\) con polos reales distintos, repetidos y complejos conjugados.
+- Usar el método de cubrimiento y completar el cuadrado con precisión.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Fracciones parciales para Laplace inversa · Aplicación · 45 min
 
-Por la segunda ley de Newton, un sistema masa-resorte-amortiguador obedece \(m\ddot{x} + b\dot{x} + kx = F(t)\), exactamente análogo a un RLC serie (\(m \leftrightarrow L,\; b \leftrightarrow R,\; k \leftrightarrow 1/C\)). Un tanque de nivel de área \(A\) y válvula de resistencia \(R\) obedece \(AR\dot{h} + h = R q_{\text{in}}\), análogo exacto a un circuito RC.
+Para volver de \(F(s)\) al tiempo \(f(t) = \mathcal{L}^{-1}\{F(s)\}\), descomponemos \(F(s)\) en fracciones simples cuyas inversas ya conocemos:
+1. **Polos reales distintos:** \(\frac{A}{s+a} \leftrightarrow A e^{-at} u(t)\), hallando \(A\) por **cubrimiento** ([Cálculo, módulo 8](/curso/calculo/8)).
+2. **Polos repetidos:** \(\frac{B}{(s+a)^2} \leftrightarrow B t e^{-at} u(t)\) (por desplazamiento en \(s\) de \(1/s^2\)).
+3. **Polos complejos conjugados:** completamos el cuadrado en el denominador como \((s+\alpha)^2 + \omega_d^2\) y separamos el numerador en múltiplo de \((s+\alpha)\) (coseno amortiguado) más constante (seno amortiguado).
 
-\[
-G_{\text{mec}}(s) = \frac{1}{m s^2 + b s + k}, \qquad G_{\text{tanque}}(s) = \frac{R}{A R s + 1}, \qquad \omega_n = \sqrt{\frac{k}{m}}, \quad \zeta = \frac{b}{2\sqrt{km}}
-\]
+![Polos en el plano s](/content/figures/senales/s07-plano-s.svg)
 
-![Ubicación de polos de plantas físicas de 1.º y 2.º orden](/content/figures/senales/plano-s-a-plano-z.svg)
-
-[Simulador interactivo: Respuesta al Escalón de 2.º Orden (Pestaña 2)](/visuals/temas/ingenieria/control-lab.html)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Parámetros dinámicos de un sistema masa-resorte-amortiguador
-
-Con \(m = 1\,\text{kg},\; b = 4\,\text{N}\cdot\text{s/m},\; k = 16\,\text{N/m}\), calcula \(G(s)\), \(\omega_n\), \(\zeta\), \(M_p\) y \(t_s\).
-
-\[
-\begin{aligned}
-G(s) &= \frac{1}{s^2 + 4s + 16}, \qquad \omega_n = \sqrt{16} = 4\,\text{rad/s}, \qquad \zeta = \frac{4}{2(4)} = 0.5 \\ M_p &= e^{-\pi(0.5)/\sqrt{0.75}} = 16.3\%, \qquad t_s \approx \frac{4}{\zeta\omega_n} = \frac{4}{2} = 2.0\,\text{s}
-\end{aligned}
-\]
-
-#### Ejemplo 2: Constante de tiempo de un tanque de nivel
-
-Un tanque de área \(A = 2\,\text{m}^2\) descarga por una válvula de \(R = 5\,\text{s/m}^2\). Halla \(G(s)\) y \(\tau\).
-
-\[
-\begin{aligned}
-\tau &= A R = (2)(5) = 10\,\text{s} \implies G(s) = \frac{5}{10s + 1}
-\end{aligned}
-\]
-
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-En la analogía fuerza–voltaje, ¿a qué elemento eléctrico equivalen \(m\), \(b\) y \(k\)?
+![Polos reales distintos](/content/figures/senales/s07-plano-s.svg)
+
+Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{6s + 14}{(s + 1)(s + 3)}\right\}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-m \leftrightarrow L, \qquad b \leftrightarrow R, \qquad k \leftrightarrow \frac{1}{C}
-\end{aligned}
-\]
+Cubrimiento: \(A = \frac{8}{2} = 4\), \(B = \frac{-4}{-2} = 2\). **Respuesta:** \(\mathbf{(4e^{-t} + 2e^{-3t})u(t)}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Calcula la ganancia estática DC \(G(0)\) de \(G(s) = \frac{1}{s^2 + 4s + 16}\).
+![Polos complejos completando cuadrado](/content/figures/senales/s07-plano-s.svg)
+
+Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{2s + 8}{s^2 + 4s + 13}\right\}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-G(0) = \frac{1}{16} = 0.0625\,\text{m/N}
-\end{aligned}
-\]
+Denominador \((s+2)^2 + 3^2\). Numerador \(2(s+2) + 4 = 2(s+2) + \frac{4}{3}(3)\).\n**Respuesta:** \(\mathbf{e^{-2t}\left(2\cos 3t + \frac{4}{3}\operatorname{sen} 3t\right)u(t)}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-En el Ejemplo 1, ¿qué valor de \(b\) hace críticamente amortiguado al sistema (\(\zeta = 1\))?
+![Polo repetido](/content/figures/senales/s07-plano-s.svg)
+
+Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{s + 5}{(s + 2)^2}\right\}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-b = 2\sqrt{km} = 2(4) = 8\,\text{N}\cdot\text{s/m}
-\end{aligned}
-\]
+Escribimos \(\frac{(s+2) + 3}{(s+2)^2} = \frac{1}{s+2} + \frac{3}{(s+2)^2}\). **Respuesta:** \(\mathbf{(1 + 3t)e^{-2t}u(t)}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Halla los polos de \(G(s) = \frac{1}{s^2 + 4s + 16}\).
+![Fracción impropia](/content/figures/senales/s07-plano-s.svg)
+
+Halla \(\mathcal{L}^{-1}\!\left\{\dfrac{s + 3}{s + 1}\right\}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-(s + 2)^2 + 12 = 0 \implies s = -2 \pm j2\sqrt{3} \approx -2 \pm 3.46j
-\end{aligned}
-\]
+Dividiendo: \(1 + \frac{2}{s+1} \implies \mathbf{\delta(t) + 2e^{-t}u(t)}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 3 · Examen)
 
-Para un sistema térmico \(C_t\dot{T} + \frac{1}{R_t}T = q_{\text{in}}\), escribe \(G(s) = T(s)/Q_{\text{in}}(s)\) y su constante de tiempo.
+![Tres polos (uno en el origen)](/content/figures/senales/s07-plano-s.svg)
+
+Halla \(\mathcal{L}^{-1}\!\left\{\dfrac{10}{s(s^2 + 2s + 5)}\right\}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-G(s) = \frac{R_t}{R_t C_t s + 1}, \qquad \tau = R_t C_t
-\end{aligned}
-\]
+\(\frac{10}{s(s^2+2s+5)} = \frac{A}{s} + \frac{Bs + C}{(s+1)^2 + 2^2}\). \(A = 2\). Igualando: \(2(s^2+2s+5) + s(Bs+C) = 10 \implies B=-2, C=-4\).\nLuego \(\frac{2}{s} - \frac{2(s+1) + 2}{(s+1)^2+2^2} \implies \mathbf{\bigl[2 - e^{-t}(2\cos 2t + \operatorname{sen} 2t)\bigr]u(t)}\).
 
 </details>
 
-**Referencia de estudio:** Ogata, *Ingeniería de Control Moderna* (5ª ed.), Caps. 3–4.
+## Resumen de fórmulas
+\(\frac{1}{(s+a)^n} \leftrightarrow \frac{t^{n-1}}{(n-1)!}e^{-at}u(t)\).
+
+## Bibliografía
+- Ogata, K. *Ingeniería de control moderna*, Pearson, Cap. 2.3.

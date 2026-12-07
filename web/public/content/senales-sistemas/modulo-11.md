@@ -1,104 +1,81 @@
-# Módulo 11: Redes industriales (Modbus/OPC UA), SCADA, DCS/ISA-88 y puente al Ogata
+# Módulo 11: Muestreo, señales discretas y Transformada Z
 
-Integrarás la pirámide de automatización ISA-95 y cerrarás tu preparación para entrar de lleno a Control 1 (Ogata).
+**Vienes de:** [Señales y Sistemas, módulo 10](/curso/senales-sistemas/10).
+**Necesitas:** Transformada de Laplace ([Módulo 5](/curso/senales-sistemas/5)) y serie geométrica ([Cálculo, módulo 10](/curso/calculo/10)).
+**Al terminar podrás:**
+- Aplicar el Teorema de muestreo de Nyquist-Shannon (\(f_s > 2 f_{\max}\)) para evitar aliasing.
+- Calcular la Transformada Z de secuencias discretas y evaluar la estabilidad en el círculo unitario \(\lvert z\rvert < 1\) (vía \(z = e^{sT}\)).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Nyquist-Shannon, Transformada Z y plano s → plano z · Integración · 40 min
 
-La norma **ISA-95** organiza la planta en cinco niveles: **0** (campo 4–20 mA), **1** (PLC/PID), **2** (SCADA/HMI/DCS), **3** (MES) y **4** (ERP). Mientras **Modbus TCP** intercambia registros simples sin cifrado (requiere red OT aislada), **OPC UA** aporta seguridad TLS y modelado de datos. Para fabricación por lotes, **ISA-88** separa las recetas del equipamiento físico.
+Para reconstruir exactamente una señal limitada en banda a \(f_{\max}\), la frecuencia de muestreo debe superar el doble del máximo (**Nyquist-Shannon**): \(\boxed{\,f_s > 2 f_{\max}\,}\).
 
-\[
-\text{Nivel 0 (4–20 mA)} \to \text{Nivel 1 (PLC/PID)} \to \text{Nivel 2 (SCADA/DCS)} \to \text{Niveles 3–4 (MES/ERP)}
-\]
-
-![Puente directo hacia Control Moderno (Ogata)](/content/figures/senales/plano-s-a-plano-z.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Lectura y escalado de registros Modbus Holding (40001–40002)
-
-Un PLC expone temperatura en `40001` (entero \(\times 10\)) y corriente de lazo en `40002` (entero \(\times 100\)). Si lees `725` y `1200`, interpreta ambos valores.
+La **Transformada Z** es la versión discreta de Laplace evaluando \(z = e^{sT}\):
 
 \[
-\begin{aligned}
-T &= \frac{725}{10} = 72.5\,^\circ\text{C}, \qquad I = \frac{1200}{100} = 12.00\,\text{mA} \;(50\% \text{ del lazo})
-\end{aligned}
+\boxed{\,X(z) = \sum_{n=0}^{\infty} x[n]\,z^{-n}, \qquad \mathcal{Z}\{a^n u[n]\} = \frac{1}{1 - a z^{-1}} = \frac{z}{z - a} \quad (\lvert z\rvert > \lvert a\rvert)\,}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+Como \(z = e^{(\sigma + j\omega)T} = e^{\sigma T} e^{j\omega T}\), el semiplano izquierdo estable \(\sigma < 0\) del plano \(s\) se mapea exactamente al **interior del círculo unitario \(\lvert z\rvert < 1\)**.
+
+![Mapeo del plano s al plano z y círculo unitario](/content/figures/senales/plano-s-a-plano-z.svg)
+
+### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-¿En qué niveles ISA-95 operan el PLC y el SCADA?
+![Frecuencia mínima de muestreo](/content/figures/senales/plano-s-a-plano-z.svg)
+
+Una señal contiene frecuencias hasta \(f_{\max} = 4\,\text{kHz}\). ¿Cuál es su frecuencia mínima de Nyquist?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{PLC en Nivel 1; SCADA/HMI en Nivel 2}
-\end{aligned}
-\]
+\(f_s > 2(4\,\text{kHz}) = \mathbf{8\,\text{kHz}}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿Qué estándar define la automatización de procesos por lotes (*batch*)?
+![Transformada Z de exponencial discreta](/content/figures/senales/plano-s-a-plano-z.svg)
+
+Calcula \(X(z)\) de \(x[n] = 3(0.5)^n u[n]\) y su polo.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{ISA-88 (S88)}
-\end{aligned}
-\]
+\(X(z) = \mathbf{\frac{3z}{z - 0.5}}\), polo en \(\mathbf{z = 0.5}\) (dentro del círculo unitario \(\implies\) estable).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-¿Por qué un PLC con Modbus TCP nunca debe exponerse directamente a Internet?
+![Ecuación en diferencias a H(z)](/content/figures/senales/plano-s-a-plano-z.svg)
+
+Un filtro digital cumple \(y[n] = 0.8 y[n - 1] + 0.2 x[n]\). Halla \(H(z) = Y(z)/X(z)\) y determina si es estable.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{Modbus TCP carece de autenticación y cifrado nativos (norma de defensa OT: IEC 62443)}
-\end{aligned}
-\]
+\(Y(z)(1 - 0.8z^{-1}) = 0.2 X(z) \implies \mathbf{H(z) = \frac{0.2 z}{z - 0.8}}\). Polo en \(0.8 < 1 \implies\) **estable**.
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 3 · Examen)
 
-Diferencia clave entre una arquitectura PLC+SCADA y un DCS (ej. PlantPAx).
+![Mapeo s → z](/content/figures/senales/plano-s-a-plano-z.svg)
+
+Un polo continuo está en \(s = -2\) y se muestrea cada \(T = 0.1\,\text{s}\). ¿Dónde cae el polo discreto \(z = e^{sT}\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{El DCS usa base de datos única, ingeniería integrada y redundancia nativa para procesos continuos}
-\end{aligned}
-\]
+\(z = e^{-2(0.1)} = e^{-0.2} \approx \mathbf{0.8187}\) (dentro del círculo unitario).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+## Resumen de fórmulas
+\(f_s > 2f_{\max}\); \(z = e^{sT}\); estabilidad discreta \(\iff \lvert z_k\rvert < 1\).
 
-Conecta todo: tienes un tanque \(G(s) = \frac{5}{10s+1}\) con sensor 4–20 mA y PLC con PID. ¿Cuál es el siguiente paso en Control 1 (Ogata)?
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-\[
-\begin{aligned}
-\text{Diseñar } K_p,\; K_i \text{ en lazo cerrado para lograr error estacionario nulo y estabilidad con márgenes de Bode/Nyquist}
-\end{aligned}
-\]
-
-</details>
-
-**Referencia de estudio:** Siguiente paso final de la ruta: [Control 1 — Sistemas de control desde cero (Ogata)](/curso/control-1/0).
+## Bibliografía
+- Ogata, K. *Sistemas de control en tiempo discreto*, Pearson, Caps. 1–2.

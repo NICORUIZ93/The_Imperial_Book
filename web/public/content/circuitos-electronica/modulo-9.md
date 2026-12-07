@@ -1,133 +1,156 @@
-# Módulo 9: Análisis de redes AC, potencia compleja (P, Q, S) y sistemas trifásicos
+# Módulo 9: Amplificador operacional ideal
 
-Resolverás redes AC con fuentes dependientes (Enginerdmath #1973), dominarás el triángulo de potencia \(P\text{–}Q\text{–}S\) y corregirás el factor de potencia.
+**Vienes de:** [Circuitos, módulo 8](/curso/circuitos-electronica/8) — ya dominas Thévenin y análisis nodal.
+**Necesitas:** Análisis nodal ([Módulo 5](/curso/circuitos-electronica/5)).
+**Al terminar podrás:**
+- Justificar las dos reglas de oro del op-amp ideal con realimentación negativa (\(v_+ = v_-\) e \(i_+ = i_- = 0\)).
+- Deducir las ganancias del inversor, no inversor, sumador y seguidor.
+- Calcular corrientes de salida y carga en problemas tipo parcial (incluida la captura real).
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Modelo del op-amp y por qué v+ = v- e i = 0 · Aplicación · 30 min
 
-La **potencia compleja** es \(\mathbf{S} = \mathbf{V}_{\text{rms}}\mathbf{I}_{\text{rms}}^* = P + jQ\), donde \(P\) es potencia activa (\(\text{W}\)), \(Q\) reactiva (\(\text{var}\)) y \(|\mathbf{S}|\) aparente (\(\text{VA}\)). El **factor de potencia** es \(\text{FP} = \cos\theta = P/|\mathbf{S}|\). Con fasores en amplitud **pico**, la potencia promedio en una resistencia pura es \(P = \frac{|\mathbf{V}_p|^2}{2R} = \frac{1}{2}|\mathbf{I}_p|^2 R\).
-
-\[
-\mathbf{S} = \mathbf{V}_{\text{rms}}\mathbf{I}_{\text{rms}}^* = P + jQ, \qquad P_R = \frac{|\mathbf{V}_p|^2}{2R}, \qquad C = \frac{P(\tan\theta_1 - \tan\theta_2)}{\omega V_{\text{rms}}^2}
-\]
-
-![Triángulo de potencia compleja P, Q, S y corrección del factor de potencia](/content/figures/circuitos/m09-potencia-ac-trifasica.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Problema real (Enginerdmath #1973) — Potencia promedio en \(10\,\Omega\) con fuentes dependientes
-
-Dado el circuito AC de la imagen (con fuentes dependientes \(0.1\mathbf{V}_o\) y \(8\mathbf{I}_o\)), calcula la potencia promedio absorbida por la resistencia de \(10\,\Omega\).
-
-![Problema real (Enginerdmath #1973) — Potencia promedio en \(10\,\Omega\) con fuentes dependientes](/content/figures/parciales/ac-potencia-1973.png)
-
-**Desarrollo paso a paso:**
+Un amplificador operacional (op-amp) amplifica la diferencia entre sus entradas por una ganancia en lazo abierto gigantesca (\(A \sim 10^5\text{–}10^6\)): \(V_o = A(v_+ - v_-)\). Como \(V_o\) está acotado (por ejemplo \(\pm 15\,\text{V}\)) cuando hay **realimentación negativa** (de la salida hacia \(v_-\)), la diferencia \(v_+ - v_- = V_o / A \approx 0\), y su impedancia de entrada es tan enorme que no entra corriente:
 
 \[
-\begin{aligned}
-\text{1) Lazo izquierdo: } \mathbf{I}_o &= \frac{8\angle 20^\circ - 0.1\mathbf{V}_o}{4} \\
-\text{2) Divisor en la rama derecha: } \mathbf{V}_o &= \mathbf{V}_n \cdot \frac{10}{10 - j5} \implies \mathbf{V}_n = \mathbf{V}_o \left(1 - j0.5\right) \\
-\text{3) LKC en el nodo superior derecho } (\mathbf{V}_n): \\
-8\mathbf{I}_o + \frac{\mathbf{V}_n}{j5} + \frac{\mathbf{V}_n}{10 - j5} &= 0 \\
-2(8\angle 20^\circ - 0.1\mathbf{V}_o) + \mathbf{V}_o\left(\frac{1 - j0.5}{j5} + \frac{1}{10}\right) &= 0 \\
-16\angle 20^\circ + \mathbf{V}_o\left(-0.2 - 0.1 - j0.2 + 0.1\right) &= 0 \\
-16\angle 20^\circ + \mathbf{V}_o(-0.2 - j0.2) &= 0 \implies \mathbf{V}_o = \frac{16\angle 20^\circ}{0.2\sqrt{2}\angle 45^\circ} = 40\sqrt{2}\angle -25^\circ\,\text{V} \\
-\text{4) Potencia promedio en } 10\,\Omega: \quad P_{10\Omega} &= \frac{|\mathbf{V}_o|^2}{2(10)} = \frac{(40\sqrt{2})^2}{20} = \frac{3200}{20} = \mathbf{160\,\text{W}}
-\end{aligned}
+\boxed{\,v_+ = v_- \quad \text{(cortocircuito virtual)}, \qquad i_+ = i_- = 0\,}
 \]
 
-Resultado exacto y limpio: \(|\mathbf{V}_o| \approx 56.57\,\text{V}\) y \(P_{10\Omega} = 160\,\text{W}\) (usando fasores en amplitud pico, convención estándar de Sadiku).
+### Tema 2: Amplificador inversor y no inversor deducidos · Aplicación · 35 min
 
-#### Ejemplo 2: Corrección del factor de potencia industrial
-
-Una planta consume \(P = 10\,\text{kW}\) a \(220\,\text{V}_{\text{rms}}\), \(60\,\text{Hz}\) con \(\text{FP}_1 = 0.75\) inductivo. Calcula el capacitor paralelo para elevar el FP a \(0.95\).
-
-**Desarrollo paso a paso:**
+En el **inversor** de la figura, \(v_+ = 0 \implies v_- = 0\). Aplicando LKC en el nodo \(v_-\) (como \(i_- = 0\)):
 
 \[
-\begin{aligned}
-\theta_1 &= \arccos(0.75) = 41.41^\circ, \qquad \theta_2 = \arccos(0.95) = 18.19^\circ \\
-Q_C &= 10\,000(\tan 41.41^\circ - \tan 18.19^\circ) = 10\,000(0.8819 - 0.3287) = 5532\,\text{var} \\
-C &= \frac{5532}{(377)(220^2)} \approx 303.2\,\mu\text{F}
-\end{aligned}
+\frac{V_i - 0}{R_1} + \frac{V_o - 0}{R_f} = 0 \implies \boxed{\,\frac{V_o}{V_i} = -\frac{R_f}{R_1}\,}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+![Amplificador operacional inversor](/content/figures/circuitos/c09-opamp-inversor.svg)
 
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+Para el **no inversor** (la señal \(V_i\) entra en \(v_+\) y \(R_1\) va a tierra desde \(v_-\)), \(v_- = V_i\) y \(R_1, R_f\) forman un divisor desde \(V_o\): \(V_i = V_o \frac{R_1}{R_1 + R_f} \implies \boxed{\,\frac{V_o}{V_i} = 1 + \frac{R_f}{R_1}\,}\).
+
+#### Ejemplo resuelto 2.1: Captura real — Op-Amp inversor con carga \(R_L = 25\,\text{k}\Omega\)
+Calcula \(I\), \(V_o\), \(I_L\) y \(I_o\) para el amplificador operacional ideal de la captura (\(V_i = 1\,\text{V}\), \(R_1 = 10\,\text{k}\Omega\), \(R_f = 100\,\text{k}\Omega\), \(R_L = 25\,\text{k}\Omega\)):
+
+![Problema real: Op-Amp inversor con carga RL = 25 kΩ](/content/figures/parciales/opamp-inversor-carga.png)
+
+**Solución paso a paso:**
+1. Por tierra virtual: \(V_p = V_n = 0\,\text{V}\).
+2. Corriente de entrada y realimentación: \(I = \frac{1 - 0}{10\,\text{k}\Omega} = \mathbf{0.1\,\text{mA}}\).
+3. Voltaje de salida: \(V_o = -\frac{100\,\text{k}\Omega}{10\,\text{k}\Omega}(1\,\text{V}) = \mathbf{-10\,\text{V}}\).
+4. Corriente en la carga \(R_L = 25\,\text{k}\Omega\) (con la flecha hacia arriba): \(I_L = \frac{0 - (-10)}{25\,\text{k}\Omega} = \mathbf{0.4\,\text{mA}}\) hacia arriba.
+5. LKC en el nodo de salida \(V_o\): el op-amp **absorbe** ambas corrientes: \(I_o = I + I_L = 0.1 + 0.4 = \mathbf{0.5\,\text{mA}}\).
+
+### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Una carga tiene \(P = 800\,\text{W}\) y \(Q = 600\,\text{var}\). Calcula \(|\mathbf{S}|\) y el factor de potencia.
+![Amplificador inversor básico](/content/figures/circuitos/c09-opamp-inversor.svg)
+
+En el amplificador inversor de la figura, \(R_1 = 2\,\text{k}\Omega\), \(R_f = 10\,\text{k}\Omega\) y \(V_i = 1.5\,\text{V}\). Calcula \(V_o\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-|\mathbf{S}| &= \sqrt{800^2 + 600^2} = 1000\,\text{VA}, \qquad \text{FP} = \frac{800}{1000} = 0.80 \;(\text{en atraso})
-\end{aligned}
-\]
+\[V_o = -\frac{R_f}{R_1}V_i = -\frac{10}{2}(1.5) = \mathbf{-7.5\,\text{V}}\]
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Por \(R = 10\,\Omega\) circula una corriente pico \(I_p = 4\,\text{A}\). Halla la potencia promedio.
+![Amplificador no inversor](/content/figures/circuitos/c09-opamp-inversor.svg)
+
+Un amplificador no inversor recibe \(V_i = 0.8\,\text{V}\) en su entrada \(+\) y tiene \(R_1 = 1\,\text{k}\Omega\) a tierra y \(R_f = 9\,\text{k}\Omega\). Calcula \(V_o\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-P &= \frac{1}{2} I_p^2 R = \frac{1}{2}(16)(10) = 80\,\text{W}
-\end{aligned}
-\]
+\[V_o = \left(1 + \frac{R_f}{R_1}\right)V_i = \left(1 + \frac{9}{1}\right)(0.8) = \mathbf{8\,\text{V}}\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Un sistema trifásico balanceado en estrella (Y) tiene voltaje de fase \(V_\phi = 127\,\text{V}\). Calcula el voltaje de línea \(V_L\).
+![Seguidor de voltaje (buffer)](/content/figures/circuitos/c09-opamp-inversor.svg)
+
+Si conectas la salida directamente a la entrada inversora (\(R_f = 0, R_1 = \infty\)) y aplicas \(3.3\,\text{V}\) en \(v_+\), ¿qué voltaje entrega \(V_o\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_L &= \sqrt{3}\,V_\phi = 1.732(127) \approx 220\,\text{V}
-\end{aligned}
-\]
+Como \(v_- = v_+\) y \(v_- = V_o\), entonces \(\mathbf{V_o = 3.3\,\text{V}}\) (aisla impedancias sin cargar la fuente).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Un motor trifásico toma \(I_L = 10\,\text{A}\) a \(V_L = 220\,\text{V}\) con \(\text{FP} = 0.85\). Calcula su potencia activa total.
+![Amplificador sumador inversor](/content/figures/circuitos/c09-opamp-inversor.svg)
+
+Dos entradas \(V_1 = 2\,\text{V}\) (por \(10\,\text{k}\Omega\)) y \(V_2 = -1\,\text{V}\) (por \(5\,\text{k}\Omega\)) entran al nodo \(v_-\) con \(R_f = 20\,\text{k}\Omega\). Halla \(V_o\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-P_{3\phi} &= \sqrt{3}(220)(10)(0.85) \approx 3239\,\text{W} = 3.24\,\text{kW}
-\end{aligned}
-\]
+LKC en el nodo virtual \(v_- = 0\): \(\frac{2}{10\,\text{k}} + \frac{-1}{5\,\text{k}} + \frac{V_o}{20\,\text{k}} = 0 \implies 0.2 - 0.2 + \frac{V_o}{20} = 0 \implies \mathbf{V_o = 0\,\text{V}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-Si \(\mathbf{V}_{\text{rms}} = 120\angle 30^\circ\,\text{V}\) e \(\mathbf{I}_{\text{rms}} = 5\angle -10^\circ\,\text{A}\), calcula \(\mathbf{S}\), \(P\), \(Q\) y el FP.
+![Saturación de rieles](/content/figures/circuitos/c09-opamp-inversor.svg)
+
+Un op-amp alimentado con \(\pm 12\,\text{V}\) tiene ganancia \(-15\) y recibe \(V_i = 1.2\,\text{V}\). ¿Qué entrega realmente a la salida?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\mathbf{S} &= (120\angle 30^\circ)(5\angle +10^\circ) = 600\angle 40^\circ\,\text{VA} \\ P &= 600\cos 40^\circ = 459.6\,\text{W}, \quad Q = 600\sin 40^\circ = 385.7\,\text{var}, \quad \text{FP} = 0.766
-\end{aligned}
-\]
+Idealmente sería \(-15(1.2) = -18\,\text{V}\), pero no puede superar la alimentación: **satura en \(-12\,\text{V}\)**.
 
 </details>
 
-**Referencia de estudio:** Alexander & Sadiku, Caps. 11–12 (Potencia AC y circuitos trifásicos).
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Amplificador diferencial](/content/figures/circuitos/c09-opamp-inversor.svg)
+
+En un amplificador diferencial con las cuatro resistencias iguales \(R = 10\,\text{k}\Omega\), \(V_1 = 3.2\,\text{V}\) (rama inversora) y \(V_2 = 5.0\,\text{V}\) (rama no inversora). Halla \(V_o\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[V_o = V_2 - V_1 = 5.0 - 3.2 = \mathbf{1.8\,\text{V}}\]
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Dos etapas en cascada](/content/figures/circuitos/c09-opamp-inversor.svg)
+
+Una primera etapa inversora (\(R_1 = 2\,\text{k}\Omega, R_f = 6\,\text{k}\Omega\)) alimenta a una segunda etapa no inversora (\(R_a = 1\,\text{k}\Omega, R_b = 4\,\text{k}\Omega\)). Si \(V_i = 0.5\,\text{V}\), halla \(V_o\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(V_{o1} = -3(0.5) = -1.5\,\text{V}\). \(V_o = (1 + 4/1)(-1.5) = \mathbf{-7.5\,\text{V}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Corriente de salida con carga en inversor](/content/figures/circuitos/c09-opamp-inversor.svg)
+
+En el circuito inversor con \(V_i = 2\,\text{V}, R_1 = 4\,\text{k}\Omega, R_f = 12\,\text{k}\Omega\) y carga \(R_L = 3\,\text{k}\Omega\) a tierra, calcula \(V_o\) y la corriente que entrega el pin de salida del op-amp.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(V_o = -3(2) = -6\,\text{V}\). Corriente desde \(v_-=0\) hacia salida: \(0.5\,\text{mA}\). Corriente hacia carga \(R_L\): \(6/3\,\text{k} = 2\,\text{mA}\). El op-amp absorbe \(I_o = 0.5 + 2 = \mathbf{2.5\,\text{mA}}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Configuración | Ganancia | Dónde se dedujo |
+|---|---|---|
+| Inversor | \(V_o/V_i = -R_f/R_1\) | Tema 2 |
+| No inversor | \(V_o/V_i = 1 + R_f/R_1\) | Tema 2 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 5.

@@ -1,121 +1,102 @@
-# Módulo 0: Señales elementales: escalón u(t), impulso δ(t), rampa y energía/potencia
+# Módulo 0: Señales: clasificación, energía y potencia
 
-Clasificarás señales continuas y discretas, operarás desplazamientos temporales y dominarás las tres señales de prueba estándar de Control.
+**Vienes de:** [Circuitos y Electrónica, módulo 26](/curso/circuitos-electronica/26) — ya analizas circuitos en tiempo y frecuencia.
+**Necesitas:** Integrales impropias ([Cálculo, módulo 9](/curso/calculo/9)) y RMS ([Circuitos, módulo 16](/curso/circuitos-electronica/16)).
+**Al terminar podrás:**
+- Distinguir señales continuas, discretas, periódicas, pares e impares.
+- Calcular energía \(E\) y potencia media \(P\) de señales continuas y discretas.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Qué es una señal: continua, discreta, analógica y digital · Básico · 25 min
 
-En ingeniería de control las entradas fundamentales son el **impulso** \(\delta(t)\) (área 1 en \(t=0\)), el **escalón** \(u(t)\) (0 para \(t<0\), 1 para \(t\ge 0\)) y la **rampa** \(r(t) = t\,u(t)\). Un desplazamiento \(x(t - t_0)\) con \(t_0 > 0\) retrasa la señal hacia la derecha.
+Una **señal** es una función que transporta información sobre un fenómeno físico: en tiempo continuo \(x(t)\) está definida para todo \(t \in \mathbb{R}\); en tiempo discreto \(x[n]\) solo existe en instantes enteros \(n \in \mathbb{Z}\).
 
-\[
-\int_{-\infty}^{\infty} f(t)\,\delta(t - t_0)\,dt = f(t_0), \qquad E = \int_{-\infty}^{\infty} |x(t)|^2\,dt
-\]
+![Señal continua y señal discreta](/content/figures/senales/s00-continua-discreta.svg)
 
-![Señales elementales impulso, escalón y rampa](/content/figures/senales/senales-elementales.svg)
+### Tema 2: Señales periódicas, pares e impares · Básico · 20 min
 
-#### Entorno opcional para simulaciones PLC / digitales (Windows, macOS y Linux)
-| Sistema Operativo | Comando oficial |
-|---|---|
-| **Windows 11/10** | `winget install -e --id Python.Python.3.12` |
-| **macOS** | `brew install python` |
-| **Linux (Ubuntu/Debian)** | `sudo apt update && sudo apt install -y python3` |
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Propiedad de muestreo del impulso
-
-Evalúa \(\int_{-\infty}^{\infty} (t^2 + 4)\,\delta(t - 2)\,dt\).
+Una señal es **periódica** de periodo fundamental \(T > 0\) si \(x(t + T) = x(t)\) para todo \(t\). Toda señal se descompone en parte **par** (\(x_p(-t) = x_p(t)\)) e **impar** (\(x_i(-t) = -x_i(t)\)):
 
 \[
-\begin{aligned}
-\int_{-\infty}^{\infty} (t^2 + 4)\,\delta(t - 2)\,dt &= (2)^2 + 4 = 8
-\end{aligned}
+\boxed{\,x_p(t) = \frac{x(t) + x(-t)}{2}, \qquad x_i(t) = \frac{x(t) - x(-t)}{2}\,}
 \]
 
-#### Ejemplo 2: Energía total de un decaimiento exponencial
+### Tema 3: Energía y potencia de una señal · Básico · 30 min
 
-Calcula la energía de \(x(t) = e^{-2t}u(t)\).
+Tomando una resistencia unitaria \(R = 1\,\Omega\), la potencia instantánea es \(\lvert x(t)\rvert^2\). Integrando en todo el tiempo obtenemos la **energía total** \(E\), y promediando en un intervalo grande la **potencia media** \(P\):
 
 \[
-\begin{aligned}
-E &= \int_0^{\infty} (e^{-2t})^2\,dt = \int_0^{\infty} e^{-4t}\,dt = \frac{1}{4}
-\end{aligned}
+\boxed{\,E = \int_{-\infty}^\infty \lvert x(t)\rvert^2\,dt, \qquad P = \lim_{T\to\infty}\frac{1}{T}\int_{-T/2}^{T/2} \lvert x(t)\rvert^2\,dt\,}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Evalúa \(\int_{-\infty}^\infty \cos(t)\,\delta(t)\,dt\).
+![Energía de exponencial causal](/content/figures/senales/s00-continua-discreta.svg)
+
+Calcula la energía total de \(x(t) = 4 e^{-2t} u(t)\) (donde \(u(t)=1\) para \(t \ge 0\) y \(0\) antes).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\cos(0) = 1
-\end{aligned}
-\]
+\[E = \int_0^\infty 16 e^{-4t}\,dt = 16\left[-\frac{1}{4}e^{-4t}\right]_0^\infty = \mathbf{4\,\text{J}}\]
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿Qué representa \(u(t) - u(t - 4)\)?
+![Potencia media de senoide](/content/figures/senales/s00-continua-discreta.svg)
+
+Calcula la potencia media de \(x(t) = 10\cos(50t + 30^\circ)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{Pulso rectangular de amplitud } 1 \text{ en } [0, 4]
-\end{aligned}
-\]
+En un periodo, el promedio de \(\cos^2\) es \(1/2\): \(P = \frac{10^2}{2} = \mathbf{50\,\text{W}}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-Calcula la energía de \(x(t) = 3e^{-t}u(t)\).
+![Descomposición par/impar](/content/figures/senales/s00-continua-discreta.svg)
+
+Halla la parte par e impar de \(x(t) = e^{-t} u(t)\) para \(t \neq 0\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-E = \int_0^\infty 9e^{-2t}\,dt = \frac{9}{2} = 4.5
-\end{aligned}
-\]
+\(x_p(t) = \frac{1}{2}e^{-\lvert t\rvert}\), \(x_i(t) = \frac{1}{2}\operatorname{sgn}(t)e^{-\lvert t\rvert}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Halla la potencia promedio de \(x(t) = 5\cos(10t)\).
+![Periodo fundamental de suma de senoides](/content/figures/senales/s00-continua-discreta.svg)
+
+Halla el periodo fundamental de \(x(t) = \cos(2\pi t) + \operatorname{sen}(3\pi t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-P = \frac{A^2}{2} = \frac{25}{2} = 12.5
-\end{aligned}
-\]
+\(T_1 = 1\,\text{s}\), \(T_2 = 2/3\,\text{s}\). El mínimo común múltiplo es \(T = \mathbf{2\,\text{s}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 3 · Examen)
 
-Evalúa \(\int_0^5 (3t + 1)\,\delta(t - 2)\,dt\) y \(\int_0^5 (3t + 1)\,\delta(t + 2)\,dt\).
+![Energía de señal discreta](/content/figures/senales/s00-continua-discreta.svg)
+
+Calcula la energía de \(x[n] = (0.5)^n u[n]\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{Primera: } 3(2)+1 = 7; \qquad \text{Segunda: } 0 \;(\text{el impulso en } t=-2 \text{ queda fuera de } [0,5])
-\end{aligned}
-\]
+Serie geométrica ([Cálculo, módulo 10](/curso/calculo/10)): \(E = \sum_{n=0}^\infty (0.25)^n = \frac{1}{1 - 0.25} = \mathbf{\frac{4}{3}}\).
 
 </details>
 
-**Referencia de estudio:** Hsu, *Señales y Sistemas (Schaum)*, Cap. 1.
+## Resumen de fórmulas
+\(E = \int_{-\infty}^\infty \lvert x(t)\rvert^2\,dt\), \(P = \lim_{T\to\infty}\frac{1}{T}\int_{-T/2}^{T/2}\lvert x(t)\rvert^2\,dt\).
+
+## Bibliografía
+- Oppenheim, A. *Señales y sistemas*, Pearson, Cap. 1.

@@ -1,310 +1,222 @@
 # Módulo 11: Sistemas de primer orden y retardo
 
-El modelo dinámico más simple de la naturaleza: un tanque que se llena, un circuito RC o un horno que se calienta. Aprende a leer \(K\) y \(\tau\) de cualquier ecuación o gráfica experimental y a manejar sistemas con tiempo muerto \(e^{-Ts}\).
+Vas a deducir la respuesta al escalón, la rampa y el impulso de un primer orden, y a leer \(K\), \(\tau\) y el retardo directamente de una gráfica.
 
-## Aprende construyendo
+### Tema 1: Forma estándar: \(K\) y \(\tau\)
 
-### Tema 1: Forma estándar de primer orden: K y τ · Intermedio · 45 min
+Todo primer orden se escribe
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+\[
+\begin{aligned}
+G(s) &= \frac{K}{\tau s+1}
+\end{aligned}
+\]
 
-#### Objetivos
-Al terminar este tema podrás:
-- normalizar cualquier función de primer orden a la forma estándar \(G(s) = \frac{K}{\tau s + 1}\);
-- interpretar físicamente la ganancia estática \(K\) y la constante de tiempo \(\tau\);
-- predecir de inmediato qué tan rápido responde y dónde estabiliza el sistema.
+**De dónde sale.** La ecuación diferencial \(\tau\dot y+y=Ku\) se transforma:
 
-**Conceptos clave:** `ganancia estática K`, `constante de tiempo τ`, `forma estándar`
+\[
+\begin{aligned}
+(\tau s+1)Y(s) &= KU(s) \implies G(s)=\frac{Y}{U}=\frac{K}{\tau s+1}
+\end{aligned}
+\]
 
-**Problema real:** Ves \(G(s) = \frac{10}{2s + 5}\) y alguien te pregunta «¿a cuánto llega con un escalón unitario y cuánto tarda en estabilizarse?». Responder \(10\) es un fallo típico porque el denominador no estaba normalizado a `+ 1`.
+- \(K=G(0)\): ganancia de continua (valor final por unidad de entrada).
+- \(\tau\): constante de tiempo, en segundos. Polo en \(s=-1/\tau\).
 
-**Modelo mental:** \(K\) dice **adónde llega** el horno por cada grado/voltio de entrada (altura final), y \(\tau\) dice **qué tan lento** es en llegar: a menor \(\tau\), más rápido reacciona.
+**Ejemplo.** \(G(s)=\dfrac{8}{4s+2}\). Se normaliza dividiendo por 2:
 
-#### Conceptos clave
-- **constante de tiempo (\(\tau\)):** Parámetro en segundos que acompaña a \(s\) en la forma normalizada \(G(s) = \frac{K}{\tau s + 1}\), inverso de la magnitud del polo (\(\tau = 1/|p|\)).
-- **Dónde se rompe la comparación:** Solo puedes leer \(\tau\) como el coeficiente de \(s\) después de hacer que el término independiente del denominador valga exactamente `1`.
+\[
+\begin{aligned}
+G(s) &= \frac{4}{2s+1} \implies K=4, \quad \tau=2\,\text{s}, \quad \text{polo en } -0.5
+\end{aligned}
+\]
 
-#### CÓMO FUNCIONA
+### Tema 2: Respuestas al escalón, la rampa y el impulso
 
-\[G(s) = \frac{b}{as + c} = \frac{b/c}{(a/c)s + 1} \implies K = \frac{b}{c}, \quad \tau = \frac{a}{c}\]
+**Escalón de amplitud \(A\).** \(U(s)=A/s\):
 
-> **Trampa común:** Verifica siempre primero que el término constante del denominador sea `+1` antes de extraer \(K\) y \(\tau\).
+\[
+\begin{aligned}
+Y(s) &= \frac{AK}{s(\tau s+1)} = AK\left(\frac{1}{s}-\frac{\tau}{\tau s+1}\right) \\
+y(t) &= AK\left(1-e^{-t/\tau}\right), \qquad t\ge0
+\end{aligned}
+\]
 
-#### Checkpoint 1.1
-Normaliza \(G(s) = \frac{12}{6s + 3}\) e indica \(K\) y \(\tau\).
+**Por qué en \(t=\tau\) se llega al 63.2%.** Evaluando:
 
-Respuesta: Dividiendo entre 3 queda \(\frac{4}{2s + 1}\), luego \(K = 4\) y \(\tau = 2\text{ s}\).
+\[
+\begin{aligned}
+y(\tau) &= AK(1-e^{-1}) = AK(0.6321)
+\end{aligned}
+\]
 
-[Simulador Interactivo de Control (Ogata): Plano s, 2.º Orden, PID y Lugar de las Raíces](/visuals/temas/ingenieria/control-lab.html)
+Es una propiedad de la exponencial, no una regla empírica. A \(3\tau\) se alcanza el 95.0%; a \(4\tau\), el 98.2% (criterio de establecimiento al 2%).
 
-</details>
+**Rampa.** \(U(s)=A/s^2\):
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+\[
+\begin{aligned}
+Y(s) &= \frac{AK}{s^2(\tau s+1)} \implies y(t)=AK\left(t-\tau+\tau e^{-t/\tau}\right)
+\end{aligned}
+\]
 
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, Rational
+En régimen, el sistema sigue la rampa con un retraso constante \(AK\tau\) y un error \(A\tau\).
 
-s = symbols("s")
-num, den = 5, 2 * s + 1
-tau = den.coeff(s, 1)
-K = Rational(num, den.coeff(s, 0))
-print("K:", K)
-print("tau:", tau)
-```
+**Impulso.** \(U(s)=A\):
 
-```bash
-python3 verificacion.py
-```
+\[
+\begin{aligned}
+Y(s) &= \frac{AK}{\tau s+1} \implies y(t)=\frac{AK}{\tau}e^{-t/\tau}
+\end{aligned}
+\]
 
-#### Ejercicio verificable 1
-Intermedio. Dada \(G(s) = \frac{12}{6s + 3}\), ¿cuánto vale su ganancia estática \(K\)?
+![Respuesta al escalón de un primer orden: \(63.2\%\) en \(t=\tau\)](/content/figures/control-1/primer-orden-escalon.svg)
 
-<details>
-<summary>Ver solución comentada</summary>
+**Ejemplo resuelto.** Para \(G(s)=\dfrac{4}{2s+1}\), halla \(y(t)\) ante un escalón de 3 y el valor en \(t=2\,\text{s}\).
 
-\(K = G(0) = \frac{12}{3} = 4\).
+\[
+\begin{aligned}
+y(t) &= 3(4)\left(1-e^{-t/2}\right) = 12\left(1-e^{-t/2}\right) \\
+y(2) &= 12(1-e^{-1}) = 12(0.6321) = 7.585
+\end{aligned}
+\]
 
-</details>
-
-**Respuesta esperada:** 4
-
-</details>
-
-### Tema 2: Respuestas de primer orden al escalón, la rampa y el impulso · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- deducir la respuesta temporal al escalón \(y(t) = KA(1 - e^{-t/\tau})u(t)\);
-- distinguir el comportamiento inicial (pendiente \(KA/\tau\) en \(t=0^+\)) del estacionario;
-- analizar el error constante al seguir una entrada rampa \(r(t) = t\).
-
-**Conceptos clave:** `escalón`, `impulso`, `rampa`, `tiempo de asentamiento`
-
-#### CÓMO FUNCIONA
-
-![Respuesta al escalón de un sistema de primer orden](content/figures/control-1/primer-orden-escalon.svg)
-
-Para una entrada escalón de amplitud \(A\) (\(U(s) = A/s\)):
-\[Y(s) = \frac{KA}{s(\tau s + 1)} \implies y(t) = KA\left(1 - e^{-t/\tau}\right)\]
-- En \(t = \tau\): \(y(\tau) \approx 0.632\,KA\).
-- En \(t = 4\tau\): \(y(4\tau) \approx 0.982\,KA\) (criterio de asentamiento del 2%).
-- Un sistema de primer orden estable **nunca sobreoscila** (no tiene polos complejos).
-
-> **Trampa común:** Confundir el tiempo de establecimiento del 2% (\(4\tau\)) con la constante de tiempo \(\tau\).
-
-#### Checkpoint 2.1
-Si un sistema de primer orden tiene \(\tau = 0.5\text{ s}\), ¿en qué tiempo \(t_s\) (criterio 2%) alcanza el 98.2% de su valor final?
-
-Respuesta: \(t_s \approx 4\tau = 4 \times 0.5 = 2\text{ s}\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, Rational, inverse_laplace_transform
-
-t, s = symbols("t s", positive=True)
-K, tau = 3, Rational(1, 2)
-Y = K / (s * (tau * s + 1))
-print("y(t):", inverse_laplace_transform(Y, s, t))
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Ejercicio verificable 2
-Intermedio. ¿Qué porcentaje aproximado del valor final alcanza la respuesta al escalón de un primer orden exactamente en \(t = \tau\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-\(1 - e^{-1} \approx 1 - 0.3679 = 0.6321\), es decir, **63.2%**.
-
-</details>
-
-**Respuesta esperada:** 63.2%
-
-</details>
-
-### Tema 3: Retardo o tiempo muerto · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- representar un retardo puro de \(T\) segundos en Laplace mediante \(e^{-Ts}\);
-- trazar la salida retardada aplicando el desplazamiento temporal \(y_0(t - T) u(t - T)\);
-- entender por qué el retardo empeora el margen de fase y dificulta el control real.
-
-**Conceptos clave:** `tiempo muerto`, `retardo puro`, `e^(-Ts)`
-
-**Problema real:** Abres la llave de agua caliente de la ducha y durante 4 segundos sigue saliendo agua fría antes de cambiar de golpe, haciendo que te pases de rosca moviendo el grifo.
-
-**Modelo mental:** Un retardo puro \(e^{-Ts}\) es una cinta transportadora de \(T\) segundos: lo que entra hoy llega exactamente con la misma forma \(T\) segundos después, sin deformarse ni atenuarse, pero demasiado tarde para reaccionar rápido.
-
-#### CÓMO FUNCIONA
-
-Por la propiedad de traslación en el tiempo de Laplace:
-\[\mathcal{L}\{f(t - T)u(t - T)\} = e^{-Ts}F(s)\]
-Por lo tanto, si \(G(s) = \frac{K e^{-Ts}}{\tau s + 1}\), la salida al escalón es cero para \(t < T\), y para \(t \ge T\) sigue exactamente \(K(1 - e^{-(t-T)/\tau})\).
-
-**Trampa común:** Escribir \(y_0(t - T)\) sin el escalón \(u(t - T)\): para \(t < T\) la salida DEBE ser cero físico, no evaluada hacia atrás con valores negativos.
-
-#### Checkpoint 3.1
-Si un horno con \(K = 2, \tau = 4\text{ s}\) tiene un retardo de \(1.5\text{ s}\), ¿cuánto vale \(y(t)\) en \(t = 1.0\text{ s}\)?
-
-Respuesta: \(y(1.0) = 0\), porque todavía no ha transcurrido el tiempo muerto \(T = 1.5\text{ s}\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, Rational, inverse_laplace_transform
-
-t, s = symbols("t s", positive=True)
-K, tau = 2, 4
-Y0 = K / (s * (tau * s + 1))
-y0 = inverse_laplace_transform(Y0, s, t)
-print("y0(t):", y0)
-print("y(t) con retardo 1.5 s:", y0.subs(t, t - Rational(3, 2)))
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Ejercicio verificable 3
-Intermedio. ¿Qué factor en el dominio \(s\) multiplica a \(G(s)\) para modelar un retardo de transporte puro de \(T\) segundos?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-\(e^{-Ts}\) (exponencial negativa en \(s\)) modela un desplazamiento exacto de \(T\) segundos sin cambiar la ganancia de magnitud.
-
-</details>
-
-**Respuesta esperada:** e^(-Ts)
-
-</details>
-
-### Tema 4: Identificación desde una gráfica · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- extraer \(K\) como \(y(\infty) / A\) desde un ensayo experimental al escalón;
-- determinar \(\tau\) por el criterio del 63.2% o por pendiente inicial en el origen;
-- detectar si hay un retardo \(T\) observando cuándo despega la curva respecto al instante del escalón.
-
-**Conceptos clave:** `identificación experimental`, `curva de reacción`, `pendiente inicial`
-
-#### CÓMO FUNCIONA
-
-Ante un escalón de amplitud \(A\):
-1. Mide el cambio total de salida \(\Delta y = y(\infty) - y(0)\); entonces \(K = \Delta y / A\).
-2. Si la curva despega en \(t = T > 0\), anota el retardo \(T\).
-3. Busca el tiempo transcurrido desde \(T\) hasta alcanzar el 63.2% de \(\Delta y\): ese intervalo es \(\tau\).
-
-**Trampa común:** Dividir \(y(\infty)\) sin considerar la amplitud \(A\) del escalón aplicado (si aplicaste \(A = 5\text{ V}\) y la salida subió \(10\text{ unidades}\), \(K = 10/5 = 2\), no \(10\)).
-
-#### Checkpoint 4.1
-Un escalón de amplitud \(A = 2\) produce \(y(\infty) = 12\) y alcanza \(7.58\) a los \(3\text{ s}\) sin retardo. ¿Cuáles son \(K\) y \(\tau\)?
-
-Respuesta: \(K = 12/2 = 6\), y como \(7.58/12 \approx 0.632\), \(\tau \approx 3\text{ s}\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import log, Rational
-
-y_inf, A, t_obs, y_obs = 10, 1, 4, Rational(632, 100)
-K = y_inf / A
-tau = -t_obs / log(1 - y_obs / y_inf)
-print("K:", K)
-print("tau:", float(tau))
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Resumen
-- Normaliza siempre a \(\frac{K}{\tau s + 1}\) para leer \(K\) y \(\tau\).
-- El tiempo de establecimiento (2%) vale \(4\tau\) y el retardo \(e^{-Ts}\) desplaza la salida \(T\) segundos.
-- Desde ensayo al escalón: \(K = \Delta y / A\) y \(\tau\) es el instante del 63.2%.
-
-#### Ejercicio verificable 4
-Intermedio. Si aplicas un escalón de amplitud \(A = 2\) y la salida estabiliza en \(y(\infty) = 10\) (partiendo de 0), ¿cuánto vale la ganancia estática \(K\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-\(K = \frac{\Delta y}{A} = \frac{10}{2} = 5\).
-
-</details>
-
-**Respuesta esperada:** 5
-
-</details>
-
-## Ejercicios propuestos (con solución paso a paso)
+El valor final es 12; en una constante de tiempo ya se recorrió el 63.2%.
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Sistemas de primer orden y retardo** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+Escribe \(K\) y \(\tau\) de \(G(s)=\dfrac{10}{5s+1}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+\[
+\begin{aligned}
+K=10, \qquad \tau=5\,\text{s}, \qquad \text{polo en } s=-0.2
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Sistemas de primer orden y retardo** y corrígelo con una validación explícita.
+#### Ejercicio 2 (Nivel 1 · Básico)
+
+¿Qué porcentaje del valor final se alcanza a \(2\tau\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+\[
+\begin{aligned}
+1-e^{-2} &= 1-0.1353 = 0.8647 = 86.5\%
+\end{aligned}
+\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Sistemas de primer orden y retardo** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+### Tema 3: Retardo o tiempo muerto
+
+Un retardo de transporte \(T\) no cambia la forma de la respuesta: la desplaza.
+
+\[
+\begin{aligned}
+G(s) &= \frac{K e^{-Ts}}{\tau s+1}
+\end{aligned}
+\]
+
+Ante un escalón:
+
+\[
+\begin{aligned}
+y(t) &= 0 \quad (t<T), \qquad y(t)=AK\left(1-e^{-(t-T)/\tau}\right) \quad (t\ge T)
+\end{aligned}
+\]
+
+**Por qué no es un polo.** Un polo en \(-1/T\) produce una exponencial; el retardo produce un desplazamiento puro. En fase, el retardo aporta \(-ωT\) radianes, que crece sin límite; un polo se satura en \(-90^\circ\). A baja frecuencia se parecen; en estabilidad, no.
+
+**Aproximación de Padé (primer orden).** Para analizar en frecuencia se usa
+
+\[
+\begin{aligned}
+e^{-Ts} &\approx \frac{1-Ts/2}{1+Ts/2}
+\end{aligned}
+\]
+
+Es una aproximación: introduce un cero en \(2/T\) que no existe físicamente.
+
+**Ejemplo resuelto.** \(G(s)=\dfrac{3e^{-2s}}{s+3}\). Se normaliza: \(G=\dfrac{1\cdot e^{-2s}}{s/3+1}\), \(K=1\), \(\tau=1/3\,\text{s}\), \(T=2\,\text{s}\).
+
+\[
+\begin{aligned}
+y(t) &= 1-e^{-3(t-2)}, \qquad t\ge2
+\end{aligned}
+\]
+
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+Para el ejemplo, calcula \(y(2.5)\) ante un escalón unitario.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+\[
+\begin{aligned}
+y(2.5) &= 1-e^{-3(0.5)} = 1-e^{-1.5} = 1-0.2231 = 0.7769
+\end{aligned}
+\]
 
 </details>
+
+### Tema 4: Identificación desde una gráfica
+
+Para identificar un primer orden con retardo:
+
+1. **Valor final** \(y_\infty\): da \(K=y_\infty/A\).
+2. **Inicio del movimiento** \(T\): el retardo.
+3. **63.2% de \(y_\infty\)**: ocurre en \(t=T+\tau\), así que \(\tau=t_{63.2}-T\).
+4. **Verificación**: a \(T+3\tau\) debe estar en el 95%.
+
+**Ejemplo resuelto.** Un escalón de amplitud 2 produce una salida que arranca en \(t=0.4\,\text{s}\), llega a 10 y pasa por 6.32 en \(t=1.5\,\text{s}\).
+
+\[
+\begin{aligned}
+K &= \frac{10}{2}=5, \qquad T=0.4\,\text{s} \\
+\tau &= 1.5-0.4 = 1.1\,\text{s} \\
+G(s) &= \frac{5e^{-0.4s}}{1.1s+1}
+\end{aligned}
+\]
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\tau=0.8\,\text{s}\). Escribe \(G(s)\) y calcula \(y(2\,\text{s})\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+K &= \frac{20}{4}=5, \qquad G(s)=\frac{5e^{-0.2s}}{0.8s+1} \\
+y(2) &= 20\left(1-e^{-(2-0.2)/0.8}\right) = 20\left(1-e^{-2.25}\right) = 20(0.8946)=17.89
+\end{aligned}
+\]
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Un horno se modela como \(G(s)=\dfrac{2e^{-5s}}{10s+1}\). Se aplica un escalón de \(50\,^\circ\text{C}\). ¿Cuándo llega al 95% del valor final?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+y_\infty &= 2(50)=100\,^\circ\text{C} \\
+95\% &: t = T+3\tau = 5+30 = 35\,\text{s}
+\end{aligned}
+\]
+
+A los \(35\,\text{s}\) del escalón, no a los \(30\): el retardo se suma.
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 4; Nise, *Sistemas de control moderno*, Cap. 4.

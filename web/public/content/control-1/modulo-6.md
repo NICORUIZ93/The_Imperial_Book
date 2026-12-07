@@ -1,319 +1,157 @@
 # Módulo 6: Reducción de diagramas de bloques y regla de Mason
 
-Los sistemas reales tienen lazos dentro de lazos, puntos de suma encadenados y múltiples perturbaciones. Aquí aprendes a simplificar bloques sin alterar su matemática y a resolver cualquier grafo de una sola pasada con la fórmula de ganancia de Mason.
+Vas a mover bloques sin cambiar la función de transferencia y a resolver cualquier diagrama con la regla de Mason, incluidos los lazos que no se tocan.
 
-## Aprende construyendo
+### Tema 1: Reglas para mover bloques
 
-### Tema 1: Reglas para mover bloques en un diagrama · Intermedio · 45 min
+Mover un bloque cambia el dibujo, no la relación entre señales. Las dos reglas que más se usan:
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+**Mover un punto de derivación (takeoff).** Si la señal se toma antes de \(G\) y se quiere tomar después, hay que dividir por \(G\) en la rama derivada:
 
-#### Objetivos
-Al terminar este tema podrás:
-- aplicar la fórmula del lazo cerrado con retroalimentación negativa y positiva;
-- mover un punto de suma o un punto de bifurcación delante o detrás de un bloque sin alterar las señales equivalentes;
-- reducir lazos anidados de adentro hacia afuera.
+\[
+\begin{aligned}
+Y &= GX, \qquad \text{rama derivada antes: } X = \frac{Y}{G}
+\end{aligned}
+\]
 
-**Conceptos clave:** `álgebra de bloques`, `lazo cerrado`, `punto de suma`, `punto de bifurcación`
+**Mover un punto de suma.** Si una suma está antes de \(G\) y se quiere después, hay que multiplicar la entrada sumada por \(G\):
 
-**Problema real:** Un diagrama tiene dos lazos cruzados que se superponen sobre un bloque \(G_2\). Intentar aplicar la fórmula \(\frac{G}{1+GH}\) sin separar primero los lazos da un resultado completamente equivocado.
+\[
+\begin{aligned}
+G(X+Z) &= GX+GZ
+\end{aligned}
+\]
 
-**Modelo mental:** Mover un punto de suma o bifurcación en un diagrama de bloques es como mover un peaje antes o después de un multiplicador de tarifa: si la señal que entra por el ramal se saltaba el bloque \(G\), al mover el nodo debes compensar multiplicando o dividiendo por \(G\) en ese ramal.
+**Regla de signos en lazos.** La realimentación negativa aporta un signo menos al lazo: \(L=-GH\). Si se invierte una resta por una suma, cambia el signo del lazo y con él todo el denominador.
 
-#### Conceptos clave
-- **lazo cerrado estándar:** Interconexión de bloque directo \(G(s)\) con retroalimentación negativa \(H(s)\), cuya función de transferencia equivalente es \(T(s) = \frac{G(s)}{1 + G(s)H(s)}\).
-- **Dónde se rompe la comparación:** Si la retroalimentación entra con signo **positivo** (\(+\)) al punto de suma, el denominador cambia a \(1 - G(s)H(s)\).
+![Diagrama de bloques de un lazo cerrado](/content/figures/control-1/lazo-cerrado.svg)
 
-#### CÓMO FUNCIONA
+### Tema 2: Grafos de flujo de señal
 
-```mermaid
-flowchart LR
-  R["R(s)"] --> S((+ / -))
-  S --> G["G(s)"]
-  G --> B(( ))
-  B --> Y["Y(s)"]
-  B --> H["H(s)"]
-  H -->|"(-)"| S
-```
+Un grafo de flujo representa las mismas ecuaciones que el diagrama, pero sin bloques: nodos (señales) y ramas (transmitancias).
 
-Reglas de oro de equivalencia:
-- Al mover un **punto de bifurcación** después de un bloque \(G\), el ramal desviado debe multiplicarse por \(1/G\).
-- Al mover un **punto de suma** antes de \(G\), el ramal que se suma debe multiplicarse por \(1/G\).
+- **Camino directo \(P_k\):** va de la entrada a la salida sin repetir nodos.
+- **Lazo \(L_i\):** camino cerrado que no repite nodos.
+- **Lazos que se tocan:** comparten al menos un nodo. Si no comparten ninguno, son **no tocantes**.
 
-> **Trampa común:** Antes de reducir nada, marca claramente con \(+\) y \(-\) todos los signos de los sumadores para no confundir retroalimentación positiva con negativa.
+**Ejemplo.** Un lazo \(L_1=-G_2H_1\) alrededor de \(G_2\) y un lazo \(L_2=-G_1G_2H_2\) alrededor de toda la cadena comparten el nodo de salida de \(G_2\): se tocan.
 
-#### Checkpoint 1.1
-Si un diagrama tiene un lazo interno \(G_2\) con retroalimentación negativa \(H\), y todo queda en cascada con \(G_1\) bajo retroalimentación unitaria negativa, ¿qué obtienes?
+### Tema 3: Regla de Mason
 
-Respuesta: \(T = \frac{G_1 G_2}{1 + G_2 H + G_1 G_2}\).
+La ganancia de entrada a salida es
 
-</details>
+\[
+\begin{aligned}
+T &= \frac{1}{\Delta}\sum_k P_k\Delta_k \\
+\Delta &= 1-\sum_i L_i+\sum_{i<j}L_iL_j-\sum_{i<j<k}L_iL_jL_k+\cdots
+\end{aligned}
+\]
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+**De dónde sale.** Es la solución de Cramer del sistema lineal de nodos. El determinante \(\Delta\) acumula todos los caminos cerrados; el signo alterna porque cada lazo aporta un signo menos. \(\Delta_k\) es el determinante que queda al eliminar los lazos que tocan el camino \(P_k\).
 
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, simplify
+**Ejemplo resuelto.** Cadena \(G_1\to G_2\), con realimentación interna \(H_1\) alrededor de \(G_2\) y realimentación externa \(H_2\) alrededor de \(G_1G_2\).
 
-G1, G2, H = symbols("G1 G2 H")
-interno = G1 * G2 / (1 + G2 * H)
-T = simplify(interno / (1 + interno))
-print("T:", T)
-```
+\[
+\begin{aligned}
+P_1 &= G_1G_2 \\
+L_1 &= -G_2H_1, \qquad L_2 = -G_1G_2H_2 \\
+\Delta &= 1+G_2H_1+G_1G_2H_2 \quad (\text{se tocan: no hay producto}) \\
+\Delta_1 &= 1 \\
+T &= \frac{G_1G_2}{1+G_2H_1+G_1G_2H_2}
+\end{aligned}
+\]
 
-```bash
-python3 verificacion.py
-```
+Con \(G_1=2\), \(G_2=\frac{1}{s}\), \(H_1=H_2=1\):
 
-#### Ejercicio verificable 1
-Intermedio. En un lazo cerrado simple con rama directa \(G\) y realimentación **positiva** \(H\), ¿qué signo aparece en el denominador \(1 \pm GH\)?
+\[
+\begin{aligned}
+T &= \frac{\frac{2}{s}}{1+\frac{1}{s}+\frac{2}{s}} = \frac{2}{s+3}
+\end{aligned}
+\]
 
-<details>
-<summary>Ver solución comentada</summary>
-
-Con realimentación positiva, \(Y = G(R + HY) \implies Y(1 - GH) = GR \implies T = \frac{G}{1 - GH}\), luego el signo es **menos** (`-`).
-
-</details>
-
-**Respuesta esperada:** menos
-
-</details>
-
-### Tema 2: Grafos de flujo de señal · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- convertir cualquier diagrama de bloques en un grafo de nodos (señales) y aristas dirigidas (ganancias);
-- identificar trayectorias directas (*forward paths*) y lazos cerrados (*loops*) sin repetir nodos;
-- comprobar el sistema de ecuaciones lineales entre nodos.
-
-**Conceptos clave:** `grafo de flujo de señal`, `nodo`, `rama`, `trayectoria directa`
-
-**Problema real:** Un diagrama industrial tiene 5 sumadores cruzados; mover bloques a mano toma media hoja y cualquier error de álgebra arruina el resultado.
-
-**Modelo mental:** En un diagrama de bloques las cajas son las operaciones y las flechas son señales; en un grafo de flujo le das la vuelta: cada punto (nodo) es una variable señal y cada flecha lleva impresa su ganancia.
-
-#### CÓMO FUNCIONA
-
-Cada nodo suma todas las señales que entran hacia él ponderadas por la ganancia de cada flecha entrante:
-- \(x_2 = 3x_1 - x_3\)
-- \(x_3 = 2x_2 \implies x_2 = 3x_1 - 2x_2 \implies \frac{x_2}{x_1} = 1\).
-
-> **Trampa común:** Un sumador con entrada negativa pasa al grafo como una rama con ganancia multiplicada por `-1` (por ejemplo `-H`).
-
-#### Checkpoint 2.1
-En un grafo de flujo, ¿qué representa un nodo frente a una flecha?
-
-Respuesta: Un nodo representa una señal (variable), y una flecha dirigida representa la ganancia que multiplica al nodo origen para sumarse en el nodo destino.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, Eq, solve
-
-x1, x2, x3 = symbols("x1 x2 x3")
-sol = solve([Eq(x2, 3 * x1 - x3), Eq(x3, 2 * x2)], [x2, x3])
-print("x2/x1:", sol[x2] / x1)
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Ejercicio verificable 2
-Intermedio. Si \(x_2 = 3x_1 - x_3\) y \(x_3 = 2x_2\), ¿qué valor numérico tiene la ganancia \(\frac{x_2}{x_1}\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Sustituyendo \(x_3 = 2x_2\) queda \(x_2 = 3x_1 - 2x_2 \implies 3x_2 = 3x_1 \implies \frac{x_2}{x_1} = 1\).
-
-</details>
-
-**Respuesta esperada:** 1
-
-</details>
-
-### Tema 3: Regla de Mason · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- listar todas las trayectorias directas \(P_k\) entre entrada y salida;
-- enumerar lazos individuales \(L_i\), pares de lazos que **no se tocan** (\(L_i L_j\)) y triples sin nodos en común;
-- calcular \(\Delta\), cada cofactor \(\Delta_k\) y obtener \(T = \frac{\sum P_k \Delta_k}{\Delta}\) sin mover ni un solo bloque.
-
-**Conceptos clave:** `regla de Mason`, `determinante Δ`, `lazos que no se tocan`, `cofactor Δₖ`
-
-**Problema real:** Tienes un sistema con dos lazos separados por bloques sin compartir nodos, y además un camino paralelo *feedforward*. Reducirlo moviendo bloques es muy propenso a errores.
-
-**Modelo mental:** La regla de Mason es la regla de Cramer visual: \(\Delta\) cuenta 1 menos la suma de todos los bucles, más los productos de bucles que no comparten ningún nodo, y cada \(\Delta_k\) repite esa cuenta ignorando los bucles que tocan la ruta \(P_k\).
-
-#### CÓMO FUNCIONA
-
-\[T(s) = \frac{1}{\Delta} \sum_{k} P_k \Delta_k \qquad \Delta = 1 - \sum_i L_i + \sum_{i,j \text{ no tocan}} L_i L_j - \cdots\]
-
-Dos lazos **se tocan** si comparten al menos **un nodo**. Si \(L_1 = -G_1 H_1\) y \(L_2 = -G_2 H_2\) no comparten nodos:
-\[\Delta = 1 - (L_1 + L_2) + L_1 L_2 = (1 + G_1 H_1)(1 + G_2 H_2)\]
-
-**Trampa común:** Olvidar el signo \(+\) en la suma de productos de pares de lazos disjuntos (\(+ \sum L_i L_j\)), o incluir un producto de dos lazos que sí comparten algún nodo.
-
-#### Checkpoint 3.1
-¿Qué condición debe cumplirse para que \(L_1 L_2\) aparezca en el cálculo de \(\Delta\) en la regla de Mason?
-
-Respuesta: Que los lazos \(L_1\) y \(L_2\) no compartan ningún nodo en común.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, simplify
-
-G1, G2, H1, H2 = symbols("G1 G2 H1 H2")
-P1 = G1 * G2
-L1, L2 = -G1 * H1, -G2 * H2
-delta = 1 - (L1 + L2) + L1 * L2
-T = simplify(P1 / delta)
-print("T:", T)
-print("coincide_con_factorizado:", simplify((1 + G1 * H1) * (1 + G2 * H2) - delta) == 0)
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Ejercicio verificable 3
-Intermedio. En la regla de Mason, si una trayectoria directa \(P_1\) toca todos los lazos del grafo, ¿cuánto vale su cofactor \(\Delta_1\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Si todos los lazos tocan a \(P_1\), todas las sumas de lazos en \(\Delta_1\) se anulan y queda simplemente \(\Delta_1 = 1\).
-
-</details>
-
-**Respuesta esperada:** 1
-
-</details>
-
-### Tema 4: Referencia y perturbación juntas · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- aplicar el principio de superposición en sistemas lineales con dos entradas (\(R(s)\) y \(D(s)\));
-- calcular por separado \(Y(s)/R(s)\) anulando la perturbación y \(Y(s)/D(s)\) anulando la referencia;
-- evaluar cuánto rechaza el lazo a una perturbación constante en estado estacionario.
-
-**Conceptos clave:** `superposición`, `perturbación`, `rechazo a perturbaciones`
-
-**Problema real:** Un control de crucero mantiene \(80\text{ km/h}\) en autopista plana (\(R(s)\)), pero al subir una pendiente (\(D(s)\)) el coche pierde velocidad porque no analizaste la sensibilidad frente a perturbaciones de carga.
-
-**Modelo mental:** Como el sistema es lineal, la salida total es la suma exacta de dos efectos independientes: qué hace el volante ante tu orden \(R(s)\) (con viento cero) más qué desvía la ráfaga de viento \(D(s)\) (con volante fijo en cero).
-
-#### CÓMO FUNCIONA
-
-\[Y(s) = \left.\frac{Y(s)}{R(s)}\right|_{D=0} R(s) + \left.\frac{Y(s)}{D(s)}\right|_{R=0} D(s)\]
-Al aumentar la ganancia \(K\) delante del punto donde entra la perturbación, el denominador \(s + 1 + K\) reduce el error causado por \(D(s)\).
-
-**Trampa común:** Al anular \(R(s) = 0\) en un sumador con signo negativo \((-)\), ¡conserva el signo menos en el lazo de realimentación! No conviertas el sumador en un cable directo sin signo.
-
-#### Checkpoint 4.1
-En \(Y(s)/D(s) = \frac{1}{s + 1 + K}\) con \(K = 9\), ¿cuál es el valor en estado estacionario ante un escalón unitario \(D(s) = 1/s\)?
-
-Respuesta: \(\lim_{s\to 0} s \cdot \frac{1}{s(s+10)} = 0.1\).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```python
-# verificacion.py
-from sympy import symbols, limit
-
-s, K = symbols("s K")
-YoD = 1 / (s + 1 + K)
-print("y_D_infinito:", limit(YoD, s, 0).subs(K, 9))
-```
-
-```bash
-python3 verificacion.py
-```
-
-#### Resumen
-- Reduce diagramas simples moviendo nodos de bifurcación/suma de adentro hacia afuera.
-- Usa Mason para grafos complejos identificando \(P_k\), lazos \(L_i\) y pares disjuntos.
-- Separa referencia \(R(s)\) y perturbación \(D(s)\) por superposición.
-
-#### Ejercicio verificable 4
-Intermedio. Para hallar la función de transferencia exclusiva respecto a una perturbación \(D(s)\) en un sistema lineal, ¿a qué valor igualas la entrada de referencia \(R(s)\)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Por el principio de superposición, fijas \(R(s) = 0\) (conservando el signo del sumador) y calculas \(Y(s)/D(s)\).
-
-</details>
-
-**Respuesta esperada:** 0
-
-</details>
-
-## Ejercicios propuestos (con solución paso a paso)
+Comprobación por reducción: el lazo interno da \(\frac{1/s}{1+1/s}=\frac{1}{s+1}\); el externo, \(\frac{2/(s+1)}{1+2/(s+1)}=\frac{2}{s+3}\). \(\checkmark\)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Reducción de diagramas de bloques y regla de Mason** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+
+¿Qué bloque hay que añadir al mover un punto de derivación de antes a después de \(G\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
+Hay que añadir \(1/G\) en la rama derivada. Antes de mover, la rama lleva \(X\); después del bloque la señal es \(GX\), así que para recuperar \(X\) se multiplica por \(1/G\).
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Reducción de diagramas de bloques y regla de Mason** y corrígelo con una validación explícita.
+#### Ejercicio 2 (Nivel 1 · Básico)
+
+Escribe \(\Delta\) para dos lazos no tocantes \(L_1=-2/(s+1)\) y \(L_2=-3/(s+2)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
+\[
+\begin{aligned}
+\Delta &= 1-(L_1+L_2)+L_1L_2 \\
+&= 1+\frac{2}{s+1}+\frac{3}{s+2}+\frac{6}{(s+1)(s+2)}
+\end{aligned}
+\]
+
+El producto aparece porque los lazos no comparten ningún nodo.
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Reducción de diagramas de bloques y regla de Mason** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+#### Ejercicio 3 (Nivel 2 · Aplicación)
+
+En el ejemplo resuelto, cambia \(H_2\) por \(3\). Calcula \(T(s)\) y sus polos.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
+\[
+\begin{aligned}
+T &= \frac{2/s}{1+1/s+6/s} = \frac{2}{s+7}
+\end{aligned}
+\]
+
+Polo en \(s=-7\): más rápida que antes (el polo estaba en \(-3\)) y sin sobrepico.
 
 </details>
+
+#### Ejercicio 4 (Nivel 2 · Aplicación)
+
+Para el lazo del ejemplo, añade una perturbación \(D\) que entra justo antes de \(G_2\). Halla \(Y/D\) con \(R=0\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Con \(R=0\), el camino de \(D\) a \(Y\) es \(P_D=G_2\), y el lazo externo sigue siendo \(L_2=-G_1G_2H_2\):
+
+\[
+\begin{aligned}
+\frac{Y}{D} &= \frac{G_2}{1+G_2H_1+G_1G_2H_2}
+\end{aligned}
+\]
+
+La perturbación se atenúa por el mismo denominador que la referencia.
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+
+Un diagrama tiene \(P_1=G_1G_2G_3\), \(L_1=-G_2H_1\), \(L_2=-G_3H_2\), y \(L_1,L_2\) no se tocan. Escribe \(T(s)\) y explica por qué aparece \(L_1L_2\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[
+\begin{aligned}
+\Delta &= 1+G_2H_1+G_3H_2+G_2G_3H_1H_2 \\
+T &= \frac{G_1G_2G_3}{\Delta}
+\end{aligned}
+\]
+
+\(L_1L_2\) aparece porque los dos lazos no comparten nodos: se pueden recorrer simultáneamente sin conflicto, y el determinante incluye ese producto con signo positivo.
+
+</details>
+
+**Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Nise, *Sistemas de control moderno*, Cap. 5.

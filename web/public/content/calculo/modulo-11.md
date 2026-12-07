@@ -1,114 +1,143 @@
-# Módulo 11: Series infinitas, series de potencias y fundamentos de Fourier
+# Módulo 11: Funciones de varias variables y derivadas parciales
 
-Evaluarás la convergencia de series geométricas y de potencias, y conectarás las series de Taylor con la descomposición en senos y cosenos.
+**Vienes de:** [Cálculo, módulo 10](/curso/calculo/10) — ya dominas derivación, integración y series en una variable.
+**Necesitas:** Reglas de derivación ([Módulo 3](/curso/calculo/3)) y linealización ([Módulo 4](/curso/calculo/4)).
+**Al terminar podrás:**
+- Calcular derivadas parciales \(\frac{\partial f}{\partial x}\) y \(\frac{\partial f}{\partial y}\) manteniendo constantes las demás variables.
+- Aplicar la regla de la cadena multivariable y el diferencial total.
+- Linealizar funciones no lineales de dos o más variables \(f(x, u)\) alrededor de un punto de operación (directamente como en Ogata, cap. 2).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Funciones de dos variables y derivadas parciales · Básico · 30 min
 
-La **serie geométrica** \(\sum_{n=0}^\infty a r^n\) converge si y solo si \(|r| < 1\), y su suma exacta es \(\frac{a}{1-r}\). Las series de Maclaurin de \(e^x, \sin x, \cos x\) demuestran algebraicamente la fórmula de Euler \(e^{j\theta} = \cos\theta + j\sin\theta\).
+#### Idea intuitiva
+Si la altura de un terreno depende de la longitud \(x\) y la latitud \(y\), \(z = f(x, y)\), podemos preguntar: *¿qué pendiente hay si camino solo hacia el este (manteniendo \(y\) fija)?* Esa pendiente es la **derivada parcial** respecto a \(x\), denotada \(\frac{\partial f}{\partial x}\): simplemente derivas respecto a \(x\) tratando a \(y\) como una constante cualquiera.
+
+### Tema 2: Regla de la cadena multivariable y diferencial total · Intermedio · 25 min
+
+Si \(z = f(x, y)\) cambia ligeramente en \(\Delta x\) y \(\Delta y\), el cambio total \(\Delta z\) se suma linealmente en primer orden:
 
 \[
-\sum_{n=0}^{\infty} a r^n = \frac{a}{1 - r} \;(|r| < 1), \qquad e^x = \sum_{n=0}^{\infty} \frac{x^n}{n!}
+\boxed{\,dz = \frac{\partial f}{\partial x}\,dx + \frac{\partial f}{\partial y}\,dy\,}
 \]
 
-![Convergencia de series parciales hacia su suma exacta](/content/figures/matematicas/exponencial-logaritmo.svg)
+### Tema 3: Linealización de funciones de varias variables (puente a Ogata) · Intermedio · 35 min
 
-### Tema 2: Ejemplos resueltos paso a paso
+#### De dónde sale la linealización en sistemas no lineales
+Alrededor de un punto de equilibrio \((x_0, u_0)\), usando el primer orden del desarrollo de Taylor en varias variables definimos las variables incrementales \(\Delta x = x - x_0\), \(\Delta u = u - u_0\):
 
-#### Ejemplo 1: Suma exacta de una serie geométrica
+\[
+\boxed{\,f(x, u) \approx f(x_0, u_0) + \left.\frac{\partial f}{\partial x}\right|_{(x_0, u_0)} (x - x_0) + \left.\frac{\partial f}{\partial u}\right|_{(x_0, u_0)} (u - u_0)\,}
+\]
 
-Evalúa \(\sum_{n=0}^{\infty} 3\left(\frac{1}{2}\right)^n\).
+#### Ejemplo resuelto 3.1: Válvula de drenaje en un tanque (flujo \(q = c\sqrt{h}\))
+Un tanque tiene flujo de salida \(q(h, u) = K\,u\sqrt{h}\), donde \(h\) es el nivel y \(u\) es la apertura de la válvula. Linealiza \(q\) alrededor de \((h_0, u_0) = (4\,\text{m}, 0.5)\) con \(K = 2\).
+
+**Solución paso a paso:**
+1. En el equilibrio: \(q_0 = 2(0.5)\sqrt{4} = 2\).
+2. Derivadas parciales evaluadas en \((4, 0.5)\):
 
 \[
 \begin{aligned}
-a = 3,\; r = \frac{1}{2} < 1 \implies S = \frac{3}{1 - 1/2} = 6
+\frac{\partial q}{\partial h} &= K u \cdot \frac{1}{2\sqrt{h}} \implies \left.\frac{\partial q}{\partial h}\right|_0 = 2(0.5)\frac{1}{2(2)} = 0.25 \\
+\frac{\partial q}{\partial u} &= K\sqrt{h} \implies \left.\frac{\partial q}{\partial u}\right|_0 = 2\sqrt{4} = 4
 \end{aligned}
 \]
 
-#### Ejemplo 2: Deducción de Euler vía series de Maclaurin
-
-Sustituye \(x = j\theta\) en la serie de \(e^x\).
+3. Modelo lineal incremental (\(\Delta q = q - q_0\)):
 
 \[
-\begin{aligned}
-e^{j\theta} &= \left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\right) + j\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\right) = \cos\theta + j\sin\theta
-\end{aligned}
+\mathbf{\Delta q \approx 0.25\,\Delta h + 4\,\Delta u}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Calcula \(\sum_{n=0}^{\infty} \left(\frac{1}{3}\right)^n\).
+Para \(f(x, y) = 3x^2 y - 2y^3 + 5x\), calcula \(\frac{\partial f}{\partial x}\) y \(\frac{\partial f}{\partial y}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{1}{1 - 1/3} = \frac{3}{2}
-\end{aligned}
-\]
+\[\frac{\partial f}{\partial x} = \mathbf{6xy + 5}, \qquad \frac{\partial f}{\partial y} = \mathbf{3x^2 - 6y^2}\]
 
 </details>
-
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿Converge \(\sum_{n=0}^{\infty} (1.2)^n\)?
+Halla las dos derivadas parciales de \(g(x, t) = e^{-2t}\operatorname{sen}(3x)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{No, porque } |r| = 1.2 \ge 1
-\end{aligned}
-\]
+\[\frac{\partial g}{\partial x} = \mathbf{3e^{-2t}\cos(3x)}, \qquad \frac{\partial g}{\partial t} = \mathbf{-2e^{-2t}\operatorname{sen}(3x)}\]
 
 </details>
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
-
-Expresa \(\frac{1}{1 + x^2}\) como serie geométrica para \(|x| < 1\).
+Calcula \(dz\) para \(z = x^2 y + 3y\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\sum_{n=0}^{\infty} (-1)^n x^{2n} = 1 - x^2 + x^4 - x^6 + \cdots
-\end{aligned}
-\]
+\[dz = \mathbf{(2xy)\,dx + (x^2 + 3)\,dy}\]
 
 </details>
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Aproxima \(\sin(0.2)\) con dos términos de Maclaurin (\(x - x^3/6\)).
+La potencia es \(P(V, R) = \frac{V^2}{R}\). Si \(V = 10\,\text{V}\) (error \(\pm 0.1\,\text{V}\)) y \(R = 5\,\Omega\) (error \(\pm 0.1\,\Omega\)), estima el error máximo \(\Delta P\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-0.2 - \frac{0.008}{6} \approx 0.19867
-\end{aligned}
-\]
+\(\frac{\partial P}{\partial V} = \frac{2V}{R} = 4\); \(\frac{\partial P}{\partial R} = -\frac{V^2}{R^2} = -4\). En el peor caso los errores se suman en valor absoluto:\n\[\Delta P_{\max} \approx \lvert 4\rvert(0.1) + \lvert -4\rvert(0.1) = \mathbf{0.8\,\text{W}}\]
 
 </details>
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
-
-Usa el criterio del cociente para hallar el radio de convergencia de \(\sum \frac{x^n}{n!}\).
+Si \(z = x^2 + y^2\) con \(x = \cos t\) e \(y = \operatorname{sen} t\), halla \(\frac{dz}{dt}\) por regla de la cadena.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\lim_{n\to\infty}\left|\frac{x^{n+1}/(n+1)!}{x^n/n!}\right| = \lim_{n\to\infty}\frac{|x|}{n+1} = 0 < 1 \implies R = \infty
-\end{aligned}
-\]
+\[\frac{dz}{dt} = 2x(-\operatorname{sen} t) + 2y(\cos t) = -2\cos t\operatorname{sen} t + 2\operatorname{sen} t\cos t = \mathbf{0}\]
+
+</details>
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+Linealiza \(f(x, u) = x^2 u\) alrededor de \((x_0, u_0) = (2, 3)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(f_0 = 12\), \(f_x(2,3) = 2xu = 12\), \(f_u(2,3) = x^2 = 4\).\n**Respuesta:** \(\mathbf{f(x, u) \approx 12 + 12(x - 2) + 4(u - 3)}\).
+
+</details>
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+Verifica que \(\frac{\partial^2 f}{\partial x \partial y} = \frac{\partial^2 f}{\partial y \partial x}\) para \(f(x, y) = x e^{xy}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(f_x = e^{xy} + xy e^{xy}\), derivando en \(y\): \(f_{xy} = 2x e^{xy} + x^2 y e^{xy}\).\n\(f_y = x^2 e^{xy}\), derivando en \(x\): \(f_{yx} = 2x e^{xy} + x^2 y e^{xy}\) (idénticas).
+
+</details>
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+En levitación magnética, la fuerza es \(F(i, x) = K\dfrac{i^2}{x^2}\). Obtén \(\Delta F\) alrededor de \((i_0, x_0)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[\left.\frac{\partial F}{\partial i}\right|_0 = \frac{2Ki_0}{x_0^2}, \qquad \left.\frac{\partial F}{\partial x}\right|_0 = -\frac{2Ki_0^2}{x_0^3} \implies \mathbf{\Delta F \approx \frac{2Ki_0}{x_0^2}\Delta i - \frac{2Ki_0^2}{x_0^3}\Delta x}\]
 
 </details>
 
-**Referencia de estudio:** Stewart, *Cálculo de una Variable* (7ª ed.), Cap. 11.2 y 11.10.
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(\Delta f \approx f_x(x_0,u_0)\Delta x + f_u(x_0,u_0)\Delta u\) | Linealización multivariable | Tema 3 |
+
+## Bibliografía
+- Stewart, J. *Cálculo de varias variables*, Cengage, Cap. 14.
+- Ogata, K. *Ingeniería de control moderna*, Pearson, Cap. 2.7.

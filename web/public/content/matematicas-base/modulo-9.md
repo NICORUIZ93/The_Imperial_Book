@@ -1,114 +1,188 @@
-# Módulo 9: Círculo unitario, ondas senoidales e identidades trigonométricas
+# Módulo 9: Funciones trigonométricas, círculo unitario y senoides
 
-Conectarás el giro en el círculo unitario con ondas \(A\sin(\omega t + \phi)\) y las identidades esenciales para potencia AC y Fourier.
+**Vienes de:** [Matemáticas Base, módulo 8](/curso/matematicas-base/8) — ya dominas razones trigonométricas y radianes.
+**Necesitas:** Radianes y Pitágoras ([Módulo 8](/curso/matematicas-base/8)).
+**Al terminar podrás:**
+- Definir \(\cos\theta\) y \(\operatorname{sen}\theta\) para cualquier ángulo mediante el círculo unitario.
+- Leer amplitud, frecuencia angular, periodo y desfase de una senoide \(A\operatorname{sen}(\omega t + \phi)\).
+- Demostrar identidades de suma de ángulos y combinar senoides de igual frecuencia (base de los fasores).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Círculo unitario: seno y coseno de cualquier ángulo · Básico · 25 min
 
-En una onda \(v(t) = A\cos(\omega t + \phi)\), \(\omega = 2\pi f = 2\pi/T\). El coseno siempre adelanta \(90^\circ\) al seno: \(\cos(\omega t) = \sin(\omega t + 90^\circ)\). Las identidades de reducción de potencia permiten integrar \(\sin^2\) y \(\cos^2\) al instante.
+#### Idea intuitiva
+Un punto sobre la circunferencia de radio \(r = 1\) centrada en el origen tiene coordenadas \((x, y) = (\cos\theta, \operatorname{sen}\theta)\). Así el seno y el coseno quedan definidos para ángulos negativos, mayores de \(90^\circ\) o mayores de \(360^\circ\). Por Pitágoras en el triángulo del radio \(1\), se cumple siempre la **identidad fundamental**:
 
 \[
-\sin^2\theta + \cos^2\theta = 1, \qquad \cos^2\theta = \frac{1 + \cos(2\theta)}{2}, \qquad \sin^2\theta = \frac{1 - \cos(2\theta)}{2}
+\boxed{\,\cos^2\theta + \operatorname{sen}^2\theta = 1\,}
 \]
 
-![Proyecciones seno y coseno en el círculo unitario](/content/figures/matematicas/circulo-unitario-complejos.svg)
+![Círculo unitario y desfase entre senoides](/content/figures/matematicas-base/m09-senoides-circulo.svg)
 
-### Tema 2: Ejemplos resueltos paso a paso
+### Tema 2: Gráficas de seno y coseno y senoide general A sen(ωt + φ) · Básico · 35 min
 
-#### Ejemplo 1: Lectura completa de una onda senoidal
+#### Idea intuitiva
+En corriente alterna y señales, el ángulo avanza con el tiempo: \(\theta = \omega t + \phi\). Para \(x(t) = A\operatorname{sen}(\omega t + \phi)\):
+- **Amplitud** \(A\): valor pico de la onda.
+- **Frecuencia angular** \(\omega\) (en \(\text{rad/s}\)): rapidez del giro. La onda completa una vuelta (\(2\pi\,\text{rad}\)) cuando \(\omega T = 2\pi\), de donde:
 
-Dada \(v(t) = 12\cos(100\pi t - 30^\circ)\), determina amplitud, \(f\), \(T\) y fase.
+\[
+\boxed{\,T = \frac{2\pi}{\omega}, \qquad f = \frac{1}{T} = \frac{\omega}{2\pi}, \qquad \omega = 2\pi f\,}
+\]
+
+- **Fase** \(\phi\): si \(\phi > 0\) la onda alcanza su pico antes (**adelanta**); si \(\phi < 0\) llega después (**atrasa**).
+
+### Tema 3: Identidades fundamentales y suma de ángulos (demostradas) · Intermedio · 40 min
+
+#### De dónde sale \(\cos(\alpha - \beta) = \cos\alpha\cos\beta + \operatorname{sen}\alpha\operatorname{sen}\beta\)
+Toma dos puntos en el círculo unitario: \(P_1(\cos\alpha, \operatorname{sen}\alpha)\) y \(P_2(\cos\beta, \operatorname{sen}\beta)\). El ángulo entre los vectores \(OP_1\) y \(OP_2\) es \(\alpha - \beta\). Calculamos la distancia al cuadrado \(d^2\) entre \(P_1\) y \(P_2\) de dos formas: por coordenadas y por la **ley de cosenos** ([Módulo 8](/curso/matematicas-base/8)) con lados \(1\) y \(1\):
 
 \[
 \begin{aligned}
-A &= 12\,\text{V}, \qquad f = \frac{100\pi}{2\pi} = 50\,\text{Hz}, \qquad T = \frac{1}{50} = 20\,\text{ms}, \qquad \phi = -30^\circ
+d^2 &= (\cos\alpha - \cos\beta)^2 + (\operatorname{sen}\alpha - \operatorname{sen}\beta)^2 = 2 - 2(\cos\alpha\cos\beta + \operatorname{sen}\alpha\operatorname{sen}\beta) \\
+d^2 &= 1^2 + 1^2 - 2(1)(1)\cos(\alpha - \beta) = 2 - 2\cos(\alpha - \beta)
 \end{aligned}
 \]
 
-#### Ejemplo 2: Desfase entre seno y coseno
+Igualando ambas expresiones y simplificando el \(2\) y el \(-2\):
 
-Halla el desfase entre \(v_1 = 10\sin(\omega t + 20^\circ)\) y \(v_2 = 8\cos(\omega t - 10^\circ)\).
+\[
+\boxed{\,\cos(\alpha - \beta) = \cos\alpha\cos\beta + \operatorname{sen}\alpha\operatorname{sen}\beta\,}
+\]
+
+Cambiando \(\beta \to -\beta\) (y usando \(\cos(-\beta)=\cos\beta\), \(\operatorname{sen}(-\beta)=-\operatorname{sen}\beta\)) se obtiene al instante \(\cos(\alpha + \beta)\); y usando \(\operatorname{sen}\theta = \cos(90^\circ - \theta)\) se deducen \(\operatorname{sen}(\alpha \pm \beta)\) y las identidades de **ángulo doble**:
+
+\[
+\operatorname{sen}(2\theta) = 2\operatorname{sen}\theta\cos\theta, \qquad \cos(2\theta) = \cos^2\theta - \operatorname{sen}^2\theta = 1 - 2\operatorname{sen}^2\theta = 2\cos^2\theta - 1
+\]
+
+Despejando \(\operatorname{sen}^2\theta\) y \(\cos^2\theta\) nace la identidad indispensable para potencia media en AC:
+
+\[
+\boxed{\,\operatorname{sen}^2\theta = \frac{1 - \cos(2\theta)}{2}, \qquad \cos^2\theta = \frac{1 + \cos(2\theta)}{2}\,}
+\]
+
+### Tema 4: Suma de senoides de igual frecuencia · Intermedio · 30 min
+
+#### De dónde sale \(A\cos(\omega t) + B\operatorname{sen}(\omega t) = R\cos(\omega t - \phi)\)
+Define \(R = \sqrt{A^2 + B^2}\) y el ángulo \(\phi\) tal que \(\cos\phi = A/R\) y \(\operatorname{sen}\phi = B/R\). Sustituyendo \(A = R\cos\phi\) y \(B = R\operatorname{sen}\phi\):
 
 \[
 \begin{aligned}
-v_1 &= 10\cos(\omega t + 20^\circ - 90^\circ) = 10\cos(\omega t - 70^\circ) \\ \Delta\phi &= (-10^\circ) - (-70^\circ) = 60^\circ \;(v_2 \text{ adelanta } 60^\circ \text{ a } v_1)
+A\cos(\omega t) + B\operatorname{sen}(\omega t) &= R\bigl(\cos\omega t\cos\phi + \operatorname{sen}\omega t\operatorname{sen}\phi\bigr) \\
+&= \boxed{\,R\cos(\omega t - \phi)\,} && \text{(identidad de \(\cos(\alpha-\beta)\))}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+#### Ejemplo resuelto 4.1: Combinar coseno y seno
+Expresa \(v(t) = 3\cos(100t) + 4\operatorname{sen}(100t)\) como un solo coseno.
 
-#### Ejercicio 1 (Nivel 1 · Básico)
+**Solución paso a paso:** \(R = \sqrt{3^2 + 4^2} = 5\); \(\phi = \arctan(4/3) \approx 53.13^\circ\). Luego \(v(t) = \mathbf{5\cos(100t - 53.13^\circ)}\).
 
-Calcula \(\omega\) para \(f = 60\,\text{Hz}\).
+### Tema 5: Ejercicios propuestos · Aplicación · 60 min
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\omega = 2\pi(60) = 120\pi \approx 377.0\,\text{rad/s}
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 2 (Nivel 1 · Básico)
 
-Reescribe \(\sin(\omega t)\) en función de coseno.
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\cos(\omega t - 90^\circ)
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
 
-Usa la identidad de suma para expandir \(\sin(\omega t + \pi/2)\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\sin(\omega t)\cos(\pi/2) + \cos(\omega t)\sin(\pi/2) = \cos(\omega t)
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
 
-Expresa \(4\cos^2(3t)\) sin exponentes.
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-4\cdot \frac{1 + \cos(6t)}{2} = 2 + 2\cos(6t)
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
 
-Demuestra que \(3\cos(\omega t) + 4\sin(\omega t) = 5\cos(\omega t - 53.13^\circ)\).
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-A = \sqrt{3^2+4^2} = 5, \quad \phi = \arctan(4/3) = 53.13^\circ \implies 5\cos(\omega t - 53.13^\circ)
-\end{aligned}
-\]
+{sol}
 
 </details>
 
-**Referencia de estudio:** Stewart, *Precálculo* (7ª ed.), Cap. 5.1–5.3 y 7.1–7.3.
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+#### Ejercicio {num} ({level})
+{img_md}
+{body}
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+{sol}
+
+</details>
+
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(\cos^2\theta + \operatorname{sen}^2\theta = 1\) | Identidad pitagórica | Tema 1 |
+| \(T = 2\pi/\omega = 1/f\) | Periodo y frecuencia | Tema 2 |
+| \(\cos(\alpha \mp \beta) = \cos\alpha\cos\beta \pm \operatorname{sen}\alpha\operatorname{sen}\beta\) | Coseno de suma/resta | Tema 3 |
+
+## Bibliografía
+- Stewart, J. *Precálculo*, Cengage, Caps. 5 y 7.

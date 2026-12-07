@@ -1,125 +1,141 @@
-# Módulo 7: Corriente alterna (AC): senoidales, valor eficaz (RMS) y Biot-Savart
+# Módulo 7: Linealidad, superposición y transformación de fuentes
 
-Interpretarás ondas senoidales, distinguirás valor pico de valor eficaz (RMS) y calcularás campos magnéticos producidos por corrientes (Ley de Biot-Savart).
+**Vienes de:** [Circuitos, módulo 6](/curso/circuitos-electronica/6) — ya dominas nodos y mallas.
+**Necesitas:** Nodos/mallas ([Módulos 5–6](/curso/circuitos-electronica/5)).
+**Al terminar podrás:**
+- Usar el principio de superposición apagando fuentes independientes una a la vez.
+- Recordar por qué la potencia **no** es superponible.
+- Deducir y aplicar la equivalencia de transformación de fuentes (\(V_s = I_s R\)).
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: Principio de superposición paso a paso · Aplicación · 35 min
 
-Una señal senoidal \(v(t) = V_p\cos(\omega t + \phi)\) gira a frecuencia angular \(\omega = 2\pi f = 2\pi/T\). Su **valor eficaz (RMS)** es el valor DC equivalente que produce igual potencia térmica en una resistencia: para toda senoidal pura, \(V_{\text{rms}} = V_p / \sqrt{2}\). Además, toda corriente rectilínea larga \(I\) genera a distancia radial \(R\) un campo magnético circular dado por la **Ley de Biot-Savart**.
+En cualquier circuito **lineal**, la respuesta (voltaje o corriente) debida a varias fuentes independientes actuando juntas es la **suma algebraica** de las respuestas causadas por cada fuente independiente actuando sola, con las demás fuentes independientes apagadas:
+- Apagar una **fuente de voltaje** (\(V_s = 0\)) equivale a sustituirla por un **cortocircuito**.
+- Apagar una **fuente de corriente** (\(I_s = 0\)) equivale a sustituirla por un **circuito abierto**.
+- Las **fuentes dependientes nunca se apagan**.
 
-\[
-V_{\text{rms}} = \frac{V_p}{\sqrt{2}}, \qquad \omega = 2\pi f, \qquad B = \frac{\mu_0 I}{2\pi R} \;\left(\mu_0 = 4\pi\times 10^{-7}\,\text{T}\cdot\text{m/A}\right)
-\]
+![Circuito con fuente de voltaje y fuente de corriente para superposición](/content/figures/circuitos/c07-superposicion.svg)
 
-![Onda senoidal AC RMS y campo magnético de Biot-Savart](/content/figures/circuitos/m07-ac-rms-biotsavart.svg)
+### Tema 2: Transformación de fuentes deducida · Aplicación · 25 min
 
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Valor pico y frecuencia angular de la red eléctrica
-
-La red residencial entrega \(120\,\text{V}_{\text{rms}}\) a \(60\,\text{Hz}\). Calcula \(V_p\), \(V_{pp}\), \(T\) y \(\omega\).
-
-**Desarrollo paso a paso:**
-
-\[
-\begin{aligned}
-V_p &= 120\sqrt{2} \approx 169.7\,\text{V}, \qquad V_{pp} = 2 V_p \approx 339.4\,\text{V} \\
-T &= \frac{1}{60} \approx 16.67\,\text{ms}, \qquad \omega = 2\pi(60) \approx 377.0\,\text{rad/s}
-\end{aligned}
-\]
-
-#### Ejemplo 2: Problema real — Campo magnético por Ley de Biot-Savart
-
-Un conductor recto largo lleva una corriente \(I = 12\,\text{A}\). Calcula la magnitud del campo magnético \(B\) a una distancia \(R = 2\,\text{cm}\).
-
-![Problema real — Campo magnético por Ley de Biot-Savart](/content/figures/parciales/biot-savart.png)
-
-**Desarrollo paso a paso:**
+Una fuente de voltaje \(V_s\) en serie con \(R\) entrega a cualquier carga externa el voltaje en terminales \(V = V_s - I R \iff I = \frac{V_s}{R} - \frac{V}{R}\). Exactamente la misma relación \(I\text{–}V\) cumple una fuente de corriente \(I_s = V_s/R\) en **paralelo** con la misma \(R\):
 
 \[
-\begin{aligned}
-R &= 2\,\text{cm} = 0.02\,\text{m} \\
-B &= \frac{\mu_0 I}{2\pi R} = \frac{(4\pi\times 10^{-7}\,\text{T}\cdot\text{m/A})(12\,\text{A})}{2\pi (0.02\,\text{m})} \\
-B &= \frac{2\times 10^{-7} \cdot 12}{0.02} = 1.2\times 10^{-4}\,\text{T} = \mathbf{120\,\mu\text{T}}
-\end{aligned}
+\boxed{\,V_s = I_s R \qquad \text{(misma } R \text{ de serie a paralelo)}\,}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
-
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Una red europea es de \(230\,\text{V}_{\text{rms}}\) a \(50\,\text{Hz}\). Halla \(V_p\) y \(\omega\).
+![Superposición con dos fuentes](/content/figures/circuitos/c07-superposicion.svg)
+
+En el circuito de la figura (\(12\,\text{V}\), \(6\,\Omega\), \(3\,\Omega\), \(2\,\text{A}\)), halla \(V_x\) sumando el aporte de cada fuente independiente por separado.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_p &= 230\sqrt{2} \approx 325.3\,\text{V}, \qquad \omega = 2\pi(50) = 100\pi \approx 314.16\,\text{rad/s}
-\end{aligned}
-\]
+1. Solo \(12\,\text{V}\) (\(2\,\text{A}\) abierto): divisor \(V_{x1} = 12\cdot\frac{3}{6+3} = 4\,\text{V}\).\n2. Solo \(2\,\text{A}\) (\(12\,\text{V}\) corto): \(6\parallel 3 = 2\,\Omega \implies V_{x2} = 2\,\text{A}\cdot 2\,\Omega = 4\,\text{V}\).\nTotal: \(V_x = 4 + 4 = \mathbf{8\,\text{V}}\).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Dada \(v(t) = 10\sin(1000 t)\,\text{V}\), halla \(V_{\text{rms}}\) y la frecuencia \(f\).
+![Linealidad y escalamiento](/content/figures/circuitos/ex07-2.svg)
+
+Si en una red lineal puramente resistiva una fuente de \(5\,\text{V}\) produce \(I_o = 2\,\text{mA}\), ¿qué fuente hace falta para obtener \(I_o = 14\,\text{mA}\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_{\text{rms}} &= \frac{10}{\sqrt{2}} = 7.071\,\text{V}, \qquad f = \frac{1000}{2\pi} \approx 159.15\,\text{Hz}
-\end{aligned}
-\]
+Por proporcionalidad lineal: \(V_s = 5 \cdot \frac{14}{2} = \mathbf{35\,\text{V}}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-Calcula el campo magnético a \(R = 5\,\text{cm}\) de un cable con \(I = 25\,\text{A}\).
+![Transformación de fuentes](/content/figures/circuitos/ex07-3.svg)
+
+Convierte la fuente de voltaje \(18\,\text{V}\) en serie con \(6\,\Omega\) en una fuente de corriente en paralelo.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-B &= \frac{2\times 10^{-7}(25)}{0.05} = 1.0\times 10^{-4}\,\text{T} = 100\,\mu\text{T}
-\end{aligned}
-\]
+\[I_s = \frac{18}{6} = \mathbf{3\,\text{A}} \quad \text{en paralelo con } \mathbf{6\,\Omega}\]
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-¿Cuál es el desfase entre \(v(t) = 12\cos(\omega t + 25^\circ)\) e \(i(t) = 3\sin(\omega t + 10^\circ)\)?
+![Error clásico: ¡la potencia NO es superponible!](/content/figures/circuitos/c07-superposicion.svg)
+
+En el ejercicio 1, \(V_{x1} = 4\,\text{V}\) y \(V_{x2} = 4\,\text{V}\). Compara la potencia real en \(3\,\Omega\) con la suma \(P_1 + P_2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-i(t) &= 3\cos(\omega t + 10^\circ - 90^\circ) = 3\cos(\omega t - 80^\circ) \\ \Delta\phi &= 25^\circ - (-80^\circ) = 105^\circ \;(\text{el voltaje adelanta } 105^\circ)
-\end{aligned}
-\]
+Real: \(P = 8^2 / 3 = \mathbf{21.33\,\text{W}}\). Suma separada: \(4^2/3 + 4^2/3 = 10.67\,\text{W} \neq 21.33\,\text{W}\) (porque \(P = V^2/R\) es **cuadrática**, no lineal).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-¿Cuál es el valor RMS de una señal cuadrada simétrica que alterna entre \(+5\,\text{V}\) y \(-5\,\text{V}\)?
+![Superposición con fuente dependiente](/content/figures/circuitos/c07-superposicion.svg)
+
+En un circuito hay \(10\,\text{V}\), \(2\,\text{A}\) y una fuente dependiente \(2I_x\). Al apagar \(2\,\text{A}\) para hallar el primer aporte, ¿qué se hace con la fuente dependiente \(2I_x\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-V_{\text{rms}} &= \sqrt{\frac{1}{T}\int_0^T (\pm 5)^2\,dt} = \sqrt{25} = 5\,\text{V}
-\end{aligned}
-\]
+**Nunca se apaga una fuente dependiente** durante la superposición; permanece activa en todos los subcircuitos.
 
 </details>
 
-**Referencia de estudio:** Alexander & Sadiku, Cap. 9.1–9.2; Serway & Jewett, *Electricidad y Magnetismo* (9ª ed.), Cap. 30.
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Simplificar circuito por transformación de fuentes](/content/figures/circuitos/c07-superposicion.svg)
+
+Transforma la fuente izquierda \(12\,\text{V}, 6\,\Omega\) a corriente en paralelo, combínala con la fuente de \(2\,\text{A}\) y halla \(V_x\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(12\,\text{V}, 6\,\Omega \to 2\,\text{A} \parallel 6\,\Omega\). Sumando con \(2\,\text{A}\): \(4\,\text{A}\) en paralelo con \(6\parallel 3 = 2\,\Omega \implies V_x = 4\cdot 2 = \mathbf{8\,\text{V}}\).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Superposición con tres fuentes](/content/figures/circuitos/c07-superposicion.svg)
+
+Una salida lineal cumple \(V_o = 2 V_1 - 3 I_2 + 0.5 V_3\). Si \(V_1 = 4\,\text{V}, I_2 = 2\,\text{A}, V_3 = 10\,\text{V}\), halla \(V_o\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(V_o = 2(4) - 3(2) + 0.5(10) = 8 - 6 + 5 = \mathbf{7\,\text{V}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Doble transformación de fuentes](/content/figures/circuitos/ex07-8.svg)
+
+Convierte \(I_s = 5\,\text{A} \parallel 4\,\Omega\) a voltaje, ponlo en serie con \(6\,\Omega\) y reconviértelo a corriente en paralelo.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. \(5\cdot 4 = 20\,\text{V}\) en serie con \(4\,\Omega\).\n2. Serie con \(6\,\Omega \to 20\,\text{V}\) en serie con \(10\,\Omega\).\n3. Reconvertido: \(20/10 = \mathbf{2\,\text{A} \parallel 10\,\Omega}\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Regla | Significado | Dónde se dedujo |
+|---|---|---|
+| \(V_s = 0 \to\) corto; \(I_s = 0 \to\) abierto | Apagado de fuentes en superposición | Tema 1 |
+| \(V_s = I_s R\) | Transformación de fuentes | Tema 2 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 4.2–4.4.

@@ -1,104 +1,141 @@
-# Módulo 13: Examen Integrador de Cálculo Aplicado (Cierre del curso)
+# Módulo 13: Ecuaciones diferenciales lineales de segundo orden
 
-Evaluarás tu dominio completo de Cálculo diferencial, integral, multivariable y EDOs antes de avanzar a Circuitos y Electrónica.
+**Vienes de:** [Cálculo, módulo 12](/curso/calculo/12) — ya resuelves EDO de primer orden.
+**Necesitas:** Fórmula cuadrática y raíces complejas ([Matemáticas Base, módulo 5](/curso/matematicas-base/5)) y Euler ([Módulo 10](/curso/calculo/10)).
+**Al terminar podrás:**
+- Deducir la ecuación característica de \(a y'' + b y' + c y = 0\) proponiendo \(y = e^{rt}\).
+- Resolver los tres casos (sobreamortiguado, crítico y subamortiguado usando Euler).
+- Resolver EDO no homogéneas por coeficientes indeterminados.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Ecuación homogénea y de dónde sale la ecuación característica · Básico · 30 min
 
-Este examen integrador reúne un problema representativo de cada bloque (límites, optimización, integración, EDO de 1.º orden y EDO de 2.º orden). Resuélvelo completo a papel sin mirar las soluciones y comprueba cada paso.
-
-\[
-\frac{d}{dx}\int_a^x f(t)\,dt = f(x), \qquad \mathcal{L}\{f(t)\} = \int_0^{\infty} f(t)e^{-st}\,dt
-\]
-
-![Síntesis del Teorema Fundamental del Cálculo](/content/figures/matematicas/derivada-e-integral.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Problema integrador resuelto (EDO + valor máximo)
-
-Un sistema cumple \(\dot{y} + 2y = 8\) con \(y(0) = 0\). Halla \(y(t)\), la velocidad inicial \(\dot{y}(0)\) y el tiempo para llegar al \(95\%\) de su valor final.
+Considera \(a y'' + b y' + c y = 0\) con coeficientes constantes. Como buscamos una función cuyas derivadas sean múltiplos de ella misma, proponemos \(y(t) = e^{rt}\). Como \(y' = r e^{rt}\) y \(y'' = r^2 e^{rt}\), al sustituir:
 
 \[
 \begin{aligned}
-y(t) &= 4(1 - e^{-2t}), \qquad \dot{y}(0) = 8e^0 = 8 \\ 0.95 &= 1 - e^{-2t} \implies t = -\frac{\ln(0.05)}{2} \approx 1.50\,\text{s}
+a(r^2 e^{rt}) + b(r e^{rt}) + c e^{rt} &= 0 \\
+e^{rt}\bigl(a r^2 + b r + c\bigr) &= 0
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+Como \(e^{rt} \neq 0\) siempre, la exponencial se cancela y queda la **ecuación característica**:
 
-#### Ejercicio 1 (Examen · Punto 1)
+\[
+\boxed{\,a r^2 + b r + c = 0\,}
+\]
 
-Calcula \(\lim_{x\to 2} \frac{x^2 - 5x + 6}{x^2 - 4}\).
+### Tema 2: Tres casos: raíces reales distintas, repetidas y complejas · Intermedio · 40 min
+
+1. **Dos raíces reales distintas (\(r_1 \neq r_2\)) — Sobreamortiguado:**
+\[y(t) = C_1 e^{r_1 t} + C_2 e^{r_2 t}\]
+
+2. **Raíz real repetida (\(r_1 = r_2 = r\)) — Críticamente amortiguado:**
+La segunda solución independiente aparece multiplicada por \(t\):
+\[y(t) = (C_1 + C_2 t)e^{rt}\]
+
+3. **Raíces complejas conjugadas (\(r = \sigma \pm j\omega\)) — Subamortiguado:**
+Al sustituir \(e^{(\sigma \pm j\omega)t} = e^{\sigma t} e^{\pm j\omega t}\) y aplicar la **fórmula de Euler** ([Módulo 10](/curso/calculo/10)), las combinaciones reales producen:
+
+\[
+\boxed{\,y(t) = e^{\sigma t}\bigl(A\cos\omega t + B\operatorname{sen}\omega t\bigr)\,}
+\]
+
+![Tres casos de la EDO de 2.º orden](/content/figures/calculo/m13-edo-segundo-orden.svg)
+
+### Tema 3: Ecuación no homogénea: coeficientes indeterminados · Intermedio · 30 min
+
+La solución total de \(a y'' + b y' + c y = g(t)\) es \(y(t) = y_h(t) + y_p(t)\), donde \(y_h\) resuelve la homogénea y \(y_p\) es una solución particular con la forma de \(g(t)\) (constante si \(g\) es constante, exponencial si \(g\) es exponencial, etc.). **Ojo:** las condiciones iniciales \(y(0), y'(0)\) se aplican al final, sobre \(y_h + y_p\) completa.
+
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+
+Resuelve \(y'' + 5y' + 6y = 0\) con \(y(0) = 2,\; y'(0) = -5\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\lim_{x\to 2}\frac{(x-2)(x-3)}{(x-2)(x+2)} = -\frac{1}{4}
-\end{aligned}
-\]
+\(r^2 + 5r + 6 = (r+2)(r+3) = 0 \implies y(t) = C_1 e^{-2t} + C_2 e^{-3t}\).\n\(C_1 + C_2 = 2\), \(-2C_1 - 3C_2 = -5 \implies C_1 = 1,\; C_2 = 1\). **Respuesta:** \(\mathbf{y(t) = e^{-2t} + e^{-3t}}\).
 
 </details>
+#### Ejercicio 2 (Nivel 1 · Básico)
 
-#### Ejercicio 2 (Examen · Punto 2)
-
-Halla los máximos y mínimos de \(f(x) = 2x^3 - 6x\).
+Resuelve \(y'' + 4y' + 4y = 0\) con \(y(0) = 3,\; y'(0) = -2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-f'(x) = 6(x^2-1)=0 \implies x=-1\;(\text{máx } 4),\; x=1\;(\text{mín } -4)
-\end{aligned}
-\]
+\((r+2)^2 = 0 \implies y(t) = (C_1 + C_2 t)e^{-2t}\).\n\(y(0) = C_1 = 3\); \(y'(0) = C_2 - 2C_1 = -2 \implies C_2 = 4\). **Respuesta:** \(\mathbf{y(t) = (3 + 4t)e^{-2t}}\).
 
 </details>
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-#### Ejercicio 3 (Examen · Punto 3)
-
-Evalúa \(\int_0^1 (2x e^{x^2})\,dx\).
+Resuelve \(y'' + 2y' + 5y = 0\) con \(y(0) = 1,\; y'(0) = 3\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-u = x^2 \implies \int_0^1 e^u\,du = e - 1 \approx 1.718
-\end{aligned}
-\]
+\(r^2 + 2r + 5 = 0 \implies r = -1 \pm j2\). \(y(t) = e^{-t}(A\cos 2t + B\operatorname{sen} 2t)\).\n\(A = 1\), \(y'(0) = -A + 2B = 3 \implies B = 2\). **Respuesta:** \(\mathbf{y(t) = e^{-t}(\cos 2t + 2\operatorname{sen} 2t)}\).
 
 </details>
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-#### Ejercicio 4 (Examen · Punto 4)
-
-Evalúa \(\int_0^{\infty} t e^{-2t}\,dt\).
+Resuelve \(y'' + 3y' + 2y = 10\) con \(y(0) = 0,\; y'(0) = 0\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{1}{2^2} = \frac{1}{4}
-\end{aligned}
-\]
+\(y_p = 5\) (constante). \(y(t) = C_1 e^{-t} + C_2 e^{-2t} + 5\).\nDe \(y(0)=0, y'(0)=0\): \(C_1 + C_2 = -5\) y \(-C_1 - 2C_2 = 0 \implies C_1 = -10,\; C_2 = 5\).\n**Respuesta:** \(\mathbf{y(t) = 5 - 10e^{-t} + 5e^{-2t}}\).
 
 </details>
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-#### Ejercicio 5 (Examen · Punto 5)
-
-Resuelve \(y'' + 4y' + 4y = 0\) con \(y(0) = 1,\; y'(0) = 0\).
+Un sistema mecánico cumple \(2\ddot{x} + 8\dot{x} + 26x = 0\) con \(x(0)=0,\; \dot{x}(0)=6\). Halla \(x(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-y(t) = (C_1 + C_2 t)e^{-2t} \implies C_1=1,\; C_2 - 2C_1 = 0 \implies y(t) = (1 + 2t)e^{-2t}
-\end{aligned}
-\]
+Dividiendo entre 2: \(r^2 + 4r + 13 = 0 \implies r = -2 \pm j3\). \(x(t) = e^{-2t}(A\cos 3t + B\operatorname{sen} 3t)\). Con \(x(0)=0 \implies A=0\); \(\dot{x}(0) = 3B = 6 \implies B=2\). **Respuesta:** \(\mathbf{x(t) = 2e^{-2t}\operatorname{sen} 3t}\).
+
+</details>
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+Halla la solución particular de \(y'' + 4y' + 3y = 6e^{-t}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Como \(-1\) ya es raíz característica, proponemos \(y_p = A t e^{-t}\). Sustituyendo: \(A(-2e^{-t} + te^{-t}) + 4A(e^{-t} - te^{-t}) + 3Ate^{-t} = 2Ae^{-t} = 6e^{-t} \implies A = 3\). **Respuesta:** \(\mathbf{y_p(t) = 3t e^{-t}}\).
+
+</details>
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+Resuelve \(y'' + 2y' + 10y = 20\) con \(y(0) = 0,\; y'(0) = 0\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(y_p = 2\). Raíces \(r = -1 \pm j3\). \(y(t) = 2 + e^{-t}(A\cos 3t + B\operatorname{sen} 3t)\).\n\(y(0) = 2 + A = 0 \implies A = -2\); \(y'(0) = -A + 3B = 0 \implies B = -2/3\).\n**Respuesta:** \(\mathbf{y(t) = 2 - e^{-t}\left(2\cos 3t + \frac{2}{3}\operatorname{sen} 3t\right)}\).
+
+</details>
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+En \(y'' + b y' + 16 y = 0\), ¿qué valor de \(b > 0\) produce amortiguamiento crítico?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(\Delta = b^2 - 4(1)(16) = 0 \implies b^2 = 64 \implies \mathbf{b = 8}\).
 
 </details>
 
-**Referencia de estudio:** Siguiente paso lineal de la ruta: [Circuitos Eléctricos y Electrónica](/curso/circuitos-electronica/0).
+## Resumen de fórmulas
+
+| Caso de \(ar^2 + br + c = 0\) | Forma de \(y_h(t)\) | Dónde se dedujo |
+|---|---|---|
+| Raíces reales \(r_1 \neq r_2\) | \(C_1 e^{r_1 t} + C_2 e^{r_2 t}\) | Tema 2 |
+| Raíz doble \(r\) | \((C_1 + C_2 t)e^{rt}\) | Tema 2 |
+| Complejas \(\sigma \pm j\omega\) | \(e^{\sigma t}(A\cos\omega t + B\operatorname{sen}\omega t)\) | Tema 2 |
+
+## Bibliografía
+- Zill, D. *Ecuaciones diferenciales*, Cengage, Cap. 4.

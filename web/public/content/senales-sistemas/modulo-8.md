@@ -1,114 +1,79 @@
-# Módulo 8: Sensores industriales, lazo 4–20 mA y control de motores trifásicos
+# Módulo 8: Laplace aplicada: ecuaciones diferenciales y circuitos en el dominio s
 
-Escalarás lazos de corriente industriales 4–20 mA con detección de cable roto y leerás circuitos reales de mando para motores trifásicos.
+**Vienes de:** [Señales y Sistemas, módulo 7](/curso/senales-sistemas/7).
+**Necesitas:** Transitorios ([Circuitos, módulos 12–13](/curso/circuitos-electronica/13)) y Laplace inversa ([Módulo 7](/curso/senales-sistemas/7)).
+**Al terminar podrás:**
+- Transformar circuitos RLC directamente al dominio \(s\) con impedancias \(sL\) y \(\frac{1}{sC}\) e incluir condiciones iniciales.
+- Definir función de transferencia \(G(s)\), polos, ceros y leer la estabilidad en el plano \(s\).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Circuitos en s, función de transferencia, polos y ceros · Integración · 45 min
 
-El lazo estándar **4–20 mA** transmite la medida por corriente (inmune a caídas de voltaje en cables largos) y usa **4 mA como cero vivo** para distinguir una lectura del \(0\%\) de una falla de cable roto (\(I < 3.6\,\text{mA}\)). En el mando de un **motor trifásico**, el paro de emergencia y el relé térmico (95–96) se cablean siempre **Normalmente Cerrados (NC)** para diseño seguro ante falla (*fail-safe*).
+Transformando \(v_L = L\,di/dt\) con Laplace obtenemos \(V_L(s) = sL\,I_L(s) - L\,i_L(0^-)\), y para el capacitor \(I_C(s) = sC\,V_C(s) - C\,v_C(0^-)\). Con **condiciones iniciales nulas**, todo circuito se vuelve puramente algebraico con impedancias \(Z_R = R\), \(Z_L = sL\) y \(Z_C = \frac{1}{sC}\):
 
-\[
-Y = Y_{\min} + \frac{I_{\text{mA}} - 4}{16}\left(Y_{\max} - Y_{\min}\right), \qquad I < 3.6\,\text{mA} \implies \text{FALLA DE LAZO}
-\]
-
-![Esquema de mando de motor trifásico con paro NC, relé térmico y enclavamiento KM1](/content/figures/senales/mando-motor-trifasico-ladder.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Escalado de transmisor de temperatura 4–20 mA
-
-Un sensor calibrado en \(0\text{–}150\,^\circ\text{C}\) entrega \(16\,\text{mA}\). Halla la temperatura medida.
+![Circuito RLC transformado al dominio s](/content/figures/senales/s08-circuito-s.svg)
 
 \[
-\begin{aligned}
-T &= 0 + \frac{16 - 4}{16}(150 - 0) = 0.75(150) = 112.5\,^\circ\text{C}
-\end{aligned}
+\boxed{\,G(s) = \frac{V_o(s)}{V_i(s)} = \frac{\frac{1}{sC}}{R + sL + \frac{1}{sC}} = \frac{1}{LC s^2 + RC s + 1}\,}
 \]
 
-#### Ejemplo 2: Lógica booleana del circuito de mando trifásico
+Las raíces del numerador son los **ceros**, las del denominador son los **polos** (¡los mismos autovalores que en [Cálculo, módulo 14](/curso/calculo/14)!). Un sistema LTI es estable si y solo si **todos sus polos están en el semiplano izquierdo** (\(\operatorname{Re}(p_k) < 0\)).
 
-Escribe la ecuación lógica del contactor \(KM_1\) a partir del esquema superior.
-
-\[
-\begin{aligned}
-KM_1 &= \text{Paro}_{\text{NC}} \cdot \text{Térmico}_{95\text{–}96} \cdot \left(\text{Marcha}_{\text{NO}} + KM_1\right)
-\end{aligned}
-\]
-
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Un transmisor \(0\text{–}10\,\text{bar}\) entrega \(12\,\text{mA}\). ¿Qué presión indica?
+![Función de transferencia RLC](/content/figures/senales/s08-circuito-s.svg)
+
+En la figura (\(R = 6\,\Omega, L = 1\,\text{H}, C = 0.125\,\text{F}\)), escribe \(G(s) = V_C(s)/V_i(s)\) y halla sus polos.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{12 - 4}{16}(10) = 5.0\,\text{bar}
-\end{aligned}
-\]
+\[G(s) = \frac{1}{0.125 s^2 + 0.75 s + 1} = \frac{8}{s^2 + 6s + 8} = \frac{8}{(s+2)(s+4)}\]\nPolos en \(\mathbf{s = -2}\) y \(\mathbf{s = -4}\) (estable, sobreamortiguado).
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿Qué corriente entrega un sensor \(0\text{–}100\,^\circ\text{C}\) cuando mide \(25\,^\circ\text{C}\)?
+![Respuesta al escalón por Laplace](/content/figures/senales/s08-circuito-s.svg)
+
+Para el RLC anterior con \(V_i(s) = 12/s\) (escalón de \(12\,\text{V}\), reposo inicial), halla \(v_C(t)\) por Laplace y compárala con el Módulo 13 de Circuitos.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-I = 4 + 0.25(16) = 8.0\,\text{mA}
-\end{aligned}
-\]
+\(V_C(s) = \frac{96}{s(s+2)(s+4)} = \frac{12}{s} - \frac{24}{s+2} + \frac{12}{s+4} \implies \mathbf{v_C(t) = (12 - 24e^{-2t} + 12e^{-4t})u(t)\,\text{V}}\) (idéntica a la resuelta por EDO).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-Un PLC lee \(0.0\,\text{mA}\) en una entrada 4–20 mA de nivel de caldera. ¿Significa tanque vacío?
+![Condición inicial en Laplace](/content/figures/senales/s08-circuito-s.svg)
+
+Un inductor \(L = 0.5\,\text{H}\) con \(i_L(0^-) = 4\,\text{A}\) se conecta en \(t=0\) a \(R = 10\,\Omega\) sin fuente externa. Halla \(I_L(s)\) e \(i_L(t)\) por Laplace.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\text{No: } 0\,\text{mA} < 3.6\,\text{mA} \text{ indica cable roto o transmisor sin energía (alarma)}
-\end{aligned}
-\]
+LKV en \(s\): \(10 I_L(s) + 0.5[s I_L(s) - 4] = 0 \implies (0.5s + 10)I_L(s) = 2 \implies I_L(s) = \frac{4}{s + 20} \implies \mathbf{i_L(t) = 4e^{-20t}u(t)\,\text{A}}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 3 · Examen)
 
-Calcula el voltaje que cae sobre una resistencia de precisión de \(250\,\Omega\) en un lazo 4–20 mA (conversor a 1–5 V).
+![Estabilidad en el plano s](/content/figures/senales/s08-circuito-s.svg)
+
+¿Qué polos posee \(G(s) = \dfrac{s + 5}{s(s^2 + 4s + 8)}\) y es BIBO estable?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-4\,\text{mA}\cdot 250\,\Omega = 1.0\,\text{V}; \qquad 20\,\text{mA}\cdot 250\,\Omega = 5.0\,\text{V}
-\end{aligned}
-\]
+Polos en \(\mathbf{s = 0}\) y \(\mathbf{s = -2 \pm j2}\). Por el polo en el origen \(s = 0\), **no es BIBO estable** (un escalón produce una rampa creciente).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+## Resumen de fórmulas
+\(G(s) = \frac{Y(s)}{U(s)}\) (con condiciones iniciales nulas); estabilidad \(\iff \operatorname{Re}(\text{polos}) < 0\).
 
-En un inversor de giro de motor trifásico (\(KM_1\) horario, \(KM_2\) antihorario), ¿qué protección eléctrica obligatoria evita un cortocircuito entre fases?
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-\[
-\begin{aligned}
-\text{Enclavamiento cruzado: contacto NC de } KM_2 \text{ en serie con } KM_1 \text{ y NC de } KM_1 \text{ en serie con } KM_2
-\end{aligned}
-\]
-
-</details>
-
-**Referencia de estudio:** Creus Solé, *Instrumentación Industrial* (8ª ed.), Cap. 1–2; *Automatización Industrial*, Cap. 2–3.
+## Bibliografía
+- Ogata, K. *Ingeniería de control moderna*, Pearson, Cap. 2.

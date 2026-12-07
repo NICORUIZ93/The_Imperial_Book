@@ -1,125 +1,172 @@
-# Módulo 13: BJT en pequeña señal (AC) y transistores MOSFET
+# Módulo 13: Circuitos de segundo orden RLC
 
-Calcularás la ganancia de voltaje AC de un amplificador emisor común y dimensionarás un MOSFET de potencia con protección flyback.
+**Vienes de:** [Circuitos, módulo 12](/curso/circuitos-electronica/12) — ya dominas transitorios RC y RL de primer orden.
+**Necesitas:** EDO de segundo orden ([Cálculo, módulo 13](/curso/calculo/13)) y complejos ([Matemáticas Base, módulo 10](/curso/matematicas-base/10)).
+**Al terminar podrás:**
+- Plantear la EDO de un circuito RLC serie y paralelo usando Kirchhoff.
+- **Deducir de dónde salen** \(\alpha = \frac{R}{2L}\) (serie), \(\alpha = \frac{1}{2RC}\) (paralelo) y \(\omega_0 = \frac{1}{\sqrt{LC}}\).
+- Resolver respuestas naturales y al escalón en los tres regímenes de amortiguamiento.
 
-### Tema 1: Teoría puntual y esquema eléctrico
+### Tema 1: RLC serie sin fuente: EDO y deducción de α y ω₀ · Integración · 40 min
 
-En pequeña señal AC del BJT emisor común (emisor desacoplado), la resistencia dinámica interna es \(r_e' \approx \frac{25\,\text{mV}}{I_E}\) y la ganancia de voltaje vale \(A_v = -\frac{R_C \parallel R_L}{r_e'}\). El **MOSFET** se controla por voltaje en compuerta (\(V_{GS} > V_{GS(\text{th})}\)) con corriente de entrada prácticamente nula (\(I_G \approx 0\)), comportándose al conmutar como una resistencia diminuta \(R_{DS(\text{on})}\).
+#### De dónde salen \(\alpha = \dfrac{R}{2L}\) y \(\omega_0 = \dfrac{1}{\sqrt{LC}}\)
+Considera un resistor \(R\), un inductor \(L\) y un capacitor \(C\) en una sola malla cerrada sin fuentes externas. Aplicando **LKV** alrededor de la malla:
 
-\[
-r_e' \approx \frac{25\,\text{mV}}{I_E}, \qquad A_v = -\frac{R_C \parallel R_L}{r_e'}, \qquad P_{\text{MOSFET}} = I_D^2 R_{DS(\text{on})}
-\]
-
-![MOSFET canal N conmutando un motor con diodo flyback](/content/figures/circuitos/m13-mosfet-flyback.svg)
-
-> **Nota clave:** Coloca siempre un diodo **flyback** en antiparalelo con cualquier motor o relé para absorber el pico inductivo \(L\frac{di}{dt}\) al apagar el MOSFET.
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Ganancia AC de un amplificador emisor común
-
-Un BJT polarizado con \(I_E = 2.5\,\text{mA}\), \(R_C = 2.2\,\text{k}\Omega\) alimenta una carga \(R_L = 4.7\,\text{k}\Omega\). Halla \(r_e'\) y \(A_v\).
-
-**Desarrollo paso a paso:**
+![Circuito RLC serie sin fuente](/content/figures/circuitos/c13-rlc-serie.svg)
 
 \[
-\begin{aligned}
-r_e' &= \frac{25\,\text{mV}}{2.5\,\text{mA}} = 10\,\Omega \\
-R_{ac} &= R_C \parallel R_L = \frac{(2.2)(4.7)}{2.2 + 4.7} = 1.499\,\text{k}\Omega \\
-A_v &= -\frac{1499\,\Omega}{10\,\Omega} = -149.9 \;(\text{amplifica } 150\times \text{ e invierte fase } 180^\circ)
-\end{aligned}
+R i + L \frac{di}{dt} + v_C = 0
 \]
 
-#### Ejemplo 2: Disipación térmica en un MOSFET conmutador
+Como todos están en serie, \(i = C\frac{dv_C}{dt}\) y \(\frac{di}{dt} = C\frac{d^2 v_C}{dt^2}\). Sustituyendo y dividiendo todo entre \(LC\) resulta la EDO lineal homogénea de segundo orden:
 
-Un MOSFET con \(R_{DS(\text{on})} = 40\,\text{m}\Omega\) controla un motor de \(I_D = 5\,\text{A}\). Calcula la caída \(V_{DS}\) y la potencia disipada.
+\[
+\frac{d^2 v_C}{dt^2} + \frac{R}{L}\frac{dv_C}{dt} + \frac{1}{LC} v_C = 0
+\]
 
-**Desarrollo paso a paso:**
+Como demostramos en [Cálculo, módulo 13](/curso/calculo/13), proponemos \(v_C(t) = A e^{st}\) y obtenemos la **ecuación característica**:
+
+\[
+s^2 + \frac{R}{L} s + \frac{1}{LC} = 0
+\]
+
+Aplicamos la fórmula cuadrática ([Matemáticas Base, módulo 5](/curso/matematicas-base/5)):
 
 \[
 \begin{aligned}
-V_{DS} &= I_D R_{DS(\text{on})} = (5\,\text{A})(0.04\,\Omega) = 0.20\,\text{V} \\
-P &= I_D^2 R_{DS(\text{on})} = (25)(0.04) = 1.0\,\text{W}
+s_{1,2} &= \frac{-\frac{R}{L} \pm \sqrt{\left(\frac{R}{L}\right)^2 - \frac{4}{LC}}}{2} = -\frac{R}{2L} \pm \sqrt{\left(\frac{R}{2L}\right)^2 - \frac{1}{LC}}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+¡De aquí nacen exactamente las dos definiciones fundamentales! Llamamos **frecuencia neperiana (coeficiente de amortiguamiento)** a \(\alpha\) y **frecuencia natural no amortiguada** a \(\omega_0\):
 
-Resuelve cada problema primero en papel con unidades SI antes de desplegar la solución.
+\[
+\boxed{\,\alpha_{\text{serie}} = \frac{R}{2L}, \qquad \omega_0 = \frac{1}{\sqrt{LC}}, \qquad s_{1,2} = -\alpha \pm \sqrt{\alpha^2 - \omega_0^2}\,}
+\]
+
+### Tema 2: Sobreamortiguado, crítico, subamortiguado y RLC paralelo · Integración · 35 min
+
+1. **\(\alpha > \omega_0\) (Sobreamortiguado):** dos raíces reales negativas \(s_1, s_2\): \(v_C(t) = A_1 e^{s_1 t} + A_2 e^{s_2 t}\).
+2. **\(\alpha = \omega_0\) (Críticamente amortiguado):** raíz repetida \(s = -\alpha\): \(v_C(t) = (A_1 + A_2 t)e^{-\alpha t}\).
+3. **\(\alpha < \omega_0\) (Subamortiguado):** raíces complejas \(s = -\alpha \pm j\omega_d\) donde \(\omega_d = \sqrt{\omega_0^2 - \alpha^2}\). Por Euler ([Cálculo, módulo 13](/curso/calculo/13)):
+\[v_C(t) = e^{-\alpha t}\bigl(A\cos\omega_d t + B\operatorname{sen}\omega_d t\bigr)\]
+
+![Tres regímenes de respuesta natural en un RLC](/content/figures/circuitos/c13-rlc-casos.svg)
+
+En un **RLC paralelo** (aplicando LKC en el nodo común y derivando respecto al tiempo) se obtiene \(s^2 + \frac{1}{RC}s + \frac{1}{LC} = 0\), de donde \(\boxed{\,\alpha_{\text{paralelo}} = \frac{1}{2RC}\,}\) y la misma \(\omega_0 = \frac{1}{\sqrt{LC}}\).
+
+### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Calcula \(r_e'\) para \(I_E = 1\,\text{mA}\) y para \(I_E = 5\,\text{mA}\).
+![Cálculo de α y ω₀ en RLC serie](/content/figures/circuitos/c13-rlc-serie.svg)
+
+Un circuito RLC serie tiene \(R = 10\,\Omega\), \(L = 0.5\,\text{H}\) y \(C = 2\,\text{mF}\). Halla \(\alpha\), \(\omega_0\) y clasifica el amortiguamiento.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-I_E = 1\,\text{mA} \implies r_e' = 25\,\Omega; \qquad I_E = 5\,\text{mA} \implies r_e' = 5\,\Omega
-\end{aligned}
-\]
+\[\alpha = \frac{R}{2L} = \frac{10}{2(0.5)} = \mathbf{10\,\text{Np/s}}, \qquad \omega_0 = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{0.5(2\times 10^{-3})}} \approx \mathbf{31.62\,\text{rad/s}}\]\nComo \(\alpha < \omega_0\), es **subamortiguado**.
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Un MOSFET de \(R_{DS(\text{on})} = 25\,\text{m}\Omega\) conduce \(4\,\text{A}\). Halla la potencia disipada.
+![RLC serie críticamente amortiguado](/content/figures/circuitos/c13-rlc-serie.svg)
+
+Para \(L = 1\,\text{H}\) y \(C = 0.04\,\text{F}\), ¿qué resistencia \(R\) produce amortiguamiento crítico?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-P &= 4^2(0.025) = 0.40\,\text{W}
-\end{aligned}
-\]
+Exigimos \(\alpha = \omega_0\): \(\frac{R}{2L} = \frac{1}{\sqrt{LC}} \implies R = 2\sqrt{\frac{L}{C}} = 2\sqrt{25} = \mathbf{10\,\Omega}\).
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-En el Ejemplo 1, si desconectas la carga (\(R_L \to \infty\)), ¿cuál es la ganancia sin carga \(A_{v0}\)?
+![Raíces en RLC paralelo](/content/figures/circuitos/c13-rlc-serie.svg)
+
+Un RLC paralelo tiene \(R = 250\,\Omega\), \(L = 10\,\text{mH}\) y \(C = 10\,\mu\text{F}\). Halla \(\alpha\) y \(\omega_0\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-A_{v0} &= -\frac{2200}{10} = -220
-\end{aligned}
-\]
+\[\alpha = \frac{1}{2RC} = \mathbf{200\,\text{Np/s}}, \qquad \omega_0 = \frac{1}{\sqrt{10^{-2}\cdot 10^{-5}}} = \mathbf{3162.3\,\text{rad/s}}\]\nComo \(\alpha < \omega_0\), es **subamortiguado**.
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Si aplicas \(v_{\text{in}} = 5\,\text{mV}_{\text{pico}}\) al amplificador del Ejemplo 1 (\(A_v = -150\)), ¿qué voltaje AC sale?
+![Respuesta natural RLC serie completo](/content/figures/circuitos/c13-rlc-serie.svg)
+
+En el RLC serie sin fuente (\(R = 6\,\Omega, L = 1\,\text{H}, C = 0.125\,\text{F}\)), \(v_C(0) = 10\,\text{V}\) e \(i(0) = 0\). Halla \(v_C(t)\) para \(t > 0\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-v_{\text{out}} &= (-150)(5\,\text{mV}) = -0.75\,\text{V}_{\text{pico}}
-\end{aligned}
-\]
+\(\alpha = 3, \omega_0^2 = 8 \implies s = -3 \pm \sqrt{9-8} = -2, -4\).\nDe \(A_1 + A_2 = 10\) y \(-2A_1 - 4A_2 = 0\): \(A_1 = 20, A_2 = -10\). **Respuesta:** \(\mathbf{v_C(t) = 20e^{-2t} - 10e^{-4t}\,\text{V}}\).
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-Si agregas una resistencia de emisor sin desacoplar \(R_{E1} = 90\,\Omega\) al Ejemplo 1, calcula la nueva ganancia estabilizada \(A_v \approx -\frac{R_C \parallel R_L}{r_e' + R_{E1}}\).
+![Respuesta subamortiguada con Euler](/content/figures/circuitos/c13-rlc-serie.svg)
+
+En un RLC serie (\(R = 2\,\Omega, L = 1\,\text{H}, C = 0.2\,\text{F}\)) con \(v_C(0) = 4\,\text{V}\) e \(i(0) = 0\), halla \(v_C(t)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-A_v &= -\frac{1499}{10 + 90} = -14.99 \;(\text{ganancia exacta y estable frente a cambios de temperatura})
-\end{aligned}
-\]
+\(\alpha = 1, \omega_0^2 = 5, \omega_d = \sqrt{5-1} = 2\). \(A = 4, -A + 2B = 0 \implies B = 2\). **Respuesta:** \(\mathbf{v_C(t) = e^{-t}(4\cos 2t + 2\operatorname{sen} 2t)\,\text{V}}\).
 
 </details>
 
-**Referencia de estudio:** Boylestad & Nashelsky, Caps. 5–7; Malvino & Bates, Caps. 10 y 13.
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+![Respuesta al escalón RLC serie](/content/figures/circuitos/c13-rlc-serie.svg)
+
+Al circuito del ejercicio 4 inicialmente en reposo (\(v_C(0)=0, i(0)=0\)) se le aplica un escalón \(V_s = 12\,\text{V}\) en \(t=0\). Halla \(v_C(t)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(v_C(\infty) = 12\). \(v_C(t) = 12 - 24e^{-2t} + 12e^{-4t}\,\text{V}\).
+
+</details>
+
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+![Hallar dv_C/dt(0+) desde LKC](/content/figures/circuitos/c13-rlc-serie.svg)
+
+En un RLC paralelo (\(R = 100\,\Omega, L = 0.25\,\text{H}, C = 100\,\mu\text{F}\)) con \(v(0^+) = 0\) e \(i_L(0^+) = 2\,\text{A}\), halla \(\frac{dv}{dt}(0^+)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Por LKC en \(0^+\): \(i_C(0^+) = -2\,\text{A} \implies \frac{dv}{dt}(0^+) = \frac{-2}{10^{-4}} = \mathbf{-20\,000\,\text{V/s}}\).
+
+</details>
+
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+![Oscilador sin pérdidas (R = 0)](/content/figures/circuitos/c13-rlc-serie.svg)
+
+Si en el ejercicio 1 hacemos \(R \to 0\), ¿cómo queda la respuesta natural?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(\alpha = 0 \implies s = \pm j\omega_0\): oscilación sostenida sin amortiguamiento \(v_C(t) = V_0\cos(\omega_0 t)\).
+
+</details>
+
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(\alpha_{\text{serie}} = \frac{R}{2L},\; \alpha_{\text{par}} = \frac{1}{2RC}\) | Coeficiente de amortiguamiento | Tema 1–2 |
+| \(\omega_0 = \frac{1}{\sqrt{LC}}\) | Frecuencia natural | Tema 1 |
+
+## Bibliografía
+- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 8.

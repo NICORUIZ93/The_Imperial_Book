@@ -1,114 +1,138 @@
-# Módulo 6: Técnicas de integración I: sustitución, por partes y trigonométricas
+# Módulo 6: La integral definida y el Teorema Fundamental del Cálculo
 
-Dominarás cambio de variable, integración por partes (regla ILATE) e integrales trigonométricas usadas en Laplace y potencia AC.
+**Vienes de:** [Cálculo, módulo 5](/curso/calculo/5) — ya calculas antiderivadas.
+**Necesitas:** Antiderivadas ([Módulo 5](/curso/calculo/5)) e identidad \(\operatorname{sen}^2\theta = \frac{1-\cos 2\theta}{2}\) ([Matemáticas Base, módulo 9](/curso/matematicas-base/9)).
+**Al terminar podrás:**
+- Interpretar la integral definida \(\int_a^b f(x)\,dx\) como límite de sumas de Riemann.
+- Justificar y aplicar el Teorema Fundamental del Cálculo.
+- Deducir el valor medio y el valor eficaz (RMS) de una onda senoidal.
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Área bajo la curva y sumas de Riemann · Básico · 25 min
 
-La **sustitución** \(u = g(x)\) revierte la regla de la cadena. La **integración por partes** revierte la regla del producto: elige \(u\) siguiendo **ILATE** (Inversas, Logarítmicas, Algebraicas, Trigonométricas, Exponenciales). Para \(\sin^2\theta\) y \(\cos^2\theta\) aplica ángulo doble.
+Dividimos \([a, b]\) en \(n\) subintervalos de ancho \(\Delta x = \frac{b-a}{n}\) y sumamos rectángulos de área \(f(x_k)\Delta x\). Al hacer \(n \to \infty\), el error desaparece y obtenemos la **integral definida**:
+
+![Sumas de Riemann](/content/figures/calculo/m06-riemann.svg)
 
 \[
-\int u\,dv = uv - \int v\,du, \qquad \int \cos^2(\theta)\,d\theta = \frac{\theta}{2} + \frac{\sin(2\theta)}{4} + C
+\boxed{\,\int_a^b f(x)\,dx = \lim_{n \to \infty} \sum_{k=1}^n f(x_k)\,\Delta x\,}
 \]
 
-![Integración de funciones compuestas y oscilatorias](/content/figures/matematicas/derivada-e-integral.svg)
+### Tema 2: Teorema Fundamental del Cálculo (justificado) · Intermedio · 35 min
 
-### Tema 2: Ejemplos resueltos paso a paso
+#### De dónde sale \(\int_a^b f(x)\,dx = F(b) - F(a)\)
+Define la función área acumulada \(A(x) = \int_a^x f(t)\,dt\). Cuando \(x\) aumenta un paso pequeño \(h\), el área extra \(A(x+h) - A(x)\) es un rectángulo delgado de ancho \(h\) y altura aproximada \(f(x)\), es decir, \(\frac{A(x+h)-A(x)}{h} \approx f(x)\). Tomando \(h \to 0\), **la derivada del área acumulada es la propia función**: \(A'(x) = f(x)\). Como \(A\) y cualquier antiderivada \(F\) difieren en una constante (\(A(x) = F(x) + C\)) y \(A(a) = 0\), entonces \(C = -F(a)\), y evaluando en \(x = b\):
 
-#### Ejemplo 1: Integración por partes (clave en Laplace)
+\[
+\boxed{\,\int_a^b f(x)\,dx = F(b) - F(a)\,}
+\]
 
-Calcula \(\int_0^1 x e^x\,dx\).
+### Tema 3: Área entre curvas, valor medio y valor eficaz (RMS) deducidos · Intermedio · 35 min
+
+#### De dónde sale \(V_{\text{rms}} = \dfrac{V_m}{\sqrt{2}}\)
+El **valor eficaz (RMS)** de una señal periódica \(v(t)\) de periodo \(T\) es la corriente continua equivalente que disiparía la **misma potencia media** en una resistencia \(R\): \(\frac{V_{\text{rms}}^2}{R} = \frac{1}{T}\int_0^T \frac{v^2(t)}{R}\,dt\). Para \(v(t) = V_m \operatorname{sen}(\omega t)\) con \(\omega T = 2\pi\), usando \(\operatorname{sen}^2(\omega t) = \frac{1 - \cos(2\omega t)}{2}\):
 
 \[
 \begin{aligned}
-u = x,\; dv = e^x dx &\implies du = dx,\; v = e^x \\ \int_0^1 x e^x\,dx &= \left[x e^x\right]_0^1 - \int_0^1 e^x\,dx = \left[e^x(x - 1)\right]_0^1 = 0 - (-1) = 1
+V_{\text{rms}}^2 &= \frac{1}{T} \int_0^T V_m^2 \left(\frac{1 - \cos(2\omega t)}{2}\right) dt \\
+&= \frac{V_m^2}{2T} \left[ t - \frac{\operatorname{sen}(2\omega t)}{2\omega} \right]_0^T = \frac{V_m^2}{2T}(T - 0) = \frac{V_m^2}{2}
 \end{aligned}
 \]
 
-#### Ejemplo 2: Sustitución trigonométrica directa
-
-Calcula \(\int 2x\cos(x^2)\,dx\).
+Sacando raíz cuadrada a ambos lados:
 
 \[
-\begin{aligned}
-u = x^2 \implies du = 2x\,dx \implies \int \cos(u)\,du = \sin(x^2) + C
-\end{aligned}
+\boxed{\,V_{\text{rms}} = \frac{V_m}{\sqrt{2}} \approx 0.707\,V_m\,}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Calcula \(\int e^{3x}\,dx\).
+Calcula \(\int_1^3 (3x^2 - 2x + 1)\,dx\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{1}{3}e^{3x} + C
-\end{aligned}
-\]
+\(\bigl[x^3 - x^2 + x\bigr]_1^3 = (27 - 9 + 3) - (1 - 1 + 1) = 21 - 1 = \mathbf{20}\).
 
 </details>
-
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Calcula \(\int x\sqrt{x^2 + 1}\,dx\).
+Calcula \(\int_0^2 4e^{-0.5 t}\,dt\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-u = x^2+1,\; du=2x\,dx \implies \frac{1}{2}\cdot\frac{2}{3}u^{3/2} = \frac{1}{3}(x^2+1)^{3/2} + C
-\end{aligned}
-\]
+\(\bigl[-8e^{-0.5t}\bigr]_0^2 = -8e^{-1} - (-8) = \mathbf{8(1 - e^{-1}) \approx 5.057}\).
 
 </details>
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
-
-Calcula \(\int x e^{-x}\,dx\) por partes.
+Halla el valor medio de \(f(x) = x^2\) en \([0, 3]\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
--e^{-x}(x + 1) + C
-\end{aligned}
-\]
+\(f_{\text{med}} = \frac{1}{3-0}\int_0^3 x^2\,dx = \frac{1}{3}\bigl[\frac{x^3}{3}\bigr]_0^3 = \mathbf{3}\).
 
 </details>
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Calcula \(\int \ln(x)\,dx\) eligiendo \(u = \ln x, dv = dx\).
+Calcula el área encerrada entre \(y = x\) e \(y = x^2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-x\ln x - x + C
-\end{aligned}
-\]
+Cortes en \(x=0\) y \(x=1\). \(A = \int_0^1 (x - x^2)\,dx = \bigl[\frac{x^2}{2} - \frac{x^3}{3}\bigr]_0^1 = \mathbf{\frac{1}{6}}\).
 
 </details>
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
-
-Evalúa \(\int_0^{\pi} \sin^2(x)\,dx\).
+Si la potencia instantánea es \(p(t) = 10\operatorname{sen}(\pi t)\,\text{W}\) para \(t \in [0, 1]\,\text{s}\), calcula la energía total \(E = \int_0^1 p(t)\,dt\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\int_0^\pi \frac{1 - \cos(2x)}{2}\,dx = \left[\frac{x}{2} - \frac{\sin 2x}{4}\right]_0^\pi = \frac{\pi}{2}
-\end{aligned}
-\]
+\(E = \bigl[-\frac{10}{\pi}\cos(\pi t)\bigr]_0^1 = -\frac{10}{\pi}(-1 - 1) = \mathbf{\frac{20}{\pi} \approx 6.366\,\text{J}}\).
+
+</details>
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+Calcula \(\dfrac{d}{dx}\int_2^x \sqrt{t^3 + 1}\,dt\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Por el Teorema Fundamental del Cálculo parte 1: \(\mathbf{\sqrt{x^3 + 1}}\).
+
+</details>
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+Calcula el valor RMS de una señal que vale \(10\,\text{V}\) durante \(0 \le t < 2\,\text{ms}\) y \(0\,\text{V}\) durante \(2 \le t < 8\,\text{ms}\) (periodo \(T = 8\,\text{ms}\)).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[V_{\text{rms}} = \sqrt{\frac{1}{8}\int_0^2 10^2\,dt} = \sqrt{\frac{200}{8}} = \sqrt{25} = \mathbf{5\,\text{V}}\]
+
+</details>
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+Calcula el área total (no el valor neto) limitada por \(y = \operatorname{sen} x\) y el eje \(x\) en \([0, 2\pi]\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Como en \([\pi, 2\pi]\) es negativa, \(A = \int_0^\pi \operatorname{sen} x\,dx + \left\lvert\int_\pi^{2\pi} \operatorname{sen} x\,dx\right\rvert = 2 + 2 = \mathbf{4}\).
 
 </details>
 
-**Referencia de estudio:** Stewart, *Cálculo de una Variable* (7ª ed.), Cap. 5.5 y 7.1–7.2.
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(\int_a^b f(x)\,dx = F(b) - F(a)\) | Teorema Fundamental del Cálculo | Tema 2 |
+| \(V_{\text{rms}} = V_m / \sqrt{2}\) | Valor eficaz senoidal | Tema 3 |
+
+## Bibliografía
+- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 5.

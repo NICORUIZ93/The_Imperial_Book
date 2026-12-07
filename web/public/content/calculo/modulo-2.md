@@ -1,119 +1,149 @@
-# Módulo 2: Límites, indeterminaciones 0/0 y continuidad
+# Módulo 2: La derivada: definición y significado
 
-Resolverás límites algebraicos, trigonométricos y al infinito, incluyendo el problema real \(\lim_{x\to 1}\frac{\sin(x-1)}{2x^2-7x+5}\).
+**Vienes de:** [Cálculo, módulo 1](/curso/calculo/1) — ya calculas límites con rigor.
+**Necesitas:** Límites ([Módulo 0](/curso/calculo/0)) y pendiente de la recta ([Matemáticas Base, módulo 6](/curso/matematicas-base/6)).
+**Al terminar podrás:**
+- Interpretar la derivada como pendiente de la recta tangente y como razón de cambio instantánea.
+- Calcular derivadas por definición para constantes, potencias \(x^n\) y raíces.
+- Conectar la derivada con magnitudes físicas e eléctricas (\(v = dx/dt\), \(i = dq/dt\)).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Pendiente de la recta tangente como límite de secantes · Básico · 25 min
 
-El límite \(\lim_{x\to a} f(x) = L\) existe si y solo si los límites laterales por izquierda y derecha coinciden. Ante indeterminaciones \(\frac{0}{0}\), factoriza, racionaliza o aplica el límite fundamental trigonométrico \(\lim_{u\to 0}\frac{\sin u}{u} = 1\). Una función es **continua** en \(a\) si \(\lim_{x\to a} f(x) = f(a)\).
+#### Idea intuitiva
+Una recta secante corta la curva \(y = f(x)\) en dos puntos: \((x, f(x))\) y \((x+h, f(x+h))\). Su pendiente es el cociente \(\frac{f(x+h) - f(x)}{h}\). Cuando acercamos el segundo punto al primero haciendo \(h \to 0\), la secante gira hasta convertirse en la **recta tangente** en \(x\).
 
-\[
-\lim_{u \to 0} \frac{\sin u}{u} = 1, \qquad \lim_{x \to \infty} \frac{a_n x^n + \cdots}{b_n x^n + \cdots} = \frac{a_n}{b_n}
-\]
+![Rectas secantes convergiendo a la tangente](/content/figures/calculo/m02-secante-tangente.svg)
 
-![Límite como aproximación a un punto en la curva](/content/figures/matematicas/derivada-e-integral.svg)
+### Tema 2: Definición formal f'(x) = lim (f(x+h)-f(x))/h · Básico · 30 min
 
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Problema real — Límite trigonométrico con factorización
-
-Evalúa el límite mostrado en la imagen: \(\displaystyle \lim_{x \to 1} \frac{\sin(x - 1)}{2x^2 - 7x + 5}\).
-
-![Problema real — Límite trigonométrico con factorización](/content/figures/parciales/limite-y-motor-trifasico.png)
+Definimos la **derivada** de \(f\) respecto a \(x\) como:
 
 \[
-\begin{aligned}
-\text{1) Evaluando en } x = 1: \quad \frac{\sin(0)}{2 - 7 + 5} &= \frac{0}{0} \;(\text{indeterminación}) \\
-\text{2) Factorizamos el denominador: } 2x^2 - 7x + 5 &= (2x - 5)(x - 1) \\
-\lim_{x \to 1} \frac{\sin(x - 1)}{(2x - 5)(x - 1)} &= \left(\lim_{x \to 1} \frac{\sin(x - 1)}{x - 1}\right)\cdot\left(\lim_{x \to 1} \frac{1}{2x - 5}\right) \\
-&= 1 \cdot \frac{1}{2(1) - 5} = \mathbf{-\frac{1}{3}}
-\end{aligned}
+\boxed{\,f'(x) = \frac{df}{dx} = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}\,}
 \]
 
-#### Ejemplo 2: Racionalización de indeterminación \(0/0\)
+### Tema 3: Derivadas por definición: constante, x^n, raíz · Intermedio · 40 min
 
-Calcula \(\lim_{x\to 4} \frac{\sqrt{x} - 2}{x - 4}\).
+#### De dónde sale \(\frac{d}{dx}(x^n) = n\,x^{n-1}\)
+Para una constante \(f(x) = c\), \(f(x+h)-f(x) = c - c = 0\), luego \(c' = 0\). Para \(f(x) = x^n\) (\(n \in \mathbb{N}\)), expandiendo \((x+h)^n = x^n + n x^{n-1} h + \binom{n}{2}x^{n-2}h^2 + \dots + h^n\):
 
 \[
 \begin{aligned}
-\lim_{x\to 4}\frac{\sqrt{x}-2}{(\sqrt{x}-2)(\sqrt{x}+2)} &= \lim_{x\to 4}\frac{1}{\sqrt{x}+2} = \frac{1}{4}
+\frac{d}{dx}(x^n) &= \lim_{h \to 0} \frac{\left(x^n + n x^{n-1} h + \text{términos con } h^2\right) - x^n}{h} \\
+&= \lim_{h \to 0} \left(n x^{n-1} + \text{términos con } h\right) = \boxed{\,n\,x^{n-1}\,}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+#### Ejemplo resuelto 3.1: Derivada por definición de \(\sqrt{x}\)
+Deduce la derivada de \(f(x) = \sqrt{x}\) (\(x > 0\)) usando la definición.
+
+**Solución paso a paso:**
+
+\[
+\begin{aligned}
+f'(x) &= \lim_{h \to 0} \frac{\sqrt{x + h} - \sqrt{x}}{h} \cdot \frac{\sqrt{x + h} + \sqrt{x}}{\sqrt{x + h} + \sqrt{x}} \\
+&= \lim_{h \to 0} \frac{(x + h) - x}{h(\sqrt{x + h} + \sqrt{x})} = \lim_{h \to 0} \frac{1}{\sqrt{x + h} + \sqrt{x}} = \mathbf{\frac{1}{2\sqrt{x}}}
+\end{aligned}
+\]
+
+(Observa que coincide con la regla de la potencia \(x^{1/2} \to \frac{1}{2}x^{-1/2}\).)
+
+### Tema 4: La derivada como razón de cambio (velocidad, corriente i = dq/dt) · Básico · 25 min
+
+En física e ingeniería eléctrica, la derivada mide **qué tan rápido cambia** una magnitud respecto al tiempo:
+- Velocidad instantánea: \(v(t) = \dfrac{dx}{dt}\) (en \(\text{m/s}\)).
+- Aceleración: \(a(t) = \dfrac{dv}{dt}\) (en \(\text{m/s}^2\)).
+- **Corriente eléctrica:** rapidez con la que fluye la carga \(q(t)\): \(i(t) = \dfrac{dq}{dt}\) (en \(\text{C/s} = \text{A}\)).
+
+### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Evalúa \(\lim_{x\to 2} \frac{x^2 - 4}{x - 2}\).
+Usa la definición de límite para hallar \(f'(x)\) si \(f(x) = 5x - 3\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\lim_{x\to 2}(x + 2) = 4
-\end{aligned}
-\]
+\[f'(x) = \lim_{h\to 0} \frac{5(x+h)-3 - (5x-3)}{h} = \lim_{h\to 0} \frac{5h}{h} = \mathbf{5}\]
 
 </details>
-
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Evalúa \(\lim_{x\to 0} \frac{\sin(5x)}{x}\).
+Calcula \(f'(x)\) por definición para \(f(x) = 2x^2 + 3x\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-5\lim_{x\to 0}\frac{\sin(5x)}{5x} = 5
-\end{aligned}
-\]
+\[f'(x) = \lim_{h\to 0} \frac{2(x^2+2xh+h^2)+3x+3h - 2x^2 - 3x}{h} = \lim_{h\to 0} (4x + 2h + 3) = \mathbf{4x + 3}\]
 
 </details>
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
-
-Calcula \(\lim_{x\to\infty} \frac{3x^2 + 5x}{6x^2 - 1}\).
+Halla la ecuación de la recta tangente a \(f(x) = x^2\) en \(x = 3\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\frac{3}{6} = \frac{1}{2}
-\end{aligned}
-\]
+Pendiente: \(f'(3) = 2(3) = 6\), punto \((3, 9)\). Recta: \(y - 9 = 6(x - 3) \implies \mathbf{y = 6x - 9}\).
 
 </details>
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Calcula \(\lim_{x\to 0} \frac{1 - \cos x}{x^2}\).
+Deduce por definición la derivada de \(f(x) = \dfrac{1}{x}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\lim_{x\to 0}\frac{\sin^2 x}{x^2(1+\cos x)} = \frac{1}{2}
-\end{aligned}
-\]
+\[f'(x) = \lim_{h\to 0} \frac{\frac{1}{x+h} - \frac{1}{x}}{h} = \lim_{h\to 0} \frac{-h}{hx(x+h)} = \mathbf{-\frac{1}{x^2}}\]
 
 </details>
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
-
-Halla el valor de \(k\) que hace continua en \(x = 3\) a \(f(x) = \begin{cases} \frac{x^2 - 9}{x - 3} & x \neq 3 \\ k & x = 3 \end{cases}\).
+La carga que entra a un elemento es \(q(t) = 3t^2 + 2t\,\text{C}\). Calcula la corriente en \(t = 2\,\text{s}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-k = \lim_{x\to 3}(x+3) = 6
-\end{aligned}
-\]
+\[i(t) = \frac{dq}{dt} = 6t + 2 \implies i(2) = 6(2) + 2 = \mathbf{14\,\text{A}}\]
+
+</details>
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+¿Es derivable \(f(x) = \lvert x \rvert\) en \(x = 0\)? Justifica con límites laterales.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Es continua en 0, pero el cociente incremental vale \(-1\) por la izquierda y \(+1\) por la derecha. Como no coinciden, **no es derivable en \(x = 0\)** (esquina).
+
+</details>
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+Halla la recta normal (perpendicular a la tangente) a \(y = \sqrt{x}\) en \(x = 4\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+En \((4, 2)\), \(m_{\text{tan}} = \frac{1}{2\sqrt{4}} = \frac{1}{4}\). La normal tiene \(m_{\text{norm}} = -4\): \(y - 2 = -4(x - 4) \implies \mathbf{y = -4x + 18}\).
+
+</details>
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+La posición de una partícula es \(s(t) = t^3 - 6t^2 + 9t\,\text{m}\). ¿En qué instantes está en reposo (\(v = 0\))?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(v(t) = s'(t) = 3t^2 - 12t + 9 = 3(t-1)(t-3) = 0 \implies \mathbf{t = 1\,\text{s}}\) y \(\mathbf{t = 3\,\text{s}}\).
 
 </details>
 
-**Referencia de estudio:** Stewart, *Cálculo de una Variable* (7ª ed.), Cap. 2.2–2.6.
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(f'(x) = \lim_{h\to 0}\frac{f(x+h)-f(x)}{h}\) | Definición formal de derivada | Tema 2 |
+| \(\frac{d}{dx}(x^n) = n x^{n-1}\) | Regla de la potencia | Tema 3 |
+
+## Bibliografía
+- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 2.7–2.8.

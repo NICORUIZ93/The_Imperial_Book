@@ -1,0 +1,87 @@
+# Módulo 12: Puente a Ogata: modelado de sistemas físicos y diagramas de bloques
+
+**Vienes de:** [Señales y Sistemas, módulo 11](/curso/senales-sistemas/11) — completaste toda la base matemática, de circuitos y de transformadas.
+**Necesitas:** EDO de 2.º orden ([Cálculo, módulo 13](/curso/calculo/13)) y Laplace ([Módulo 8](/curso/senales-sistemas/8)).
+**Al terminar podrás:**
+- Deducir la función de transferencia de sistemas mecánicos (masa-resorte-amortiguador) y motores DC.
+- **Deducir la fórmula de realimentación negativa** \(\frac{Y(s)}{R(s)} = \frac{G(s)}{1 + G(s)H(s)}\).
+- Entrar directamente a [Control 1 (Ogata), módulo 0](/curso/control-1/0) con agilidad total.
+
+### Tema 1: Sistemas mecánicos, motor DC y lazo cerrado deducido · Experto · 45 min
+
+1. **Sistema masa-resorte-amortiguador:** por la segunda ley de Newton (\(\sum F = m\ddot{x}\)), la fuerza externa \(f(t)\) vence la inercia, la fricción viscosa \(b\dot{x}\) y el resorte \(kx\): \(m\ddot{x} + b\dot{x} + kx = f(t)\). Con Laplace (reposo inicial):
+
+\[
+\boxed{\,\frac{X(s)}{F(s)} = \frac{1}{m s^2 + b s + k}\,}
+\]
+
+2. **Diagrama de bloques con realimentación negativa:** observa las señales en el sumador de la figura: \(E(s) = R(s) - H(s)Y(s)\) y \(Y(s) = G(s)E(s)\). Sustituyendo \(E(s)\):
+
+\[
+\begin{aligned}
+Y(s) &= G(s)\bigl[R(s) - H(s)Y(s)\bigr] \\
+Y(s)\bigl[1 + G(s)H(s)\bigr] &= G(s)R(s) \implies \boxed{\,\frac{Y(s)}{R(s)} = \frac{G(s)}{1 + G(s)H(s)}\,}
+\end{aligned}
+\]
+
+![Lazo cerrado canónico con realimentación negativa](/content/figures/senales/s12-lazo-cerrado.svg)
+
+### Tema 2: Simulacro integrador y paso a Control 1 (Ogata) · Aplicación · 60 min
+
+#### Ejercicio 1 (Examen · Mecánica)
+
+![Masa-resorte-amortiguador](/content/figures/senales/s12-lazo-cerrado.svg)
+
+Un sistema tiene \(m = 2\,\text{kg}, b = 6\,\text{N}\cdot\text{s/m}, k = 8\,\text{N/m}\). Halla \(X(s)/F(s)\) y sus polos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(G(s) = \frac{1}{2s^2 + 6s + 8} = \frac{0.5}{s^2 + 3s + 4}\). Polos en \(s = \mathbf{-1.5 \pm j1.323}\).
+
+</details>
+
+#### Ejercicio 2 (Examen · Bloques)
+
+![Reducción de lazo cerrado](/content/figures/senales/s12-lazo-cerrado.svg)
+
+En el lazo cerrado de la figura, \(G(s) = \dfrac{10}{s(s+2)}\) y \(H(s) = 1\) (realimentación unitaria). Halla \(T(s) = Y(s)/R(s)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\[T(s) = \frac{\frac{10}{s(s+2)}}{1 + \frac{10}{s(s+2)}} = \mathbf{\frac{10}{s^2 + 2s + 10}}\]
+
+</details>
+
+#### Ejercicio 3 (Examen · Motor DC)
+
+![Modelo eléctrico-mecánico](/content/figures/senales/s12-lazo-cerrado.svg)
+
+Un motor DC tiene \(V_a = I_a R_a + K_e\omega\) y par \(\tau = K_t I_a = J\dot{\omega} + b\omega\) (con \(L_a \approx 0\)). Despeja \(\Omega(s)/V_a(s)\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Sustituyendo \(I_a = (V_a - K_e\omega)/R_a\): \((Js + b + \frac{K_t K_e}{R_a})\Omega(s) = \frac{K_t}{R_a}V_a(s) \implies \mathbf{\frac{\Omega(s)}{V_a(s)} = \frac{K_t}{R_a(Js + b) + K_t K_e}}\).
+
+</details>
+
+#### Ejercicio 4 (Examen · Analogías)
+
+![Analogía fuerza-voltaje](/content/figures/senales/s12-lazo-cerrado.svg)
+
+En la analogía fuerza-voltaje entre sistema mecánico y circuito RLC serie, ¿a qué elemento eléctrico equivalen la masa \(m\), la fricción \(b\) y el resorte \(k\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(m \leftrightarrow L\) (inductor), \(b \leftrightarrow R\) (resistor), \(k \leftrightarrow 1/C\) (inverso de capacitancia).
+
+</details>
+
+## Resumen de fórmulas
+Ya tienes toda la base matemática, física, de circuitos y de transformadas. Continúa ahora con el curso principal: [Control 1 (Ogata), módulo 0: Cómo estudiar Control 1](/curso/control-1/0).
+
+## Bibliografía
+- Ogata, K. *Ingeniería de control moderna*, Pearson, Caps. 2–3.

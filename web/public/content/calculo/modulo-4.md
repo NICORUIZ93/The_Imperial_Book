@@ -1,114 +1,143 @@
-# Módulo 4: Aplicaciones de la derivada: máximos, mínimos, L’Hôpital y Taylor
+# Módulo 4: Aplicaciones de la derivada
 
-Usarás la primera y segunda derivada para optimizar, evaluar límites con L’Hôpital y aproximar funciones con polinomios de Taylor.
+**Vienes de:** [Cálculo, módulo 3](/curso/calculo/3) — ya derivas cualquier función elemental.
+**Necesitas:** Reglas de derivación ([Módulo 3](/curso/calculo/3)).
+**Al terminar podrás:**
+- Resolver problemas de tasas relacionadas y optimización (incluyendo máxima transferencia de potencia).
+- Aplicar la Regla de L'Hôpital en límites \(0/0\) e \(\infty/\infty\).
+- Aproximar funciones no lineales mediante linealización local (base de linealización en Ogata).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Tasas relacionadas · Básico · 25 min
 
-En un extremo local suave se cumple \(f'(x_0) = 0\). Si \(f''(x_0) > 0\) es **mínimo** (cóncava hacia arriba); si \(f''(x_0) < 0\) es **máximo**. Ante \(\frac{0}{0}\) o \(\frac{\infty}{\infty}\), la **Regla de L’Hôpital** permite derivar numerador y denominador por separado.
+#### Idea intuitiva
+Si dos variables \(x(t)\) e \(y(t)\) están conectadas por una ecuación geométrica o física, derivar ambos lados respecto al tiempo \(t\) mediante la regla de la cadena relaciona sus velocidades de cambio \(\frac{dx}{dt}\) y \(\frac{dy}{dt}\).
 
-\[
-f(x) \approx f(a) + f'(a)(x-a) + \frac{f''(a)}{2!}(x-a)^2 + \cdots, \qquad \lim \frac{f(x)}{g(x)} = \lim \frac{f'(x)}{g'(x)}
-\]
+### Tema 2: Máximos, mínimos y problemas de optimización · Intermedio · 40 min
 
-![Extremos locales y aproximación tangente](/content/figures/matematicas/derivada-e-integral.svg)
+#### Idea intuitiva
+En un máximo o mínimo suave interior, la recta tangente es horizontal: \(f'(x) = 0\) (**punto crítico**). Si \(f''(x) < 0\) la curva es cóncava hacia abajo (máximo local); si \(f''(x) > 0\) es cóncava hacia arriba (mínimo local).
 
-### Tema 2: Ejemplos resueltos paso a paso
+![Máxima transferencia de potencia y linealización](/content/figures/calculo/m04-optimizacion-lineal.svg)
 
-#### Ejemplo 1: Optimización de máximos y mínimos
+#### Ejemplo resuelto 2.1: Máxima transferencia de potencia en una carga \(R_L\)
+Una fuente de voltaje \(V_{\text{th}}\) con resistencia interna \(R_{\text{th}}\) alimenta una carga \(R_L\). La potencia entregada a la carga es \(P(R_L) = \dfrac{V_{\text{th}}^2 R_L}{(R_{\text{th}} + R_L)^2}\). Halla qué valor de \(R_L > 0\) maximiza la potencia.
 
-Encuentra los extremos locales de \(f(x) = x^3 - 3x^2 - 9x + 5\).
-
-\[
-\begin{aligned}
-f'(x) &= 3x^2 - 6x - 9 = 3(x - 3)(x + 1) = 0 \implies x = -1,\; x = 3 \\ f''(x) &= 6x - 6 \implies f''(-1) = -12 < 0 \;(\text{máx}), \quad f''(3) = +12 > 0 \;(\text{mín})
-\end{aligned}
-\]
-
-#### Ejemplo 2: Verificación del límite real por L’Hôpital
-
-Comprueba \(\lim_{x\to 1}\frac{\sin(x-1)}{2x^2-7x+5}\) aplicando L’Hôpital.
+**Solución paso a paso:** Derivamos \(P(R_L)\) respecto a \(R_L\) con la regla del cociente e igualamos a \(0\):
 
 \[
 \begin{aligned}
-\lim_{x\to 1}\frac{\cos(x-1)}{4x - 7} &= \frac{\cos(0)}{4 - 7} = -\frac{1}{3}
+\frac{dP}{dR_L} &= V_{\text{th}}^2 \frac{1\cdot(R_{\text{th}} + R_L)^2 - R_L \cdot 2(R_{\text{th}} + R_L)}{(R_{\text{th}} + R_L)^4} \\
+&= V_{\text{th}}^2 \frac{(R_{\text{th}} + R_L)\bigl[(R_{\text{th}} + R_L) - 2R_L\bigr]}{(R_{\text{th}} + R_L)^4} = V_{\text{th}}^2 \frac{R_{\text{th}} - R_L}{(R_{\text{th}} + R_L)^3} = 0
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+Como \(V_{\text{th}} \neq 0\), el numerador se anula únicamente cuando \(\boxed{\,R_L = R_{\text{th}}\,}\). Para \(R_L < R_{\text{th}}\), \(dP/dR_L > 0\) (crece); para \(R_L > R_{\text{th}}\), \(dP/dR_L < 0\) (decrece), confirmando un **máximo absoluto**.
+
+### Tema 3: Regla de L'Hôpital · Intermedio · 25 min
+
+Cuando un límite \(\lim_{x\to a} \frac{f(x)}{g(x)}\) produce una forma indeterminada \(\frac{0}{0}\) o \(\frac{\infty}{\infty}\), la razón entre los cambios instantáneos coincide con la razón de derivadas (si el límite derecho existe):
+
+\[
+\boxed{\,\lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)}\,}
+\]
+
+### Tema 4: Aproximación lineal (linealización) y diferenciales · Intermedio · 25 min
+
+Cerca de un punto de operación \(x_0\), la curva \(f(x)\) se confunde con su recta tangente (**linealización**):
+
+\[
+\boxed{\,f(x) \approx L(x) = f(x_0) + f'(x_0)(x - x_0)\,}
+\]
+
+### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Halla el mínimo de \(f(x) = x^2 - 8x + 20\).
+Halla los máximos y mínimos locales de \(f(x) = x^3 - 3x^2 - 9x + 2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-f'(x)=2x-8=0 \implies x=4,\; f(4)=4 \;(f''=2>0)
-\end{aligned}
-\]
+\(f'(x) = 3x^2 - 6x - 9 = 3(x-3)(x+1) = 0 \implies x = -1,\; x = 3\). Con \(f''(x) = 6x - 6\): \(f''(-1) = -12 < 0\) (**máximo en \((-1, 7)\)**); \(f''(3) = 12 > 0\) (**mínimo en \((3, -25)\)**).
 
 </details>
-
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-Calcula \(\lim_{x\to 0}\frac{e^x - 1}{x}\) por L’Hôpital.
+Calcula \(\lim_{x \to 0} \dfrac{e^{2x} - 1 - 2x}{x^2}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-\lim_{x\to 0}\frac{e^x}{1} = 1
-\end{aligned}
-\]
+Forma \(0/0\). L'Hôpital dos veces:\n\[\lim_{x\to 0}\frac{2e^{2x}-2}{2x} = \lim_{x\to 0}\frac{4e^{2x}}{2} = \mathbf{2}\]
 
 </details>
+#### Ejercicio 3 (Nivel 1 · Básico)
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
-
-Escribe el polinomio de Taylor de grado 3 para \(e^x\) en \(a = 0\).
+Linealiza \(f(x) = \sqrt{x}\) alrededor de \(x_0 = 9\) y úsala para estimar \(\sqrt{9.1}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-1 + x + \frac{x^2}{2} + \frac{x^3}{6}
-\end{aligned}
-\]
+\(f(9)=3\), \(f'(9) = \frac{1}{2(3)} = \frac{1}{6}\). \(L(x) = 3 + \frac{1}{6}(x-9)\). Luego \(\sqrt{9.1} \approx 3 + \frac{0.1}{6} \approx \mathbf{3.0167}\).
 
 </details>
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
-
-Halla el rectángulo de mayor área posible con perímetro fijo de \(40\,\text{m}\).
+Un tanque cilíndrico de radio \(R = 2\,\text{m}\) se llena a razón de \(0.5\,\text{m}^3/\text{min}\). ¿Qué tan rápido sube el nivel \(h\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-P=2x+2y=40 \implies y=20-x,\; A(x)=20x-x^2 \implies A'=20-2x=0 \implies x=y=10\,\text{m},\; A=100\,\text{m}^2
-\end{aligned}
-\]
+\(V = \pi R^2 h = 4\pi h \implies \frac{dV}{dt} = 4\pi \frac{dh}{dt} \implies \frac{dh}{dt} = \frac{0.5}{4\pi} \approx \mathbf{0.0398\,\text{m/min}}\).
 
 </details>
+#### Ejercicio 5 (Nivel 2 · Intermedio)
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
-
-Halla el primer instante \(t_p > 0\) donde \(y(t) = 1 - e^{-2t}(\cos 4t + \frac{1}{2}\sin 4t)\) alcanza su máximo.
+Con una lámina cuadrada de \(12\,\text{cm}\) de lado se recortan cuadrados de lado \(x\) en las esquinas para doblar una caja sin tapa. Halla \(x\) para volumen máximo.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-y'(t) = 5e^{-2t}\sin(4t) = 0 \implies 4t_p = \pi \implies t_p = \frac{\pi}{4} \approx 0.785\,\text{s}
-\end{aligned}
-\]
+\(V(x) = x(12 - 2x)^2 = 4x(6-x)^2\). Derivando: \(V'(x) = 4[(6-x)^2 - 2x(6-x)] = 4(6-x)(6-3x) = 0 \implies \mathbf{x = 2\,\text{cm}}\) (\(x=6\) da volumen 0), \(V_{\max} = \mathbf{128\,\text{cm}^3}\).
+
+</details>
+#### Ejercicio 6 (Nivel 2 · Intermedio)
+
+Calcula \(\lim_{x \to 0^+} x\ln x\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Reescribimos como \(\frac{\ln x}{1/x}\) (\(-\infty/\infty\)) y aplicamos L'Hôpital:\n\[\lim_{x\to 0^+} \frac{1/x}{-1/x^2} = \lim_{x\to 0^+} (-x) = \mathbf{0}\]
+
+</details>
+#### Ejercicio 7 (Nivel 3 · Examen)
+
+Linealiza \(\tau(\theta) = m g L \operatorname{sen}\theta\) alrededor de \(\theta_0 = 0\) y alrededor de \(\theta_0 = \pi/3\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- En \(\theta_0 = 0\): \(\tau(0) = 0, \tau'(0) = mgL\cos 0 = mgL \implies \mathbf{\tau \approx mgL\theta}\).\n- En \(\theta_0 = \pi/3\): \(\tau(\pi/3) = \frac{\sqrt{3}}{2}mgL\), \(\tau'(\pi/3) = \frac{1}{2}mgL \implies \mathbf{\tau \approx mgL\left(\frac{\sqrt{3}}{2} + \frac{1}{2}(\theta - \frac{\pi}{3})\right)}\).
+
+</details>
+#### Ejercicio 8 (Nivel 3 · Examen)
+
+Si \(V_{\text{th}} = 24\,\text{V}\) y \(R_{\text{th}} = 6\,\Omega\), halla \(R_L\) óptimo y la potencia máxima disipada en la carga.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(R_L = R_{\text{th}} = \mathbf{6\,\Omega}\). \(P_{\max} = \frac{V_{\text{th}}^2}{4R_{\text{th}}} = \frac{576}{24} = \mathbf{24\,\text{W}}\).
 
 </details>
 
-**Referencia de estudio:** Stewart, *Cálculo de una Variable* (7ª ed.), Cap. 4.1–4.7.
+## Resumen de fórmulas
+
+| Fórmula | Significado | Dónde se dedujo |
+|---|---|---|
+| \(R_L = R_{\text{th}}\) | Máxima transferencia de potencia | Tema 2 |
+| \(L(x) = f(x_0) + f'(x_0)(x - x_0)\) | Linealización local | Tema 4 |
+
+## Bibliografía
+- Stewart, J. *Cálculo de una variable*, Cengage, Cap. 4.

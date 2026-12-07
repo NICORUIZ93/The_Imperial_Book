@@ -1,114 +1,104 @@
-# Módulo 5: Muestreo (Nyquist-Shannon), aliasing y conversión ADC
+# Módulo 5: Transformada de Laplace: definición y pares básicos
 
-Calcularás frecuencias mínimas de muestreo, predecirás frecuencias falsas de aliasing y dimensionarás conversores ADC.
+**Vienes de:** [Señales y Sistemas, módulo 4](/curso/senales-sistemas/4).
+**Necesitas:** Integrales impropias ([Cálculo, módulo 9](/curso/calculo/9)) e integral cíclica ([Cálculo, módulo 7](/curso/calculo/7)).
+**Al terminar podrás:**
+- Definir la transformada unilateral de Laplace \(\mathcal{L}\{f(t)\}\) y su región de convergencia (ROC).
+- **Deducir desde la integral** todos los pares básicos: \(\delta(t)\), \(u(t)\), \(e^{-at}\), \(t\), \(\operatorname{sen}(\omega t)\) y \(\cos(\omega t)\).
 
-### Tema 1: Teoría puntual y representación visual
+### Tema 1: Definición F(s) = ∫₀^∞ f(t)e^{-st} dt y pares deducidos · Aplicación · 45 min
 
-El **Teorema de Nyquist-Shannon** exige muestrear estrictamente por encima del doble de la frecuencia máxima: \(f_s > 2 f_{\max}\) (en control digital real se usa \(10\text{–}20\,f_{\max}\)). Si submuestreas, aparece una frecuencia falsa irreversible (**aliasing**) dada por \(f_{\text{alias}} = |f - k f_s|\); por eso siempre va un filtro pasa-bajos analógico **antes** del ADC.
-
-\[
-f_s > 2 f_{\max}, \qquad f_{\text{alias}} = |f - k\cdot f_s|, \qquad \Delta V_{\text{ADC}} = \frac{V_{\text{ref}}}{2^N}
-\]
-
-![Paso de señal continua a discreta mediante muestreo](/content/figures/senales/plano-s-a-plano-z.svg)
-
-### Tema 2: Ejemplos resueltos paso a paso
-
-#### Ejemplo 1: Cálculo exacto de frecuencia alias
-
-Una vibración de \(f = 50\,\text{Hz}\) se muestrea a \(f_s = 60\,\text{Hz}\). ¿Qué frecuencia falsa mide el PLC?
+La **Transformada unilateral de Laplace** convierte funciones del tiempo \(f(t)\) (\(t \ge 0\)) en funciones de la variable compleja \(s = \sigma + j\omega\):
 
 \[
-\begin{aligned}
-f_{\text{Nyquist}} &= \frac{60}{2} = 30\,\text{Hz} < 50\,\text{Hz} \implies \text{hay aliasing} \\ f_{\text{alias}} &= |50 - 60| = \mathbf{10\,\text{Hz}}
-\end{aligned}
+\boxed{\,F(s) = \mathcal{L}\{f(t)\} = \int_{0^-}^{\infty} f(t)\,e^{-st}\,dt\,}
 \]
 
-#### Ejemplo 2: Resolución de un ADC industrial de 12 bits
-
-Un módulo analógico de PLC tiene 12 bits en rango \(0\text{–}10\,\text{V}\). Calcula su paso mínimo.
+Usando las integrales impropias que demostramos en [Cálculo, módulo 9](/curso/calculo/9) (con \(s = \sigma + j\omega\) y exponencial real decreciente):
+1. **Impulso \(\delta(t)\):** por muestreo en \(t=0\), \(\int_{0^-}^\infty \delta(t)e^{-st}\,dt = e^0 = \mathbf{1}\).
+2. **Escalón \(u(t)\):** \(\int_0^\infty 1\cdot e^{-st}\,dt = \mathbf{\dfrac{1}{s}}\) (\(\operatorname{Re}(s) > 0\)).
+3. **Exponencial \(e^{-at}u(t)\):** \(\int_0^\infty e^{-(s+a)t}\,dt = \mathbf{\dfrac{1}{s+a}}\) (\(\operatorname{Re}(s) > -a\)).
+4. **Rampa \(t\,u(t)\):** demostrada por partes en [Cálculo, módulo 9](/curso/calculo/9): \(\mathbf{\dfrac{1}{s^2}}\) (\(\operatorname{Re}(s) > 0\)).
+5. **\(\cos(\omega t)\) y \(\operatorname{sen}(\omega t)\):** por Euler, \(\cos(\omega t) = \frac{e^{j\omega t}+e^{-j\omega t}}{2}\):
 
 \[
 \begin{aligned}
-\Delta V &= \frac{10\,\text{V}}{2^{12}} = \frac{10}{4096} \approx 2.44\,\text{mV/bit}
+\mathcal{L}\{\cos(\omega t)\} &= \frac{1}{2}\left(\frac{1}{s - j\omega} + \frac{1}{s + j\omega}\right) = \boxed{\,\frac{s}{s^2 + \omega^2}\,} \\
+\mathcal{L}\{\operatorname{sen}(\omega t)\} &= \frac{1}{2j}\left(\frac{1}{s - j\omega} - \frac{1}{s + j\omega}\right) = \boxed{\,\frac{\omega}{s^2 + \omega^2}\,}
 \end{aligned}
 \]
 
-### Tema 3: Ejercicios propuestos (con solución paso a paso)
+![Polos en el plano s](/content/figures/senales/s07-plano-s.svg)
+
+### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-Para una señal limitada a \(f_{\max} = 4\,\text{kHz}\), ¿cuál es la frecuencia mínima de Nyquist?
+![Linealidad de Laplace](/content/figures/senales/s07-plano-s.svg)
+
+Calcula \(\mathcal{L}\{3 + 5e^{-4t} - 2\cos(3t)\}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-f_s > 8\,\text{kHz}
-\end{aligned}
-\]
+\[\mathbf{\frac{3}{s} + \frac{5}{s + 4} - \frac{2s}{s^2 + 9}}\]
 
 </details>
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-¿Cuántos niveles discretos tiene un ADC de 12 bits?
+![Transformada de seno y rampa](/content/figures/senales/s07-plano-s.svg)
+
+Calcula \(\mathcal{L}\{4t + 6\operatorname{sen}(5t)\}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-2^{12} = 4096 \text{ niveles}
-\end{aligned}
-\]
+\[\mathbf{\frac{4}{s^2} + \frac{30}{s^2 + 25}}\]
 
 </details>
 
-#### Ejercicio 3 (Nivel 2 · Aplicación)
+#### Ejercicio 3 (Nivel 2 · Intermedio)
 
-Una onda de \(70\,\text{Hz}\) se muestrea a \(f_s = 100\,\text{Hz}\). Halla la frecuencia aparente.
+![Deducción directa desde la integral](/content/figures/senales/s07-plano-s.svg)
+
+Calcula directamente con la integral impropia \(\mathcal{L}\{e^{2t}\}\) y especifica su ROC.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-|70 - 100| = 30\,\text{Hz}
-\end{aligned}
-\]
+\(\int_0^\infty e^{-(s-2)t}dt = \mathbf{\frac{1}{s - 2}}\) válida para \(\mathbf{\operatorname{Re}(s) > 2}\).
 
 </details>
 
-#### Ejercicio 4 (Nivel 2 · Aplicación)
+#### Ejercicio 4 (Nivel 2 · Intermedio)
 
-Un sensor cambia hasta \(25\,\text{Hz}\). ¿Qué frecuencia de muestreo elegirías en un lazo de control real (regla 10×)?
+![Transformada de pulso rectangular](/content/figures/senales/s07-plano-s.svg)
+
+Calcula \(\mathcal{L}\{u(t) - u(t - 2)\}\) integrando de \(0\) a \(2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-f_s \approx 250\,\text{Hz} \;(T_s = 4\,\text{ms})
-\end{aligned}
-\]
+\[\int_0^2 e^{-st}\,dt = \left[-\frac{1}{s}e^{-st}\right]_0^2 = \mathbf{\frac{1 - e^{-2s}}{s}}\]
 
 </details>
 
-#### Ejercicio 5 (Nivel 3 · Tipo Parcial)
+#### Ejercicio 5 (Nivel 3 · Examen)
 
-Una señal de \(180\,\text{Hz}\) se muestrea a \(f_s = 100\,\text{Hz}\). Halla su alias dentro de \([0,\; 50\,\text{Hz}]\).
+![Seno hiperbólico por definición](/content/figures/senales/s07-plano-s.svg)
+
+Deduce \(\mathcal{L}\{\operatorname{senh}(at)\}\) usando \(\operatorname{senh}(at) = \frac{e^{at} - e^{-at}}{2}\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
-\begin{aligned}
-|180 - 2(100)| = 20\,\text{Hz}
-\end{aligned}
-\]
+\[\frac{1}{2}\left(\frac{1}{s - a} - \frac{1}{s + a}\right) = \mathbf{\frac{a}{s^2 - a^2}} \quad (\operatorname{Re}(s) > \lvert a\rvert)\]
 
 </details>
 
-**Referencia de estudio:** Hsu, Cap. 5.6; Ogata, *Sistemas de Control en Tiempo Discreto*, Cap. 3.
+## Resumen de fórmulas
+\(1 \leftrightarrow \frac{1}{s}\), \(e^{-at} \leftrightarrow \frac{1}{s+a}\), \(t \leftrightarrow \frac{1}{s^2}\), \(\cos\omega t \leftrightarrow \frac{s}{s^2+\omega^2}\), \(\operatorname{sen}\omega t \leftrightarrow \frac{\omega}{s^2+\omega^2}\).
+
+## Bibliografía
+- Ogata, K. *Ingeniería de control moderna*, Pearson, Cap. 2.2.

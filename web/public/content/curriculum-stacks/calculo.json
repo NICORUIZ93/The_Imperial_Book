@@ -6,37 +6,59 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Del problema de la velocidad instantánea al límite",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-del-problema-de-la-velocidad-instantanea-al-limite"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Límites por tabla y por gráfica; límites laterales",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-limites-por-tabla-y-por-grafica-limites-laterales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Leyes de los límites y cálculo algebraico (indeterminación 0/0)",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-leyes-de-los-limites-y-calculo-algebraico-indeterminacion-0-0"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Límites al infinito y asíntotas",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 4,
+      "fragment": "tema-4-limites-al-infinito-y-asintotas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -47,37 +69,59 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Definición de continuidad y tipos de discontinuidad",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-definicion-de-continuidad-y-tipos-de-discontinuidad"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Teorema del valor intermedio",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-teorema-del-valor-intermedio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "El límite sen(x)/x = 1 demostrado geométricamente",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-el-limite-sen-x-x-1-demostrado-geometricamente"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El límite que define a e y límites exponenciales",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 4,
+      "fragment": "tema-4-el-limite-que-define-a-e-y-limites-exponenciales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -88,37 +132,59 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Pendiente de la recta tangente como límite de secantes",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-pendiente-de-la-recta-tangente-como-limite-de-secantes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Definición formal f'(x) = lim (f(x+h)-f(x))/h",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-definicion-formal-f-x-lim-f-x-h-f-x-h"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Derivadas por definición: constante, x^n, raíz",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-derivadas-por-definicion-constante-xn-raiz"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La derivada como razón de cambio (velocidad, corriente i = dq/dt)",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 4,
+      "fragment": "tema-4-la-derivada-como-razon-de-cambio-velocidad-corriente-i-dq-dt"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -129,37 +195,70 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Regla de la suma, producto y cociente (demostradas)",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-regla-de-la-suma-producto-y-cociente-demostradas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Regla de la cadena",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-regla-de-la-cadena"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Derivadas de e^x y ln x deducidas",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-derivadas-de-ex-y-ln-x-deducidas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Derivadas de seno y coseno deducidas",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 4,
+      "fragment": "tema-4-derivadas-de-seno-y-coseno-deducidas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Derivación implícita y derivadas de orden superior",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 5,
+      "fragment": "tema-5-derivacion-implicita-y-derivadas-de-orden-superior"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 6,
+      "fragment": "tema-6-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -170,37 +269,59 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Tasas relacionadas",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-tasas-relacionadas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Máximos, mínimos y problemas de optimización",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-maximos-minimos-y-problemas-de-optimizacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Regla de L'Hôpital",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-regla-de-l-hopital"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Aproximación lineal (linealización) y diferenciales",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 4,
+      "fragment": "tema-4-aproximacion-lineal-linealizacion-y-diferenciales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -211,37 +332,48 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Antiderivada como operación inversa de la derivada",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-antiderivada-como-operacion-inversa-de-la-derivada"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Tabla de integrales básicas deducida de la tabla de derivadas",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-tabla-de-integrales-basicas-deducida-de-la-tabla-de-derivadas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Condiciones iniciales: de la aceleración a la posición, de i(t) a q(t)",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-condiciones-iniciales-de-la-aceleracion-a-la-posicion-de-i-t-a-q-t"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 4,
+      "fragment": "tema-4-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -252,37 +384,48 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Área bajo la curva y sumas de Riemann",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-area-bajo-la-curva-y-sumas-de-riemann"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Teorema Fundamental del Cálculo (justificado)",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-teorema-fundamental-del-calculo-justificado"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Área entre curvas, valor medio y valor eficaz (RMS) deducidos",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-area-entre-curvas-valor-medio-y-valor-eficaz-rms-deducidos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 4,
+      "fragment": "tema-4-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -293,37 +436,48 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Sustitución deducida de la regla de la cadena",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-sustitucion-deducida-de-la-regla-de-la-cadena"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Integración por partes deducida de la regla del producto",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-integracion-por-partes-deducida-de-la-regla-del-producto"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Integrales cíclicas e^{at} cos(bt)",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-integrales-ciclicas-e-at-cos-bt"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 4,
+      "fragment": "tema-4-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -334,37 +488,59 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Integrales de potencias de seno y coseno",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-integrales-de-potencias-de-seno-y-coseno"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Sustitución trigonométrica",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-sustitucion-trigonometrica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Fracciones parciales: factores lineales distintos (método de cubrimiento)",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-fracciones-parciales-factores-lineales-distintos-metodo-de-cubrimiento"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Factores repetidos y cuadráticos irreducibles",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 4,
+      "fragment": "tema-4-factores-repetidos-y-cuadraticos-irreducibles"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -375,37 +551,48 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Límites de integración infinitos",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-limites-de-integracion-infinitos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Integrandos no acotados",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-integrandos-no-acotados"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Convergencia de ∫₀^∞ e^{-st} f(t) dt (antesala de Laplace)",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-convergencia-de-e-st-f-t-dt-antesala-de-laplace"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 4,
+      "fragment": "tema-4-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -416,37 +603,59 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Sucesiones, series y la serie geométrica",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-sucesiones-series-y-la-serie-geometrica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Criterio de la razón",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-criterio-de-la-razon"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Polinomios y series de Taylor y Maclaurin deducidos",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-polinomios-y-series-de-taylor-y-maclaurin-deducidos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Series de e^x, sen x, cos x y demostración de la fórmula de Euler",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 4,
+      "fragment": "tema-4-series-de-ex-sen-x-cos-x-y-demostracion-de-la-formula-de-euler"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 5,
+      "fragment": "tema-5-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -457,37 +666,48 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Funciones de dos variables y derivadas parciales",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-funciones-de-dos-variables-y-derivadas-parciales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Regla de la cadena multivariable y diferencial total",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-regla-de-la-cadena-multivariable-y-diferencial-total"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Linealización de funciones de varias variables (puente a Ogata)",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-linealizacion-de-funciones-de-varias-variables-puente-a-ogata"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 4,
+      "fragment": "tema-4-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -498,37 +718,48 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Qué es una ecuación diferencial y ecuaciones separables",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-que-es-una-ecuacion-diferencial-y-ecuaciones-separables"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "EDO lineales: factor integrante deducido",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-edo-lineales-factor-integrante-deducido"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Deducción de x(t) = x(∞) + [x(0) - x(∞)] e^{-t/τ}",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-deduccion-de-x-t-x-x-0-x-e-t"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 4,
+      "fragment": "tema-4-ejercicios-propuestos"
      },
      "sources": [],
      "courseSources": []
@@ -539,37 +770,141 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Teoría puntual y representación visual",
+     "title": "Ecuación homogénea y de dónde sale la ecuación característica",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-teoria-puntual-y-representacion-visual"
+      "fragment": "tema-1-ecuacion-homogenea-y-de-donde-sale-la-ecuacion-caracteristica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejemplos resueltos paso a paso",
+     "title": "Tres casos: raíces reales distintas, repetidas y complejas",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-ejemplos-resueltos-paso-a-paso"
+      "fragment": "tema-2-tres-casos-raices-reales-distintas-repetidas-y-complejas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos (con solución paso a paso)",
+     "title": "Ecuación no homogénea: coeficientes indeterminados",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos-con-solucion-paso-a-paso"
+      "fragment": "tema-3-ecuacion-no-homogenea-coeficientes-indeterminados"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 4,
+      "fragment": "tema-4-ejercicios-propuestos"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Convertir una EDO de orden n en un sistema de primer orden",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 1,
+      "fragment": "tema-1-convertir-una-edo-de-orden-n-en-un-sistema-de-primer-orden"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Solución con autovalores y autovectores (2×2)",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 2,
+      "fragment": "tema-2-solucion-con-autovalores-y-autovectores-2-2"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejercicios propuestos",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 3,
+      "fragment": "tema-3-ejercicios-propuestos"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "kind": "current",
+   "title": null,
+   "topicCount": 4,
+   "topics": [
+    {
+     "title": "Problemas combinados de límites y derivadas",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 1,
+      "fragment": "tema-1-problemas-combinados-de-limites-y-derivadas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Problemas combinados de integración",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 2,
+      "fragment": "tema-2-problemas-combinados-de-integracion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Problemas combinados de ecuaciones diferenciales",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 3,
+      "fragment": "tema-3-problemas-combinados-de-ecuaciones-diferenciales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Simulacro de examen con solución",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 4,
+      "fragment": "tema-4-simulacro-de-examen-con-solucion"
      },
      "sources": [],
      "courseSources": []
