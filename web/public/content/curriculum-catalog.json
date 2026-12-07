@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1854,
+  "currentTopics": 1865,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1854,
+  "provisionalTopics": 1865,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -78,12 +78,12 @@
    "id": "algebra-lineal",
    "asset": "content/curriculum-stacks/algebra-lineal.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 7,
+   "currentTopicCount": 18,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 7,
-   "moduleCount": 7,
+   "topicCount": 18,
+   "moduleCount": 6,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -92,43 +92,37 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 3
     },
     {
      "id": "1",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 3
     },
     {
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 3
     },
     {
      "id": "3",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 3
     },
     {
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 3
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "6",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
+     "topicCount": 3
     }
    ]
   },

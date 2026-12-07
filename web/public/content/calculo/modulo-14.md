@@ -1,7 +1,7 @@
 # Módulo 14: Sistemas de ecuaciones diferenciales y forma matricial
 
 **Vienes de:** [Cálculo, módulo 13](/curso/calculo/13) — ya resuelves EDO de segundo orden.
-**Necesitas:** Autovalores y autovectores ([Álgebra Lineal, módulo 6](/curso/algebra-lineal/6)).
+**Necesitas:** Autovalores y autovectores ([Álgebra Lineal, capítulo 5](/curso/algebra-lineal/5)).
 **Al terminar podrás:**
 - Convertir cualquier EDO de orden \(n\) en un sistema de \(n\) EDO de primer orden.
 - Escribir sistemas lineales en forma de espacio de estados \(\dot{\mathbf{x}} = A\mathbf{x} + B u\).
@@ -27,7 +27,7 @@ Convierte \(\ddot{y} + 5\dot{y} + 6y = u(t)\) a forma matricial.
 
 **Fundamento teórico:** Un sistema acoplado \(\mathbf{x}' = A\mathbf{x}\) mezcla todas las variables entre sí. Encontrar los autovalores \(\lambda\) y autovectores \(\mathbf{v}\) de \(A\) equivale a encontrar las direcciones privilegiadas donde el sistema actúa como simples ecuaciones escalares desacopladas \(\mathbf{x}(t) = c_1 e^{\lambda_1 t}\mathbf{v}_1 + c_2 e^{\lambda_2 t}\mathbf{v}_2\).
 
-Proponiendo \(\mathbf{x}(t) = \mathbf{v} e^{\lambda t}\) en \(\dot{\mathbf{x}} = A\mathbf{x}\) resulta \(\lambda \mathbf{v} e^{\lambda t} = A\mathbf{v} e^{\lambda t}\), es decir, \(A\mathbf{v} = \lambda\mathbf{v}\): ¡\(\lambda\) y \(\mathbf{v}\) son exactamente los **autovalores y autovectores** del [Módulo 6 de Álgebra Lineal](/curso/algebra-lineal/6)! Por tanto:
+Proponiendo \(\mathbf{x}(t) = \mathbf{v} e^{\lambda t}\) en \(\dot{\mathbf{x}} = A\mathbf{x}\) resulta \(\lambda \mathbf{v} e^{\lambda t} = A\mathbf{v} e^{\lambda t}\), es decir, \(A\mathbf{v} = \lambda\mathbf{v}\): ¡\(\lambda\) y \(\mathbf{v}\) son exactamente los **autovalores y autovectores** del [Capítulo 5 de Álgebra Lineal](/curso/algebra-lineal/5)! Por tanto:
 
 \[
 \boxed{\,\mathbf{x}(t) = c_1 \mathbf{v}_1 e^{\lambda_1 t} + c_2 \mathbf{v}_2 e^{\lambda_2 t}\,}

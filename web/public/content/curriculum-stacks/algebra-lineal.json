@@ -6,15 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+     "title": "Qué es un vector y cómo se opera",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      "fragment": "tema-1-que-es-un-vector-y-como-se-opera"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Producto punto, ángulo y perpendicularidad",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-producto-punto-angulo-y-perpendicularidad"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Proyección de un vector sobre otro",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 3,
+      "fragment": "tema-3-proyeccion-de-un-vector-sobre-otro"
      },
      "sources": [],
      "courseSources": []
@@ -25,15 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Vectores en R^n y producto punto",
+     "title": "Matrices y producto matriz por vector",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-vectores-en-rn-y-producto-punto"
+      "fragment": "tema-1-matrices-y-producto-matriz-por-vector"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Transformaciones geométricas: rotación, escala y reflexión",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-transformaciones-geometricas-rotacion-escala-y-reflexion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Producto de matrices: componer transformaciones",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-producto-de-matrices-componer-transformaciones"
      },
      "sources": [],
      "courseSources": []
@@ -44,15 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Matrices y transformaciones lineales",
+     "title": "Matriz aumentada y operaciones elementales",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-matrices-y-transformaciones-lineales"
+      "fragment": "tema-1-matriz-aumentada-y-operaciones-elementales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Eliminación de Gauss y sustitución hacia atrás",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-eliminacion-de-gauss-y-sustitucion-hacia-atras"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cuántas soluciones: única, ninguna o infinitas",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-cuantas-soluciones-unica-ninguna-o-infinitas"
      },
      "sources": [],
      "courseSources": []
@@ -63,15 +129,37 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Sistemas lineales y eliminación gaussiana · Aplicación · 2,5 h",
+     "title": "El determinante y lo que significa",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-sistemas-lineales-y-eliminacion-gaussiana-aplicacion-2-5-h"
+      "fragment": "tema-1-el-determinante-y-lo-que-significa"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La matriz inversa",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-la-matriz-inversa"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Sistemas mal condicionados",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-sistemas-mal-condicionados"
      },
      "sources": [],
      "courseSources": []
@@ -82,15 +170,37 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Determinantes e inversa de una matriz",
+     "title": "Combinaciones lineales e independencia",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-determinantes-e-inversa-de-una-matriz"
+      "fragment": "tema-1-combinaciones-lineales-e-independencia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Rango, espacio columna y espacio nulo",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-rango-espacio-columna-y-espacio-nulo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Bases y coordenadas",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-bases-y-coordenadas"
      },
      "sources": [],
      "courseSources": []
@@ -101,34 +211,37 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Rango, independencia lineal y bases · Integración · 2,5 h",
+     "title": "Autovalores y autovectores",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-rango-independencia-lineal-y-bases-integracion-2-5-h"
+      "fragment": "tema-1-autovalores-y-autovectores"
      },
      "sources": [],
      "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "6",
-   "kind": "current",
-   "title": null,
-   "topicCount": 1,
-   "topics": [
+    },
     {
-     "title": "Autovalores, autovectores y diagonalización",
+     "title": "Diagonalización y potencias de una matriz",
      "status": "actual",
      "current": {
-      "module": "6",
-      "order": 1,
-      "fragment": "tema-1-autovalores-autovectores-y-diagonalizacion"
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-diagonalizacion-y-potencias-de-una-matriz"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Sistemas ẋ = Ax: los autovalores son los polos",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-sistemas-x-ax-los-autovalores-son-los-polos"
      },
      "sources": [],
      "courseSources": []

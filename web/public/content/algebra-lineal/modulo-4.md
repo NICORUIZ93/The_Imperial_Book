@@ -1,45 +1,279 @@
-# Módulo 4: Determinantes e inversa de una matriz
+# Módulo 4: Rango, independencia lineal y bases
 
-**Objetivo:** Determinante 2×2 y 3×3 (expansión por cofactores), interpretación de área/volumen e inversa \(A^{-1}\).
+Este capítulo responde una pregunta que en Control decide si un diseño es posible: **¿cuánta información independiente hay en un conjunto de vectores?** Si tienes tres sensores pero uno es la suma de los otros dos, en realidad tienes dos. Si tu actuador solo puede empujar en direcciones que no alcanzan a todo el estado, nunca podrás llevar el sistema a donde quieres. El **rango** lo mide. Cierra con el **Taller 4**: la prueba de controlabilidad de Ogata, aplicada a tres sistemas.
 
-#### Problema de apertura
-En Control debes calcular la matriz de controlabilidad y verificar si es invertible. ¿Qué prueba rápida lo decide?
+## Aprende construyendo
 
-#### Marco teórico y modelo mental
-El determinante \(\det(A)\) mide el factor de escala de área/volumen de la transformación \(A\). Si \(\det(A) = 0\), la transformación colapsa el espacio a una dimensión menor y **no existe matriz inversa**.
+### Tema 1: Combinaciones lineales e independencia · Intermedio · 45 min
 
-### Tema 1: Determinantes e inversa de una matriz · Aplicación · 2 h
+**Para qué sirve:** saber si unas ecuaciones, sensores o actuadores aportan información nueva o repiten la que ya tienes.
 
-El determinante \(\det(A)\) mide el factor de escala de área/volumen de la transformación \(A\). Si \(\det(A) = 0\), la transformación colapsa el espacio a una dimensión menor y **no existe matriz inversa**.
+**Combinación lineal.** Sumar vectores multiplicados por números: \(c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \dots\). En el Capítulo 1 viste que \(A\mathbf{x}\) es exactamente una combinación lineal de las columnas de \(A\) con pesos \(\mathbf{x}\). Por eso:
 
-#### Procedimiento y ejemplo resuelto paso a paso
+\[
+A\mathbf{x} = \mathbf{b} \text{ tiene solución} \iff \mathbf{b} \text{ es combinación lineal de las columnas de } A
+\]
 
-Para \(A = \begin{pmatrix}4 & 2\\ 1 & 3\end{pmatrix}\): Paso 1: \(\det(A) = 4(3) - 2(1) = 10 \neq 0\) (invertible). Paso 2: \(A^{-1} = \frac{1}{10}\begin{pmatrix}3 & -2\\ -1 & 4\end{pmatrix}\). Paso 3: verifica \(A A^{-1} = I_2\).
+**Independencia lineal.** Unos vectores son **linealmente independientes** si ninguno se puede obtener combinando los otros. Formalmente, si la única forma de lograr \(c_1\mathbf{v}_1 + \dots + c_k\mathbf{v}_k = \mathbf{0}\) es con todos los \(c_i = 0\).
 
-#### Práctica guiada (predice antes de desplegar)
-Si multiplicas una fila de \(A\) por 3, ¿por cuánto cambia \(\det(A)\)?
+**Ejemplo.** ¿Son independientes \((1, 2, 3)\), \((2, 4, 6)\) y \((1, 0, 1)\)? No: el segundo es el doble del primero. Aunque haya tres vectores, solo «apuntan» en dos direcciones distintas.
+
+**Cómo comprobarlo en general:** pon los vectores como columnas (o filas) de una matriz y elimina por Gauss. Si queda un pivote por vector, son independientes; si aparece una fila de ceros, hay dependencia.
+
+**En el plano y en el espacio:** en \(\mathbb{R}^2\) nunca hay más de 2 vectores independientes; en \(\mathbb{R}^3\), nunca más de 3. Dos vectores son dependientes si y solo si son paralelos.
+
+> **Error común:** pensar que vectores «distintos» son independientes. \((1, 2)\) y \((2, 4)\) son distintos pero paralelos: dependientes.
+
+**Comprueba.** ¿Son independientes \((1, 1)\) y \((1, -1)\)? Escribe \((3, 1)\) como combinación de ellos.
 
 <details>
-<summary>Comprobar predicción</summary>
+<summary>Ver solución</summary>
 
-El determinante queda multiplicado por 3 (es multilineal por filas).
+\(\det\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} = -2 \neq 0\): independientes. Resolviendo \(c_1(1, 1) + c_2(1, -1) = (3, 1)\): \(c_1 + c_2 = 3\), \(c_1 - c_2 = 1\) → \(c_1 = 2\), \(c_2 = 1\).
 
 </details>
 
-#### Detecta el error
-Un estudiante calcula \(\det(2A) = 2\det(A)\) para una matriz \(3\times 3\). Corrige usando \(\det(cA) = c^n \det(A) = 2^3 \det(A)\).
+### Tema 2: Rango, espacio columna y espacio nulo · Intermedio · 45 min
 
-### Ejercicios propuestos (con solución paso a paso)
+**Para qué sirve:** el rango es **el** número que mide la información independiente de una matriz, y es la base de las pruebas de controlabilidad y observabilidad.
 
-#### Ejercicio 1 (Nivel 1 · Base)
-Aplica directamente el concepto central de **Determinantes e inversa de una matriz** al caso planteado en la práctica guiada y comprueba tus cálculos.
+**Rango** de \(A\): el número de pivotes tras la eliminación de Gauss. Equivale al número de columnas independientes (y también al de filas independientes, curiosamente siempre coinciden).
+
+**Espacio columna:** todos los \(\mathbf{b}\) que se pueden alcanzar como \(A\mathbf{x}\). Su dimensión es el rango.
+
+**Espacio nulo:** todos los \(\mathbf{x}\) que cumplen \(A\mathbf{x} = \mathbf{0}\): las direcciones que la transformación **aplasta**. En un sistema físico, son combinaciones de entradas que no producen ningún efecto.
+
+**Teorema del rango** (para \(A\) con \(n\) columnas):
+
+\[
+\boxed{\text{rango}(A) + \dim(\text{espacio nulo}) = n}
+\]
+
+Lo que no aporta dimensión a la salida se pierde en el espacio nulo.
+
+**Ejemplo.** \(A = \begin{pmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 1 & 0 & 1 \end{pmatrix}\). La fila 2 es el doble de la 1, así que al eliminar queda una fila de ceros: **rango 2**. Por el teorema, el espacio nulo tiene dimensión \(3 - 2 = 1\). Resolviendo \(A\mathbf{x} = \mathbf{0}\) sale \(\mathbf{x} = t(-1, -1, 1)\). Compruébalo: \(-1 - 2 + 3 = 0\), \(-2 - 4 + 6 = 0\), \(-1 + 0 + 1 = 0\). ✓
+
+**Rango y determinante:** una matriz \(n\times n\) tiene rango completo (\(n\)) si y solo si \(\det A \neq 0\).
+
+> **Error común:** contar las filas que no son cero **antes** de eliminar. El rango se cuenta en la forma escalonada; antes, ninguna fila es cero y parece que todas aportan.
+
+**Comprueba.** ¿Qué rango tiene \(\begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 1 & 3 & 2 \end{pmatrix}\)?
+
+<details>
+<summary>Ver solución</summary>
+
+La fila 3 es la suma de las filas 1 y 2: al eliminar queda una fila de ceros. **Rango 2.**
+
+</details>
+
+### Tema 3: Bases y coordenadas · Intermedio · 35 min
+
+**Para qué sirve:** describir un vector con respecto a los ejes que más te convengan. En Control, elegir bien las variables de estado (la base) simplifica enormemente el sistema; el Capítulo 5 elige la base de los autovectores.
+
+**Base** de un espacio: un conjunto de vectores **independientes** que **generan** todo el espacio (cualquier vector es combinación de ellos). En \(\mathbb{R}^n\), cualquier base tiene exactamente \(n\) vectores.
+
+**Coordenadas** de \(\mathbf{v}\) en una base \(\{\mathbf{b}_1, \mathbf{b}_2\}\): los pesos \(c_1, c_2\) tales que \(\mathbf{v} = c_1\mathbf{b}_1 + c_2\mathbf{b}_2\). Con la base \(\{(1, 1), (1, -1)\}\), el vector \((3, 1)\) tiene coordenadas \((2, 1)\) (lo calculaste en el Tema 1). El vector es el mismo; cambian los números con que lo describes.
+
+**Cambio de base en forma matricial:** si \(P\) tiene los vectores de la base como columnas, entonces \(\mathbf{v} = P\mathbf{c}\) y \(\mathbf{c} = P^{-1}\mathbf{v}\). Como los vectores de una base son independientes, \(P\) siempre tiene inversa.
+
+> **Error común:** creer que cualquier 2 vectores de \(\mathbb{R}^2\) son una base. Deben ser independientes: \((1, 2)\) y \((2, 4)\) no generan el plano, solo una recta.
+
+**Comprueba.** ¿Son \((1, 0, 0)\), \((1, 1, 0)\) y \((1, 1, 1)\) una base de \(\mathbb{R}^3\)?
+
+<details>
+<summary>Ver solución</summary>
+
+Como columnas forman una matriz triangular con diagonal \((1, 1, 1)\): \(\det = 1 \neq 0\). Son independientes y son 3: **sí, son una base**.
+
+</details>
+
+## Taller 4: ¿Es controlable este sistema?
+
+> **Qué vas a resolver:** un sistema en variables de estado \(\dot{\mathbf{x}} = A\mathbf{x} + B\mathbf{u}\) es **controlable** si con la entrada \(\mathbf{u}\) puedes llevar el estado a cualquier valor. Ogata da una prueba que es puro álgebra lineal: calcular el rango de una matriz. La vas a aplicar a tres sistemas, a mano y con NumPy.
+> **Tiempo:** 60 min · **Probado con:** Python 3 y NumPy 2. Las salidas son reales.
+
+[Laboratorio interactivo: vectores independientes y rango (Pestaña 4)](/visuals/temas/ingenieria/algebra-lineal-lab.html#rango)
+
+### Paso 0. La prueba de controlabilidad
+
+Para un sistema con \(n\) estados, se arma la **matriz de controlabilidad** poniendo lado a lado \(B\), \(AB\), \(A^2B\), …, \(A^{n-1}B\):
+
+\[
+\mathcal{C} = \begin{bmatrix} B & AB & A^2B & \cdots & A^{n-1}B \end{bmatrix}
+\]
+
+\[
+\boxed{\text{El sistema es controlable} \iff \text{rango}(\mathcal{C}) = n}
+\]
+
+**Por qué tiene sentido:** \(B\) es la dirección en que la entrada empuja directamente al estado; \(AB\) es hacia dónde lleva el sistema ese empujón un instante después; \(A^2B\), después de eso. Si todas esas direcciones juntas generan el espacio completo (rango \(n\)), puedes alcanzar cualquier estado. Si no, hay direcciones a las que la entrada nunca llega.
+
+### Paso 1. Un motor de corriente continua (a mano)
+
+\[
+A = \begin{pmatrix} 0 & 1 \\ -2 & -3 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 1 \end{pmatrix}
+\]
+
+(Estados: posición y velocidad; la entrada es la tensión que acelera).
+
+1. \(AB = \begin{pmatrix} 0\cdot 0 + 1\cdot 1 \\ -2\cdot 0 - 3\cdot 1 \end{pmatrix} = \begin{pmatrix} 1 \\ -3 \end{pmatrix}\).
+2. \(\mathcal{C} = \begin{pmatrix} 0 & 1 \\ 1 & -3 \end{pmatrix}\).
+3. \(\det\mathcal{C} = 0 - 1 = -1 \neq 0\): rango 2 = \(n\). **Controlable.**
+
+La entrada empuja la velocidad, y la velocidad cambia la posición: llegas a las dos.
+
+### Paso 2. Dos tanques sin conexión (a mano)
+
+\[
+A = \begin{pmatrix} -1 & 0 \\ 0 & -2 \end{pmatrix}, \qquad B = \begin{pmatrix} 1 \\ 0 \end{pmatrix}
+\]
+
+(Dos tanques que se vacían solos; la bomba solo llena el primero y los tanques no están conectados).
+
+1. \(AB = \begin{pmatrix} -1 \\ 0 \end{pmatrix}\).
+2. \(\mathcal{C} = \begin{pmatrix} 1 & -1 \\ 0 & 0 \end{pmatrix}\): la segunda fila es cero.
+3. Rango 1 < 2. **No controlable.**
+
+La lectura física es inmediata: la bomba no tiene ninguna forma de cambiar el nivel del segundo tanque. El álgebra lo detecta sin dibujar el sistema. Ningún controlador, por bueno que sea, lo resolverá: hay que **rediseñar la planta** (conectar los tanques o poner otra bomba).
+
+### Paso 3. Un sistema de tercer orden (a mano)
+
+\[
+A = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ -6 & -11 & -6 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}
+\]
+
+1. \(AB = \) tercera columna de \(A\) \(= (0, 1, -6)\).
+2. \(A^2B = A(AB) = (1,\ -6,\ 0 - 11 + 36) = (1, -6, 25)\).
+3. \(\mathcal{C} = \begin{pmatrix} 0 & 0 & 1 \\ 0 & 1 & -6 \\ 1 & -6 & 25 \end{pmatrix}\). Es «triangular invertida» con unos en la antidiagonal: \(\det = -1 \neq 0\). Rango 3. **Controlable.**
+
+Esta forma de \(A\) (la llamada forma canónica controlable) sale directamente del polinomio \(s^3 + 6s^2 + 11s + 6\), y siempre es controlable.
+
+### Paso 4. Comprueba con NumPy
+
+**Archivo:** `taller4.py`
+
+```python
+import numpy as np
+
+def controlabilidad(A, B):
+    n = A.shape[0]
+    columnas = [B]
+    for _ in range(n - 1):
+        columnas.append(A @ columnas[-1])
+    return np.hstack(columnas)
+
+casos = {
+    "motor (2 estados)": (np.array([[0.0, 1.0], [-2.0, -3.0]]), np.array([[0.0], [1.0]])),
+    "dos tanques sin conexión": (np.array([[-1.0, 0.0], [0.0, -2.0]]), np.array([[1.0], [0.0]])),
+    "tercer orden": (np.array([[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [-6.0, -11.0, -6.0]]), np.array([[0.0], [0.0], [1.0]])),
+}
+for nombre, (A, B) in casos.items():
+    C = controlabilidad(A, B)
+    r = np.linalg.matrix_rank(C)
+    n = A.shape[0]
+    print(f"{nombre}: rango {r} de {n} ->", "CONTROLABLE" if r == n else "NO controlable")
+    print(C)
+```
+
+```bash
+python3 taller4.py
+```
+
+**Salida real:**
+```text
+motor (2 estados): rango 2 de 2 -> CONTROLABLE
+[[ 0.  1.]
+ [ 1. -3.]]
+dos tanques sin conexión: rango 1 de 2 -> NO controlable
+[[ 1. -1.]
+ [ 0.  0.]]
+tercer orden: rango 3 de 3 -> CONTROLABLE
+[[ 0.  0.  1.]
+ [ 0.  1. -6.]
+ [ 1. -6. 25.]]
+```
+
+`np.hstack` pega columnas lado a lado; `matrix_rank` cuenta las direcciones independientes (con una tolerancia para el redondeo). Las tres matrices coinciden con las que calculaste.
+
+### Paso 5. Arregla el sistema no controlable
+
+Conecta los tanques: ahora el primero alimenta al segundo, y \(A = \begin{pmatrix} -1 & 0 \\ 1 & -2 \end{pmatrix}\). Repite el Paso 2: \(AB = (-1, 1)\), \(\mathcal{C} = \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}\), \(\det = 1\). **Ahora sí es controlable**: un solo número en la matriz (la conexión) cambió la conclusión.
+
+### Si algo falla
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| \(AB = (0, -2)\) en el Paso 1 | Multiplicaste por la primera columna de \(B\) mal, o calculaste \(BA\) | \(AB\) es la matriz por el vector: fila por columna. |
+| \(\mathcal{C}\) sale \(2\times 1\) | Pusiste \(B\) y \(AB\) uno debajo del otro | Van **lado a lado** como columnas. |
+| `matrix_rank` da 2 en los tanques | Copiaste mal \(A\) o \(B\) | Comprueba que \(B = [[1],[0]]\) y que \(A\) no tiene términos cruzados. |
+| `ValueError` en `hstack` | `B` es un vector plano `[0, 1]` | Escríbelo como columna: `np.array([[0.0], [1.0]])`. |
+
+### Retos para afianzar
+
+1. En el motor, cambia la entrada a \(B = (1, 0)^T\) (empujar la posición directamente). ¿Sigue siendo controlable?
+2. Con \(A = \begin{pmatrix} -1 & 0 \\ 0 & -1 \end{pmatrix}\) (dos tanques **idénticos** sin conexión) y \(B = (1, 1)^T\) (la bomba llena los dos a la vez), ¿es controlable? Interpreta.
+3. La prueba dual, de **observabilidad**, usa \(\mathcal{O} = \begin{bmatrix} C \\ CA \\ \vdots \end{bmatrix}\) con la matriz de medida \(C\). Si en los dos tanques solo mides el nivel del primero, \(C = (1\ \ 0)\), ¿puedes saber el nivel del segundo?
+
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+¿Son independientes \((2, -1)\) y \((-4, 2)\)?
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En álgebra lineal, los sistemas \(Ax = b\), bases y transformaciones se resuelven mediante reducción gaussiana, determinantes o ecuación característica \(\det(A - \lambda I) = 0\) conservando la independencia lineal.
-- **Paso 1 · Planteamiento y cálculo:** **Resultado:** El determinante queda multiplicado por 3 (es multilineal por filas).
-- **Comprobación:** Sustituye la solución en \(Ax = b\) o verifica \(A v = \lambda v\) e independencia lineal.
+\((-4, 2) = -2(2, -1)\): son paralelos, **dependientes**. También: \(\det\begin{pmatrix} 2 & -4 \\ -1 & 2 \end{pmatrix} = 4 - 4 = 0\).
 
 </details>
 
+#### Ejercicio 2 (Nivel 1 · Básico)
+¿Cuál es el rango de \(\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}\)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(\det = 4 - 6 = -2 \neq 0\): **rango 2** (completo).
+
+</details>
+
+#### Ejercicio 3 (Nivel 2 · Intermedio)
+Halla el espacio nulo de \(\begin{pmatrix} 1 & -2 \\ -3 & 6 \end{pmatrix}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. \(F_2 \leftarrow F_2 + 3F_1\): fila de ceros. Queda \(x - 2y = 0\).
+2. \(x = 2y\): el espacio nulo es \(\mathbf{t(2, 1)}\). Comprueba: \((2 - 2, -6 + 6) = (0, 0)\). ✓
+
+</details>
+
+#### Ejercicio 4 (Nivel 2 · Intermedio)
+Escribe \((5, 1)\) en la base \(\{(1, 1), (1, -1)\}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+\(c_1 + c_2 = 5\), \(c_1 - c_2 = 1\) → \(\mathbf{c_1 = 3,\ c_2 = 2}\). Comprueba: \(3(1, 1) + 2(1, -1) = (5, 1)\). ✓
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Avanzado)
+¿Es controlable \(A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}\), \(B = \begin{pmatrix} 0 \\ 1 \end{pmatrix}\) (un doble integrador: una masa que empujas)?
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. \(AB = (1, 0)\).
+2. \(\mathcal{C} = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}\), \(\det = -1\). **Controlable**: empujando puedes llevar la masa a cualquier posición con cualquier velocidad.
+
+</details>
+
+#### Ejercicio 6 (Nivel 3 · Avanzado)
+Detecta el error: «Tengo 3 vectores en \(\mathbb{R}^3\), así que forman una base».
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+Además de ser 3, deben ser independientes. \((1, 2, 3)\), \((2, 4, 6)\), \((1, 0, 1)\) son 3 vectores de \(\mathbb{R}^3\) pero tienen rango 2: generan solo un plano, **no son base**.
+
+</details>
