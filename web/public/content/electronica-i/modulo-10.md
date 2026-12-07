@@ -6,21 +6,8 @@
 - Deducir las ecuaciones temporales de un op-amp integrador y derivador.
 - Deducir la ley de control de un **controlador analógico PI** con op-amps (puente directo a Ogata).
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Aplicaciones del op-amp: integrador, derivador, filtros activos y controladores analógicos**.
-
-**Ficha conceptual (las 5 preguntas clave para Aplicaciones del op-amp: integrador, derivador, filtros activos y controladores analógicos):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Circuitos activos con Op-Amp que combinan capacitores y realimentación para integrar, derivar, filtrar o comparar señales. |
-| **Para qué sirve** | Implementar controladores analógicos PI, filtros activos pasa-bajas, comparadores con histéresis (Schmitt Trigger) y reguladores de precisión. |
-| **De dónde sale** | De aplicar LKC en el nodo virtual \(v_- = v_+\) sustituyendo \(i_C = C\,dv_C/dt\) o impedancias \(Z_C(j\omega) = \frac{1}{j\omega C}\). |
-| **Por qué se aplica aquí** | Porque traduce operaciones matemáticas (integral, derivada, suma ponderada) directamente a hardware analógico real. |
-| **Cómo se comprueba** | Verificando LKC en \(v_-\) (o el divisor positivo en Schmitt Trigger), límites de saturación (\(\pm V_{\text{sat}}\)) y consistencia de unidades. |
-
 
 ### Tema 1: Integrador, derivador y controlador PI con op-amps · Integración · 40 min
 
@@ -52,9 +39,7 @@ Un integrador ideal con \(R_1 = 10\,\text{k}\Omega\) y \(C = 10\,\mu\text{F}\) p
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un integrador ideal con \(R_1 = 10\,\text{k}\Omega\) y \(C = 10\,\mu\text{F}\) parte de \(v_o(0)=0\) y recibe \(v_i = 2\,\text{V}\) DC. **TE PIDEN:** Halla \(v_o(t)\) y su valor en \(t = 0.5\,\text{s}\).
 - **Regla aplicada y por qué (teoría):** En un integrador inversor con realimentación negativa, la tierra virtual (\(v_- = 0\)) obliga a que la corriente de entrada \(i_1 = v_i/R_1\) cargue linealmente al capacitor de realimentación \(C\): \(v_o(t) = -\frac{1}{R_1 C}\int_0^t v_i(\tau)\,d\tau + v_o(0)\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(v_o(t) = -\frac{1}{(10^4)(10^{-5})}\int_0^t 2\,d\tau = \mathbf{-20 t\,\text{V}}\).
 - **Paso 3 · Despeje y cálculo:** En \(0.5\,\text{s}\): \(\mathbf{-10\,\text{V}}\).
 - **Comprobación:** Derivando la salida, \(-C\frac{dv_o}{dt} = -(10^{-5})(-20) = +0.2\,\text{mA}\), que iguala exactamente a \(i_1 = \frac{2\,\text{V}}{10\,\text{k}\Omega} = 0.2\,\text{mA}\) (y \(|-10\,\text{V}| < V_{\text{sat}}\)).
@@ -70,9 +55,7 @@ En la figura, \(R_1 = 10\,\text{k}\Omega, R_f = 50\,\text{k}\Omega, C_f = 20\,\m
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En la figura, \(R_1 = 10\,\text{k}\Omega, R_f = 50\,\text{k}\Omega, C_f = 20\,\mu\text{F}\). **TE PIDEN:** Calcula la ganancia proporcional \(K_p = R_f/R_1\) y la ganancia integral \(K_i = 1/(R_1 C_f)\).
 - **Regla aplicada y por qué (teoría):** Al colocar \(R_f\) y \(C_f\) en serie en la realimentación negativa de un Op-Amp inversor, la tensión de salida suma la caída resistiva (acción proporcional \(K_p = R_f/R_1\)) y la carga acumulada en \(C_f\) (acción integral \(K_i = \frac{1}{R_1 C_f}\)).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(K_p = 50/10 = \mathbf{5}\), \(K_i = \frac{1}{(10^4)(20\times 10^{-6})} = \mathbf{5\,\text{s}^{-1}}\).
 - **Comprobación:** Verifica que \(K_p\) es adimensional (\(\Omega/\Omega\)) y \(K_i\) tiene unidades de \(\text{s}^{-1}\) (\((\Omega\cdot\text{F})^{-1}\)) para que \(K_i \int e\,dt\) tenga unidades de voltios.
 
@@ -87,9 +70,7 @@ Un comparador sin realimentación negativa satura en \(\pm 12\,\text{V}\). Con r
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un comparador sin realimentación negativa satura en \(\pm 12\,\text{V}\). Con realimentación positiva por divisor \(R_1 = 10\,\text{k}\Omega, R_2 = 20\,\text{k}\Omega\) a \(v_+\), **TE PIDEN:** halla los umbrales de conmutación \(\pm V_{\text{umbral}}\).
 - **Regla aplicada y por qué (teoría):** Con realimentación **positiva**, el Op-Amp no opera en zona lineal (\(v_+ \neq v_-\)), sino saturado en \(+V_{\text{sat}}\) o \(-V_{\text{sat}}\). El divisor resistivo en \(v_+\) fija el umbral \(V_{\text{umbral}} = V_{\text{sat}}\frac{R_1}{R_1 + R_2}\) donde \(v_+\) y \(v_-\) se cruzan y la salida conmuta bruscamente.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(V_{\text{umbral}} = \pm 12\cdot\frac{10}{10+20} = \mathbf{\pm 4\,\text{V}}\).
 - **Comprobación:** Si la salida está en \(+12\,\text{V}\), \(v_+ = +4\,\text{V}\); la salida solo conmutará a \(-12\,\text{V}\) cuando la entrada en \(v_-\) supere \(+4\,\text{V}\), creando histéresis de \(8\,\text{V}\) de ancho.
 
@@ -104,9 +85,7 @@ Un inversor con \(R_1 = 10\,\text{k}\Omega\) y paralelo \(R_f = 100\,\text{k}\Om
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un inversor con \(R_1 = 10\,\text{k}\Omega\) y paralelo \(R_f = 100\,\text{k}\Omega \parallel C_f = 10\,\text{nF}\). **TE PIDEN:** Halla la ganancia DC en dB y su frecuencia de corte \(f_c\).
 - **Regla aplicada y por qué (teoría):** Con realimentación negativa, el Op-Amp ideal cumple dos reglas físicas: no entra corriente por sus entradas (\(i_+ = i_- = 0\)) y las iguala en tensión (\(v_+ = v_-\), cortocircuito virtual). En Op-Amp reales se añaden límites de rieles (\(\pm V_{CC}\)), ancho de banda (\(f_c = \text{GBWP}/|A_v|\)) y Slew Rate.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** Ganancia DC \(= -10 \implies \mathbf{20\,\text{dB}}\). \(\omega_c = \frac{1}{R_f C_f} = 1000\,\text{rad/s} \implies f_c \approx \mathbf{159.2\,\text{Hz}}\).
 - **Comprobación:** Comprueba \(|V_o| < V_{\text{sat}}\) (sin recorte contra rieles) y la LKC en el nodo inversor.
 
@@ -121,9 +100,7 @@ Un op-amp no inversor tiene referencia Zener \(V_Z = 5.0\,\text{V}\) en \(v_+\),
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un op-amp no inversor tiene referencia Zener \(V_Z = 5.0\,\text{V}\) en \(v_+\), realimentación desde el emisor de un BJT de paso con \(R_a = 10\,\text{k}\Omega\) (a tierra) y \(R_b = 14\,\text{k}\Omega\) (a salida). **TE PIDEN:** Halla \(V_o\).
 - **Regla aplicada y por qué (teoría):** El Op-Amp en configuración no inversora con el BJT de paso dentro del lazo de realimentación negativa fuerza \(v_- = v_+ = V_Z = 5.0\,\text{V}\) en el divisor de salida \(R_a, R_b\) (compensando automáticamente la caída \(V_{BE}\) del BJT). Así, \(V_o = V_Z(1 + R_b/R_a)\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(V_o = V_Z(1 + R_b/R_a) = 5(1 + 1.4) = \mathbf{12\,\text{V}}\).
 - **Comprobación:** El divisor de salida entrega \(v_- = 12\,\text{V} \cdot \frac{10}{10+14} = 5.0\,\text{V} = V_Z\), confirmando el equilibrio del lazo de regulación.
 
@@ -138,9 +115,7 @@ Si ponemos \(C\) en la entrada y \(R_f\) en la realimentación, deduce la ecuaci
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Si ponemos \(C\) en la entrada y \(R_f\) en la realimentación, deduce la ecuación de salida \(v_o(t)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Por tierra virtual (\(v_- = v_+ = 0\,\text{V}\)) e \(i_- = 0\), toda la corriente del capacitor de entrada \(i_C = C\frac{dv_i}{dt}\) fluye obligatoriamente por la resistencia de realimentación \(R_f\) hacia la salida (\(i_f = -v_o/R_f\)).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(i_C = C\frac{dv_i}{dt} = -\frac{v_o}{R_f} \implies \mathbf{v_o(t) = -R_f C\frac{dv_i}{dt}}\).
 - **Comprobación:** Verifica las unidades (\(\Omega\cdot\text{F}\cdot(\text{V/s}) = \text{s}\cdot(\text{V/s}) = \text{V}\)) y que si \(v_i\) es constante (\(dv_i/dt = 0\)), el capacitor bloquea DC y \(v_o = 0\,\text{V}\).
 
@@ -158,14 +133,6 @@ Integra el error acumulado en el tiempo.
 
 #### Detecta el error
 Un compañero usó un integrador ideal sin resistencia de realimentación en DC ante un pequeño offset de entrada. Explica por qué satura.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 22](/curso/electronica-i/9).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 24](/curso/diseno-digital/2).
 
 ## Resumen de fórmulas
 Integrador: \(v_o = -\frac{1}{RC}\int v_i\,dt\); Controlador PI: \(K_p = R_f/R_1,\; K_i = 1/(R_1 C_f)\).

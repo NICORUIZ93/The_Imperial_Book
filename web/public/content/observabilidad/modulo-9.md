@@ -1,25 +1,6 @@
 # Módulo 9: Proyecto final master Observabilidad: auditoría integral de aurora-obs
 
-**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Proyecto final master Observabilidad: auditoría integral de aurora-obs**, comprobando su comportamiento con pruebas reproducibles.
-
 ## Aprende construyendo
-
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **Ensamblar y ejecutar la verificación integral de los 3 pilares en aurora-obs**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Proyecto final master Observabilidad: auditoría integral de aurora-obs**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-Monitorear dice si algo está caído; **observar** permite explicar *por qué* ocurre un comportamiento inédito combinando los tres pilares: **métricas** (agregados numéricos y percentiles p95/p99), **logs estructurados** (eventos discretos con contexto JSON) y **trazas distribuidas** (recorrido completo de una petición). En este módulo aplicas exactamente ese principio al trabajar con **Proyecto final master Observabilidad: auditoría integral de aurora-obs**.
-
-**Ficha conceptual (las 5 preguntas clave para Proyecto final master Observabilidad: auditoría integral de aurora-obs):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Proyecto final master Observabilidad: auditoría integral de aurora-obs** dentro de `observabilidad`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Proyecto final master Observabilidad: auditoría integral de aurora-obs** en proyectos de observabilidad. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `observabilidad`. |
-| **Por qué se aplica aquí** | Porque dominar **Proyecto final master Observabilidad: auditoría integral de aurora-obs** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Proyecto final master Observabilidad: auditoría integral de aurora-obs**. |
-
 
 ### Tema 1: Ensamblar y ejecutar la verificación integral de los 3 pilares en aurora-obs · Avanzado · 40 min
 
@@ -240,76 +221,6 @@ Curso Observabilidad Master completado
 
 </details>
 
-#### Práctica guiada (predice antes de ejecutar)
-Antes de abrir la respuesta o correr el comando/código de **Ensamblar y ejecutar la verificación integral de los 3 pilares en aurora-obs**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
-
-<details>
-<summary>Comprobar criterio de predicción</summary>
-
-Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Proyecto final master Observabilidad: auditoría integral de aurora-obs** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
-
-</details>
-
 #### Detecta el error
 Un dashboard muestra solo el promedio de latencia (p50 = 40 ms) y oculta que el 5% más lento (p95/p99) tarda 6 segundos por bloqueos de BD.
 
-#### Procedimiento recomendado antes de programar (Proyecto final master Observabilidad: auditoría integral de aurora-obs)
-
-- **Paso 1 — Modela primero la entrada, el estado y la salida esperada:** Antes de escribir código o comandos, anota qué datos entran, qué invariante debe cumplirse y qué error/caso borde debes evitar.
-- **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
-- **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
-
-## Ejercicios propuestos (con solución paso a paso)
-
-#### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Proyecto final master Observabilidad: auditoría integral de aurora-obs** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Proyecto final master Observabilidad: auditoría integral de aurora-obs** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** La observabilidad correlaciona métricas (series temporales agregadas para SLIs/SLOs), logs estructurados (JSON con `trace_id`) y trazas distribuidas para localizar cuellos de botella en microservicios.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Verifica que la métrica o traza aparezca etiquetada correctamente sin explosión de cardinalidad.
-
-</details>
-
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto final master Observabilidad: auditoría integral de aurora-obs** y corrígelo con una validación explícita.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Proyecto final master Observabilidad: auditoría integral de aurora-obs** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** La observabilidad correlaciona métricas (series temporales agregadas para SLIs/SLOs), logs estructurados (JSON con `trace_id`) y trazas distribuidas para localizar cuellos de botella en microservicios.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Verifica que la métrica o traza aparezca etiquetada correctamente sin explosión de cardinalidad.
-
-</details>
-
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Proyecto final master Observabilidad: auditoría integral de aurora-obs** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Proyecto final master Observabilidad: auditoría integral de aurora-obs** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** La observabilidad correlaciona métricas (series temporales agregadas para SLIs/SLOs), logs estructurados (JSON con `trace_id`) y trazas distribuidas para localizar cuellos de botella en microservicios.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Verifica que la métrica o traza aparezca etiquetada correctamente sin explosión de cardinalidad.
-
-</details>
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 8](/curso/observabilidad/8) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Completaste todos los módulos de **observabilidad**.

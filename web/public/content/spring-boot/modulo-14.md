@@ -1,25 +1,6 @@
 # Módulo 14: Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC
 
-**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**, comprobando su comportamiento con pruebas reproducibles.
-
 ## Aprende construyendo
-
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **Mono, Flux, operadores reactivos y la regla de oro de no bloquear**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-Spring Boot construye un **Contenedor de Inversión de Control (IoC)** que instancia y conecta tus *beans* mediante inyección de dependencias, envueltos por proxies dinámicos (AOP) para manejar transacciones (`@Transactional`), seguridad y persistencia JPA. Entender el ciclo de vida del bean, la frontera transaccional y la separación Controlador → Servicio → Repositorio evita fugas y acoplamiento. En este módulo aplicas exactamente ese principio al trabajar con **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**.
-
-**Ficha conceptual (las 5 preguntas clave para Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** dentro de `spring-boot`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** en proyectos de spring boot. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `spring-boot`. |
-| **Por qué se aplica aquí** | Porque dominar **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC**. |
-
 
 ### Tema 1: Mono, Flux, operadores reactivos y la regla de oro de no bloquear · Avanzado · 50 min
 
@@ -301,49 +282,17 @@ CotizadorReactivoTest > devuelveRespaldoCuandoFallaElRemoto() PASSED
 
 </details>
 
-#### Práctica guiada (predice antes de ejecutar)
-Antes de abrir la respuesta o correr el comando/código de **Mono, Flux, operadores reactivos y la regla de oro de no bloquear**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
-
-<details>
-<summary>Comprobar criterio de predicción</summary>
-
-Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
-
-</details>
-
 #### Detecta el error
 Un `@RestController` recibe un DTO sin `@Valid` y guarda registros con campos vacíos en base de datos. ¿Qué anotación activa la validación automática?
 
-#### Procedimiento recomendado antes de programar (Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC)
-
-- **Paso 1 — Modela primero la entrada, el estado y la salida esperada:** Antes de escribir código o comandos, anota qué datos entran, qué invariante debe cumplirse y qué error/caso borde debes evitar.
-- **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
-- **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
-
 ## Ejercicios propuestos (con solución paso a paso)
 
-#### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** La programación reactiva con WebFlux y Reactor exige encadenar `Mono`/`Flux` de forma no bloqueante, evitando `.block()` y drivers JDBC síncronos dentro del event loop de Netty.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta `./gradlew test --tests com.aurora.api.reactivo.CotizadorReactivoTest` y valida que termina con código de salida `0`.
-3. Modifica el timeout o el valor de respaldo y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Verifica con `StepVerifier` que el `Mono` emite el valor esperado y completa con `.verifyComplete()`.
-
-</details>
-
-#### Ejercicio 2 (Nivel 2 · Intermedio)
+#### Ejercicio 1 (Nivel 2 · Intermedio)
 Provoca de forma controlada un caso de error o entrada límite relacionado con **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** y corrígelo con una validación explícita.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
 - **Regla aplicada y por qué (teoría):** Toda secuencia reactiva debe manejar errores con `.onErrorResume(...)` o `.timeout(...)` antes de que rompan la suscripción aguas arriba.
 - **Paso 1 · Desarrollo paso a paso:** 1. Simula un `Mono.error(...)` o un retraso mayor al timeout configurado.
 2. Verifica que `.onErrorResume(...)` entrega el valor de respaldo sin bloquear hilos.
@@ -352,25 +301,3 @@ Provoca de forma controlada un caso de error o entrada límite relacionado con *
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Las pruebas reactivas usan `StepVerifier` y terminan siempre con `.verifyComplete()` o `.verifyError(...)` para garantizar la suscripción real.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida (`Flux` o `Mono`) y su secuencia exacta esperada.
-2. Escribe aserciones `expectNext(...)` y `verifyComplete()` en JUnit.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Ejecuta `./gradlew test` verificando que el test reactivo falle si cambias el valor esperado.
-
-</details>
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 13](/curso/spring-boot/13) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 15](/curso/spring-boot/15).

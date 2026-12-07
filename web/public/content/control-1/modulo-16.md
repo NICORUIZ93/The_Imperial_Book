@@ -10,7 +10,6 @@ En laboratorio no tienes las ecuaciones del motor, pero puedes inyectar senoides
 #### Marco teórico y modelo mental
 La respuesta en frecuencia evalúa \(G(s)\) sobre el eje imaginario \(s=j\omega\), expresando la magnitud en decibeles (\(20\log_{10}|G(j\omega)|\)) y la fase en grados sobre una escala logarítmica de frecuencia. El diagrama de Bode permite sumar factores elementales y leer directamente la estabilidad relativa mediante el margen de fase (MF) y el margen de ganancia (MG).
 
-
 ### Tema 1: Qué es la respuesta en frecuencia
 
 Si a un sistema LTI estable se le aplica \(u(t)=A\sin\omega t\), en régimen la salida es otra senoidal de la misma frecuencia:
@@ -80,8 +79,6 @@ Convierte a dB: \(|G|=2\), \(0.5\), \(1000\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Convierte a dB: \(|G|=2\), \(0.5\), \(1000\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 20\log2 &= 6.02\,\text{dB} \\
@@ -100,8 +97,6 @@ Convierte a dB: \(|G|=2\), \(0.5\), \(1000\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué pendiente tiene \(1/s^2\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \(-40\) dB/dec (\(-20\) por cada integrador) y fase \(-180^\circ\).
 - **Comprobación:** Al multiplicar \(\omega\) por 10, \(|1/(j\omega)^2| = 1/\omega^2\) cae en factor 100, es decir, \(20\log_{10}(1/100) = -40\,\text{dB}\). \(\checkmark\)
 
@@ -155,7 +150,6 @@ Para \(L(s)=\dfrac{4}{s(s+2)}\), halla \(\omega_{gc}\) y el margen de fase.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para \(L(s)=\dfrac{4}{s(s+2)}\), **TE PIDEN:** halla \(\omega_{gc}\) y el margen de fase.
 - **Regla aplicada y por qué (teoría):** Definición de frecuencia de cruce de ganancia \(|L(j\omega_{gc})|=1\) y margen de fase \(\text{MF}=180^\circ+\angle L(j\omega_{gc})\).
 - **Desarrollo paso a paso:**
 \[
@@ -178,7 +172,6 @@ Este lazo tiene \(\zeta=0.5\) (\(\omega_n=2\)). Se cumple la regla \(\text{MF}\a
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué significa un margen de fase de \(0^\circ\)? ¿Y uno negativo? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Interpretación del margen de fase \(\text{MF} = 180^\circ + \angle L(j\omega_{gc})\) respecto al punto crítico \(-1\) (\(1\angle -180^\circ\)).
 - **Paso 1 · Planteamiento:** MF \(=0^\circ\): la fase ya está en \(-180^\circ\) cuando la ganancia es 1; el lazo está en el límite de estabilidad (oscila).
 - **Paso 2 · Despeje y cálculo:** MF negativo: la fase pasó de \(-180^\circ\) con ganancia mayor que 1; para plantas de fase mínima en lazo abierto estable, el lazo cerrado es inestable.
@@ -210,10 +203,3 @@ Es una estimación para segundo orden; con retardos o polos adicionales, el sobr
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 10.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 15](/curso/control-1/15) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 17](/curso/control-1/17).

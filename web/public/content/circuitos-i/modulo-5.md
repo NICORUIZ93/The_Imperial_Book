@@ -6,22 +6,6 @@
 - Justificar LKC desde la conservación de la carga y LKV desde la conservación de la energía.
 - Aplicar LKC y LKV con convenio de signos consistente en cualquier red.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
-#### Marco teórico y modelo mental
-Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Leyes de Kirchhoff**.
-
-**Ficha conceptual (las 5 preguntas clave para Leyes de Kirchhoff):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Relación física entre voltaje, corriente, resistencia y potencia en redes de corriente continua. |
-| **Para qué sirve** | Calcular corrientes, caídas de tensión y potencias en cualquier circuito lineal DC. |
-| **De dónde sale** | De las leyes de conservación de carga (LKC) y energía (LKV) junto a la Ley de Ohm. |
-| **Por qué se aplica aquí** | Porque todo diseño electrónico o de control parte de polarizar y alimentar correctamente redes DC. |
-| **Cómo se comprueba** | Verificando que en cada nodo \(\sum I = 0\) y en la red completa \(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\). |
-
-
 ### Tema 1: Ley de corrientes (LKC) desde la conservación de la carga · Básico · 25 min
 
 #### Problema de apertura
@@ -38,10 +22,8 @@ Un nodo es un punto de unión sin capacidad de almacenar carga. Por conservació
 En un circuito con nodo de referencia en tierra (\(0\,\text{V}\)), nodo \(V_1\) conectado a una fuente de corriente entrante de \(3\,\text{A}\), una resistencia \(R_1 = 4\,\Omega\) a tierra y una resistencia \(R_2 = 6\,\Omega\) hacia el nodo \(V_2\) (conectado a tierra mediante \(R_3 = 6\,\Omega\)):
 
 - **Paso 1 — Elige referencia y asigna tensiones de nodo:** Toma el nodo inferior como referencia (\(0\,\text{V}\)) y define \(V_1, V_2\).
-- **Paso 2 — Plantea LKC en cada nodo no referido (corrientes salientes = entrantes):**
   - Nodo 1: \(\frac{V_1}{4} + \frac{V_1 - V_2}{6} = 3 \implies 5V_1 - 2V_2 = 36\)
   - Nodo 2: \(\frac{V_2 - V_1}{6} + \frac{V_2}{6} = 0 \implies -V_1 + 2V_2 = 0 \implies V_1 = 2V_2\)
-- **Paso 3 — Resuelve el sistema y verifica:**
   Sustituyendo \(V_1 = 2V_2\): \(5(2V_2) - 2V_2 = 36 \implies 8V_2 = 36 \implies \mathbf{V_2 = 4.5\,\text{V}},\; \mathbf{V_1 = 9\,\text{V}}\).
   Comprobación en nodo 1: \(9/4 + (9-4.5)/6 = 2.25 + 0.75 = 3\,\text{A}\).
 
@@ -70,10 +52,7 @@ En el nodo \(A\), entra \(I_1 = 5\,\text{A}\) desde la izquierda y salen \(I_2 =
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el nodo \(A\), entra \(I_1 = 5\,\text{A}\) desde la izquierda y salen \(I_2 = 2\,\text{A}\) hacia abajo. **TE PIDEN:** ¿Cuánto vale \(I_3\) saliendo hacia la derecha?
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** Por LKC (\(\sum I_{\text{entran}} = \sum I_{\text{salen}}\)): \(5 = 2 + I_3 \implies \mathbf{I_3 = 3\,\text{A}}\).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -86,10 +65,7 @@ Recorriendo el lazo en sentido horario: fuente \(12\,\text{V}\) (de \(-\) a \(+\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Recorriendo el lazo en sentido horario: fuente \(12\,\text{V}\) (de \(-\) a \(+\)), caída \(V_1 = 4\,\text{V}\), caída \(V_2\) y fuente opuesta de \(3\,\text{V}\) (de \(+\) a \(-\)). **TE PIDEN:** Halla \(V_2\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** LKV: \(+12 - 4 - V_2 - 3 = 0 \implies \mathbf{V_2 = 5\,\text{V}}\).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -102,10 +78,7 @@ Al nodo \(A\) entran \(3\,\text{A}\) y \(I_x\), y salen \(4\,\text{A}\) y \(1.5\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Al nodo \(A\) entran \(3\,\text{A}\) y \(I_x\), y salen \(4\,\text{A}\) y \(1.5\,\text{A}\). **TE PIDEN:** Halla \(I_x\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(3 + I_x = 4 + 1.5 \implies \mathbf{I_x = 2.5\,\text{A}}\).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -118,13 +91,9 @@ Resuelve el circuito de dos lazos del Tema 3 (\(12\,\text{V}, 2\,\Omega, 4\,\Ome
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el circuito de dos lazos del Tema 3 (\(12\,\text{V}, 2\,\Omega, 4\,\Omega, 2\,\Omega, 4\,\text{V}\)) para hallar \(V_A\), \(I_1, I_2, I_3\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Por LKC en \(A\): \(\frac{12 - V_A}{2} = \frac{V_A}{4} + \frac{V_A - 4}{2}\).
 - **Paso 3 · Despeje y cálculo:** Multiplicamos por 4: \(24 - 2V_A = V_A + 2V_A - 8 \implies 5V_A = 32 \implies \mathbf{V_A = 6.4\,\text{V}}\).
 Corrientes: \(I_1 = 2.8\,\text{A},\; I_2 = 1.6\,\text{A},\; I_3 = 1.2\,\text{A}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -137,10 +106,7 @@ En el lazo, una fuente de \(10\,\text{V}\) alimenta \(2\,\Omega\), \(3\,\Omega\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el lazo, una fuente de \(10\,\text{V}\) alimenta \(2\,\Omega\), \(3\,\Omega\) y una fuente controlada \(2V_x\) (opuesta) donde \(V_x\) es la caída en \(2\,\Omega\). **TE PIDEN:** Halla la corriente \(I\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(V_x = 2I\). LKV: \(10 - 2I - 3I - 2(2I) = 0 \implies 9I = 10 \implies \mathbf{I = \frac{10}{9}\,\text{A} \approx 1.11\,\text{A}}\).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -153,10 +119,7 @@ En el circuito abierto a la derecha, usa LKV en la trayectoria cerrada izquierda
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el circuito abierto a la derecha, usa LKV en la trayectoria cerrada izquierda para hallar \(V_x\) y luego el voltaje abierto \(V_{ab}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** En la malla cerrada izquierda: \(I = 12/(4+8) = 1\,\text{A}\). \(V_{ab} = 8(1) = \mathbf{8\,\text{V}}\) (por la rama de \(2\,\Omega\) no circula corriente).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -170,11 +133,7 @@ Si la fuente derecha de la figura se invierte (ahora \(-4\,\text{V}\) respecto a
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Si la fuente derecha de la figura se invierte (ahora \(-4\,\text{V}\) respecto a tierra), recalcula \(V_A\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(\frac{12 - V_A}{2} = \frac{V_A}{4} + \frac{V_A - (-4)}{2} \implies 24 - 2V_A = V_A + 2V_A + 8 \implies 5V_A = 16 \implies \mathbf{V_A = 3.2\,\text{V}}\).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -187,12 +146,8 @@ Comprueba el balance de potencia para el circuito del ejercicio 4 (\(V_A = 6.4\,
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Mapa de la pregunta — TE DAN:** Comprueba el balance de potencia para el circuito del ejercicio 4 (\(V_A = 6.4\,\text{V}\)).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Fuente \(12\,\text{V}\): \(-12(2.8) = -33.6\,\text{W}\). Fuente \(4\,\text{V}\) (absorbe \(1.2\,\text{A}\)): \(+4(1.2) = +4.8\,\text{W}\). Resistores: \(2.8^2(2) + 1.6^2(4) + 1.2^2(2) = 15.68 + 10.24 + 2.88 = +28.8\,\text{W}\). Total: \(-33.6 + 4.8 + 28.8 = \mathbf{0\,\text{W}}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -208,14 +163,6 @@ Exactamente \(0\,\text{V}\) (conservación de la energía).
 
 #### Detecta el error
 Un alumno escribió una LKV sumando \(+V\) al pasar de \(+\) a \(-\) en un resistor. Corrige el convenio de signos.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 3](/curso/circuitos-i/4).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 5](/curso/circuitos-i/6).
 
 ## Resumen de fórmulas
 

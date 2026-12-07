@@ -7,22 +7,6 @@
 - Resolver redes con fuentes de corriente compartidas mediante **supermallas**.
 - Elegir con criterio entre análisis nodal y de mallas según la topología.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
-#### Marco teórico y modelo mental
-Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Análisis de mallas**.
-
-**Ficha conceptual (las 5 preguntas clave para Análisis de mallas):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Relación física entre voltaje, corriente, resistencia y potencia en redes de corriente continua. |
-| **Para qué sirve** | Calcular corrientes, caídas de tensión y potencias en cualquier circuito lineal DC. |
-| **De dónde sale** | De las leyes de conservación de carga (LKC) y energía (LKV) junto a la Ley de Ohm. |
-| **Por qué se aplica aquí** | Porque todo diseño electrónico o de control parte de polarizar y alimentar correctamente redes DC. |
-| **Cómo se comprueba** | Verificando que en cada nodo \(\sum I = 0\) y en la red completa \(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\). |
-
-
 ### Tema 1: Corrientes de malla y método paso a paso · Aplicación · 35 min
 
 #### Problema de apertura
@@ -65,14 +49,10 @@ En el circuito de dos mallas de la figura (\(20\,\text{V}, 2\,\Omega, 4\,\Omega,
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el circuito de dos mallas de la figura (\(20\,\text{V}, 2\,\Omega, 4\,\Omega, 6\,\Omega, 10\,\text{V}\)), **TE PIDEN:** halla las corrientes de malla \(I_1, I_2\) en sentido horario.
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Malla 1: \(6 I_1 - 4 I_2 = 20\).
 Malla 2: \(-4 I_1 + 10 I_2 = -10\).
 De (1) \(3I_1 - 2I_2 = 10\); multiplicando por 5: \(15I_1 - 10I_2 = 50\).
 - **Paso 3 · Despeje y cálculo:** Sumando con (2): \(11I_1 = 40 \implies \mathbf{I_1 = 40/11 \approx 3.636\,\text{A}}\), \(\mathbf{I_2 = 5/11 \approx 0.455\,\text{A}}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -85,10 +65,7 @@ Para el ejercicio 1, halla la corriente real que baja por la resistencia central
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para el ejercicio 1, **TE PIDEN:** halla la corriente real que baja por la resistencia central de \(4\,\Omega\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(I_{4\Omega} = I_1 - I_2 = \frac{40 - 5}{11} = \mathbf{\frac{35}{11} \approx 3.182\,\text{A}}\).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -101,10 +78,7 @@ La malla 1 tiene \(10\,\text{V}\) y \(2\,\Omega\) más \(4\,\Omega\) compartida 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** La malla 1 tiene \(10\,\text{V}\) y \(2\,\Omega\) más \(4\,\Omega\) compartida con la malla 2; la malla 2 tiene en su borde exterior una fuente de corriente de \(3\,\text{A}\) subiendo (opuesta a \(I_2\)). **TE PIDEN:** Halla \(I_1, I_2\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(I_2 = -3\,\text{A}\) directamente. Malla 1: \(6I_1 - 4(-3) = 10 \implies 6I_1 = -2 \implies \mathbf{I_1 = -1/3\,\text{A}}\).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -117,12 +91,8 @@ Entre la malla 1 y la malla 2 hay una fuente de corriente de \(4\,\text{A}\) hac
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Entre la malla 1 y la malla 2 hay una fuente de corriente de \(4\,\text{A}\) hacia arriba (y ninguna resistencia en esa rama). Malla 1 tiene \(12\,\text{V}\) y \(2\,\Omega\); malla 2 tiene \(4\,\Omega\) y \(6\,\Omega\) a tierra. **TE PIDEN:** Halla \(I_1, I_2\).
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Restricción: \(I_2 - I_1 = 4 \implies I_2 = I_1 + 4\).
 - **Paso 3 · Despeje y cálculo:** Supermalla: \(12 - 2I_1 - 10I_2 = 0 \implies 2I_1 + 10(I_1+4) = 12 \implies 12I_1 = -28 \implies \mathbf{I_1 = -7/3\,\text{A}},\; \mathbf{I_2 = 5/3\,\text{A}}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -135,13 +105,9 @@ En el circuito de la figura, reemplaza la fuente de \(10\,\text{V}\) derecha por
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el circuito de la figura, reemplaza la fuente de \(10\,\text{V}\) derecha por una fuente dependiente \(2 I_x\) (con \(+\) arriba) donde \(I_x = I_1 - I_2\) baja por \(4\,\Omega\). **TE PIDEN:** Halla \(I_1, I_2\).
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Malla 1: \(6I_1 - 4I_2 = 20\).
 - **Paso 3 · Despeje y cálculo:** Malla 2: \(-4I_1 + 10I_2 + 2(I_1 - I_2) = 0 \implies -2I_1 + 8I_2 = 0 \implies I_1 = 4I_2\).
 Sustituyendo: \(24I_2 - 4I_2 = 20 \implies \mathbf{I_2 = 1\,\text{A},\; I_1 = 4\,\text{A}}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -154,10 +120,7 @@ Un circuito tiene 2 nodos no de referencia y 4 mallas independientes. ¿Qué mé
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un circuito tiene 2 nodos no de referencia y 4 mallas independientes. **TE PIDEN:** ¿Qué método genera menos ecuaciones y por qué?
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** **Análisis nodal** genera solo 2 ecuaciones frente a 4 de mallas.
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -170,13 +133,9 @@ Tres mallas en fila tienen \(R = 2\,\Omega\) en sus ramas superiores y \(R = 2\,
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Mapa de la pregunta — TE DAN:** Tres mallas en fila tienen \(R = 2\,\Omega\) en sus ramas superiores y \(R = 2\,\Omega\) en las dos ramas compartidas; la malla 1 tiene fuente de \(14\,\text{V}\). Halla \(I_1, I_2, I_3\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Desarrollo paso a paso:** Sistema: \(4I_1 - 2I_2 = 14\), \(-2I_1 + 6I_2 - 2I_3 = 0\), \(-2I_2 + 4I_3 = 0 \implies I_2 = 2I_3\).
 Luego \(-2I_1 + 10I_3 = 0 \implies I_1 = 5I_3\). En ec. 1: \(20I_3 - 4I_3 = 14 \implies \mathbf{I_3 = 0.875\,\text{A},\; I_2 = 1.75\,\text{A},\; I_1 = 4.375\,\text{A}}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -191,8 +150,6 @@ Calcula la potencia de la fuente dependiente \(2I_x\) del ejercicio 5 (\(I_1=4\,
 
 - **Regla aplicada y por qué (teoría):** Aplicando la convención pasiva de signos, la potencia de una fuente dependiente es \(P = V I\) con signo \(+\) si la corriente entra por el terminal positivo (absorbe) y \(-\) si sale por el positivo (entrega).
 - **Mapa de la pregunta — TE DAN:** Calcula la potencia de la fuente dependiente \(2I_x\) del ejercicio 5 (\(I_1=4\,\text{A}, I_2=1\,\text{A}\)).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Desarrollo paso a paso:** \(I_x = 3\,\text{A}\), voltaje \(6\,\text{V}\) (\(+\) arriba), corriente horaria \(I_2 = 1\,\text{A}\) entra por el \(+\): \(P = +6(1) = \mathbf{+6\,\text{W}}\) (absorbe).
 - **Comprobación:** Verifica el balance de potencias completo del circuito del ejercicio 5 (\(-20(4) + 2(4)^2 + 4(3)^2 + 6(1)^2 + 6 = -80 + 32 + 36 + 6 + 6 = 0\,\text{W}\)).
 
@@ -210,14 +167,6 @@ Predice la corriente neta por la rama compartida entre la malla 1 y la malla 2.
 
 #### Detecta el error
 Un compañero olvidó restar \(I_2\) en la resistencia compartida de la malla 1. Corrige la ecuación.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 5](/curso/circuitos-i/6).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 7](/curso/circuitos-i/8).
 
 ## Resumen de fórmulas
 

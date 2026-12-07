@@ -10,7 +10,6 @@ Un levitador magnético o un péndulo invertido tiene términos con \(\sin\theta
 #### Marco teórico y modelo mental
 La linealización aproxima una ecuación diferencial no lineal alrededor de un punto de equilibrio \((x_0, u_0)\) mediante su expansión de Taylor de primer orden. El modelo en variables incrementales \(\Delta x = x - x_0\) solo es válido para desviaciones pequeñas cerca de ese punto de operación.
 
-
 ### Tema 1: La recta tangente como modelo
 
 Para una función de una variable, la aproximación de Taylor de primer orden alrededor de \(x_0\) es
@@ -97,7 +96,6 @@ Linealiza \(f(x)=x^2\) alrededor de \(x_0=3\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Linealiza \(f(x)=x^2\) alrededor de \(x_0=3\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Expansión de Taylor de primer orden alrededor de \(x_0=3\): \(f(x)\approx f(x_0)+f'(x_0)(x-x_0)\).
 - **Desarrollo paso a paso:**
 \[
@@ -118,7 +116,6 @@ En \(x=3.1\), el modelo da \(9.6\); el valor real, \(9.61\). El error es \(0.01\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Por qué la linealización de \(\sqrt h\) no vale para \(h_0=0\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Existencia de la derivada parcial en el punto de equilibrio para construir el modelo linealizado de Taylor.
 - **Paso 1 · Planteamiento:** La derivada \(\frac{d}{dh}\sqrt{h} = \frac{1}{2\sqrt{h}}\) tiende a infinito cuando \(h_0 \to 0^+\).
 - **Paso 2 · Interpretación:** En \(h=0\) la tangente es vertical: la resistencia hidráulica \(R=\frac{2\sqrt{h_0}}{k}\) se anula y no existe aproximación lineal válida.
@@ -163,7 +160,6 @@ Para \(L=1\,\text{m}\), \(g=9.81\,\text{m/s}^2\), calcula la frecuencia de oscil
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para \(L=1\,\text{m}\), \(g=9.81\,\text{m/s}^2\), **TE PIDEN:** calcula la frecuencia de oscilación del péndulo colgando.
 - **Regla aplicada y por qué (teoría):** Linealización del péndulo colgando (\(\sin\theta \approx \theta\) cerca de \(\theta_0=0\)) que da \(\omega_n = \sqrt{g/L}\) y \(f=\omega_n/(2\pi)\).
 - **Desarrollo paso a paso:**
 \[
@@ -184,7 +180,6 @@ Linealiza el tanque del ejemplo si el punto de operación sube a \(h_0=9\,\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Linealiza el tanque del ejemplo si el punto de operación sube a \(h_0=9\,\text{m}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Linealización del tanque de Torricelli con \(\tau = \frac{2A\sqrt{h_0}}{k}\) y \(G(s)=\frac{R}{RAs+1}=\frac{1}{s+1/\tau}\) (para \(A=1\)).
 - **Desarrollo paso a paso:**
 \[
@@ -223,12 +218,4 @@ Polo en \(s=-3\): estable. Alrededor de \(x_0=1\) el sistema vuelve al equilibri
 </details>
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Nise, *Sistemas de control moderno*, Cap. 2.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 5](/curso/control-1/5) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 7](/curso/control-1/7).
 

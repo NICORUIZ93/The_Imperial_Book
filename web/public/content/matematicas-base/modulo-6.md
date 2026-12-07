@@ -4,20 +4,6 @@
 
 **Objetivo:** Convertirás magnitudes físicas entre prefijos SI (\(\text{M}, \text{k}, \text{m}, \mu, \text{n}, \text{p}\)) y operarás con potencias de 10 sin errores de ceros.
 
-#### Marco teórico y modelo mental
-Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Notación científica y prefijos SI (k, M, m, µ, n, p)**.
-
-**Ficha conceptual (las 5 preguntas clave para Notación científica y prefijos SI (k, M, m, µ, n, p)):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Propiedades fundamentales de aritmética, álgebra, funciones, logaritmos y números complejos. |
-| **Para qué sirve** | Manipular expresiones y despejar incógnitas con rapidez y cero errores de signo. |
-| **De dónde sale** | De los axiomas de los números reales y su extensión al plano complejo con \(j = \sqrt{-1}\). |
-| **Por qué se aplica aquí** | Porque todo error en Cálculo, Circuitos o Control suele originarse en un despeje o signo básico. |
-| **Cómo se comprueba** | Sustituyendo el valor numérico hallado en la ecuación original para comprobar la igualdad. |
-
-
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura
@@ -60,10 +46,7 @@ Convierte \(0.00022\,\text{F}\) a \(\mu\text{F}\) y \(1.5\,\text{M}\Omega\) a \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Convierte \(0.00022\,\text{F}\) a \(\mu\text{F}\) y \(1.5\,\text{M}\Omega\) a \(\text{k}\Omega\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
 - **Paso 1 · Planteamiento y cálculo:** \(0.00022 = 220\times 10^{-6}\,\text{F} = \mathbf{220\,\mu\text{F}}\); \(1.5\times 10^6 = \mathbf{1500\,\text{k}\Omega}\).
-- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -74,10 +57,7 @@ Calcula \(f = \dfrac{1}{2\pi (15.9\,\text{k}\Omega)(10\,\text{nF})}\) usando \(\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(f = \dfrac{1}{2\pi (15.9\,\text{k}\Omega)(10\,\text{nF})}\) usando \(\pi \approx 3.1416\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Paso 1 · Planteamiento y cálculo:** \(RC = 159\times 10^{-6}\,\text{s}\); \(2\pi RC \approx 10^{-3}\,\text{s} \implies f \approx \mathbf{1\,\text{kHz}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -88,11 +68,8 @@ Un capacitor de \(100\,\text{nF}\) se reemplaza por otro de \(0.1\,\mu\text{F}\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un capacitor de \(100\,\text{nF}\) se reemplaza por otro de \(0.1\,\mu\text{F}\). **TE PIDEN:** ¿Cambió el valor físico del componente? Demuéstralo.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Paso 1 · Planteamiento:** No cambió: \(100\,\text{nF} = 100\times 10^{-9}\,\text{F} = 10^{-7}\,\text{F}\), y \(0.1\,\mu\text{F} = 0.1\times 10^{-6}\,\text{F} = 10^{-7}\,\text{F}\).
 - **Paso 2 · Despeje y cálculo:** Son idénticos.
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

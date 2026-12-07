@@ -7,22 +7,6 @@
 - Aplicar el Teorema del Valor Intermedio para garantizar existencia de raíces.
 - Demostrar geométricamente \(\lim_{x\to 0} \frac{\operatorname{sen} x}{x} = 1\) y resolver límites trigonométricos (incluida la captura real).
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
-#### Marco teórico y modelo mental
-El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Continuidad y límites notables**.
-
-**Ficha conceptual (las 5 preguntas clave para Continuidad y límites notables):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Estudio formal del cambio instantáneo (derivadas), acumulación (integrales) y ecuaciones diferenciales. |
-| **Para qué sirve** | Modelar movimiento, crecimiento, optimización y dinámica de sistemas físicos. |
-| **De dónde sale** | De pasar al límite cocientes incrementales (\(\Delta y/\Delta x\)) y sumas infinitas de rectángulos (Riemann). |
-| **Por qué se aplica aquí** | Porque toda ley física continua en ingeniería se formula como derivada o ecuación diferencial. |
-| **Cómo se comprueba** | Derivando el resultado de una integral o sustituyendo la solución hallada de vuelta en la EDO. |
-
-
 ### Tema 1: Definición de continuidad y tipos de discontinuidad · Básico · 25 min
 
 **Fundamento teórico:** La continuidad formal exige tres condiciones simultáneas en \(x=a\): (1) \(f(a)\) existe, (2) \(\lim_{x\to a} f(x)\) existe y (3) ambos coinciden. Cuando falla (1) o (3) pero el límite existe, la discontinuidad es *evitable* (un hueco rellenable). Cuando los límites laterales difieren, es de *salto*; cuando alguno tiende a \(\pm\infty\), es *esencial/infinita*.
@@ -107,10 +91,7 @@ Halla el valor de \(k\) para que \(f(x) = \begin{cases} x^2 + 1 & x \le 2 \\ kx 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Halla el valor de \(k\) para que \(f(x) = \begin{cases} x^2 + 1 & x \le 2 \\ kx - 1 & x > 2 \end{cases}\) sea continua en \(x = 2\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Igualamos los límites laterales en \(x=2\): \(2^2 + 1 = 2k - 1 \implies 5 = 2k - 1 \implies \mathbf{k = 3}\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -121,10 +102,7 @@ Calcula \(\lim_{x \to 0} \dfrac{\operatorname{sen}(5x)}{3x}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{x \to 0} \dfrac{\operatorname{sen}(5x)}{3x}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Multiplicamos y dividimos por 5: \(\frac{5}{3}\lim_{x\to 0}\frac{\operatorname{sen}(5x)}{5x} = \frac{5}{3}(1) = \mathbf{\frac{5}{3}}\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -135,10 +113,7 @@ Demuestra que la ecuación \(x^3 + x - 3 = 0\) tiene al menos una raíz real en 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Demuestra que la ecuación \(x^3 + x - 3 = 0\) tiene al menos una raíz real en \((1, 2)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Sea \(f(x) = x^3 + x - 3\) (continua por ser polinomio). \(f(1) = -1 < 0\) y \(f(2) = 7 > 0\). Por el TVI existe \(c \in (1, 2)\) tal que \(f(c) = 0\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -149,10 +124,7 @@ Calcula \(\lim_{x \to 0} \dfrac{\tan(4x)}{\operatorname{sen}(2x)}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{x \to 0} \dfrac{\tan(4x)}{\operatorname{sen}(2x)}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[\lim_{x \to 0} \frac{\operatorname{sen}(4x)}{4x} \cdot \frac{2x}{\operatorname{sen}(2x)} \cdot \frac{4}{2\cos(4x)} = 1 \cdot 1 \cdot \frac{4}{2(1)} = \mathbf{2}\]
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -163,11 +135,8 @@ Calcula \(\lim_{x \to 0} \dfrac{1 - \cos(2x)}{x^2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{x \to 0} \dfrac{1 - \cos(2x)}{x^2}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Usando \(1 - \cos(2x) = 2\operatorname{sen}^2 x\):
 \[\lim_{x \to 0} 2\left(\frac{\operatorname{sen} x}{x}\right)^2 = 2(1)^2 = \mathbf{2}\]
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -178,10 +147,7 @@ Calcula \(\lim_{x \to \infty} \left(1 + \dfrac{3}{x}\right)^{2x}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{x \to \infty} \left(1 + \dfrac{3}{x}\right)^{2x}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[\left[\lim_{x\to\infty}\left(1 + \frac{3}{x}\right)^x\right]^2 = (e^3)^2 = \mathbf{e^6}\]
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -193,12 +159,8 @@ Calcula \(\lim_{x \to \pi/2} \dfrac{\cos x}{x - \pi/2}\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Calcula \(\lim_{x \to \pi/2} \dfrac{\cos x}{x - \pi/2}\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Hacemos \(u = x - \pi/2 \to 0\), luego \(\cos(u + \pi/2) = -\operatorname{sen} u\):
 \[\lim_{u \to 0} \frac{-\operatorname{sen} u}{u} = \mathbf{-1}\]
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -210,11 +172,7 @@ Halla \(a\) y \(b\) para que \(f(x) = \begin{cases} 2 & x \le -1 \\ ax + b & -1 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Halla \(a\) y \(b\) para que \(f(x) = \begin{cases} 2 & x \le -1 \\ ax + b & -1 < x < 3 \\ -2 & x \ge 3 \end{cases}\) sea continua en todo \(\mathbb{R}\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** En \(x=-1\): \(-a + b = 2\). En \(x=3\): \(3a + b = -2\). Restando: \(4a = -4 \implies \mathbf{a = -1}\), y \(\mathbf{b = 1}\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -230,14 +188,6 @@ Predice \(\lim_{x\to 0}\frac{\operatorname{sen}(4x)}{2x}\) antes de operar.
 
 #### Detecta el error
 Un alumno escribió \(\lim_{x\to 0}\frac{\operatorname{sen} x}{x} = 1\) usando \(x\) en **grados**. ¿Por qué falla? (En grados da \(\pi/180\)).
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 0](/curso/calculo/0).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 2](/curso/calculo/2).
 
 ## Resumen de fórmulas
 

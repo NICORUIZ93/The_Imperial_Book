@@ -1,25 +1,6 @@
 # Módulo 4: Genéricos y programación funcional en Java
 
-**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Genéricos y programación funcional en Java**, comprobando su comportamiento con pruebas reproducibles.
-
 ## Aprende construyendo
-
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **Genéricos seguros: clases, métodos y comodines (? extends / ? super)**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Genéricos y programación funcional en Java**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-Java combina tipado estático fuerte con compilación a bytecode ejecutado sobre la **JVM** (gestión automática de memoria Heap/Stack y recolección de basura). Los tipos primitivos viven por valor, mientras que las variables de objeto almacenan referencias; diseñar con interfaces, inmutabilidad y manejo explícito de excepciones previene fallos en tiempo de ejecución. En este módulo aplicas exactamente ese principio al trabajar con **Genéricos y programación funcional en Java**.
-
-**Ficha conceptual (las 5 preguntas clave para Genéricos y programación funcional en Java):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Genéricos y programación funcional en Java** dentro de `java`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Genéricos y programación funcional en Java** en proyectos de java. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `java`. |
-| **Por qué se aplica aquí** | Porque dominar **Genéricos y programación funcional en Java** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Genéricos y programación funcional en Java**. |
-
 
 ### Tema 1: Genéricos seguros: clases, métodos y comodines (? extends / ? super) · Intermedio · 50 min
 
@@ -287,24 +268,8 @@ En `f1.andThen(f2).apply(x)`, ¿qué función se ejecuta primero sobre `x`?
 
 </details>
 
-#### Práctica guiada (predice antes de ejecutar)
-Antes de abrir la respuesta o correr el comando/código de **Genéricos seguros: clases, métodos y comodines (? extends / ? super)**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
-
-<details>
-<summary>Comprobar criterio de predicción</summary>
-
-Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Genéricos y programación funcional en Java** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
-
-</details>
-
 #### Detecta el error
 Un método llama `optionalUsuario.get().getEmail()` sin verificar `isPresent()` ni usar `orElseThrow()`. ¿Qué excepción rompe la petición cuando no existe el registro?
-
-#### Procedimiento recomendado antes de programar (Genéricos y programación funcional en Java)
-
-- **Paso 1 — Modela primero la entrada, el estado y la salida esperada:** Antes de escribir código o comandos, anota qué datos entran, qué invariante debe cumplirse y qué error/caso borde debes evitar.
-- **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
-- **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
 ## Ejercicios propuestos (con solución paso a paso)
 
@@ -314,9 +279,7 @@ Implementa un método genérico `static <T> Optional<T> primeroSeguro(List<T> li
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un método utilitario para obtener el primer elemento de cualquier `List<T>`. **TE PIDEN:** Escribirlo con genéricos `<T>` y `Optional<T>` sin retornos `null`.
 - **Regla aplicada y por qué (teoría):** Los genéricos aportan seguridad de tipos en tiempo de compilación sin duplicar métodos por cada tipo.
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 import java.util.List;
 import java.util.Optional;
@@ -343,9 +306,7 @@ Combina dos `Predicate<String>` (`noVacio` y `esSku`) usando `.and(...)` para fi
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una lista de códigos `List.of("CAF-001", "", "X", "TAZ-002")`. **TE PIDEN:** Componer dos predicados funcionales con `.and(...)`.
 - **Regla aplicada y por qué (teoría):** `Predicate<T>` permite componer reglas pequeñas (`and`, `or`, `negate`) manteniendo cada regla fácil de probar por separado.
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 import java.util.List;
 import java.util.function.Predicate;
@@ -371,9 +332,7 @@ Usa `Function<Long, Long>` y `.andThen(...)` para encadenar un descuento del 10 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un monto base de `10000L` centavos. **TE PIDEN:** Componer dos transformaciones `Function<Long, Long>` en orden explícito con `andThen`.
 - **Regla aplicada y por qué (teoría):** `f.andThen(g)` aplica primero `f` y luego `g` sobre el resultado, haciendo explícito el flujo de transformación.
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 import java.util.function.Function;
 
@@ -391,10 +350,3 @@ public class PipelinePrecio {
 
 </details>
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 3](/curso/java/3) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 5](/curso/java/5).

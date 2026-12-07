@@ -10,7 +10,6 @@ Tienes un polinomio característico de grado 5 con una ganancia variable \(K\). 
 #### Marco teórico y modelo mental
 Un sistema LTI es BIBO estable si todos los polos de su función de transferencia en lazo cerrado tienen parte real estrictamente negativa. El criterio de Routh-Hurwitz determina cuántas raíces hay en el semiplano derecho a partir de los cambios de signo en la primera columna de la tabla, sin necesidad de factorizar polinomios de grado alto.
 
-
 ### Tema 1: Estabilidad BIBO y polos
 
 Un sistema es **BIBO estable** si toda entrada acotada produce una salida acotada. Para un sistema LTI con función de transferencia propia, eso equivale a que todos los polos estén en el semiplano izquierdo:
@@ -79,8 +78,6 @@ Aplica Routh a \(s^3+3s^2+2s+1\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Aplica Routh a \(s^3+3s^2+2s+1\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 s^3 &: 1 \quad 2 \\
@@ -130,7 +127,6 @@ No hay cambios de signo, pero la fila de ceros delata raíces en \(\pm j\sqrt2\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué indica una fila completa de ceros? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
 - **Paso 1 · Planteamiento:** Que existen raíces en el eje imaginario o pares simétricos \(\pm\sigma\).
 - **Paso 2 · Despeje y cálculo:** El sistema no es asintóticamente estable; puede ser marginal o inestable.
@@ -177,8 +173,6 @@ Halla el rango de \(K\) para \(s^3+2s^2+4s+K\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Halla el rango de \(K\) para \(s^3+2s^2+4s+K\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 s^3 &: 1 \quad 4 \\
@@ -253,10 +247,3 @@ La primera columna cambia de signo dos veces (\(1,2,1,-6,5\)): dos raíces en el
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 5; Nise, *Sistemas de control moderno*, Cap. 6.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 10](/curso/control-1/10) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 12](/curso/control-1/12).

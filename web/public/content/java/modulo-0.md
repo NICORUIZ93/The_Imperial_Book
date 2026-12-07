@@ -1,30 +1,9 @@
 # Módulo 0: Tu primer programa en Java: hablar con la computadora desde cero
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** Haber completado la capa previa de fundamentos correspondiente en `learning-paths`.
-> - **Resultado verificable:** Construir y verificar soluciones prácticas en **java** con pruebas reproducibles.
 > - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña Git (`git`), Linux (`linux`), SQL (`sql`), Seguridad JWT/OAuth2 (`seguridad`), Mensajería Kafka/RabbitMQ (`mensajeria`) ni Observabilidad (`observabilidad`): consulta los cursos dueños.
 
-**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Tu primer programa en Java: hablar con la computadora desde cero**, comprobando su comportamiento con pruebas reproducibles.
-
 ## Aprende construyendo
-
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **Qué es un programa y tu primer saludo en pantalla**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Tu primer programa en Java: hablar con la computadora desde cero**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-Java combina tipado estático fuerte con compilación a bytecode ejecutado sobre la **JVM** (gestión automática de memoria Heap/Stack y recolección de basura). Los tipos primitivos viven por valor, mientras que las variables de objeto almacenan referencias; diseñar con interfaces, inmutabilidad y manejo explícito de excepciones previene fallos en tiempo de ejecución. En este módulo aplicas exactamente ese principio al trabajar con **Tu primer programa en Java: hablar con la computadora desde cero**.
-
-**Ficha conceptual (las 5 preguntas clave para Tu primer programa en Java: hablar con la computadora desde cero):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Tu primer programa en Java: hablar con la computadora desde cero** dentro de `java`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Tu primer programa en Java: hablar con la computadora desde cero** en proyectos de java. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `java`. |
-| **Por qué se aplica aquí** | Porque dominar **Tu primer programa en Java: hablar con la computadora desde cero** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Tu primer programa en Java: hablar con la computadora desde cero**. |
-
 
 ### Tema 1: Qué es un programa y tu primer saludo en pantalla · Básico · 35 min
 
@@ -294,24 +273,8 @@ Total exacto: $29.80
 
 </details>
 
-#### Práctica guiada (predice antes de ejecutar)
-Antes de abrir la respuesta o correr el comando/código de **Qué es un programa y tu primer saludo en pantalla**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
-
-<details>
-<summary>Comprobar criterio de predicción</summary>
-
-Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Tu primer programa en Java: hablar con la computadora desde cero** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
-
-</details>
-
 #### Detecta el error
 Un endpoint compara tokens con `if (token == "secreto")` y devuelve `false` aunque el texto sea idéntico. ¿Qué compara `==` en objetos Java frente a `.equals()`?
-
-#### Procedimiento recomendado antes de programar (Tu primer programa en Java: hablar con la computadora desde cero)
-
-- **Paso 1 — Modela primero la entrada, el estado y la salida esperada:** Antes de escribir código o comandos, anota qué datos entran, qué invariante debe cumplirse y qué error/caso borde debes evitar.
-- **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
-- **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
 ## Ejercicios propuestos (con solución paso a paso)
 
@@ -321,9 +284,7 @@ Crea `SaludoTienda.java` dentro de `~/labs/java/tienda-aurora` que imprima el no
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Crear un programa Java básico con `main` que imprima dos líneas en consola. **TE PIDEN:** El archivo `SaludoTienda.java` compilado y ejecutado con `javac` y `java`.
 - **Regla aplicada y por qué (teoría):** El nombre del archivo debe coincidir exactamente (respetando mayúsculas) con el de la clase `public class SaludoTienda`, y cada sentencia dentro de `main` termina con `;`.
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 public class SaludoTienda {
     public static void main(String[] args) {
@@ -342,9 +303,7 @@ Partiendo de `EtiquetaPrecio.java`, añade una constante `final int IVA_PCT = 19
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un precio unitario de `1490L` centavos y cantidad `2`. **TE PIDEN:** Calcular subtotal e IVA (`19%`) en centavos exactos y mostrar el total formateado.
 - **Regla aplicada y por qué (teoría):** Guardar dinero en `long` (centavos) evita errores de redondeo binario de `double`, y `final` protege constantes de modificaciones accidentales.
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 public class EtiquetaConIva {
     public static void main(String[] args) {
@@ -366,9 +325,7 @@ Normaliza un código de cupón ingresado con espacios y minúsculas (`"  promo-1
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una cadena `"  promo-10  "` con espacios y minúsculas. **TE PIDEN:** Limpiarla y compararla correctamente en Java sin usar `==`.
 - **Regla aplicada y por qué (teoría):** `String` es inmutable (`.trim().toUpperCase()` devuelve una nueva cadena) y `.equals(...)` compara el contenido real carácter por carácter.
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 public class ValidadorCupon {
     public static void main(String[] args) {
@@ -383,10 +340,3 @@ public class ValidadorCupon {
 
 </details>
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa el Tema 1 de este módulo para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 1](/curso/java/1).

@@ -6,21 +6,8 @@
 - Aplicar nodos, mallas, Thévenin y op-amps directamente sobre impedancias complejas \(Z(j\omega)\).
 - Usar superposición correctamente cuando hay fuentes a distintas frecuencias.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Análisis de circuitos AC en estado estacionario**.
-
-**Ficha conceptual (las 5 preguntas clave para Análisis de circuitos AC en estado estacionario):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Análisis en régimen sinusoidal permanente mediante fasores e impedancias complejas \(Z = R + jX\). |
-| **Para qué sirve** | Resolver redes AC, corregir factor de potencia y diseñar filtros pasivos sin resolver EDOs cada vez. |
-| **De dónde sale** | De la fórmula de Euler \(e^{j\omega t}\) que convierte derivadas temporales en productos por \(j\omega\). |
-| **Por qué se aplica aquí** | Porque la red eléctrica industrial, los motores AC y los filtros trabajan con señales senoidales. |
-| **Cómo se comprueba** | Comprobando el triángulo de potencias \(S^2 = P^2 + Q^2\) y evaluando límites en \(\omega \to 0\) y \(\omega \to \infty\). |
-
 
 ### Tema 1: Nodos, mallas y Thévenin con fasores · Integración · 35 min
 
@@ -44,9 +31,7 @@ Al nodo \(\mathbf{V}_1\) entra \(2\angle 0^\circ\,\text{A}\) y se conectan a tie
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Al nodo \(\mathbf{V}_1\) entra \(2\angle 0^\circ\,\text{A}\) y se conectan a tierra \(R = 4\,\Omega\) y \(Z_C = -j4\,\Omega\). **TE PIDEN:** Halla \(\mathbf{V}_1\).
 - **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, aplicamos LKC en el nodo usando admitancias complejas (\(Y = 1/R + 1/Z_C\)) y obtenemos \(\mathbf{V}_1 = \mathbf{I}_s / Y\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(Y = \frac{1}{4} + \frac{1}{-j4} = 0.25 + j0.25 = 0.3536\angle 45^\circ\,\text{S}\). \(\mathbf{V}_1 = \frac{2\angle 0^\circ}{0.3536\angle 45^\circ} = \mathbf{5.657\angle -45^\circ\,\text{V}}\).
 - **Comprobación:** Verifica LKC en el nodo (\(\mathbf{V}_1/4 + \mathbf{V}_1/(-j4) = 2\angle 0^\circ\,\text{A}\)) y el ángulo negativo típico de una carga RC.
 
@@ -61,7 +46,6 @@ Halla \(\mathbf{I}\) si \(\mathbf{V}_s = 24\angle 30^\circ\,\text{V}\) alimenta 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Halla \(\mathbf{I}\) si \(\mathbf{V}_s = 24\angle 30^\circ\,\text{V}\) alimenta \(6\,\Omega\) en serie con \(j8\,\Omega\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(Z = 6+j8 = 10\angle 53.13^\circ\,\Omega \implies \mathbf{I} = 2.4\angle -23.13^\circ\,\text{A}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -77,7 +61,6 @@ Una fuente \(10\angle 0^\circ\,\text{V}\) en serie con \(j5\,\Omega\) y \(5\,\Om
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una fuente \(10\angle 0^\circ\,\text{V}\) en serie con \(j5\,\Omega\) y \(5\,\Omega\) a tierra (salida en el paralelo sobre \(5\,\Omega\)). **TE PIDEN:** Halla \(\mathbf{V}_{\text{th}}\) y \(Z_{\text{th}}\).
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(\mathbf{V}_{\text{th}} = 10\frac{5}{5+j5} = \mathbf{7.071\angle -45^\circ\,\text{V}}\), \(Z_{\text{th}} = 5\parallel j5 = \mathbf{2.5 + j2.5\,\Omega}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -93,9 +76,7 @@ Una fuente \(v_s(t) = 10 + 10\cos(100t)\,\text{V}\) alimenta \(R = 10\,\Omega\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una fuente \(v_s(t) = 10 + 10\cos(100t)\,\text{V}\) alimenta \(R = 10\,\Omega\) en serie con \(C = 1\,\text{mF}\). **TE PIDEN:** Halla \(v_C(t)\).
 - **Regla aplicada y por qué (teoría):** En superposición multifrecuencia (\(\omega_1 = 0\,\text{rad/s}\) DC y \(\omega_2 = 100\,\text{rad/s}\) AC), no se pueden sumar fasores de frecuencias distintas: se resuelve cada frecuencia por separado recalculando \(Z(j\omega)\) y se suma en el tiempo.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Separar el análisis en componente DC (\(\omega = 0\)) y componente AC (\(\omega = 100\,\text{rad/s}\)).
 - **Paso 3 · Despeje y cálculo:** En DC (\(\omega=0\)): \(C\) abierto \(\implies V_{C,1} = 10\,\text{V}\). En AC (\(\omega=100\)): \(Z_C = -j10\,\Omega\), divisor \(\mathbf{V}_{C,2} = 7.071\angle -45^\circ\,\text{V}\).
 - **Paso 4 · Resultado final:** **Respuesta:** \(\mathbf{v_C(t) = 10 + 7.071\cos(100t - 45^\circ)\,\text{V}}\).
@@ -112,9 +93,7 @@ Un op-amp inversor tiene \(R_1 = 10\,\text{k}\Omega\) y en la realimentación \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un op-amp inversor tiene \(R_1 = 10\,\text{k}\Omega\) y en la realimentación \(R_f = 10\,\text{k}\Omega \parallel C_f = 10\,\text{nF}\). **TE PIDEN:** Calcula la ganancia \(\mathbf{V}_o/\mathbf{V}_i\) a \(\omega = 10\,000\,\text{rad/s}\).
 - **Regla aplicada y por qué (teoría):** Con realimentación negativa, el Op-Amp ideal cumple dos reglas físicas: no entra corriente por sus entradas (\(i_+ = i_- = 0\)) y las iguala en tensión (\(v_+ = v_-\), cortocircuito virtual). En Op-Amp reales se añaden límites de rieles (\(\pm V_{CC}\)), ancho de banda (\(f_c = \text{GBWP}/|A_v|\)) y Slew Rate.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(Z_C = -j10\,\text{k}\Omega\); \(Z_f = 10\,\text{k}\parallel(-j10\,\text{k}) = 5 - j5\,\text{k}\Omega\).
 - **Paso 3 · Despeje y cálculo:** Ganancia \(-Z_f/R_1 = \mathbf{-0.5 + j0.5 = 0.707\angle 135^\circ}\).
 - **Comprobación:** Comprueba \(|V_o| < V_{\text{sat}}\) (sin recorte contra rieles) y la LKC en el nodo inversor.
@@ -130,9 +109,7 @@ Malla 1: \(10\angle 0^\circ\,\text{V}\), \(4\,\Omega\) y \(j4\,\Omega\) comparti
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Malla 1: \(10\angle 0^\circ\,\text{V}\), \(4\,\Omega\) y \(j4\,\Omega\) compartida con Malla 2; Malla 2 tiene \(-j4\,\Omega\) y \(4\,\Omega\). **TE PIDEN:** Halla \(\mathbf{I}_2\).
 - **Regla aplicada y por qué (teoría):** El análisis de mallas en AC aplica LKV exactamente igual que en DC sustituyendo cada resistencia por su impedancia compleja \(Z(j\omega)\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \((4+j4)\mathbf{I}_1 - j4\mathbf{I}_2 = 10\); \(-j4\mathbf{I}_1 + 4\mathbf{I}_2 = 0 \implies \mathbf{I}_1 = -j\mathbf{I}_2\).
 - **Paso 3 · Despeje y cálculo:** Sustituyendo: \((-j4+4)\mathbf{I}_2 - j4\mathbf{I}_2 = (4-j8)\mathbf{I}_2 = 10 \implies \mathbf{I}_2 = \frac{10}{4-j8} = \mathbf{0.5 + j1\,\text{A}}\).
 - **Comprobación:** Sustituye \(\mathbf{I}_1 = 1 - j0.5\,\text{A}\) e \(\mathbf{I}_2 = 0.5 + j1\,\text{A}\) en la Malla 1: \((4+j4)(1-j0.5) - j4(0.5+j1) = 6 + j2 + 4 - j2 = 10\,\text{V}\).
@@ -148,12 +125,8 @@ Un circuito tiene nodo \(\mathbf{V}_o\) con \(5\,\Omega\) y \(-j5\,\Omega\) a ti
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Mapa de la pregunta — TE DAN:** Un circuito tiene nodo \(\mathbf{V}_o\) con \(5\,\Omega\) y \(-j5\,\Omega\) a tierra, alimentado por \(10\angle 0^\circ\,\text{V}\) vía \(5\,\Omega\) y una fuente de corriente dependiente \(0.1\mathbf{V}_o\) entrando al nodo. Halla \(\mathbf{V}_o\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 LKC: \(\frac{10 - \mathbf{V}_o}{5} + 0.1\mathbf{V}_o = \frac{\mathbf{V}_o}{5} + \frac{\mathbf{V}_o}{-j5} \implies 2 = \mathbf{V}_o(0.4 - 0.1 + j0.2) = \mathbf{V}_o(0.3 + j0.2) \implies \mathbf{V}_o = \frac{2}{0.3+j0.2} = \mathbf{5.547\angle -33.69^\circ\,\text{V}}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -167,8 +140,6 @@ Un puente de Wheatstone AC tiene en sus 4 brazos \(Z_1 = 10\,\Omega\), \(Z_2 = 2
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Un puente de Wheatstone AC tiene en sus 4 brazos \(Z_1 = 10\,\Omega\), \(Z_2 = 20\,\Omega\), \(Z_3 = 5 - j5\,\Omega\). ¿Qué \(Z_4\) anula la corriente central (\(Z_1 Z_4 = Z_2 Z_3\))?
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \[Z_4 = \frac{Z_2 Z_3}{Z_1} = \frac{20(5 - j5)}{10} = \mathbf{10 - j10\,\Omega}\]
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -187,14 +158,6 @@ No: en superposición multifrecuencia se resuelve cada frecuencia aparte y se su
 
 #### Detecta el error
 Un compañero olvidó invertir \(-j\) al calcular admitancia \(Y_C = 1/(-jX_C)\). Recuerda que \(1/(-j) = +j\).
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 14](/curso/circuitos-ii/1).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 16](/curso/circuitos-ii/3).
 
 ## Resumen de fórmulas
 En régimen senoidal permanente a una sola frecuencia \(\omega\), toda ecuación DC se mantiene reemplazando \(R \to Z(j\omega)\).

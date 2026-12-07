@@ -1,8 +1,6 @@
 # Módulo 0: Orientación y Puerta de Entrada
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** [Electrónica I](/curso/electronica-i/1) y [Circuitos II](/curso/circuitos-ii/1).
-> - **Resultado verificable:** Diseñar etapas amplificadoras multietapa, compensar ancho de banda/slew-rate, estabilizar lazos con realimentación y diseñar filtros activos, osciladores y reguladores lineales.
 > - **Qué NO cubre (Fuente Única de Verdad):** No cubre electrónica de potencia conmutada ([Electrónica de Potencia](/curso/electronica-potencia/0)) ni diseño físico de PCB (`diseno-pcb`).
 
 **Objetivo:** Verificar que dominas los modelos DC y de pequeña señal de BJT, MOSFET y Op-Amp ideal mediante un diagnóstico de 10 preguntas antes de pasar a las imperfecciones reales del Módulo 1.
@@ -58,12 +56,6 @@ Resuelve las 10 preguntas sin consultar apuntes. Si fallas más de 2 en un bloqu
 10. **Polo simple:** Cae a \(\mathbf{-20\,\text{dB/década}}\) y a \(f = 10 f_c\) aporta \(\approx \mathbf{-84.3^\circ}\) (asintóticamente \(-90^\circ\)).
 
 </details>
-
-### Verificación autónoma y ruta de retorno
-1. Obtuviste **8 o más** respuestas correctas: estás listo para iniciar el [Módulo 1](/curso/electronica-analogica/1).
-2. Fallaste preguntas del **Bloque A**: repasa [Amplificador operacional ideal](/curso/electronica-i/10).
-3. Fallaste preguntas del **Bloque B**: repasa [BJT y MOSFET en pequeña señal](/curso/electronica-i/8).
-4. Fallaste preguntas del **Bloque C**: repasa [Respuesta en frecuencia y Bode](/curso/circuitos-ii/5).
 
 #### Puente al siguiente módulo
 En el [Módulo 1](/curso/electronica-analogica/1) abandonarás el modelo ideal del Op-Amp para cuantificar cómo el **offset**, las **corrientes de bias**, el **GBWP** y el **Slew Rate** limitan un amplificador real.

@@ -1,8 +1,6 @@
 # Módulo 0: Orientación y Puerta de Entrada
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** [Electrónica Analógica](/curso/electronica-analogica/0).
-> - **Resultado verificable:** Leer planos P&ID (ISA-5.1), conectar lazos 4–20 mA de 2, 3 y 4 hilos, calcular errores de calibración (cero, span, histéresis) y dimensionar fuentes de lazo y válvulas de control (\(C_v\)).
 > - **Qué NO cubre (Fuente Única de Verdad):** No cubre programación de PLC ([Automatización Industrial](/curso/automatizacion-industrial/0)) ni protocolos de bus de campo completos ([Redes Industriales](/curso/redes-industriales/0)).
 
 **Objetivo:** Verificar que dominas los fundamentos de circuitos DC, Ley de Ohm, divisores de tensión, potencia eléctrica y lectura básica de señales analógicas mediante un diagnóstico de 10 preguntas antes de iniciar el Módulo 1.

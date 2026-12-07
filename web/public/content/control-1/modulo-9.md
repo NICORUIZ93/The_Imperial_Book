@@ -10,7 +10,6 @@ Agregaste un compensador que introduce un cero cerca del origen o un tercer polo
 #### Marco teórico y modelo mental
 Un sistema de orden superior puede aproximarse por un segundo orden dominante cuando los polos adicionales están al menos 5 veces más lejos del eje imaginario que los polos dominantes. Sin embargo, un polo adicional cercano frena la respuesta y reduce el sobreimpulso, mientras que un cero cercano al origen puede incrementar fuertemente el sobreimpulso (o provocar respuesta inversa si está en el semiplano derecho).
 
-
 ### Tema 1: Polos dominantes
 
 En la descomposición en fracciones parciales, cada polo aporta un término \(A_i e^{s_i t}\). El que decae más lento domina la respuesta.
@@ -48,8 +47,6 @@ El factor 10 sale de evaluar el polo adicional en \(s=0\): \((0+10)=10\). La gan
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Se puede aproximar \(G(s)=\dfrac{20}{(s+2)(s^2+4s+20)}\) por su segundo orden? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** Los polos del segundo orden tienen parte real \(-2\), igual que el polo adicional. La relación es 1: el polo adicional no es despreciable. La aproximación fallaría.
 - **Comprobación:** La relación \(|\operatorname{Re}(s_{\text{adic}})| / |\operatorname{Re}(s_{\text{dom}})| = 2/2 = 1 < 5\), por lo que el término \(e^{-2t}\) del polo real decae al mismo ritmo que la envolvente oscilatoria. \(\checkmark\)
 
@@ -62,10 +59,8 @@ Aproxima \(G(s)=\dfrac{50}{(s+20)(s^2+2s+50)}\) y calcula \(M_p\) del modelo red
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Aproxima \(G(s)=\dfrac{50}{(s+20)(s^2+2s+50)}\) y calcula \(M_p\) del modelo reducido. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Criterio de polo dominante (\(|\operatorname{Re}(s_{\text{adic}})| / |\operatorname{Re}(s_{\text{dom}})| \ge 5\)) conservando la ganancia de continua \(G(0)\), seguido de la fórmula de \(M_p\).
 - **Paso 1 · Planteamiento:** Relación \(20/1=20 \ge 5\): se desprecia el polo de \(-20\) evaluando \((s+20)|_{s=0}=20\).
-- **Paso 2 · Cálculo:**
 \[
 \begin{aligned}
 G(s) &\approx \frac{50}{20(s^2+2s+50)} = \frac{2.5}{s^2+2s+50} \\
@@ -96,7 +91,6 @@ Para \(G_3\), el polo en \(-10\) reduce el sobrepico real a aproximadamente \(49
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué pasa con el sobrepico si el polo adicional se mueve de \(-10\) a \(-2\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
 - **Paso 1 · Planteamiento:** Al acercarse a los polos dominantes, el polo adicional pesa más y reduce aún más el sobrepico, pero también hace más lenta la respuesta.
 - **Paso 2 · Despeje y cálculo:** Ya no se puede aproximar por segundo orden.
@@ -139,7 +133,6 @@ Ese cero no se puede cancelar con un polo inestable sin perder estabilidad inter
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué cero produce subrespuesta inicial: \(s+2\) o \(s-2\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Efecto de un cero de fase no mínima (ubicado en el semiplano derecho, \(\operatorname{Re}(s)>0\)) en la respuesta inicial al escalón.
 - **Paso 1 · Planteamiento:** El cero \(s-2\) está en el semiplano derecho (\(s=+2\)): es de fase no mínima y produce subrespuesta inicial (respuesta inversa).
 - **Paso 2 · Comparación:** El cero \(s+2\), en el semiplano izquierdo (\(s=-2\)), adelanta la respuesta sin invertir el sentido inicial.
@@ -164,10 +157,3 @@ Polos en \(-1\) y \(-10\); cero en \(-5\). El polo dominante es \(-1\). El polo 
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 5; Nise, *Sistemas de control moderno*, Cap. 4.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 8](/curso/control-1/8) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 10](/curso/control-1/10).

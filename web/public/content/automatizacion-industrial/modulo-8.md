@@ -108,11 +108,8 @@ Una cortina óptica de seguridad con resolución \(d = 24\,\text{mm}\) protege e
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Paso 1 — Tiempo total de parada (\(T\)):**
   $$T = t_1 + t_2 = 0{,}022\,\text{s} + 0{,}180\,\text{s} = 0{,}202\,\text{s}$$
-- **Paso 2 — Distancia de intrusión (\(C\)):**
   $$C = 8 \cdot (24 - 14) = 8 \times 10 = 80\,\text{mm}$$
-- **Paso 3 — Distancia mínima \(S\):**
   $$S = 2000\,\text{mm/s} \times 0{,}202\,\text{s} + 80\,\text{mm} = 404 + 80 = 484\,\text{mm}$$
   (Si \(S \le 500\,\text{mm}\), el uso de \(K = 2000\,\text{mm/s}\) es válido; la cortina debe instalarse al menos a **\(484\,\text{mm}\)**, típicamente \(500\,\text{mm}\)).
 

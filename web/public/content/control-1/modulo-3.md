@@ -10,7 +10,6 @@ Cuando un diagrama tiene tres lazos traslapados y dos trayectorias directas, mov
 #### Marco teórico y modelo mental
 Cuando un diagrama tiene múltiples lazos acoplados, el álgebra de bloques (mover puntos de suma o derivación) y la fórmula de ganancia de Mason en grafos de flujo permiten hallar la función de transferencia equivalente sin omitir acoplamientos ni cometer errores de signo.
 
-
 ### Tema 1: Reglas para mover bloques
 
 Mover un bloque cambia el dibujo, no la relación entre señales. Las dos reglas que más se usan:
@@ -87,7 +86,6 @@ Comprobación por reducción: el lazo interno da \(\frac{1/s}{1+1/s}=\frac{1}{s+
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué bloque hay que añadir al mover un punto de derivación de antes a después de \(G\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Regla de desplazamiento de un punto de derivación (takeoff) manteniendo inalterada la señal original de la rama derivada.
 - **Paso 1 · Planteamiento:** Hay que añadir \(1/G\) en la rama derivada.
 - **Paso 2 · Despeje y cálculo:** Antes de mover, la rama lleva \(X\); después del bloque la señal es \(GX\), así que para recuperar \(X\) se multiplica por \(1/G\).
@@ -102,7 +100,6 @@ Escribe \(\Delta\) para dos lazos no tocantes \(L_1=-2/(s+1)\) y \(L_2=-3/(s+2)\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Escribe \(\Delta\) para dos lazos no tocantes \(L_1=-2/(s+1)\) y \(L_2=-3/(s+2)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Determinante del grafo en la fórmula de Mason: \(\Delta = 1 - \sum L_i + \sum_{i<j} L_i L_j - \cdots\), incluyendo productos de pares de lazos no tocantes.
 - **Desarrollo paso a paso:**
 \[
@@ -123,8 +120,6 @@ En el ejemplo resuelto, cambia \(H_2\) por \(3\). Calcula \(T(s)\) y sus polos.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el ejemplo resuelto, cambia \(H_2\) por \(3\). **TE PIDEN:** Calcula \(T(s)\) y sus polos.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 T &= \frac{2/s}{1+1/s+6/s} = \frac{2}{s+7}
@@ -143,7 +138,6 @@ Para el lazo del ejemplo, añade una perturbación \(D\) que entra justo antes d
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para el lazo del ejemplo, añade una perturbación \(D\) que entra justo antes de \(G_2\). **TE PIDEN:** Halla \(Y/D\) con \(R=0\).
 - **Regla aplicada y por qué (teoría):** Fórmula de Mason aplicada desde la entrada de perturbación \(D\) hasta \(Y\) con \(R=0\): el camino directo es \(P_D=G_2\) y el determinante \(\Delta\) es el mismo del sistema completo.
 - **Desarrollo paso a paso:** Con \(R=0\), el camino de \(D\) a \(Y\) es \(P_D=G_2\), y ningún lazo queda desconectado de ese camino (\(\Delta_D=1\)):
 \[
@@ -180,10 +174,3 @@ T &= \frac{G_1G_2G_3}{\Delta}
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Nise, *Sistemas de control moderno*, Cap. 5.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 2](/curso/control-1/2) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 4](/curso/control-1/4).

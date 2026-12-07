@@ -4,20 +4,6 @@
 
 **Objetivo:** Convertirás entre raíces y exponentes racionales \(a^{m/n}\) para simplificar expresiones numéricas.
 
-#### Marco teórico y modelo mental
-Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Raíces como exponentes fraccionarios**.
-
-**Ficha conceptual (las 5 preguntas clave para Raíces como exponentes fraccionarios):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Propiedades fundamentales de aritmética, álgebra, funciones, logaritmos y números complejos. |
-| **Para qué sirve** | Manipular expresiones y despejar incógnitas con rapidez y cero errores de signo. |
-| **De dónde sale** | De los axiomas de los números reales y su extensión al plano complejo con \(j = \sqrt{-1}\). |
-| **Por qué se aplica aquí** | Porque todo error en Cálculo, Circuitos o Control suele originarse en un despeje o signo básico. |
-| **Cómo se comprueba** | Sustituyendo el valor numérico hallado en la ecuación original para comprobar la igualdad. |
-
-
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura
@@ -61,10 +47,7 @@ Evalúa \(64^{1/2} - 64^{1/3} + 64^{-1/6}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Evalúa \(64^{1/2} - 64^{1/3} + 64^{-1/6}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Paso 1 · Planteamiento y cálculo:** \(8 - 4 + \frac{1}{2} = \mathbf{4.5}\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -75,10 +58,7 @@ Simplifica \(\sqrt{5}\cdot 5^{3/2} \div 5^{-1}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Simplifica \(\sqrt{5}\cdot 5^{3/2} \div 5^{-1}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
 - **Paso 1 · Planteamiento y cálculo:** \(5^{1/2 + 3/2 - (-1)} = 5^3 = \mathbf{125}\).
-- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -89,7 +69,6 @@ Ordena de menor a mayor sin calculadora: \(2^{1/2}\), \(3^{1/3}\) y \(6^{1/6}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Ordena de menor a mayor sin calculadora: \(2^{1/2}\), \(3^{1/3}\) y \(6^{1/6}\). Pista: eleva los tres a la potencia 6. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** En electrónica de potencia los interruptores operan en conmutación (corte/saturación) para minimizar pérdidas. En régimen periódico estable, el voltaje promedio en el inductor durante un ciclo \(T_s\) es cero (balance volt-segundo) y la corriente promedio en el capacitor es cero (balance de carga).
 - **Paso 1 · Planteamiento:** Elevando a la 6: \((2^{1/2})^6 = 2^3 = 8\); \((3^{1/3})^6 = 3^2 = 9\); \((6^{1/6})^6 = 6^1 = 6\).
 - **Paso 2 · Despeje y cálculo:** Orden: \(\mathbf{6^{1/6} < 2^{1/2} < 3^{1/3}}\).

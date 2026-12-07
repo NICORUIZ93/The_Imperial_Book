@@ -48,9 +48,7 @@ flowchart LR
 
 **Datos:** \(T_{\text{scan,max}} = 18\,\text{ms}\), \(t_{\text{pulso}} = 10\,\text{ms}\), \(t_{\text{filtro,in}} = 3\,\text{ms}\), \(t_{\text{salida}} = 2\,\text{ms}\).
 
-- **Paso 1 — Verificación de pérdida de pulsos:**
   El pulso dura \(10\,\text{ms}\), mientras que \(T_{\text{scan,max}} + t_{\text{filtro,in}} = 18 + 3 = 21\,\text{ms}\). Como \(10\,\text{ms} < 21\,\text{ms}\), **el PLC perderá pulsos** cuando el pulso caiga entre dos lecturas de PII. Solución: usar entrada de **interrupción de hardware** o reducir filtro y scan.
-- **Paso 2 — Latencia máxima (peor caso, si el evento se mantiene activo):**
   Si el sensor cambia \(1\,\mu\text{s}\) después de la lectura de PII, debe esperar 1 scan completo para ser leído, otro scan completo para procesarse y actualizar la PIQ al final:
   $$T_{\text{resp,max}} = 2(18\,\text{ms}) + 3\,\text{ms} + 2\,\text{ms} = 41\,\text{ms}$$
 

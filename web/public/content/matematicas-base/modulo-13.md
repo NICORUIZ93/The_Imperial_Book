@@ -4,20 +4,6 @@
 
 **Objetivo:** Resolverás sistemas lineales \(3\times 3\) reduciéndolos ordenadamente a un sistema \(2\times 2\) sin perder el control de las variables.
 
-#### Marco teórico y modelo mental
-Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas lineales 3×3 por eliminación escalonada**.
-
-**Ficha conceptual (las 5 preguntas clave para Sistemas lineales 3×3 por eliminación escalonada):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Propiedades fundamentales de aritmética, álgebra, funciones, logaritmos y números complejos. |
-| **Para qué sirve** | Manipular expresiones y despejar incógnitas con rapidez y cero errores de signo. |
-| **De dónde sale** | De los axiomas de los números reales y su extensión al plano complejo con \(j = \sqrt{-1}\). |
-| **Por qué se aplica aquí** | Porque todo error en Cálculo, Circuitos o Control suele originarse en un despeje o signo básico. |
-| **Cómo se comprueba** | Sustituyendo el valor numérico hallado en la ecuación original para comprobar la igualdad. |
-
-
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura
@@ -55,10 +41,7 @@ Resuelve \(\begin{cases} x + y + z = 6 \\ 2x - y + z = 3 \\ x + 2y - 3z = -4 \en
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve \(\begin{cases} x + y + z = 6 \\ 2x - y + z = 3 \\ x + 2y - 3z = -4 \end{cases}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
 - **Paso 1 · Planteamiento y cálculo:** \(\mathbf{x = 1,\; y = 2,\; z = 3}\).
-- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -69,10 +52,7 @@ Resuelve \(\begin{cases} 4V_1 - 2V_2 = 12 \\ -2V_1 + 7V_2 - 3V_3 = 0 \\ -3V_2 + 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve \(\begin{cases} 4V_1 - 2V_2 = 12 \\ -2V_1 + 7V_2 - 3V_3 = 0 \\ -3V_2 + 5V_3 = 10 \end{cases}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
 - **Paso 1 · Planteamiento y cálculo:** \(\mathbf{V_2 = 20/7,\; V_1 = 31/7,\; V_3 = 26/7}\).
-- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -83,11 +63,8 @@ Inventa un sistema \(3\times 3\) no trivial (con los 9 coeficientes distintos de
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Inventa un sistema \(3\times 3\) no trivial (con los 9 coeficientes distintos de cero) cuya solución exacta sea \((1, -2, 3)\) y resuélvelo para verificarlo. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La conversión electromecánica enlaza el circuito eléctrico del estator/rotor con el flujo magnético (Ley de Faraday) y el par mecánico. En máquinas de inducción, el deslizamiento \(s = (n_s - n)/n_s\) gobierna la frecuencia rotórica y el par desarrollado.
 - **Paso 1 · Planteamiento:** Por ejemplo: \(x+y+z=2\), \(2x-y+z=7\), \(x+2y-z=-6\).
 - **Paso 2 · Despeje y cálculo:** Comprobación: \(1-2+3=2\), \(2+2+3=7\), \(1-4-3=-6\).
-- **Comprobación:** Comprueba que el deslizamiento esté en \(s \in (0, 1)\) como motor, la relación de transformación y eficiencia \(\eta \le 100\%\).
 
 </details>
 

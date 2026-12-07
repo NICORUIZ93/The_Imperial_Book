@@ -1,30 +1,9 @@
 # Módulo 0: Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** `foundations` y `linux`.
-> - **Resultado verificable:** Aplicar criptografía práctica, **JWT/OAuth2/OIDC**, prevención OWASP (SQLi, XSS, CSRF, BOLA) y DevSecOps.
 > - **Qué NO cubre (Fuente Única de Verdad):** **Es dueño único de JWT, OAuth2 y AppSec.** Los cursos de backend (`spring-boot`, `node-microservices`, `spring-microservices`) referencian aquí.
 
-**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad**, comprobando su comportamiento con pruebas reproducibles.
-
 ## Aprende construyendo
-
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **Confidencialidad, Integridad y Disponibilidad (Tríada CIA) explicadas fácil**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-La seguridad en aplicaciones parte de asumir que toda entrada externa es hostil y aplicar **defensa en profundidad**: validación estricta en el servidor, consultas parametrizadas, hashing lento para contraseñas (`Argon2`/`bcrypt`), control de acceso por recurso (evitando IDOR) y gestión segura de secretos. En este módulo aplicas exactamente ese principio al trabajar con **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad**.
-
-**Ficha conceptual (las 5 preguntas clave para Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad** dentro de `seguridad`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad** en proyectos de seguridad. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `seguridad`. |
-| **Por qué se aplica aquí** | Porque dominar **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad**. |
-
 
 ### Tema 1: Confidencialidad, Integridad y Disponibilidad (Tríada CIA) explicadas fácil · Básico · 40 min
 
@@ -270,76 +249,6 @@ Iguales: true | Distintos: false
 
 </details>
 
-#### Práctica guiada (predice antes de ejecutar)
-Antes de abrir la respuesta o correr el comando/código de **Confidencialidad, Integridad y Disponibilidad (Tríada CIA) explicadas fácil**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
-
-<details>
-<summary>Comprobar criterio de predicción</summary>
-
-Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
-
-</details>
-
 #### Detecta el error
 Un servicio compara contraseñas en texto plano o con `MD5`/`SHA-256` rápido en lugar de `bcrypt`/`Argon2id` con salt único.
 
-#### Procedimiento recomendado antes de programar (Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad)
-
-- **Paso 1 — Modela primero la entrada, el estado y la salida esperada:** Antes de escribir código o comandos, anota qué datos entran, qué invariante debe cumplirse y qué error/caso borde debes evitar.
-- **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
-- **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
-
-## Ejercicios propuestos (con solución paso a paso)
-
-#### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** El código idiomático aprovecha el sistema de tipos (interfaces, genéricos, `Result`/`Optional`, *type narrowing*) y el modelo de concurrencia del lenguaje para hacer inválidos los estados erróneos en tiempo de compilación o análisis estático.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Ejecuta el compilador/typechecker y pruebas unitarias confirmando cero advertencias de tipos y manejo correcto de errores.
-
-</details>
-
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad** y corrígelo con una validación explícita.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** La seguridad de aplicaciones valida entradas por lista blanca, usa consultas parametrizadas contra SQLi, cifra contraseñas con *hashing* lento y *salt* (`Argon2`/`bcrypt`) y exige autenticación/autorización explícita en cada endpoint.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Prueba casos autorizados, no autenticados (`401`) y sin permisos (`403`) verificando que no se filtren detalles internos.
-
-</details>
-
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Pensar en seguridad desde cero: CIA Triad, amenazas y defensa en profundidad** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Las pruebas automatizadas siguen el patrón **Arrange–Act–Assert**, aíslan dependencias externas mediante *doubles* (*mocks/stubs*) en unitarias y validan contratos reales en pruebas de integración.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Ejecuta la suite de pruebas verificando que pase de forma determinista y cubra tanto el camino feliz como bordes.
-
-</details>
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa el Tema 1 de este módulo para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 1](/curso/seguridad/1).

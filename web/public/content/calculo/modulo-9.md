@@ -6,22 +6,6 @@
 - Definir integrales impropias con límite superior infinito como \(\lim_{b \to \infty} \int_a^b f(t)\,dt\).
 - Evaluar integrales de tipo Laplace \(\int_0^\infty e^{-st} f(t)\,dt\) determinando para qué valores de \(s\) convergen.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
-#### Marco teórico y modelo mental
-El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Integrales impropias**.
-
-**Ficha conceptual (las 5 preguntas clave para Integrales impropias):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Estudio formal del cambio instantáneo (derivadas), acumulación (integrales) y ecuaciones diferenciales. |
-| **Para qué sirve** | Modelar movimiento, crecimiento, optimización y dinámica de sistemas físicos. |
-| **De dónde sale** | De pasar al límite cocientes incrementales (\(\Delta y/\Delta x\)) y sumas infinitas de rectángulos (Riemann). |
-| **Por qué se aplica aquí** | Porque toda ley física continua en ingeniería se formula como derivada o ecuación diferencial. |
-| **Cómo se comprueba** | Derivando el resultado de una integral o sustituyendo la solución hallada de vuelta en la EDO. |
-
-
 ### Tema 1: Límites de integración infinitos · Básico · 25 min
 
 **Fundamento teórico:** Una integral impropia en \([a,\infty)\) no se evalúa sustituyendo el símbolo \(\infty\); se define como \(\lim_{b\to\infty}\int_a^b f(x)\,dx\). Para funciones potencia \(\int_1^\infty x^{-p}\,dx\), la integral converge únicamente si \(p > 1\) (la cola decae suficientemente rápido como para encerrar área finita).
@@ -84,10 +68,7 @@ Calcula \(\int_0^\infty 6 e^{-3t}\,dt\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int_0^\infty 6 e^{-3t}\,dt\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \(\lim_{b\to\infty} \bigl[-2e^{-3t}\bigr]_0^b = 0 - (-2) = \mathbf{2}\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -98,11 +79,8 @@ Determina si \(\int_1^\infty \dfrac{1}{x^2}\,dx\) y \(\int_1^\infty \dfrac{1}{x}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Determina si \(\int_1^\infty \dfrac{1}{x^2}\,dx\) y \(\int_1^\infty \dfrac{1}{x}\,dx\) convergen o divergen.
-- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
 - **Desarrollo paso a paso:** - \(\int_1^\infty x^{-2}dx = \lim_{b\to\infty}(1 - 1/b) = \mathbf{1}\) (**converge**).
 - \(\int_1^\infty x^{-1}dx = \lim_{b\to\infty}(\ln b - 0) = \infty\) (**diverge**).
-- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -113,10 +91,7 @@ Calcula \(\int_0^4 \dfrac{1}{\sqrt{x}}\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int_0^4 \dfrac{1}{\sqrt{x}}\,dx\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \(\lim_{a\to 0^+} \bigl[2\sqrt{x}\bigr]_a^4 = 2(2) - 0 = \mathbf{4}\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -127,10 +102,7 @@ Calcula \(\int_0^\infty e^{-at} e^{-st}\,dt\) indicando para qué valores de \(s
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int_0^\infty e^{-at} e^{-st}\,dt\) indicando para qué valores de \(s\) converge. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Sumando exponentes: \(\int_0^\infty e^{-(s+a)t}\,dt\). Converge si \(s + a > 0 \iff s > -a\), y vale \(\mathbf{\frac{1}{s + a}}\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -141,10 +113,7 @@ Calcula \(\int_{-\infty}^{\infty} \dfrac{1}{1 + x^2}\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int_{-\infty}^{\infty} \dfrac{1}{1 + x^2}\,dx\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Por simetría, \(2\lim_{b\to\infty}[\arctan x]_0^b = 2(\frac{\pi}{2}) = \mathbf{\pi}\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -155,10 +124,7 @@ Calcula \(\int_0^\infty x e^{-x^2}\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int_0^\infty x e^{-x^2}\,dx\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Con \(u = x^2\): \(\lim_{b\to\infty} \bigl[-\frac{1}{2}e^{-x^2}\bigr]_0^b = \mathbf{\frac{1}{2}}\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -169,28 +135,8 @@ Usa la fórmula cíclica del Módulo 7 para calcular \(\int_0^\infty e^{-st}\cos
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** Usa la fórmula cíclica del Módulo 7 para calcular \(\int_0^\infty e^{-st}\cos(\omega t)\,dt\) (\(s > 0\)).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[\lim_{b\to\infty}\left[\frac{e^{-st}(-s\cos\omega t + \omega\operatorname{sen}\omega t)}{s^2 + \omega^2}\right]_0^b = 0 - \left(\frac{-s}{s^2 + \omega^2}\right) = \mathbf{\frac{s}{s^2 + \omega^2}}\]
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
-
-</details>
-
-#### Ejercicio 8 (Nivel 3 · Examen)
-
-Integra por partes para demostrar que \(\int_0^\infty t^2 e^{-st}\,dt = \dfrac{2}{s^3}\) (\(s > 0\)).
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Mapa de la pregunta — TE DAN:** Integra por partes para demostrar que \(\int_0^\infty t^2 e^{-st}\,dt = \dfrac{2}{s^3}\) (\(s > 0\)).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-Con \(u = t^2, dv = e^{-st}dt\): \(\bigl[-\frac{t^2}{s}e^{-st}\bigr]_0^\infty + \frac{2}{s}\int_0^\infty t e^{-st}dt = 0 + \frac{2}{s}\cdot\frac{1}{s^2} = \mathbf{\frac{2}{s^3}}\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -206,14 +152,6 @@ Diverge a \(\infty\); requiere \(\mathbf{s > 0}\).
 
 #### Detecta el error
 Un compañero evaluó \(\int_{-1}^1 \frac{1}{x^2}\,dx = [-1/x]_{-1}^1 = -2\) ignorando la asíntota en \(x=0\). Explica por qué es falso.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 8](/curso/calculo/8).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 10](/curso/calculo/10).
 
 ## Resumen de fórmulas
 

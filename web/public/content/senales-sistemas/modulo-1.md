@@ -6,22 +6,6 @@
 - Desplazar, escalar e invertir señales en el tiempo sin errores de orden.
 - Definir escalón unitario \(u(t)\), rampa \(r(t)\) e impulso de Dirac \(\delta(t)\) con su propiedad de muestreo.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
-#### Marco teórico y modelo mental
-Una señal representa la evolución de una magnitud física y un sistema LTI se caracteriza por completo mediante su **respuesta al impulso** \(h(t)\) en el tiempo (convolución) o su **función de transferencia / respuesta en frecuencia** \(H(s), H(j\omega)\) en el dominio transformado, donde las ecuaciones diferenciales se vuelven productos algebraicos. En este módulo aplicas exactamente ese principio al trabajar con **Operaciones con señales y señales singulares**.
-
-**Ficha conceptual (las 5 preguntas clave para Operaciones con señales y señales singulares):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Representación de señales y sistemas LTI en el tiempo (convolución) y en frecuencia/Laplace/Z. |
-| **Para qué sirve** | Predecir la salida de cualquier sistema lineal y convertir ecuaciones diferenciales en álgebra. |
-| **De dónde sale** | De la superposición de impulsos desplazados (convolución) y autofunciones exponenciales \(e^{st}\). |
-| **Por qué se aplica aquí** | Porque es la base matemática directa de filtros, comunicaciones y Control 1–2. |
-| **Cómo se comprueba** | Comprobando la Región de Convergencia (ROC), polos en \(\operatorname{Re}(s)<0\) y estabilidad BIBO. |
-
-
 ### Tema 1: Desplazamiento, escalamiento e inversión en el tiempo · Básico · 25 min
 
 **Fundamento teórico:** Para transformar \(x(t)\) en \(x(at - b)\) sin cometer errores de orden, **desplaza primero y escala después** (o factoriza \(x(a(t - b/a))\)). El parámetro \(b\) traslada en el tiempo (retardo si es \(t - t_0\), adelanto si es \(t + t_0\)), mientras que \(|a|>1\) comprime temporalmente la señal y \(a<0\) la refleja respecto a \(t=0\).
@@ -32,12 +16,6 @@ Una señal representa la evolución de una magnitud física y un sistema LTI se 
 En \(y(t) = x(a t - b)\): si \(b > 0\), \(x(t - b)\) **retrasa** (mueve a la derecha) \(b\) segundos; si \(a = -1\), \(x(-t)\) **invierte** respecto a \(t=0\); si \(\lvert a\rvert > 1\) **comprime** la señal.
 
 #### Procedimiento y ejemplo resuelto paso a paso (Desplazamiento, escalamiento e inversión en el tiempo)
-
-- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Desplazamiento, escalamiento e inversión en el tiempo**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
-- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
-- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
-
-*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Desplazamiento, escalamiento e inversión en el tiempo**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
 
 ### Tema 2: Escalón, rampa e impulso de Dirac · Básico · 35 min
 
@@ -54,12 +32,6 @@ En \(y(t) = x(a t - b)\): si \(b > 0\), \(x(t - b)\) **retrasa** (mueve a la der
 
 #### Procedimiento y ejemplo resuelto paso a paso (Escalón, rampa e impulso de Dirac)
 
-- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Escalón, rampa e impulso de Dirac**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
-- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
-- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
-
-*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Escalón, rampa e impulso de Dirac**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
-
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -71,7 +43,6 @@ Evalúa \(\int_{-\infty}^{\infty} (t^2 + 3t + 5)\,\delta(t - 2)\,dt\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Evalúa \(\int_{-\infty}^{\infty} (t^2 + 3t + 5)\,\delta(t - 2)\,dt\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Propiedad de muestreo del impulso de Dirac: \(\int_{-\infty}^{\infty} f(t)\delta(t - t_0)\,dt = f(t_0)\) para \(f\) continua en \(t_0\).
 - **Desarrollo paso a paso:** Evaluando en \(t = 2\): \(2^2 + 3(2) + 5 = \mathbf{15}\).
 - **Comprobación:** El impulso está centrado en \(t_0 = 2 \in (-\infty, \infty)\) y el polinomio es continuo en \(t=2\), luego el valor extraído es exacto.
@@ -87,7 +58,6 @@ Escribe un pulso de altura \(5\) activo entre \(t = 1\) y \(t = 4\) usando escal
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Escribe un pulso de altura \(5\) activo entre \(t = 1\) y \(t = 4\) usando escalones unitarios. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Construcción de pulsos rectangulares mediante diferencia de escalones unitarios: \(u(t - a) - u(t - b)\) vale \(1\) en \((a, b)\) y \(0\) fuera.
 - **Desarrollo paso a paso:** \(x(t) = \mathbf{5\bigl[u(t - 1) - u(t - 4)\bigr]}\).
 - **Comprobación:** En \(t=0\), \(5(0-0)=0\); en \(t=2\), \(5(1-0)=5\); en \(t=5\), \(5(1-1)=0\).
@@ -103,7 +73,6 @@ Si \(x(t) = u(t) - u(t - 2)\) (activo en \([0, 2]\)), ¿en qué intervalo es dis
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Si \(x(t) = u(t) - u(t - 2)\) (activo en \([0, 2]\)), **TE PIDEN:** ¿en qué intervalo es distinto de cero \(x(3 - t)\)?
 - **Regla aplicada y por qué:** Transformación temporal \(x(at - b)\): el argumento de \(x(\cdot)\) debe permanecer dentro del soporte original \([0, 2]\).
 - **Desarrollo paso a paso:** Exigimos \(0 \le 3 - t \le 2 \implies -3 \le -t \le -1 \implies \mathbf{1 \le t \le 3}\).
 - **Comprobación:** En los extremos \(t=1 \implies 3-t=2\) y \(t=3 \implies 3-t=0\); para \(t=2 \implies x(1)=1\).
@@ -119,7 +88,6 @@ Calcula \(\frac{dx}{dt}\) para \(x(t) = 3u(t) - 3u(t - 2)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\frac{dx}{dt}\) para \(x(t) = 3u(t) - 3u(t - 2)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Derivada generalizada del escalón unitario: \(\frac{d}{dt}u(t - t_0) = \delta(t - t_0)\) por linealidad de la derivación.
 - **Desarrollo paso a paso:** \(\frac{dx}{dt} = \mathbf{3\delta(t) - 3\delta(t - 2)}\).
 - **Comprobación:** Integrando \(\frac{dx}{dt}\) desde \(-\infty\) hasta \(t\) se recupera \(3u(t) - 3u(t - 2) = x(t)\).
@@ -136,8 +104,6 @@ Usa \(\delta(a t) = \frac{1}{\lvert a\rvert}\delta(t)\) para evaluar \(\int_{-\i
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Usa \(\delta(a t) = \frac{1}{\lvert a\rvert}\delta(t)\) para evaluar \(\int_{-\infty}^\infty \cos(\pi t)\,\delta(2t - 1)\,dt\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Escalamiento temporal del impulso \(\delta(at - b) = \frac{1}{|a|}\delta(t - b/a)\) combinado con la propiedad de muestreo.
 - **Desarrollo paso a paso:** \(\delta(2(t - 0.5)) = \frac{1}{2}\delta(t - 0.5) \implies \frac{1}{2}\cos(0.5\pi) = \mathbf{0}\).
 - **Comprobación:** Con el cambio de variable \(u = 2t - 1\) (\(dt = du/2\)), el integrando evaluado en \(u=0\) (\(t=0.5\)) da \(\frac{1}{2}\cos(\pi/2) = 0\).
@@ -156,14 +122,6 @@ Predice \(\int_{-\infty}^\infty (t^2 + 3)\delta(t - 2)\,dt\).
 
 #### Detecta el error
 Un alumno graficó \(x(t - 3)\) moviendo \(x(t)\) hacia la izquierda. Corrige el sentido del desplazamiento.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 0](/curso/senales-sistemas/0).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 2](/curso/senales-sistemas/2).
 
 ## Resumen de fórmulas
 \(\int_{-\infty}^\infty f(t)\delta(t - t_0)\,dt = f(t_0)\); \(\frac{du}{dt} = \delta(t)\).

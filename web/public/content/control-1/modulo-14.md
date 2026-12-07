@@ -10,7 +10,6 @@ Un controlador puramente proporcional deja un error permanente del \(8\%\) y si 
 #### Marco teórico y modelo mental
 El controlador PID combina tres acciones sobre el error \(e(t)\): la acción proporcional (P) acelera la respuesta pero deja error estacionario ante escalón; la acción integral (I) añade un polo en \(s=0\) para anular el error estacionario a costa de menor margen de fase; y la acción derivativa (D) aporta anticipación para reducir el sobreimpulso, aunque amplifica el ruido de alta frecuencia.
 
-
 ### Tema 1: La idea: presente, pasado y tendencia
 
 El controlador PID combina tres miradas sobre el error \(e(t)=r(t)-y(t)\):
@@ -78,8 +77,6 @@ Con \(K_p=9\), \(e_{ss}=1/19=0.0526\); con \(K_p=49\), \(0.0101\). Se reduce, no
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué acción elimina el error ante escalón? ¿Por qué? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** La integral. Agrega un polo en el origen (tipo 1) y acumula el error mientras sea distinto de cero. En régimen, el sistema solo se equilibra con \(e=0\).
 - **Comprobación:** Por el Teorema del Valor Final, \(K_p=\lim_{s\to 0} C(s)G(s) = \infty\), luego \(e_{ss}=1/(1+K_p)=0\) si el lazo cerrado es estable. \(\checkmark\)
 
@@ -145,8 +142,6 @@ Con \(K_u=10\), \(T_u=4\,\text{s}\), calcula los parámetros PID de Ziegler-Nich
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Con \(K_u=10\), \(T_u=4\,\text{s}\), **TE PIDEN:** calcula los parámetros PID de Ziegler-Nichols.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 K_p &= 6, \qquad T_i=2\,\text{s}, \qquad T_d=0.5\,\text{s} \\
@@ -164,7 +159,6 @@ Una planta tiene \(K=2\), \(\tau=6\,\text{s}\), \(L=1.5\,\text{s}\). Calcula el 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una planta tiene \(K=2\), \(\tau=6\,\text{s}\), \(L=1.5\,\text{s}\). **TE PIDEN:** Calcula el PID por curva de reacción.
 - **Regla aplicada y por qué (teoría):** Reglas de sintonía de Ziegler-Nichols en lazo abierto (curva de reacción) para una planta aproximada como \(G(s)\approx\frac{Ke^{-Ls}}{\tau s+1}\).
 - **Desarrollo paso a paso:**
 \[
@@ -193,7 +187,6 @@ K_i &= \frac{2.4}{3}=0.8, \qquad K_d=2.4(0.75)=1.8
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Por qué un PID con D puede empeorar una señal de sensor ruidosa? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Respuesta en frecuencia de la acción derivativa \(C_D(j\omega) = j\omega K_d\): su ganancia crece linealmente con \(\omega\) (\(+20\,\text{dB/déc}\)) sin límite si no se filtra.
 - **Paso 1 · Planteamiento:** Porque la derivada de un ruido de alta frecuencia es grande: \(d/dt\) multiplica la amplitud por \(\omega\).
 - **Paso 2 · Despeje y cálculo:** El término D responde a ese ruido y satura el actuador.
@@ -235,12 +228,4 @@ El discriminante es negativo (\((-1.92)^2-4=-0.3136<0\)): la desigualdad se cump
 </details>
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 8; Nise, *Sistemas de control moderno*, Cap. 9.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 13](/curso/control-1/13) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 15](/curso/control-1/15).
 

@@ -10,7 +10,6 @@ Quieres ver cómo se mueven todos los polos del lazo cerrado al variar la gananc
 #### Marco teórico y modelo mental
 El lugar geométrico de las raíces (LGR) traza la trayectoria de los polos de lazo cerrado en el plano \(s\) cuando varía una ganancia \(K \ge 0\). Todo punto del lugar satisface simultáneamente la condición de ángulo \(\angle G_0(s) = (2k+1)180^\circ\) y la condición de magnitud \(K = 1/|G_0(s)|\).
 
-
 ### Tema 1: Las dos condiciones
 
 El lazo cerrado con \(G(s)=KG_0(s)\) y realimentación unitaria tiene polinomio característico
@@ -84,8 +83,6 @@ Para \(\zeta=0.5\), los polos son \(-1\pm j\sqrt3\). \(K=|s||s+2|=2\cdot2=4\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Cuántas ramas y asíntotas tiene \(G_0=\dfrac{1}{(s+1)(s+3)(s+5)}\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** Tres polos, ningún cero: 3 ramas y 3 asíntotas, con ángulos \(60^\circ,180^\circ,300^\circ\) y centro \(( -1-3-5)/3=-3\).
 - **Comprobación:** Hay \(n-m=3-0=3\) asíntotas simétricas respecto al eje real y \(\sigma_a = (-9)/3 = -3\). \(\checkmark\)
 
@@ -98,8 +95,6 @@ Para \(\zeta=0.5\), los polos son \(-1\pm j\sqrt3\). \(K=|s||s+2|=2\cdot2=4\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué parte del eje real pertenece al lugar de \(G_0=\dfrac{1}{s(s+2)}\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** El segmento entre \(0\) y \(-2\). A la derecha de un punto de ese segmento hay un solo polo (número impar); fuera, hay dos o cero.
 - **Comprobación:** Para \(s=-1\), \(\angle G_0(-1) = -\angle(-1) - \angle(1) = -180^\circ - 0^\circ = -180^\circ\) (cumple la condición de ángulo). \(\checkmark\)
 
@@ -112,8 +107,6 @@ Halla el quiebre de \(G_0=\dfrac{1}{s(s+4)}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Halla el quiebre de \(G_0=\dfrac{1}{s(s+4)}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 K &= -s(s+4)=-s^2-4s \\
@@ -133,7 +126,6 @@ Para \(G_0=\dfrac{1}{s(s+1)(s+2)}\), halla \(K\) en el cruce del eje \(j\omega\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para \(G_0=\dfrac{1}{s(s+1)(s+2)}\), **TE PIDEN:** halla \(K\) en el cruce del eje \(j\omega\) y la frecuencia de oscilación.
 - **Regla aplicada y por qué (teoría):** Cruce del lugar de las raíces con el eje imaginario mediante el criterio de Routh-Hurwitz y sustitución \(s=j\omega\).
 - **Desarrollo paso a paso:**
 \[
@@ -179,10 +171,3 @@ Verificación por Routh: el polinomio característico es \(s^2+(1+K)s+2K\). Para
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 6; Nise, *Sistemas de control moderno*, Cap. 8.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 12](/curso/control-1/12) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 14](/curso/control-1/14).

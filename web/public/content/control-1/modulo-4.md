@@ -10,7 +10,6 @@ En un controlador analógico implementado con un op-amp inversor, conectas una r
 #### Marco teórico y modelo mental
 Modelar redes eléctricas en el dominio \(s\) permite reemplazar derivadas e integrales por impedancias algebraicas \(Z_R=R\), \(Z_L=sL\) y \(Z_C=1/(sC)\). Con amplificadores operacionales ideales en realimentación negativa, la tierra virtual convierte las relaciones de impedancias en controladores analógicos P, I, D y PI.
 
-
 ### Tema 1: Impedancias de resistencia, bobina y condensador en \(s\)
 
 Las leyes en el tiempo son
@@ -76,8 +75,6 @@ Para \(R=1\,\text{k}\Omega\) y \(C=1\,\mu\text{F}\), halla el polo del RC pasa-b
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para \(R=1\,\text{k}\Omega\) y \(C=1\,\mu\text{F}\), **TE PIDEN:** halla el polo del RC pasa-bajos y su constante de tiempo.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 \tau &= RC = (10^3)(10^{-6}) = 10^{-3}\,\text{s} = 1\,\text{ms} \\
@@ -173,8 +170,6 @@ Halla \(G(s)\) del inversor con \(Z_1=2\,\text{k}\Omega\) y \(Z_2=20\,\text{k}\O
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Halla \(G(s)\) del inversor con \(Z_1=2\,\text{k}\Omega\) y \(Z_2=20\,\text{k}\Omega\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 G &= -\frac{20\,\text{k}}{2\,\text{k}} = -10
@@ -191,7 +186,6 @@ Obtén \(G(s)=V_C/V_i\) del RLC con \(R=10\,\Omega\), \(L=1\,\text{mH}\), \(C=1\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Obtén \(G(s)=V_C/V_i\) del RLC con \(R=10\,\Omega\), \(L=1\,\text{mH}\), \(C=1\,\mu\text{F}\). Indica \(\omega_n\) y \(\zeta\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Divisor de impedancias en el dominio \(s\) para un circuito RLC serie y comparación con la forma estándar \(\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}\).
 - **Desarrollo paso a paso:**
 \[
@@ -214,7 +208,6 @@ Diseña un derivador con \(R_2=100\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) y \(R
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Diseña un derivador con \(R_2=100\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) y \(R_1=1\,\text{k}\Omega\). **TE PIDEN:** ¿Qué ganancia tiene a \(1\,\text{kHz}\)?
 - **Regla aplicada y por qué (teoría):** Ganancia del op-amp inversor \(G(s)=-Z_2(s)/Z_1(s)\) evaluada en régimen sinusoidal permanente \(s=j\omega\) con \(\omega=2\pi f\).
 - **Desarrollo paso a paso:**
 \[
@@ -251,10 +244,3 @@ Cada etapa tiene su propia tierra virtual en su nodo de entrada. La segunda etap
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Coughlin & Driscoll, *Amplificadores operacionales*, caps. 1–3.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 3](/curso/control-1/3) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 5](/curso/control-1/5).

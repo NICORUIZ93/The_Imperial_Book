@@ -7,21 +7,8 @@
 - Resolver polarizaciones fija, por emisor, por divisor de voltaje, realimentación de colector y par Darlington/Sziklai.
 - Resolver paso a paso los 4 problemas de parciales de BJT.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Transistor BJT: polarización en DC**.
-
-**Ficha conceptual (las 5 preguntas clave para Transistor BJT: polarización en DC):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Un transistor bipolar de unión (BJT) polarizado en corriente continua para fijar su punto de operación \(Q = (V_{CEQ}, I_{CQ})\). |
-| **Para qué sirve** | Garantizar que el transistor opere en región activa (amplificación lineal) o en corte/saturación (conmutación digital). |
-| **De dónde sale** | De las leyes de LKV/LKC en las mallas base-emisor y colector-emisor combinadas con \(V_{BE} \approx 0.7\,\text{V}\) e \(I_C = \beta I_B\). |
-| **Por qué se aplica aquí** | Porque sin polarización DC estable, la señal AC se recortaría contra corte o saturación y \(\beta\) variaría con la temperatura. |
-| **Cómo se comprueba** | Verificando \(I_B > 0\) y \(V_{CE} > 0.2\,\text{V}\) (activa); si \(V_{CE} \le 0.2\,\text{V}\), el transistor está saturado. |
-
 
 ### Tema 1: Cómo funciona el BJT, recta de carga y punto Q · Integración · 35 min
 
@@ -111,9 +98,7 @@ Con \(V_{CC} = 12\,\text{V}, R_B = 240\,\text{k}\Omega, R_C = 2.2\,\text{k}\Omeg
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Con \(V_{CC} = 12\,\text{V}, R_B = 240\,\text{k}\Omega, R_C = 2.2\,\text{k}\Omega, \beta = 50\), **TE PIDEN:** halla \(I_B, I_C\) y \(V_{CEQ}\).
 - **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(I_B = \frac{11.3}{240\,\text{k}} = 47.08\,\mu\text{A}\), \(I_C = \mathbf{2.354\,\text{mA}}\), \(V_{CEQ} = 12 - 2.354(2.2) = \mathbf{6.82\,\text{V}}\).
 - **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
@@ -128,9 +113,7 @@ Con \(V_{CC} = 15\,\text{V}, R_B = 330\,\text{k}\Omega, R_C = 2\,\text{k}\Omega,
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Con \(V_{CC} = 15\,\text{V}, R_B = 330\,\text{k}\Omega, R_C = 2\,\text{k}\Omega, R_E = 1\,\text{k}\Omega, \beta = 100\), **TE PIDEN:** halla \(I_B, I_C\) y \(V_{CEQ}\).
 - **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(I_B = \frac{15 - 0.7}{330\,\text{k} + 101(1\,\text{k})} = 33.18\,\mu\text{A}\), \(I_C = \mathbf{3.32\,\text{mA}}\), \(V_{CEQ} \approx 15 - 3.32(3) = \mathbf{5.04\,\text{V}}\).
 - **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
@@ -145,9 +128,7 @@ Para el ejercicio 1 (\(V_{CC} = 12\,\text{V}, R_C = 2.2\,\text{k}\Omega, R_E = 0
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para el ejercicio 1 (\(V_{CC} = 12\,\text{V}, R_C = 2.2\,\text{k}\Omega, R_E = 0\)), **TE PIDEN:** halla los extremos de la recta de carga.
 - **Regla aplicada y por qué (teoría):** La recta de carga DC representa todas las combinaciones posibles de \((V_{CE}, I_C)\) impuestas por LKV en la malla colector-emisor: \(V_{CE} = V_{CC} - I_C(R_C + R_E)\). Sus extremos son el corte (\(I_C = 0 \implies V_{CE} = V_{CC}\)) y la saturación ideal (\(V_{CE} \approx 0 \implies I_{C,\text{sat}} = V_{CC}/(R_C + R_E)\)).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Corte: \(\mathbf{(12\,\text{V}, 0\,\text{mA})}\).
 - **Paso 3 · Despeje y cálculo:** Saturación: \(\mathbf{(0\,\text{V}, 5.45\,\text{mA})}\).
 - **Comprobación:** Verifica que el punto \(Q\) del Ejercicio 1 \((6.82\,\text{V}, 2.354\,\text{mA})\) satisface la ecuación de la recta: \(6.82 + 2.354(2.2) \approx 12.0\,\text{V}\).
@@ -163,9 +144,7 @@ En la figura (\(V_{CC} = 18\,\text{V}, R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En la figura (\(V_{CC} = 18\,\text{V}, R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\text{k}\Omega, R_C = 3.3\,\text{k}\Omega, R_E = 1\,\text{k}\Omega, \beta = 120\)), **TE PIDEN:** halla \(I_{CQ}\) y \(V_{CEQ}\).
 - **Regla aplicada y por qué (teoría):** En polarización por divisor de voltaje, el divisor \(R_1, R_2\) conectado a la base se reduce a su equivalente de Thévenin (\(V_{\text{th}}, R_{\text{th}}\)) para poder aplicar LKV directamente en la malla base-emisor: \(V_{\text{th}} - I_B R_{\text{th}} - V_{BE} - (\beta+1)I_B R_E = 0\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(V_{\text{th}} = 18\frac{8.2}{47.2} = 3.127\,\text{V}\), \(R_{\text{th}} = 39\parallel 8.2 = 6.775\,\text{k}\Omega\).
 - **Paso 3 · Despeje y cálculo:** \(I_B = \frac{3.127 - 0.7}{6.775\,\text{k} + 121(1\,\text{k})} = 19.0\,\mu\text{A} \implies I_C = \mathbf{2.28\,\text{mA}},\; V_{CEQ} \approx 18 - 2.28(4.3) = \mathbf{8.20\,\text{V}}\).
 - **Comprobación:** Como \(I_B > 0\) y \(V_{CEQ} = 8.20\,\text{V} > 0.2\,\text{V}\), se confirma operación en región activa lejos de saturación.
@@ -181,9 +160,7 @@ Si en polarización fija (\(V_{CC} = 10\,\text{V}, R_C = 2\,\text{k}\Omega, \bet
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Si en polarización fija (\(V_{CC} = 10\,\text{V}, R_C = 2\,\text{k}\Omega, \beta = 100\)) bajamos \(R_B\) a \(47\,\text{k}\Omega\), **TE PIDEN:** ¿en qué región opera el BJT?
 - **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(I_B = 9.3/47\,\text{k} = 198\,\mu\text{A} \implies \beta I_B = 19.8\,\text{mA} > I_{C,\text{sat}} = 10/2\,\text{k} = 5\,\text{mA}\): el BJT está en **saturación** (\(V_{CE} \approx 0.2\,\text{V}\)).
 - **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
@@ -198,9 +175,7 @@ Calcula \(I_C\) y \(V_{CE}\) si \(V_{CC} = 12\,\text{V}, R_C = 3\,\text{k}\Omega
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(I_C\) y \(V_{CE}\) si \(V_{CC} = 12\,\text{V}, R_C = 3\,\text{k}\Omega, R_B = 220\,\text{k}\Omega, \beta = 80\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(I_B = \frac{11.3}{220\,\text{k} + 81(3\,\text{k})} = 24.41\,\mu\text{A} \implies I_C = \mathbf{1.95\,\text{mA}}\), \(V_{CE} \approx 12 - 1.98(3) = \mathbf{6.07\,\text{V}}\).
 - **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
@@ -217,8 +192,6 @@ En polarización por emisor sin \(R_E\) (polarización fija con \(V_{CC}=16\,\te
 
 - **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
 - **Mapa de la pregunta — TE DAN:** En polarización por emisor sin \(R_E\) (polarización fija con \(V_{CC}=16\,\text{V}, \beta=100\)), diseña \(R_C\) y \(R_B\) para obtener \(I_{CQ} = 4\,\text{mA}\) y \(V_{CEQ} = 8\,\text{V}\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(R_C = \frac{16 - 8}{4\,\text{mA}} = \mathbf{2\,\text{k}\Omega}\). \(I_B = 4\,\text{mA}/100 = 40\,\mu\text{A} \implies R_B = \frac{15.3}{40\,\mu\text{A}} = \mathbf{382.5\,\text{k}\Omega}\).
 - **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
@@ -235,8 +208,6 @@ Dos NPN idénticos en Darlington (\(\beta_1 = \beta_2 = 100\), \(V_{BE,\text{tot
 
 - **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
 - **Mapa de la pregunta — TE DAN:** Dos NPN idénticos en Darlington (\(\beta_1 = \beta_2 = 100\), \(V_{BE,\text{tot}} = 1.4\,\text{V}\)) con \(V_{CC} = 12\,\text{V}, R_B = 1\,\text{M}\Omega, R_C = 100\,\Omega\). Halla \(I_C\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(I_{B1} = \frac{12 - 1.4}{1\,\text{M}\Omega} = 10.6\,\mu\text{A}\). Pero \(\beta_{\text{tot}} I_{B1} = 10^4(10.6\,\mu\text{A}) = 106\,\text{mA}\), mientras \(I_{C,\text{sat}} = 12/100 = 120\,\text{mA}\). Está activo cerca de saturación: \(I_C \approx \mathbf{106\,\text{mA}}\).
 - **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
 
@@ -254,14 +225,6 @@ El BJT entra en saturación (\(V_{CE} \approx 0.2\,\text{V}\)) y la relación \(
 
 #### Detecta el error
 Un compañero usó \(I_C = \beta I_B\) sin comprobar si \(V_{CE} > 0.2\,\text{V}\), obteniendo \(V_{CE} = -5\,\text{V}\). Explica el error.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 19](/curso/electronica-i/6).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 21](/curso/electronica-i/8).
 
 ## Resumen de fórmulas
 

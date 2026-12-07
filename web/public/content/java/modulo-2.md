@@ -1,25 +1,6 @@
 # Módulo 2: Programación orientada a objetos: clases, records e interfaces
 
-**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Programación orientada a objetos: clases, records e interfaces**, comprobando su comportamiento con pruebas reproducibles.
-
 ## Aprende construyendo
-
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **Clases, objetos, constructores y encapsulación real**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Programación orientada a objetos: clases, records e interfaces**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-Java combina tipado estático fuerte con compilación a bytecode ejecutado sobre la **JVM** (gestión automática de memoria Heap/Stack y recolección de basura). Los tipos primitivos viven por valor, mientras que las variables de objeto almacenan referencias; diseñar con interfaces, inmutabilidad y manejo explícito de excepciones previene fallos en tiempo de ejecución. En este módulo aplicas exactamente ese principio al trabajar con **Programación orientada a objetos: clases, records e interfaces**.
-
-**Ficha conceptual (las 5 preguntas clave para Programación orientada a objetos: clases, records e interfaces):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Programación orientada a objetos: clases, records e interfaces** dentro de `java`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Programación orientada a objetos: clases, records e interfaces** en proyectos de java. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `java`. |
-| **Por qué se aplica aquí** | Porque dominar **Programación orientada a objetos: clases, records e interfaces** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Programación orientada a objetos: clases, records e interfaces**. |
-
 
 ### Tema 1: Clases, objetos, constructores y encapsulación real · Básico · 50 min
 
@@ -316,24 +297,8 @@ Con cupón 25.00: 7500
 
 </details>
 
-#### Práctica guiada (predice antes de ejecutar)
-Antes de abrir la respuesta o correr el comando/código de **Clases, objetos, constructores y encapsulación real**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
-
-<details>
-<summary>Comprobar criterio de predicción</summary>
-
-Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Programación orientada a objetos: clases, records e interfaces** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
-
-</details>
-
 #### Detecta el error
 Mientras recorres una `List<Pedido>` con `for (Pedido p : pedidos)` llamas `pedidos.remove(p)` y salta `ConcurrentModificationException`. ¿Cómo eliminas de forma segura?
-
-#### Procedimiento recomendado antes de programar (Programación orientada a objetos: clases, records e interfaces)
-
-- **Paso 1 — Modela primero la entrada, el estado y la salida esperada:** Antes de escribir código o comandos, anota qué datos entran, qué invariante debe cumplirse y qué error/caso borde debes evitar.
-- **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
-- **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
 ## Ejercicios propuestos (con solución paso a paso)
 
@@ -343,9 +308,7 @@ Crea un `record Cliente(String id, String nombre)` con constructor compacto que 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un DTO inmutable `Cliente(id, nombre)`. **TE PIDEN:** Validar invariantes en el constructor compacto y verificar igualdad por valor.
 - **Regla aplicada y por qué (teoría):** Los `record` generan automáticamente `equals`, `hashCode`, `toString` y getters inmutables; el constructor compacto valida antes de asignar campos.
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 record Cliente(String id, String nombre) {
     Cliente {
@@ -372,9 +335,7 @@ Define una clase `CuentaPuntos` con saldo privado (`int puntos`) que solo permit
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Reglas de negocio para puntos de fidelidad. **TE PIDEN:** Encapsular el estado `puntos` impidiendo mutaciones inválidas desde fuera.
 - **Regla aplicada y por qué (teoría):** La encapsulación protege invariantes ocultando los campos `private` y exponiendo únicamente métodos de dominio con validaciones explícitas.
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 public class CuentaPuntos {
     private int puntos;
@@ -409,9 +370,7 @@ Implementa una nueva política `DescuentoTope(int pct, long topeCentavos)` que i
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** La interfaz `PoliticaDescuento` de `DemoPolimorfismo.java`. **TE PIDEN:** Añadir una nueva implementación polimórfica sin modificar el código cliente.
 - **Regla aplicada y por qué (teoría):** Programar contra interfaces permite extender comportamiento agregando clases nuevas (Principio Abierto/Cerrado).
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 interface PoliticaDescuento {
     long aplicar(long subtotalCentavos);
@@ -442,10 +401,3 @@ public class PruebaDescuentoTope {
 
 </details>
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 1](/curso/java/1) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 3](/curso/java/3).

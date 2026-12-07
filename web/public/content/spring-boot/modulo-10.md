@@ -1,25 +1,6 @@
 # Módulo 10: Concurrencia en Spring: @Async, Virtual Threads y propagación MDC
 
-**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC**, comprobando su comportamiento con pruebas reproducibles.
-
 ## Aprende construyendo
-
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **Activar Virtual Threads en Spring Boot 3.2+ con una sola propiedad**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-Spring Boot construye un **Contenedor de Inversión de Control (IoC)** que instancia y conecta tus *beans* mediante inyección de dependencias, envueltos por proxies dinámicos (AOP) para manejar transacciones (`@Transactional`), seguridad y persistencia JPA. Entender el ciclo de vida del bean, la frontera transaccional y la separación Controlador → Servicio → Repositorio evita fugas y acoplamiento. En este módulo aplicas exactamente ese principio al trabajar con **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC**.
-
-**Ficha conceptual (las 5 preguntas clave para Concurrencia en Spring: @Async, Virtual Threads y propagación MDC):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** dentro de `spring-boot`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** en proyectos de spring boot. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `spring-boot`. |
-| **Por qué se aplica aquí** | Porque dominar **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC**. |
-
 
 ### Tema 1: Activar Virtual Threads en Spring Boot 3.2+ con una sola propiedad · Intermedio · 40 min
 
@@ -303,76 +284,6 @@ BUILD SUCCESSFUL
 
 </details>
 
-#### Práctica guiada (predice antes de ejecutar)
-Antes de abrir la respuesta o correr el comando/código de **Activar Virtual Threads en Spring Boot 3.2+ con una sola propiedad**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
-
-<details>
-<summary>Comprobar criterio de predicción</summary>
-
-Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
-
-</details>
-
 #### Detecta el error
 Un método `@Transactional` captura la excepción `RuntimeException` con `try/catch` sin relanzarla ni marcar rollback, y los cambios parciales quedan guardados. Explica por qué.
 
-#### Procedimiento recomendado antes de programar (Concurrencia en Spring: @Async, Virtual Threads y propagación MDC)
-
-- **Paso 1 — Modela primero la entrada, el estado y la salida esperada:** Antes de escribir código o comandos, anota qué datos entran, qué invariante debe cumplirse y qué error/caso borde debes evitar.
-- **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
-- **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
-
-## Ejercicios propuestos (con solución paso a paso)
-
-#### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Una API REST robusta valida esquemas de entrada en el borde (DTOs), separa controladores HTTP de la lógica de dominio/servicios, mapea errores a códigos HTTP semánticos (`400`, `404`, `409`, `500`) y evita filtrar detalles internos.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Envía peticiones de prueba (válida e inválida) verificando código de estado HTTP, *payload* JSON y cabeceras.
-
-</details>
-
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** y corrígelo con una validación explícita.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Una API REST robusta valida esquemas de entrada en el borde (DTOs), separa controladores HTTP de la lógica de dominio/servicios, mapea errores a códigos HTTP semánticos (`400`, `404`, `409`, `500`) y evita filtrar detalles internos.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Envía peticiones de prueba (válida e inválida) verificando código de estado HTTP, *payload* JSON y cabeceras.
-
-</details>
-
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Las pruebas automatizadas siguen el patrón **Arrange–Act–Assert**, aíslan dependencias externas mediante *doubles* (*mocks/stubs*) en unitarias y validan contratos reales en pruebas de integración.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Ejecuta la suite de pruebas verificando que pase de forma determinista y cubra tanto el camino feliz como bordes.
-
-</details>
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 9](/curso/spring-boot/9) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 11](/curso/spring-boot/11).

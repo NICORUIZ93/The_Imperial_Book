@@ -10,7 +10,6 @@ Dos ingenieros modelan la misma suspensión automotriz con distintas condiciones
 #### Marco teórico y modelo mental
 Un sistema lineal e invariante en el tiempo (LTI) se modela en el dominio de Laplace mediante la razón \(G(s)=Y(s)/U(s)\) con condiciones iniciales nulas. Esta representación encapsula la dinámica interna (polos y ceros) independientemente de la señal de entrada aplicada.
 
-
 ### Tema 1: Qué es la función de transferencia
 
 **De la ecuación diferencial a \(G(s)\).** Un sistema lineal e invariante en el tiempo (LTI) se describe por una ecuación diferencial con coeficientes constantes:
@@ -87,8 +86,6 @@ Obtén \(G(s)\) de \(5\dot y + y = 3u\) e identifica polo y ganancia de continua
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Obtén \(G(s)\) de \(5\dot y + y = 3u\) e identifica polo y ganancia de continua. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 5sY + Y &= 3U \implies (5s+1)Y = 3U \\
@@ -107,8 +104,6 @@ Resuelve \(\dot y + 4y = 8\) con \(y(0)=0\) y entrada escalón unitario.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve \(\dot y + 4y = 8\) con \(y(0)=0\) y entrada escalón unitario. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 (s+4)Y &= \frac{8}{s} \implies Y = \frac{8}{s(s+4)} = \frac{2}{s}-\frac{2}{s+4} \\
@@ -126,7 +121,6 @@ Halla \(G(s)\) y los polos de \(\ddot y + 6\dot y + 25y = 50u\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Halla \(G(s)\) y los polos de \(\ddot y + 6\dot y + 25y = 50u\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Transformada de Laplace con condiciones iniciales nulas (\(\mathcal{L}\{y^{(n)}\}=s^n Y(s)\)) y fórmula cuadrática para hallar las raíces del denominador.
 - **Desarrollo paso a paso:**
 \[
@@ -147,7 +141,6 @@ Para \(\dot y + 4y = 8\) con \(y(0)=1\), halla \(y(t)\) y verifica \(y(\infty)=2
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para \(\dot y + 4y = 8\) con \(y(0)=1\), **TE PIDEN:** halla \(y(t)\) y verifica \(y(\infty)=2\).
 - **Regla aplicada y por qué (teoría):** Propiedad de la derivada en Laplace con condición inicial no nula: \(\mathcal{L}\{\dot y\}=sY(s)-y(0)\), seguida de descomposición en fracciones parciales.
 - **Desarrollo paso a paso:**
 \[
@@ -187,10 +180,3 @@ y(\infty) &= 5 \quad (\text{coincide con }G(0)=10/2=5)
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 2; Nise, *Sistemas de control moderno*, Cap. 2.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 0](/curso/control-1/0) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 2](/curso/control-1/2).

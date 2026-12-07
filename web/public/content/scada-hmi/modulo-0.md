@@ -1,8 +1,6 @@
 # Módulo 0: Orientación y Puerta de Entrada
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** `automatizacion-industrial` y `redes-industriales`.
-> - **Resultado verificable:** Diseñar interfaces HMI de alto rendimiento (sin fatiga visual), configurar ciclos de vida de alarmas y calcular OEE en planta.
 > - **Qué NO cubre (Fuente Única de Verdad):** No cubre programación interna de lógica PLC (`automatizacion-industrial`).
 
 **Objetivo:** Módulo 0 de orientación y diagnóstico sobre PLCs y redes Modbus/OPC-UA.

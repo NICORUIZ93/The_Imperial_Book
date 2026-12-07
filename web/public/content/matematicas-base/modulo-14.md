@@ -4,20 +4,6 @@
 
 **Objetivo:** Deducirás la fórmula general cuadrática completando el cuadrado y resolverás cualquier ecuación de segundo grado con raíces reales.
 
-#### Marco teórico y modelo mental
-Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Completar el cuadrado y fórmula general cuadrática**.
-
-**Ficha conceptual (las 5 preguntas clave para Completar el cuadrado y fórmula general cuadrática):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Propiedades fundamentales de aritmética, álgebra, funciones, logaritmos y números complejos. |
-| **Para qué sirve** | Manipular expresiones y despejar incógnitas con rapidez y cero errores de signo. |
-| **De dónde sale** | De los axiomas de los números reales y su extensión al plano complejo con \(j = \sqrt{-1}\). |
-| **Por qué se aplica aquí** | Porque todo error en Cálculo, Circuitos o Control suele originarse en un despeje o signo básico. |
-| **Cómo se comprueba** | Sustituyendo el valor numérico hallado en la ecuación original para comprobar la igualdad. |
-
-
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura
@@ -64,10 +50,7 @@ Resuelve \(x^2 + 6x - 7 = 0\) completando el cuadrado.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve \(x^2 + 6x - 7 = 0\) completando el cuadrado. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La manipulación algebraica y trigonométrica exige respetar la prioridad de operaciones, las leyes de exponentes/logaritmos y las identidades en el círculo unitario (\(\operatorname{sen}^2\theta + \cos^2\theta = 1\)), cuidando el cuadrante al pasar a forma polar.
 - **Paso 1 · Planteamiento y cálculo:** \((x+3)^2 = 16 \implies \mathbf{x = 1,\; x = -7}\).
-- **Comprobación:** Sustituye el valor obtenido en la expresión o ecuación original para confirmar la igualdad numérica.
 
 </details>
 
@@ -78,10 +61,7 @@ Resuelve \(s^4 - 5s^2 + 4 = 0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve \(s^4 - 5s^2 + 4 = 0\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
 - **Paso 1 · Planteamiento y cálculo:** Cambio \(u = s^2\): \((u-1)(u-4)=0 \implies \mathbf{s \in \{-2, -1, 1, 2\}}\).
-- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 
@@ -92,10 +72,7 @@ Resuelve \(s^4 - 5s^2 + 4 = 0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Para qué valor positivo de \(K\) la ecuación \(s^2 + 6s + (K + 4) = 0\) tiene exactamente una raíz real repetida? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La conversión electromecánica enlaza el circuito eléctrico del estator/rotor con el flujo magnético (Ley de Faraday) y el par mecánico. En máquinas de inducción, el deslizamiento \(s = (n_s - n)/n_s\) gobierna la frecuencia rotórica y el par desarrollado.
 - **Paso 1 · Planteamiento y cálculo:** Exigimos \(\Delta = 36 - 4(K + 4) = 0 \implies 4K = 20 \implies \mathbf{K = 5}\).
-- **Comprobación:** Comprueba que el deslizamiento esté en \(s \in (0, 1)\) como motor, la relación de transformación y eficiencia \(\eta \le 100\%\).
 
 </details>
 

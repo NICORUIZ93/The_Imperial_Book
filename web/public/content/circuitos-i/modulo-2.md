@@ -7,22 +7,6 @@
 - Deducir \(P = I^2 R = V^2/R\) y distinguir fuentes independientes de dependientes.
 - Identificar nodos, ramas y lazos en cualquier diagrama eléctrico.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
-#### Marco teórico y modelo mental
-Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Elementos de circuito: resistencia, Ley de Ohm y fuentes**.
-
-**Ficha conceptual (las 5 preguntas clave para Elementos de circuito: resistencia, Ley de Ohm y fuentes):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Relación física entre voltaje, corriente, resistencia y potencia en redes de corriente continua. |
-| **Para qué sirve** | Calcular corrientes, caídas de tensión y potencias en cualquier circuito lineal DC. |
-| **De dónde sale** | De las leyes de conservación de carga (LKC) y energía (LKV) junto a la Ley de Ohm. |
-| **Por qué se aplica aquí** | Porque todo diseño electrónico o de control parte de polarizar y alimentar correctamente redes DC. |
-| **Cómo se comprueba** | Verificando que en cada nodo \(\sum I = 0\) y en la red completa \(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\). |
-
-
 ### Tema 1: Resistencia y resistividad: R = ρL/A · Básico · 20 min
 
 **Fundamento teórico:** Todo material opone resistencia al paso de portadores debido a colisiones con la red cristalina. La resistencia física \(R = \rho\frac{\ell}{A}\) crece linealmente con la longitud \(\ell\) (más camino de choques) y disminuye con el área transversal \(A\) (más carriles en paralelo), siendo \(\rho\) la resistividad intrínseca del material.
@@ -79,10 +63,7 @@ Calcula la corriente \(I\) y la potencia disipada si \(V = 18\,\text{V}\) y \(R 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula la corriente \(I\) y la potencia disipada si \(V = 18\,\text{V}\) y \(R = 6\,\Omega\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[I = \frac{18}{6} = \mathbf{3\,\text{A}}, \qquad P = I^2 R = 9(6) = \mathbf{54\,\text{W}}\]
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -95,10 +76,7 @@ Un cable de cobre (\(\rho = 1.72\times 10^{-8}\,\Omega\cdot\text{m}\)) mide \(\e
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un cable de cobre (\(\rho = 1.72\times 10^{-8}\,\Omega\cdot\text{m}\)) mide \(\ell = 100\,\text{m}\) y tiene área transversal \(A = 2\,\text{mm}^2 = 2\times 10^{-6}\,\text{m}^2\). **TE PIDEN:** Halla su resistencia \(R\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[R = \rho\frac{\ell}{A} = \frac{1.72\times 10^{-8}\cdot 100}{2\times 10^{-6}} = \mathbf{0.86\,\Omega}\]
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -111,10 +89,7 @@ Si \(R = 250\,\Omega\) recibe \(V = 10\,\text{V}\), halla su conductancia \(G\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Si \(R = 250\,\Omega\) recibe \(V = 10\,\text{V}\), **TE PIDEN:** halla su conductancia \(G\) en siemens (\(\text{S}\)) y la corriente \(I = G V\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[G = \frac{1}{250} = \mathbf{4\,\text{mS}}, \qquad I = (4\times 10^{-3})(10) = \mathbf{40\,\text{mA}}\]
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -127,10 +102,7 @@ En el circuito de la figura, \(V_x\) es el voltaje sobre el resistor de \(8\,\Om
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el circuito de la figura, \(V_x\) es el voltaje sobre el resistor de \(8\,\Omega\). Si la fuente controlada vale \(2V_x\) y se mide \(V_x = 12\,\text{V}\), **TE PIDEN:** halla la corriente y potencia de la fuente dependiente si por ella bajan \(1.5\,\text{A}\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(2V_x = 24\,\text{V}\). Con \(1.5\,\text{A}\) entrando por el terminal superior \(+\): \(P = +24(1.5) = \mathbf{36\,\text{W}}\) (absorbe).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -143,10 +115,7 @@ Un calentador conectado a \(120\,\text{V}\) disipa \(1440\,\text{W}\). Halla su 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un calentador conectado a \(120\,\text{V}\) disipa \(1440\,\text{W}\). **TE PIDEN:** Halla su resistencia \(R\) y corriente \(I\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[P = \frac{V^2}{R} \implies R = \frac{120^2}{1440} = \mathbf{10\,\Omega}, \qquad I = \frac{120}{10} = \mathbf{12\,\text{A}}\]
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -159,10 +128,7 @@ Un alambre cilíndrico tiene resistencia \(R_1 = 8\,\Omega\). Si se reemplaza po
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un alambre cilíndrico tiene resistencia \(R_1 = 8\,\Omega\). Si se reemplaza por otro del mismo material y longitud pero **doble diámetro**, **TE PIDEN:** ¿cuál es su nueva resistencia \(R_2\)?
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** El área \(A = \pi d^2/4\) crece por \(2^2 = 4\), luego \(R_2 = R_1 / 4 = \mathbf{2\,\Omega}\).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -176,11 +142,7 @@ En el lazo simple, la fuente dependiente vale \(3I_x\) y alimenta \(R = 6\,\Omeg
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** En el lazo simple, la fuente dependiente vale \(3I_x\) y alimenta \(R = 6\,\Omega\) en serie con una fuente de \(12\,\text{V}\). Si \(I_x\) circula en sentido horario y vale \(I_x = 4\,\text{A}\), verifica la igualdad de voltajes.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** Si \(12 + 3I_x = 6I_x \implies 3I_x = 12 \implies I_x = \mathbf{4\,\text{A}}\) (coherente; voltaje en \(R\) es \(24\,\text{V}\)).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -193,12 +155,8 @@ En el divisor mostrado, ¿qué corriente pasa por \(R_2\) si se abre el lazo ant
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Mapa de la pregunta — TE DAN:** En el divisor mostrado, ¿qué corriente pasa por \(R_2\) si se abre el lazo antes de \(R_2\)? ¿Y qué voltaje hay en un cortocircuito ideal?
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 En circuito abierto \(I = \mathbf{0\,\text{A}}\) (toda la fuente cae en la abertura). En un cortocircuito ideal \(R = 0 \implies V = I\cdot 0 = \mathbf{0\,\text{V}}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -214,14 +172,6 @@ Se reduce a la mitad (\(I = V/R\)).
 
 #### Detecta el error
 Un compañero usó \(P = V^2/R\) olvidando elevar \(V\) al cuadrado. Compruébalo numéricamente.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 0](/curso/circuitos-i/1).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 2](/curso/circuitos-i/3).
 
 ## Resumen de fórmulas
 

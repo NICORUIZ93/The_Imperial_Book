@@ -51,13 +51,10 @@ flowchart LR
 
 **Datos:** \(T_{\text{real}} = 100\,^\circ\text{C}\), \(R_{\text{Pt100}}(100\,^\circ\text{C}) = 138{,}51\,\Omega\), cable de 2 hilos con \(2 R_L = 8{,}4\,\Omega\).
 
-- **Paso 1 — Resistencia total vista por el transmisor:**
   $$R_{\text{medida}} = 138{,}51\,\Omega + 8{,}4\,\Omega = 146{,}91\,\Omega$$
-- **Paso 2 — Temperatura aparente usando \(\alpha = 0{,}00385\,^\circ\text{C}^{-1}\) (o Callendar-Van Dusen):**
   Con aproximación lineal:
   $$T_{\text{aparente}} \approx \frac{146{,}91 - 100}{100 \times 0{,}00385} = \frac{46{,}91}{0{,}385} = 121{,}84\,^\circ\text{C}$$
   (Con Callendar-Van Dusen exacta: \(122{,}32\,^\circ\text{C}\).)
-- **Paso 3 — Error introducido:**
   $$\Delta T = 121{,}84 - 100 = +21{,}84\,^\circ\text{C}$$
   Un error inadmisible en proceso industrial; se corrige pasando a configuración de **3 o 4 hilos**.
 
@@ -129,9 +126,7 @@ Calcula la temperatura real del horno \(T_h\) mediante compensación de unión f
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Paso 1 — Suma de compensación CJC:**
   $$E(T_h) = E_{\text{medido}} + E(T_c) = 15{,}378 + 1{,}000 = 16{,}378\,\text{mV}$$
-- **Paso 2 — Interpolación en la tabla Tipo K:**
   Como \(16{,}378\,\text{mV}\) está ligeramente por debajo de \(16{,}397\,\text{mV}\) (\(400\,^\circ\text{C}\)), usamos la pendiente del tramo \(400\text{–}410\,^\circ\text{C}\) (\(\Delta E / \Delta T = \frac{16{,}820 - 16{,}397}{10} = 0{,}0423\,\text{mV}/^\circ\text{C}\)):
   $$T_h = 400 + \frac{16{,}378 - 16{,}397}{0{,}0423} = 400 - 0{,}45 = 399{,}55\,^\circ\text{C}$$
 

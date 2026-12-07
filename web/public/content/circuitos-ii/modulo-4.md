@@ -7,21 +7,8 @@
 - Analizar sistemas trifásicos balanceados reduciéndolos a un circuito equivalente monofásico por fase.
 - Calcular potencia activa, reactiva y aparente trifásica total.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Circuitos trifásicos balanceados**.
-
-**Ficha conceptual (las 5 preguntas clave para Circuitos trifásicos balanceados):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Análisis en régimen sinusoidal permanente mediante fasores e impedancias complejas \(Z = R + jX\). |
-| **Para qué sirve** | Resolver redes AC, corregir factor de potencia y diseñar filtros pasivos sin resolver EDOs cada vez. |
-| **De dónde sale** | De la fórmula de Euler \(e^{j\omega t}\) que convierte derivadas temporales en productos por \(j\omega\). |
-| **Por qué se aplica aquí** | Porque la red eléctrica industrial, los motores AC y los filtros trabajan con señales senoidales. |
-| **Cómo se comprueba** | Comprobando el triángulo de potencias \(S^2 = P^2 + Q^2\) y evaluando límites en \(\omega \to 0\) y \(\omega \to \infty\). |
-
 
 ### Tema 1: Conexión estrella (Y) y deducción de √3∠30° · Integración · 35 min
 
@@ -58,7 +45,6 @@ Un sistema en estrella tiene voltaje de fase \(V_f = 120\,\text{V}_{\text{rms}}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un sistema en estrella tiene voltaje de fase \(V_f = 120\,\text{V}_{\text{rms}}\). **TE PIDEN:** Halla la magnitud de los voltajes de línea y \(\mathbf{V}_{ab}\) si \(\mathbf{V}_{an} = 120\angle 0^\circ\,\text{V}\).
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(V_L = \sqrt{3}(120) \approx \mathbf{207.85\,\text{V}}\), \(\mathbf{V}_{ab} = \mathbf{207.85\angle 30^\circ\,\text{V}}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -74,9 +60,7 @@ En el circuito monofásico equivalente de la figura (\(\mathbf{V}_{an} = 120\ang
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el circuito monofásico equivalente de la figura (\(\mathbf{V}_{an} = 120\angle 0^\circ\,\text{V}\), \(Z_L = 10 + j5\,\Omega\)), **TE PIDEN:** halla \(\mathbf{I}_a, \mathbf{I}_b, \mathbf{I}_c\).
 - **Regla aplicada y por qué (teoría):** En un sistema trifásico balanceado Y–Y de secuencia positiva (\(abc\)), la corriente de fase se obtiene con el equivalente monofásico \(\mathbf{I}_a = \mathbf{V}_{an}/Z_L\), y las otras dos fases tienen igual magnitud desfasadas \(-120^\circ\) y \(+120^\circ\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(Z_L = 11.18\angle 26.57^\circ\,\Omega\). \(\mathbf{I}_a = \mathbf{10.73\angle -26.57^\circ\,\text{A}}\), \(\mathbf{I}_b = \mathbf{10.73\angle -146.57^\circ\,\text{A}}\), \(\mathbf{I}_c = \mathbf{10.73\angle +93.43^\circ\,\text{A}}\).
 - **Comprobación:** Verifica que la suma fasorial de las tres corrientes sea cero (\(\mathbf{I}_a + \mathbf{I}_b + \mathbf{I}_c = 0\), corriente de neutro nula).
 
@@ -91,7 +75,6 @@ Una carga trifásica conectada a \(V_L = 480\,\text{V}\) absorbe \(I_L = 20\,\te
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una carga trifásica conectada a \(V_L = 480\,\text{V}\) absorbe \(I_L = 20\,\text{A}\) con \(\text{fp} = 0.85\) en atraso. **TE PIDEN:** Halla \(P_{3\phi}\) y \(S_{3\phi}\).
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(S_{3\phi} = \sqrt{3}(480)(20) \approx \mathbf{16.63\,\text{kVA}}\), \(P_{3\phi} = 16.63(0.85) \approx \mathbf{14.13\,\text{kW}}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -107,9 +90,7 @@ Una carga en triángulo tiene \(Z_\Delta = 18 - j9\,\Omega\) por fase y se alime
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una carga en triángulo tiene \(Z_\Delta = 18 - j9\,\Omega\) por fase y se alimenta con \(V_L = 208\,\text{V}\). **TE PIDEN:** Halla la impedancia equivalente por fase en estrella \(Z_Y\) y la corriente de línea \(I_L\).
 - **Regla aplicada y por qué (teoría):** Una carga trifásica balanceada en triángulo (\(\Delta\)) se convierte a su estrella equivalente mediante \(Z_Y = Z_\Delta / 3\), lo que permite usar directamente el circuito monofásico por fase con \(V_f = V_L / \sqrt{3}\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(Z_Y = Z_\Delta / 3 = \mathbf{6 - j3\,\Omega} = 6.708\angle -26.57^\circ\,\Omega\). \(V_f = 208/\sqrt{3} = 120.1\,\text{V}\). \(I_L = 120.1/6.708 \approx \mathbf{17.90\,\text{A}}\).
 - **Comprobación:** Verifica directamente en \(\Delta\): \(I_f = 208 / \lvert 18 - j9\rvert = 208 / 20.125 = 10.336\,\text{A} \implies I_L = \sqrt{3}\,I_f \approx 17.90\,\text{A}\).
 
@@ -124,7 +105,6 @@ En el ejercicio 2 (\(V_f = 120\,\text{V}, I_a = 10.73\,\text{A}, Z_L = 10+j5\,\O
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el ejercicio 2 (\(V_f = 120\,\text{V}, I_a = 10.73\,\text{A}, Z_L = 10+j5\,\Omega\)), **TE PIDEN:** calcula la potencia activa total trifásica.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(P_{3\phi} = 3 I_a^2 R = 3(10.733^2)(10) \approx \mathbf{3456\,\text{W}}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -140,9 +120,7 @@ Si la fuente da \(V_f = 120\angle 0^\circ\,\text{V}\), la línea tiene \(Z_{\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Si la fuente da \(V_f = 120\angle 0^\circ\,\text{V}\), la línea tiene \(Z_{\text{lín}} = 1 + j1\,\Omega\) y la carga es \(Z_Y = 11 + j4\,\Omega\), **TE PIDEN:** halla \(\mathbf{I}_a\).
 - **Regla aplicada y por qué (teoría):** En el equivalente monofásico de un sistema Y–Y balanceado, la impedancia de línea queda en serie con la impedancia de carga por fase (\(Z_{\text{tot}} = Z_{\text{lín}} + Z_Y\)).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(Z_{\text{tot}} = 12 + j5 = 13\angle 22.62^\circ\,\Omega \implies \mathbf{I}_a = \frac{120\angle 0^\circ}{13\angle 22.62^\circ} = \mathbf{9.231\angle -22.62^\circ\,\text{A}}\).
 - **Comprobación:** Comprueba la caída de tensión en línea más carga: \((9.231\angle -22.62^\circ)(13\angle 22.62^\circ) = 120\angle 0^\circ\,\text{V}\).
 
@@ -158,8 +136,6 @@ Un motor trifásico a \(440\,\text{V}\) entrega \(15\,\text{kW}\) mecánicos con
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Un motor trifásico a \(440\,\text{V}\) entrega \(15\,\text{kW}\) mecánicos con eficiencia \(\eta = 90\%\) y \(\text{fp} = 0.8\). Halla la corriente de línea \(I_L\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(P_{\text{elec}} = 15\,\text{kW} / 0.9 = 16.667\,\text{kW}\). \(I_L = \frac{16\,667}{\sqrt{3}(440)(0.8)} \approx \mathbf{27.34\,\text{A}}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -176,8 +152,6 @@ Para el motor anterior (\(P = 16.67\,\text{kW}, \text{fp}=0.8\)), ¿qué potenci
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Para el motor anterior (\(P = 16.67\,\text{kW}, \text{fp}=0.8\)), ¿qué potencia reactiva capacitiva total \(Q_{C,3\phi}\) lo lleva a \(\text{fp} = 0.95\)?
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(Q_C = 16.67(\tan 36.87^\circ - \tan 18.19^\circ) = 16.67(0.75 - 0.3287) \approx \mathbf{7.02\,\text{kvar}}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -196,14 +170,6 @@ Exactamente \(0\,\text{A}\) (la suma de tres fasores iguales a \(120^\circ\) es 
 
 #### Detecta el error
 Un alumno olvidó el factor \(\sqrt{3}\) y escribió \(P_{3\phi} = V_L I_L\cos\theta\). Corrige.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 16](/curso/circuitos-ii/3).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 18](/curso/circuitos-ii/5).
 
 ## Resumen de fórmulas
 

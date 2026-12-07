@@ -8,17 +8,6 @@
 #### Marco teórico y modelo mental
 Un microcontrolador ejecuta instrucciones secuencialmente sobre una CPU fija; una **FPGA** configura hardware paralelo real conectando tablas de verdad programables (LUTs) y flip-flops mediante matrices de ruteo.
 
-**Ficha conceptual (las 5 preguntas clave para Arquitectura de FPGAs: LUTs, Flip-Flops y BRAM):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de lógica combinacional, secuencial y descripción de hardware (HDL/FPGA) centrada en **Arquitectura de FPGAs: LUTs, Flip-Flops y BRAM**. |
-| **Para qué sirve** | Para construir circuitos digitales síncronos verificables en silicio/FPGA dentro del flujo de Arquitectura de FPGAs: LUTs, Flip-Flops y BRAM. |
-| **De dónde sale** | Surge del álgebra de Boole y máquinas de estados finitos (FSM). |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Arquitectura de FPGAs: LUTs, Flip-Flops y BRAM** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: valida tabla de verdad, simulación y tiempos setup/hold. |
-
-
 ### Tema 1: Arquitectura de FPGAs: LUTs, Flip-Flops y BRAM · Integración · 2 h
 
 Un microcontrolador ejecuta instrucciones secuencialmente sobre una CPU fija; una **FPGA** configura hardware paralelo real conectando tablas de verdad programables (LUTs) y flip-flops mediante matrices de ruteo.
@@ -48,7 +37,6 @@ Resuelve el caso planteado en *Práctica guiada* para **Arquitectura de FPGAs: L
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una *Look-Up Table* (LUT) de \(k = 4\) entradas dentro de un CLB de FPGA. **TE PIDEN:** Determinar cuántos bits de memoria de configuración (filas de tabla de verdad) requiere.
 - **Regla aplicada y por qué:** Una LUT de \(k\) entradas implementa cualquier función booleana de \(k\) variables almacenando la columna de salida completa de su tabla de verdad en una pequeña memoria SRAM de \(2^k\) bits.
 - **Desarrollo paso a paso:** Para \(k = 4\) entradas existen \(2^4 = \mathbf{16}\) combinaciones de entrada, por lo que la LUT almacena **16 bits** configurables.
 - **Comprobación:** Una LUT de 4 entradas puede implementar \(2^{16} = 65\,536\) funciones booleanas distintas de 4 variables, usando las 4 entradas como selector de un MUX 16:1 sobre esos 16 bits.

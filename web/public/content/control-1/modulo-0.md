@@ -1,8 +1,6 @@
 # Módulo 0: Cómo estudiar Control 1
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** `senales-sistemas` (dueño de Laplace), `algebra-lineal` (matrices y autovalores para espacio de estados) y `circuitos-electronica` (op-amps).
-> - **Resultado verificable:** Modelar plantas, evaluar estabilidad (Routh, Lugar de Raíces, Bode, Nyquist), sintonizar PID/compensadores y diseñar en espacio de estados.
 > - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña Laplace (`senales-sistemas` M5–M8), complejos (`matematicas-base` M15/M19) ni álgebra matricial (`algebra-lineal`). Las evaluaciones y parciales van al final como anexos (M19–M20).
 
 Este curso empieza en cero y termina en el nivel de Ogata: cada fórmula se deduce antes de usarse. Aquí tienes el mapa, el método de estudio y el plan para llegar al examen.
@@ -14,7 +12,6 @@ Tienes un motor de corriente continua cuya velocidad cae cada vez que aplicas un
 
 #### Marco teórico y modelo mental
 Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador.
-
 
 ### Repaso previo por enlace (Fuente Única de Verdad)
 - **Números complejos y forma polar/Euler:** consulta `matematicas-base` (Módulos 15 y 19).
@@ -93,7 +90,6 @@ Librerías útiles: `python3 -m pip install numpy scipy control sympy matplotlib
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Por qué no se puede calcular la respuesta de un sistema antes de conocer su función de transferencia? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
 - **Paso 1 · Planteamiento:** La función de transferencia contiene la dinámica del sistema (polos y ceros).
 - **Paso 2 · Despeje y cálculo:** La salida es \(Y(s)=G(s)U(s)\): sin \(G(s)\) no hay relación entre entrada y salida.
@@ -109,7 +105,6 @@ Un compañero memorizó \(M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\) pero no sabe qué
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un compañero memorizó \(M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\) pero no sabe qué es \(\zeta\). **TE PIDEN:** ¿Qué debería estudiar primero y por qué?
 - **Regla aplicada y por qué (teoría):** La fórmula de sobrepico \(M_p = e^{-\pi\zeta/\sqrt{1-\zeta^2}}\) solo aplica a la forma estándar de segundo orden \(\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}\) sin ceros finitos.
 - **Paso 1 · Planteamiento:** Debe estudiar la forma estándar de segundo orden:
 \[
@@ -123,12 +118,4 @@ G(s) &= \frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}
 </details>
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), caps. 1–2; Nise, *Sistemas de control moderno*, cap. 1.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa el Tema 1 de este módulo para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 1](/curso/control-1/1).
 

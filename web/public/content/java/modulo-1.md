@@ -1,25 +1,6 @@
 # Módulo 1: Control de flujo, métodos y arreglos
 
-**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Control de flujo, métodos y arreglos**, comprobando su comportamiento con pruebas reproducibles.
-
 ## Aprende construyendo
-
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **Decisiones claras con if/else y switch expresión**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Control de flujo, métodos y arreglos**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-Java combina tipado estático fuerte con compilación a bytecode ejecutado sobre la **JVM** (gestión automática de memoria Heap/Stack y recolección de basura). Los tipos primitivos viven por valor, mientras que las variables de objeto almacenan referencias; diseñar con interfaces, inmutabilidad y manejo explícito de excepciones previene fallos en tiempo de ejecución. En este módulo aplicas exactamente ese principio al trabajar con **Control de flujo, métodos y arreglos**.
-
-**Ficha conceptual (las 5 preguntas clave para Control de flujo, métodos y arreglos):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Control de flujo, métodos y arreglos** dentro de `java`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Control de flujo, métodos y arreglos** en proyectos de java. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `java`. |
-| **Por qué se aplica aquí** | Porque dominar **Control de flujo, métodos y arreglos** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Control de flujo, métodos y arreglos**. |
-
 
 ### Tema 1: Decisiones claras con if/else y switch expresión · Básico · 40 min
 
@@ -288,24 +269,8 @@ En un arreglo `int[] notas = new int[5];`, ¿cuál es el primer índice válido 
 
 </details>
 
-#### Práctica guiada (predice antes de ejecutar)
-Antes de abrir la respuesta o correr el comando/código de **Decisiones claras con if/else y switch expresión**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
-
-<details>
-<summary>Comprobar criterio de predicción</summary>
-
-Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Control de flujo, métodos y arreglos** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
-
-</details>
-
 #### Detecta el error
 Un bucle recorre un arreglo de 3 elementos con `for (int i = 0; i <= precios.length; i++)` y falla en la última iteración. ¿Qué excepción lanza Java y cuál debe ser la condición correcta?
-
-#### Procedimiento recomendado antes de programar (Control de flujo, métodos y arreglos)
-
-- **Paso 1 — Modela primero la entrada, el estado y la salida esperada:** Antes de escribir código o comandos, anota qué datos entran, qué invariante debe cumplirse y qué error/caso borde debes evitar.
-- **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
-- **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
 ## Ejercicios propuestos (con solución paso a paso)
 
@@ -315,9 +280,7 @@ Escribe un método `static int porcentajeEnvio(String zona)` usando `switch` exp
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Tres zonas de envío (`LOCAL`, `NACIONAL`, `INTERNACIONAL`) y un caso por defecto. **TE PIDEN:** Implementar `porcentajeEnvio` con `switch ->` y comprobarlo en consola.
 - **Regla aplicada y por qué (teoría):** `switch` como expresión obliga a cubrir todos los casos (`default`) y evita errores de *fall-through* al prescindir de `break`.
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 public class TarifaEnvio {
     static int porcentajeEnvio(String zona) {
@@ -345,9 +308,7 @@ Dado un arreglo `long[] precios = {1490L, 2990L, 890L};`, crea un método `stati
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un arreglo de precios en centavos. **TE PIDEN:** Encontrar el máximo validando primero el caso borde de arreglo vacío.
 - **Regla aplicada y por qué (teoría):** Las cláusulas de guarda al inicio del método evitan `ArrayIndexOutOfBoundsException` al leer `valores[0]`.
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 public class MaximoPrecio {
     static long maximo(long[] valores) {
@@ -377,9 +338,7 @@ Crea una copia defensiva de `long[] precios` con `Arrays.copyOf`, aplica un incr
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un arreglo `precios`. **TE PIDEN:** Copiarlo de forma independiente, modificar la copia y comprobar que el original permanece intacto.
 - **Regla aplicada y por qué (teoría):** `Arrays.copyOf` reserva un nuevo arreglo en memoria; `Arrays.equals` compara el contenido elemento a elemento en lugar de las referencias.
-- **Paso 1 · Desarrollo paso a paso:**
 ```java
 import java.util.Arrays;
 
@@ -397,10 +356,3 @@ public class VerificarCopiaArreglo {
 
 </details>
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 0](/curso/java/0) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 2](/curso/java/2).

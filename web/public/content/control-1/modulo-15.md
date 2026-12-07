@@ -10,7 +10,6 @@ El lugar de las raíces actual ni siquiera pasa por tu zona de polos deseada. ¿
 #### Marco teórico y modelo mental
 Cuando variar la ganancia \(K\) no alcanza para cumplir el pliego, se añade un compensador \(C(s)=K_c\frac{s+z}{s+p}\). Si \(p>z\), el compensador es de **adelanto** (aporta fase positiva y desplaza el lugar de las raíces hacia el semiplano izquierdo); si \(p<z\), es de **atraso** (aumenta la ganancia DC para reducir el error estacionario sin perturbar los polos dominantes).
 
-
 ### Tema 1: Compensador de adelanto
 
 Un adelanto tiene la forma
@@ -74,8 +73,6 @@ La ganancia \(K_c\) se ajusta con la condición de magnitud: \(|C(s_d)G(s_d)|=1\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué signo tiene la fase de un adelanto? ¿Y la de un atraso? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** Adelanto: fase positiva (el cero actúa antes que el polo). Atraso: fase negativa (el polo actúa antes que el cero).
 - **Comprobación:** Evaluando en \(s=j\omega\), \(\angle\frac{j\omega+z}{j\omega+p} = \arctan(\omega/z)-\arctan(\omega/p)\), que es \(>0\) si \(z<p\) (adelanto) y \(<0\) si \(z>p\) (atraso). \(\checkmark\)
 
@@ -88,7 +85,6 @@ Para el ejemplo, calcula \(K_c\) con \(s_d=-3+j5.196\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para el ejemplo, **TE PIDEN:** calcula \(K_c\) con \(s_d=-3+j5.196\).
 - **Regla aplicada y por qué (teoría):** Condición de magnitud del lugar de las raíces \(|C(s_d)G(s_d)|=1\) evaluada en el polo deseado \(s_d=-3+j5.196\).
 - **Desarrollo paso a paso:**
 \[
@@ -143,8 +139,6 @@ Diseña un atraso con \(\beta=5\), cero en \(0.2\), y escribe \(C(s)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Diseña un atraso con \(\beta=5\), cero en \(0.2\), y escribe \(C(s)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 p &= \frac{z}{\beta}=\frac{0.2}{5}=0.04 \\
@@ -222,10 +216,8 @@ Halla cero y polo de un atraso con \(R_1=100\,\text{k}\Omega\), \(R_2=10\,\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Halla cero y polo de un atraso con \(R_1=100\,\text{k}\Omega\), \(R_2=10\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) en la red pasiva de atraso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Función de transferencia de la red pasiva RC de atraso \(\frac{V_o}{V_i}=\frac{1+sR_2 C}{1+s(R_1+R_2)C}\).
 - **Paso 1 · Planteamiento:** En la red de atraso, el polo está en \(-1/((R_1+R_2)C)\) y el cero en \(-1/(R_2C)\):
-- **Paso 2 · Cálculo:**
 \[
 \begin{aligned}
 p &= -\frac{1}{(1.1\times10^5)(10^{-6})}=-9.09\,\text{rad/s} \\
@@ -260,10 +252,3 @@ Un adelanto debe aportar \(30^\circ\) en \(\omega=10\,\text{rad/s}\). Elige \(z=
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 9.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 14](/curso/control-1/14) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 16](/curso/control-1/16).

@@ -43,10 +43,3 @@ Resuelve el caso planteado en *Práctica guiada* para **Muestreo, retención ZOH
 
 </details>
 
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico **Muestreo, retención ZOH y función de transferencia discreta G(z)** sin confundir dominio continuo y discreto? — Si fallas, relee *Marco teórico*.
-2. **Criterio 2:** ¿Reproduje el ejemplo paso a paso? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Corregí el error típico? — Si fallas, repasa *Detecta el error*.
-
-#### Puente al siguiente módulo
-Con **Muestreo, retención ZOH y función de transferencia discreta G(z)** consolidado, avanzas al siguiente bloque de Control Digital y Moderno.

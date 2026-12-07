@@ -8,17 +8,6 @@ Si \(t_{cq}=2\,\text{ns}\), ruta combinacional \(t_{\text{comb}}=6\,\text{ns}\) 
 #### Marco teórico y modelo mental
 Para que un flip-flop capture datos sin metaestabilidad, la señal debe permanecer estable antes del flanco (**setup time** \(t_{su}\)) y después del flanco (**hold time** \(t_h\)). El periodo mínimo de reloj satisface \(T_{\text{clk}} \ge t_{cq} + t_{\text{comb}} + t_{su}\).
 
-**Ficha conceptual (las 5 preguntas clave para Síntesis, Análisis de Timing (Setup/Hold) y Testbench):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de lógica combinacional, secuencial y descripción de hardware (HDL/FPGA) centrada en **Síntesis, Análisis de Timing (Setup/Hold) y Testbench**. |
-| **Para qué sirve** | Para construir circuitos digitales síncronos verificables en silicio/FPGA dentro del flujo de Síntesis, Análisis de Timing (Setup/Hold) y Testbench. |
-| **De dónde sale** | Surge del álgebra de Boole y máquinas de estados finitos (FSM). |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Síntesis, Análisis de Timing (Setup/Hold) y Testbench** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: valida tabla de verdad, simulación y tiempos setup/hold. |
-
-
 ### Tema 1: Síntesis, Análisis de Timing (Setup/Hold) y Testbench · Experto · 2,5 h
 
 Para que un flip-flop capture datos sin metaestabilidad, la señal debe permanecer estable antes del flanco (**setup time** \(t_{su}\)) y después del flanco (**hold time** \(t_h\)). El periodo mínimo de reloj satisface \(T_{\text{clk}} \ge t_{cq} + t_{\text{comb}} + t_{su}\).
@@ -48,7 +37,6 @@ Resuelve el caso planteado en *Práctica guiada* para **Síntesis, Análisis de 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un diseño RTL en Verilog/SystemVerilog listo para simular antes de sintetizarlo en FPGA. **TE PIDEN:** Explicar la función exacta de un *testbench*.
 - **Regla aplicada y por qué:** Un *testbench* es un módulo no sintetizable que instancia el diseño bajo prueba (DUT), genera señales de estímulo (`clk`, `rst`, vectores de entrada) y compara las salidas obtenidas frente a un modelo de referencia (*self-checking*).
 - **Desarrollo paso a paso:** El *testbench* genera el reloj periódico, aplica el reset inicial, recorre los casos normales y de esquina en simulación temporal y reporta discrepancias (`$display` / `assert`) antes de programar la FPGA real.
 - **Comprobación:** Verifica en el visor de ondas (GTKWave/ModelSim) que todas las transiciones ocurran en el flanco esperado de `clk` y sin señales indeterminadas (`X` o `Z`).

@@ -12,7 +12,6 @@ En un parcial no te preguntan un tema aislado: te dan un diagrama físico, te pi
 #### Marco teórico y modelo mental
 Estos dos parciales integran el recorrido completo de Control 1: identificación de elementos del lazo, circuitos con op-amps, sistemas de primer orden con retardo, acciones P/I/D, lugar geométrico de las raíces, diagramas de Bode, sintonía PID y representación en espacio de estados.
 
-
 ### Tema 1: Parcial 1 resuelto paso a paso
 
 #### Ejercicio 1 (Nivel 3 · Tipo Parcial) — Elementos del lazo
@@ -51,8 +50,6 @@ Es lazo cerrado porque la salida medida \(y\) se resta de la referencia y el res
 
 - **Regla aplicada y por qué (teoría):** Con realimentación negativa, el Op-Amp ideal cumple dos reglas físicas: no entra corriente por sus entradas (\(i_+ = i_- = 0\)) y las iguala en tensión (\(v_+ = v_-\), cortocircuito virtual). En Op-Amp reales se añaden límites de rieles (\(\pm V_{CC}\)), ancho de banda (\(f_c = \text{GBWP}/|A_v|\)) y Slew Rate.
 - **Mapa de la pregunta — TE DAN:** **Enunciado.** Op-amp inversor con \(R_1=10\,\text{k}\Omega\) de entrada, \(R_2=100\,\text{k}\Omega\) y \(C=1\,\mu\text{F}\) en paralelo con \(R_2\) en la realimentación. Halla \(G(s)\), la ganancia de continua, el polo y el tipo de acción.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[
 \begin{aligned}
 Z_1 &= R_1 = 10\,\text{k}\Omega \\
@@ -224,12 +221,4 @@ Verificación: \(C(-A)^{-1}B=1/2\). \(\checkmark\)
 </details>
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), caps. 2–8; los módulos 1–20 de este curso.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 18](/curso/control-1/18) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 20](/curso/control-1/20).
 

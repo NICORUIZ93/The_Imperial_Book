@@ -1,25 +1,6 @@
 # Módulo 8: Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona
 
-**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona**, comprobando su comportamiento con pruebas reproducibles.
-
 ## Aprende construyendo
-
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **HorizontalPodAutoscaler (HPA): escalar automáticamente con carga real**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-Kubernetes funciona bajo un **bucle de reconciliación declarativo**: tú defines el estado deseado en manifiestos YAML (réplicas, sondas de salud, recursos) y los controladores observan continuamente el estado real del clúster para converger hacia él. Los Pods son efímeros por diseño; la estabilidad reside en Services, Deployments y probes bien configuradas. En este módulo aplicas exactamente ese principio al trabajar con **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona**.
-
-**Ficha conceptual (las 5 preguntas clave para Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** dentro de `kubernetes`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** en proyectos de kubernetes. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `kubernetes`. |
-| **Por qué se aplica aquí** | Porque dominar **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona**. |
-
 
 ### Tema 1: HorizontalPodAutoscaler (HPA): escalar automáticamente con carga real · Intermedio · 40 min
 
@@ -261,24 +242,8 @@ Regla multi-zona lista
 
 </details>
 
-#### Práctica guiada (predice antes de ejecutar)
-Antes de abrir la respuesta o correr el comando/código de **HorizontalPodAutoscaler (HPA): escalar automáticamente con carga real**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
-
-<details>
-<summary>Comprobar criterio de predicción</summary>
-
-Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
-
-</details>
-
 #### Detecta el error
 Alguien edita manualmente un `Pod` en vivo en lugar de actualizar el manifiesto del `Deployment`. ¿Qué ocurre cuando el pod se reinicia?
-
-#### Procedimiento recomendado antes de programar (Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona)
-
-- **Paso 1 — Modela primero la entrada, el estado y la salida esperada:** Antes de escribir código o comandos, anota qué datos entran, qué invariante debe cumplirse y qué error/caso borde debes evitar.
-- **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
-- **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
 #### Metrics Server y clúster Multi-Nodo en Minikube (HPA + Alta Disponibilidad)
 
@@ -297,57 +262,3 @@ kubectl get nodes -o wide
 kubectl drain aurora-ha-m02 --ignore-daemonsets --delete-emptydir-data
 ```
 
-## Ejercicios propuestos (con solución paso a paso)
-
-#### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Kubernetes reconcilia el estado deseado mediante controladores declarativos: los `Deployment` gestionan réplicas, los `Service` desacoplan IPs efímeras vía DNS/selectores, y las sondas `readiness`/`liveness` evitan enviar tráfico a pods no listos.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Comprueba el estado con `kubectl get/describe`, eventos del pod y respuesta del endpoint a través del `Service`.
-
-</details>
-
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** y corrígelo con una validación explícita.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Kubernetes reconcilia el estado deseado mediante controladores declarativos: los `Deployment` gestionan réplicas, los `Service` desacoplan IPs efímeras vía DNS/selectores, y las sondas `readiness`/`liveness` evitan enviar tráfico a pods no listos.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Comprueba el estado con `kubectl get/describe`, eventos del pod y respuesta del endpoint a través del `Service`.
-
-</details>
-
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Kubernetes reconcilia el estado deseado mediante controladores declarativos: los `Deployment` gestionan réplicas, los `Service` desacoplan IPs efímeras vía DNS/selectores, y las sondas `readiness`/`liveness` evitan enviar tráfico a pods no listos.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Comprueba el estado con `kubectl get/describe`, eventos del pod y respuesta del endpoint a través del `Service`.
-
-</details>
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 7](/curso/kubernetes/7) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 9](/curso/kubernetes/9).

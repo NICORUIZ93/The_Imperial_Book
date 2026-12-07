@@ -6,22 +6,6 @@
 - Demostrar las propiedades de desplazamiento en \(s\), desplazamiento en \(t\) y **transformada de la derivada** (incluyendo condiciones iniciales).
 - Aplicar los teoremas del valor inicial y valor final.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
-#### Marco teórico y modelo mental
-Una señal representa la evolución de una magnitud física y un sistema LTI se caracteriza por completo mediante su **respuesta al impulso** \(h(t)\) en el tiempo (convolución) o su **función de transferencia / respuesta en frecuencia** \(H(s), H(j\omega)\) en el dominio transformado, donde las ecuaciones diferenciales se vuelven productos algebraicos. En este módulo aplicas exactamente ese principio al trabajar con **Propiedades de la transformada de Laplace**.
-
-**Ficha conceptual (las 5 preguntas clave para Propiedades de la transformada de Laplace):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Representación de señales y sistemas LTI en el tiempo (convolución) y en frecuencia/Laplace/Z. |
-| **Para qué sirve** | Predecir la salida de cualquier sistema lineal y convertir ecuaciones diferenciales en álgebra. |
-| **De dónde sale** | De la superposición de impulsos desplazados (convolución) y autofunciones exponenciales \(e^{st}\). |
-| **Por qué se aplica aquí** | Porque es la base matemática directa de filtros, comunicaciones y Control 1–2. |
-| **Cómo se comprueba** | Comprobando la Región de Convergencia (ROC), polos en \(\operatorname{Re}(s)<0\) y estabilidad BIBO. |
-
-
 ### Tema 1: Propiedades demostradas (derivada, integral, desplazamiento y valor final) · Aplicación · 45 min
 
 #### Problema de apertura
@@ -47,12 +31,6 @@ Aplicándolo dos veces: \(\boxed{\,\mathcal{L}\{f''(t)\} = s^2 F(s) - s f(0^-) -
 
 #### Procedimiento y ejemplo resuelto paso a paso (Propiedades demostradas (derivada, integral, desplazamiento y valor final))
 
-- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Propiedades demostradas (derivada, integral, desplazamiento y valor final)**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
-- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
-- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
-
-*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Propiedades demostradas (derivada, integral, desplazamiento y valor final)**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
-
 ### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -64,11 +42,8 @@ Calcula \(\mathcal{L}\{e^{-3t}\cos(4t)\}\) y \(\mathcal{L}\{t^2 e^{-2t}\}\) usan
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\mathcal{L}\{e^{-3t}\cos(4t)\}\) y \(\mathcal{L}\{t^2 e^{-2t}\}\) usando desplazamiento en \(s\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** 1. \(\mathbf{\frac{s + 3}{(s + 3)^2 + 16}}\).
 2. Como \(\mathcal{L}\{t^2\} = 2/s^3\): \(\mathbf{\frac{2}{(s + 2)^3}}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -81,10 +56,7 @@ Calcula \(\mathcal{L}\{5(t - 3)u(t - 3)\}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\mathcal{L}\{5(t - 3)u(t - 3)\}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** Con \(T = 3\) y \(f(t) = 5t\): \(\mathbf{\frac{5 e^{-3s}}{s^2}}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -97,7 +69,6 @@ Halla \(y(\infty)\) y \(y(0^+)\) para \(Y(s) = \dfrac{10(s + 2)}{s(s + 1)(s + 5)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Halla \(y(\infty)\) y \(y(0^+)\) para \(Y(s) = \dfrac{10(s + 2)}{s(s + 1)(s + 5)}\).
 - **Regla aplicada y por qué:** Convolución LTI, Transformada de Laplace/Fourier/Z y su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** Polos de \(sY(s)\) en \(-1, -5\) (todos estables):
 \(y(\infty) = \lim_{s\to 0} s Y(s) = \frac{10(2)}{1(5)} = \mathbf{4}\); \(y(0^+) = \lim_{s\to\infty} sY(s) = \mathbf{0}\).
@@ -114,10 +85,7 @@ Halla \(y(\infty)\) y \(y(0^+)\) para \(Y(s) = \dfrac{10(s + 2)}{s(s + 1)(s + 5)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Por qué NO puedes aplicar el teorema del valor final a \(F(s) = \dfrac{1}{s^2 + 4}\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** Porque tiene polos en \(s = \pm j2\) (sobre el eje imaginario): \(\cos\)/\(\operatorname{sen}(2t)\) oscila y no tiene límite en \(t\to\infty\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -131,11 +99,7 @@ Transforma la EDO \(y'' + 5y' + 6y = 12u(t)\) con \(y(0^-) = 1, y'(0^-) = 2\) al
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Transforma la EDO \(y'' + 5y' + 6y = 12u(t)\) con \(y(0^-) = 1, y'(0^-) = 2\) al dominio \(s\) y despeja \(Y(s)\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** \([s^2 Y - s - 2] + 5[sY - 1] + 6Y = \frac{12}{s} \implies (s^2+5s+6)Y(s) = s + 7 + \frac{12}{s} \implies \mathbf{Y(s) = \frac{s^2 + 7s + 12}{s(s+2)(s+3)}}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -151,14 +115,6 @@ No: tiene polos sobre el eje imaginario (\(\pm j2\)), oscila sin límite.
 
 #### Detecta el error
 Un compañero aplicó el Teorema del Valor Final a un polo en \(s = +1\) obteniendo un número finito falso. Explica la condición de estabilidad.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 5](/curso/senales-sistemas/5).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 7](/curso/senales-sistemas/7).
 
 ## Resumen de fórmulas
 \(\mathcal{L}\{f'(t)\} = sF(s) - f(0^-)\), \(\mathcal{L}\{e^{-at}f(t)\} = F(s+a)\), \(f(\infty) = \lim_{s\to 0} sF(s)\).

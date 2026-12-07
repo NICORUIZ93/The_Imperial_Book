@@ -41,18 +41,15 @@ flowchart TD
 
 #### Ejemplo resuelto paso a paso (Problema de apertura)
 
-- **Paso 1 — Divergencia OR en `E1`:**
   Para evitar que ambas ramas se activen si `Inspeccion` cambia, las receptividades se definen excluyentes:
   - Rama izquierda: `FC_A1 AND NOT Inspeccion` \(\to\) `E2` (Taladrar).
   - Rama derecha: `FC_A1 AND Inspeccion` \(\to\) `E3` (Inspección).
-- **Paso 2 — Traducción de la transición `E1 -> E2` en Ladder/ST:**
   ```iecst
   IF E1 AND FC_A1 AND NOT Inspeccion THEN
       E2 := TRUE;
       E1 := FALSE;
   END_IF;
   ```
-- **Paso 3 — Asignación de salidas (sin doble bobina):**
   Cada actuador se activa por la `OR` de todas las etapas donde debe estar encendido:
   - `Valvula_A_Mas := E1 OR E2 OR E3 OR E4;` (mantiene pieza sujeta hasta `E5`).
   - `Husillo_Bajar := E2;`

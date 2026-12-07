@@ -1,8 +1,6 @@
 # Módulo 0: Límites: la idea de acercarse
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** `matematicas-base` (especialmente álgebra, exponenciales, logaritmos y trigonometría).
-> - **Resultado verificable:** Calcular límites, derivadas, integrales, series de Taylor, derivadas parciales y resolver EDOs lineales de 1.º y 2.º orden.
 > - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña complejos (`matematicas-base`), álgebra lineal matricial (`algebra-lineal`) ni Transformada de Laplace (`senales-sistemas`).
 
 **Vienes de:** [Matemáticas Base, módulo 14](/curso/matematicas-base/14) — ya dominas álgebra, factorización, funciones y trigonometría.
@@ -12,22 +10,6 @@
 - Evaluar límites laterales y detectar cuándo un límite no existe.
 - Resolver indeterminaciones \(0/0\) mediante factorización y racionalización.
 - Calcular límites al infinito y determinar asíntotas horizontales.
-
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
-#### Marco teórico y modelo mental
-El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Límites: la idea de acercarse**.
-
-**Ficha conceptual (las 5 preguntas clave para Límites: la idea de acercarse):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Estudio formal del cambio instantáneo (derivadas), acumulación (integrales) y ecuaciones diferenciales. |
-| **Para qué sirve** | Modelar movimiento, crecimiento, optimización y dinámica de sistemas físicos. |
-| **De dónde sale** | De pasar al límite cocientes incrementales (\(\Delta y/\Delta x\)) y sumas infinitas de rectángulos (Riemann). |
-| **Por qué se aplica aquí** | Porque toda ley física continua en ingeniería se formula como derivada o ecuación diferencial. |
-| **Cómo se comprueba** | Derivando el resultado de una integral o sustituyendo la solución hallada de vuelta en la EDO. |
-
 
 ### Tema 1: Del problema de la velocidad instantánea al límite · Básico · 25 min
 
@@ -97,10 +79,7 @@ Calcula \(\lim_{x \to 3} (2x^2 - 4x + 5)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{x \to 3} (2x^2 - 4x + 5)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Es un polinomio continuo: sustituimos directamente \(2(9) - 4(3) + 5 = \mathbf{11}\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -111,10 +90,7 @@ Calcula \(\lim_{x \to -2} \dfrac{x^2 - 4}{x^2 + 5x + 6}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{x \to -2} \dfrac{x^2 - 4}{x^2 + 5x + 6}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[\lim_{x \to -2} \frac{(x-2)(x+2)}{(x+2)(x+3)} = \lim_{x \to -2} \frac{x-2}{x+3} = \frac{-4}{1} = \mathbf{-4}\]
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -125,10 +101,7 @@ Para \(f(x) = \dfrac{\lvert x - 3\rvert}{x - 3}\), calcula \(\lim_{x \to 3^-} f(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Para \(f(x) = \dfrac{\lvert x - 3\rvert}{x - 3}\), calcula \(\lim_{x \to 3^-} f(x)\), \(\lim_{x \to 3^+} f(x)\) y di si existe el límite bilateral.
-- **Regla aplicada y por qué:** Definición de límite, regla de derivación/integración o EDO verificando hipótesis.
 - **Desarrollo paso a paso:** Para \(x < 3\), \(\lvert x-3\rvert = -(x-3)\) \(\implies\) límite izquierdo \(\mathbf{-1}\). Para \(x > 3\), límite derecho \(\mathbf{+1}\). Como \(-1 \neq 1\), **el límite bilateral no existe**.
-- **Comprobación:** Deriva el resultado (en integrales) o sustitúyelo en la EDO original.
 
 </details>
 
@@ -139,11 +112,8 @@ Calcula \(\lim_{h \to 0} \dfrac{\sqrt{9 + h} - 3}{h}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{h \to 0} \dfrac{\sqrt{9 + h} - 3}{h}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Multiplicamos por \(\sqrt{9+h} + 3\):
 \[\lim_{h \to 0} \frac{(9 + h) - 9}{h(\sqrt{9+h} + 3)} = \lim_{h \to 0} \frac{1}{\sqrt{9+h} + 3} = \mathbf{\frac{1}{6}}\]
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -154,10 +124,7 @@ Calcula \(\lim_{t \to \infty} \dfrac{5t^3 + 2t}{4t^3 - t^2 + 9}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{t \to \infty} \dfrac{5t^3 + 2t}{4t^3 - t^2 + 9}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Dividiendo entre \(t^3\): \(\frac{5 + 0}{4 - 0 + 0} = \mathbf{\frac{5}{4}}\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -168,10 +135,7 @@ Calcula \(\lim_{x \to 2} \dfrac{\frac{1}{x} - \frac{1}{2}}{x - 2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{x \to 2} \dfrac{\frac{1}{x} - \frac{1}{2}}{x - 2}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[\lim_{x \to 2} \frac{\frac{2 - x}{2x}}{x - 2} = \lim_{x \to 2} \frac{-(x-2)}{2x(x-2)} = \lim_{x \to 2} \frac{-1}{2x} = \mathbf{-\frac{1}{4}}\]
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -183,11 +147,7 @@ Calcula \(\lim_{x \to \infty} \dfrac{4x - 1}{\sqrt{9x^2 + 5}}\)
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Calcula \(\lim_{x \to \infty} \dfrac{4x - 1}{\sqrt{9x^2 + 5}}\)
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Para \(x > 0\), \(\sqrt{x^2} = x\). Dividiendo entre \(x\): \(\lim_{x\to\infty} \frac{4 - 1/x}{\sqrt{9 + 5/x^2}} = \mathbf{\frac{4}{3}}\).
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -199,12 +159,8 @@ Calcula \(\lim_{s \to 1} \dfrac{s^3 - 1}{s^2 - 1}\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Calcula \(\lim_{s \to 1} \dfrac{s^3 - 1}{s^2 - 1}\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Usando \(s^3 - 1 = (s-1)(s^2+s+1)\):
 \[\lim_{s \to 1} \frac{(s-1)(s^2+s+1)}{(s-1)(s+1)} = \frac{1+1+1}{1+1} = \mathbf{\frac{3}{2}}\]
-- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -220,14 +176,6 @@ Predice a qué valor se acerca \(\frac{(2+h)^2 - 4}{h}\) cuando \(h = 0.01\) y \
 
 #### Detecta el error
 Un compañero evaluó \(\lim_{x\to 2}\frac{x^2-4}{x-2}\) sustituyendo \(x=2\) y dijo «da \(0/0 = 1\)». Explica por qué \(0/0\) es indeterminado y factoriza.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa el inicio de esta unidad.
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 1](/curso/calculo/1).
 
 ## Resumen de fórmulas
 

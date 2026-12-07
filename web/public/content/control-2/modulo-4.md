@@ -41,10 +41,3 @@ Resuelve el caso planteado en *Práctica guiada* para **Espacio de estados conti
 
 </details>
 
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico **Espacio de estados continuo y discreto (A, B, C, D)** sin confundir dominio continuo y discreto? — Si fallas, relee *Marco teórico*.
-2. **Criterio 2:** ¿Reproduje el ejemplo paso a paso? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Corregí el error típico? — Si fallas, repasa *Detecta el error*.
-
-#### Puente al siguiente módulo
-Con **Espacio de estados continuo y discreto (A, B, C, D)** consolidado, avanzas al siguiente bloque de Control Digital y Moderno.

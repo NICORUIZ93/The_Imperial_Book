@@ -35,11 +35,8 @@ Un transmisor de presión diferencial (\(\text{DP}\)) mide el nivel de agua (\(\
 
 **Datos:** \(\rho_{\text{agua}} = 1000\,\text{kg/m}^3\), \(\rho_{\text{glic}} = 1260\,\text{kg/m}^3\), \(h_{\max} = 4{,}0\,\text{m}\), \(H_{\text{wet}} = 4{,}5\,\text{m}\), \(g = 9{,}81\,\text{m/s}^2\).
 
-- **Paso 1 — Contrapresión constante de la pierna húmeda (\(\text{LP}\)):**
   $$P_{\text{wet}} = 1260 \times 9{,}81 \times 4{,}5 = 55\,622{,}7\,\text{Pa} = 55{,}62\,\text{kPa}$$
-- **Paso 2 — LRV (Tanque vacío, \(h = 0\,\text{m}\)):**
   $$\Delta P_{\text{LRV}} = 0 - 55{,}62\,\text{kPa} = -55{,}62\,\text{kPa}$$
-- **Paso 3 — URV (Tanque lleno, \(h = 4{,}0\,\text{m}\)):**
   $$P_{\text{agua}} = 1000 \times 9{,}81 \times 4{,}0 = 39\,240\,\text{Pa} = 39{,}24\,\text{kPa}$$
   $$\Delta P_{\text{URV}} = 39{,}24 - 55{,}62 = -16{,}38\,\text{kPa}$$
   El transmisor se calibra de **\(-55{,}62\,\text{kPa}\) (\(4\,\text{mA}\)) a \(-16{,}38\,\text{kPa}\) (\(20\,\text{mA}\))**, con un Span de \(39{,}24\,\text{kPa}\).

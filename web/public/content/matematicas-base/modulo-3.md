@@ -4,20 +4,6 @@
 
 **Objetivo:** Multiplicarás, dividirás y simplificarás fracciones compuestas como las de resistencias en paralelo.
 
-#### Marco teórico y modelo mental
-Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Producto, cociente de fracciones y fracciones compuestas**.
-
-**Ficha conceptual (las 5 preguntas clave para Producto, cociente de fracciones y fracciones compuestas):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Propiedades fundamentales de aritmética, álgebra, funciones, logaritmos y números complejos. |
-| **Para qué sirve** | Manipular expresiones y despejar incógnitas con rapidez y cero errores de signo. |
-| **De dónde sale** | De los axiomas de los números reales y su extensión al plano complejo con \(j = \sqrt{-1}\). |
-| **Por qué se aplica aquí** | Porque todo error en Cálculo, Circuitos o Control suele originarse en un despeje o signo básico. |
-| **Cómo se comprueba** | Sustituyendo el valor numérico hallado en la ecuación original para comprobar la igualdad. |
-
-
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura
@@ -62,10 +48,7 @@ Calcula \(\left(-\dfrac{4}{9}\right)\cdot\left(\dfrac{15}{8}\right)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(\left(-\dfrac{4}{9}\right)\cdot\left(\dfrac{15}{8}\right)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Paso 1 · Planteamiento y cálculo:** Simplificando antes: \(-\frac{1}{3}\cdot\frac{5}{2} = \mathbf{-\frac{5}{6}}\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -76,10 +59,7 @@ Calcula \(D = \dfrac{\frac{1}{2} + \frac{1}{3}}{\frac{1}{4} - \frac{1}{6}}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(D = \dfrac{\frac{1}{2} + \frac{1}{3}}{\frac{1}{4} - \frac{1}{6}}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Paso 1 · Planteamiento y cálculo:** \(\frac{5/6}{1/12} = \frac{5}{6}\cdot 12 = \mathbf{10}\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -90,10 +70,7 @@ Si \(a/b\) es una fracción positiva menor que 1, ¿qué ocurre con \(1/(1 + a/b
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Si \(a/b\) es una fracción positiva menor que 1, **TE PIDEN:** ¿qué ocurre con \(1/(1 + a/b)\) frente a \(1\)? Compruébalo con dos valores y demuéstralo.
-- **Regla aplicada y por qué (teoría):** Se identifican las variables conocidas y la incógnita del problema en matematicas base, aplicando la ley física o relación matemática deducida en el módulo en unidades consistentes del SI.
 - **Paso 1 · Planteamiento y cálculo:** Como \(a/b > 0\), el denominador \(1 + a/b > 1\), así que al invertir es siempre **estrictamente menor que 1** (y mayor que \(1/2\) si \(a/b < 1\)).
-- **Comprobación:** Sustituye el resultado obtenido en la relación original, verifica las unidades y confirma el sentido físico de la magnitud.
 
 </details>
 

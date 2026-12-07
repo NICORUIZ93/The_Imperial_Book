@@ -10,7 +10,6 @@ El pliego técnico de un dron exige sobreimpulso menor al \(10\%\) y tiempo de e
 #### Marco teórico y modelo mental
 En un sistema de segundo orden en forma estándar \(G(s)=\frac{K\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}\), el factor de amortiguamiento \(\zeta\) fija el sobreimpulso \(M_p\) y la frecuencia natural \(\omega_n\) escala la rapidez temporal (\(t_p\), \(t_s\), \(t_r\)). Esto permite traducir directamente especificaciones de diseño a parámetros de la función de transferencia.
 
-
 ### Tema 1: Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)
 
 Un segundo orden se normaliza así:
@@ -121,8 +120,6 @@ Para \(G(s)=\dfrac{25}{s^2+4s+25}\), halla \(\omega_n\), \(\zeta\) y clasifica e
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para \(G(s)=\dfrac{25}{s^2+4s+25}\), **TE PIDEN:** halla \(\omega_n\), \(\zeta\) y clasifica el caso.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 \omega_n &= 5, \qquad 2\zeta\omega_n=4 \implies \zeta=0.4
@@ -141,7 +138,6 @@ Calcula \(M_p\) y \(t_p\) del ejercicio anterior.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(M_p\) y \(t_p\) del ejercicio anterior. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Fórmulas del caso subamortiguado: \(M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\), \(\omega_d=\omega_n\sqrt{1-\zeta^2}\) y \(t_p=\pi/\omega_d\).
 - **Desarrollo paso a paso:**
 \[
@@ -190,7 +186,6 @@ Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Conversión inversa de especificaciones: \(\zeta=\frac{|\ln M_p|}{\sqrt{\pi^2+\ln^2 M_p}}\) y \(\zeta\omega_n \approx \frac{4}{t_s}\) (criterio del \(2\%\)).
 - **Desarrollo paso a paso:**
 \[
@@ -211,8 +206,6 @@ G(s) &= \frac{33.61}{s^2+8s+33.61}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué \(\zeta\) da \(M_p=0\%\)? ¿Y \(M_p=100\%\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \(M_p=0\) exige \(\zeta\ge1\) (sin sobrepico). \(M_p=100\%\) exige \(e^{-\pi\zeta/\sqrt{1-\zeta^2}}=1\), es decir, \(\zeta=0\): oscilación sostenida.
 - **Comprobación:** Para \(\zeta=0\), la respuesta al escalón es \(y(t)=1-\cos(\omega_n t)\), que oscila entre \(0\) y \(2\) (\(100\%\) sobre el valor final \(1\)). \(\checkmark\)
 
@@ -242,10 +235,3 @@ M_p &= 16.3\%, \qquad t_p=\frac{\pi}{1.732}=1.814\,\text{s}, \qquad t_s=\frac{4}
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 5; Nise, *Sistemas de control moderno*, Cap. 4.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 7](/curso/control-1/7) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 9](/curso/control-1/9).

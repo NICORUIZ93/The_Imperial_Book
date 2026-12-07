@@ -16,6 +16,27 @@ const warnings = [];
 const trackEntries = getTrackEntries();
 const expectedIndex = {};
 
+// Anti-relleno: texto de plantilla que no enseña nada y que ya se limpió de todos los cursos.
+// Si una herramienta vuelve a inyectarlo, el validador falla.
+const RELLENO = [
+  [/^#{3,4} Procedimiento recomendado antes de programar/m, 'Procedimiento recomendado genérico'],
+  [/^\*\*Ficha conceptual \(las 5 preguntas clave/m, 'Ficha de 5 preguntas genérica'],
+  [/Antes de escribir una sola línea de solución sobre \*\*/, 'Problema de apertura genérico'],
+  [/\*\*TE PIDEN:\*\* Entregar la implementación, comando o análisis verificado/, 'Solución TE DAN/TE PIDEN genérica'],
+  [/^\*\*Objetivo:\*\* Implementar y verificar en código o configuración práctica los mecanismos de /m, 'Objetivo de módulo genérico'],
+  [/Reproduce el ejemplo principal de \*\*[^*]+\*\* desde tu terminal en la carpeta viva del curso/, 'Ejercicio genérico'],
+];
+for (const { courseId, ids } of trackEntries) {
+  for (const id of ids) {
+    const mdPath = path.join(contentDir, courseId, `modulo-${id}.md`);
+    if (!fs.existsSync(mdPath)) continue;
+    const raw = fs.readFileSync(mdPath, 'utf8');
+    for (const [patron, nombre] of RELLENO) {
+      if (patron.test(raw)) errors.push(`Relleno de plantilla («${nombre}») en ${courseId}/modulo-${id}.md`);
+    }
+  }
+}
+
 for (const { courseId, ids } of trackEntries) {
   const courseContentDir = path.join(contentDir, courseId);
   if (!fs.existsSync(courseContentDir)) {
@@ -258,6 +279,7 @@ let totalLivePreviews = 0;
 let totalSolvedExamples = 0;
 let totalExerciseSections = 0;
 let totalCallouts = 0;
+
 
 for (const { courseId, ids } of trackEntries) {
   for (const id of ids) {

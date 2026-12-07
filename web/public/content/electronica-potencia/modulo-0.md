@@ -1,8 +1,6 @@
 # Módulo 0: Orientación y Puerta de Entrada
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** [Electrónica Analógica](/curso/electronica-analogica/0) (`electronica-analogica`) y [Circuitos II](/curso/circuitos-ii/0) (`circuitos-ii`).
-> - **Resultado verificable:** Dimensionar rectificadores, convertidores conmutados DC-DC, drivers de compuerta, disipadores térmicos e inversores trifásicos PWM.
 > - **Qué NO cubre (Fuente Única de Verdad):** No cubre máquinas rotativas ([Máquinas Eléctricas](/curso/maquinas-electricas/0)) ni control vectorial FOC ([Accionamientos Eléctricos](/curso/accionamientos-electricos/0)).
 
 **Objetivo:** Ubicar la arquitectura completa de la electrónica de potencia y verificar mediante 10 problemas numéricos que dominas las bases de circuitos AC/DC, inductores, capacitores y semiconductores antes de diseñar convertidores reales.

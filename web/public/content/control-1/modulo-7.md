@@ -10,7 +10,6 @@ Mides la respuesta al escalón de un tanque térmico: tarda \(12\,\text{s}\) en 
 #### Marco teórico y modelo mental
 Un sistema de primer orden \(G(s)=\frac{K}{\tau s+1}\) se caracteriza por su ganancia estática \(K\) y su constante de tiempo \(\tau\). Si existe un retardo de transporte \(e^{-Ts}\), la forma exponencial no cambia, pero la respuesta se desplaza \(T\) segundos y la fase cae linealmente con la frecuencia.
 
-
 ### Tema 1: Forma estándar: \(K\) y \(\tau\)
 
 Todo primer orden se escribe
@@ -99,8 +98,6 @@ Escribe \(K\) y \(\tau\) de \(G(s)=\dfrac{10}{5s+1}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Escribe \(K\) y \(\tau\) de \(G(s)=\dfrac{10}{5s+1}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 K=10, \qquad \tau=5\,\text{s}, \qquad \text{polo en } s=-0.2
@@ -117,8 +114,6 @@ K=10, \qquad \tau=5\,\text{s}, \qquad \text{polo en } s=-0.2
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué porcentaje del valor final se alcanza a \(2\tau\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 1-e^{-2} &= 1-0.1353 = 0.8647 = 86.5\%
@@ -173,8 +168,6 @@ Para el ejemplo, calcula \(y(2.5)\) ante un escalón unitario.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para el ejemplo, **TE PIDEN:** calcula \(y(2.5)\) ante un escalón unitario.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 y(2.5) &= 1-e^{-3(0.5)} = 1-e^{-1.5} = 1-0.2231 = 0.7769
@@ -210,7 +203,6 @@ Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\ta
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\tau=0.8\,\text{s}\). Escribe \(G(s)\) y calcula \(y(2\,\text{s})\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Respuesta al escalón de un primer orden con retardo: \(y(t)=AK\left(1-e^{-(t-T)/\tau}\right)\) para \(t\ge T\).
 - **Desarrollo paso a paso:**
 \[
@@ -247,10 +239,3 @@ A los \(35\,\text{s}\) del escalón, no a los \(30\): el retardo se suma.
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 4; Nise, *Sistemas de control moderno*, Cap. 4.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 6](/curso/control-1/6) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 8](/curso/control-1/8).

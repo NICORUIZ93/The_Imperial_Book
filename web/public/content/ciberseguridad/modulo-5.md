@@ -7,23 +7,6 @@
 
 ## Aprende construyendo
 
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **Metodología de 5 fases, bitácora y entorno víctima en Docker Compose**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-La ciberseguridad analiza la tríada **Confidencialidad, Integridad y Disponibilidad (CIA)** desde la mentalidad de superficie de ataque y modelo de amenazas. Toda práctica defensiva u ofensiva ética exige entornos aislados, evidencia reproducible y mitigaciones verificables sobre configuraciones reales. En este módulo aplicas exactamente ese principio al trabajar con **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima**.
-
-**Ficha conceptual (las 5 preguntas clave para Preparación de un pentest profesional: alcance, reglas y laboratorio víctima):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima** dentro de `ciberseguridad`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima** en proyectos de ciberseguridad. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `ciberseguridad`. |
-| **Por qué se aplica aquí** | Porque dominar **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima**. |
-
-
 ### Tema 1: Metodología de 5 fases, bitácora y entorno víctima en Docker Compose · Intermedio · 45 min
 
 <details open>
@@ -92,58 +75,7 @@ Crea `lab-victima/docker-compose.yml` y comprueba por qué la directiva `restart
 
 ### Tema 2: Ejercicios prácticos Red Team / Blue Team · Aplicación · 25 min
 
-#### Ejercicio 1 (Nivel 1 · Diagnóstico defensivo)
-En el contexto de **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima**, identifica qué vector de exposición aparece si un servicio local se enlaza a `0.0.0.0` en lugar de `127.0.0.1` sin reglas de firewall y cómo verificarlo con un comando estándar de red.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** En el contexto de **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima**, identifica qué vector de exposición aparece si un servicio local se enlaza a `0.0.0.0` en lugar de `127.0.0.1` sin reglas de firewall y cómo verificarlo con un comando estándar de red. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Cada instrucción en un `Dockerfile` genera una capa cacheable; los builds *multi-stage* separan la compilación del runtime mínimo reduciendo superficie de ataque y tamaño, mientras los volúmenes desacoplan el estado del ciclo de vida del contenedor.
-- **Paso 1 · Desarrollo paso a paso:** 1. **Riesgo (Red Team):** Enlazar a `0.0.0.0` expone el puerto en todas las interfaces de red (no solo en el equipo local), permitiendo escaneos o acceso lateral desde otros hosts de la subred.
-2. **Verificación:** Ejecuta `ss -tulnp` (Linux) o `lsof -iTCP -sTCP:LISTEN -P -n` (macOS) para comprobar la dirección exacta en la que escucha cada proceso.
-3. **Mitigación (Blue Team):** Restringe el servicio a `127.0.0.1` o detrás de un proxy inverso con TLS y reglas de firewall explícitas (`ufw default deny incoming`).
-- **Comprobación:** Inspecciona capas y tamaño con `docker history` / `docker images` y verifica conectividad/persistencia tras reiniciar el contenedor.
-
-</details>
-
-#### Ejercicio 2 (Nivel 2 · Retest y verificación reproducible)
-Describe el ciclo mínimo **Auditar → Mitigar → Retest** aplicado a **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima** y por qué nunca debe cerrarse un hallazgo sin repetir exactamente la prueba original.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Describe el ciclo mínimo **Auditar → Mitigar → Retest** aplicado a **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima** y por qué nunca debe cerrarse un hallazgo sin repetir exactamente la prueba original. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En seguridad defensiva (Blue/Red Team), se aplica mínimo privilegio, validación estricta en frontera de confianza, detección de superficie expuesta (`ss`/`lsof`/`nmap`) y verificación reproducible tras mitigar (*Auditar → Mitigar → Retest*).
-- **Paso 1 · Desarrollo paso a paso:** 1. **Auditar (antes):** Ejecuta la prueba controlada en tu laboratorio local (`~/labs/ciberseguridad/aurora-cyber`) y observa el fallo o exposición exacta.
-2. **Mitigar:** Aplica la corrección (validación de entrada, permisos mínimos, cifrado o regla defensiva) y reinicia el servicio si aplica.
-3. **Retest (después):** Vuelve a correr exactamente la misma prueba y confirma que el comportamiento inseguro dejó de reproducirse y que el evento quedó registrado en logs.
-- **Comprobación:** Repite exactamente la prueba de exposición o payload original tras aplicar el control y confirma que queda bloqueado y registrado en logs.
-
-</details>
-
-#### Ejercicio 3 (Nivel 3 · Criterio de defensa en profundidad)
-Para **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima**, propón dos capas independientes de control (una preventiva y una detectiva) que eviten un punto único de fallo.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Para **Preparación de un pentest profesional: alcance, reglas y laboratorio víctima**, propón dos capas independientes de control (una preventiva y una detectiva) que eviten un punto único de fallo. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En seguridad defensiva (Blue/Red Team), se aplica mínimo privilegio, validación estricta en frontera de confianza, detección de superficie expuesta (`ss`/`lsof`/`nmap`) y verificación reproducible tras mitigar (*Auditar → Mitigar → Retest*).
-- **Paso 1 · Desarrollo paso a paso:** 1. **Capa preventiva:** Principio de mínimo privilegio + validación estricta de entradas/configuraciones para impedir la explotación inicial.
-2. **Capa detectiva:** Registro estructurado de eventos de seguridad (autenticaciones fallidas, cambios de permisos o respuestas HTTP 401/403/500 anómalas) con alertas ante umbrales inusuales.
-- **Comprobación:** Repite exactamente la prueba de exposición o payload original tras aplicar el control y confirma que queda bloqueado y registrado en logs.
-
-</details>
-
 ## Bibliografía recomendada para profundizar
 - **Kali Linux para hackers** — Cap. 1–2 (Metodología de pruebas de penetración y diseño de laboratorio aislado).
 - **Kali Linux — Curso práctico** — Cap. 1 (Entornos de laboratorio controlados).
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 4](/curso/ciberseguridad/4) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 6](/curso/ciberseguridad/6).

@@ -4,20 +4,6 @@
 
 **Objetivo:** Simplificarás productos y cocientes con exponentes positivos, nulos y negativos deduciendo cada ley desde la definición de potencia.
 
-#### Marco teórico y modelo mental
-Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Potencias enteras y leyes de exponentes**.
-
-**Ficha conceptual (las 5 preguntas clave para Potencias enteras y leyes de exponentes):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Propiedades fundamentales de aritmética, álgebra, funciones, logaritmos y números complejos. |
-| **Para qué sirve** | Manipular expresiones y despejar incógnitas con rapidez y cero errores de signo. |
-| **De dónde sale** | De los axiomas de los números reales y su extensión al plano complejo con \(j = \sqrt{-1}\). |
-| **Por qué se aplica aquí** | Porque todo error en Cálculo, Circuitos o Control suele originarse en un despeje o signo básico. |
-| **Cómo se comprueba** | Sustituyendo el valor numérico hallado en la ecuación original para comprobar la igualdad. |
-
-
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura
@@ -60,10 +46,7 @@ Evalúa \(5^{-2} + \left(\dfrac{2}{3}\right)^{-2} - 7^0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Evalúa \(5^{-2} + \left(\dfrac{2}{3}\right)^{-2} - 7^0\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Paso 1 · Planteamiento y cálculo:** \(\frac{1}{25} + \frac{9}{4} - 1 = \mathbf{\frac{129}{100} = 1.29}\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -74,10 +57,7 @@ Simplifica \(\dfrac{10^4 \cdot 10^{-7}}{10^{-5}}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Simplifica \(\dfrac{10^4 \cdot 10^{-7}}{10^{-5}}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Paso 1 · Planteamiento y cálculo:** \(10^{4 - 7 - (-5)} = 10^2 = \mathbf{100}\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -88,10 +68,7 @@ Simplifica \(\dfrac{10^4 \cdot 10^{-7}}{10^{-5}}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Existe algún número entero \(n\) tal que \(2^n + 2^n = 2^{10}\)? Halla \(n\) sin usar logaritmos. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La manipulación algebraica y trigonométrica exige respetar la prioridad de operaciones, las leyes de exponentes/logaritmos y las identidades en el círculo unitario (\(\operatorname{sen}^2\theta + \cos^2\theta = 1\)), cuidando el cuadrante al pasar a forma polar.
 - **Paso 1 · Planteamiento y cálculo:** \(2^n + 2^n = 2\cdot 2^n = 2^{n+1} = 2^{10} \implies n + 1 = 10 \implies \mathbf{n = 9}\).
-- **Comprobación:** Sustituye el valor obtenido en la expresión o ecuación original para confirmar la igualdad numérica.
 
 </details>
 

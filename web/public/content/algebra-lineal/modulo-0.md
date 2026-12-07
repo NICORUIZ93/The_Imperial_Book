@@ -1,8 +1,6 @@
 # Módulo 0: Orientación y Puerta de Entrada
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** `matematicas-base` (sistemas 2×2, despeje y aritmética de reales/complejos).
-> - **Resultado verificable:** Resolver sistemas \(Ax=b\), calcular determinantes/inversas, evaluar independencia lineal y diagonalizar matrices mediante autovalores y autovectores.
 > - **Qué NO cubre (Fuente Única de Verdad):** No cubre cálculo diferencial/integral (`calculo`) ni control en espacio de estados (`control-1`), aunque los desbloquea directamente.
 
 **Objetivo:** Módulo 0 de orientación, mapa de dependencias y test diagnóstico de entrada (10 preguntas).
@@ -12,17 +10,6 @@
 
 #### Marco teórico y modelo mental
 Aquí conoces el alcance del curso, sus prerrequisitos y resuelves el diagnóstico de 10 preguntas antes de iniciar el contenido formal en el Módulo 1.
-
-**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de espacios vectoriales, matrices y transformaciones lineales centrada en **Orientación y Puerta de Entrada**. |
-| **Para qué sirve** | Para resolver sistemas de ecuaciones, descomponer datos y analizar estabilidad dentro del flujo de Orientación y Puerta de Entrada. |
-| **De dónde sale** | Surge de la linealidad y conservación de combinaciones lineales. |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Orientación y Puerta de Entrada** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica dimensiones, rango y Ax = b. |
-
 
 ### Instalación del entorno desde cero (Windows, macOS y Linux)
 - **Windows:** instala Python 3 y ejecuta `pip install numpy` o usa calculadora científica.
@@ -60,30 +47,9 @@ Aplica directamente el concepto central de **Orientación y Puerta de Entrada** 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Aplica directamente el concepto central de **Orientación y Puerta de Entrada** al caso planteado en la práctica guiada y comprueba tus cálculos. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** En álgebra lineal, los sistemas \(Ax = b\), bases y transformaciones se resuelven mediante reducción gaussiana, determinantes o ecuación característica \(\det(A - \lambda I) = 0\) conservando la independencia lineal.
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica los datos del problema y verifica las condiciones del método. **Paso 2:** Ejecuta la operación o transformación sin omitir signos. **Resultado:** Tiene infinitas soluciones porque la segunda ecuación es el doble de la primera (rectas coincidentes).
+- **Paso 1 · Planteamiento y cálculo:** **Resultado:** Tiene infinitas soluciones porque la segunda ecuación es el doble de la primera (rectas coincidentes).
 - **Comprobación:** Sustituye la solución en \(Ax = b\) o verifica \(A v = \lambda v\) e independencia lineal.
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Análisis de error)
-Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un estudiante afirma que dos rectas con la misma pendiente siempre tienen una solución única. Corrige el error.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Explica por escrito y corrige el fallo planteado en la sección *Detecta el error*: Un estudiante afirma que dos rectas con la misma pendiente siempre tienen una solución única. Corrige el error. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En electrónica de potencia los interruptores operan en conmutación (corte/saturación) para minimizar pérdidas. En régimen periódico estable, el voltaje promedio en el inductor durante un ciclo \(T_s\) es cero (balance volt-segundo) y la corriente promedio en el capacitor es cero (balance de carga).
-- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** El error proviene de omitir una hipótesis o regla estructural del tema. **Corrección:** Reaplica la definición formal de **Orientación y Puerta de Entrada** verificando dimensiones/tipos/condiciones antes de concluir.
-- **Comprobación:** Verifica que el ciclo útil esté en \(D \in (0, 1)\), las pérdidas térmicas sean seguras y el rizado cumpla la cota.
-
-</details>
-
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Puedo explicar con mis palabras el porqué de **Orientación y Puerta de Entrada** sin leer fórmulas? — Si fallas, relee *Marco teórico y modelo mental*.
-2. **Criterio 2:** ¿Resolví el ejemplo paso a paso y el Ejercicio 1 sin consultar la solución hasta terminar? — Si fallas, repite el *Procedimiento paso a paso*.
-3. **Criterio 3:** ¿Detecté y corregí el error típico del Ejercicio 2? — Si fallas, repasa *Detecta el error*.
-
-#### Puente al siguiente módulo
-Con **Orientación y Puerta de Entrada** consolidado, ya cuentas con el prerrequisito exacto para avanzar al siguiente módulo de la secuencia.

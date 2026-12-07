@@ -10,7 +10,6 @@ Cuando una planta ya es inestable en lazo abierto (\(P > 0\)) o tiene un retardo
 #### Marco teórico y modelo mental
 El criterio de Nyquist relaciona el número de polos inestables en lazo cerrado \(Z\) con el número de polos inestables en lazo abierto \(P\) y el número de rodeos horarios \(N\) de \(L(j\omega)\) alrededor del punto crítico \(-1+j0\), mediante \(Z = N + P\). A diferencia de Routh o Bode básico, Nyquist aplica incluso con plantas inestables en lazo abierto (\(P>0\)) y retardos puros.
 
-
 ### Tema 1: Del Bode al diagrama polar
 
 El diagrama de Nyquist es el lugar de \(L(j\omega)\) en el plano complejo cuando \(\omega\) va de \(0\) a \(\infty\), completado con su simétrico para \(\omega<0\).
@@ -88,8 +87,6 @@ Para \(K<1\), \(-1\) queda fuera, \(N=0\), \(Z=1\): inestable. Cuanto más grand
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Cuántas vueltas y en qué sentido hacen falta si \(P=2\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \(N=-P=-2\): dos vueltas antihorarias (es decir, dos horarias negativas) alrededor de \(-1\) para que \(Z=0\).
 - **Comprobación:** Sustituyendo en \(Z=N+P\): \(Z = -2 + 2 = 0\), sin polos en el semiplano derecho. \(\checkmark\)
 
@@ -102,7 +99,6 @@ Para \(K<1\), \(-1\) queda fuera, \(N=0\), \(Z=1\): inestable. Cuanto más grand
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué representa el punto \(-1\) en el diagrama? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
 - **Paso 1 · Planteamiento:** Es el punto donde \(L=-1\), es decir, \(1+L=0\): el límite de estabilidad.
 - **Paso 2 · Despeje y cálculo:** Si el diagrama lo rodea, hay polos del lazo cerrado en el semiplano derecho (según \(P\)).
@@ -117,8 +113,6 @@ Para \(L=\dfrac{K}{(s+1)(s+2)(s+3)}\), ¿qué pasa en \(K=60\)?
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para \(L=\dfrac{K}{(s+1)(s+2)(s+3)}\), **TE PIDEN:** ¿qué pasa en \(K=60\)?
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** El cruce cae exactamente en \(-1\): el lazo es marginal, con polos sobre el eje \(j\omega\). Para \(K<60\), estable; para \(K>60\), inestable.
 - **Comprobación:** Verificando con Routh sobre \((s+1)(s+2)(s+3)+K = s^3+6s^2+11s+(6+K)=0\): la fila \(s^1\) da \(\frac{66-(6+K)}{6} = \frac{60-K}{6}\), cuyo límite es \(K=60\). \(\checkmark\)
 
@@ -131,7 +125,6 @@ Dibuja cualitativamente el Nyquist de \(L=\dfrac{1}{s(s+1)}\) e indica si rodea 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Dibuja cualitativamente el Nyquist de \(L=\dfrac{1}{s(s+1)}\) e indica si rodea \(-1\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Evaluación de \(L(j\omega)\) en forma rectangular \(\operatorname{Re}(L)+j\operatorname{Im}(L)\) y conteo de rodeos al punto \(-1\) con \(P=0\).
 - **Paso 1 · Planteamiento:** Por el integrador, en \(\omega\to0^+\) la magnitud tiende a infinito y la fase empieza en \(-90^\circ\).
 - **Paso 2 · Cálculo:** Para \(\omega>0\),
@@ -164,10 +157,3 @@ Subir \(K\) agranda el círculo y obliga a que \(-1\) quede dentro. Físicamente
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 10.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 16](/curso/control-1/16) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 18](/curso/control-1/18).

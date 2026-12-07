@@ -8,17 +8,6 @@ Describe un contador binario de 4 bits con reset síncrono en Verilog.
 #### Marco teórico y modelo mental
 En lógica secuencial síncrona se usa siempre `<=` (no bloqueante) para que todos los flip-flops actualicen su salida simultáneamente en el flanco de reloj.
 
-**Ficha conceptual (las 5 preguntas clave para Verilog HDL: Lógica Secuencial y Máquinas de Estados):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de lógica combinacional, secuencial y descripción de hardware (HDL/FPGA) centrada en **Verilog HDL: Lógica Secuencial y Máquinas de Estados**. |
-| **Para qué sirve** | Para construir circuitos digitales síncronos verificables en silicio/FPGA dentro del flujo de Verilog HDL: Lógica Secuencial y Máquinas de Estados. |
-| **De dónde sale** | Surge del álgebra de Boole y máquinas de estados finitos (FSM). |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Verilog HDL: Lógica Secuencial y Máquinas de Estados** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: valida tabla de verdad, simulación y tiempos setup/hold. |
-
-
 ### Tema 1: Verilog HDL: Lógica Secuencial y Máquinas de Estados · Experto · 2,5 h
 
 En lógica secuencial síncrona se usa siempre `<=` (no bloqueante) para que todos los flip-flops actualicen su salida simultáneamente en el flanco de reloj.
@@ -53,7 +42,6 @@ Resuelve el caso planteado en *Práctica guiada* para **Verilog HDL: Lógica Sec
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Registros en cascada dentro de un bloque síncrono `always_ff @(posedge clk)` codificados con asignación bloqueante `=`. **TE PIDEN:** Justificar por qué debe usarse `<=` en lugar de `=`.
 - **Regla aplicada y por qué:** En Verilog, la asignación bloqueante `=` actualiza la variable inmediatamente antes de evaluar la siguiente línea; la asignación no bloqueante `<=` evalúa todos los lados derechos al llegar el flanco de reloj y actualiza todos los flip-flops simultáneamente.
 - **Desarrollo paso a paso:** Si encadenas `q1 = d; q2 = q1;` en `posedge clk`, el simulador copia `d` directamente a `q2` en el mismo ciclo (comportamiento de 1 registro, no de 2), generando **condiciones de carrera** dependientes del orden de las sentencias y discrepancias con el hardware real.
 - **Comprobación:** Reemplaza por `q1 <= d; q2 <= q1;` y verifica en simulación que `q2` recibe el valor anterior de `q1` (retardo de 1 ciclo de reloj por etapa).

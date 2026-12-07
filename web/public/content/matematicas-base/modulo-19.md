@@ -4,20 +4,6 @@
 
 **Objetivo:** Convertirás complejos entre forma rectangular y polar cuidando el cuadrante y operarás productos, cocientes y potencias con la fórmula de Euler.
 
-#### Marco teórico y modelo mental
-Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Complejos en forma polar y fórmula de Euler**.
-
-**Ficha conceptual (las 5 preguntas clave para Complejos en forma polar y fórmula de Euler):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Propiedades fundamentales de aritmética, álgebra, funciones, logaritmos y números complejos. |
-| **Para qué sirve** | Manipular expresiones y despejar incógnitas con rapidez y cero errores de signo. |
-| **De dónde sale** | De los axiomas de los números reales y su extensión al plano complejo con \(j = \sqrt{-1}\). |
-| **Por qué se aplica aquí** | Porque todo error en Cálculo, Circuitos o Control suele originarse en un despeje o signo básico. |
-| **Cómo se comprueba** | Sustituyendo el valor numérico hallado en la ecuación original para comprobar la igualdad. |
-
-
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura
@@ -63,10 +49,7 @@ Convierte \(z_1 = 4 + j3\) y \(z_2 = -3 + j3\) (figura) a forma polar.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Convierte \(z_1 = 4 + j3\) y \(z_2 = -3 + j3\) (figura) a forma polar. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Paso 1 · Planteamiento y cálculo:** \(z_1 = \mathbf{5\angle 36.87^\circ}\), \(z_2 = \mathbf{4.243\angle 135^\circ}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -77,10 +60,7 @@ Calcula \((1 + j)^8\) pasando primero a forma polar.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \((1 + j)^8\) pasando primero a forma polar. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Paso 1 · Planteamiento y cálculo:** \(1+j = \sqrt{2}\angle 45^\circ \implies (\sqrt{2})^8 \angle (8\cdot 45^\circ) = 16\angle 360^\circ = \mathbf{16}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -91,11 +71,8 @@ Calcula el paralelo de impedancias \(Z_{\text{eq}} = \dfrac{Z_1 Z_2}{Z_1 + Z_2}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula el paralelo de impedancias \(Z_{\text{eq}} = \dfrac{Z_1 Z_2}{Z_1 + Z_2}\) para \(Z_1 = 4 + j3\) y \(Z_2 = 6 - j8\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Paso 1 · Planteamiento:** \(Z_1 + Z_2 = 10 - j5 = 11.18\angle -26.57^\circ\). \(Z_1 Z_2 = (5\angle 36.87^\circ)(10\angle -53.13^\circ) = 50\angle -16.26^\circ\).
 - **Paso 2 · Despeje y cálculo:** Cociente: \(\mathbf{4.472\angle 10.30^\circ = 4.4 + j0.8}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

@@ -1,7 +1,5 @@
 # Módulo 9: Pruebas en iOS
 
-**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **Pruebas en iOS**, comprobando su comportamiento con pruebas reproducibles.
-
 Una app que cobra contraentregas no puede equivocarse en un redondeo, ni dejar de mostrar la copia local cuando no hay
 red, ni cambiar de aspecto sin que nadie lo note. Este módulo arma la red de seguridad: pruebas de la lógica con los
 dos marcos de Apple, pruebas con muchos casos y con código asíncrono, dobles para no depender de la red ni del disco,
@@ -17,23 +15,6 @@ capturas que detectan cambios visuales y pruebas que usan la app como una person
 asíncrono) → Tema 3 (dobles de prueba) → Tema 4 (capturas comparadas y XCUITest) → Proyecto 46.
 
 ## Aprende construyendo
-
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **Swift Testing y XCTest: la misma regla en los dos marcos**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **Pruebas en iOS**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-En iOS, Swift combina seguridad de tipos, semántica de **valor (`struct`/`enum`) frente a referencia (`class`)** y gestión automática de memoria por conteo de referencias (**ARC**). Todo cambio visual debe ejecutarse en el hilo principal (`MainActor`), evitando ciclos de retención mediante referencias `[weak self]` en cierres asíncronos. En este módulo aplicas exactamente ese principio al trabajar con **Pruebas en iOS**.
-
-**Ficha conceptual (las 5 preguntas clave para Pruebas en iOS):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Pruebas en iOS** dentro de `ios`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Pruebas en iOS** en proyectos de ios. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `ios`. |
-| **Por qué se aplica aquí** | Porque dominar **Pruebas en iOS** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Pruebas en iOS**. |
-
 
 ### Tema 1: Swift Testing y XCTest: la misma regla en los dos marcos · Intermedio · 40 min
 
@@ -2788,76 +2769,6 @@ prueba, qué dobles usa y cuánto tarda cada grupo.
 
 </details>
 
-#### Práctica guiada (predice antes de ejecutar)
-Antes de abrir la respuesta o correr el comando/código de **Swift Testing y XCTest: la misma regla en los dos marcos**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
-
-<details>
-<summary>Comprobar criterio de predicción</summary>
-
-Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **Pruebas en iOS** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
-
-</details>
-
 #### Detecta el error
 Un closure asíncrono captura `self` fuertemente dentro de una vista o controlador generando un ciclo de retención (*retain cycle*). ¿Cómo lo rompe `[weak self]`?
 
-#### Procedimiento recomendado antes de programar (Pruebas en iOS)
-
-- **Paso 1 — Modela primero la entrada, el estado y la salida esperada:** Antes de escribir código o comandos, anota qué datos entran, qué invariante debe cumplirse y qué error/caso borde debes evitar.
-- **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
-- **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
-
-## Ejercicios propuestos (con solución paso a paso)
-
-#### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Pruebas en iOS** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Pruebas en iOS** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En desarrollo móvil, la UI declarativa reacciona a un estado inmutable expuesto por el ViewModel/Controller, ejecutando E/S fuera del hilo principal (coroutines/async-await) para mantener 60–120 fps sin bloquear la interfaz.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Verifica ciclo de vida (rotación/background), manejo de estados *loading/error/data* y ausencia de fugas en el hilo UI.
-
-</details>
-
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Pruebas en iOS** y corrígelo con una validación explícita.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Pruebas en iOS** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En iOS (Swift + SwiftUI / UIKit), la vista refleja el estado (`@State`, `@Observable`), la concurrencia segura usa `async/await` y `@MainActor` para actualizar UI sin *data races*, y ARC gestiona memoria evitando ciclos con `[weak self]`.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Verifica en XCTest / Swift Testing que el modelo de estado y las llamadas asíncronas no retengan referencias ni bloqueen el hilo principal.
-
-</details>
-
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Pruebas en iOS** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Pruebas en iOS** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Las pruebas automatizadas siguen el patrón **Arrange–Act–Assert**, aíslan dependencias externas mediante *doubles* (*mocks/stubs*) en unitarias y validan contratos reales en pruebas de integración.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Ejecuta la suite de pruebas verificando que pase de forma determinista y cubra tanto el camino feliz como bordes.
-
-</details>
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 8](/curso/ios/8) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 10](/curso/ios/10).

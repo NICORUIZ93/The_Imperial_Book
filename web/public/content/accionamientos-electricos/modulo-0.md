@@ -1,8 +1,6 @@
 # Módulo 0: Orientación y Puerta de Entrada
 
 > **Contrato del curso (Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** `maquinas-electricas` (circuitos equivalentes de motores DC, inducción y síncronos/PMSM) y `electronica-potencia` (rectificadores trifásicos, bus DC, inversores puente H/trifásico y modulación PWM).
-> - **Resultado verificable:** Dimensionar un conjunto motor + reductor + variador para un perfil de carga de 4 cuadrantes, parametrizar un VFD escalar \(V/f\), aplicar las transformadas de Clarke/Park y diseñar los lazos en cascada de un control vectorial FOC con realimentación por encoder o sensorless.
 > - **Qué NO cubre (Fuente Única de Verdad):** No cubre el diseño térmico/silicio de IGBT/MOSFET (`electronica-potencia`) ni los protocolos de comunicación industrial Profinet/EtherCAT (`redes-industriales`).
 
 **Objetivo:** Validar el dominio de los prerrequisitos de máquinas eléctricas e inversores PWM mediante un diagnóstico de 8 preguntas antes de iniciar el diseño de accionamientos.

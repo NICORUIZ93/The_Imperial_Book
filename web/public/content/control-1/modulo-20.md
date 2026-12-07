@@ -10,7 +10,6 @@ Estás frente al examen final completo: debes diagnosticar primero estabilidad e
 #### Marco teórico y modelo mental
 Este simulacro final evalúa la integración entre el enfoque frecuencial (márgenes de Bode, criterio de Nyquist \(Z=N+P\), compensación en frecuencia) y el enfoque moderno en espacio de estados (observabilidad, asignación de polos de controlador y observador, y método algebraico).
 
-
 ### Tema 1: Bloque A — Frecuencia, Nyquist y compensación
 
 #### Ejercicio 1 (Nivel 3 · Tipo Parcial)
@@ -229,11 +228,6 @@ Sin cero en el numerador: la respuesta es la del modelo deseado. El integrador e
 </details>
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), caps. 7–9; Nise, *Sistemas de control moderno*, caps. 10 y 12.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 19](/curso/control-1/19) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
 Continúa ahora con el curso siguiente: [Control 2 — Módulo 0](/curso/control-2/0).

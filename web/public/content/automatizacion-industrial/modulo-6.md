@@ -40,13 +40,9 @@ Una tarjeta de entrada analógica de PLC (\(4\text{–}20\,\text{mA}\), estánda
 
 **Datos:** \(\text{Raw}_{\min} = 0\), \(\text{Raw}_{\max} = 27648\), \(\text{LRV} = -1{,}0\,\text{bar}\), \(\text{URV} = +9{,}0\,\text{bar}\), \(\text{Raw} = 16589\).
 
-- **Paso 1 — `NORM_X`:**
   $$u = \frac{16589 - 0}{27648 - 0} = 0{,}600007 \approx 0{,}600$$
-- **Paso 2 — Corriente equivalente:**
   $$I = 4 + 16 \times 0{,}600 = 13{,}60\,\text{mA}$$
-- **Paso 3 — `SCALE_X` (Presión en bar):**
   $$P = -1{,}0 + 0{,}600 \times (9{,}0 - (-1{,}0)) = -1{,}0 + 0{,}600 \times 10{,}0 = +5{,}00\,\text{bar}$$
-- **Paso 4 — Diagnóstico para `Raw = -3456`:**
   La corriente equivalente es \(I = 4 + 16 \cdot \frac{-3456}{27648} = 4 + 16(-0{,}125) = 2{,}00\,\text{mA}\). Como \(2{,}00\,\text{mA} < 3{,}6\,\text{mA}\) (NAMUR NE 43), se debe activar la alarma **`Falla_Rotura_Lazo`**.
 
 ---

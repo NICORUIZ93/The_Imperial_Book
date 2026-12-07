@@ -7,21 +7,8 @@
 - Justificar por qué el voltaje de un capacitor es continuo y por qué en DC estable es un circuito abierto.
 - Combinar capacitores en serie y en paralelo.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Capacitores: campo eléctrico, i = C dv/dt y energía**.
-
-**Ficha conceptual (las 5 preguntas clave para Capacitores: campo eléctrico, i = C dv/dt y energía):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Un componente pasivo de dos placas conductoras separadas por un dieléctrico que almacena energía en un campo eléctrico (\(q = C v\)). |
-| **Para qué sirve** | Filtrar señales, desacoplar fuentes DC, almacenar energía temporal y formar redes temporizadoras RC. |
-| **De dónde sale** | De la ley de Gauss (\(C = \varepsilon A/d\)) y la definición de corriente \(i_C = dq/dt = C\,dv_C/dt\). |
-| **Por qué se aplica aquí** | Porque introduce memoria en los circuitos: el voltaje \(v_C\) no puede cambiar instantáneamente sin corriente infinita. |
-| **Cómo se comprueba** | Verificando continuidad \(v_C(0^+) = v_C(0^-)\), comportamiento como circuito abierto en DC estable (\(i_C = 0\)) y balance de energía \(w_C = \frac{1}{2}Cv^2\). |
-
 
 ### Tema 1: De dónde sale C = εA/d e i = C dv/dt · Aplicación · 35 min
 
@@ -73,11 +60,7 @@ El voltaje en un capacitor de \(C = 10\,\mu\text{F}\) sube linealmente de \(0\,\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** El voltaje en un capacitor de \(C = 10\,\mu\text{F}\) sube linealmente de \(0\,\text{V}\) a \(5\,\text{V}\) en \(2\,\text{ms}\). **TE PIDEN:** Calcula la corriente \(i_C\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[i_C = C\frac{dv}{dt} = (10\times 10^{-6})\frac{5 - 0}{2\times 10^{-3}} = \mathbf{25\,\text{mA}}\]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -90,11 +73,7 @@ Un capacitor de \(C = 220\,\mu\text{F}\) se carga a \(V = 10\,\text{V}\). Calcul
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un capacitor de \(C = 220\,\mu\text{F}\) se carga a \(V = 10\,\text{V}\). **TE PIDEN:** Calcula su carga \(q\) y energía almacenada \(w_C\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[q = CV = 220\,\mu\text{F}(10\,\text{V}) = \mathbf{2.2\,\text{mC}}, \qquad w_C = \frac{1}{2}CV^2 = \frac{1}{2}(220\times 10^{-6})(100) = \mathbf{11\,\text{mJ}}\]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -107,12 +86,8 @@ Calcula \(C_{\text{eq}}\) de \(6\,\mu\text{F}\) en serie con \((4\,\mu\text{F} \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(C_{\text{eq}}\) de \(6\,\mu\text{F}\) en serie con \((4\,\mu\text{F} \parallel 8\,\mu\text{F})\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Paralelo: \(4 + 8 = 12\,\mu\text{F}\).
 - **Paso 3 · Despeje y cálculo:** Serie con \(6\,\mu\text{F}\): \(C_{\text{eq}} = \frac{6\cdot 12}{6+12} = \mathbf{4\,\mu\text{F}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -125,11 +100,7 @@ En el circuito DC de la figura en estado estable, halla \(v_C\) y la corriente \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el circuito DC de la figura en estado estable, **TE PIDEN:** halla \(v_C\) y la corriente \(I\) que entra al capacitor.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** En DC estable \(dv_C/dt = 0 \implies i_C = \mathbf{0\,\text{A}}\) (circuito abierto), luego \(v_C = \mathbf{10\,\text{V}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -142,11 +113,7 @@ Un capacitor de \(C = 2\,\text{mF}\) descargado (\(v(0)=0\)) recibe \(i(t) = 10 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un capacitor de \(C = 2\,\text{mF}\) descargado (\(v(0)=0\)) recibe \(i(t) = 10 e^{-5t}\,\text{mA}\). **TE PIDEN:** Halla \(v(t)\) para \(t \ge 0\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[v(t) = \frac{1}{2\times 10^{-3}}\int_0^t 10\times 10^{-3} e^{-5\tau}\,d\tau = 5\left[-\frac{1}{5}e^{-5\tau}\right]_0^t = \mathbf{1 - e^{-5t}\,\text{V}}\]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -159,9 +126,7 @@ Dos placas paralelas de área \(A = 0.02\,\text{m}^2\) separadas \(d = 0.5\,\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Dos placas paralelas de área \(A = 0.02\,\text{m}^2\) separadas \(d = 0.5\,\text{mm}\) en aire (\(\varepsilon_0 = 8.854\times 10^{-12}\,\text{F/m}\)). **TE PIDEN:** Calcula \(C\).
 - **Regla aplicada y por qué (teoría):** La capacitancia geométrica de placas paralelas depende exclusivamente de la permitividad del dieléctrico \(\varepsilon\), el área \(A\) y la separación \(d\) (\(C = \varepsilon A/d\)).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[C = \varepsilon_0\frac{A}{d} = 8.854\times 10^{-12}\frac{0.02}{5\times 10^{-4}} \approx \mathbf{354.2\,\text{pF}}\]
 - **Comprobación:** Verifica unidades SI (\(\text{F/m} \cdot \text{m}^2 / \text{m} = \text{F}\)) y orden de magnitud (picofaradios para áreas de centímetros cuadrados en aire).
 
@@ -178,8 +143,6 @@ Dos capacitores descargados \(C_1 = 3\,\mu\text{F}\) y \(C_2 = 6\,\mu\text{F}\) 
 
 - **Regla aplicada y por qué (teoría):** En capacitores en serie inicialmente descargados circula la misma corriente \(i(t)\), por lo que acumulan la misma carga \(q = C_{\text{eq}} V\) y el voltaje se reparte inversamente a la capacitancia (\(V_k = q/C_k\)).
 - **Mapa de la pregunta — TE DAN:** Dos capacitores descargados \(C_1 = 3\,\mu\text{F}\) y \(C_2 = 6\,\mu\text{F}\) en serie se conectan a \(18\,\text{V}\). Halla el voltaje final en cada uno.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 En serie comparten la misma carga \(q = C_{\text{eq}} V = (2\,\mu\text{F})(18\,\text{V}) = 36\,\mu\text{C}\). Luego \(V_1 = 36/3 = \mathbf{12\,\text{V}}\) y \(V_2 = 36/6 = \mathbf{6\,\text{V}}\).
 - **Comprobación:** Verifica LKV (\(V_1 + V_2 = 12 + 6 = 18\,\text{V}\)) y que el capacitor más pequeño soporte la mayor fracción del voltaje.
 
@@ -194,13 +157,9 @@ Si \(v_C(t) = 10\operatorname{sen}(100t)\,\text{V}\) en \(C = 50\,\mu\text{F}\),
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Mapa de la pregunta — TE DAN:** Si \(v_C(t) = 10\operatorname{sen}(100t)\,\text{V}\) en \(C = 50\,\mu\text{F}\), halla \(i_C(t)\) y \(p_C(t)\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(i_C(t) = C v_C'(t) = 50\times 10^{-6} \cdot 1000\cos(100t) = \mathbf{50\cos(100t)\,\text{mA}}\).
 \(p_C(t) = 0.5\operatorname{sen}(100t)\cos(100t) = \mathbf{0.25\operatorname{sen}(200t)\,\text{W}}\) (potencia media cero).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -216,14 +175,6 @@ No: exigiría \(i_C = C\,dv/dt \to \infty\).
 
 #### Detecta el error
 Un compañero conectó en serie \(3\,\mu\text{F}\) y \(6\,\mu\text{F}\) sumándolos como \(9\,\mu\text{F}\). Corrige usando la regla de capacitores en serie.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 9](/curso/electronica-i/1).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 11](/curso/electronica-i/3).
 
 ## Resumen de fórmulas
 

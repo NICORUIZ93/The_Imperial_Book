@@ -10,7 +10,6 @@ Un horno industrial tiene una planta \(G_p(s)\), un controlador \(G_c(s)\), un s
 #### Marco teórico y modelo mental
 Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. El álgebra de bloques permite reducir diagramas complejos a una única función de transferencia para referencia y perturbaciones.
 
-
 ### Tema 1: Lazo abierto y lazo cerrado
 
 **Lazo abierto.** El controlador actúa sin medir la salida. Un temporizador que riega 5 minutos siempre riega igual en verano y en invierno: no corrige.
@@ -110,7 +109,6 @@ Identifica los elementos del lazo en un horno controlado por termostato.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Identifica los elementos del lazo en un horno controlado por termostato. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Identificación funcional de los componentes de un lazo cerrado: referencia, comparador, controlador, actuador, planta, sensor y perturbación.
 - **Paso 1 · Planteamiento:** Referencia: temperatura deseada.
 - **Paso 2 · Medición y comparación:** Sensor: termopar. Comparador: electrónica del termostato.
@@ -127,8 +125,6 @@ Reduce \(G_1=\frac{1}{s+1}\) en serie con \(G_2=\frac{2}{s+2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Reduce \(G_1=\frac{1}{s+1}\) en serie con \(G_2=\frac{2}{s+2}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 G_1G_2 &= \frac{2}{(s+1)(s+2)} = \frac{2}{s^2+3s+2}
@@ -145,8 +141,6 @@ Para \(G=\frac{10}{s+1}\), \(C=2\), \(H=1\), calcula \(T(s)\) y la ganancia de c
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para \(G=\frac{10}{s+1}\), \(C=2\), \(H=1\), **TE PIDEN:** calcula \(T(s)\) y la ganancia de continua.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 T(s) &= \frac{CG}{1+CGH} = \frac{\frac{20}{s+1}}{1+\frac{20}{s+1}} = \frac{20}{s+21} \\
@@ -164,7 +158,6 @@ Con los datos anteriores, calcula el efecto de una perturbación \(D\) que entra
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Con los datos anteriores, **TE PIDEN:** calcula el efecto de una perturbación \(D\) que entra en la planta: \(Y/D\).
 - **Regla aplicada y por qué (teoría):** Principio de superposición para sistemas lineales: con \(R=0\), el camino directo desde \(D\) hasta \(Y\) es \(G(s)\) y la ganancia de lazo abierto es \(C(s)G(s)H(s)\).
 - **Desarrollo paso a paso:**
 \[
@@ -202,10 +195,3 @@ Con \(K=4\), polos en \(-1\pm j1.732\). Al crecer \(K\), \(\zeta=1/\sqrt K\) baj
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 2; Nise, *Sistemas de control moderno*, Cap. 2.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 1](/curso/control-1/1) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 3](/curso/control-1/3).

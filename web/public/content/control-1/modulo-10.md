@@ -10,7 +10,6 @@ Un radar debe seguir un avión que se mueve a velocidad constante sin acumular e
 #### Marco teórico y modelo mental
 El error en estado estacionario \(e_{ss}\) mide la diferencia entre la referencia y la salida cuando \(t\to\infty\). Si el lazo cerrado es estable, el Teorema del Valor Final determina \(e_{ss}\) a partir del tipo del sistema (número de integradores en \(s=0\) de la trayectoria directa) y las constantes de error \(K_p, K_v, K_a\).
 
-
 ### Tema 1: Fórmula general del error
 
 Con realimentación unitaria, el error es \(E(s)=R(s)-Y(s)\). Como \(Y=GE\),
@@ -90,8 +89,6 @@ Clasifica el tipo de \(G(s)=\dfrac{10}{s^2(s+1)}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Clasifica el tipo de \(G(s)=\dfrac{10}{s^2(s+1)}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** Tipo 2: hay dos polos en \(s=0\). Tendrá error cero ante escalón y rampa, y error finito ante parábola.
 - **Comprobación:** \(K_p=\infty\), \(K_v=\infty\) y \(K_a = \lim_{s\to 0} s^2 G(s) = 10\). \(\checkmark\)
 
@@ -104,8 +101,6 @@ Para \(G(s)=\dfrac{100}{(s+2)(s+5)}\), calcula el error ante escalón unitario.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para \(G(s)=\dfrac{100}{(s+2)(s+5)}\), **TE PIDEN:** calcula el error ante escalón unitario.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 K_p &= \frac{100}{10}=10, \qquad e_{ss}=\frac{1}{11}=0.0909
@@ -122,8 +117,6 @@ Para \(G(s)=\dfrac{8}{s(s+2)}\), calcula el error ante rampa unitaria.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para \(G(s)=\dfrac{8}{s(s+2)}\), **TE PIDEN:** calcula el error ante rampa unitaria.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 K_v &= \lim_{s\to0}\frac{8}{s+2}=4, \qquad e_{ss}=\frac{1}{4}=0.25
@@ -140,8 +133,6 @@ K_v &= \lim_{s\to0}\frac{8}{s+2}=4, \qquad e_{ss}=\frac{1}{4}=0.25
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué error tiene \(G(s)=\dfrac{10}{s^2+3s+2}\) ante una rampa? ¿Y ante un escalón? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** Tipo 0: ante rampa, error infinito. Ante escalón:
 
 \[
@@ -188,10 +179,3 @@ Hay dos cambios de signo en la primera columna (\(7 \to -61.4 \to 500\)): dos po
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 5; Nise, *Sistemas de control moderno*, Cap. 7.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 9](/curso/control-1/9) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 11](/curso/control-1/11).

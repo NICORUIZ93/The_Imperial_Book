@@ -5,22 +5,6 @@
 **Al terminar podrás:**
 - Demostrar o refutar linealidad, invarianza temporal, causalidad y estabilidad BIBO de cualquier sistema.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
-#### Marco teórico y modelo mental
-Una señal representa la evolución de una magnitud física y un sistema LTI se caracteriza por completo mediante su **respuesta al impulso** \(h(t)\) en el tiempo (convolución) o su **función de transferencia / respuesta en frecuencia** \(H(s), H(j\omega)\) en el dominio transformado, donde las ecuaciones diferenciales se vuelven productos algebraicos. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas y sus propiedades**.
-
-**Ficha conceptual (las 5 preguntas clave para Sistemas y sus propiedades):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Representación de señales y sistemas LTI en el tiempo (convolución) y en frecuencia/Laplace/Z. |
-| **Para qué sirve** | Predecir la salida de cualquier sistema lineal y convertir ecuaciones diferenciales en álgebra. |
-| **De dónde sale** | De la superposición de impulsos desplazados (convolución) y autofunciones exponenciales \(e^{st}\). |
-| **Por qué se aplica aquí** | Porque es la base matemática directa de filtros, comunicaciones y Control 1–2. |
-| **Cómo se comprueba** | Comprobando la Región de Convergencia (ROC), polos en \(\operatorname{Re}(s)<0\) y estabilidad BIBO. |
-
-
 ### Tema 1: Linealidad, invarianza temporal, causalidad y estabilidad BIBO · Básico · 45 min
 
 #### Problema de apertura
@@ -36,12 +20,6 @@ Un sistema \(T\{\cdot\}\) transforma una entrada \(x(t)\) en una salida \(y(t) =
 
 #### Procedimiento y ejemplo resuelto paso a paso (Linealidad, invarianza temporal, causalidad y estabilidad BIBO)
 
-- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Linealidad, invarianza temporal, causalidad y estabilidad BIBO**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
-- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
-- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
-
-*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Linealidad, invarianza temporal, causalidad y estabilidad BIBO**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
-
 ### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -53,7 +31,6 @@ Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Criterios de linealidad (\(T\{ax_1+bx_2\} = aT\{x_1\}+bT\{x_2\}\)) e invarianza temporal (\(T\{x(t-t_0)\} = y(t-t_0)\)).
 - **Desarrollo paso a paso:** **Lineal:** sí, \(t(ax_1 + bx_2) = a(tx_1) + b(tx_2)\). **No es invariante en el tiempo:** si entramos \(x(t-t_0)\) sale \(t\,x(t-t_0) \neq (t-t_0)x(t-t_0)\).
 - **Comprobación:** El coeficiente \(t\) multiplica explícitamente a la entrada y depende del reloj absoluto, rompiendo la invarianza temporal.
@@ -69,7 +46,6 @@ Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Es lineal el sistema \(y(t) = x^2(t)\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Prueba de homogeneidad \(T\{a x(t)\} = a T\{x(t)\}\): basta un contraejemplo para refutar la linealidad.
 - **Desarrollo paso a paso:** **No:** \((2x)^2 = 4x^2 \neq 2x^2\) (viola homogeneidad).
 - **Comprobación:** Tampoco cumple aditividad: \((x_1 + x_2)^2 = x_1^2 + 2x_1 x_2 + x_2^2 \neq x_1^2 + x_2^2\).
@@ -85,7 +61,6 @@ Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) son causales. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de causalidad: la salida en \(t_0\) solo puede depender de la entrada para \(t \le t_0\).
 - **Desarrollo paso a paso:** \(x(t+1)\) requiere el valor futuro en \(t+1\) (**no causal**). El integrador solo integra hasta \(t\) (**causal**).
 - **Comprobación:** Evaluando en \(t_0 = 0\): \(x(0+1)=x(1)\) usa un instante futuro (\(1 > 0\)), mientras \(\int_{-\infty}^0 x(\tau)\,d\tau\) solo usa \(\tau \le 0\).
@@ -101,7 +76,6 @@ Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Es BIBO estable el integrador ideal \(y(t) = \int_0^t x(\tau)\,d\tau\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Criterio de estabilidad BIBO: toda entrada acotada \(|x(t)| \le M_x < \infty\) debe producir salida acotada \(|y(t)| \le M_y < \infty\).
 - **Desarrollo paso a paso:** **No:** ante la entrada acotada \(x(t) = u(t)\) (\(\le 1\)), la salida \(y(t) = t\,u(t) \to \infty\).
 - **Comprobación:** Basta exhibir una entrada acotada (\(M_x = 1\)) cuya salida diverge cuando \(t \to \infty\).
@@ -118,8 +92,6 @@ Analiza linealidad, invarianza, causalidad y estabilidad BIBO de \(y(t) = 3x(t -
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Analiza linealidad, invarianza, causalidad y estabilidad BIBO de \(y(t) = 3x(t - 2) + \int_0^\infty e^{-\tau} x(t - \tau)\,d\tau\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Representación LTI por convolución con \(h(t) = 3\delta(t - 2) + e^{-t}u(t)\): un sistema LTI es causal si \(h(t)=0\) para \(t<0\) y BIBO estable si \(\int_{-\infty}^{\infty} |h(t)|\,dt < \infty\).
 - **Desarrollo paso a paso:** Es **lineal**, **invariante en el tiempo**, **causal** (solo usa \(t - 2 \le t\) y \(t - \tau \le t\) para \(\tau \ge 0\)) y **BIBO estable** (pues \(\int_{-\infty}^{\infty} |h(t)|\,dt = 3 + \int_0^\infty e^{-\tau}d\tau = 4 < \infty\)).
 - **Comprobación:** Al retrasar \(x(t)\) en \(t_0\), \(y(t)\) se retrasa exactamente en \(t_0\); además, si \(|x(t)| \le M\), \(|y(t)| \le 4M < \infty\).
@@ -138,14 +110,6 @@ No es lineal (no pasa por el origen cuando \(x = 0\)).
 
 #### Detecta el error
 Un compañero dijo que \(y(t) = t\,x(t)\) es invariante en el tiempo porque es lineal. Demuestra por qué falla la invarianza.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 1](/curso/senales-sistemas/1).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 3](/curso/senales-sistemas/3).
 
 ## Resumen de fórmulas
 Sistema **LTI** = Lineal + Invariante en el tiempo.

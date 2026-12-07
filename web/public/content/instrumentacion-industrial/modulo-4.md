@@ -37,10 +37,8 @@ Una válvula de control regula agua (\(G = 1{,}0\)) a un caudal de \(Q = 60\,\te
 
 #### Ejemplo resuelto paso a paso (Problema de apertura)
 
-- **Paso 1 — Cálculo de \(C_v\) requerido:**
   $$C_v = 60 \sqrt{\frac{1{,}0}{16}} = 60 \times \frac{1}{4} = 15{,}0$$
   Se selecciona comercialmente una válvula cuyo \(C_{v,\text{max}}\) sea superior (típicamente operando entre \(60\,\%\) y \(80\,\%\) de apertura nominal, p. ej. \(C_{v,\text{nom}} \approx 20\text{–}25\)).
-- **Paso 2 — Presión neumática al \(25\,\%\) de apertura (ATO lineal):**
   - Corriente al \(25\,\%\): \(I = 4 + 16(0{,}25) = 8{,}0\,\text{mA}\).
   - Presión I/P: \(P = 3 + 12(0{,}25) = 3 + 3 = 6{,}0\,\text{psi}\).
 

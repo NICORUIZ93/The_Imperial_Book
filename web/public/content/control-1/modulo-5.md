@@ -10,7 +10,6 @@ Un servo motor mueve un brazo robótico a través de una caja reductora de relac
 #### Marco teórico y modelo mental
 Las leyes de conservación (Newton para traslación y rotación, Kirchhoff para circuitos, balance de energía para sistemas térmicos y balance de masa para hidráulicos) producen ecuaciones diferenciales análogas. Esto permite obtener \(G(s)\) de plantas reales y acoplar dominios, como la parte eléctrica y mecánica de un motor DC.
 
-
 ### Tema 1: Mecánico de traslación
 
 Para una masa \(m\) sobre un resorte \(k\) y un amortiguador \(b\), la segunda ley de Newton da
@@ -51,8 +50,6 @@ Para \(m=2\,\text{kg}\), \(b=4\,\text{N·s/m}\), \(k=20\,\text{N/m}\), halla \(\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para \(m=2\,\text{kg}\), \(b=4\,\text{N·s/m}\), \(k=20\,\text{N/m}\), **TE PIDEN:** halla \(\omega_n\) y \(\zeta\).
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 \omega_n &= \sqrt{\frac{20}{2}} = 3.162\,\text{rad/s} \\
@@ -134,7 +131,6 @@ K_tK_b &= 0.01 \\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué pasa con \(\Omega/V\) en continua (\(s=0\))? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Evaluación en estado estacionario (\(s=0\)) de la función de transferencia electromecánica del motor DC.
 - **Desarrollo paso a paso:**
 \[
@@ -154,7 +150,6 @@ Con los datos del ejemplo, ¿qué ganancia de continua tendría el motor si \(b=
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Con los datos del ejemplo, **TE PIDEN:** ¿qué ganancia de continua tendría el motor si \(b=0\)?
 - **Regla aplicada y por qué (teoría):** Sustitución de \(b=0\) en la ganancia DC \(\frac{\Omega}{V}(0)=\frac{K_t}{Rb+K_tK_b}\).
 - **Desarrollo paso a paso:**
 \[
@@ -208,7 +203,6 @@ Un horno tiene \(R_t=0.02\,\text{K/W}\) y \(C_t=5000\,\text{J/K}\). Halla \(\tau
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un horno tiene \(R_t=0.02\,\text{K/W}\) y \(C_t=5000\,\text{J/K}\). **TE PIDEN:** Halla \(\tau\) y el valor final ante \(1000\,\text{W}\).
 - **Regla aplicada y por qué (teoría):** Modelo térmico de primer orden \(\frac{T(s)}{Q_{in}(s)}=\frac{R_t}{R_t C_t s + 1}\), con constante de tiempo \(\tau=R_t C_t\) y ganancia estática \(R_t\).
 - **Desarrollo paso a paso:**
 \[
@@ -255,12 +249,4 @@ G(0) &= \frac{12.5}{7.25} = 1.724\,\text{rad/s por V}
 </details>
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 3; Nise, *Sistemas de control moderno*, Cap. 2.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 4](/curso/control-1/4) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 6](/curso/control-1/6).
 

@@ -47,11 +47,8 @@ flowchart LR
 
 **Datos:** \(V_{\text{fuente}} = 24\,\text{V}\), \(V_{\text{tx,min}} = 10{,}5\,\text{V}\), \(R_{\text{PLC}} = 250\,\Omega\), longitud total ida + vuelta \(= 1{,}2\,\text{km}\), \(r = 22\,\Omega/\text{km}\), \(I_{\max} = 20\,\text{mA} = 0{,}020\,\text{A}\).
 
-- **Paso 1 — Calcula la resistencia del cable:**
   $$R_{\text{cable}} = 1{,}2\,\text{km} \times 22\,\Omega/\text{km} = 26{,}4\,\Omega$$
-- **Paso 2 — Calcula la resistencia total real del lazo:**
   $$R_{\text{total}} = R_{\text{PLC}} + R_{\text{cable}} = 250 + 26{,}4 = 276{,}4\,\Omega$$
-- **Paso 3 — Calcula la resistencia máxima admisible y verifica el margen:**
   $$R_{\text{max,lazo}} = \frac{24 - 10{,}5}{0{,}020} = \frac{13{,}5}{0{,}020} = 675\,\Omega$$
   Como \(276{,}4\,\Omega \le 675\,\Omega\), la tensión disponible en bornes del transmisor a \(20\,\text{mA}\) será:
   $$V_{\text{tx}} = 24 - 0{,}020 \times 276{,}4 = 24 - 5{,}528 = 18{,}472\,\text{V} > 10{,}5\,\text{V}$$

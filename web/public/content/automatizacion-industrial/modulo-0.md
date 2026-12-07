@@ -1,8 +1,6 @@
 # Módulo 0: Orientación y Puerta de Entrada
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** [Instrumentación Industrial](/curso/instrumentacion-industrial/0) y [Diseño Digital](/curso/diseno-digital/0).
-> - **Resultado verificable:** Programar secuencias industriales seguras en Ladder (LD), GRAFCET/SFC y Texto Estructurado (ST) bajo IEC 61131-3, escalar señales analógicas \(4\text{–}20\,\text{mA}\) y sintonizar lazos PID discretos con transferencia *bumpless* y seguridad cableada.
 > - **Qué NO cubre (Fuente Única de Verdad):** No cubre protocolos de red multi-equipo ([Redes Industriales](/curso/redes-industriales/0)) ni diseño de pantallas de supervisión ([SCADA y HMI](/curso/scada-hmi/0)).
 
 **Objetivo:** Verificar que dominas los fundamentos de lógica digital combinacional/secuencial y señales analógicas \(4\text{–}20\,\text{mA}\) mediante un diagnóstico de 10 preguntas antes de iniciar el Módulo 1.

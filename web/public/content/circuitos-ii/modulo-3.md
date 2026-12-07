@@ -7,21 +7,8 @@
 - Construir el triángulo de potencias (\(S = P + jQ\)) y corregir el factor de potencia.
 - Resolver problemas de examen con fuentes dependientes y potencia disipada (incluida la captura #1973).
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Potencia en AC: media, eficaz, compleja y factor de potencia**.
-
-**Ficha conceptual (las 5 preguntas clave para Potencia en AC: media, eficaz, compleja y factor de potencia):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Análisis en régimen sinusoidal permanente mediante fasores e impedancias complejas \(Z = R + jX\). |
-| **Para qué sirve** | Resolver redes AC, corregir factor de potencia y diseñar filtros pasivos sin resolver EDOs cada vez. |
-| **De dónde sale** | De la fórmula de Euler \(e^{j\omega t}\) que convierte derivadas temporales en productos por \(j\omega\). |
-| **Por qué se aplica aquí** | Porque la red eléctrica industrial, los motores AC y los filtros trabajan con señales senoidales. |
-| **Cómo se comprueba** | Comprobando el triángulo de potencias \(S^2 = P^2 + Q^2\) y evaluando límites en \(\omega \to 0\) y \(\omega \to \infty\). |
-
 
 ### Tema 1: Potencia instantánea, media y triángulo de potencias deducidos · Integración · 40 min
 
@@ -86,9 +73,7 @@ Una carga absorbe \(\mathbf{V}_{\text{rms}} = 120\angle 0^\circ\,\text{V}\) y \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una carga absorbe \(\mathbf{V}_{\text{rms}} = 120\angle 0^\circ\,\text{V}\) y \(\mathbf{I}_{\text{rms}} = 5\angle -36.87^\circ\,\text{A}\). **TE PIDEN:** Halla \(P, Q, \lvert\mathbf{S}\rvert\) y el factor de potencia.
 - **Regla aplicada y por qué (teoría):** La potencia compleja se calcula con fasores eficaces (RMS) mediante \(\mathbf{S} = \mathbf{V}_{\text{rms}}\mathbf{I}_{\text{rms}}^* = P + jQ\), donde el factor de potencia es \(\text{fp} = \cos(\theta_v - \theta_i) = P/\lvert\mathbf{S}\rvert\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(\mathbf{S} = (120\angle 0^\circ)(5\angle +36.87^\circ) = 600\angle 36.87^\circ = \mathbf{480\,\text{W} + j360\,\text{var}}\). \(\lvert\mathbf{S}\rvert = \mathbf{600\,\text{VA}}\), \(\text{fp} = \cos(36.87^\circ) = \mathbf{0.8\text{ en atraso}}\).
 - **Comprobación:** Comprueba el triángulo de potencias: \(\sqrt{480^2 + 360^2} = 600\,\text{VA}\).
 
@@ -103,7 +88,6 @@ Calcula la potencia media disipada en \(R = 8\,\Omega\) si por ella circula \(i(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula la potencia media disipada en \(R = 8\,\Omega\) si por ella circula \(i(t) = 4\cos(100t + 20^\circ)\,\text{A}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(P = \frac{1}{2} I_m^2 R = \frac{1}{2}(16)(8) = \mathbf{64\,\text{W}}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -119,9 +103,7 @@ Un circuito tiene \(\mathbf{V}_{\text{th,rms}} = 20\angle 0^\circ\,\text{V}\) y 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un circuito tiene \(\mathbf{V}_{\text{th,rms}} = 20\angle 0^\circ\,\text{V}\) y \(Z_{\text{th}} = 4 + j3\,\Omega\). **TE PIDEN:** Halla \(Z_L\) óptima y \(P_{\max}\).
 - **Regla aplicada y por qué (teoría):** En AC, la máxima transferencia de potencia media hacia una carga se logra cuando la impedancia de carga es el conjugado complejo de la impedancia de Thévenin: \(Z_L = Z_{\text{th}}^*\) (cancelando las reactancias).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(Z_L = Z_{\text{th}}^* = \mathbf{4 - j3\,\Omega}\). \(P_{\max} = \frac{\lvert\mathbf{V}_{\text{th,rms}}\rvert^2}{4 R_{\text{th}}} = \frac{400}{16} = \mathbf{25\,\text{W}}\).
 - **Comprobación:** Verifica que las partes reactivas se cancelen (\(X_L + X_{\text{th}} = 0\)) y que \(P_{\max} = \lvert\mathbf{I}_{\text{rms}}\rvert^2 R_L = (20/8)^2(4) = 25\,\text{W}\).
 
@@ -136,9 +118,7 @@ Una carga industrial de \(480\,\text{W}\) a \(120\,\text{V}_{\text{rms}}\), \(60
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una carga industrial de \(480\,\text{W}\) a \(120\,\text{V}_{\text{rms}}\), \(60\,\text{Hz}\) opera con \(\text{fp} = 0.6\) en atraso. **TE PIDEN:** Calcula \(Q_C\) y \(C\) para subir a \(\text{fp} = 0.95\) en atraso.
 - **Regla aplicada y por qué (teoría):** Para corregir el factor de potencia manteniendo \(P\) constante, se conecta un capacitor en paralelo que aporte \(Q_C = P(\tan\theta_1 - \tan\theta_2)\), de donde \(C = Q_C / (\omega V_{\text{rms}}^2)\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(\theta_1 = \arccos(0.6) = 53.13^\circ \implies \tan\theta_1 = 1.333\); \(\theta_2 = \arccos(0.95) = 18.19^\circ \implies \tan\theta_2 = 0.3287\).
 - **Paso 3 · Despeje y cálculo:** \(Q_C = 480(1.333 - 0.3287) = \mathbf{482.2\,\text{var}}\). \(C = \frac{482.2}{377(120^2)} \approx \mathbf{88.8\,\mu\text{F}}\).
 - **Comprobación:** Verifica que la potencia reactiva neta final sea \(Q_2 = 480\tan(18.19^\circ) \approx 157.8\,\text{var}\) y que \(P/\sqrt{P^2+Q_2^2} = 0.95\).
@@ -154,33 +134,14 @@ Dos cargas en paralelo consumen: Carga 1 (\(P_1 = 4\,\text{kW}, \text{fp}=0.8\te
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Dos cargas en paralelo consumen: Carga 1 (\(P_1 = 4\,\text{kW}, \text{fp}=0.8\text{ atraso}\)) y Carga 2 (\(P_2 = 2\,\text{kW}, \text{fp}=1\)). **TE PIDEN:** Halla \(P_{\text{tot}}, Q_{\text{tot}}\) y \(\text{fp}_{\text{tot}}\).
 - **Regla aplicada y por qué (teoría):** En cargas en paralelo, se suman por separado las potencias activas (\(P_{\text{tot}} = \sum P_k\)) y las potencias reactivas (\(Q_{\text{tot}} = \sum Q_k\)) para construir el triángulo de potencias total.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(Q_1 = 4\tan(36.87^\circ) = 3\,\text{kvar}\), \(Q_2 = 0\).
 - **Paso 3 · Despeje y cálculo:** Total: \(P = \mathbf{6\,\text{kW}},\; Q = \mathbf{3\,\text{kvar}},\; S = \sqrt{45} \approx 6.708\,\text{kVA},\; \text{fp} = 6/6.708 = \mathbf{0.894\text{ atraso}}\).
 - **Comprobación:** Comprueba el triángulo de potencias total \(S^2 = P^2 + Q^2 = 36 + 9 = 45\) y unidades (kW, kvar, kVA).
 
 </details>
 
-#### Ejercicio 6 (Nivel 2 · Intermedio)
-
-![Potencia en carga inductiva Z = 6 + j8 Ω](/content/figures/circuitos/circuitos-ii-m3-fig7-786.svg)
-
-A \(Z = 6 + j8\,\Omega\) se aplica \(V_{\text{rms}} = 100\,\text{V}\). Halla \(P\) y \(Q\).
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta:** **TE DAN:** A \(Z = 6 + j8\,\Omega\) se aplica \(V_{\text{rms}} = 100\,\text{V}\). **TE PIDEN:** Halla \(P\) y \(Q\).
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
-- **Paso 2 · Planteamiento y cálculo:** \(I_{\text{rms}} = 100/10 = 10\,\text{A}\). \(P = I_{\text{rms}}^2 R = 100(6) = \mathbf{600\,\text{W}}\), \(Q = I_{\text{rms}}^2 X = 100(8) = \mathbf{800\,\text{var}}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
-
-</details>
-
-#### Ejercicio 7 (Nivel 3 · Examen)
+#### Ejercicio 6 (Nivel 3 · Examen)
 
 ![Valor RMS de señal con dos armónicos](/content/figures/circuitos/circuitos-ii-m3-fig8-786.svg)
 
@@ -191,14 +152,12 @@ Una corriente vale \(i(t) = 3 + 4\cos(100t)\,\text{A}\). Calcula \(I_{\text{rms}
 
 - **Regla aplicada y por qué (teoría):** Por ortogonalidad de componentes de distinta frecuencia, el valor eficaz (RMS) total es la raíz de la suma de los cuadrados de los valores RMS individuales: \(I_{\text{rms}} = \sqrt{I_{\text{dc}}^2 + (I_m/\sqrt{2})^2}\), y \(P = I_{\text{rms}}^2 R\).
 - **Mapa de la pregunta — TE DAN:** Una corriente vale \(i(t) = 3 + 4\cos(100t)\,\text{A}\). Calcula \(I_{\text{rms}}\) y la potencia disipada en \(R = 5\,\Omega\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Desarrollo paso a paso:** Por ortogonalidad de frecuencias distintas: \(I_{\text{rms}} = \sqrt{3^2 + (4/\sqrt{2})^2} = \sqrt{9 + 8} = \sqrt{17} \approx \mathbf{4.123\,\text{A}}\). \(P = 17(5) = \mathbf{85\,\text{W}}\).
 - **Comprobación:** Verifica que la potencia total coincida con la suma de potencias por frecuencia: \(P_{\text{dc}} + P_{\text{ac}} = 3^2(5) + \frac{1}{2}(4^2)(5) = 45 + 40 = 85\,\text{W}\).
 
 </details>
 
-#### Ejercicio 8 (Nivel 3 · Examen)
+#### Ejercicio 7 (Nivel 3 · Examen)
 
 ![Corrección unitaria](/content/figures/circuitos/circuitos-ii-m3-fig9-786.svg)
 
@@ -208,8 +167,6 @@ Una corriente vale \(i(t) = 3 + 4\cos(100t)\,\text{A}\). Calcula \(I_{\text{rms}
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** ¿Cuántos \(\text{var}\) capacitivos se necesitan para corregir a \(\text{fp} = 1.0\) una carga con \(\mathbf{S} = 10\,\text{kW} + j6\,\text{kvar}\)?
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** Para anular la componente reactiva se requiere exactamente \(Q_C = \mathbf{6\,\text{kvar}}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -228,14 +185,6 @@ Capacitor: \(Q < 0\) (compensa el \(Q > 0\) del inductor).
 
 #### Detecta el error
 Un compañero calculó \(P = \frac{V_m^2}{R}\) usando el voltaje **pico** en lugar del voltaje **RMS** (olvidó el factor \(1/2\)). Corrige.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 15](/curso/circuitos-ii/2).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 17](/curso/circuitos-ii/4).
 
 ## Resumen de fórmulas
 

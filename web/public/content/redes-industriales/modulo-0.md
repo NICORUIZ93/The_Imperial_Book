@@ -1,8 +1,6 @@
 # Módulo 0: Orientación y Puerta de Entrada
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** `redes` (Capa 2) y `automatizacion-industrial`.
-> - **Resultado verificable:** Diagnosticar tramas Modbus RTU/TCP, seleccionar entre buses deterministas (EtherCAT/Profinet) y diseñar arquitectura OPC-UA.
 > - **Qué NO cubre (Fuente Única de Verdad):** No cubre redes corporativas TCP/IP básicas (`redes`) ni ciberseguridad general (`ciberseguridad`).
 
 **Objetivo:** Módulo 0 de orientación y diagnóstico sobre TCP/IP, puertos y tramas.

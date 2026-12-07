@@ -7,21 +7,8 @@
 - Deducir las ganancias del inversor, no inversor, sumador y seguidor.
 - Calcular corrientes de salida y carga en problemas tipo parcial (incluida la captura real).
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
 #### Marco teórico y modelo mental
 Un amplificador operacional (op-amp, como el clásico LM741 o TL081) es un circuito integrado compuesto internamente por tres etapas: (1) un **par diferencial** de entrada con transistores apareados que ofrece una resistencia diferencial enorme (\(R_i \sim 10^6\text{–}10^{12}\,\Omega\)), (2) una etapa de **ganancia de voltaje muy alta** (\(A \sim 10^5\text{–}10^6\)) y (3) un seguidor **push-pull** de salida de muy baja impedancia (\(R_o \sim 50\text{–}100\,\Omega\)), alimentado externamente por dos rieles DC (\(+V_{CC}\) y \(-V_{EE}\), típicamente \(\pm 12\,\text{V}\) o \(\pm 15\,\text{V}\)).
-
-**Ficha conceptual (las 5 preguntas clave para Amplificador operacional ideal):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Un amplificador diferencial de altísima ganancia (\(A \to \infty\)), impedancia de entrada infinita (\(R_i \to \infty\)) y salida nula (\(R_o \to 0\)). |
-| **Para qué sirve** | Implementar amplificadores inversores, no inversores, sumadores, seguidores y restadores con ganancia fijada por resistencias externas. |
-| **De dónde sale** | De un par diferencial de entrada, etapa de ganancia y seguidor push-pull que, con realimentación negativa, fuerzan \(v_+ = v_-\) e \(i_+ = i_- = 0\). |
-| **Por qué se aplica aquí** | Porque simplifica el análisis de circuitos activos a LKC en los nodos de entrada y divisor de tensión sin depender de parámetros internos. |
-| **Cómo se comprueba** | Verificando LKC en \(v_-\) y comprobando que la salida ideal no exceda los rieles de alimentación (\(-V_{EE} \le V_o \le +V_{CC}\)). |
-
 
 ### Tema 1: Modelo del op-amp y por qué v+ = v- e i = 0 · Aplicación · 30 min
 
@@ -88,7 +75,6 @@ En el amplificador inversor de la figura, \(R_1 = 2\,\text{k}\Omega\), \(R_f = 1
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Te dan \(R_1 = 2\,\text{k}\Omega\), \(R_f = 10\,\text{k}\Omega\) y \(V_i = 1.5\,\text{V}\) en el pin inversor; te piden \(V_o\).
 - **Regla aplicada y por qué:** Con realimentación negativa y \(v_+\) a tierra, \(v_- = v_+ = 0\,\text{V}\) (*tierra virtual*) e \(i_- = 0\) (no entra corriente al op-amp).
 - **Paso 1 (LKC en \(v_-\)):** Toda la corriente que entra por \(R_1\) debe seguir por \(R_f\): \(\frac{V_i - 0}{R_1} + \frac{V_o - 0}{R_f} = 0\).
 - **Paso 2 (Despeje):**
@@ -106,7 +92,6 @@ Un amplificador no inversor recibe \(V_i = 0.8\,\text{V}\) en su entrada \(+\) y
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Te dan \(V_i = 0.8\,\text{V}\) en \(v_+\), \(R_1 = 1\,\text{k}\Omega\) a tierra y \(R_f = 9\,\text{k}\Omega\) en realimentación; te piden \(V_o\).
 - **Regla aplicada y por qué:** Como \(v_- = v_+ = V_i\) e \(i_- = 0\), \(R_1\) y \(R_f\) forman un divisor de tensión puro desde \(V_o\) hasta tierra.
 - **Paso 1 (Divisor en \(v_-\)):** \(v_- = V_o \frac{R_1}{R_1 + R_f} = V_i\).
 - **Paso 2 (Despeje):**
@@ -124,7 +109,6 @@ Si conectas la salida directamente a la entrada inversora (\(R_f = 0, R_1 = \inf
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Realimentación directa (\(V_o\) unido a \(v_-\)) con \(v_+ = 3.3\,\text{V}\); te piden \(V_o\).
 - **Regla aplicada y por qué:** Al tener realimentación negativa directa sin resistencias, \(v_- = v_+\) obliga a la salida a copiar exactamente la entrada (\(A_v = 1\)), mientras \(i_+ = 0\) evita cargar la fuente.
 - **Resultado:** \(V_o = v_- = v_+ = \mathbf{3.3\,\text{V}}\).
 - **Comprobación:** Si \(V_o\) intentara bajar a \(3.2\,\text{V}\), \(v_+ - v_- = +0.1\,\text{V}\) multiplicado por \(A \sim 10^5\) empujaría de inmediato la salida hacia arriba hasta equilibrar en \(3.3\,\text{V}\).
@@ -140,7 +124,6 @@ Dos entradas \(V_1 = 2\,\text{V}\) (por \(10\,\text{k}\Omega\)) y \(V_2 = -1\,\t
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Dos fuentes \(V_1 = 2\,\text{V}\) (\(R_1 = 10\,\text{k}\Omega\)) y \(V_2 = -1\,\text{V}\) (\(R_2 = 5\,\text{k}\Omega\)) entran a \(v_-\), con \(v_+ = 0\) y \(R_f = 20\,\text{k}\Omega\); piden \(V_o\).
 - **Regla aplicada y por qué:** Por tierra virtual \(v_- = 0\,\text{V}\), las dos ramas de entrada no se interfieren entre sí y sus corrientes se suman en el nodo \(v_-\) hacia \(R_f\).
 - **Paso 1 (LKC en \(v_- = 0\)):** \(\frac{2 - 0}{10\,\text{k}} + \frac{-1 - 0}{5\,\text{k}} + \frac{V_o - 0}{20\,\text{k}} = 0\).
 - **Paso 2 (Cálculo):** \(0.2\,\text{mA} - 0.2\,\text{mA} + \frac{V_o}{20\,\text{k}} = 0 \implies \mathbf{V_o = 0\,\text{V}}\).
@@ -157,7 +140,6 @@ Un op-amp alimentado con \(\pm 12\,\text{V}\) tiene ganancia \(-15\) y recibe \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Alimentación \(\pm 12\,\text{V}\), ganancia \(-15\) (\(R_1=1\,\text{k}\Omega, R_f=15\,\text{k}\Omega\)) y entrada \(V_i = 1.2\,\text{V}\); piden la salida real.
 - **Regla aplicada y por qué:** Un op-amp no puede entregar más tensión que sus rieles de alimentación DC (\(-V_{EE} \le V_o \le +V_{CC}\)).
 - **Paso 1 (Cálculo lineal tentativo):** \(V_{o,\text{ideal}} = -15(1.2\,\text{V}) = -18\,\text{V}\).
 - **Paso 2 (Chequeo de saturación):** Como \(-18\,\text{V} < -12\,\text{V}\), la etapa de salida choca contra el riel negativo: **satura en \(\mathbf{-12\,\text{V}}\)**.
@@ -174,7 +156,6 @@ En un amplificador diferencial con las cuatro resistencias iguales \(R = 10\,\te
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Cuatro resistencias iguales \(R = 10\,\text{k}\Omega\), \(V_1 = 3.2\,\text{V}\) en la rama inversora y \(V_2 = 5.0\,\text{V}\) en la no inversora; piden \(V_o\).
 - **Regla aplicada y por qué:** Por linealidad (superposición) o LKC en \(v_+\) y \(v_-\) con \(v_+ = v_-\), cuando todas las resistencias son iguales el circuito resta exactamente las dos entradas.
 - **Paso 1 (Tensión en \(v_+\)):** Divisor de tensión con \(i_+ = 0\): \(v_+ = V_2 \frac{10\,\text{k}}{10\,\text{k}+10\,\text{k}} = \frac{5.0}{2} = 2.5\,\text{V}\).
 - **Paso 2 (LKC en \(v_- = 2.5\,\text{V}\)):** \(\frac{3.2 - 2.5}{10\,\text{k}} + \frac{V_o - 2.5}{10\,\text{k}} = 0 \implies V_o = 2(2.5) - 3.2 = \mathbf{1.8\,\text{V}}\).
@@ -191,7 +172,6 @@ Una primera etapa inversora (\(R_1 = 2\,\text{k}\Omega, R_f = 6\,\text{k}\Omega\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Etapa 1 inversora (\(R_1=2\,\text{k}\Omega, R_f=6\,\text{k}\Omega\), \(V_i=0.5\,\text{V}\)) conectada a Etapa 2 no inversora (\(R_a=1\,\text{k}\Omega, R_b=4\,\text{k}\Omega\)); piden \(V_o\).
 - **Regla aplicada y por qué:** Como la etapa 2 tiene entrada por \(v_+\) con \(i_+ = 0\), **no carga** a la salida de la etapa 1; por ello las ganancias se multiplican sin atenuación.
 - **Paso 1 (Salida de etapa 1):** \(V_{o1} = -\frac{6\,\text{k}}{2\,\text{k}}(0.5\,\text{V}) = -3(0.5) = -1.5\,\text{V}\).
 - **Paso 2 (Salida de etapa 2):** \(V_o = \left(1 + \frac{4\,\text{k}}{1\,\text{k}}\right)(-1.5\,\text{V}) = 5(-1.5) = \mathbf{-7.5\,\text{V}}\).
@@ -208,7 +188,6 @@ En el circuito inversor con \(V_i = 2\,\text{V}, R_1 = 4\,\text{k}\Omega, R_f = 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** Inversor con \(V_i = 2\,\text{V}\), \(R_1 = 4\,\text{k}\Omega\), \(R_f = 12\,\text{k}\Omega\) y carga \(R_L = 3\,\text{k}\Omega\) a tierra; piden \(V_o\) y la corriente del pin de salida \(I_o\).
 - **Regla aplicada y por qué:** \(V_o\) depende solo de \(R_f/R_1\) (porque \(R_L\) está conectada a la salida de baja impedancia), pero la corriente \(I_o\) del pin de salida debe satisfacer LKC sumando la corriente de realimentación y la de la carga.
 - **Paso 1 (Voltaje de salida):** \(V_o = -\frac{12\,\text{k}}{4\,\text{k}}(2\,\text{V}) = \mathbf{-6\,\text{V}}\).
 - **Paso 2 (Corriente por \(R_1\) y \(R_f\)):** Desde \(v_- = 0\,\text{V}\) hacia \(V_o = -6\,\text{V}\): \(I_f = \frac{0 - (-6)}{12\,\text{k}} = 0.5\,\text{mA}\) (entra al nodo de salida).
@@ -229,14 +208,6 @@ Prácticamente cero (\(v_+ = v_-\)).
 
 #### Detecta el error
 Un alumno asumió \(v_+ = v_-\) en un circuito con realimentación **positiva**. Explica por qué esa regla solo vale con realimentación negativa.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Thévenin y Norton](/curso/circuitos-i/9).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 2: Capacitores](/curso/electronica-i/2).
 
 ## Resumen de fórmulas
 

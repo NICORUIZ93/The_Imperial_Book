@@ -6,21 +6,8 @@
 - Distinguir corte, región óhmica (triodo) y saturación en un MOSFET de canal N.
 - Usar el MOSFET como interruptor de potencia con **diodo flyback** para cargas inductivas.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Transistores MOSFET**.
-
-**Ficha conceptual (las 5 preguntas clave para Transistores MOSFET):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Un transistor de efecto de campo controlado por voltaje (\(V_{GS}\)) cuya compuerta aislada por óxido no drena corriente DC (\(I_G = 0\)). |
-| **Para qué sirve** | Conmutar cargas de potencia con baja pérdida (\(R_{DS(\text{on})}\)) y amplificar señales en etapas de altísima impedancia de entrada. |
-| **De dónde sale** | Del campo eléctrico en la estructura Metal-Óxido-Semiconductor que induce un canal conductor al superar \(V_{th}\). |
-| **Por qué se aplica aquí** | Porque separa limpiamente las regiones de corte, triodo (interruptor) y saturación (fuente de corriente \(I_D = \frac{1}{2}k_n(V_{GS}-V_{th})^2\)). |
-| **Cómo se comprueba** | Verificando \(V_{GS} > V_{th}\) y comparando \(V_{DS}\) frente a \(V_{GS} - V_{th}\) para distinguir saturación de triodo. |
-
 
 ### Tema 1: Regiones de corte, triodo y saturación e interruptor · Integración · 40 min
 
@@ -54,9 +41,7 @@ Un NMOS tiene \(V_{th} = 2\,\text{V}\) y \(k_n = 4\,\text{mA/V}^2\). Con \(V_{GS
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un NMOS tiene \(V_{th} = 2\,\text{V}\) y \(k_n = 4\,\text{mA/V}^2\). Con \(V_{GS} = 5\,\text{V}\) y \(V_{DS} = 6\,\text{V}\), **TE PIDEN:** verifica la región y calcula \(I_D\).
 - **Regla aplicada y por qué (teoría):** En un MOSFET de enriquecimiento, el canal se forma solo si \(V_{GS} > V_{\text{th}}\) (con \(I_G = 0\)). En saturación (\(V_{DS} \ge V_{GS} - V_{\text{th}}\)) actúa como fuente de corriente cuadrática \(I_D = \frac{1}{2}k_n(V_{GS} - V_{\text{th}})^2\); en triodo depende de \(V_{DS}\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(V_{DS} = 6 \ge V_{GS}-V_{th} = 3\,\text{V}\) (saturación). \(I_D = \frac{1}{2}(4)(5-2)^2 = \mathbf{18\,\text{mA}}\).
 - **Comprobación:** Verifica las dos desigualdades de región: \(V_{GS} > V_{\text{th}}\) y si \(V_{DS} \ge V_{GS} - V_{\text{th}}\) (saturación) o menor (triodo).
 
@@ -71,7 +56,6 @@ Un MOSFET de potencia tiene \(R_{DS(\text{on})} = 0.05\,\Omega\) y conmuta una c
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un MOSFET de potencia tiene \(R_{DS(\text{on})} = 0.05\,\Omega\) y conmuta una carga de \(12\,\text{V}\) que consume \(6\,\text{A}\). **TE PIDEN:** Calcula la caída \(V_{DS}\) y el calor disipado.
 - **Regla aplicada y por qué (teoría):** Cuando un MOSFET opera como interruptor encendido con \(V_{GS} \gg V_{\text{th}}\) y corriente limitada por la carga, entra en región óhmica profunda comportándose como una resistencia pequeña \(R_{DS(\text{on})}\), con caída \(V_{DS} = I_D R_{DS(\text{on})}\) y potencia disipada \(P = I_D^2 R_{DS(\text{on})}\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/carga (**verde/morado**), el MOSFET en conducción (**naranja**), el nodo Drain (**azul**) y la caída \(V_{DS}\) (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(V_{DS} = 6(0.05) = \mathbf{0.3\,\text{V}}\), \(P = 6^2(0.05) = \mathbf{1.8\,\text{W}}\).
@@ -88,7 +72,6 @@ Calcula \(g_m = k_n(V_{GS} - V_{th})\) para el MOSFET del ejercicio 1 en \(V_{GS
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(g_m = k_n(V_{GS} - V_{th})\) para el MOSFET del ejercicio 1 en \(V_{GS} = 5\,\text{V}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** La transconductancia \(g_m\) mide cuánto cambia \(I_D\) ante pequeñas variaciones de \(V_{GS}\) en saturación: \(g_m = \frac{\partial I_D}{\partial V_{GS}} = k_n(V_{GS} - V_{\text{th}})\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la entrada en Gate (**verde**, \(i_G = 0\)) y la fuente dependiente de corriente \(g_m v_{gs}\) en el modelo de pequeña señal (**naranja/rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(g_m = 4(5 - 2) = \mathbf{12\,\text{mS}}\).
@@ -105,7 +88,6 @@ En la figura, si la bobina conduce \(1.5\,\text{A}\) y el MOSFET se abre en \(t=
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En la figura, si la bobina conduce \(1.5\,\text{A}\) y el MOSFET se abre en \(t=0\), **TE PIDEN:** ¿qué corriente inicial circula por el diodo flyback y en qué sentido?
 - **Regla aplicada y por qué (teoría):** Por continuidad de corriente en el inductor (\(i_L(0^+) = i_L(0^-)\)), la bobina no puede interrumpir bruscamente sus \(1.5\,\text{A}\) cuando el MOSFET se abre. Al abrirse el interruptor, el diodo flyback en antiparalelo se polariza en directa y absorbe exactamente esa corriente inicial por LKC en el nodo Drain.
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la bobina \(L\) (**morado/naranja**), el MOSFET abierto en \(t=0\) (**gris/naranja**) y la trayectoria cerrada de retorno hacia \(+12\,\text{V}\) a través del diodo flyback (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** Por continuidad de \(i_L\), inicialmente circulan \(\mathbf{1.5\,\text{A}}\) hacia arriba a través del diodo flyback regresando a \(+12\,\text{V}\).
@@ -124,8 +106,6 @@ Con \(V_{DD} = 10\,\text{V}, R_D = 500\,\Omega, V_{th} = 2\,\text{V}, k_n = 2\,\
 
 - **Regla aplicada y por qué (teoría):** Para comprobar la región de operación cuando hay una resistencia de drenador \(R_D\), se aplica el método de hipótesis: se supone saturación (\(I_D = \frac{1}{2}k_n(V_{GS} - V_{\text{th}})^2\)), se calcula \(V_{DS} = V_{DD} - I_D R_D\) por LKV y se verifica si cumple \(V_{DS} \ge V_{GS} - V_{\text{th}}\). Si no se cumple, existe contradicción y el MOSFET opera en **triodo**.
 - **Mapa de la pregunta — TE DAN:** Con \(V_{DD} = 10\,\text{V}, R_D = 500\,\Omega, V_{th} = 2\,\text{V}, k_n = 2\,\text{mA/V}^2, V_{GS} = 6\,\text{V}\), comprueba si está en saturación.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Si estuviera en saturación, \(I_D = 0.5(2)(4)^2 = 16\,\text{mA}\), luego \(V_{DS} = 10 - 16\,\text{mA}(500) = 2\,\text{V} < V_{GS} - V_{th} = 4\,\text{V}\) (**contradicción**: está en **región triodo**).
 - **Comprobación:** Verifica las dos desigualdades de región: \(V_{GS} > V_{\text{th}}\) y si \(V_{DS} \ge V_{GS} - V_{\text{th}}\) (saturación) o menor (triodo).
 
@@ -140,7 +120,6 @@ Con \(g_m = 12\,\text{mS}\) y \(R_D \parallel R_L = 2\,\text{k}\Omega\), calcula
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Con \(g_m = 12\,\text{mS}\) y \(R_D \parallel R_L = 2\,\text{k}\Omega\), **TE PIDEN:** calcula la ganancia \(A_v = -g_m(R_D \parallel R_L)\).
 - **Regla aplicada y por qué (teoría):** En pequeña señal (modelo híbrido-π del MOSFET con \(i_G = 0\)), la fuente controlada \(g_m v_{gs}\) inyecta corriente saliendo del drenador hacia el paralelo de carga \(R_D \parallel R_L\), produciendo \(v_o = -g_m v_i (R_D \parallel R_L)\) y ganancia \(A_v = -g_m(R_D \parallel R_L)\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la entrada \(v_i\) en Gate (**verde**), el MOSFET / fuente controlada \(g_m v_{gs}\) (**naranja**) y el paralelo \(R_D \parallel R_L\) en Drain (**morado/rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(A_v = -0.012(2000) = \mathbf{-24}\).
@@ -160,14 +139,6 @@ La compuerta está aislada por una capa de óxido.
 
 #### Detecta el error
 Un alumno omitió el diodo flyback en paralelo con una bobina inductiva. Explica qué voltaje aparece al abrir el MOSFET.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 21](/curso/electronica-i/8).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 23](/curso/electronica-i/10).
 
 ## Resumen de fórmulas
 \(I_D = \frac{1}{2}k_n(V_{GS}-V_{th})^2\) (saturación), \(g_m = k_n(V_{GS}-V_{th})\).

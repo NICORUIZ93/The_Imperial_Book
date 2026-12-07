@@ -7,21 +7,8 @@
 - Deducir la respuesta completa \(x(t) = x(\infty) + [x(0^+) - x(\infty)]e^{-t/\tau}\).
 - Resolver problemas reales de parciales con interruptores en \(t = 0\).
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Circuitos de primer orden RC y RL**.
-
-**Ficha conceptual (las 5 preguntas clave para Circuitos de primer orden RC y RL):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Circuitos dinámicos con un único elemento almacenador equivalente (\(C\) o \(L\)) modelados por una EDO de primer orden. |
-| **Para qué sirve** | Predecir tiempos de carga/descarga (\(\tau\)), retardos de temporización y picos transitorios al conmutar interruptores. |
-| **De dónde sale** | De aplicar LKV/LKC junto con \(i_C = C\,dv_C/dt\) o \(v_L = L\,di_L/dt\) y resolver la EDO lineal de primer orden. |
-| **Por qué se aplica aquí** | Porque permite reducir cualquier red lineal RC o RL mediante Thévenin a \(x(t) = x(\infty) + [x(0^+) - x(\infty)]e^{-t/\tau}\). |
-| **Cómo se comprueba** | Verificando continuidad en \(t=0^+\) (\(v_C(0^+)=v_C(0^-)\) o \(i_L(0^+)=i_L(0^-)\)), el límite en \(t\to\infty\) y \(\tau = R_{\text{th}}C\) o \(L/R_{\text{th}}\). |
-
 
 ### Tema 1: Respuesta natural y de escalón deducidas (RC y RL) · Aplicación · 40 min
 
@@ -106,12 +93,8 @@ El capacitor de \(C = 50\,\mu\text{F}\) parte descargado (\(v_C(0)=0\)) y en \(t
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** El capacitor de \(C = 50\,\mu\text{F}\) parte descargado (\(v_C(0)=0\)) y en \(t=0\) se cierra el interruptor hacia \(12\,\text{V}\) y \(10\,\text{k}\Omega\). **TE PIDEN:** Halla \(\tau\) y \(v_C(t)\) para \(t \ge 0\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(\tau = R C = (10\times 10^3)(50\times 10^{-6}) = \mathbf{0.5\,\text{s}}\), \(v_C(\infty) = 12\,\text{V}\).
 - **Paso 3 · Despeje y cálculo:** \[v_C(t) = 12 + (0 - 12)e^{-t/0.5} = \mathbf{12(1 - e^{-2t})\,\text{V}}\]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -124,12 +107,8 @@ Un inductor \(L = 0.2\,\text{H}\) con corriente inicial \(i_L(0) = 5\,\text{A}\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un inductor \(L = 0.2\,\text{H}\) con corriente inicial \(i_L(0) = 5\,\text{A}\) se descarga sobre \(R = 10\,\Omega\) (sin fuentes). **TE PIDEN:** Halla \(\tau\) e \(i_L(t)\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(\tau = \frac{L}{R} = \frac{0.2}{10} = \mathbf{20\,\text{ms}}\), \(i_L(\infty) = 0\).
 - **Paso 3 · Despeje y cálculo:** \[i_L(t) = \mathbf{5 e^{-50t}\,\text{A}}\]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -142,11 +121,7 @@ En el circuito del ejercicio 1 (\(\tau = 0.5\,\text{s}\)), ¿cuánto tarda \(v_C
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el circuito del ejercicio 1 (\(\tau = 0.5\,\text{s}\)), **TE PIDEN:** ¿cuánto tarda \(v_C(t)\) en llegar al \(95\%\) de \(12\,\text{V}\)?
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(1 - e^{-t/0.5} = 0.95 \implies e^{-2t} = 0.05 \implies t = -\frac{\ln(0.05)}{2} \approx \mathbf{1.498\,\text{s}}\) (casi \(3\tau\)).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -159,9 +134,7 @@ Fuente de \(18\,\text{V}\) en serie con \(6\,\text{k}\Omega\), nodo \(v_C\) con 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Fuente de \(18\,\text{V}\) en serie con \(6\,\text{k}\Omega\), nodo \(v_C\) con \(3\,\text{k}\Omega\) a tierra y \(C = 100\,\mu\text{F}\) (descargado inicialmente). **TE PIDEN:** Halla \(v_C(t)\).
 - **Regla aplicada y por qué (teoría):** Cualquier red resistiva vista desde los terminales del capacitor se reduce a su equivalente de Thévenin (\(V_{\text{th}}\) en serie con \(R_{\text{th}}\)), de modo que \(v_C(\infty) = V_{\text{th}}\) y la constante de tiempo es \(\tau = R_{\text{th}} C\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Thévenin visto por \(C\): \(V_{\text{th}} = 18\cdot\frac{3}{9} = 6\,\text{V} = v_C(\infty)\); \(R_{\text{th}} = 6\,\text{k}\parallel 3\,\text{k} = 2\,\text{k}\Omega\).
 - **Paso 3 · Despeje y cálculo:** \(\tau = R_{\text{th}}C = 2\,\text{k}(100\,\mu\text{F}) = 0.2\,\text{s}\).
 - **Paso 4 · Resultado final:** **Respuesta:** \(\mathbf{v_C(t) = 6(1 - e^{-5t})\,\text{V}}\).
@@ -178,13 +151,9 @@ En \(t < 0\), \(V_s = 20\,\text{V}\) en serie con \(5\,\Omega\) alimenta \(L = 0
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En \(t < 0\), \(V_s = 20\,\text{V}\) en serie con \(5\,\Omega\) alimenta \(L = 0.5\,\text{H}\) (en paralelo hay \(20\,\Omega\) desconectada). En \(t=0\) se abre la rama de la fuente, dejando \(L\) descargándose en \(20\,\Omega\). **TE PIDEN:** Halla \(i_L(t)\) para \(t>0\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** En \(t = 0^-\): \(L\) es corto, \(i_L(0^-) = 20/5 = 4\,\text{A} = i_L(0^+)\).
 - **Paso 3 · Despeje y cálculo:** Para \(t>0\): \(R_{\text{th}} = 20\,\Omega\), \(\tau = 0.5/20 = 25\,\text{ms}\), \(i_L(\infty)=0\).
 - **Paso 4 · Resultado final:** **Respuesta:** \(\mathbf{i_L(t) = 4 e^{-40t}\,\text{A}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -197,11 +166,7 @@ Para el ejercicio 4 (\(v_C(t) = 6(1 - e^{-5t})\,\text{V}\), \(C = 100\,\mu\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Para el ejercicio 4 (\(v_C(t) = 6(1 - e^{-5t})\,\text{V}\), \(C = 100\,\mu\text{F}\)), **TE PIDEN:** halla la corriente \(i_C(t)\) para \(t > 0\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[i_C(t) = C\frac{dv_C}{dt} = (100\times 10^{-6})(30 e^{-5t}) = \mathbf{3 e^{-5t}\,\text{mA}}\]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -214,12 +179,8 @@ Un capacitor tiene \(v_C(0^-) = 10\,\text{V}\). En \(t = 0\) se conecta a \(V_{\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Mapa de la pregunta — TE DAN:** Un capacitor tiene \(v_C(0^-) = 10\,\text{V}\). En \(t = 0\) se conecta a \(V_{\text{th}} = 2\,\text{V}\) mediante \(R_{\text{th}} = 4\,\text{k}\Omega\) (\(C = 25\,\mu\text{F}\)). 
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(\tau = 4\,\text{k}(25\,\mu\text{F}) = 0.1\,\text{s}\). \(v_C(t) = 2 + (10 - 2)e^{-10t} = \mathbf{2 + 8e^{-10t}\,\text{V}}\). Para \(v_C = 4\): \(8e^{-10t} = 2 \implies e^{-10t} = 0.25 \implies t = \frac{\ln 4}{10} \approx \mathbf{0.1386\,\text{s}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -232,11 +193,7 @@ Un capacitor de \(10\,\mu\text{F}\) cargado a \(100\,\text{V}\) se descarga tota
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un capacitor de \(10\,\mu\text{F}\) cargado a \(100\,\text{V}\) se descarga totalmente sobre una resistencia \(R\). **TE PIDEN:** ¿Cuánta energía se disipa en \(R\) (sin importar cuánto valga \(R\))?
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** Toda la energía inicial se transforma en calor en \(R\): \(W = \frac{1}{2}CV_0^2 = \frac{1}{2}(10\times 10^{-6})(100^2) = \mathbf{50\,\text{mJ}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -252,14 +209,6 @@ Predice cuál es el valor de \(v_C(0^+)\) justo tras cerrar el interruptor si an
 
 #### Detecta el error
 Un alumno calculó \(\tau = R C\) usando \(R_1\) en lugar de \(R_{\text{th}}\) visto por el capacitor tras conmutar. Corrige el criterio.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 11](/curso/electronica-i/3).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 13](/curso/electronica-i/5).
 
 ## Resumen de fórmulas
 

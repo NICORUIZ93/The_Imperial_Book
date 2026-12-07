@@ -10,7 +10,6 @@ Antes de mover una sola ganancia, necesitas dibujar en el plano \(s\) la zona do
 #### Marco teórico y modelo mental
 La ubicación de un polo \(s = \sigma \pm j\omega_d\) en el plano complejo \(s\) determina directamente su respuesta temporal: \(\sigma = -\zeta\omega_n\) fija la rapidez de decaimiento (\(t_s \approx 4/|\sigma|\)) y el ángulo con el eje real negativo (\(\cos\theta = \zeta\)) fija el sobreimpulso \(M_p\). Así, un pliego de especificaciones se traduce en una región geométrica de diseño.
 
-
 ### Tema 1: Geometría de un polo en el plano s
 
 **La ecuación de segundo orden.** Un sistema subamortiguado tiene la forma estándar:
@@ -83,7 +82,6 @@ Polos en \(-2\pm j3\). Halla \(\omega_n\), \(\zeta\), \(M_p\), \(t_s\), \(t_p\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Polos en \(-2\pm j3\). **TE PIDEN:** Halla \(\omega_n\), \(\zeta\), \(M_p\), \(t_s\), \(t_p\).
 - **Regla aplicada y por qué (teoría):** Geometría de polos complejos conjugados \(s = -\zeta\omega_n \pm j\omega_d\) y fórmulas de desempeño temporal \(M_p, t_s, t_p\).
 - **Desarrollo paso a paso:**
 \[
@@ -121,7 +119,6 @@ Clasifica: (a) \(s=-1\pm j2\), (b) \(s=0,\,-3\), (c) \(s=1\pm j\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Clasifica: (a) \(s=-1\pm j2\), (b) \(s=0,\,-3\), (c) \(s=1\pm j\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
 - **Desarrollo paso a paso:**
 \[
@@ -166,8 +163,6 @@ Zona: sector de \(\zeta\ge0.591\) a la izquierda de la vertical \(\sigma=-4\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Cumple el par \(-3\pm4j\) el pliego \(M_p\le12\%\), \(t_s\le1.5\,\text{s}\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
 M_p &= 9.48\% \le 12\% \;\checkmark \\
@@ -187,7 +182,6 @@ Halla la zona para \(M_p\le5\%\) y \(t_s\le2\,\text{s}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Halla la zona para \(M_p\le5\%\) y \(t_s\le2\,\text{s}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
 - **Desarrollo paso a paso:**
 \[
@@ -227,10 +221,3 @@ Polos con parte real \(-1<0\): estable, pero con sobrepico alto (30.5%).
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 5; Nise, *Sistemas de control moderno*, Cap. 4.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 11](/curso/control-1/11) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 13](/curso/control-1/13).

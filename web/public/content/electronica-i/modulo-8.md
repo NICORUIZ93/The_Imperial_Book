@@ -11,17 +11,6 @@
 #### Marco teórico y modelo mental
 Para amplificar una señal alterna débil (\(v_{be} \ll V_T \approx 25.8\,\text{mV}\)) sin resolver ecuaciones exponenciales, **linealizamos** el BJT alrededor de su punto de operación DC (\(Q\)): en AC las fuentes DC constantes se apagan (\(+V_{CC}\) va a tierra), los capacitores de acoplamiento/desacoplo actúan como cortocircuitos y el BJT se reemplaza por su **modelo híbrido-\(\pi\)** (\(r_\pi\) en la entrada y fuente dependiente \(g_m v_{be}\) en el colector).
 
-**Ficha conceptual (las 5 preguntas clave para BJT en pequeña señal):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Linealización del BJT alrededor del punto \(Q\) mediante el modelo híbrido-\(\pi\) (\(r_\pi\) y \(g_m\)). |
-| **Para qué sirve** | Calcular ganancia de voltaje \(A_v\), impedancia de entrada \(Z_{\text{in}}\) y salida \(Z_{\text{out}}\) de amplificadores. |
-| **De dónde sale** | De la derivada de Shockley \(i_C = I_S e^{v_{BE}/V_T}\) evaluada en \(I_{CQ}\) (\(g_m = I_{CQ}/V_T\)). |
-| **Por qué se aplica aquí** | Porque permite analizar etapas amplificadoras como redes lineales con Ohm, LKC y paralelos. |
-| **Cómo se comprueba** | Verificando \(g_m r_\pi = \beta\), unidades coherentes (\(\text{S}\), \(\Omega\), \(\text{V/V}\)) y signo inversor en emisor común. |
-
-
 ### Tema 1: Modelo de pequeña señal r_π y g_m deducidos · Integración · 35 min
 
 #### Problema de apertura
@@ -48,7 +37,6 @@ Un BJT polarizado con \(I_{CQ} = 2.58\,\text{mA}\) y \(\beta = 100\) opera a \(V
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Corriente de colector DC en el punto Q \(I_{CQ} = 2.58\,\text{mA}\), ganancia \(\beta = 100\) y voltaje térmico \(V_T = 25.8\,\text{mV}\). **TE PIDEN:** Los parámetros del modelo híbrido-\(\pi\): \(g_m\) y \(r_\pi\).
 - **Regla aplicada y por qué (teoría):** La transconductancia \(g_m = I_{CQ}/V_T\) mide cuánto cambia la corriente de colector ante una pequeña variación de \(v_{be}\), y la resistencia de entrada base-emisor \(r_\pi = \beta / g_m\) relaciona esa corriente con la corriente de base \(i_b = i_c / \beta\).
 - **Paso 1 · Lectura por colores del modelo híbrido-\(\pi\):** En el diagrama, la entrada **verde** \(v_{be}\) cae directamente sobre la resistencia **naranja** \(r_\pi\) entre Base (B) y Emisor (GND), gobernando la fuente dependiente **naranja** \(g_m v_{be}\) en el colector (**rojo**).
 - **Paso 2 · Calcular \(g_m\):** \(g_m = \frac{I_{CQ}}{V_T} = \frac{2.58\,\text{mA}}{25.8\,\text{mV}} = \frac{2.58\times 10^{-3}\,\text{A}}{25.8\times 10^{-3}\,\text{V}} = \mathbf{0.1\,\text{S}}\;(\text{o } 100\,\text{mA/V})\).
@@ -66,7 +54,6 @@ Con \(g_m = 0.1\,\text{S}\) y \(R_C = 3.3\,\text{k}\Omega\) (emisor puenteado en
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Transconductancia \(g_m = 0.1\,\text{S}\), resistencia de colector \(R_C = 3.3\,\text{k}\Omega\) y emisor conectado a tierra AC (bypass). **TE PIDEN:** La ganancia de voltaje en circuito abierto \(A_v = v_o / v_i\).
 - **Regla aplicada y por qué (teoría):** Como el emisor está en tierra AC, todo \(v_i\) cae sobre \(r_\pi\) (\(v_{be} = v_i\)). La fuente dependiente \(g_m v_{be}\) extrae corriente desde el nodo de salida hacia tierra a través de \(R_C\), invirtiendo la fase (\(v_o = -g_m v_i R_C\)).
 - **Paso 1 · Lectura por colores del diagrama:** La señal **verde** \(v_i\) excita la fuente controlada **naranja** \(g_m = 0.1\,\text{S}\), cuya corriente sube por \(R_C\) (**morado**) produciendo el voltaje de salida **rojo** \(v_o\).
 - **Paso 2 · Calcular \(A_v\):** \(A_v = -g_m R_C = -(0.1\,\text{S})(3300\,\Omega) = \mathbf{-330\,\text{V/V}}\).
@@ -83,7 +70,6 @@ Si al amplificador anterior se conecta \(R_L = 3.3\,\text{k}\Omega\), ¿a cuánt
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Amplificador anterior (\(g_m = 0.1\,\text{S}\), \(R_C = 3.3\,\text{k}\Omega\)) al que se acopla una carga \(R_L = 3.3\,\text{k}\Omega\). **TE PIDEN:** La nueva ganancia de voltaje \(A_v\).
 - **Regla aplicada y por qué (teoría):** En el circuito equivalente de pequeña señal AC, el capacitor de acoplamiento de salida es un cortocircuito y \(+V_{CC}\) va a tierra; por tanto, \(R_C\) y \(R_L\) comparten los mismos dos nodos (salida y tierra) y quedan en **paralelo**: \(A_v = -g_m (R_C \parallel R_L)\).
 - **Paso 1 · Lectura por colores del diagrama:** En el nodo de salida (**azul**/**rojo**), \(R_C\) (**morado**) y \(R_L\) (**rojo**) están en paralelo frente a la fuente dependiente **naranja**.
 - **Paso 2 · Calcular la resistencia equivalente de colector:** \(R_C \parallel R_L = \frac{3.3\,\text{k}\Omega \cdot 3.3\,\text{k}\Omega}{3.3\,\text{k}\Omega + 3.3\,\text{k}\Omega} = 1.65\,\text{k}\Omega\).
@@ -101,7 +87,6 @@ Con \(R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\text{k}\Omega, r_\pi = 1\,\text{k}\O
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Divisor de polarización \(R_1 = 39\,\text{k}\Omega\), \(R_2 = 8.2\,\text{k}\Omega\) y resistencia de base en pequeña señal \(r_\pi = 1\,\text{k}\Omega\). **TE PIDEN:** La impedancia de entrada AC \(Z_{\text{in}}\) vista por la fuente \(v_i\).
 - **Regla aplicada y por qué (teoría):** Al pasar a pequeña señal AC, la fuente DC \(+V_{CC}\) se convierte en tierra (\(0\,\text{V}\)). Así, \(R_1\) (que iba de base a \(+V_{CC}\)), \(R_2\) (de base a tierra) y \(r_\pi\) (de base a emisor/tierra) quedan las tres en **paralelo** desde el nodo de entrada a tierra.
 - **Paso 1 · Lectura por colores del diagrama:** La entrada **verde** ve tres ramas en paralelo hacia tierra (**gris**): \(R_1\) y \(R_2\) (**morado**) y \(r_\pi\) (**naranja**).
 - **Paso 2 · Combinar el divisor de bias \(R_1 \parallel R_2\):** \(R_B = \frac{39\,\text{k} \cdot 8.2\,\text{k}}{39\,\text{k} + 8.2\,\text{k}} = \frac{319.8}{47.2} \approx 6.775\,\text{k}\Omega\).
@@ -119,7 +104,6 @@ Si \(R_E = 200\,\Omega\) no está puenteada en AC, estima la ganancia \(A_v \app
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Emisor común sin capacitor de bypass con \(R_E = 200\,\Omega\), \(g_m = 0.1\,\text{S}\) y \(R_C = 3.3\,\text{k}\Omega\). **TE PIDEN:** Estimar la nueva ganancia \(A_v\).
 - **Regla aplicada y por qué (teoría):** Sin capacitor en paralelo con \(R_E\), la señal AC produce una caída \(i_e R_E\) en el emisor que se opone a \(v_i\) (**realimentación negativa serie-corriente** o degeneración de emisor). Esto reduce la ganancia aproximadamente a \(-R_C / (R_E + 1/g_m)\), pero hace que la etapa sea mucho más lineal y estable frente a variaciones de \(\beta\).
 - **Paso 1 · Lectura por colores del diagrama:** La resistencia **morada** \(R_E = 200\,\Omega\) permanece activa en el camino de corriente del BJT (**naranja**) hacia tierra (**gris**).
 - **Paso 2 · Calcular \(1/g_m\) (resistencia intrínseca de emisor \(r_e'\)):** \(1/g_m = 1 / 0.1\,\text{S} = 10\,\Omega\).
@@ -137,7 +121,6 @@ En un seguidor de emisor, ¿cuál es aproximadamente su ganancia de voltaje \(A_
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Topología seguidor de emisor (colector conectado a tierra AC y salida tomada en el terminal de emisor). **TE PIDEN:** Ganancia aproximada \(A_v\) y función práctica en circuitos reales.
 - **Regla aplicada y por qué (teoría):** En colector común, la salida \(v_o\) está en el emisor: por LKV de pequeña señal, \(v_o = v_i - i_e (1/g_m)\), luego \(A_v = \frac{R_E \parallel R_L}{R_E \parallel R_L + 1/g_m} \approx +1\). Como la corriente de entrada es solo \(i_b = i_e / (\beta + 1)\), la impedancia vista hacia la base se multiplica por \((\beta + 1)\).
 - **Paso 1 · Lectura por colores del diagrama:** El colector va directo a tierra AC (**gris**), la señal entra por la base (**verde**) y la salida (**rojo**) se toma en el emisor sobre \(R_E \parallel R_L\) (**morado**).
 - **Paso 2 · Respuesta funcional:** \(A_v \approx \mathbf{+1}\) (sin inversión de fase), con **muy alta impedancia de entrada** y **baja impedancia de salida**. Se usa como **etapa *buffer* adaptadora de impedancias** para evitar que una carga pesada atenúe la etapa previa.
@@ -157,14 +140,6 @@ Se comportan como cortocircuitos.
 
 #### Detecta el error
 Un alumno incluyó la fuente DC \(+V_{CC}\) activa en el circuito de pequeña señal AC. Explica por qué en AC \(V_{CC}\) va a tierra.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 20](/curso/electronica-i/7).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 22](/curso/electronica-i/9).
 
 ## Resumen de fórmulas
 \(g_m = I_{CQ}/V_T\), \(r_\pi = \beta/g_m\), \(A_v = -g_m(R_C \parallel R_L)\).

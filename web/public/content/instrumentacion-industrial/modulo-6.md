@@ -37,7 +37,6 @@ Un transmisor de presión de rango \(0\text{–}10\,\text{bar}\) (\(4\text{–}2
 
 **Datos:** \(\text{Span}_I = 16\,\text{mA}\), tolerancia \(= \pm 0{,}25\,\% \times 16\,\text{mA} = \pm 0{,}04\,\text{mA}\).
 
-- **Paso 1 — Comparar cada punto con la salida ideal (\(4, 8, 12, 16, 20\,\text{mA}\)):**
   - \(0\,\%\): \(4{,}20 - 4{,}00 = +0{,}20\,\text{mA}\) (\(+1{,}25\,\%\))
   - \(25\,\%\): \(8{,}20 - 8{,}00 = +0{,}20\,\text{mA}\) (\(+1{,}25\,\%\))
   - \(50\,\%\): \(12{,}20 - 12{,}00 = +0{,}20\,\text{mA}\) (\(+1{,}25\,\%\))

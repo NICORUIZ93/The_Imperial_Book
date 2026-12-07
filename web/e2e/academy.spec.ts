@@ -574,7 +574,7 @@ test('lector: el último tema continúa al capítulo siguiente', async ({ page }
 });
 
 test('lector: enlaza el tema con la práctica del capítulo cuando existe', async ({ page }) => {
-  await page.goto('/curso/javascript/6');
+  await page.goto('/curso/java/1');
   const practiceLink = page.locator('[data-practice-link]').first();
 
   await expect(practiceLink).toBeVisible();

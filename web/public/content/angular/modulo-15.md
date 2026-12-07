@@ -1,29 +1,10 @@
 # Módulo 15 (opcional): Angular Native — componentes Angular como vistas nativas reales
 
-**Objetivo:** Implementar y verificar en código o configuración práctica los mecanismos de **los conceptos del módulo**, comprobando su comportamiento con pruebas reproducibles.
-
 **Módulo opcional.** No forma parte de la ruta principal del curso: la ruta termina en el Módulo 15. Hazlo solo si te interesa evaluar esta tecnología; depende de un proyecto alpha que puede cambiar sin aviso.
 
 Este módulo explora un proyecto experimental del ecosistema (no oficial de Google ni del equipo de Angular) que renderiza componentes Angular directamente como vistas nativas de iOS/Android sobre el renderer Fabric de React Native, sin que React participe en el render. Cada tema usa el código y los requisitos reales del proyecto (alpha, versión `0.x`), sin inflar su madurez ni ocultar sus límites: el objetivo es que evalúes la tecnología con el mismo criterio técnico con el que evaluarías cualquier dependencia nueva para un proyecto real.
 
 ## Aprende construyendo
-
-#### Problema de apertura
-Antes de escribir una sola línea de solución sobre **Qué renderiza Angular Native y por qué no es un WebView**, imagina que en producción aparece un fallo o cuello de botella ligado directamente a **los conceptos del módulo**: ¿qué señal observarías primero para aislar la causa raíz sin adivinar ni romper lo que ya funciona?
-
-#### Marco teórico y modelo mental
-Angular organiza la aplicación mediante un árbol de componentes *standalone*, **inyección de dependencias jerárquica** y reactividad explícita basada en **Signals** y RxJS. La detección de cambios actualiza el DOM de forma granular cuando cambian las señales leídas en la plantilla, evitando ciclos innecesarios si mantienes el estado predecible e inmutable. En este módulo aplicas exactamente ese principio al trabajar con **este módulo**.
-
-**Ficha conceptual (las 5 preguntas clave para angular):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelo técnico y conjunto de mecanismos de **Angular Native — componentes Angular como vistas nativas reales** dentro de `angular`. |
-| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Angular Native — componentes Angular como vistas nativas reales** en proyectos de angular. |
-| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `angular`. |
-| **Por qué se aplica aquí** | Porque dominar **Angular Native — componentes Angular como vistas nativas reales** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Angular Native — componentes Angular como vistas nativas reales**. |
-
 
 ### Tema 1: Qué renderiza Angular Native y por qué no es un WebView · Avanzado · 45 min
 
@@ -551,24 +532,8 @@ En `HabitService`, ¿qué ocurre si eliminas `if (!this.cargado) return;` dentro
 
 </details>
 
-#### Práctica guiada (predice antes de ejecutar)
-Antes de abrir la respuesta o correr el comando/código de **Qué renderiza Angular Native y por qué no es un WebView**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
-
-<details>
-<summary>Comprobar criterio de predicción</summary>
-
-Tu predicción es válida si especifica el estado inicial, la transformación aplicada en **los conceptos del módulo** y el resultado observable (salida, HTTP status, consulta o traza) antes de verificarlo.
-
-</details>
-
 #### Detecta el error
 En una plantilla `@for (item of items; track $index)` eliminas el primer elemento y el estado interno de los hijos queda desfasado. ¿Por qué debes usar `track item.id` en lugar de `$index`?
-
-#### Procedimiento recomendado antes de programar (angular)
-
-- **Paso 1 — Modela primero la entrada, el estado y la salida esperada:** Antes de escribir código o comandos, anota qué datos entran, qué invariante debe cumplirse y qué error/caso borde debes evitar.
-- **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
-- **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
 ## Ejercicios propuestos (con solución paso a paso)
 
@@ -578,7 +543,6 @@ En una pantalla de Angular Native con `@ng-native/components`, un desarrollador 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Plantilla web inválida (`<div>`, `<button>`, `(click)`) dentro de un proyecto Angular Native. **TE PIDEN:** Reescribirla con primitivas y eventos nativos válidos.
 - **Regla aplicada y por qué (teoría):** Angular Native no usa DOM ni WebView; su renderer traduce componentes directamente a vistas nativas mediante `@ng-native/components` (`View`, `Text`, `Pressable`) y eventos nativos como `(press)`.
 - **Paso 1 · Reemplazar contenedores y botones:** Cambia `<div>` por `<view>` y `<button>` por `<pressable>` (importando `View`, `Text`, `Pressable` en `imports` del componente standalone).
 - **Paso 2 · Envolver texto y cambiar evento:** Todo texto visible en nativo debe ir dentro de `<text>Guardar</text>`, y `(click)` se reemplaza por `(press)="guardar()"`.
@@ -592,7 +556,6 @@ Implementa el guardado persistente en `HabitService` con `AsyncStorage` y un `ef
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Servicio Angular `HabitService` con `habitos = signal<Habito[]>([])` que debe persistir en `'habitos_v1'`. **TE PIDEN:** Hidratar al inicio sin sobrescribir datos y manejar JSON inválido.
 - **Regla aplicada y por qué (teoría):** `AsyncStorage.getItem()` es asíncrono; si el `effect()` guarda antes de terminar la lectura inicial, sobreescribirá el disco con `[]`. Además, `JSON.parse()` debe ir en `try/catch` para recuperarse de almacenamiento corrupto.
 - **Paso 1 · Hidratación segura:** Declara `private cargado = false;`, lee `AsyncStorage.getItem('habitos_v1')` dentro de `try/catch`, actualiza `habitos.set(...)` y pon `this.cargado = true` en `finally`.
 - **Paso 2 · Guarda en el `effect()`:** Dentro del `effect()`, lee `const actual = this.habitos();`, retorna temprano `if (!this.cargado) return;` y luego llama a `AsyncStorage.setItem(...)`.
@@ -606,7 +569,6 @@ Escribe la función pura `calcularRacha(fechasIso, hoyIso)` y una prueba unitari
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Arreglo de fechas ISO `'YYYY-MM-DD'` y fecha actual `hoyIso`. **TE PIDEN:** Función pura de conteo de días consecutivos y sus dos casos de prueba unitaria sin simulador.
 - **Regla aplicada y por qué (teoría):** Separar la lógica de negocio (cálculo de fechas) en una función pura desacoplada de Expo/UI permite probar todos los casos borde en milisegundos dentro de CI con Node/Vitest/Jest.
 - **Paso 1 · Ajustar cursor inicial:** Convierte las fechas a un `Set<string>`. Si `hoyIso` no está en el `Set`, retrocede el cursor un día (a ayer) antes de empezar el bucle `while`.
 - **Paso 2 · Contar y verificar:** Incrementa `racha` mientras el día del cursor esté en el `Set` retrocediendo 1 día UTC por iteración. Verifica en test: `calcularRacha(['2026-12-05','2026-12-06','2026-12-07'], '2026-12-07') === 3` y `calcularRacha(['2026-12-05','2026-12-06'], '2026-12-07') === 2`.
@@ -614,10 +576,3 @@ Escribe la función pura `calcularRacha(fechasIso, hoyIso)` y una prueba unitari
 
 </details>
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 14](/curso/angular/14) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 16](/curso/angular/16).

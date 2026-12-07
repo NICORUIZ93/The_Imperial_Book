@@ -1,28 +1,12 @@
 # Módulo 0: Orientación y Puerta de Entrada (Circuitos I DC)
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** `matematicas-base` (sistemas 2×2, 3×3 y prefijos SI).
-> - **Resultado verificable:** Resolver cualquier red lineal en corriente continua (Ohm, Kirchhoff, Nodos, Mallas, Superposición, Thévenin y Norton).
 > - **Qué NO cubre (Fuente Única de Verdad):** No cubre circuitos AC fasoriales (`circuitos-ii`), transitorios/semiconductores (`electronica-i`) ni lógica digital (`diseno-digital`).
 
 **Objetivo:** Verificar los prerrequisitos de entrada antes de comenzar el Módulo 1.
 
 #### Problema de apertura
 ¿Cuentas con el dominio algebraico, físico o matemático previo necesario para abordar **Orientación y Puerta de Entrada (Circuitos I DC)** sin atascarte en despejes o signos?
-
-#### Marco teórico y modelo mental
-El Módulo 0 sirve exclusivamente como orientación, mapa de ruta y puerta de entrada diagnóstica. El contenido técnico formal inicia en el Módulo 1.
-
-**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada (Circuitos I DC)):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Relación física entre voltaje, corriente, resistencia y potencia en redes de corriente continua. |
-| **Para qué sirve** | Calcular corrientes, caídas de tensión y potencias en cualquier circuito lineal DC. |
-| **De dónde sale** | De las leyes de conservación de carga (LKC) y energía (LKV) junto a la Ley de Ohm. |
-| **Por qué se aplica aquí** | Porque todo diseño electrónico o de control parte de polarizar y alimentar correctamente redes DC. |
-| **Cómo se comprueba** | Verificando que en cada nodo \(\sum I = 0\) y en la red completa \(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\). |
-
 
 ### Tema 1: Puerta de entrada (Diagnóstico de 10 preguntas) · Básico · 30 min
 
@@ -58,10 +42,7 @@ Completa y registra tus respuestas del diagnóstico inicial en tu bitácora.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Completa y registra tus respuestas del diagnóstico inicial en tu bitácora. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** 1) `10^-3 A`, 2) `4700 Ω`, 3) `3 A`, 4) `x=2, y=1`, 5) `2 Ω`, 6) `20 W`, 7) Culombio (C), 8) suma de caídas = suma de subidas, 9) Mega (M), 10) sin solución única.
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 

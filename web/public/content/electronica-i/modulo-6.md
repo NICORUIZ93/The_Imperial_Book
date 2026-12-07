@@ -7,21 +7,8 @@
 - Resolver circuitos con diodos usando el modelo de caída constante (\(V_\gamma \approx 0.7\,\text{V}\)).
 - Diseñar rectificadores con filtro capacitivo y reguladores con diodo Zener.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
 #### Marco teórico y modelo mental
 Todo análisis de semiconductores combina las leyes de conservación (**LKC** en nodos y **LKV** en mallas) con el **modelo por tramos** del diodo: primero asumes un estado (conducción directa, corte o ruptura Zener), resuelves la red lineal resultante y **compruebas** que el voltaje o la corriente obtenidos sean coherentes con la región asumida.
-
-**Ficha conceptual (las 5 preguntas clave para Semiconductores y diodos):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Dispositivos no lineales (unión PN) cuya relación \(I\text{–}V\) se linealiza por tramos según la polarización. |
-| **Para qué sirve** | Rectificar AC en DC, proteger contra inversión de polaridad, fijar voltajes de referencia (Zener) y emitir luz (LED). |
-| **De dónde sale** | De la barrera de potencial de la unión PN (\(\approx 0.7\,\text{V}\) en Si) y de la ruptura inversa controlada (efecto Zener/avalancha). |
-| **Por qué se aplica aquí** | Porque permite convertir fuentes variables en rieles DC regulados y estables para electrónica analógica y digital. |
-| **Cómo se comprueba** | Verificando \(I_D > 0\) si asumiste conducción, \(V_D < V_\gamma\) si asumiste corte, e \(I_Z > 0\) (con \(V_{\text{th}} > V_Z\)) si asumiste regulación Zener. |
-
 
 ### Tema 1: Semiconductores, unión PN y modelos del diodo · Integración · 30 min
 
@@ -199,14 +186,6 @@ No regula: queda en corte (necesita \(V_{\text{th}} > V_Z\)).
 
 #### Detecta el error
 Un compañero conectó el cátodo del Zener a tierra y el ánodo a \(+V_o\) esperando \(5.1\,\text{V}\). Explica que así queda en directa (\(0.7\,\text{V}\)).
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 18](/curso/circuitos-ii/5).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 20](/curso/electronica-i/7).
 
 ## Resumen de fórmulas
 

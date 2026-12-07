@@ -10,7 +10,6 @@ Te piden simultáneamente \(K_v \ge 20\,\text{s}^{-1}\) y un margen de fase de a
 #### Marco teórico y modelo mental
 El diseño en frecuencia ajusta la curva de Bode de \(L(j\omega)\) para lograr simultáneamente precisión en baja frecuencia (\(K_v\)) y estabilidad relativa en el cruce de ganancia (margen de fase MF y pico de sensibilidad \(M_s\)). El compensador de adelanto inyecta fase positiva cerca de \(\omega_{gc}\), mientras que el de atraso eleva la ganancia DC sin perturbar el cruce.
 
-
 ### Tema 1: Adelanto por margen de fase
 
 Forma del adelanto:
@@ -61,8 +60,6 @@ Fase aportada en \(\omega_m\): \(37^\circ\). Fase de \(G\): \(-90^\circ-\arctan(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué hace un adelanto con la ganancia de continua? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** No la cambia: \(C(0)=1\). El adelanto modifica la fase y la ganancia en la zona del cruce, no el error estacionario.
 - **Comprobación:** Evaluando \(C(s)=\frac{1+\alpha Ts}{1+Ts}\) en \(s=0\) se obtiene \(C(0)=1\), por lo que \(K_p, K_v, K_a\) de lazo abierto permanecen intactas. \(\checkmark\)
 
@@ -116,7 +113,6 @@ Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Diseño de compensador de atraso en Bode: \(\beta = K_{v,\text{des}}/K_{v,\text{act}}\), \(z = \omega_{gc}/10\) y \(p = z/\beta\).
 - **Paso 1 · Planteamiento:** \(K_v\) actual \(=2\).
 - **Paso 2 · Despeje y cálculo:** Se necesita \(\beta=10\).
@@ -171,7 +167,6 @@ El máximo es \(M_s\approx3.35\) cerca de \(\omega=3.24\). Un margen de fase de 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** ¿Qué indica \(M_s=3\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Criterio de robustez mediante el pico de sensibilidad \(M_s = \max_\omega |1/(1+L(j\omega))|\), que mide la inversa de la distancia mínima de \(L(j\omega)\) al punto crítico \(-1\).
 - **Paso 1 · Planteamiento:** Un pico de sensibilidad muy alto: el lazo amplifica perturbaciones y cambios de planta casi al triple en alguna frecuencia.
 - **Paso 2 · Interpretación:** Es un diseño frágil, con poco margen de fase y sobrepico grande.
@@ -188,7 +183,6 @@ Un adelanto tiene \(\alpha=9\). Calcula la fase máxima que aporta y la frecuenc
 
 - **Regla aplicada y por qué (teoría):** Fórmulas de fase máxima \(\sin\phi_{\max}=\frac{\alpha-1}{\alpha+1}\) y frecuencia central \(\omega_m = \frac{1}{T\sqrt{\alpha}}\) para el compensador de adelanto \(\frac{1+\alpha Ts}{1+Ts}\).
 - **Mapa de la pregunta — TE DAN:** Un adelanto tiene \(\alpha=9\). Calcula la fase máxima que aporta y la frecuencia donde ocurre si \(T=0.05\,\text{s}\).
-- **Mapa de la pregunta — TE PIDEN:** \(\phi_{\max}\) y \(\omega_m\).
 \[
 \begin{aligned}
 \sin\phi_{\max} &= \frac{9-1}{9+1}=0.8 \implies \phi_{\max}=53.13^\circ \\
@@ -216,10 +210,3 @@ Porque el polo aporta \(-45^\circ\) exactamente en su frecuencia y más retraso 
 
 **Referencia de estudio:** Ogata, *Ingeniería de control moderna* (5ª ed.), Cap. 7; Nise, *Sistemas de control moderno*, Cap. 9.
 
-#### Verificación autónoma (rutas de retorno)
-1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 17](/curso/control-1/17) para asegurar los requisitos previos.
-3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
-
-#### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 19](/curso/control-1/19).

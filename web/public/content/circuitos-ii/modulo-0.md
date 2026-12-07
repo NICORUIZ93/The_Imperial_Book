@@ -1,8 +1,6 @@
 # Módulo 0: Orientación y Puerta de Entrada (Circuitos II AC)
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** `circuitos-i`, `trigonometria` y `matematicas-base` (complejos en forma polar/Euler).
-> - **Resultado verificable:** Analizar redes AC en fasores, calcular potencia activa/reactiva/aparente (P, Q, S), sistemas trifásicos y filtros pasivos.
 > - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña complejos (`matematicas-base` M15/M19), análisis DC (`circuitos-i`) ni semiconductores (`electronica-i`).
 
 **Objetivo:** Verificar los prerrequisitos de entrada antes de comenzar el Módulo 1.
@@ -12,17 +10,6 @@
 
 #### Marco teórico y modelo mental
 El Módulo 0 sirve exclusivamente como orientación, mapa de ruta y puerta de entrada diagnóstica. El contenido técnico formal inicia en el Módulo 1.
-
-**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada (Circuitos II AC)):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Análisis en régimen sinusoidal permanente mediante fasores e impedancias complejas \(Z = R + jX\). |
-| **Para qué sirve** | Resolver redes AC, corregir factor de potencia y diseñar filtros pasivos sin resolver EDOs cada vez. |
-| **De dónde sale** | De la fórmula de Euler \(e^{j\omega t}\) que convierte derivadas temporales en productos por \(j\omega\). |
-| **Por qué se aplica aquí** | Porque la red eléctrica industrial, los motores AC y los filtros trabajan con señales senoidales. |
-| **Cómo se comprueba** | Comprobando el triángulo de potencias \(S^2 = P^2 + Q^2\) y evaluando límites en \(\omega \to 0\) y \(\omega \to \infty\). |
-
 
 ### Tema 1: Puerta de entrada (Diagnóstico de 10 preguntas) · Básico · 30 min
 
@@ -58,7 +45,6 @@ Completa y registra tus respuestas del diagnóstico inicial en tu bitácora.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Completa y registra tus respuestas del diagnóstico inicial en tu bitácora. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** 1) `120π ≈ 377 rad/s`, 2) `5`, 3) `53.13°`, 4) `-1`, 5) `5 + j0`, 6) `-1`, 7) `R`, 8) baja (`1/ωC`), 9) `0.5`, 10) `1.732`.
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).

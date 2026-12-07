@@ -7,22 +7,6 @@
 - Deducir \(p = v\,i\) y aplicar la convención pasiva de signos para saber qué elemento entrega o absorbe potencia.
 - Verificar la conservación de energía (balance de potencias \(\sum p_k = 0\)) en cualquier circuito.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
-#### Marco teórico y modelo mental
-Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía**.
-
-**Ficha conceptual (las 5 preguntas clave para Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Relación física entre voltaje, corriente, resistencia y potencia en redes de corriente continua. |
-| **Para qué sirve** | Calcular corrientes, caídas de tensión y potencias en cualquier circuito lineal DC. |
-| **De dónde sale** | De las leyes de conservación de carga (LKC) y energía (LKV) junto a la Ley de Ohm. |
-| **Por qué se aplica aquí** | Porque todo diseño electrónico o de control parte de polarizar y alimentar correctamente redes DC. |
-| **Cómo se comprueba** | Verificando que en cada nodo \(\sum I = 0\) y en la red completa \(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\). |
-
-
 ### Tema 1: Carga eléctrica y corriente i = dq/dt · Básico · 25 min
 
 **Fundamento teórico:** La carga eléctrica \(q\) (en culombios, \(\text{C}\)) es una propiedad conservada de la materia. La **corriente eléctrica** \(i(t) = \frac{dq}{dt}\) (en amperios, \(1\,\text{A} = 1\,\text{C/s}\)) mide el flujo neto de carga positiva que atraviesa una sección transversal del conductor por unidad de tiempo. Por convención histórica, la corriente apunta en sentido del flujo de carga positiva (opuesto al movimiento real de los electrones).
@@ -87,10 +71,7 @@ Calcula la corriente \(I\) y la potencia \(P\) absorbida por el resistor de \(2\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula la corriente \(I\) y la potencia \(P\) absorbida por el resistor de \(2\,\text{k}\Omega\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[I = \frac{V}{R} = \frac{12\,\text{V}}{2\times 10^3\,\Omega} = \mathbf{6\,\text{mA}}, \qquad P = V I = 12(6\times 10^{-3}) = \mathbf{72\,\text{mW}}\]
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -103,11 +84,8 @@ Por el circuito circula \(I = 2.5\,\text{A}\) constante durante \(4\,\text{min}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Por el circuito circula \(I = 2.5\,\text{A}\) constante durante \(4\,\text{min}\). **TE PIDEN:** ¿Cuánta carga total \(\Delta q\) atraviesa la sección del conductor?
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** Convertimos a segundos: \(\Delta t = 4 \times 60 = 240\,\text{s}\).
 \[\Delta q = I \Delta t = 2.5 \times 240 = \mathbf{600\,\text{C}}\]
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -120,11 +98,8 @@ El elemento recibe \(I = -3\,\text{A}\) entrando por el terminal positivo con \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** El elemento recibe \(I = -3\,\text{A}\) entrando por el terminal positivo con \(V = 8\,\text{V}\). **TE PIDEN:** Calcula \(p\) e indica si absorbe o entrega potencia.
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[p = V I = (8)(-3) = \mathbf{-24\,\text{W}}\]
 Al ser negativa en convención pasiva, el elemento **entrega \(24\,\text{W}\)** al circuito.
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -137,10 +112,7 @@ La carga que entra por la terminal positiva es \(q(t) = 4t^2 + 2t\,\text{mC}\). 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** La carga que entra por la terminal positiva es \(q(t) = 4t^2 + 2t\,\text{mC}\). **TE PIDEN:** Calcula la corriente \(i(t)\) en \(t = 1.5\,\text{s}\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** Por definición \(i(t) = \frac{dq}{dt} = 8t + 2\,\text{mA}\). En \(t = 1.5\,\text{s}\): \(i(1.5) = 8(1.5) + 2 = \mathbf{14\,\text{mA}}\).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -153,11 +125,7 @@ Un calentador consume \(24\,\text{V}\) y \(10\,\text{A}\) durante \(5\,\text{h}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un calentador consume \(24\,\text{V}\) y \(10\,\text{A}\) durante \(5\,\text{h}\). **TE PIDEN:** Halla la energía consumida en \(\text{kWh}\) y en \(\text{MJ}\).
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(P = 24\times 10 = 240\,\text{W} = 0.24\,\text{kW}\). \(E = 0.24\,\text{kW}\times 5\,\text{h} = \mathbf{1.2\,\text{kWh}} = 1.2 \times 3.6\,\text{MJ} = \mathbf{4.32\,\text{MJ}}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -170,10 +138,7 @@ Si \(i(t) = 5\operatorname{sen}(10t)\,\text{A}\), calcula la carga transferida e
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Si \(i(t) = 5\operatorname{sen}(10t)\,\text{A}\), **TE PIDEN:** calcula la carga transferida entre \(t = 0\) y \(t = \pi/10\,\text{s}\).
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[q = \int_0^{\pi/10} 5\operatorname{sen}(10t)\,dt = \left[-\frac{5}{10}\cos(10t)\right]_0^{\pi/10} = -0.5(-1 - 1) = \mathbf{1\,\text{C}}\]
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -188,8 +153,6 @@ En el lazo, la fuente entrega \(15\,\text{V}\) a un resistor de \(5\,\Omega\) en
 
 - **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC), la suma de voltajes en toda malla cerrada es cero (LKV) y la potencia total en una red cerrada suma cero (\(\sum p_k = 0\)). Con la convención pasiva de signos se distingue qué elementos entregan potencia (\(p < 0\)) y cuáles la absorben (\(p > 0\)).
 - **Mapa de la pregunta — TE DAN:** En el lazo, la fuente entrega \(15\,\text{V}\) a un resistor de \(5\,\Omega\) en serie con un motor de \(10\,\text{V}\) que absorbe corriente. Verifica el balance de potencia.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Desarrollo paso a paso:** \(I = (15 - 10)/5 = 1\,\text{A}\). Fuente de \(15\,\text{V}\): \(p = -15(1) = -15\,\text{W}\) (entrega). Resistor: \(5(1)^2 = +5\,\text{W}\). Motor: \(+10(1) = +10\,\text{W}\). Suma: \(-15 + 5 + 10 = \mathbf{0\,\text{W}}\).
 - **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y las unidades SI (V, A, Ω, W).
 
@@ -205,11 +168,7 @@ Un resistor de \(1\,\text{k}\Omega\) está especificado para máximo \(0.25\,\te
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta — TE DAN:** Un resistor de \(1\,\text{k}\Omega\) está especificado para máximo \(0.25\,\text{W}\). ¿Cuál es el voltaje máximo seguro aplicable?
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(P = \frac{V^2}{R} \le 0.25 \implies V^2 \le 0.25 \times 1000 = 250 \implies V_{\max} = \sqrt{250} \approx \mathbf{15.81\,\text{V}}\).
-- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -225,14 +184,6 @@ Negativo (entrega potencia al circuito).
 
 #### Detecta el error
 Un alumno midió \(I = -3\,\text{A}\) entrando por el terminal positivo con \(V = 8\,\text{V}\) y dijo que el elemento absorbe \(24\,\text{W}\). Corrige el signo.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa el inicio de esta unidad.
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 1](/curso/circuitos-i/2).
 
 ## Resumen de fórmulas
 

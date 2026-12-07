@@ -1,8 +1,6 @@
 # Módulo 0: Orientación y Puerta de Entrada
 
 > **Contrato del curso (Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** `fisica-em` (leyes de Faraday, Ampère y Lorentz) y `circuitos-ii` (fasores, impedancias complejas, potencia activa/reactiva y sistemas trifásicos balanceados).
-> - **Resultado verificable:** Modelar circuitos magnéticos con entrehierro, obtener el circuito equivalente de transformadores monofásicos y trifásicos, y calcular par, velocidad, pérdidas y eficiencia en máquinas DC, de inducción y síncronas bajo carga.
 > - **Qué NO cubre (Fuente Única de Verdad):** No cubre la modulación PWM ni el diseño del silicio del inversor (`electronica-potencia`), ni las estrategias de control vectorial en lazo cerrado con variadores (`accionamientos-electricos`).
 
 **Objetivo:** Verificar el dominio de los prerrequisitos (inducción de Faraday, fasores AC, sistemas trifásicos y potencia compleja) mediante un diagnóstico cuantitativo antes de abordar el análisis de máquinas eléctricas.

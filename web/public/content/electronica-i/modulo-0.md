@@ -1,8 +1,6 @@
 # Módulo 0: Orientación y Puerta de Entrada (Electrónica I)
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Prerrequisitos declarados:** `circuitos-i`, `fisica-em` y `calculo` (derivadas/EDO de 1.º y 2.º orden).
-> - **Resultado verificable:** Analizar transitorios RC/RL/RLC, amplificadores operacionales ideales, diodos, BJT y MOSFET en DC y pequeña señal.
 > - **Qué NO cubre (Fuente Única de Verdad):** No cubre circuitos DC básicos (`circuitos-i`), diseño digital (`diseno-digital`) ni electrónica de potencia o analógica avanzada.
 
 **Objetivo:** Verificar los prerrequisitos de entrada antes de comenzar el Módulo 1.
@@ -12,17 +10,6 @@
 
 #### Marco teórico y modelo mental
 El Módulo 0 sirve exclusivamente como orientación, mapa de ruta y puerta de entrada diagnóstica. El contenido técnico formal inicia en el Módulo 1.
-
-**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada (Electrónica I)):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
-| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
-| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
-| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
-| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
-
 
 ### Tema 1: Puerta de entrada (Diagnóstico de 10 preguntas) · Básico · 30 min
 
@@ -58,7 +45,6 @@ Completa y registra tus respuestas del diagnóstico inicial en tu bitácora.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Las 10 preguntas del diagnóstico inicial sobre divisores, Thévenin, derivadas, \(C/L\) en DC, raíces características, diodos, BJT, Op-Amp y decibelios. **TE PIDEN:** Registrar tus respuestas y verificar si alcanzas el criterio mínimo (8/10) antes de iniciar el Módulo 1.
 - **Regla aplicada y por qué (teoría):** El análisis de electrónica analógica parte de leyes de circuitos DC (divisor de tensión, Thévenin), cálculo básico (derivada exponencial, raíces de 2.º orden) y relaciones constitutivas elementales (\(i=C\,dv/dt\), \(v=L\,di/dt\), \(v_+ \approx v_-\), \(V_D \approx 0.7\,\text{V}\)).
 - **Paso 1 · Planteamiento y cálculo:** 1) `V·R2/(R1+R2)`, 2) `Vth` en serie con `Rth`, 3) `-(1/τ)e^{-t/τ}`, 4) `0 A`, 5) `0 V`, 6) `-1, -2`, 7) `0.7 V`, 8) amplificación lineal vs interruptor cerrado, 9) `v+ ≈ v-`, 10) `20 dB`.
 - **Comprobación:** Compara tus 10 respuestas con la clave anterior; si tienes menos de 8 aciertos, repasa el prerrequisito (`circuitos-i`, `fisica-em` o `calculo`) antes de avanzar.

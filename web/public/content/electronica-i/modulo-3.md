@@ -7,21 +7,8 @@
 - Deducir \(v_L = L\frac{di_L}{dt}\) desde la ley de Faraday y calcular la inductancia \(L = N^2\mu A/\ell\) de un solenoide.
 - Deducir la energía magnética \(w_L = \frac{1}{2}Li_L^2\) y justificar por qué la corriente es continua y el inductor es un corto en DC.
 
-**Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
-
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Magnetismo e inductores: Biot-Savart, Faraday y v = L di/dt**.
-
-**Ficha conceptual (las 5 preguntas clave para Magnetismo e inductores: Biot-Savart, Faraday y v = L di/dt):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Un componente pasivo (bobina) que almacena energía en un campo magnético proporcional a la corriente (\(v_L = L\,di_L/dt\)). |
-| **Para qué sirve** | Filtrar corrientes, almacenar energía en convertidores DC-DC, formar temporizadores RL y modelar relés o transformadores. |
-| **De dónde sale** | De las leyes de Biot-Savart (campo magnético de una corriente) y Faraday-Lenz (voltaje inducido por variación de flujo). |
-| **Por qué se aplica aquí** | Porque la corriente \(i_L\) no puede cambiar bruscamente sin inducir picos de voltaje peligrosos (efecto flyback). |
-| **Cómo se comprueba** | Verificando continuidad \(i_L(0^+) = i_L(0^-)\), comportamiento como cortocircuito en DC estable (\(v_L = 0\)) y energía \(w_L = \frac{1}{2}L i_L^2\). |
-
 
 ### Tema 1: Campo magnético de una corriente: ley de Biot-Savart · Aplicación · 30 min
 
@@ -102,11 +89,7 @@ Por el inductor de \(L = 20\,\text{mH}\) la corriente crece linealmente de \(0\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Por el inductor de \(L = 20\,\text{mH}\) la corriente crece linealmente de \(0\) a \(3\,\text{A}\) en \(5\,\text{ms}\). **TE PIDEN:** Calcula \(v_L\) durante ese intervalo.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[v_L = L\frac{di}{dt} = (20\times 10^{-3})\frac{3 - 0}{5\times 10^{-3}} = \mathbf{12\,\text{V}}\]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -119,12 +102,8 @@ En el circuito de la figura en DC estable (\(12\,\text{V}, 4\,\Omega, 20\,\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** En el circuito de la figura en DC estable (\(12\,\text{V}, 4\,\Omega, 20\,\text{mH}\)), **TE PIDEN:** calcula \(i_L\), \(v_L\) y la energía \(w_L\) almacenada en el inductor.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** En DC estable \(di_L/dt = 0 \implies v_L = \mathbf{0\,\text{V}}\) (cortocircuito).
 - **Paso 3 · Despeje y cálculo:** Luego \(i_L = 12/4 = \mathbf{3\,\text{A}}\) y \(w_L = \frac{1}{2}(20\times 10^{-3})(3^2) = \mathbf{90\,\text{mJ}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -137,11 +116,7 @@ Calcula \(L_{\text{eq}}\) de \(10\,\text{mH}\) en serie con \((20\,\text{mH} \pa
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Calcula \(L_{\text{eq}}\) de \(10\,\text{mH}\) en serie con \((20\,\text{mH} \parallel 20\,\text{mH})\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(20\parallel 20 = 10\,\text{mH}\); en serie con \(10\,\text{mH}\): \(L_{\text{eq}} = \mathbf{20\,\text{mH}}\) (los inductores se combinan igual que resistores).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -154,9 +129,7 @@ Una bobina de \(N = 200\) espiras experimenta un cambio de flujo magnético de \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Una bobina de \(N = 200\) espiras experimenta un cambio de flujo magnético de \(2\,\text{mWb}\) a \(5\,\text{mWb}\) en \(10\,\text{ms}\). **TE PIDEN:** Halla la magnitud del voltaje inducido.
 - **Regla aplicada y por qué (teoría):** La ley de Faraday establece que la magnitud de la fuerza electromotriz inducida en una bobina de \(N\) espiras es proporcional a la tasa de cambio del flujo magnético: \(\lvert e\rvert = N\,\lvert d\Phi/dt\rvert\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[\lvert e\rvert = N\frac{\Delta\Phi}{\Delta t} = 200\frac{(5 - 2)\times 10^{-3}}{10\times 10^{-3}} = \mathbf{60\,\text{V}}\]
 - **Comprobación:** Verifica la consistencia de unidades (\(1\,\text{Wb/s} = 1\,\text{V}\)) y el factor \(N = 200\) espiras.
 
@@ -171,9 +144,7 @@ Un solenoide de \(N = 500\) espiras, longitud \(\ell = 0.25\,\text{m}\) y área 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Un solenoide de \(N = 500\) espiras, longitud \(\ell = 0.25\,\text{m}\) y área \(A = 4\times 10^{-4}\,\text{m}^2\) tiene núcleo de aire (\(\mu_0 = 4\pi\times 10^{-7}\,\text{H/m}\)). **TE PIDEN:** Calcula su inductancia \(L\).
 - **Regla aplicada y por qué (teoría):** La inductancia geométrica de un solenoide largo uniforme depende del cuadrado del número de espiras \(N^2\), la permeabilidad del núcleo \(\mu_0\), el área transversal \(A\) y la longitud \(\ell\): \(L = N^2\mu_0 A / \ell\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[L = \frac{N^2 \mu_0 A}{\ell} = \frac{(500)^2(4\pi\times 10^{-7})(4\times 10^{-4})}{0.25} \approx \mathbf{0.503\,\text{mH}}\]
 - **Comprobación:** Verifica unidades SI (\(\text{H/m} \cdot \text{m}^2 / \text{m} = \text{H}\)) y el orden de magnitud (sub-milihenrio para núcleo de aire).
 
@@ -188,11 +159,7 @@ Si \(v_L(t) = 10\cos(50t)\,\text{V}\) se aplica a \(L = 0.4\,\text{H}\) con \(i_
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Si \(v_L(t) = 10\cos(50t)\,\text{V}\) se aplica a \(L = 0.4\,\text{H}\) con \(i_L(0) = 0\), **TE PIDEN:** halla \(i_L(t)\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[i_L(t) = \frac{1}{0.4}\int_0^t 10\cos(50\tau)\,d\tau = 25\left[\frac{\operatorname{sen}(50\tau)}{50}\right]_0^t = \mathbf{0.5\operatorname{sen}(50t)\,\text{A}}\]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -207,8 +174,6 @@ Un conductor forma un arco de \(90^\circ\) (un cuarto de circunferencia) de radi
 
 - **Regla aplicada y por qué (teoría):** Por la ley de Biot-Savart, cada arco circular de ángulo \(\theta\) (en radianes) y radio \(r\) contribuye proporcionalmente al centro de curvatura: \(B = \frac{\mu_0 i}{4\pi r}\theta\); para \(90^\circ\) (\(\theta = \pi/2\)) equivale a \(\frac{1}{4}\) de espira completa.
 - **Mapa de la pregunta — TE DAN:** Un conductor forma un arco de \(90^\circ\) (un cuarto de circunferencia) de radio \(r = 5\,\text{cm}\) con corriente \(i = 8\,\text{A}\). Halla \(B\) en el centro de curvatura.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Una espira completa da \(\frac{\mu_0 i}{2r}\); un cuarto da la cuarta parte: \(B = \frac{\mu_0 i}{8r} = \frac{4\pi\times 10^{-7}(8)}{8(0.05)} = 8\pi\times 10^{-6} \approx \mathbf{25.13\,\mu\text{T}}\).
 - **Comprobación:** Verifica unidades SI (\((\text{T}\cdot\text{m/A})\cdot\text{A}/\text{m} = \text{T}\)) y que un cuarto de espira dé exactamente la cuarta parte de \(B_{\text{espira}} = \frac{\mu_0 i}{2r} \approx 100.5\,\mu\text{T}\).
 
@@ -225,8 +190,6 @@ Un relé de \(L = 0.5\,\text{H}\) conduce \(2\,\text{A}\) y se abre abruptamente
 
 - **Regla aplicada y por qué (teoría):** La ley constitutiva del inductor \(v_L = L\,di_L/dt\) indica que interrumpir una corriente en un tiempo \(\Delta t\) muy corto produce un pico de voltaje proporcional a \(\Delta i/\Delta t\) para oponerse al cambio de flujo (ley de Lenz).
 - **Mapa de la pregunta — TE DAN:** Un relé de \(L = 0.5\,\text{H}\) conduce \(2\,\text{A}\) y se abre abruptamente en \(0.1\,\text{ms}\). Estima el pico de voltaje inducido \(v_L\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[\lvert v_L\rvert \approx L\frac{\Delta i}{\Delta t} = 0.5\frac{2}{0.1\times 10^{-3}} = \mathbf{10\,000\,\text{V}}\]
 (Por eso todo transistor que conmuta bobinas lleva un diodo flyback en paralelo.)
 - **Comprobación:** Verifica unidades (\(\text{H}\cdot\text{A/s} = \text{V}\)) y que la energía magnética inicial \(w_L = \frac{1}{2}(0.5)(2^2) = 1\,\text{J}\) debe disiparse en el arco o en un diodo flyback.
@@ -245,14 +208,6 @@ Como \(di/dt = 0\), entonces \(v_L = \mathbf{0\,\text{V}}\) (cortocircuito).
 
 #### Detecta el error
 Un alumno abrió de golpe el circuito de un relé energizado asumiendo \(i_L(0^+) = 0\) al instante. Explica qué ocurre con \(v_L = L\,di/dt\) y por qué \(i_L\) es continua.
-
-#### Verificación autónoma (rutas de retorno)
-1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 10](/curso/electronica-i/2).
-3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
-
-#### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 12](/curso/electronica-i/4).
 
 ## Resumen de fórmulas
 

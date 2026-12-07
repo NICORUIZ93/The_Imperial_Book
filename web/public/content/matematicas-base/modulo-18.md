@@ -4,20 +4,6 @@
 
 **Objetivo:** Convertirás grados a radianes, demostrarás Pitágoras y leerás amplitud, frecuencia y fase de senoides \(A\operatorname{sen}(\omega t + \phi)\).
 
-#### Marco teórico y modelo mental
-Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Radianes, círculo unitario, Pitágoras y senoides**.
-
-**Ficha conceptual (las 5 preguntas clave para Radianes, círculo unitario, Pitágoras y senoides):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Propiedades fundamentales de aritmética, álgebra, funciones, logaritmos y números complejos. |
-| **Para qué sirve** | Manipular expresiones y despejar incógnitas con rapidez y cero errores de signo. |
-| **De dónde sale** | De los axiomas de los números reales y su extensión al plano complejo con \(j = \sqrt{-1}\). |
-| **Por qué se aplica aquí** | Porque todo error en Cálculo, Circuitos o Control suele originarse en un despeje o signo básico. |
-| **Cómo se comprueba** | Sustituyendo el valor numérico hallado en la ecuación original para comprobar la igualdad. |
-
-
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura
@@ -60,10 +46,7 @@ Halla la hipotenusa \(c\), \(\operatorname{sen}\theta\) y \(\cos\theta\) en la f
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Halla la hipotenusa \(c\), \(\operatorname{sen}\theta\) y \(\cos\theta\) en la figura. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La manipulación algebraica y trigonométrica exige respetar la prioridad de operaciones, las leyes de exponentes/logaritmos y las identidades en el círculo unitario (\(\operatorname{sen}^2\theta + \cos^2\theta = 1\)), cuidando el cuadrante al pasar a forma polar.
 - **Paso 1 · Planteamiento y cálculo:** \(c = \sqrt{12^2 + 5^2} = \mathbf{13\,\text{m}}\), \(\operatorname{sen}\theta = \mathbf{5/13}\), \(\cos\theta = \mathbf{12/13}\).
-- **Comprobación:** Sustituye el valor obtenido en la expresión o ecuación original para confirmar la igualdad numérica.
 
 </details>
 
@@ -74,10 +57,7 @@ Convierte \(135^\circ\) a radianes y calcula la distancia de arco en un rotor de
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Convierte \(135^\circ\) a radianes y calcula la distancia de arco en un rotor de radio \(0.4\,\text{m}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Paso 1 · Planteamiento y cálculo:** \(135^\circ = \frac{3\pi}{4}\,\text{rad}\); \(s = r\theta = 0.4\cdot\frac{3\pi}{4} \approx \mathbf{0.942\,\text{m}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -88,22 +68,13 @@ Compara \(v(t) = 12\cos(100t + 15^\circ)\) con \(i(t) = 4\operatorname{sen}(100t
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Compara \(v(t) = 12\cos(100t + 15^\circ)\) con \(i(t) = 4\operatorname{sen}(100t - 20^\circ)\): **TE PIDEN:** ¿cuál adelanta y por cuántos grados?
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Paso 1 · Planteamiento:** Pasando \(i\) a coseno (\(\operatorname{sen}\alpha = \cos(\alpha - 90^\circ)\)): \(i(t) = 4\cos(100t - 110^\circ)\).
 - **Paso 2 · Despeje y cálculo:** Diferencia: \(15^\circ - (-110^\circ) = \mathbf{125^\circ}\) (el voltaje adelanta).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
 #### Detecta el error
 Un compañero calculó \(10\cos(60\,\text{rad})\) con su calculadora en modo `DEG` (grados). ¿Por qué da un resultado equivocado?
-
-#### Verificación autónoma (rutas de retorno)
-Comprueba estos 3 criterios sin mirar tus apuntes:
-1. **Conviertes entre grados y radianes usando \(\pi\,\text{rad} = 180^\circ\).** — *Si fallas:* Repite el Problema 2.
-2. **Lees amplitud, \(\omega\), frecuencia y desfase directamente de \(A\operatorname{sen}(\omega t + \phi)\).** — *Si fallas:* Repasa el Ejemplo resuelto.
-3. **Pasas de seno a coseno restando \(90^\circ\) antes de comparar fases.** — *Si fallas:* Repite el Problema 3.
 
 #### Puente a la siguiente unidad
 En la **Unidad 20** unirás los complejos (U16) con las senoides (U19) mediante la fórmula de Euler.
