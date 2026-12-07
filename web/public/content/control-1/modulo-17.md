@@ -40,14 +40,6 @@ El cruce del eje real negativo está en \(-K/60\).
 
 ![Nyquist de \(K/((s+1)(s+2)(s+3))\) para dos ganancias](/content/figures/control-1/nyquist-tercer-orden.svg)
 
-#### Procedimiento y ejemplo resuelto paso a paso (Del Bode al diagrama polar)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Del Bode al diagrama polar**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
 ### Tema 2: El criterio \(Z=N+P\)
 
 Sea \(P\) el número de polos de \(L(s)\) en el semiplano derecho, \(N\) el número de vueltas **horarias** alrededor de \(-1\) (las antihorarias cuentan como negativas), y \(Z\) el número de polos del lazo cerrado en el semiplano derecho. Entonces
@@ -71,14 +63,6 @@ N &= -P
 **Lectura práctica.**
 - Planta estable (\(P=0\)): no debe haber vueltas. \(N=0\).
 - Planta con un polo inestable (\(P=1\)): hace falta **una** vuelta antihoraria. \(N=-1\).
-
-#### Procedimiento y ejemplo resuelto paso a paso (El criterio \(Z=N+P\))
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **El criterio \(Z=N+P\)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
 ### Tema 3: Polos en el origen y estabilidad relativa
 
@@ -105,7 +89,9 @@ Para \(K<1\), \(-1\) queda fuera, \(N=0\), \(Z=1\): inestable. Cuanto más grand
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(N=-P=-2\): dos vueltas antihorarias (es decir, dos horarias negativas) alrededor de \(-1\) para que \(Z=0\).
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \(N=-P=-2\): dos vueltas antihorarias (es decir, dos horarias negativas) alrededor de \(-1\) para que \(Z=0\).
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 
@@ -127,7 +113,9 @@ Para \(L=\dfrac{K}{(s+1)(s+2)(s+3)}\), ¿qué pasa en \(K=60\)?
 <details>
 <summary>Ver solución paso a paso</summary>
 
-El cruce cae exactamente en \(-1\): el lazo es marginal, con polos sobre el eje \(j\omega\). Para \(K<60\), estable; para \(K>60\), inestable.
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** El cruce cae exactamente en \(-1\): el lazo es marginal, con polos sobre el eje \(j\omega\). Para \(K<60\), estable; para \(K>60\), inestable.
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 

@@ -26,14 +26,6 @@ Un sistema es **BIBO estable** si toda entrada acotada produce una salida acotad
 
 **Coeficientes positivos no bastan.** \(s^3+s^2+s+6\) tiene todos los coeficientes positivos y es inestable: sus raíces incluyen una con parte real positiva. Hay que examinar las raíces o usar Routh.
 
-#### Procedimiento y ejemplo resuelto paso a paso (Estabilidad BIBO y polos)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Estabilidad BIBO y polos**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
 ### Tema 2: El arreglo de Routh
 
 Para el polinomio
@@ -88,7 +80,8 @@ Aplica Routh a \(s^3+3s^2+2s+1\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 s^3 &: 1 \quad 2 \\
 s^2 &: 3 \quad 1 \\
@@ -98,6 +91,7 @@ s^0 &: 1
 \]
 
 Sin cambios de signo: estable.
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 
@@ -178,7 +172,8 @@ Halla el rango de \(K\) para \(s^3+2s^2+4s+K\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 s^3 &: 1 \quad 4 \\
 s^2 &: 2 \quad K \\
@@ -188,6 +183,7 @@ s^0 &: K
 \]
 
 Estable si \(0<K<8\).
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 

@@ -106,14 +106,6 @@ Queda un \(11.1\%\) del escalón sin corregir.
 
 ## Parcial 2
 
-#### Procedimiento y ejemplo resuelto paso a paso (Parcial 1 resuelto paso a paso)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Parcial 1 resuelto paso a paso**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
 ### Tema 2: Parcial 2 resuelto paso a paso
 
 #### Ejercicio 5 (Nivel 3 · Tipo Parcial) — Lugar de las raíces
@@ -206,12 +198,4 @@ Verificación: \(C(-A)^{-1}B=1/2\). \(\checkmark\)
 
 #### Puente a la siguiente unidad
 Continúa ahora con el [Módulo 22](/curso/control-1/20).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Parcial 2 resuelto paso a paso)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Parcial 2 resuelto paso a paso**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 

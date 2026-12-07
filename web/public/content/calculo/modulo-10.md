@@ -25,27 +25,11 @@ Una **serie geométrica** suma potencias sucesivas de una razón \(r\): \(S_n = 
 \boxed{\,\sum_{k=0}^\infty a\,r^k = \frac{a}{1 - r} \qquad (\lvert r\rvert < 1)\,}
 \]
 
-#### Procedimiento y ejemplo resuelto paso a paso (Sucesiones, series y la serie geométrica)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Sucesiones, series y la serie geométrica**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Sucesiones, series y la serie geométrica** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
-
 ### Tema 2: Criterio de la razón · Básico · 20 min
 
 **Fundamento teórico:** El criterio de la razón compara términos consecutivos mediante \(L = \lim_{n\to\infty}|a_{n+1}/a_n|\) para ver si la serie se comporta asintóticamente como una geométrica de razón \(L\). Si \(L<1\) converge absolutamente; si \(L>1\) diverge; si \(L=1\) el criterio no decide y debes usar otro método (integral o comparación).
 
 Si en una serie \(\sum a_k\) el cociente \(\lim_{k\to\infty}\left\lvert\frac{a_{k+1}}{a_k}\right\rvert = L < 1\), la serie converge absolutamente. Con este criterio todas las series de Taylor de \(e^x, \operatorname{sen} x, \cos x\) convergen para todo \(x \in \mathbb{R}\).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Criterio de la razón)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Criterio de la razón**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Criterio de la razón** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 3: Polinomios y series de Taylor y Maclaurin deducidos · Intermedio · 35 min
 
@@ -68,14 +52,6 @@ Al evaluar en \(x = 0\), solo sobrevive \(c_0 = f(0)\). Derivamos término a té
 \]
 
 ![Aproximación de sen(x) mediante polinomios de Taylor](/content/figures/calculo/m10-taylor-seno.svg)
-
-#### Procedimiento y ejemplo resuelto paso a paso (Polinomios y series de Taylor y Maclaurin deducidos)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Polinomios y series de Taylor y Maclaurin deducidos**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Polinomios y series de Taylor y Maclaurin deducidos** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 4: Series de e^x, sen x, cos x y demostración de la fórmula de Euler · Intermedio · 35 min
 
@@ -100,14 +76,6 @@ e^{j\theta} &= 1 + j\theta + \frac{(j\theta)^2}{2!} + \frac{(j\theta)^3}{3!} + \
 \end{aligned}
 \]
 
-#### Procedimiento y ejemplo resuelto paso a paso (Series de e^x, sen x, cos x y demostración de la fórmula de Euler)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Series de e^x, sen x, cos x y demostración de la fórmula de Euler**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Series de e^x, sen x, cos x y demostración de la fórmula de Euler** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
-
 ### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -117,7 +85,9 @@ Calcula la suma exacta de \(\sum_{k=0}^\infty 3\left(\frac{1}{4}\right)^k\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(a = 3\) y \(r = 1/4\): \(S = \frac{3}{1 - 1/4} = \mathbf{4}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Con \(a = 3\) y \(r = 1/4\): \(S = \frac{3}{1 - 1/4} = \mathbf{4}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -128,7 +98,9 @@ Escribe los cuatro primeros términos de la serie de Maclaurin de \(e^{-2x}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Sustituyendo \(-2x\) en \(e^u\): \(\mathbf{1 - 2x + 2x^2 - \frac{4}{3}x^3 + \dots}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Sustituyendo \(-2x\) en \(e^u\): \(\mathbf{1 - 2x + 2x^2 - \frac{4}{3}x^3 + \dots}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -139,7 +111,9 @@ Usa \(\cos x \approx 1 - x^2/2\) para aproximar \(\cos(0.1)\) y compara con el e
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(1 - 0.01/2 = \mathbf{0.995}\) (valor real \(0.995004\); error menor que \(5\times 10^{-6}\)).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(1 - 0.01/2 = \mathbf{0.995}\) (valor real \(0.995004\); error menor que \(5\times 10^{-6}\)).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -150,7 +124,9 @@ A partir de la serie geométrica \(\frac{1}{1 - u} = \sum_{k=0}^\infty u^k\), ha
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(u = -x^2\): \(\mathbf{1 - x^2 + x^4 - x^6 + \dots}\) para \(\lvert x\rvert < 1\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Con \(u = -x^2\): \(\mathbf{1 - x^2 + x^4 - x^6 + \dots}\) para \(\lvert x\rvert < 1\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -161,7 +137,9 @@ Halla los 3 primeros términos de Taylor de \(f(x) = \ln x\) alrededor de \(x_0 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(f(1)=0,\; f'(1)=1,\; f''(1)=-1 \implies \mathbf{(x-1) - \frac{1}{2}(x-1)^2 + \dots}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(f(1)=0,\; f'(1)=1,\; f''(1)=-1 \implies \mathbf{(x-1) - \frac{1}{2}(x-1)^2 + \dots}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -172,7 +150,9 @@ Usa series de Maclaurin para calcular \(\lim_{x \to 0} \dfrac{\operatorname{sen}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[\lim_{x\to 0}\frac{(x - x^3/6 + \dots) - x}{x^3} = \mathbf{-\frac{1}{6}}\]
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \[\lim_{x\to 0}\frac{(x - x^3/6 + \dots) - x}{x^3} = \mathbf{-\frac{1}{6}}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 

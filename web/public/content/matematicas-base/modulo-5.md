@@ -50,7 +50,9 @@ Evalúa \(64^{1/2} - 64^{1/3} + 64^{-1/6}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(8 - 4 + \frac{1}{2} = \mathbf{4.5}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(8 - 4 + \frac{1}{2} = \mathbf{4.5}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -61,7 +63,9 @@ Simplifica \(\sqrt{5}\cdot 5^{3/2} \div 5^{-1}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(5^{1/2 + 3/2 - (-1)} = 5^3 = \mathbf{125}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(5^{1/2 + 3/2 - (-1)} = 5^3 = \mathbf{125}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -72,7 +76,9 @@ Ordena de menor a mayor sin calculadora: \(2^{1/2}\), \(3^{1/3}\) y \(6^{1/6}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Elevando a la 6: \((2^{1/2})^6 = 2^3 = 8\); \((3^{1/3})^6 = 3^2 = 9\); \((6^{1/6})^6 = 6^1 = 6\). Orden: \(\mathbf{6^{1/6} < 2^{1/2} < 3^{1/3}}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Elevando a la 6: \((2^{1/2})^6 = 2^3 = 8\); \((3^{1/3})^6 = 3^2 = 9\); \((6^{1/6})^6 = 6^1 = 6\). Orden: \(\mathbf{6^{1/6} < 2^{1/2} < 3^{1/3}}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

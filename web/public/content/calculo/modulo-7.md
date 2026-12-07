@@ -71,14 +71,6 @@ Al integrar \(I = \int e^{at}\cos(bt)\,dt\) por partes dos veces seguidas, reapa
 \boxed{\,\int e^{at}\cos(bt)\,dt = \frac{e^{at}\bigl(a\cos bt + b\operatorname{sen} bt\bigr)}{a^2 + b^2} + C\,}
 \]
 
-#### Procedimiento y ejemplo resuelto paso a paso (Integrales cíclicas e^{at} cos(bt))
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Integrales cíclicas e^{at} cos(bt)**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Integrales cíclicas e^{at} cos(bt)** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
-
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -88,7 +80,9 @@ Calcula \(\int \cos(3x + 2)\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(u = 3x + 2,\; du = 3\,dx\): \(\mathbf{\frac{1}{3}\operatorname{sen}(3x + 2) + C}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Con \(u = 3x + 2,\; du = 3\,dx\): \(\mathbf{\frac{1}{3}\operatorname{sen}(3x + 2) + C}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -99,7 +93,9 @@ Calcula \(\int \dfrac{2x}{x^2 + 5}\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(u = x^2 + 5,\; du = 2x\,dx\): \(\mathbf{\ln(x^2 + 5) + C}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Con \(u = x^2 + 5,\; du = 2x\,dx\): \(\mathbf{\ln(x^2 + 5) + C}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -110,8 +106,10 @@ Calcula \(\int \ln x\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(u = \ln x\; (du = dx/x)\), \(dv = dx\; (v = x)\):
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(u = \ln x\; (du = dx/x)\), \(dv = dx\; (v = x)\):
 \[\int \ln x\,dx = x\ln x - \int x\cdot\frac{1}{x}\,dx = \mathbf{x\ln x - x + C}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -122,8 +120,10 @@ Calcula \(\int t\operatorname{sen}(2t)\,dt\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(u = t, dv = \operatorname{sen}(2t)dt \implies v = -\frac{1}{2}\cos 2t\):
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(u = t, dv = \operatorname{sen}(2t)dt \implies v = -\frac{1}{2}\cos 2t\):
 \[\mathbf{-\frac{t}{2}\cos(2t) + \frac{1}{4}\operatorname{sen}(2t) + C}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -134,7 +134,9 @@ Calcula \(\int x^2 e^x\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Aplicando partes dos veces: \(\mathbf{e^x(x^2 - 2x + 2) + C}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Aplicando partes dos veces: \(\mathbf{e^x(x^2 - 2x + 2) + C}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -145,7 +147,9 @@ Calcula \(\int_0^{\pi/2} \operatorname{sen}^3 x \cos x\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(u = \operatorname{sen} x, du = \cos x\,dx\): \(\int_0^1 u^3\,du = \mathbf{\frac{1}{4}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Con \(u = \operatorname{sen} x, du = \cos x\,dx\): \(\int_0^1 u^3\,du = \mathbf{\frac{1}{4}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 

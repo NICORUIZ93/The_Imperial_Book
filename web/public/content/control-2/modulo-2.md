@@ -37,7 +37,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Estabilidad en el plano 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Oscila alternando signo cada muestra (frecuencia de Nyquist) mientras decae como \((-0.8)^k\).
+- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
+- **Desarrollo paso a paso:** Oscila alternando signo cada muestra (frecuencia de Nyquist) mientras decae como \((-0.8)^k\).
+- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
 
 </details>
 

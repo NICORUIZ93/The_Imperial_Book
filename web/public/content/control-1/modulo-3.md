@@ -34,14 +34,6 @@ G(X+Z) &= GX+GZ
 
 ![Diagrama de bloques de un lazo cerrado](/content/figures/control-1/lazo-cerrado.svg)
 
-#### Procedimiento y ejemplo resuelto paso a paso (Reglas para mover bloques)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Reglas para mover bloques**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
 ### Tema 2: Grafos de flujo de señal
 
 **Fundamento teórico:** En **Grafos de flujo de señal**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -53,14 +45,6 @@ Un grafo de flujo representa las mismas ecuaciones que el diagrama, pero sin blo
 - **Lazos que se tocan:** comparten al menos un nodo. Si no comparten ninguno, son **no tocantes**.
 
 **Ejemplo.** Un lazo \(L_1=-G_2H_1\) alrededor de \(G_2\) y un lazo \(L_2=-G_1G_2H_2\) alrededor de toda la cadena comparten el nodo de salida de \(G_2\): se tocan.
-
-#### Procedimiento y ejemplo resuelto paso a paso (Grafos de flujo de señal)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Grafos de flujo de señal**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
 ### Tema 3: Regla de Mason
 
@@ -133,13 +117,15 @@ En el ejemplo resuelto, cambia \(H_2\) por \(3\). Calcula \(T(s)\) y sus polos.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 T &= \frac{2/s}{1+1/s+6/s} = \frac{2}{s+7}
 \end{aligned}
 \]
 
 Polo en \(s=-7\): más rápida que antes (el polo estaba en \(-3\)) y sin sobrepico.
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 

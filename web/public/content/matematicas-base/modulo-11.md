@@ -49,7 +49,9 @@ Despeja \(L\) en la frecuencia de resonancia \(f = \dfrac{1}{2\pi\sqrt{LC}}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\sqrt{LC} = \frac{1}{2\pi f} \implies LC = \frac{1}{4\pi^2 f^2} \implies \mathbf{L = \frac{1}{4\pi^2 f^2 C}}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\sqrt{LC} = \frac{1}{2\pi f} \implies LC = \frac{1}{4\pi^2 f^2} \implies \mathbf{L = \frac{1}{4\pi^2 f^2 C}}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -60,7 +62,9 @@ Resuelve \((2x - 1)^{3/2} = 27\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(2x - 1 = 27^{2/3} = 3^2 = 9 \implies \mathbf{x = 5}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(2x - 1 = 27^{2/3} = 3^2 = 9 \implies \mathbf{x = 5}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -71,7 +75,9 @@ Resuelve \(\sqrt{x + 5} - \sqrt{x} = 1\) (exige aislar un radical antes de eleva
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\sqrt{x+5} = 1 + \sqrt{x} \implies x + 5 = 1 + 2\sqrt{x} + x \implies 4 = 2\sqrt{x} \implies \mathbf{x = 4}\). Comprobación: \(\sqrt{9}-\sqrt{4} = 1\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\sqrt{x+5} = 1 + \sqrt{x} \implies x + 5 = 1 + 2\sqrt{x} + x \implies 4 = 2\sqrt{x} \implies \mathbf{x = 4}\). Comprobación: \(\sqrt{9}-\sqrt{4} = 1\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

@@ -25,14 +25,6 @@ Cuando un MOSFET conmuta una bobina (motor o relé), al apagarse de golpe la bob
 
 ![MOSFET como interruptor de bobina con diodo flyback](/content/figures/circuitos/c22-mosfet-flyback.svg)
 
-#### Procedimiento y ejemplo resuelto paso a paso (Regiones de corte, triodo y saturación e interruptor)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Regiones de corte, triodo y saturación e interruptor**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Regiones de corte, triodo y saturación e interruptor** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -44,7 +36,9 @@ Un NMOS tiene \(V_{th} = 2\,\text{V}\) y \(k_n = 4\,\text{mA/V}^2\). Con \(V_{GS
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_{DS} = 6 \ge V_{GS}-V_{th} = 3\,\text{V}\) (saturación). \(I_D = \frac{1}{2}(4)(5-2)^2 = \mathbf{18\,\text{mA}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(V_{DS} = 6 \ge V_{GS}-V_{th} = 3\,\text{V}\) (saturación). \(I_D = \frac{1}{2}(4)(5-2)^2 = \mathbf{18\,\text{mA}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -57,7 +51,9 @@ Un MOSFET de potencia tiene \(R_{DS(\text{on})} = 0.05\,\Omega\) y conmuta una c
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_{DS} = 6(0.05) = \mathbf{0.3\,\text{V}}\), \(P = 6^2(0.05) = \mathbf{1.8\,\text{W}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(V_{DS} = 6(0.05) = \mathbf{0.3\,\text{V}}\), \(P = 6^2(0.05) = \mathbf{1.8\,\text{W}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -70,7 +66,9 @@ Calcula \(g_m = k_n(V_{GS} - V_{th})\) para el MOSFET del ejercicio 1 en \(V_{GS
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(g_m = 4(5 - 2) = \mathbf{12\,\text{mS}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(g_m = 4(5 - 2) = \mathbf{12\,\text{mS}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -83,7 +81,9 @@ En la figura, si la bobina conduce \(1.5\,\text{A}\) y el MOSFET se abre en \(t=
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por continuidad de \(i_L\), inicialmente circulan \(\mathbf{1.5\,\text{A}}\) hacia arriba a través del diodo flyback regresando a \(+12\,\text{V}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** Por continuidad de \(i_L\), inicialmente circulan \(\mathbf{1.5\,\text{A}}\) hacia arriba a través del diodo flyback regresando a \(+12\,\text{V}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -109,7 +109,9 @@ Con \(g_m = 12\,\text{mS}\) y \(R_D \parallel R_L = 2\,\text{k}\Omega\), calcula
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(A_v = -0.012(2000) = \mathbf{-24}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(A_v = -0.012(2000) = \mathbf{-24}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 

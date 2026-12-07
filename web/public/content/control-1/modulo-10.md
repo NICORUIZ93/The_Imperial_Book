@@ -32,14 +32,6 @@ e_{ss} &= \lim_{t\to\infty}e(t) = \lim_{s\to0}sE(s) = \lim_{s\to0}\frac{sR(s)}{1
 
 **Condición de validez.** Todos los polos de \(sE(s)\) deben estar en el semiplano izquierdo. Si el lazo es inestable, el "error final" no existe: la salida diverge.
 
-#### Procedimiento y ejemplo resuelto paso a paso (Fórmula general del error)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Fórmula general del error**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
 ### Tema 2: Tipo de sistema y constantes
 
 El **tipo** es el número de integradores (polos en \(s=0\)) de \(G(s)\) en lazo abierto. Define el error para cada entrada:
@@ -99,7 +91,9 @@ Clasifica el tipo de \(G(s)=\dfrac{10}{s^2(s+1)}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Tipo 2: hay dos polos en \(s=0\). Tendrá error cero ante escalón y rampa, y error finito ante parábola.
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** Tipo 2: hay dos polos en \(s=0\). Tendrá error cero ante escalón y rampa, y error finito ante parábola.
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 
@@ -110,11 +104,13 @@ Para \(G(s)=\dfrac{100}{(s+2)(s+5)}\), calcula el error ante escalón unitario.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 K_p &= \frac{100}{10}=10, \qquad e_{ss}=\frac{1}{11}=0.0909
 \end{aligned}
 \]
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 
@@ -125,11 +121,13 @@ Para \(G(s)=\dfrac{8}{s(s+2)}\), calcula el error ante rampa unitaria.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 K_v &= \lim_{s\to0}\frac{8}{s+2}=4, \qquad e_{ss}=\frac{1}{4}=0.25
 \end{aligned}
 \]
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 
@@ -140,13 +138,15 @@ K_v &= \lim_{s\to0}\frac{8}{s+2}=4, \qquad e_{ss}=\frac{1}{4}=0.25
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Tipo 0: ante rampa, error infinito. Ante escalón:
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** Tipo 0: ante rampa, error infinito. Ante escalón:
 
 \[
 \begin{aligned}
 K_p &= \frac{10}{2}=5, \qquad e_{ss}=\frac{1}{6}=0.1667
 \end{aligned}
 \]
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 

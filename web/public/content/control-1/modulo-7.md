@@ -41,14 +41,6 @@ G(s) &= \frac{4}{2s+1} \implies K=4, \quad \tau=2\,\text{s}, \quad \text{polo en
 \end{aligned}
 \]
 
-#### Procedimiento y ejemplo resuelto paso a paso (Forma estándar: \(K\) y \(\tau\))
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Forma estándar: \(K\) y \(\tau\)**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
-
 ### Tema 2: Respuestas al escalón, la rampa y el impulso
 
 **Escalón de amplitud \(A\).** \(U(s)=A/s\):
@@ -108,11 +100,13 @@ Escribe \(K\) y \(\tau\) de \(G(s)=\dfrac{10}{5s+1}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 K=10, \qquad \tau=5\,\text{s}, \qquad \text{polo en } s=-0.2
 \end{aligned}
 \]
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 
@@ -123,11 +117,13 @@ K=10, \qquad \tau=5\,\text{s}, \qquad \text{polo en } s=-0.2
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 1-e^{-2} &= 1-0.1353 = 0.8647 = 86.5\%
 \end{aligned}
 \]
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 
@@ -176,11 +172,13 @@ Para el ejemplo, calcula \(y(2.5)\) ante un escalón unitario.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 y(2.5) &= 1-e^{-3(0.5)} = 1-e^{-1.5} = 1-0.2231 = 0.7769
 \end{aligned}
 \]
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 

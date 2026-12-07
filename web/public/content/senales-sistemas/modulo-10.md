@@ -47,7 +47,9 @@ Calcula la Transformada de Fourier de \(x(t) = e^{-3t}u(t)\) y su magnitud en \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(X(j\omega) = \mathbf{\frac{1}{3 + j\omega}}\). En \(\omega=3\): \(\lvert X(j3)\rvert = \frac{1}{\sqrt{18}} = \mathbf{0.2357}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(X(j\omega) = \mathbf{\frac{1}{3 + j\omega}}\). En \(\omega=3\): \(\lvert X(j3)\rvert = \frac{1}{\sqrt{18}} = \mathbf{0.2357}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -60,7 +62,9 @@ Calcula \(X(j\omega)\) para el pulso \(x(t) = 1\) en \([-1, 1]\) y \(0\) fuera.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[X(j\omega) = \int_{-1}^1 e^{-j\omega t}\,dt = \frac{e^{j\omega} - e^{-j\omega}}{j\omega} = \mathbf{\frac{2\operatorname{sen}\omega}{\omega}}\]
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \[X(j\omega) = \int_{-1}^1 e^{-j\omega t}\,dt = \frac{e^{j\omega} - e^{-j\omega}}{j\omega} = \mathbf{\frac{2\operatorname{sen}\omega}{\omega}}\]
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -86,7 +90,9 @@ Una señal \(x(t) = 4 + 6\cos(10t) + 2\cos(500t)\) pasa por un filtro pasa-bajas
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Solo pasan frecuencias \(\le 100\,\text{rad/s}\): \(\mathbf{y(t) = 4 + 6\cos(10t)}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Solo pasan frecuencias \(\le 100\,\text{rad/s}\): \(\mathbf{y(t) = 4 + 6\cos(10t)}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 

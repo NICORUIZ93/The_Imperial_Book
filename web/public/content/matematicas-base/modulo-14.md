@@ -53,7 +53,9 @@ Resuelve \(x^2 + 6x - 7 = 0\) completando el cuadrado.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\((x+3)^2 = 16 \implies \mathbf{x = 1,\; x = -7}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \((x+3)^2 = 16 \implies \mathbf{x = 1,\; x = -7}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -64,7 +66,9 @@ Resuelve \(s^4 - 5s^2 + 4 = 0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Cambio \(u = s^2\): \((u-1)(u-4)=0 \implies \mathbf{s \in \{-2, -1, 1, 2\}}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Cambio \(u = s^2\): \((u-1)(u-4)=0 \implies \mathbf{s \in \{-2, -1, 1, 2\}}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -75,7 +79,9 @@ Cambio \(u = s^2\): \((u-1)(u-4)=0 \implies \mathbf{s \in \{-2, -1, 1, 2\}}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Exigimos \(\Delta = 36 - 4(K + 4) = 0 \implies 4K = 20 \implies \mathbf{K = 5}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Exigimos \(\Delta = 36 - 4(K + 4) = 0 \implies 4K = 20 \implies \mathbf{K = 5}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

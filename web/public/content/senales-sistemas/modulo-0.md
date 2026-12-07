@@ -82,7 +82,9 @@ Calcula la energía total de \(x(t) = 4 e^{-2t} u(t)\) (donde \(u(t)=1\) para \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[E = \int_0^\infty 16 e^{-4t}\,dt = 16\left[-\frac{1}{4}e^{-4t}\right]_0^\infty = \mathbf{4\,\text{J}}\]
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \[E = \int_0^\infty 16 e^{-4t}\,dt = 16\left[-\frac{1}{4}e^{-4t}\right]_0^\infty = \mathbf{4\,\text{J}}\]
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -95,7 +97,9 @@ Calcula la potencia media de \(x(t) = 10\cos(50t + 30^\circ)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-En un periodo, el promedio de \(\cos^2\) es \(1/2\): \(P = \frac{10^2}{2} = \mathbf{50\,\text{W}}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** En un periodo, el promedio de \(\cos^2\) es \(1/2\): \(P = \frac{10^2}{2} = \mathbf{50\,\text{W}}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -108,7 +112,9 @@ Halla la parte par e impar de \(x(t) = e^{-t} u(t)\) para \(t \neq 0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(x_p(t) = \frac{1}{2}e^{-\lvert t\rvert}\), \(x_i(t) = \frac{1}{2}\operatorname{sgn}(t)e^{-\lvert t\rvert}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(x_p(t) = \frac{1}{2}e^{-\lvert t\rvert}\), \(x_i(t) = \frac{1}{2}\operatorname{sgn}(t)e^{-\lvert t\rvert}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -121,7 +127,9 @@ Halla el periodo fundamental de \(x(t) = \cos(2\pi t) + \operatorname{sen}(3\pi 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(T_1 = 1\,\text{s}\), \(T_2 = 2/3\,\text{s}\). El mínimo común múltiplo es \(T = \mathbf{2\,\text{s}}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(T_1 = 1\,\text{s}\), \(T_2 = 2/3\,\text{s}\). El mínimo común múltiplo es \(T = \mathbf{2\,\text{s}}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -134,7 +142,9 @@ Calcula la energía de \(x[n] = (0.5)^n u[n]\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Serie geométrica ([Cálculo, módulo 10](/curso/calculo/10)): \(E = \sum_{n=0}^\infty (0.25)^n = \frac{1}{1 - 0.25} = \mathbf{\frac{4}{3}}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Serie geométrica ([Cálculo, módulo 10](/curso/calculo/10)): \(E = \sum_{n=0}^\infty (0.25)^n = \frac{1}{1 - 0.25} = \mathbf{\frac{4}{3}}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 

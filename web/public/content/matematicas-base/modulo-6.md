@@ -49,7 +49,9 @@ Convierte \(0.00022\,\text{F}\) a \(\mu\text{F}\) y \(1.5\,\text{M}\Omega\) a \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(0.00022 = 220\times 10^{-6}\,\text{F} = \mathbf{220\,\mu\text{F}}\); \(1.5\times 10^6 = \mathbf{1500\,\text{k}\Omega}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(0.00022 = 220\times 10^{-6}\,\text{F} = \mathbf{220\,\mu\text{F}}\); \(1.5\times 10^6 = \mathbf{1500\,\text{k}\Omega}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -60,7 +62,9 @@ Calcula \(f = \dfrac{1}{2\pi (15.9\,\text{k}\Omega)(10\,\text{nF})}\) usando \(\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(RC = 159\times 10^{-6}\,\text{s}\); \(2\pi RC \approx 10^{-3}\,\text{s} \implies f \approx \mathbf{1\,\text{kHz}}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(RC = 159\times 10^{-6}\,\text{s}\); \(2\pi RC \approx 10^{-3}\,\text{s} \implies f \approx \mathbf{1\,\text{kHz}}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

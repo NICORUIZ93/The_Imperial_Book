@@ -84,7 +84,9 @@ LKV en \(s\): \(10 I_L(s) + 0.5[s I_L(s) - 4] = 0 \implies (0.5s + 10)I_L(s) = 2
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Polos en \(\mathbf{s = 0}\) y \(\mathbf{s = -2 \pm j2}\). Por el polo en el origen \(s = 0\), **no es BIBO estable** (un escalón produce una rampa creciente).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Polos en \(\mathbf{s = 0}\) y \(\mathbf{s = -2 \pm j2}\). Por el polo en el origen \(s = 0\), **no es BIBO estable** (un escalón produce una rampa creciente).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 

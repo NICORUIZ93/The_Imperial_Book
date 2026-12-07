@@ -47,7 +47,9 @@ Factoriza \(3x^3 - 27x\) completamente.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(3x(x^2 - 9) = \mathbf{3x(x - 3)(x + 3)}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(3x(x^2 - 9) = \mathbf{3x(x - 3)(x + 3)}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -58,7 +60,9 @@ Factoriza \(4x^2 - 4x - 15\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Producto \(-60\), suma \(-4\) (\(-10\) y \(+6\)): \(\mathbf{(2x + 3)(2x - 5)}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Producto \(-60\), suma \(-4\) (\(-10\) y \(+6\)): \(\mathbf{(2x + 3)(2x - 5)}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -69,7 +73,9 @@ Simplifica \(\dfrac{x^2 - 9}{x^2 + 5x + 6}\) indicando qué valor de \(x\) sigue
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\frac{(x-3)(x+3)}{(x+2)(x+3)} = \mathbf{\frac{x - 3}{x + 2}}\), con \(x \neq -2\) y \(\mathbf{x \neq -3}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\frac{(x-3)(x+3)}{(x+2)(x+3)} = \mathbf{\frac{x - 3}{x + 2}}\), con \(x \neq -2\) y \(\mathbf{x \neq -3}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

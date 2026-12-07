@@ -34,14 +34,6 @@ Si aplicamos la definición (o la regla del producto sobre \(f = q \cdot g\)) a 
 \boxed{\,\frac{d}{dx}\left(\frac{f}{g}\right) = \frac{f' g - f g'}{g^2}\,}
 \]
 
-#### Procedimiento y ejemplo resuelto paso a paso (Regla de la suma, producto y cociente (demostradas))
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Regla de la suma, producto y cociente (demostradas)**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Regla de la suma, producto y cociente (demostradas)** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
-
 ### Tema 2: Regla de la cadena · Intermedio · 30 min
 
 **Fundamento teórico:** Cuando compones dos procesos \(y = f(g(x))\), un cambio \(\Delta x\) provoca primero un cambio \(\Delta u \approx g'(x)\Delta x\) en la función interna, y este a su vez produce \(\Delta y \approx f'(u)\Delta u\). Al multiplicar ambas razones de cambio (\(\frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}\)) obtienes la **regla de la cadena**: derivar de afuera hacia adentro evaluando en lo de adentro.
@@ -52,14 +44,6 @@ Si \(y = f(u)\) y \(u = g(x)\), al cambiar \(x\) en \(\Delta x\), \(u\) cambia e
 \[
 \boxed{\,\frac{d}{dx}\bigl[f(g(x))\bigr] = f'(g(x)) \cdot g'(x)\,}
 \]
-
-#### Procedimiento y ejemplo resuelto paso a paso (Regla de la cadena)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Regla de la cadena**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Regla de la cadena** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 3: Derivadas de e^x y ln x deducidas · Intermedio · 30 min
 
@@ -78,14 +62,6 @@ Para \(y = \ln x\) (\(x > 0\)), sabemos que \(e^y = x\). Derivamos ambos lados r
 \[
 e^y \frac{dy}{dx} = 1 \implies \frac{dy}{dx} = \frac{1}{e^y} = \boxed{\,\frac{1}{x}\,}
 \]
-
-#### Procedimiento y ejemplo resuelto paso a paso (Derivadas de e^x y ln x deducidas)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Derivadas de e^x y ln x deducidas**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Derivadas de e^x y ln x deducidas** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 4: Derivadas de seno y coseno deducidas · Intermedio · 30 min
 
@@ -111,14 +87,6 @@ Si \(i(t) = 2\operatorname{sen}(100\pi t)\,\text{A}\) circula por un inductor de
 
 Cuando \(x\) e \(y\) están ligadas sin despejar (p. ej. \(x^2 + y^2 = 25\)), derivamos término a término respecto a \(x\) recordando que \(y\) es función de \(x\) (regla de la cadena): \(2x + 2y\frac{dy}{dx} = 0 \implies \frac{dy}{dx} = -\frac{x}{y}\). La **segunda derivada** \(f''(x) = \frac{d^2 f}{dx^2}\) es simplemente la derivada de \(f'(x)\).
 
-#### Procedimiento y ejemplo resuelto paso a paso (Derivación implícita y derivadas de orden superior)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Derivación implícita y derivadas de orden superior**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Derivación implícita y derivadas de orden superior** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
-
 ### Tema 6: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -128,7 +96,9 @@ Deriva \(y = x^3 e^x\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[y' = 3x^2 e^x + x^3 e^x = \mathbf{x^2(3 + x)e^x}\]
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \[y' = 3x^2 e^x + x^3 e^x = \mathbf{x^2(3 + x)e^x}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -139,7 +109,9 @@ Deriva \(f(t) = \dfrac{t^2 + 1}{t - 2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[f'(t) = \frac{2t(t-2) - (t^2+1)(1)}{(t-2)^2} = \mathbf{\frac{t^2 - 4t - 1}{(t-2)^2}}\]
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \[f'(t) = \frac{2t(t-2) - (t^2+1)(1)}{(t-2)^2} = \mathbf{\frac{t^2 - 4t - 1}{(t-2)^2}}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -150,7 +122,9 @@ Deriva \(g(t) = e^{-5t}\cos(2t)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[g'(t) = -5e^{-5t}\cos(2t) + e^{-5t}(-2\operatorname{sen}(2t)) = \mathbf{-e^{-5t}\bigl(5\cos 2t + 2\operatorname{sen} 2t\bigr)}\]
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \[g'(t) = -5e^{-5t}\cos(2t) + e^{-5t}(-2\operatorname{sen}(2t)) = \mathbf{-e^{-5t}\bigl(5\cos 2t + 2\operatorname{sen} 2t\bigr)}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -161,7 +135,9 @@ Deriva \(y = \ln(x^2 + 4x + 5)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[y' = \mathbf{\frac{2x + 4}{x^2 + 4x + 5}}\]
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \[y' = \mathbf{\frac{2x + 4}{x^2 + 4x + 5}}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -183,7 +159,9 @@ Halla \(\dfrac{dy}{dx}\) en \(x^2 y + y^3 = 10\) en el punto \((1, 2)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Derivando respecto a \(x\): \(2xy + x^2 y' + 3y^2 y' = 0\). En \((1, 2)\): \(4 + y' + 12y' = 0 \implies 13y' = -4 \implies \mathbf{y' = -\frac{4}{13}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Derivando respecto a \(x\): \(2xy + x^2 y' + 3y^2 y' = 0\). En \((1, 2)\): \(4 + y' + 12y' = 0 \implies 13y' = -4 \implies \mathbf{y' = -\frac{4}{13}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -205,7 +183,9 @@ Usa \(a^x = e^{x\ln a}\) para deducir \(\dfrac{d}{dx}(a^x)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[\frac{d}{dx}(e^{x\ln a}) = e^{x\ln a}\cdot \ln a = \mathbf{a^x \ln a}\]
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \[\frac{d}{dx}(e^{x\ln a}) = e^{x\ln a}\cdot \ln a = \mathbf{a^x \ln a}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 

@@ -13,7 +13,6 @@
 #### Marco teórico y modelo mental
 La probabilidad cuantifica la incertidumbre antes de observar datos; la estadística infiere propiedades de una población a partir de muestras reales.
 
-
 ### Instalación del entorno desde cero (Windows, macOS y Linux)
 - **Windows:** instala Python 3 y `pip install scipy matplotlib` (o usa calculadora científica).
 - **macOS:** `brew install python` y `pip3 install scipy matplotlib`.

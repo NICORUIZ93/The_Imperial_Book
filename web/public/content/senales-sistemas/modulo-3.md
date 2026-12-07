@@ -69,7 +69,9 @@ Calcula \(x(t) * \delta(t - 3)\) si \(x(t) = e^{-2t}u(t)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[\int_{-\infty}^\infty x(\tau)\delta(t - 3 - \tau)\,d\tau = x(t - 3) = \mathbf{e^{-2(t-3)}u(t - 3)}\]
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \[\int_{-\infty}^\infty x(\tau)\delta(t - 3 - \tau)\,d\tau = x(t - 3) = \mathbf{e^{-2(t-3)}u(t - 3)}\]
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -82,8 +84,10 @@ Calcula \(x(t) * \delta(t - 3)\) si \(x(t) = e^{-2t}u(t)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. \(\int_0^\infty e^{-3t}dt = 1/3 < \infty\) (**estable**).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** 1. \(\int_0^\infty e^{-3t}dt = 1/3 < \infty\) (**estable**).
 2. \(\int_0^\infty 1\,dt = \infty\) (**inestable**).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -96,7 +100,9 @@ Calcula \(y(t) = u(t) * e^{-2t}u(t)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Para \(t \ge 0\): \(y(t) = \int_0^t e^{-2\tau}\,d\tau = \mathbf{\frac{1}{2}(1 - e^{-2t})u(t)}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Para \(t \ge 0\): \(y(t) = \int_0^t e^{-2\tau}\,d\tau = \mathbf{\frac{1}{2}(1 - e^{-2t})u(t)}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -109,8 +115,10 @@ Calcula la convolución mostrada en la figura: \(x(t) = u(t) - u(t-1)\) y \(h(t)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- Para \(0 \le t \le 1\): \(\int_0^t e^{-(t-\tau)}d\tau = \mathbf{1 - e^{-t}}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** - Para \(0 \le t \le 1\): \(\int_0^t e^{-(t-\tau)}d\tau = \mathbf{1 - e^{-t}}\).
 - Para \(t > 1\): \(\int_0^1 e^{-(t-\tau)}d\tau = \mathbf{(e - 1)e^{-t}}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -123,7 +131,9 @@ Calcula \(y[n] = x[n] * h[n]\) para \(x[n] = \{1, 2, 1\}\) y \(h[n] = \{1, -1\}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(y[0]=1\), \(y[1]=2-1=1\), \(y[2]=1-2=-1\), \(y[3]=-1 \implies \mathbf{y[n] = \{1, 1, -1, -1\}}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(y[0]=1\), \(y[1]=2-1=1\), \(y[2]=1-2=-1\), \(y[3]=-1 \implies \mathbf{y[n] = \{1, 1, -1, -1\}}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 

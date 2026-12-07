@@ -39,7 +39,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Muestreo, retención ZOH
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(z = e^{-2(0.1)} = e^{-0.2} \approx 0.8187\).
+- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
+- **Desarrollo paso a paso:** \(z = e^{-2(0.1)} = e^{-0.2} \approx 0.8187\).
+- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
 
 </details>
 

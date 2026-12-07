@@ -52,12 +52,14 @@ Para \(m=2\,\text{kg}\), \(b=4\,\text{N·s/m}\), \(k=20\,\text{N/m}\), halla \(\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 \omega_n &= \sqrt{\frac{20}{2}} = 3.162\,\text{rad/s} \\
 \zeta &= \frac{4}{2(2)(3.162)} = 0.316
 \end{aligned}
 \]
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 
@@ -75,14 +77,6 @@ J\ddot\theta+b\dot\theta+k\theta &= \tau(t) \\
 \]
 
 La estructura es idéntica a la traslación: cambian los nombres, no la matemática.
-
-#### Procedimiento y ejemplo resuelto paso a paso (Mecánico de rotación)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Mecánico de rotación**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
 ### Tema 3: Motor DC
 
@@ -260,12 +254,4 @@ G(0) &= \frac{12.5}{7.25} = 1.724\,\text{rad/s per V}
 
 #### Puente a la siguiente unidad
 Continúa ahora con el [Módulo 9](/curso/control-1/9).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Analogías entre dominios)
-
-- **Paso 1 — Reduce al formato estándar del dominio:** En **Analogías entre dominios**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
-- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
-- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
-
-*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 

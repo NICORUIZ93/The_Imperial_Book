@@ -50,7 +50,9 @@ Resuelve \(4(x - 3) - 2(3x + 1) = 5x - 7\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(-2x - 14 = 5x - 7 \implies -7 = 7x \implies \mathbf{x = -1}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(-2x - 14 = 5x - 7 \implies -7 = 7x \implies \mathbf{x = -1}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -61,7 +63,9 @@ Despeja \(T\) de \(R = R_0\bigl[1 + \alpha(T - T_0)\bigr]\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\frac{R}{R_0} - 1 = \alpha(T - T_0) \implies \mathbf{T = T_0 + \frac{R - R_0}{\alpha R_0}}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\frac{R}{R_0} - 1 = \alpha(T - T_0) \implies \mathbf{T = T_0 + \frac{R - R_0}{\alpha R_0}}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -72,7 +76,9 @@ Resuelve \((x + 1)^2 = x^2\) (trampa clásica) y comprueba tu solución sustituy
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Expandiendo: \(x^2 + 2x + 1 = x^2 \implies 2x + 1 = 0 \implies \mathbf{x = -1/2}\). Comprobación: \((1/2)^2 = (-1/2)^2 = 1/4\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Expandiendo: \(x^2 + 2x + 1 = x^2 \implies 2x + 1 = 0 \implies \mathbf{x = -1/2}\). Comprobación: \((1/2)^2 = (-1/2)^2 = 1/4\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

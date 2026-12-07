@@ -30,31 +30,13 @@ En escala de decibeles ([Matemáticas Base, módulo 7](/curso/matematicas-base/7
 
 ![Diagrama de Bode de un filtro pasa-bajas RC](/content/figures/circuitos/c18-bode-rc.svg)
 
-#### Procedimiento y ejemplo resuelto paso a paso (Función de transferencia H(jω) y diagramas de Bode)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Función de transferencia H(jω) y diagramas de Bode**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Función de transferencia H(jω) y diagramas de Bode** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 2: Resonancia RLC, factor de calidad Q y ancho de banda · Integración · 30 min
-
-**Fundamento teórico:** En **Resonancia RLC, factor de calidad Q y ancho de banda**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 En un RLC serie, la reactancia total \(X(\omega) = \omega L - \frac{1}{\omega C}\) se anula exactamente en la **frecuencia de resonancia** \(\omega_0 = \frac{1}{\sqrt{LC}}\), donde la impedancia es puramente resistiva mínima (\(Z = R\)) y la corriente es máxima. El **ancho de banda** \(B = \omega_2 - \omega_1\) (puntos de \(-3\,\text{dB}\) / mitad de potencia) mide la selectividad mediante el **factor de calidad** \(Q\):
 
 \[
 \boxed{\,Q = \frac{\omega_0 L}{R} = \frac{1}{\omega_0 R C}, \qquad B = \frac{R}{L} = \frac{\omega_0}{Q}\,}
 \]
-
-#### Procedimiento y ejemplo resuelto paso a paso (Resonancia RLC, factor de calidad Q y ancho de banda)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Resonancia RLC, factor de calidad Q y ancho de banda**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Resonancia RLC, factor de calidad Q y ancho de banda** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
@@ -67,7 +49,9 @@ Un filtro pasa-bajas RC usa \(R = 10\,\text{k}\Omega\) y \(C = 10\,\text{nF}\). 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\omega_c = \frac{1}{RC} = \frac{1}{10^4 \cdot 10^{-8}} = \mathbf{10\,000\,\text{rad/s}}\), \(f_c = \frac{10\,000}{2\pi} \approx \mathbf{1591.5\,\text{Hz}}\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
+- **Desarrollo paso a paso:** \(\omega_c = \frac{1}{RC} = \frac{1}{10^4 \cdot 10^{-8}} = \mathbf{10\,000\,\text{rad/s}}\), \(f_c = \frac{10\,000}{2\pi} \approx \mathbf{1591.5\,\text{Hz}}\).
+- **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -80,7 +64,9 @@ Para el filtro pasa-bajas de la figura (\(\omega_c = 1000\,\text{rad/s}\)), esti
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Asíntota (1 década arriba): \(\mathbf{-20\,\text{dB}}\). Exacto: \(-20\log_{10}\sqrt{1 + 100} = \mathbf{-20.04\,\text{dB}}\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
+- **Desarrollo paso a paso:** Asíntota (1 década arriba): \(\mathbf{-20\,\text{dB}}\). Exacto: \(-20\log_{10}\sqrt{1 + 100} = \mathbf{-20.04\,\text{dB}}\).
+- **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -119,7 +105,9 @@ Para el circuito del ejercicio 4 (\(\omega_0 = 10\,000, B = 250\,\text{rad/s}\))
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Para \(Q \ge 10\): \(\omega_1 \approx \omega_0 - B/2 = \mathbf{9875\,\text{rad/s}}\), \(\omega_2 \approx \omega_0 + B/2 = \mathbf{10\,125\,\text{rad/s}}\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
+- **Desarrollo paso a paso:** Para \(Q \ge 10\): \(\omega_1 \approx \omega_0 - B/2 = \mathbf{9875\,\text{rad/s}}\), \(\omega_2 \approx \omega_0 + B/2 = \mathbf{10\,125\,\text{rad/s}}\).
+- **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -132,7 +120,9 @@ Si \(H(j\omega) = \dfrac{10}{1 + j(\omega/100)}\), halla la ganancia en baja fre
 <details>
 <summary>Ver solución paso a paso</summary>
 
-En baja frecuencia \(20\log_{10}(10) = \mathbf{20\,\text{dB}}\). Después de \(100\,\text{rad/s}\) cae a \(\mathbf{-20\,\text{dB/déc}}\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
+- **Desarrollo paso a paso:** En baja frecuencia \(20\log_{10}(10) = \mathbf{20\,\text{dB}}\). Después de \(100\,\text{rad/s}\) cae a \(\mathbf{-20\,\text{dB/déc}}\).
+- **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -145,7 +135,9 @@ Plantea \(H(j\omega) = \mathbf{V}_o / \mathbf{V}_i\) para un inductor \(L\) en s
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(H(j\omega) = \frac{R}{R + j\omega L} = \frac{1}{1 + j\omega(L/R)} \implies \mathbf{\omega_c = \frac{R}{L}}\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
+- **Desarrollo paso a paso:** \(H(j\omega) = \frac{R}{R + j\omega L} = \frac{1}{1 + j\omega(L/R)} \implies \mathbf{\omega_c = \frac{R}{L}}\).
+- **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -158,7 +150,9 @@ En el RLC serie del ejercicio 4 (\(Q = 40\)) alimentado con \(10\,\text{V}\) a \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-En resonancia el voltaje en \(C\) y en \(L\) se amplifica \(Q\) veces: \(\lvert\mathbf{V}_C\rvert = Q V_s = 40(10) = \mathbf{400\,\text{V}}\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
+- **Desarrollo paso a paso:** En resonancia el voltaje en \(C\) y en \(L\) se amplifica \(Q\) veces: \(\lvert\mathbf{V}_C\rvert = Q V_s = 40(10) = \mathbf{400\,\text{V}}\).
+- **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
 
 </details>
 

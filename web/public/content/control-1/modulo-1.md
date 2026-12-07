@@ -86,13 +86,15 @@ Obtén \(G(s)\) de \(5\dot y + y = 3u\) e identifica polo y ganancia de continua
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 5sY + Y &= 3U \implies (5s+1)Y = 3U \\
 G(s) &= \frac{3}{5s+1} = \frac{0.6}{s+0.2} \\
 \text{Polo: } &s=-0.2, \qquad G(0)=3
 \end{aligned}
 \]
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 
@@ -103,12 +105,14 @@ Resuelve \(\dot y + 4y = 8\) con \(y(0)=0\) y entrada escalón unitario.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 (s+4)Y &= \frac{8}{s} \implies Y = \frac{8}{s(s+4)} = \frac{2}{s}-\frac{2}{s+4} \\
 y(t) &= 2 - 2e^{-4t} = 2(1-e^{-4t})
 \end{aligned}
 \]
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 

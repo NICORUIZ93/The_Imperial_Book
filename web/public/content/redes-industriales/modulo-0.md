@@ -13,7 +13,6 @@ En una aplicación real de **Orientación**, ¿qué criterio técnico o ecuació
 #### Marco teórico y modelo mental
 En **Orientación y Puerta de Entrada**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Módulo 0 de orientación y diagnóstico sobre TCP/IP, puertos y tramas.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
-
 ### Instalación del entorno desde cero (Windows, macOS y Linux)
 - **Windows:** Python 3 / OpenPLC Editor / simulador SCADA web según el módulo.
 - **macOS:** Python 3 (`brew install python`) y simuladores en navegador/Docker.

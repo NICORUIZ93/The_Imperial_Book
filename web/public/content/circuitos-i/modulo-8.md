@@ -14,8 +14,6 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 ### Tema 1: Principio de superposición paso a paso · Aplicación · 35 min
 
-**Fundamento teórico:** En **Principio de superposición paso a paso**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 #### Problema de apertura
 Un circuito tiene una fuente de \(12\,\text{V}\) y otra de \(2\,\text{A}\) actuando juntas. ¿Cómo hallas el aporte individual de cada una?
 
@@ -43,21 +41,11 @@ Considera el circuito con una fuente de voltaje \(V_s = 12\,\text{V}\), una fuen
 
 ### Tema 2: Transformación de fuentes deducida · Aplicación · 25 min
 
-**Fundamento teórico:** En **Transformación de fuentes deducida**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 Una fuente de voltaje \(V_s\) en serie con \(R\) entrega a cualquier carga externa el voltaje en terminales \(V = V_s - I R \iff I = \frac{V_s}{R} - \frac{V}{R}\). Exactamente la misma relación \(I\text{–}V\) cumple una fuente de corriente \(I_s = V_s/R\) en **paralelo** con la misma \(R\):
 
 \[
 \boxed{\,V_s = I_s R \qquad \text{(misma } R \text{ de serie a paralelo)}\,}
 \]
-
-#### Procedimiento y ejemplo resuelto paso a paso (Transformación de fuentes deducida)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Transformación de fuentes deducida**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Transformación de fuentes deducida** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
@@ -84,7 +72,9 @@ Si en una red lineal puramente resistiva una fuente de \(5\,\text{V}\) produce \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por proporcionalidad lineal: \(V_s = 5 \cdot \frac{14}{2} = \mathbf{35\,\text{V}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** Por proporcionalidad lineal: \(V_s = 5 \cdot \frac{14}{2} = \mathbf{35\,\text{V}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -97,7 +87,9 @@ Convierte la fuente de voltaje \(18\,\text{V}\) en serie con \(6\,\Omega\) en un
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[I_s = \frac{18}{6} = \mathbf{3\,\text{A}} \quad \text{en paralelo con } \mathbf{6\,\Omega}\]
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \[I_s = \frac{18}{6} = \mathbf{3\,\text{A}} \quad \text{en paralelo con } \mathbf{6\,\Omega}\]
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -123,7 +115,9 @@ En un circuito hay \(10\,\text{V}\), \(2\,\text{A}\) y una fuente dependiente \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Nunca se apaga una fuente dependiente** durante la superposición; permanece activa en todos los subcircuitos.
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** **Nunca se apaga una fuente dependiente** durante la superposición; permanece activa en todos los subcircuitos.
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -149,7 +143,9 @@ Una salida lineal cumple \(V_o = 2 V_1 - 3 I_2 + 0.5 V_3\). Si \(V_1 = 4\,\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_o = 2(4) - 3(2) + 0.5(10) = 8 - 6 + 5 = \mathbf{7\,\text{V}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \(V_o = 2(4) - 3(2) + 0.5(10) = 8 - 6 + 5 = \mathbf{7\,\text{V}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 

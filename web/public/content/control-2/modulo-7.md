@@ -37,7 +37,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Observadores de estado y
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**No.** En sistemas lineales, controlador y observador se diseñan por separado.
+- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
+- **Desarrollo paso a paso:** **No.** En sistemas lineales, controlador y observador se diseñan por separado.
+- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
 
 </details>
 

@@ -42,7 +42,9 @@ Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Lineal:** sí, \(t(ax_1 + bx_2) = a(tx_1) + b(tx_2)\). **No es invariante en el tiempo:** si entramos \(x(t-t_0)\) sale \(t\,x(t-t_0) \neq (t-t_0)x(t-t_0)\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** **Lineal:** sí, \(t(ax_1 + bx_2) = a(tx_1) + b(tx_2)\). **No es invariante en el tiempo:** si entramos \(x(t-t_0)\) sale \(t\,x(t-t_0) \neq (t-t_0)x(t-t_0)\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -55,7 +57,9 @@ Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**No:** \((2x)^2 = 4x^2 \neq 2x^2\) (viola homogeneidad).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** **No:** \((2x)^2 = 4x^2 \neq 2x^2\) (viola homogeneidad).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -68,7 +72,9 @@ Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(x(t+1)\) requiere el valor futuro en \(t+1\) (**no causal**). El integrador solo integra hasta \(t\) (**causal**).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(x(t+1)\) requiere el valor futuro en \(t+1\) (**no causal**). El integrador solo integra hasta \(t\) (**causal**).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -81,7 +87,9 @@ Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**No:** ante la entrada acotada \(x(t) = u(t)\) (\(\le 1\)), la salida \(y(t) = t\,u(t) \to \infty\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** **No:** ante la entrada acotada \(x(t) = u(t)\) (\(\le 1\)), la salida \(y(t) = t\,u(t) \to \infty\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -94,7 +102,9 @@ Analiza linealidad, invarianza, causalidad y estabilidad BIBO de \(y(t) = 3x(t -
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Es **lineal**, **invariante en el tiempo**, **causal** y **BIBO estable** (pues \(\int_0^\infty e^{-\tau}d\tau = 1 < \infty\)).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Es **lineal**, **invariante en el tiempo**, **causal** y **BIBO estable** (pues \(\int_0^\infty e^{-\tau}d\tau = 1 < \infty\)).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 

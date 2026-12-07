@@ -52,7 +52,9 @@ Convierte \(z_1 = 4 + j3\) y \(z_2 = -3 + j3\) (figura) a forma polar.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(z_1 = \mathbf{5\angle 36.87^\circ}\), \(z_2 = \mathbf{4.243\angle 135^\circ}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(z_1 = \mathbf{5\angle 36.87^\circ}\), \(z_2 = \mathbf{4.243\angle 135^\circ}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -63,7 +65,9 @@ Calcula \((1 + j)^8\) pasando primero a forma polar.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(1+j = \sqrt{2}\angle 45^\circ \implies (\sqrt{2})^8 \angle (8\cdot 45^\circ) = 16\angle 360^\circ = \mathbf{16}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(1+j = \sqrt{2}\angle 45^\circ \implies (\sqrt{2})^8 \angle (8\cdot 45^\circ) = 16\angle 360^\circ = \mathbf{16}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

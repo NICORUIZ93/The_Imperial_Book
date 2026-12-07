@@ -27,14 +27,6 @@ Dividimos \([a, b]\) en \(n\) subintervalos de ancho \(\Delta x = \frac{b-a}{n}\
 \boxed{\,\int_a^b f(x)\,dx = \lim_{n \to \infty} \sum_{k=1}^n f(x_k)\,\Delta x\,}
 \]
 
-#### Procedimiento y ejemplo resuelto paso a paso (Área bajo la curva y sumas de Riemann)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Área bajo la curva y sumas de Riemann**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Área bajo la curva y sumas de Riemann** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
-
 ### Tema 2: Teorema Fundamental del Cálculo (justificado) · Intermedio · 35 min
 
 **Fundamento teórico:** El Teorema Fundamental del Cálculo (TFC) unifica las dos ramas del cálculo: (1) la tasa a la que crece el área acumulada \(A(x) = \int_a^x f(t)\,dt\) es exactamente la altura actual \(f(x)\); (2) la acumulación neta \(\int_a^b f(x)\,dx\) equivale al cambio neto de cualquier antiderivada \(F(b)-F(a)\), evitando calcular límites de sumas infinitas.
@@ -45,14 +37,6 @@ Define la función área acumulada \(A(x) = \int_a^x f(t)\,dt\). Cuando \(x\) au
 \[
 \boxed{\,\int_a^b f(x)\,dx = F(b) - F(a)\,}
 \]
-
-#### Procedimiento y ejemplo resuelto paso a paso (Teorema Fundamental del Cálculo (justificado))
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Teorema Fundamental del Cálculo (justificado)**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Teorema Fundamental del Cálculo (justificado)** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 3: Área entre curvas, valor medio y valor eficaz (RMS) deducidos · Intermedio · 35 min
 
@@ -74,14 +58,6 @@ Sacando raíz cuadrada a ambos lados:
 \boxed{\,V_{\text{rms}} = \frac{V_m}{\sqrt{2}} \approx 0.707\,V_m\,}
 \]
 
-#### Procedimiento y ejemplo resuelto paso a paso (Área entre curvas, valor medio y valor eficaz (RMS) deducidos)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Área entre curvas, valor medio y valor eficaz (RMS) deducidos**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Área entre curvas, valor medio y valor eficaz (RMS) deducidos** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
-
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -91,7 +67,9 @@ Calcula \(\int_1^3 (3x^2 - 2x + 1)\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\bigl[x^3 - x^2 + x\bigr]_1^3 = (27 - 9 + 3) - (1 - 1 + 1) = 21 - 1 = \mathbf{20}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(\bigl[x^3 - x^2 + x\bigr]_1^3 = (27 - 9 + 3) - (1 - 1 + 1) = 21 - 1 = \mathbf{20}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -102,7 +80,9 @@ Calcula \(\int_0^2 4e^{-0.5 t}\,dt\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\bigl[-8e^{-0.5t}\bigr]_0^2 = -8e^{-1} - (-8) = \mathbf{8(1 - e^{-1}) \approx 5.057}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(\bigl[-8e^{-0.5t}\bigr]_0^2 = -8e^{-1} - (-8) = \mathbf{8(1 - e^{-1}) \approx 5.057}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -113,7 +93,9 @@ Halla el valor medio de \(f(x) = x^2\) en \([0, 3]\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(f_{\text{med}} = \frac{1}{3-0}\int_0^3 x^2\,dx = \frac{1}{3}\bigl[\frac{x^3}{3}\bigr]_0^3 = \mathbf{3}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(f_{\text{med}} = \frac{1}{3-0}\int_0^3 x^2\,dx = \frac{1}{3}\bigl[\frac{x^3}{3}\bigr]_0^3 = \mathbf{3}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -124,7 +106,9 @@ Calcula el área encerrada entre \(y = x\) e \(y = x^2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Cortes en \(x=0\) y \(x=1\). \(A = \int_0^1 (x - x^2)\,dx = \bigl[\frac{x^2}{2} - \frac{x^3}{3}\bigr]_0^1 = \mathbf{\frac{1}{6}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Cortes en \(x=0\) y \(x=1\). \(A = \int_0^1 (x - x^2)\,dx = \bigl[\frac{x^2}{2} - \frac{x^3}{3}\bigr]_0^1 = \mathbf{\frac{1}{6}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -135,7 +119,9 @@ Si la potencia instantánea es \(p(t) = 10\operatorname{sen}(\pi t)\,\text{W}\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(E = \bigl[-\frac{10}{\pi}\cos(\pi t)\bigr]_0^1 = -\frac{10}{\pi}(-1 - 1) = \mathbf{\frac{20}{\pi} \approx 6.366\,\text{J}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(E = \bigl[-\frac{10}{\pi}\cos(\pi t)\bigr]_0^1 = -\frac{10}{\pi}(-1 - 1) = \mathbf{\frac{20}{\pi} \approx 6.366\,\text{J}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -146,7 +132,9 @@ Calcula \(\dfrac{d}{dx}\int_2^x \sqrt{t^3 + 1}\,dt\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por el Teorema Fundamental del Cálculo parte 1: \(\mathbf{\sqrt{x^3 + 1}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Por el Teorema Fundamental del Cálculo parte 1: \(\mathbf{\sqrt{x^3 + 1}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -157,7 +145,9 @@ Calcula el valor RMS de una señal que vale \(10\,\text{V}\) durante \(0 \le t <
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[V_{\text{rms}} = \sqrt{\frac{1}{8}\int_0^2 10^2\,dt} = \sqrt{\frac{200}{8}} = \sqrt{25} = \mathbf{5\,\text{V}}\]
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \[V_{\text{rms}} = \sqrt{\frac{1}{8}\int_0^2 10^2\,dt} = \sqrt{\frac{200}{8}} = \sqrt{25} = \mathbf{5\,\text{V}}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 

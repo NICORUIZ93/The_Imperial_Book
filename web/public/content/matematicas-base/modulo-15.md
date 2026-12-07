@@ -50,7 +50,9 @@ Resuelve \(s^2 + 4s + 13 = 0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\((s+2)^2 = -9 \implies \mathbf{s = -2 \pm j3}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \((s+2)^2 = -9 \implies \mathbf{s = -2 \pm j3}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -61,7 +63,9 @@ Divide multiplicando por el conjugado: \(\dfrac{10 + j5}{3 - j4}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\frac{(10+j5)(3+j4)}{9 + 16} = \frac{10 + j55}{25} = \mathbf{0.4 + j2.2}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\frac{(10+j5)(3+j4)}{9 + 16} = \frac{10 + j55}{25} = \mathbf{0.4 + j2.2}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -72,7 +76,9 @@ Construye una ecuación cuadrática con coeficientes reales una de cuyas raíces
 <details>
 <summary>Ver solución paso a paso</summary>
 
-La otra raíz debe ser su conjugada \(-3 - j4\). \((s + 3 - j4)(s + 3 + j4) = (s+3)^2 + 16 = \mathbf{s^2 + 6s + 25 = 0}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** La otra raíz debe ser su conjugada \(-3 - j4\). \((s + 3 - j4)(s + 3 + j4) = (s+3)^2 + 16 = \mathbf{s^2 + 6s + 25 = 0}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

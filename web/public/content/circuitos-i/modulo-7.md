@@ -14,8 +14,6 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 ### Tema 1: Corrientes de malla y método paso a paso · Aplicación · 35 min
 
-**Fundamento teórico:** En **Corrientes de malla y método paso a paso**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 #### Problema de apertura
 En un circuito plano de dos ventanas alimentado por fuentes de voltaje, ¿cómo reduces las incógnitas a las corrientes de cada malla?
 
@@ -35,33 +33,13 @@ Sea una fuente \(V_s = 20\,\text{V}\) en serie con \(R_1 = 4\,\Omega\) y en para
 
 ### Tema 2: Mallas con fuentes de corriente: supermalla · Aplicación · 30 min
 
-**Fundamento teórico:** En **Mallas con fuentes de corriente: supermalla**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 Si una fuente de corriente \(I_s\) está en la rama **exterior** de una malla, fija directamente esa corriente de malla. Si está **compartida** entre dos mallas 1 y 2:
 1. Escribimos la restricción \(I_2 - I_1 = I_s\) (según la flecha).
 2. Excluimos esa rama y aplicamos **LKV al contorno exterior (supermalla)** que rodea ambas mallas.
 
-#### Procedimiento y ejemplo resuelto paso a paso (Mallas con fuentes de corriente: supermalla)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Mallas con fuentes de corriente: supermalla**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Mallas con fuentes de corriente: supermalla** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 3: Nodos o mallas: cómo elegir · Básico · 15 min
 
-**Fundamento teórico:** En **Nodos o mallas: cómo elegir**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 Elige el método que produzca **menos ecuaciones** (el número de nodos esenciales menos 1 frente al número de mallas), o el que tenga fuentes que ya fijen variables directamente (fuentes de voltaje a tierra favorecen nodos; fuentes de corriente exteriores favorecen mallas).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Nodos o mallas: cómo elegir)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Nodos o mallas: cómo elegir**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Nodos o mallas: cómo elegir** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
@@ -89,7 +67,9 @@ Para el ejercicio 1, halla la corriente real que baja por la resistencia central
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(I_{4\Omega} = I_1 - I_2 = \frac{40 - 5}{11} = \mathbf{\frac{35}{11} \approx 3.182\,\text{A}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \(I_{4\Omega} = I_1 - I_2 = \frac{40 - 5}{11} = \mathbf{\frac{35}{11} \approx 3.182\,\text{A}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -102,7 +82,9 @@ La malla 1 tiene \(10\,\text{V}\) y \(2\,\Omega\) más \(4\,\Omega\) compartida 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(I_2 = -3\,\text{A}\) directamente. Malla 1: \(6I_1 - 4(-3) = 10 \implies 6I_1 = -2 \implies \mathbf{I_1 = -1/3\,\text{A}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \(I_2 = -3\,\text{A}\) directamente. Malla 1: \(6I_1 - 4(-3) = 10 \implies 6I_1 = -2 \implies \mathbf{I_1 = -1/3\,\text{A}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -141,7 +123,9 @@ Un circuito tiene 2 nodos no de referencia y 4 mallas independientes. ¿Qué mé
 <details>
 <summary>Ver solución paso a paso</summary>
 
-**Análisis nodal** genera solo 2 ecuaciones frente a 4 de mallas.
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** **Análisis nodal** genera solo 2 ecuaciones frente a 4 de mallas.
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 

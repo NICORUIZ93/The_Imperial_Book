@@ -77,7 +77,12 @@ En el amplificador inversor de la figura, \(R_1 = 2\,\text{k}\Omega\), \(R_f = 1
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[V_o = -\frac{R_f}{R_1}V_i = -\frac{10}{2}(1.5) = \mathbf{-7.5\,\text{V}}\]
+- **Mapa de la pregunta:** Te dan \(R_1 = 2\,\text{k}\Omega\), \(R_f = 10\,\text{k}\Omega\) y \(V_i = 1.5\,\text{V}\) en el pin inversor; te piden \(V_o\).
+- **Regla aplicada y por qué:** Con realimentación negativa y \(v_+\) a tierra, \(v_- = v_+ = 0\,\text{V}\) (*tierra virtual*) e \(i_- = 0\) (no entra corriente al op-amp).
+- **Paso 1 (LKC en \(v_-\)):** Toda la corriente que entra por \(R_1\) debe seguir por \(R_f\): \(\frac{V_i - 0}{R_1} + \frac{V_o - 0}{R_f} = 0\).
+- **Paso 2 (Despeje):**
+  \[V_o = -\frac{R_f}{R_1}V_i = -\frac{10\,\text{k}\Omega}{2\,\text{k}\Omega}(1.5\,\text{V}) = \mathbf{-7.5\,\text{V}}\]
+- **Comprobación:** La corriente por \(R_1\) es \(1.5 / 2\,\text{k} = 0.75\,\text{mA}\); por \(R_f\) es \((0 - (-7.5))/10\,\text{k} = 0.75\,\text{mA}\). Coinciden (LKC verificada) y \(|-7.5| < 12\,\text{V}\) (no satura).
 
 </details>
 
@@ -90,7 +95,12 @@ Un amplificador no inversor recibe \(V_i = 0.8\,\text{V}\) en su entrada \(+\) y
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[V_o = \left(1 + \frac{R_f}{R_1}\right)V_i = \left(1 + \frac{9}{1}\right)(0.8) = \mathbf{8\,\text{V}}\]
+- **Mapa de la pregunta:** Te dan \(V_i = 0.8\,\text{V}\) en \(v_+\), \(R_1 = 1\,\text{k}\Omega\) a tierra y \(R_f = 9\,\text{k}\Omega\) en realimentación; te piden \(V_o\).
+- **Regla aplicada y por qué:** Como \(v_- = v_+ = V_i\) e \(i_- = 0\), \(R_1\) y \(R_f\) forman un divisor de tensión puro desde \(V_o\) hasta tierra.
+- **Paso 1 (Divisor en \(v_-\)):** \(v_- = V_o \frac{R_1}{R_1 + R_f} = V_i\).
+- **Paso 2 (Despeje):**
+  \[V_o = \left(1 + \frac{R_f}{R_1}\right)V_i = \left(1 + \frac{9\,\text{k}\Omega}{1\,\text{k}\Omega}\right)(0.8\,\text{V}) = \mathbf{8\,\text{V}}\]
+- **Comprobación:** El divisor da \(8\,\text{V} \cdot \frac{1}{1+9} = 0.8\,\text{V} = v_+\). Correcto.
 
 </details>
 
@@ -103,7 +113,10 @@ Si conectas la salida directamente a la entrada inversora (\(R_f = 0, R_1 = \inf
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Como \(v_- = v_+\) y \(v_- = V_o\), entonces \(\mathbf{V_o = 3.3\,\text{V}}\) (aisla impedancias sin cargar la fuente).
+- **Mapa de la pregunta:** Realimentación directa (\(V_o\) unido a \(v_-\)) con \(v_+ = 3.3\,\text{V}\); te piden \(V_o\).
+- **Regla aplicada y por qué:** Al tener realimentación negativa directa sin resistencias, \(v_- = v_+\) obliga a la salida a copiar exactamente la entrada (\(A_v = 1\)), mientras \(i_+ = 0\) evita cargar la fuente.
+- **Resultado:** \(V_o = v_- = v_+ = \mathbf{3.3\,\text{V}}\).
+- **Comprobación:** Si \(V_o\) intentara bajar a \(3.2\,\text{V}\), \(v_+ - v_- = +0.1\,\text{V}\) multiplicado por \(A \sim 10^5\) empujaría de inmediato la salida hacia arriba hasta equilibrar en \(3.3\,\text{V}\).
 
 </details>
 
@@ -116,7 +129,11 @@ Dos entradas \(V_1 = 2\,\text{V}\) (por \(10\,\text{k}\Omega\)) y \(V_2 = -1\,\t
 <details>
 <summary>Ver solución paso a paso</summary>
 
-LKC en el nodo virtual \(v_- = 0\): \(\frac{2}{10\,\text{k}} + \frac{-1}{5\,\text{k}} + \frac{V_o}{20\,\text{k}} = 0 \implies 0.2 - 0.2 + \frac{V_o}{20} = 0 \implies \mathbf{V_o = 0\,\text{V}}\).
+- **Mapa de la pregunta:** Dos fuentes \(V_1 = 2\,\text{V}\) (\(R_1 = 10\,\text{k}\Omega\)) y \(V_2 = -1\,\text{V}\) (\(R_2 = 5\,\text{k}\Omega\)) entran a \(v_-\), con \(v_+ = 0\) y \(R_f = 20\,\text{k}\Omega\); piden \(V_o\).
+- **Regla aplicada y por qué:** Por tierra virtual \(v_- = 0\,\text{V}\), las dos ramas de entrada no se interfieren entre sí y sus corrientes se suman en el nodo \(v_-\) hacia \(R_f\).
+- **Paso 1 (LKC en \(v_- = 0\)):** \(\frac{2 - 0}{10\,\text{k}} + \frac{-1 - 0}{5\,\text{k}} + \frac{V_o - 0}{20\,\text{k}} = 0\).
+- **Paso 2 (Cálculo):** \(0.2\,\text{mA} - 0.2\,\text{mA} + \frac{V_o}{20\,\text{k}} = 0 \implies \mathbf{V_o = 0\,\text{V}}\).
+- **Comprobación:** \(V_1\) empuja \(0.2\,\text{mA}\) hacia el nodo y \(V_2\) extrae \(0.2\,\text{mA}\); la corriente neta por \(R_f\) es cero, luego \(V_o = 0\,\text{V}\).
 
 </details>
 
@@ -129,7 +146,11 @@ Un op-amp alimentado con \(\pm 12\,\text{V}\) tiene ganancia \(-15\) y recibe \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Idealmente sería \(-15(1.2) = -18\,\text{V}\), pero no puede superar la alimentación: **satura en \(-12\,\text{V}\)**.
+- **Mapa de la pregunta:** Alimentación \(\pm 12\,\text{V}\), ganancia \(-15\) (\(R_1=1\,\text{k}\Omega, R_f=15\,\text{k}\Omega\)) y entrada \(V_i = 1.2\,\text{V}\); piden la salida real.
+- **Regla aplicada y por qué:** Un op-amp no puede entregar más tensión que sus rieles de alimentación DC (\(-V_{EE} \le V_o \le +V_{CC}\)).
+- **Paso 1 (Cálculo lineal tentativo):** \(V_{o,\text{ideal}} = -15(1.2\,\text{V}) = -18\,\text{V}\).
+- **Paso 2 (Chequeo de saturación):** Como \(-18\,\text{V} < -12\,\text{V}\), la etapa de salida choca contra el riel negativo: **satura en \(\mathbf{-12\,\text{V}}\)**.
+- **Comprobación:** Al saturar, ya no se cumple \(v_+ = v_-\): \(v_- = V_i \frac{15}{16} + (-12)\frac{1}{16} = 0.375\,\text{V} \neq 0\).
 
 </details>
 
@@ -142,7 +163,11 @@ En un amplificador diferencial con las cuatro resistencias iguales \(R = 10\,\te
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[V_o = V_2 - V_1 = 5.0 - 3.2 = \mathbf{1.8\,\text{V}}\]
+- **Mapa de la pregunta:** Cuatro resistencias iguales \(R = 10\,\text{k}\Omega\), \(V_1 = 3.2\,\text{V}\) en la rama inversora y \(V_2 = 5.0\,\text{V}\) en la no inversora; piden \(V_o\).
+- **Regla aplicada y por qué:** Por linealidad (superposición) o LKC en \(v_+\) y \(v_-\) con \(v_+ = v_-\), cuando todas las resistencias son iguales el circuito resta exactamente las dos entradas.
+- **Paso 1 (Tensión en \(v_+\)):** Divisor de tensión con \(i_+ = 0\): \(v_+ = V_2 \frac{10\,\text{k}}{10\,\text{k}+10\,\text{k}} = \frac{5.0}{2} = 2.5\,\text{V}\).
+- **Paso 2 (LKC en \(v_- = 2.5\,\text{V}\)):** \(\frac{3.2 - 2.5}{10\,\text{k}} + \frac{V_o - 2.5}{10\,\text{k}} = 0 \implies V_o = 2(2.5) - 3.2 = \mathbf{1.8\,\text{V}}\).
+- **Comprobación:** Con fórmula directa \(V_o = V_2 - V_1 = 5.0 - 3.2 = 1.8\,\text{V}\). Coincide.
 
 </details>
 
@@ -155,7 +180,11 @@ Una primera etapa inversora (\(R_1 = 2\,\text{k}\Omega, R_f = 6\,\text{k}\Omega\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_{o1} = -3(0.5) = -1.5\,\text{V}\). \(V_o = (1 + 4/1)(-1.5) = \mathbf{-7.5\,\text{V}}\).
+- **Mapa de la pregunta:** Etapa 1 inversora (\(R_1=2\,\text{k}\Omega, R_f=6\,\text{k}\Omega\), \(V_i=0.5\,\text{V}\)) conectada a Etapa 2 no inversora (\(R_a=1\,\text{k}\Omega, R_b=4\,\text{k}\Omega\)); piden \(V_o\).
+- **Regla aplicada y por qué:** Como la etapa 2 tiene entrada por \(v_+\) con \(i_+ = 0\), **no carga** a la salida de la etapa 1; por ello las ganancias se multiplican sin atenuación.
+- **Paso 1 (Salida de etapa 1):** \(V_{o1} = -\frac{6\,\text{k}}{2\,\text{k}}(0.5\,\text{V}) = -3(0.5) = -1.5\,\text{V}\).
+- **Paso 2 (Salida de etapa 2):** \(V_o = \left(1 + \frac{4\,\text{k}}{1\,\text{k}}\right)(-1.5\,\text{V}) = 5(-1.5) = \mathbf{-7.5\,\text{V}}\).
+- **Comprobación:** Ganancia total \((-3)(+5) = -15\); \(-15(0.5\,\text{V}) = -7.5\,\text{V}\).
 
 </details>
 
@@ -168,7 +197,12 @@ En el circuito inversor con \(V_i = 2\,\text{V}, R_1 = 4\,\text{k}\Omega, R_f = 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_o = -3(2) = -6\,\text{V}\). Corriente desde \(v_-=0\) hacia salida: \(0.5\,\text{mA}\). Corriente hacia carga \(R_L\): \(6/3\,\text{k} = 2\,\text{mA}\). El op-amp absorbe \(I_o = 0.5 + 2 = \mathbf{2.5\,\text{mA}}\).
+- **Mapa de la pregunta:** Inversor con \(V_i = 2\,\text{V}\), \(R_1 = 4\,\text{k}\Omega\), \(R_f = 12\,\text{k}\Omega\) y carga \(R_L = 3\,\text{k}\Omega\) a tierra; piden \(V_o\) y la corriente del pin de salida \(I_o\).
+- **Regla aplicada y por qué:** \(V_o\) depende solo de \(R_f/R_1\) (porque \(R_L\) está conectada a la salida de baja impedancia), pero la corriente \(I_o\) del pin de salida debe satisfacer LKC sumando la corriente de realimentación y la de la carga.
+- **Paso 1 (Voltaje de salida):** \(V_o = -\frac{12\,\text{k}}{4\,\text{k}}(2\,\text{V}) = \mathbf{-6\,\text{V}}\).
+- **Paso 2 (Corriente por \(R_1\) y \(R_f\)):** Desde \(v_- = 0\,\text{V}\) hacia \(V_o = -6\,\text{V}\): \(I_f = \frac{0 - (-6)}{12\,\text{k}} = 0.5\,\text{mA}\) (entra al nodo de salida).
+- **Paso 3 (Corriente por \(R_L\) y LKC en salida):** Desde tierra (\(0\,\text{V}\)) hacia \(V_o = -6\,\text{V}\): \(I_L = \frac{0 - (-6)}{3\,\text{k}} = 2.0\,\text{mA}\). El pin de salida del op-amp **absorbe** \(I_o = 0.5 + 2.0 = \mathbf{2.5\,\text{mA}}\).
+- **Comprobación:** \(I_1 = 2 / 4\,\text{k} = 0.5\,\text{mA} = I_f\), y la suma de corrientes hacia \(V_o\) entra al op-amp porque \(V_o\) es negativo respecto a tierra.
 
 </details>
 

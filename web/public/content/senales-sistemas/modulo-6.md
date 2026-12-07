@@ -53,8 +53,10 @@ Calcula \(\mathcal{L}\{e^{-3t}\cos(4t)\}\) y \(\mathcal{L}\{t^2 e^{-2t}\}\) usan
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1. \(\mathbf{\frac{s + 3}{(s + 3)^2 + 16}}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** 1. \(\mathbf{\frac{s + 3}{(s + 3)^2 + 16}}\).
 2. Como \(\mathcal{L}\{t^2\} = 2/s^3\): \(\mathbf{\frac{2}{(s + 2)^3}}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -67,7 +69,9 @@ Calcula \(\mathcal{L}\{5(t - 3)u(t - 3)\}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(T = 3\) y \(f(t) = 5t\): \(\mathbf{\frac{5 e^{-3s}}{s^2}}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Con \(T = 3\) y \(f(t) = 5t\): \(\mathbf{\frac{5 e^{-3s}}{s^2}}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -94,7 +98,9 @@ Polos de \(sY(s)\) en \(-1, -5\) (todos estables):
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Porque tiene polos en \(s = \pm j2\) (sobre el eje imaginario): \(\cos\)/\(\operatorname{sen}(2t)\) oscila y no tiene límite en \(t\to\infty\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Porque tiene polos en \(s = \pm j2\) (sobre el eje imaginario): \(\cos\)/\(\operatorname{sen}(2t)\) oscila y no tiene límite en \(t\to\infty\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -107,7 +113,9 @@ Transforma la EDO \(y'' + 5y' + 6y = 12u(t)\) con \(y(0^-) = 1, y'(0^-) = 2\) al
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\([s^2 Y - s - 2] + 5[sY - 1] + 6Y = \frac{12}{s} \implies (s^2+5s+6)Y(s) = s + 7 + \frac{12}{s} \implies \mathbf{Y(s) = \frac{s^2 + 7s + 12}{s(s+2)(s+3)}}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \([s^2 Y - s - 2] + 5[sY - 1] + 6Y = \frac{12}{s} \implies (s^2+5s+6)Y(s) = s + 7 + \frac{12}{s} \implies \mathbf{Y(s) = \frac{s^2 + 7s + 12}{s(s+2)(s+3)}}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 

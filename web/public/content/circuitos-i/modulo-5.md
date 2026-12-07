@@ -13,8 +13,6 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 ### Tema 1: Ley de corrientes (LKC) desde la conservación de la carga · Básico · 25 min
 
-**Fundamento teórico:** En **Ley de corrientes (LKC) desde la conservación de la carga**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 #### Problema de apertura
 Un circuito tiene dos fuentes en lazos distintos y no puede reducirse a serie ni paralelo. ¿Qué dos leyes físicas garantizan resolver cualquier red?
 
@@ -38,37 +36,17 @@ En un circuito con nodo de referencia en tierra (\(0\,\text{V}\)), nodo \(V_1\) 
 
 ### Tema 2: Ley de voltajes (LKV) desde la conservación de la energía · Básico · 25 min
 
-**Fundamento teórico:** En **Ley de voltajes (LKV) desde la conservación de la energía**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 El voltaje es energía por unidad de carga. Si una carga da una vuelta completa por cualquier lazo cerrado y regresa al mismo punto de partida, el cambio neto de energía potencial eléctrica es cero:
 
 \[
 \boxed{\,\sum_{\text{lazo}} v_k = 0\,}
 \]
 
-#### Procedimiento y ejemplo resuelto paso a paso (Ley de voltajes (LKV) desde la conservación de la energía)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ley de voltajes (LKV) desde la conservación de la energía**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Ley de voltajes (LKV) desde la conservación de la energía** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 3: Aplicar LKC y LKV con signos sin errores · Básico · 30 min
-
-**Fundamento teórico:** En **Aplicar LKC y LKV con signos sin errores**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 **Regla infalible para LKV:** elige un sentido de recorrido (horario). Si al atravesar un elemento pasas de **\(-\) a \(+\)** (subida de potencial), anota **\(+v\)**; si pasas de **\(+\) a \(-\)** (caída de potencial), anota **\(-v\)**.
 
 ![Circuito de dos lazos para aplicar LKC y LKV](/content/figures/circuitos/c04-kirchhoff.svg)
-
-#### Procedimiento y ejemplo resuelto paso a paso (Aplicar LKC y LKV con signos sin errores)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Aplicar LKC y LKV con signos sin errores**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Aplicar LKC y LKV con signos sin errores** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
@@ -81,7 +59,9 @@ En el nodo \(A\), entra \(I_1 = 5\,\text{A}\) desde la izquierda y salen \(I_2 =
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por LKC (\(\sum I_{\text{entran}} = \sum I_{\text{salen}}\)): \(5 = 2 + I_3 \implies \mathbf{I_3 = 3\,\text{A}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** Por LKC (\(\sum I_{\text{entran}} = \sum I_{\text{salen}}\)): \(5 = 2 + I_3 \implies \mathbf{I_3 = 3\,\text{A}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -94,7 +74,9 @@ Recorriendo el lazo en sentido horario: fuente \(12\,\text{V}\) (de \(-\) a \(+\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-LKV: \(+12 - 4 - V_2 - 3 = 0 \implies \mathbf{V_2 = 5\,\text{V}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** LKV: \(+12 - 4 - V_2 - 3 = 0 \implies \mathbf{V_2 = 5\,\text{V}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -107,7 +89,9 @@ Al nodo \(A\) entran \(3\,\text{A}\) y \(I_x\), y salen \(4\,\text{A}\) y \(1.5\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(3 + I_x = 4 + 1.5 \implies \mathbf{I_x = 2.5\,\text{A}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \(3 + I_x = 4 + 1.5 \implies \mathbf{I_x = 2.5\,\text{A}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -133,7 +117,9 @@ En el lazo, una fuente de \(10\,\text{V}\) alimenta \(2\,\Omega\), \(3\,\Omega\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_x = 2I\). LKV: \(10 - 2I - 3I - 2(2I) = 0 \implies 9I = 10 \implies \mathbf{I = \frac{10}{9}\,\text{A} \approx 1.11\,\text{A}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \(V_x = 2I\). LKV: \(10 - 2I - 3I - 2(2I) = 0 \implies 9I = 10 \implies \mathbf{I = \frac{10}{9}\,\text{A} \approx 1.11\,\text{A}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -146,7 +132,9 @@ En el circuito abierto a la derecha, usa LKV en la trayectoria cerrada izquierda
 <details>
 <summary>Ver solución paso a paso</summary>
 
-En la malla cerrada izquierda: \(I = 12/(4+8) = 1\,\text{A}\). \(V_{ab} = 8(1) = \mathbf{8\,\text{V}}\) (por la rama de \(2\,\Omega\) no circula corriente).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** En la malla cerrada izquierda: \(I = 12/(4+8) = 1\,\text{A}\). \(V_{ab} = 8(1) = \mathbf{8\,\text{V}}\) (por la rama de \(2\,\Omega\) no circula corriente).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -159,7 +147,9 @@ Si la fuente derecha de la figura se invierte (ahora \(-4\,\text{V}\) respecto a
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\frac{12 - V_A}{2} = \frac{V_A}{4} + \frac{V_A - (-4)}{2} \implies 24 - 2V_A = V_A + 2V_A + 8 \implies 5V_A = 16 \implies \mathbf{V_A = 3.2\,\text{V}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \(\frac{12 - V_A}{2} = \frac{V_A}{4} + \frac{V_A - (-4)}{2} \implies 24 - 2V_A = V_A + 2V_A + 8 \implies 5V_A = 16 \implies \mathbf{V_A = 3.2\,\text{V}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 

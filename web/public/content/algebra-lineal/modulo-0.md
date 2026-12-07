@@ -13,7 +13,6 @@
 #### Marco teórico y modelo mental
 Aquí conoces el alcance del curso, sus prerrequisitos y resuelves el diagnóstico de 10 preguntas antes de iniciar el contenido formal en el Módulo 1.
 
-
 ### Instalación del entorno desde cero (Windows, macOS y Linux)
 - **Windows:** instala Python 3 y ejecuta `pip install numpy` o usa calculadora científica.
 - **macOS:** en Terminal `brew install python` y `pip3 install numpy`.

@@ -50,7 +50,9 @@ Calcula \(\dfrac{2}{5} + \dfrac{3}{10} - \dfrac{1}{2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\frac{4 + 3 - 5}{10} = \frac{2}{10} = \mathbf{\frac{1}{5}}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\frac{4 + 3 - 5}{10} = \frac{2}{10} = \mathbf{\frac{1}{5}}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -61,7 +63,9 @@ Calcula \(-\dfrac{5}{6} + \dfrac{3}{8} - \dfrac{1}{4}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-MCM = 24: \(\frac{-20 + 9 - 6}{24} = \mathbf{-\frac{17}{24}}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** MCM = 24: \(\frac{-20 + 9 - 6}{24} = \mathbf{-\frac{17}{24}}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -72,7 +76,9 @@ Encuentra dos fracciones positivas distintas con denominadores diferentes cuya s
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por ejemplo, \(\frac{1}{3} + \frac{1}{4} = \frac{4+3}{12} = \frac{7}{12}\), o \(\frac{1}{2} + \frac{1}{12} = \frac{7}{12}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Por ejemplo, \(\frac{1}{3} + \frac{1}{4} = \frac{4+3}{12} = \frac{7}{12}\), o \(\frac{1}{2} + \frac{1}{12} = \frac{7}{12}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

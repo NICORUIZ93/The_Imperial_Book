@@ -63,17 +63,7 @@ En un circuito de 2.º orden tienes dos constantes por hallar (\(A_1, A_2\) o \(
 
 Para hallar \(i_C(0^+)\) o \(v_L(0^+)\), dibuja el circuito en \(t = 0^+\) reemplazando el capacitor por una fuente de voltaje fija \(v_C(0^+)\) y el inductor por una fuente de corriente fija \(i_L(0^+)\), y aplica LKC/LKV.
 
-#### Procedimiento y ejemplo resuelto paso a paso (RLC serie sin fuente: EDO y deducción de α y ω₀)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **RLC serie sin fuente: EDO y deducción de α y ω₀**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **RLC serie sin fuente: EDO y deducción de α y ω₀** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 2: Sobreamortiguado, crítico, subamortiguado y RLC paralelo · Integración · 35 min
-
-**Fundamento teórico:** En **Sobreamortiguado, crítico, subamortiguado y RLC paralelo**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 1. **\(\alpha > \omega_0\) (Sobreamortiguado):** dos raíces reales negativas \(s_1, s_2\): \(v_C(t) = A_1 e^{s_1 t} + A_2 e^{s_2 t}\).
 2. **\(\alpha = \omega_0\) (Críticamente amortiguado):** raíz repetida \(s = -\alpha\): \(v_C(t) = (A_1 + A_2 t)e^{-\alpha t}\).
@@ -83,14 +73,6 @@ Para hallar \(i_C(0^+)\) o \(v_L(0^+)\), dibuja el circuito en \(t = 0^+\) reemp
 ![Tres regímenes de respuesta natural en un RLC](/content/figures/circuitos/c13-rlc-casos.svg)
 
 En un **RLC paralelo** (aplicando LKC en el nodo común y derivando respecto al tiempo) se obtiene \(s^2 + \frac{1}{RC}s + \frac{1}{LC} = 0\), de donde \(\boxed{\,\alpha_{\text{paralelo}} = \frac{1}{2RC}\,}\) y la misma \(\omega_0 = \frac{1}{\sqrt{LC}}\).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Sobreamortiguado, crítico, subamortiguado y RLC paralelo)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Sobreamortiguado, crítico, subamortiguado y RLC paralelo**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Sobreamortiguado, crítico, subamortiguado y RLC paralelo** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
@@ -116,7 +98,9 @@ Para \(L = 1\,\text{H}\) y \(C = 0.04\,\text{F}\), ¿qué resistencia \(R\) prod
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Exigimos \(\alpha = \omega_0\): \(\frac{R}{2L} = \frac{1}{\sqrt{LC}} \implies R = 2\sqrt{\frac{L}{C}} = 2\sqrt{25} = \mathbf{10\,\Omega}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** Exigimos \(\alpha = \omega_0\): \(\frac{R}{2L} = \frac{1}{\sqrt{LC}} \implies R = 2\sqrt{\frac{L}{C}} = 2\sqrt{25} = \mathbf{10\,\Omega}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -168,7 +152,9 @@ Al circuito del ejercicio 4 inicialmente en reposo (\(v_C(0)=0, i(0)=0\)) se le 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(v_C(\infty) = 12\). \(v_C(t) = 12 - 24e^{-2t} + 12e^{-4t}\,\text{V}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(v_C(\infty) = 12\). \(v_C(t) = 12 - 24e^{-2t} + 12e^{-4t}\,\text{V}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -181,7 +167,9 @@ En un RLC paralelo (\(R = 100\,\Omega, L = 0.25\,\text{H}, C = 100\,\mu\text{F}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por LKC en \(0^+\): \(i_C(0^+) = -2\,\text{A} \implies \frac{dv}{dt}(0^+) = \frac{-2}{10^{-4}} = \mathbf{-20\,000\,\text{V/s}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** Por LKC en \(0^+\): \(i_C(0^+) = -2\,\text{A} \implies \frac{dv}{dt}(0^+) = \frac{-2}{10^{-4}} = \mathbf{-20\,000\,\text{V/s}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -194,7 +182,9 @@ Si en el ejercicio 1 hacemos \(R \to 0\), ¿cómo queda la respuesta natural?
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\alpha = 0 \implies s = \pm j\omega_0\): oscilación sostenida sin amortiguamiento \(v_C(t) = V_0\cos(\omega_0 t)\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(\alpha = 0 \implies s = \pm j\omega_0\): oscilación sostenida sin amortiguamiento \(v_C(t) = V_0\cos(\omega_0 t)\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 

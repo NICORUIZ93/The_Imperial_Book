@@ -37,7 +37,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Control Óptimo Cuadrát
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Margen de fase de al menos \(60^\circ\) y margen de ganancia infinito hacia arriba.
+- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
+- **Desarrollo paso a paso:** Margen de fase de al menos \(60^\circ\) y margen de ganancia infinito hacia arriba.
+- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
 
 </details>
 

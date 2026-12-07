@@ -47,7 +47,9 @@ Para \(\dot{y} + 2y = 6u(t)\) con \(y(0^-) = 4\), halla \(y_{zi}(t)\) y \(y_{zs}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(y_{zi}(t) = \mathbf{4e^{-2t}}\) (para \(t\ge 0\)); \(y_{zs}(t) = \mathbf{3(1 - e^{-2t})}\) (respuesta al escalón desde cero). Total: \(y(t) = 3 + e^{-2t}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(y_{zi}(t) = \mathbf{4e^{-2t}}\) (para \(t\ge 0\)); \(y_{zs}(t) = \mathbf{3(1 - e^{-2t})}\) (respuesta al escalón desde cero). Total: \(y(t) = 3 + e^{-2t}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -60,7 +62,9 @@ Halla \(h(t)\) del sistema \(2\dot{y} + 4y = 8x(t)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Dividiendo entre 4: \(0.5\dot{y} + y = 2x(t)\) (\(\tau = 0.5, K = 2\)). Luego \(h(t) = \frac{2}{0.5}e^{-2t}u(t) = \mathbf{4e^{-2t}u(t)}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Dividiendo entre 4: \(0.5\dot{y} + y = 2x(t)\) (\(\tau = 0.5, K = 2\)). Luego \(h(t) = \frac{2}{0.5}e^{-2t}u(t) = \mathbf{4e^{-2t}u(t)}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -73,7 +77,9 @@ En \(y(t) = 5 + 3e^{-2t} - e^{-5t}\) (\(t\ge 0\)), identifica la parte transitor
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Transitoria: \(\mathbf{3e^{-2t} - e^{-5t}}\) (tiende a 0); Permanente: \(\mathbf{5}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Transitoria: \(\mathbf{3e^{-2t} - e^{-5t}}\) (tiende a 0); Permanente: \(\mathbf{5}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -86,7 +92,9 @@ Calcula la respuesta al escalón \(y(t) = \int_0^t h(\tau)\,d\tau\) para \(h(t) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[y(t) = \int_0^t 4e^{-2\tau}\,d\tau = \mathbf{2(1 - e^{-2t})u(t)}\]
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \[y(t) = \int_0^t 4e^{-2\tau}\,d\tau = \mathbf{2(1 - e^{-2t})u(t)}\]
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 

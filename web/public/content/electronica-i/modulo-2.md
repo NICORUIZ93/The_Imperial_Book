@@ -14,8 +14,6 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 ### Tema 1: De dónde sale C = εA/d e i = C dv/dt · Aplicación · 35 min
 
-**Fundamento teórico:** En **De dónde sale C = εA/d e i = C dv/dt**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 #### Problema de apertura
 En un circuito DC estable de \(10\,\text{V}\), conectas un capacitor de \(100\,\mu\text{F}\). ¿Por qué al inicio circula corriente pero después cae a cero?
 
@@ -33,17 +31,7 @@ Derivando ambos lados respecto al tiempo \(t\) (como \(C\) es constante y \(i = 
 
 ![Circuito RC en corriente continua](/content/figures/circuitos/c10-capacitor.svg)
 
-#### Procedimiento y ejemplo resuelto paso a paso (De dónde sale C = εA/d e i = C dv/dt)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **De dónde sale C = εA/d e i = C dv/dt**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **De dónde sale C = εA/d e i = C dv/dt** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 2: Energía w = ½Cv² deducida y continuidad de v_C · Aplicación · 30 min
-
-**Fundamento teórico:** En **Energía w = ½Cv² deducida y continuidad de v_C**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 #### De dónde sale \(w_C = \frac{1}{2}C v^2\)
 La energía almacenada es la integral de la potencia \(p(t) = v\,i = v\left(C\frac{dv}{dt}\right)\):
@@ -58,28 +46,10 @@ w_C(t) &= \int_{-\infty}^t v(\tau)\,C\frac{dv(\tau)}{d\tau}\,d\tau = C \int_0^{v
 1. **En DC estable:** si \(v_C\) es constante, \(dv_C/dt = 0 \implies i_C = 0\): el capacitor se comporta como un **circuito abierto**.
 2. **Continuidad del voltaje:** si \(v_C\) diera un salto instantáneo, \(dv_C/dt\) sería infinito y exigiría una corriente infinita (imposible en circuitos reales); por tanto \(\boxed{\,v_C(0^+) = v_C(0^-)\,}\).
 
-#### Procedimiento y ejemplo resuelto paso a paso (Energía w = ½Cv² deducida y continuidad de v_C)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Energía w = ½Cv² deducida y continuidad de v_C**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Energía w = ½Cv² deducida y continuidad de v_C** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 3: Capacitores en serie y en paralelo · Básico · 20 min
-
-**Fundamento teórico:** En **Capacitores en serie y en paralelo**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 - **En paralelo** comparten voltaje \(v\): \(i = \sum C_k \frac{dv}{dt} \implies \boxed{\,C_{\text{eq}} = C_1 + C_2 + \dots\,}\) (suman, al revés que resistencias).
 - **En serie** comparten corriente \(i\): \(v = \sum \frac{1}{C_k}\int i\,dt \implies \boxed{\,\frac{1}{C_{\text{eq}}} = \frac{1}{C_1} + \frac{1}{C_2} + \dots\,}\).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Capacitores en serie y en paralelo)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Capacitores en serie y en paralelo**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Capacitores en serie y en paralelo** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
@@ -92,7 +62,9 @@ El voltaje en un capacitor de \(C = 10\,\mu\text{F}\) sube linealmente de \(0\,\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[i_C = C\frac{dv}{dt} = (10\times 10^{-6})\frac{5 - 0}{2\times 10^{-3}} = \mathbf{25\,\text{mA}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[i_C = C\frac{dv}{dt} = (10\times 10^{-6})\frac{5 - 0}{2\times 10^{-3}} = \mathbf{25\,\text{mA}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -105,7 +77,9 @@ Un capacitor de \(C = 220\,\mu\text{F}\) se carga a \(V = 10\,\text{V}\). Calcul
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[q = CV = 220\,\mu\text{F}(10\,\text{V}) = \mathbf{2.2\,\text{mC}}, \qquad w_C = \frac{1}{2}CV^2 = \frac{1}{2}(220\times 10^{-6})(100) = \mathbf{11\,\text{mJ}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[q = CV = 220\,\mu\text{F}(10\,\text{V}) = \mathbf{2.2\,\text{mC}}, \qquad w_C = \frac{1}{2}CV^2 = \frac{1}{2}(220\times 10^{-6})(100) = \mathbf{11\,\text{mJ}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -118,7 +92,9 @@ Calcula \(C_{\text{eq}}\) de \(6\,\mu\text{F}\) en serie con \((4\,\mu\text{F} \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Paralelo: \(4 + 8 = 12\,\mu\text{F}\). Serie con \(6\,\mu\text{F}\): \(C_{\text{eq}} = \frac{6\cdot 12}{6+12} = \mathbf{4\,\mu\text{F}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** Paralelo: \(4 + 8 = 12\,\mu\text{F}\). Serie con \(6\,\mu\text{F}\): \(C_{\text{eq}} = \frac{6\cdot 12}{6+12} = \mathbf{4\,\mu\text{F}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -131,7 +107,9 @@ En el circuito DC de la figura en estado estable, halla \(v_C\) y la corriente \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-En DC estable \(dv_C/dt = 0 \implies i_C = \mathbf{0\,\text{A}}\) (circuito abierto), luego \(v_C = \mathbf{10\,\text{V}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** En DC estable \(dv_C/dt = 0 \implies i_C = \mathbf{0\,\text{A}}\) (circuito abierto), luego \(v_C = \mathbf{10\,\text{V}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -144,7 +122,9 @@ Un capacitor de \(C = 2\,\text{mF}\) descargado (\(v(0)=0\)) recibe \(i(t) = 10 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[v(t) = \frac{1}{2\times 10^{-3}}\int_0^t 10\times 10^{-3} e^{-5\tau}\,d\tau = 5\left[-\frac{1}{5}e^{-5\tau}\right]_0^t = \mathbf{1 - e^{-5t}\,\text{V}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[v(t) = \frac{1}{2\times 10^{-3}}\int_0^t 10\times 10^{-3} e^{-5\tau}\,d\tau = 5\left[-\frac{1}{5}e^{-5\tau}\right]_0^t = \mathbf{1 - e^{-5t}\,\text{V}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -157,7 +137,9 @@ Dos placas paralelas de área \(A = 0.02\,\text{m}^2\) separadas \(d = 0.5\,\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[C = \varepsilon_0\frac{A}{d} = 8.854\times 10^{-12}\frac{0.02}{5\times 10^{-4}} \approx \mathbf{354.2\,\text{pF}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[C = \varepsilon_0\frac{A}{d} = 8.854\times 10^{-12}\frac{0.02}{5\times 10^{-4}} \approx \mathbf{354.2\,\text{pF}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 

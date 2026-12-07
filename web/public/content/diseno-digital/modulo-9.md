@@ -37,7 +37,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Síntesis, Análisis de 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Genera estímulos (`clk`, `rst`, entradas) y verifica salidas en simulación antes de programar la FPGA real.
+- **Regla aplicada y por qué:** Principio físico o teorema del módulo respetando unidades del SI.
+- **Desarrollo paso a paso:** Genera estímulos (`clk`, `rst`, entradas) y verifica salidas en simulación antes de programar la FPGA real.
+- **Comprobación:** Comprueba signos, unidades y orden de magnitud del resultado.
 
 </details>
 

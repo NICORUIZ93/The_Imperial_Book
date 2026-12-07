@@ -38,14 +38,6 @@ Proponiendo \(\mathbf{x}(t) = \mathbf{v} e^{\lambda t}\) en \(\dot{\mathbf{x}} =
 \boxed{\,\mathbf{x}(t) = c_1 \mathbf{v}_1 e^{\lambda_1 t} + c_2 \mathbf{v}_2 e^{\lambda_2 t}\,}
 \]
 
-#### Procedimiento y ejemplo resuelto paso a paso (Solución con autovalores y autovectores (2×2))
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Solución con autovalores y autovectores (2×2)**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Solución con autovalores y autovectores (2×2)** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
-
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -55,8 +47,10 @@ Escribe \(\ddot{y} + 3\dot{y} + 7y = 2u(t)\) en la forma \(\dot{\mathbf{x}} = A\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(x_1 = y,\; x_2 = \dot{y}\):
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Con \(x_1 = y,\; x_2 = \dot{y}\):
 \[A = \begin{pmatrix} 0 & 1 \\ -7 & -3 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 2 \end{pmatrix}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -67,7 +61,9 @@ Resuelve \(\dot{\mathbf{x}} = \begin{pmatrix} -2 & 0 \\ 0 & -5 \end{pmatrix}\mat
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Las ecuaciones están desacopladas: \(\mathbf{x}(t) = \begin{pmatrix} 3e^{-2t} \\ 4e^{-5t} \end{pmatrix}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Las ecuaciones están desacopladas: \(\mathbf{x}(t) = \begin{pmatrix} 3e^{-2t} \\ 4e^{-5t} \end{pmatrix}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -102,8 +98,10 @@ Convierte \(y''' + 6y'' + 11y' + 6y = u\) a forma matricial \(3\times 3\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(x_1=y, x_2=y', x_3=y''\):
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Con \(x_1=y, x_2=y', x_3=y''\):
 \[A = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ -6 & -11 & -6 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -114,7 +112,9 @@ Con \(x_1=y, x_2=y', x_3=y''\):
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Autovalores: \(-1\) y \(a\). Para que todas las exponenciales decrezcan a cero se requiere \(\mathbf{a < 0}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Autovalores: \(-1\) y \(a\). Para que todas las exponenciales decrezcan a cero se requiere \(\mathbf{a < 0}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 

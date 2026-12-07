@@ -49,7 +49,9 @@ Evalúa \(5^{-2} + \left(\dfrac{2}{3}\right)^{-2} - 7^0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\frac{1}{25} + \frac{9}{4} - 1 = \mathbf{\frac{129}{100} = 1.29}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\frac{1}{25} + \frac{9}{4} - 1 = \mathbf{\frac{129}{100} = 1.29}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -60,7 +62,9 @@ Simplifica \(\dfrac{10^4 \cdot 10^{-7}}{10^{-5}}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(10^{4 - 7 - (-5)} = 10^2 = \mathbf{100}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(10^{4 - 7 - (-5)} = 10^2 = \mathbf{100}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -71,7 +75,9 @@ Simplifica \(\dfrac{10^4 \cdot 10^{-7}}{10^{-5}}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(2^n + 2^n = 2\cdot 2^n = 2^{n+1} = 2^{10} \implies n + 1 = 10 \implies \mathbf{n = 9}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(2^n + 2^n = 2\cdot 2^n = 2^{n+1} = 2^{10} \implies n + 1 = 10 \implies \mathbf{n = 9}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

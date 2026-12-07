@@ -28,14 +28,6 @@ Si un vehículo recorre una distancia \(s(t) = t^2\) metros en \(t\) segundos, s
 
 ![Límite en x = 2 aunque exista un hueco](/content/figures/calculo/m00-limite-hueco.svg)
 
-#### Procedimiento y ejemplo resuelto paso a paso (Del problema de la velocidad instantánea al límite)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Del problema de la velocidad instantánea al límite**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Del problema de la velocidad instantánea al límite** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
-
 ### Tema 2: Límites por tabla y por gráfica; límites laterales · Básico · 30 min
 
 **Fundamento teórico:** El límite \(\lim_{x\to a} f(x) = L\) describe el valor al que se acerca la *salida* \(f(x)\) cuando la *entrada* \(x\) se aproxima a \(a\) desde ambos lados, sin importar si \(f(a)\) está definida o vale algo distinto. Para que el límite bilateral exista, deben existir y coincidir el límite por la izquierda (\(x\to a^-\)) y el límite por la derecha (\(x\to a^+\)). Si ambos existen pero son diferentes, hay un salto y el límite no existe.
@@ -46,14 +38,6 @@ Nos podemos acercar a \(x = a\) por la izquierda (\(x \to a^-\), valores menores
 \[
 \boxed{\,\lim_{x \to a} f(x) = L \iff \lim_{x \to a^-} f(x) = L \;\text{ y }\; \lim_{x \to a^+} f(x) = L\,}
 \]
-
-#### Procedimiento y ejemplo resuelto paso a paso (Límites por tabla y por gráfica; límites laterales)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Límites por tabla y por gráfica; límites laterales**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Límites por tabla y por gráfica; límites laterales** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 3: Leyes de los límites y cálculo algebraico (indeterminación 0/0) · Intermedio · 40 min
 
@@ -102,7 +86,9 @@ Calcula \(\lim_{x \to 3} (2x^2 - 4x + 5)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Es un polinomio continuo: sustituimos directamente \(2(9) - 4(3) + 5 = \mathbf{11}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Es un polinomio continuo: sustituimos directamente \(2(9) - 4(3) + 5 = \mathbf{11}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -113,7 +99,9 @@ Calcula \(\lim_{x \to -2} \dfrac{x^2 - 4}{x^2 + 5x + 6}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[\lim_{x \to -2} \frac{(x-2)(x+2)}{(x+2)(x+3)} = \lim_{x \to -2} \frac{x-2}{x+3} = \frac{-4}{1} = \mathbf{-4}\]
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \[\lim_{x \to -2} \frac{(x-2)(x+2)}{(x+2)(x+3)} = \lim_{x \to -2} \frac{x-2}{x+3} = \frac{-4}{1} = \mathbf{-4}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -135,8 +123,10 @@ Calcula \(\lim_{h \to 0} \dfrac{\sqrt{9 + h} - 3}{h}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Multiplicamos por \(\sqrt{9+h} + 3\):
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Multiplicamos por \(\sqrt{9+h} + 3\):
 \[\lim_{h \to 0} \frac{(9 + h) - 9}{h(\sqrt{9+h} + 3)} = \lim_{h \to 0} \frac{1}{\sqrt{9+h} + 3} = \mathbf{\frac{1}{6}}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -147,7 +137,9 @@ Calcula \(\lim_{t \to \infty} \dfrac{5t^3 + 2t}{4t^3 - t^2 + 9}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Dividiendo entre \(t^3\): \(\frac{5 + 0}{4 - 0 + 0} = \mathbf{\frac{5}{4}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Dividiendo entre \(t^3\): \(\frac{5 + 0}{4 - 0 + 0} = \mathbf{\frac{5}{4}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -158,7 +150,9 @@ Calcula \(\lim_{x \to 2} \dfrac{\frac{1}{x} - \frac{1}{2}}{x - 2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[\lim_{x \to 2} \frac{\frac{2 - x}{2x}}{x - 2} = \lim_{x \to 2} \frac{-(x-2)}{2x(x-2)} = \lim_{x \to 2} \frac{-1}{2x} = \mathbf{-\frac{1}{4}}\]
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \[\lim_{x \to 2} \frac{\frac{2 - x}{2x}}{x - 2} = \lim_{x \to 2} \frac{-(x-2)}{2x(x-2)} = \lim_{x \to 2} \frac{-1}{2x} = \mathbf{-\frac{1}{4}}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -169,7 +163,9 @@ Calcula \(\lim_{x \to \infty} \dfrac{4x - 1}{\sqrt{9x^2 + 5}}\.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Para \(x > 0\), \(\sqrt{x^2} = x\). Dividiendo entre \(x\): \(\lim_{x\to\infty} \frac{4 - 1/x}{\sqrt{9 + 5/x^2}} = \mathbf{\frac{4}{3}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Para \(x > 0\), \(\sqrt{x^2} = x\). Dividiendo entre \(x\): \(\lim_{x\to\infty} \frac{4 - 1/x}{\sqrt{9 + 5/x^2}} = \mathbf{\frac{4}{3}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -180,8 +176,10 @@ Calcula \(\lim_{s \to 1} \dfrac{s^3 - 1}{s^2 - 1}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Usando \(s^3 - 1 = (s-1)(s^2+s+1)\):
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Usando \(s^3 - 1 = (s-1)(s^2+s+1)\):
 \[\lim_{s \to 1} \frac{(s-1)(s^2+s+1)}{(s-1)(s+1)} = \frac{1+1+1}{1+1} = \mathbf{\frac{3}{2}}\]
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 

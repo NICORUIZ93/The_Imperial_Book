@@ -73,7 +73,9 @@ La ganancia \(K_c\) se ajusta con la condición de magnitud: \(|C(s_d)G(s_d)|=1\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Adelanto: fase positiva (el cero actúa antes que el polo). Atraso: fase negativa (el polo actúa antes que el cero).
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** Adelanto: fase positiva (el cero actúa antes que el polo). Atraso: fase negativa (el polo actúa antes que el cero).
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 
@@ -135,7 +137,8 @@ Diseña un atraso con \(\beta=5\), cero en \(0.2\), y escribe \(C(s)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 p &= \frac{z}{\beta}=\frac{0.2}{5}=0.04 \\
 C(s) &= K_c\frac{s+0.2}{s+0.04}
@@ -143,6 +146,7 @@ C(s) &= K_c\frac{s+0.2}{s+0.04}
 \]
 
 En continua, el factor es \(0.2/0.04=5\).
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 

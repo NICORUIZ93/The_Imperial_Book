@@ -37,7 +37,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Espacio de estados conti
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Exactamente los **polos** de la función de transferencia del sistema.
+- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
+- **Desarrollo paso a paso:** Exactamente los **polos** de la función de transferencia del sistema.
+- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
 
 </details>
 

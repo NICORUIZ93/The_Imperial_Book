@@ -37,7 +37,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Estimación Óptima y Fi
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Un regulador **LQR** conectado en serie con un estimador **Kalman** (principio de separación estocástico).
+- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
+- **Desarrollo paso a paso:** Un regulador **LQR** conectado en serie con un estimador **Kalman** (principio de separación estocástico).
+- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
 
 </details>
 

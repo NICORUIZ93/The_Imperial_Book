@@ -157,7 +157,8 @@ Zona: sector de \(\zeta\ge0.591\) a la izquierda de la vertical \(\sigma=-4\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** \[
 \begin{aligned}
 M_p &= 9.48\% \le 12\% \;\checkmark \\
 t_s &= 1.333\,\text{s} \le 1.5\,\text{s} \;\checkmark
@@ -165,6 +166,7 @@ t_s &= 1.333\,\text{s} \le 1.5\,\text{s} \;\checkmark
 \]
 
 Cumple ambos.
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 

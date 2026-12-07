@@ -25,7 +25,9 @@ Calcula \(\lim_{x \to 0} \dfrac{\operatorname{sen}(6x)}{\tan(2x)}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\lim_{x\to 0}\frac{\operatorname{sen}(6x)}{6x}\cdot\frac{2x}{\operatorname{sen}(2x)}\cdot 3\cos(2x) = \mathbf{3}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(\lim_{x\to 0}\frac{\operatorname{sen}(6x)}{6x}\cdot\frac{2x}{\operatorname{sen}(2x)}\cdot 3\cos(2x) = \mathbf{3}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -36,7 +38,9 @@ Calcula \(\lim_{x \to 0} \dfrac{e^{3x} - 1 - 3x}{x^2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-L'Hôpital dos veces: \(\lim_{x\to 0}\frac{3e^{3x}-3}{2x} = \lim_{x\to 0}\frac{9e^{3x}}{2} = \mathbf{\frac{9}{2}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** L'Hôpital dos veces: \(\lim_{x\to 0}\frac{3e^{3x}-3}{2x} = \lim_{x\to 0}\frac{9e^{3x}}{2} = \mathbf{\frac{9}{2}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -47,7 +51,9 @@ Para \(P(R) = \dfrac{100 R}{(R + 4)^2}\), halla el valor de \(R\) que maximiza \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(P'(R) = 0 \implies R = \mathbf{4\,\Omega}\), \(P_{\max} = \frac{400}{64} = \mathbf{6.25\,\text{W}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(P'(R) = 0 \implies R = \mathbf{4\,\Omega}\), \(P_{\max} = \frac{400}{64} = \mathbf{6.25\,\text{W}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -58,17 +64,11 @@ Linealiza \(f(x, u) = \operatorname{sen}(x) + u^2\) alrededor de \((0, 1)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(f(0,1)=1,\; f_x(0,1)=\cos 0 = 1,\; f_u(0,1)=2(1)=2 \implies \mathbf{f(x, u) \approx 1 + x + 2(u - 1)}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(f(0,1)=1,\; f_x(0,1)=\cos 0 = 1,\; f_u(0,1)=2(1)=2 \implies \mathbf{f(x, u) \approx 1 + x + 2(u - 1)}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
-
-#### Procedimiento y ejemplo resuelto paso a paso (Problemas combinados de límites y derivadas)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Problemas combinados de límites y derivadas**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Problemas combinados de límites y derivadas** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 2: Problemas combinados de integración · Aplicación · 45 min
 
@@ -81,7 +81,9 @@ Calcula \(\int_0^\infty t e^{-4t}\,dt\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por la fórmula deducida en el Módulo 9 (con \(s = 4\)): \(\frac{1}{4^2} = \mathbf{\frac{1}{16}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Por la fórmula deducida en el Módulo 9 (con \(s = 4\)): \(\frac{1}{4^2} = \mathbf{\frac{1}{16}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -92,7 +94,9 @@ Calcula \(\int \dfrac{4s + 10}{(s + 1)(s + 3)}\,ds\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por cubrimiento: \(A = \frac{6}{2} = 3\), \(B = \frac{-2}{-2} = 1\). **Respuesta:** \(\mathbf{3\ln\lvert s+1\rvert + \ln\lvert s+3\rvert + C}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Por cubrimiento: \(A = \frac{6}{2} = 3\), \(B = \frac{-2}{-2} = 1\). **Respuesta:** \(\mathbf{3\ln\lvert s+1\rvert + \ln\lvert s+3\rvert + C}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -103,7 +107,9 @@ Una onda de periodo \(T = 4\,\text{ms}\) vale \(12\,\text{V}\) durante \(1\,\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_{\text{rms}} = \sqrt{\frac{1}{4}\int_0^1 12^2\,dt} = \sqrt{\frac{144}{4}} = \mathbf{6\,\text{V}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(V_{\text{rms}} = \sqrt{\frac{1}{4}\int_0^1 12^2\,dt} = \sqrt{\frac{144}{4}} = \mathbf{6\,\text{V}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -114,17 +120,11 @@ Usa la serie de \(e^x\) para verificar los tres primeros términos de \(e^{-0.2}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(1 - 0.2 + \frac{0.04}{2} = \mathbf{0.82}\) (valor real \(0.8187\)).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(1 - 0.2 + \frac{0.04}{2} = \mathbf{0.82}\) (valor real \(0.8187\)).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
-
-#### Procedimiento y ejemplo resuelto paso a paso (Problemas combinados de integración)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Problemas combinados de integración**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Problemas combinados de integración** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 3: Problemas combinados de ecuaciones diferenciales · Aplicación · 45 min
 
@@ -137,7 +137,9 @@ Resuelve \(y' + 2y = 6e^{-t}\) con \(y(0) = 0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\mu = e^{2t}\): \((e^{2t}y)' = 6e^t \implies e^{2t}y = 6e^t + C\). Con \(y(0)=0\), \(C=-6\): \(\mathbf{y(t) = 6(e^{-t} - e^{-2t})}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(\mu = e^{2t}\): \((e^{2t}y)' = 6e^t \implies e^{2t}y = 6e^t + C\). Con \(y(0)=0\), \(C=-6\): \(\mathbf{y(t) = 6(e^{-t} - e^{-2t})}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -148,7 +150,9 @@ Un circuito cumple \(0.2 v' + v = 15\) con \(v(0) = 5\). Halla \(v(t)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(v(\infty)=15,\; \tau = 0.2 \implies \mathbf{v(t) = 15 - 10e^{-5t}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(v(\infty)=15,\; \tau = 0.2 \implies \mathbf{v(t) = 15 - 10e^{-5t}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -172,17 +176,11 @@ Halla los autovalores del sistema asociado a \(\ddot{y} + 7\dot{y} + 10y = u\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(r^2 + 7r + 10 = (r+2)(r+5) = 0 \implies \mathbf{\lambda_1 = -2,\; \lambda_2 = -5}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(r^2 + 7r + 10 = (r+2)(r+5) = 0 \implies \mathbf{\lambda_1 = -2,\; \lambda_2 = -5}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
-
-#### Procedimiento y ejemplo resuelto paso a paso (Problemas combinados de ecuaciones diferenciales)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Problemas combinados de ecuaciones diferenciales**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Problemas combinados de ecuaciones diferenciales** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 4: Simulacro de examen con solución · Aplicación · 60 min
 
@@ -204,7 +202,9 @@ Halla \(y'\) en \(x^2 + xy + y^2 = 7\) en \((1, 2)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(2x + y + xy' + 2yy' = 0 \implies 2 + 2 + y' + 4y' = 0 \implies \mathbf{y' = -\frac{4}{5}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \(2x + y + xy' + 2yy' = 0 \implies 2 + 2 + y' + 4y' = 0 \implies \mathbf{y' = -\frac{4}{5}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -215,7 +215,9 @@ Calcula el área encerrada entre \(y = 4 - x^2\) e \(y = x + 2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Cortes: \(4-x^2 = x+2 \implies x^2+x-2=0 \implies x=-2, 1\). \(A = \int_{-2}^1 (2 - x - x^2)\,dx = \mathbf{\frac{9}{2}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** Cortes: \(4-x^2 = x+2 \implies x^2+x-2=0 \implies x=-2, 1\). \(A = \int_{-2}^1 (2 - x - x^2)\,dx = \mathbf{\frac{9}{2}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -226,7 +228,9 @@ Resuelve \(y'' + 6y' + 9y = 0\) con \(y(0) = 1,\; y'(0) = 2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\((r+3)^2 = 0 \implies y(t) = (1 + C_2 t)e^{-3t}\). \(y'(0) = C_2 - 3 = 2 \implies C_2 = 5\). **Respuesta:** \(\mathbf{y(t) = (1 + 5t)e^{-3t}}\).
+- **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
+- **Desarrollo paso a paso:** \((r+3)^2 = 0 \implies y(t) = (1 + C_2 t)e^{-3t}\). \(y'(0) = C_2 - 3 = 2 \implies C_2 = 5\). **Respuesta:** \(\mathbf{y(t) = (1 + 5t)e^{-3t}}\).
+- **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
 
 </details>
 
@@ -257,12 +261,4 @@ Continúa con el siguiente curso: [Circuitos y Electrónica, módulo 0: Magnitud
 ## Bibliografía
 - Stewart, J. *Cálculo de una variable*, Cengage.
 - Zill, D. *Ecuaciones diferenciales*, Cengage.
-
-#### Procedimiento y ejemplo resuelto paso a paso (Simulacro de examen con solución)
-
-- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Simulacro de examen con solución**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
-- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
-- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
-
-*Ejemplo ilustrativo:* Supón que debes aplicar **Simulacro de examen con solución** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 

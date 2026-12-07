@@ -47,7 +47,9 @@ Una señal contiene frecuencias hasta \(f_{\max} = 4\,\text{kHz}\). ¿Cuál es s
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(f_s > 2(4\,\text{kHz}) = \mathbf{8\,\text{kHz}}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(f_s > 2(4\,\text{kHz}) = \mathbf{8\,\text{kHz}}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -60,7 +62,9 @@ Calcula \(X(z)\) de \(x[n] = 3(0.5)^n u[n]\) y su polo.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(X(z) = \mathbf{\frac{3z}{z - 0.5}}\), polo en \(\mathbf{z = 0.5}\) (dentro del círculo unitario \(\implies\) estable).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(X(z) = \mathbf{\frac{3z}{z - 0.5}}\), polo en \(\mathbf{z = 0.5}\) (dentro del círculo unitario \(\implies\) estable).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -73,7 +77,9 @@ Un filtro digital cumple \(y[n] = 0.8 y[n - 1] + 0.2 x[n]\). Halla \(H(z) = Y(z)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(Y(z)(1 - 0.8z^{-1}) = 0.2 X(z) \implies \mathbf{H(z) = \frac{0.2 z}{z - 0.8}}\). Polo en \(0.8 < 1 \implies\) **estable**.
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(Y(z)(1 - 0.8z^{-1}) = 0.2 X(z) \implies \mathbf{H(z) = \frac{0.2 z}{z - 0.8}}\). Polo en \(0.8 < 1 \implies\) **estable**.
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -86,7 +92,9 @@ Un polo continuo está en \(s = -2\) y se muestrea cada \(T = 0.1\,\text{s}\). �
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(z = e^{-2(0.1)} = e^{-0.2} \approx \mathbf{0.8187}\) (dentro del círculo unitario).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(z = e^{-2(0.1)} = e^{-0.2} \approx \mathbf{0.8187}\) (dentro del círculo unitario).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 

@@ -41,7 +41,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Verilog HDL: Modelado Co
 <details>
 <summary>Ver solución paso a paso</summary>
 
-La herramienta sintetiza un latch para recordar el valor previo.
+- **Regla aplicada y por qué:** Principio físico o teorema del módulo respetando unidades del SI.
+- **Desarrollo paso a paso:** La herramienta sintetiza un latch para recordar el valor previo.
+- **Comprobación:** Comprueba signos, unidades y orden de magnitud del resultado.
 
 </details>
 

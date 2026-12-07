@@ -49,7 +49,9 @@ Halla la hipotenusa \(c\), \(\operatorname{sen}\theta\) y \(\cos\theta\) en la f
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(c = \sqrt{12^2 + 5^2} = \mathbf{13\,\text{m}}\), \(\operatorname{sen}\theta = \mathbf{5/13}\), \(\cos\theta = \mathbf{12/13}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(c = \sqrt{12^2 + 5^2} = \mathbf{13\,\text{m}}\), \(\operatorname{sen}\theta = \mathbf{5/13}\), \(\cos\theta = \mathbf{12/13}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -60,7 +62,9 @@ Convierte \(135^\circ\) a radianes y calcula la distancia de arco en un rotor de
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(135^\circ = \frac{3\pi}{4}\,\text{rad}\); \(s = r\theta = 0.4\cdot\frac{3\pi}{4} \approx \mathbf{0.942\,\text{m}}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(135^\circ = \frac{3\pi}{4}\,\text{rad}\); \(s = r\theta = 0.4\cdot\frac{3\pi}{4} \approx \mathbf{0.942\,\text{m}}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

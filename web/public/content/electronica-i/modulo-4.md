@@ -42,14 +42,6 @@ V_{\text{th}} = R_{\text{th}} i_L + L \frac{di_L}{dt} \iff \left(\frac{L}{R_{\te
 - **¿Por qué analizamos tres instantes (\(0^-, 0^+, \infty\))?** Porque en \(t = 0^-\) el circuito ya lleva mucho tiempo quieto (DC estable: \(C\) abierto, \(L\) en corto), en \(t = 0^+\) la energía almacenada no puede cambiar de golpe (\(v_C(0^+) = v_C(0^-)\) e \(i_L(0^+) = i_L(0^-)\)), y en \(t \to \infty\) el nuevo circuito vuelve a estabilizarse en DC.
 - **¿Qué \(R_{\text{th}}\) entra en \(\tau\)?** Siempre la resistencia de Thévenin vista desde los terminales del **capacitor o inductor** en la configuración **después** de que el interruptor se movió (\(t > 0\)), con las fuentes independientes apagadas.
 
-#### Procedimiento y ejemplo resuelto paso a paso (Respuesta natural y de escalón deducidas (RC y RL))
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Respuesta natural y de escalón deducidas (RC y RL)**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Respuesta natural y de escalón deducidas (RC y RL)** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 2: Circuitos con interruptores: x(0⁻), x(0⁺) y x(∞) · Aplicación · 45 min
 
 1. **En \(t = 0^-\)** (justo antes de conmutar): supone estado DC estable (\(C\) abierto, \(L\) corto) y halla \(v_C(0^-)\) o \(i_L(0^-)\).
@@ -117,8 +109,10 @@ Un inductor \(L = 0.2\,\text{H}\) con corriente inicial \(i_L(0) = 5\,\text{A}\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\tau = \frac{L}{R} = \frac{0.2}{10} = \mathbf{20\,\text{ms}}\), \(i_L(\infty) = 0\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(\tau = \frac{L}{R} = \frac{0.2}{10} = \mathbf{20\,\text{ms}}\), \(i_L(\infty) = 0\).
 \[i_L(t) = \mathbf{5 e^{-50t}\,\text{A}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -131,7 +125,9 @@ En el circuito del ejercicio 1 (\(\tau = 0.5\,\text{s}\)), ¿cuánto tarda \(v_C
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(1 - e^{-t/0.5} = 0.95 \implies e^{-2t} = 0.05 \implies t = -\frac{\ln(0.05)}{2} \approx \mathbf{1.498\,\text{s}}\) (casi \(3\tau\)).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(1 - e^{-t/0.5} = 0.95 \implies e^{-2t} = 0.05 \implies t = -\frac{\ln(0.05)}{2} \approx \mathbf{1.498\,\text{s}}\) (casi \(3\tau\)).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -173,7 +169,9 @@ Para el ejercicio 4 (\(v_C(t) = 6(1 - e^{-5t})\,\text{V}\), \(C = 100\,\mu\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[i_C(t) = C\frac{dv_C}{dt} = (100\times 10^{-6})(30 e^{-5t}) = \mathbf{3 e^{-5t}\,\text{mA}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[i_C(t) = C\frac{dv_C}{dt} = (100\times 10^{-6})(30 e^{-5t}) = \mathbf{3 e^{-5t}\,\text{mA}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -199,7 +197,9 @@ Un capacitor de \(10\,\mu\text{F}\) cargado a \(100\,\text{V}\) se descarga tota
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Toda la energía inicial se transforma en calor en \(R\): \(W = \frac{1}{2}CV_0^2 = \frac{1}{2}(10\times 10^{-6})(100^2) = \mathbf{50\,\text{mJ}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** Toda la energía inicial se transforma en calor en \(R\): \(W = \frac{1}{2}CV_0^2 = \frac{1}{2}(10\times 10^{-6})(100^2) = \mathbf{50\,\text{mJ}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 

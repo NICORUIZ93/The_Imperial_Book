@@ -47,7 +47,9 @@ El factor 10 sale de evaluar el polo adicional en \(s=0\): \((0+10)=10\). La gan
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Los polos del segundo orden tienen parte real \(-2\), igual que el polo adicional. La relación es 1: el polo adicional no es despreciable. La aproximación fallaría.
+- **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
+- **Desarrollo paso a paso:** Los polos del segundo orden tienen parte real \(-2\), igual que el polo adicional. La relación es 1: el polo adicional no es despreciable. La aproximación fallaría.
+- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
 
 </details>
 

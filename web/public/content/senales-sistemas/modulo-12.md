@@ -53,7 +53,9 @@ Un sistema tiene \(m = 2\,\text{kg}, b = 6\,\text{N}\cdot\text{s/m}, k = 8\,\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(G(s) = \frac{1}{2s^2 + 6s + 8} = \frac{0.5}{s^2 + 3s + 4}\). Polos en \(s = \mathbf{-1.5 \pm j1.323}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(G(s) = \frac{1}{2s^2 + 6s + 8} = \frac{0.5}{s^2 + 3s + 4}\). Polos en \(s = \mathbf{-1.5 \pm j1.323}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -66,7 +68,9 @@ En el lazo cerrado de la figura, \(G(s) = \dfrac{10}{s(s+2)}\) y \(H(s) = 1\) (r
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[T(s) = \frac{\frac{10}{s(s+2)}}{1 + \frac{10}{s(s+2)}} = \mathbf{\frac{10}{s^2 + 2s + 10}}\]
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \[T(s) = \frac{\frac{10}{s(s+2)}}{1 + \frac{10}{s(s+2)}} = \mathbf{\frac{10}{s^2 + 2s + 10}}\]
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -92,7 +96,9 @@ En la analogía fuerza-voltaje entre sistema mecánico y circuito RLC serie, ¿a
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(m \leftrightarrow L\) (inductor), \(b \leftrightarrow R\) (resistor), \(k \leftrightarrow 1/C\) (inverso de capacitancia).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** \(m \leftrightarrow L\) (inductor), \(b \leftrightarrow R\) (resistor), \(k \leftrightarrow 1/C\) (inverso de capacitancia).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 

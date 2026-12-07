@@ -37,7 +37,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Arquitectura de FPGAs: L
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(2^4 = 16\) bits configurables.
+- **Regla aplicada y por qué:** Principio físico o teorema del módulo respetando unidades del SI.
+- **Desarrollo paso a paso:** \(2^4 = 16\) bits configurables.
+- **Comprobación:** Comprueba signos, unidades y orden de magnitud del resultado.
 
 </details>
 

@@ -44,7 +44,9 @@ Resuelve \(\begin{cases} x + y + z = 6 \\ 2x - y + z = 3 \\ x + 2y - 3z = -4 \en
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\mathbf{x = 1,\; y = 2,\; z = 3}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\mathbf{x = 1,\; y = 2,\; z = 3}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -55,7 +57,9 @@ Resuelve \(\begin{cases} 4V_1 - 2V_2 = 12 \\ -2V_1 + 7V_2 - 3V_3 = 0 \\ -3V_2 + 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\mathbf{V_2 = 20/7,\; V_1 = 31/7,\; V_3 = 26/7}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\mathbf{V_2 = 20/7,\; V_1 = 31/7,\; V_3 = 26/7}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -66,7 +70,9 @@ Inventa un sistema \(3\times 3\) no trivial (con los 9 coeficientes distintos de
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por ejemplo: \(x+y+z=2\), \(2x-y+z=7\), \(x+2y-z=-6\). Comprobación: \(1-2+3=2\), \(2+2+3=7\), \(1-4-3=-6\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Por ejemplo: \(x+y+z=2\), \(2x-y+z=7\), \(x+2y-z=-6\). Comprobación: \(1-2+3=2\), \(2+2+3=7\), \(1-4-3=-6\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

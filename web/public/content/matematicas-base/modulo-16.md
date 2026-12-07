@@ -50,7 +50,9 @@ Verifica en la gráfica la pendiente y escribe la recta paralela que pasa por \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(m = 2\), corte en \(3 \implies \mathbf{y = 2x + 3}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(m = 2\), corte en \(3 \implies \mathbf{y = 2x + 3}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -61,7 +63,9 @@ Halla la recta perpendicular a \(3x + 2y = 6\) (\(m_1 m_2 = -1\)) que pasa por \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(m_1 = -3/2 \implies m_2 = 2/3 \implies y - 1 = \frac{2}{3}(x-3) \implies \mathbf{y = \frac{2}{3}x - 1}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(m_1 = -3/2 \implies m_2 = 2/3 \implies y - 1 = \frac{2}{3}(x-3) \implies \mathbf{y = \frac{2}{3}x - 1}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -72,7 +76,9 @@ Determina el dominio real de \(f(x) = \dfrac{\sqrt{x - 2}}{x - 5}\) justificando
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Raíz exige \(x \ge 2\); denominador exige \(x \neq 5\). Dominio: \(\mathbf{[2, 5) \cup (5, \infty)}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Raíz exige \(x \ge 2\); denominador exige \(x \neq 5\). Dominio: \(\mathbf{[2, 5) \cup (5, \infty)}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

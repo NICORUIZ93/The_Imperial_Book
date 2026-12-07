@@ -42,7 +42,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Verilog HDL: Lógica Sec
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Porque genera condiciones de carrera entre simulación y hardware sintetizado.
+- **Regla aplicada y por qué:** Principio físico o teorema del módulo respetando unidades del SI.
+- **Desarrollo paso a paso:** Porque genera condiciones de carrera entre simulación y hardware sintetizado.
+- **Comprobación:** Comprueba signos, unidades y orden de magnitud del resultado.
 
 </details>
 

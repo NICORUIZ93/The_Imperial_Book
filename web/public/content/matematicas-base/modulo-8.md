@@ -51,7 +51,9 @@ Desarrolla \((4s + 3)^2\) y \((2\omega - 5)^2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\mathbf{16s^2 + 24s + 9}\) y \(\mathbf{4\omega^2 - 20\omega + 25}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\mathbf{16s^2 + 24s + 9}\) y \(\mathbf{4\omega^2 - 20\omega + 25}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -62,7 +64,9 @@ Simplifica \((x + y + 2)(x + y - 2)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\((x+y)^2 - 4 = \mathbf{x^2 + 2xy + y^2 - 4}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \((x+y)^2 - 4 = \mathbf{x^2 + 2xy + y^2 - 4}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -73,7 +77,9 @@ Si \(x + \dfrac{1}{x} = 5\), halla \(x^2 + \dfrac{1}{x^2}\) sin hallar \(x\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Elevando al cuadrado: \(x^2 + 2(x)(1/x) + 1/x^2 = 25 \implies x^2 + \frac{1}{x^2} = \mathbf{23}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Elevando al cuadrado: \(x^2 + 2(x)(1/x) + 1/x^2 = 25 \implies x^2 + \frac{1}{x^2} = \mathbf{23}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

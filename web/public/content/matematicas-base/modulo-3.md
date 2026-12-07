@@ -51,7 +51,9 @@ Calcula \(\left(-\dfrac{4}{9}\right)\cdot\left(\dfrac{15}{8}\right)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Simplificando antes: \(-\frac{1}{3}\cdot\frac{5}{2} = \mathbf{-\frac{5}{6}}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Simplificando antes: \(-\frac{1}{3}\cdot\frac{5}{2} = \mathbf{-\frac{5}{6}}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -62,7 +64,9 @@ Calcula \(D = \dfrac{\frac{1}{2} + \frac{1}{3}}{\frac{1}{4} - \frac{1}{6}}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\frac{5/6}{1/12} = \frac{5}{6}\cdot 12 = \mathbf{10}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\frac{5/6}{1/12} = \frac{5}{6}\cdot 12 = \mathbf{10}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -73,7 +77,9 @@ Si \(a/b\) es una fracción positiva menor que 1, ¿qué ocurre con \(1/(1 + a/b
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Como \(a/b > 0\), el denominador \(1 + a/b > 1\), así que al invertir es siempre **estrictamente menor que 1** (y mayor que \(1/2\) si \(a/b < 1\)).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Como \(a/b > 0\), el denominador \(1 + a/b > 1\), así que al invertir es siempre **estrictamente menor que 1** (y mayor que \(1/2\) si \(a/b < 1\)).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

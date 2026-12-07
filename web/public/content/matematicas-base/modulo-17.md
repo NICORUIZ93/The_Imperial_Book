@@ -52,7 +52,9 @@ Evalúa sin calculadora: \(\log_2(32)\), \(\log_{10}(0.001)\) y \(\ln(e^{-4})\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\mathbf{5}\), \(\mathbf{-3}\) y \(\mathbf{-4}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\mathbf{5}\), \(\mathbf{-3}\) y \(\mathbf{-4}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -63,7 +65,9 @@ Resuelve \(\log_2(x) + \log_2(x - 2) = 3\) cuidando el dominio \(x > 2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(x(x-2) = 8 \implies (x-4)(x+2)=0 \implies \mathbf{x = 4}\) (se descarta \(-2\)).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(x(x-2) = 8 \implies (x-4)(x+2)=0 \implies \mathbf{x = 4}\) (se descarta \(-2\)).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -74,7 +78,9 @@ Resuelve \(e^{2x} - 5e^x + 6 = 0\) dejando la respuesta exacta con logaritmos.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Con \(u = e^x\): \((u-2)(u-3)=0 \implies \mathbf{x = \ln 2}\) y \(\mathbf{x = \ln 3}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Con \(u = e^x\): \((u-2)(u-3)=0 \implies \mathbf{x = \ln 2}\) y \(\mathbf{x = \ln 3}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

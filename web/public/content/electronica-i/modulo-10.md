@@ -30,14 +30,6 @@ u(t) = -\left[\frac{R_f}{R_1}\,e(t) + \frac{1}{R_1 C_f}\int_0^t e(\tau)\,d\tau\r
 
 ![Controlador analógico PI con amplificador operacional](/content/figures/circuitos/c23-opamp-pi.svg)
 
-#### Procedimiento y ejemplo resuelto paso a paso (Integrador, derivador y controlador PI con op-amps)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Integrador, derivador y controlador PI con op-amps**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Integrador, derivador y controlador PI con op-amps** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -49,7 +41,9 @@ Un integrador ideal con \(R_1 = 10\,\text{k}\Omega\) y \(C = 10\,\mu\text{F}\) p
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(v_o(t) = -\frac{1}{(10^4)(10^{-5})}\int_0^t 2\,d\tau = \mathbf{-20 t\,\text{V}}\). En \(0.5\,\text{s}\): \(\mathbf{-10\,\text{V}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(v_o(t) = -\frac{1}{(10^4)(10^{-5})}\int_0^t 2\,d\tau = \mathbf{-20 t\,\text{V}}\). En \(0.5\,\text{s}\): \(\mathbf{-10\,\text{V}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -62,7 +56,9 @@ En la figura, \(R_1 = 10\,\text{k}\Omega, R_f = 50\,\text{k}\Omega, C_f = 20\,\m
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(K_p = 50/10 = \mathbf{5}\), \(K_i = \frac{1}{(10^4)(20\times 10^{-6})} = \mathbf{5\,\text{s}^{-1}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(K_p = 50/10 = \mathbf{5}\), \(K_i = \frac{1}{(10^4)(20\times 10^{-6})} = \mathbf{5\,\text{s}^{-1}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -75,7 +71,9 @@ Un comparador sin realimentación negativa satura en \(\pm 12\,\text{V}\). Con r
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_{\text{umbral}} = \pm 12\cdot\frac{10}{10+20} = \mathbf{\pm 4\,\text{V}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(V_{\text{umbral}} = \pm 12\cdot\frac{10}{10+20} = \mathbf{\pm 4\,\text{V}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -88,7 +86,9 @@ Un inversor con \(R_1 = 10\,\text{k}\Omega\) y paralelo \(R_f = 100\,\text{k}\Om
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Ganancia DC \(= -10 \implies \mathbf{20\,\text{dB}}\). \(\omega_c = \frac{1}{R_f C_f} = 1000\,\text{rad/s} \implies f_c \approx \mathbf{159.2\,\text{Hz}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** Ganancia DC \(= -10 \implies \mathbf{20\,\text{dB}}\). \(\omega_c = \frac{1}{R_f C_f} = 1000\,\text{rad/s} \implies f_c \approx \mathbf{159.2\,\text{Hz}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -101,7 +101,9 @@ Un op-amp no inversor tiene referencia Zener \(V_Z = 5.0\,\text{V}\) en \(v_+\),
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_o = V_Z(1 + R_b/R_a) = 5(1 + 1.4) = \mathbf{12\,\text{V}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(V_o = V_Z(1 + R_b/R_a) = 5(1 + 1.4) = \mathbf{12\,\text{V}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -114,7 +116,9 @@ Si ponemos \(C\) en la entrada y \(R_f\) en la realimentación, deduce la ecuaci
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(i_C = C\frac{dv_i}{dt} = -\frac{v_o}{R_f} \implies \mathbf{v_o(t) = -R_f C\frac{dv_i}{dt}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(i_C = C\frac{dv_i}{dt} = -\frac{v_o}{R_f} \implies \mathbf{v_o(t) = -R_f C\frac{dv_i}{dt}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 

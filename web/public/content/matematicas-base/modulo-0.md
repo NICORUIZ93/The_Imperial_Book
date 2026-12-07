@@ -70,7 +70,9 @@ Calcula \(-7 + 12 - 9\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(-7 + 12 = 5\); \(5 - 9 = \mathbf{-4}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(-7 + 12 = 5\); \(5 - 9 = \mathbf{-4}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -81,7 +83,9 @@ Calcula \(6 - (-8) - 15 + (-3)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(6 + 8 - 15 - 3 = 14 - 18 = \mathbf{-4}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(6 + 8 - 15 - 3 = 14 - 18 = \mathbf{-4}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

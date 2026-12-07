@@ -61,18 +61,8 @@ P_{10\Omega} = \frac{\lvert V_o\rvert^2}{2 R} = \frac{(40\sqrt{2})^2}{2(10)} = \
 
 ### Tema 2: Corrección del factor de potencia y máxima transferencia AC · Integración · 25 min
 
-**Fundamento teórico:** En **Corrección del factor de potencia y máxima transferencia AC**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 - Para elevar el factor de potencia de \(\theta_1\) a \(\theta_2\) manteniendo \(P\) constante, conectamos un capacitor en paralelo que aporte \(Q_C = P(\tan\theta_1 - \tan\theta_2)\), donde \(C = \frac{Q_C}{\omega V_{\text{rms}}^2}\).
 - **Máxima transferencia en AC:** se logra cuando la carga es el **conjugado** de la impedancia de Thévenin: \(\boxed{\,Z_L = Z_{\text{th}}^*\,}\) (así las partes reactivas se cancelan y queda \(R_L = R_{\text{th}}\)).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Corrección del factor de potencia y máxima transferencia AC)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Corrección del factor de potencia y máxima transferencia AC**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Corrección del factor de potencia y máxima transferencia AC** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
@@ -98,7 +88,9 @@ Calcula la potencia media disipada en \(R = 8\,\Omega\) si por ella circula \(i(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(P = \frac{1}{2} I_m^2 R = \frac{1}{2}(16)(8) = \mathbf{64\,\text{W}}\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
+- **Desarrollo paso a paso:** \(P = \frac{1}{2} I_m^2 R = \frac{1}{2}(16)(8) = \mathbf{64\,\text{W}}\).
+- **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -177,7 +169,9 @@ Por ortogonalidad de frecuencias distintas: \(I_{\text{rms}} = \sqrt{3^2 + (4/\s
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Para anular la componente reactiva se requiere exactamente \(Q_C = \mathbf{6\,\text{kvar}}\).
+- **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
+- **Desarrollo paso a paso:** Para anular la componente reactiva se requiere exactamente \(Q_C = \mathbf{6\,\text{kvar}}\).
+- **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
 
 </details>
 

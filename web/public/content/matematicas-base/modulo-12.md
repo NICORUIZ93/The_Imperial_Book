@@ -54,7 +54,9 @@ Resuelve \(\begin{cases} x + 3y = 11 \\ 2x - y = 1 \end{cases}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\mathbf{x = 2,\; y = 3}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\mathbf{x = 2,\; y = 3}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -65,7 +67,9 @@ Resuelve \(\begin{cases} \frac{x}{2} + \frac{y}{3} = 4 \\ \frac{x}{4} - \frac{y}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Multiplicando por 6 y 12: \(3x+2y=24\), \(3x-2y=6 \implies \mathbf{x = 5,\; y = 4.5}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Multiplicando por 6 y 12: \(3x+2y=24\), \(3x-2y=6 \implies \mathbf{x = 5,\; y = 4.5}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -76,7 +80,9 @@ Multiplicando por 6 y 12: \(3x+2y=24\), \(3x-2y=6 \implies \mathbf{x = 5,\; y = 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Si \(k = 2\), multiplicar la segunda por 2 da \(-2x + 4y = 10\); al sumar con la primera resulta \(0 = 16\) (rectas paralelas). **Respuesta: \(k = 2\).**
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** Si \(k = 2\), multiplicar la segunda por 2 da \(-2x + 4y = 10\); al sumar con la primera resulta \(0 = 16\) (rectas paralelas). **Respuesta: \(k = 2\).**
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

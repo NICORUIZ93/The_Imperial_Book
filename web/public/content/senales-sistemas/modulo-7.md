@@ -52,7 +52,9 @@ Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{6s + 14}{(s + 1)(s + 3)}\right\}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Cubrimiento: \(A = \frac{8}{2} = 4\), \(B = \frac{-4}{-2} = 2\). **Respuesta:** \(\mathbf{(4e^{-t} + 2e^{-3t})u(t)}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Cubrimiento: \(A = \frac{8}{2} = 4\), \(B = \frac{-4}{-2} = 2\). **Respuesta:** \(\mathbf{(4e^{-t} + 2e^{-3t})u(t)}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -79,7 +81,9 @@ Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{s + 5}{(s + 2)^2}\right\}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Escribimos \(\frac{(s+2) + 3}{(s+2)^2} = \frac{1}{s+2} + \frac{3}{(s+2)^2}\). **Respuesta:** \(\mathbf{(1 + 3t)e^{-2t}u(t)}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Escribimos \(\frac{(s+2) + 3}{(s+2)^2} = \frac{1}{s+2} + \frac{3}{(s+2)^2}\). **Respuesta:** \(\mathbf{(1 + 3t)e^{-2t}u(t)}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 
@@ -92,7 +96,9 @@ Halla \(\mathcal{L}^{-1}\!\left\{\dfrac{s + 3}{s + 1}\right\}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Dividiendo: \(1 + \frac{2}{s+1} \implies \mathbf{\delta(t) + 2e^{-t}u(t)}\).
+- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Desarrollo paso a paso:** Dividiendo: \(1 + \frac{2}{s+1} \implies \mathbf{\delta(t) + 2e^{-t}u(t)}\).
+- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
 
 </details>
 

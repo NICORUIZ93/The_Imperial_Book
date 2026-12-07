@@ -48,7 +48,9 @@ Simplifica \(5x^2 - 3x + 7 - (2x^2 + 4x - 1)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(\mathbf{3x^2 - 7x + 8}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(\mathbf{3x^2 - 7x + 8}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -59,7 +61,9 @@ Desarrolla y reduce \((2x - 3)(x^2 + 4x - 1)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(2x^3 + 8x^2 - 2x - 3x^2 - 12x + 3 = \mathbf{2x^3 + 5x^2 - 14x + 3}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(2x^3 + 8x^2 - 2x - 3x^2 - 12x + 3 = \mathbf{2x^3 + 5x^2 - 14x + 3}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -70,7 +74,9 @@ Demuestra que para cualquier entero \(n\), la suma de tres enteros consecutivos 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(n + n + 1 + n + 2 = 3n + 3 = 3(n + 1)\), que es exactamente \(3\) multiplicado por un entero.
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(n + n + 1 + n + 2 = 3n + 3 = 3(n + 1)\), que es exactamente \(3\) multiplicado por un entero.
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

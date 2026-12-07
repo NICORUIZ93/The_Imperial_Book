@@ -47,7 +47,9 @@ Completa y registra tus respuestas del diagnóstico inicial en tu bitácora.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-1) `120π ≈ 377 rad/s`, 2) `5`, 3) `53.13°`, 4) `-1`, 5) `5 + j0`, 6) `-1`, 7) `R`, 8) baja (`1/ωC`), 9) `0.5`, 10) `1.732`.
+- **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
+- **Desarrollo paso a paso:** 1) `120π ≈ 377 rad/s`, 2) `5`, 3) `53.13°`, 4) `-1`, 5) `5 + j0`, 6) `-1`, 7) `R`, 8) baja (`1/ωC`), 9) `0.5`, 10) `1.732`.
+- **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
 
 </details>
 

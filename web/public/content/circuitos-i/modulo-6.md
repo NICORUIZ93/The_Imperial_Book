@@ -14,8 +14,6 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 ### Tema 1: Método de nodos paso a paso · Aplicación · 35 min
 
-**Fundamento teórico:** En **Método de nodos paso a paso**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 #### Problema de apertura
 Tienes un circuito con 3 mallas pero solo 2 nodos esenciales. ¿Cómo planteas un sistema mínimo usando los voltajes de nodo?
 
@@ -48,27 +46,9 @@ Si una fuente de voltaje \(V_s\) conecta dos nodos no de referencia \(V_1\) y \(
 3. **Aplica LKC saliendo:** en cada nodo (o supernodo) escribe \(\sum \frac{V_{\text{nodo}} - V_{\text{vecino}}}{R} = \sum I_{\text{fuentes que entran}}\).
 4. **Elimina variables de control:** antes de resolver, reescribe cualquier \(I_x\) o \(V_x\) de fuente dependiente en términos de \(V_1, V_2, \dots\) usando Ley de Ohm.
 
-#### Procedimiento y ejemplo resuelto paso a paso (Supernodo (fuente de voltaje entre dos nodos))
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Supernodo (fuente de voltaje entre dos nodos)**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Supernodo (fuente de voltaje entre dos nodos)** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 3: Nodos con fuentes dependientes · Aplicación · 25 min
 
-**Fundamento teórico:** En **Nodos con fuentes dependientes**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 Se plantea exactamente igual, y al final se expresa la variable de control (\(V_x\) o \(I_x\)) en función de los voltajes nodales antes de resolver el sistema.
-
-#### Procedimiento y ejemplo resuelto paso a paso (Nodos con fuentes dependientes)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Nodos con fuentes dependientes**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Nodos con fuentes dependientes** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
@@ -94,7 +74,9 @@ Halla \(V_1\) en el nodo central si entran \(5\,\text{A}\) y salen corrientes po
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(5 = V_1(\frac{1}{4} + \frac{1}{4} + \frac{1}{2}) = 1\cdot V_1 \implies \mathbf{V_1 = 5\,\text{V}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \(5 = V_1(\frac{1}{4} + \frac{1}{4} + \frac{1}{2}) = 1\cdot V_1 \implies \mathbf{V_1 = 5\,\text{V}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -146,7 +128,9 @@ En el ejercicio 1 (\(V_1 = 12\,\text{V}, V_2 = 12\,\text{V}\)), ¿qué corriente
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(I_{2\Omega} = \frac{V_1 - V_2}{2} = \frac{12 - 12}{2} = \mathbf{0\,\text{A}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \(I_{2\Omega} = \frac{V_1 - V_2}{2} = \frac{12 - 12}{2} = \mathbf{0\,\text{A}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 

@@ -14,24 +14,12 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 ### Tema 1: Por qué en paralelo el voltaje es el mismo · Básico · 20 min
 
-**Fundamento teórico:** En **Por qué en paralelo el voltaje es el mismo**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 #### Problema de apertura
 Conectas \(3\,\Omega\) y \(6\,\Omega\) en paralelo con una fuente de \(6\,\text{A}\). ¿La resistencia equivalente será mayor o menor que \(3\,\Omega\)?
 
 Dos elementos están en **paralelo** cuando están conectados entre exactamente el **mismo par de nodos**. Como la diferencia de potencial entre dos nodos tiene un único valor \(V\), todos los elementos en paralelo comparten el **mismo voltaje \(V\)**.
 
-#### Procedimiento y ejemplo resuelto paso a paso (Por qué en paralelo el voltaje es el mismo)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Por qué en paralelo el voltaje es el mismo**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Por qué en paralelo el voltaje es el mismo** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 2: Resistencia equivalente en paralelo y atajo producto/suma · Básico · 25 min
-
-**Fundamento teórico:** En **Resistencia equivalente en paralelo y atajo producto/suma**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 La corriente total \(I\) que entra al nodo se reparte entre las ramas: \(I = I_1 + I_2 + \dots + I_n\). Por Ley de Ohm:
 
@@ -43,17 +31,7 @@ La corriente total \(I\) que entra al nodo se reparte entre las ramas: \(I = I_1
 
 Para **dos** resistores: \(\frac{1}{R_{\text{eq}}} = \frac{R_1 + R_2}{R_1 R_2} \implies \boxed{\,R_{\text{eq}} = \frac{R_1 R_2}{R_1 + R_2}\,}\) (siempre menor que la menor resistencia).
 
-#### Procedimiento y ejemplo resuelto paso a paso (Resistencia equivalente en paralelo y atajo producto/suma)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Resistencia equivalente en paralelo y atajo producto/suma**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Resistencia equivalente en paralelo y atajo producto/suma** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 3: Divisor de corriente deducido · Básico · 25 min
-
-**Fundamento teórico:** En **Divisor de corriente deducido**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 En dos ramas paralelas alimentadas por \(I_s\), el voltaje común vale \(V = I_s R_{\text{eq}} = I_s \frac{R_1 R_2}{R_1 + R_2}\). La corriente por \(R_1\) es \(I_1 = V / R_1\):
 
@@ -65,17 +43,7 @@ En dos ramas paralelas alimentadas por \(I_s\), el voltaje común vale \(V = I_s
 
 ![Divisor de corriente en paralelo](/content/figures/circuitos/c03-divisor-corriente.svg)
 
-#### Procedimiento y ejemplo resuelto paso a paso (Divisor de corriente deducido)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Divisor de corriente deducido**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Divisor de corriente deducido** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 4: Reducción de redes mixtas y transformación Y–Δ · Intermedio · 30 min
-
-**Fundamento teórico:** En **Reducción de redes mixtas y transformación Y–Δ**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 Para reducir una red mixta, identifica grupos puros en serie o paralelo empezando desde el extremo más alejado de la fuente. Cuando ninguna pareja está en serie ni en paralelo (configuración puente), convierte el triángulo (\(\Delta\)) en estrella (\(Y\)):
 
@@ -84,14 +52,6 @@ Para reducir una red mixta, identifica grupos puros en serie o paralelo empezand
 \[
 R_1 = \frac{R_b R_c}{R_a + R_b + R_c}, \qquad R_2 = \frac{R_a R_c}{R_a + R_b + R_c}, \qquad R_3 = \frac{R_a R_b}{R_a + R_b + R_c}
 \]
-
-#### Procedimiento y ejemplo resuelto paso a paso (Reducción de redes mixtas y transformación Y–Δ)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Reducción de redes mixtas y transformación Y–Δ**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Reducción de redes mixtas y transformación Y–Δ** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
@@ -117,7 +77,9 @@ Calcula \(R_{\text{eq}}\) de \(10\,\Omega \parallel 20\,\Omega \parallel 20\,\Om
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(20\parallel 20 = 10\,\Omega\); luego \(10\parallel 10 = \mathbf{5\,\Omega}\). Voltaje común \(V = 10\cdot 5 = \mathbf{50\,\text{V}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \(20\parallel 20 = 10\,\Omega\); luego \(10\parallel 10 = \mathbf{5\,\Omega}\). Voltaje común \(V = 10\cdot 5 = \mathbf{50\,\text{V}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -130,7 +92,9 @@ Si \(I_s = 15\,\text{mA}\) se reparte entre \(R_1 = 4\,\text{k}\Omega\) y \(R_2 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[I_1 = 15\cdot\frac{6}{10} = \mathbf{9\,\text{mA}}, \qquad I_2 = 15\cdot\frac{4}{10} = \mathbf{6\,\text{mA}}\]
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \[I_1 = 15\cdot\frac{6}{10} = \mathbf{9\,\text{mA}}, \qquad I_2 = 15\cdot\frac{4}{10} = \mathbf{6\,\text{mA}}\]
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -159,7 +123,9 @@ Halla \(R_{\text{eq}}\) visto por la fuente de \(24\,\text{V}\) si \(R_1 = 4\,\O
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(6\parallel 3 = 2\,\Omega\); en serie con \(4\,\Omega\) y \(2\,\Omega\): \(R_{\text{eq}} = 4 + 2 + 2 = \mathbf{8\,\Omega}\), \(I = \mathbf{3\,\text{A}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \(6\parallel 3 = 2\,\Omega\); en serie con \(4\,\Omega\) y \(2\,\Omega\): \(R_{\text{eq}} = 4 + 2 + 2 = \mathbf{8\,\Omega}\), \(I = \mathbf{3\,\text{A}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -172,7 +138,9 @@ Un triángulo (\(\Delta\)) equilibrado tiene tres resistencias iguales \(R_\Delt
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por la fórmula \(R_Y = R_\Delta / 3\): cada rama de la estrella vale \(12 / 3 = \mathbf{4\,\Omega}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** Por la fórmula \(R_Y = R_\Delta / 3\): cada rama de la estrella vale \(12 / 3 = \mathbf{4\,\Omega}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 

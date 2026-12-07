@@ -14,8 +14,6 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 ### Tema 1: Semiconductores, unión PN y modelos del diodo · Integración · 30 min
 
-**Fundamento teórico:** En **Semiconductores, unión PN y modelos del diodo**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 #### Problema de apertura
 Necesitas convertir corriente alterna en directa y mantener fijos \(5.1\,\text{V}\) aunque cambie la carga. ¿Cómo modelas un diodo y un Zener sin resolver exponenciales?
 
@@ -27,29 +25,11 @@ i_D = I_S\left(e^{v_D / (n V_T)} - 1\right), \qquad V_T \approx 25.8\,\text{mV}\
 
 En análisis práctico de circuitos usamos el **modelo de caída constante**: si conduce en directa, \(v_D = 0.7\,\text{V}\); si está en inversa (\(v_D < 0.7\,\text{V}\)), \(i_D = 0\,\text{A}\) (circuito abierto).
 
-#### Procedimiento y ejemplo resuelto paso a paso (Semiconductores, unión PN y modelos del diodo)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Semiconductores, unión PN y modelos del diodo**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Semiconductores, unión PN y modelos del diodo** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 2: Diodo Zener como regulador y rectificadores · Integración · 35 min
-
-**Fundamento teórico:** En **Diodo Zener como regulador y rectificadores**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 Un **diodo Zener** está diseñado para trabajar en **ruptura inversa** manteniendo un voltaje casi constante \(V_Z\) (por ejemplo \(5.1\,\text{V}\)). Para regular correctamente, el circuito sin el Zener debe entregar \(V_{\text{th}} > V_Z\), y la corriente inversa por el Zener \(I_Z = I_s - I_L\) debe permanecer positiva (\(I_Z \ge I_{Z,\min}\)).
 
 ![Regulador de voltaje con diodo Zener](/content/figures/circuitos/c19-zener.svg)
-
-#### Procedimiento y ejemplo resuelto paso a paso (Diodo Zener como regulador y rectificadores)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Diodo Zener como regulador y rectificadores**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Diodo Zener como regulador y rectificadores** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
@@ -62,7 +42,9 @@ Una fuente de \(10\,\text{V}\) alimenta una resistencia de \(470\,\Omega\) en se
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[I_D = \frac{10 - 0.7}{470} = \frac{9.3}{470} \approx \mathbf{19.79\,\text{mA}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[I_D = \frac{10 - 0.7}{470} = \frac{9.3}{470} \approx \mathbf{19.79\,\text{mA}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -75,7 +57,9 @@ En el regulador de la figura (\(V_i = 12\,\text{V}, R_s = 200\,\Omega, V_Z = 5.1
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[I_Z = \frac{12 - 5.1}{200} = \mathbf{34.5\,\text{mA}}, \qquad P_Z = 5.1(0.0345) \approx \mathbf{176\,\text{mW}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[I_Z = \frac{12 - 5.1}{200} = \mathbf{34.5\,\text{mA}}, \qquad P_Z = 5.1(0.0345) \approx \mathbf{176\,\text{mW}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -102,7 +86,9 @@ En el circuito anterior (\(V_i = 12\,\text{V}, R_s = 200\,\Omega, V_Z = 5.1\,\te
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Divisor al límite: \(12\frac{R_{L,\min}}{200 + R_{L,\min}} = 5.1 \implies 6.9 R_{L,\min} = 1020 \implies \mathbf{R_{L,\min} \approx 147.8\,\Omega}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** Divisor al límite: \(12\frac{R_{L,\min}}{200 + R_{L,\min}} = 5.1 \implies 6.9 R_{L,\min} = 1020 \implies \mathbf{R_{L,\min} \approx 147.8\,\Omega}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -115,7 +101,9 @@ Una señal senoidal \(v_s(t) = 15\operatorname{sen}(120\pi t)\,\text{V}\) pasa p
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_{o,\text{pico}} = 15 - 0.7 = \mathbf{14.3\,\text{V}}\), \(I_{\text{pico}} = \mathbf{14.3\,\text{mA}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(V_{o,\text{pico}} = 15 - 0.7 = \mathbf{14.3\,\text{V}}\), \(I_{\text{pico}} = \mathbf{14.3\,\text{mA}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -128,7 +116,9 @@ Un rectificador de onda completa (\(f_{\text{rizado}} = 120\,\text{Hz}\)) entreg
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[V_r \approx \frac{50\times 10^{-3}}{120 \cdot 1000\times 10^{-6}} = \frac{0.05}{0.12} \approx \mathbf{0.417\,\text{V}_{\text{pp}}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[V_r \approx \frac{50\times 10^{-3}}{120 \cdot 1000\times 10^{-6}} = \frac{0.05}{0.12} \approx \mathbf{0.417\,\text{V}_{\text{pp}}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -141,7 +131,9 @@ Un LED azul (\(V_F = 3.2\,\text{V}\)) debe operar a \(15\,\text{mA}\) desde \(5\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(R = \frac{5 - 3.2}{0.015} = \mathbf{120\,\Omega}\), \(P_R = (0.015)^2(120) = \mathbf{27\,\text{mW}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(R = \frac{5 - 3.2}{0.015} = \mathbf{120\,\Omega}\), \(P_R = (0.015)^2(120) = \mathbf{27\,\text{mW}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -154,7 +146,9 @@ En un rectificador en puente completo (conducen 2 diodos de \(0.7\,\text{V}\) en
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(V_{s,\text{pico}} = 12\sqrt{2} \approx 16.97\,\text{V}\). Restando dos caídas: \(V_{\text{pico}} = 16.97 - 1.4 = \mathbf{15.57\,\text{V}}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(V_{s,\text{pico}} = 12\sqrt{2} \approx 16.97\,\text{V}\). Restando dos caídas: \(V_{\text{pico}} = 16.97 - 1.4 = \mathbf{15.57\,\text{V}}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 

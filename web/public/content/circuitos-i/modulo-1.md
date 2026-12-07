@@ -1,6 +1,5 @@
 # Módulo 1: Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía
 
-
 **Vienes de:** [Cálculo, módulo 15](/curso/calculo/15) — ya dominas derivadas, integrales y ecuaciones diferenciales básicas.
 **Necesitas:** Derivada como razón de cambio ([Cálculo, módulo 2](/curso/calculo/2)) e integral definida ([Cálculo, módulo 6](/curso/calculo/6)).
 **Al terminar podrás:**
@@ -29,14 +28,6 @@ La materia contiene electrones (carga negativa \(-1.602\times 10^{-19}\,\text{C}
 
 Por convención histórica, la flecha de corriente apunta en el sentido en que se moverían cargas **positivas**.
 
-#### Procedimiento y ejemplo resuelto paso a paso (Carga eléctrica y corriente i = dq/dt)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Carga eléctrica y corriente i = dq/dt**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Carga eléctrica y corriente i = dq/dt** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 2: Voltaje como energía por unidad de carga · Básico · 20 min
 
 **Fundamento teórico:** El **voltaje o tensión** \(v_{ab} = \frac{dw}{dq}\) (en voltios, \(1\,\text{V} = 1\,\text{J/C}\)) es el trabajo o energía necesaria para trasladar una carga unitaria positiva desde el terminal \(b\) hasta el terminal \(a\). A diferencia de la corriente (que *atraviesa* un elemento), el voltaje siempre se mide **entre dos puntos** como diferencia de potencial.
@@ -46,14 +37,6 @@ Para mover una carga \(dq\) desde un punto \(b\) (menor potencial) hasta un punt
 \[
 \boxed{\,v_{ab} = \frac{dw}{dq} \quad [\text{V} = \text{J/C}]\,}
 \]
-
-#### Procedimiento y ejemplo resuelto paso a paso (Voltaje como energía por unidad de carga)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Voltaje como energía por unidad de carga**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Voltaje como energía por unidad de carga** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 3: Potencia p = v·i deducida y convención pasiva de signos · Básico · 30 min
 
@@ -82,14 +65,6 @@ En la figura anterior, \(V = 12\,\text{V}\) e \(I = 2\,\text{A}\) sale del termi
 
 La energía total transferida entre \(t_0\) y \(t_1\) es la integral de la potencia: \(w = \int_{t_0}^{t_1} p(t)\,dt\) (en julios \(\text{J}\), o \(\text{kWh}\) donde \(1\,\text{kWh} = 3.6\times 10^6\,\text{J}\)). En todo circuito cerrado, \(\sum p_{\text{absorbida}} + \sum p_{\text{entregada}} = 0\).
 
-#### Procedimiento y ejemplo resuelto paso a paso (Energía y balance de potencia en un circuito)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Energía y balance de potencia en un circuito**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Energía y balance de potencia en un circuito** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -101,7 +76,9 @@ Calcula la corriente \(I\) y la potencia \(P\) absorbida por el resistor de \(2\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[I = \frac{V}{R} = \frac{12\,\text{V}}{2\times 10^3\,\Omega} = \mathbf{6\,\text{mA}}, \qquad P = V I = 12(6\times 10^{-3}) = \mathbf{72\,\text{mW}}\]
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \[I = \frac{V}{R} = \frac{12\,\text{V}}{2\times 10^3\,\Omega} = \mathbf{6\,\text{mA}}, \qquad P = V I = 12(6\times 10^{-3}) = \mathbf{72\,\text{mW}}\]
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -114,8 +91,10 @@ Por el circuito circula \(I = 2.5\,\text{A}\) constante durante \(4\,\text{min}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Convertimos a segundos: \(\Delta t = 4 \times 60 = 240\,\text{s}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** Convertimos a segundos: \(\Delta t = 4 \times 60 = 240\,\text{s}\).
 \[\Delta q = I \Delta t = 2.5 \times 240 = \mathbf{600\,\text{C}}\]
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -128,7 +107,9 @@ El elemento recibe \(I = -3\,\text{A}\) entrando por el terminal positivo con \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[p = V I = (8)(-3) = \mathbf{-24\,\text{W}}\]\nAl ser negativa en convención pasiva, el elemento **entrega \(24\,\text{W}\)** al circuito.
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \[p = V I = (8)(-3) = \mathbf{-24\,\text{W}}\]\nAl ser negativa en convención pasiva, el elemento **entrega \(24\,\text{W}\)** al circuito.
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -141,7 +122,9 @@ La carga que entra por la terminal positiva es \(q(t) = 4t^2 + 2t\,\text{mC}\). 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-Por definición \(i(t) = \frac{dq}{dt} = 8t + 2\,\text{mA}\). En \(t = 1.5\,\text{s}\): \(i(1.5) = 8(1.5) + 2 = \mathbf{14\,\text{mA}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** Por definición \(i(t) = \frac{dq}{dt} = 8t + 2\,\text{mA}\). En \(t = 1.5\,\text{s}\): \(i(1.5) = 8(1.5) + 2 = \mathbf{14\,\text{mA}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -167,7 +150,9 @@ Si \(i(t) = 5\operatorname{sen}(10t)\,\text{A}\), calcula la carga transferida e
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[q = \int_0^{\pi/10} 5\operatorname{sen}(10t)\,dt = \left[-\frac{5}{10}\cos(10t)\right]_0^{\pi/10} = -0.5(-1 - 1) = \mathbf{1\,\text{C}}\]
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \[q = \int_0^{\pi/10} 5\operatorname{sen}(10t)\,dt = \left[-\frac{5}{10}\cos(10t)\right]_0^{\pi/10} = -0.5(-1 - 1) = \mathbf{1\,\text{C}}\]
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 
@@ -193,7 +178,9 @@ Un resistor de \(1\,\text{k}\Omega\) está especificado para máximo \(0.25\,\te
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(P = \frac{V^2}{R} \le 0.25 \implies V^2 \le 0.25 \times 1000 = 250 \implies V_{\max} = \sqrt{250} \approx \mathbf{15.81\,\text{V}}\).
+- **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
+- **Desarrollo paso a paso:** \(P = \frac{V^2}{R} \le 0.25 \implies V^2 \le 0.25 \times 1000 = 250 \implies V_{\max} = \sqrt{250} \approx \mathbf{15.81\,\text{V}}\).
+- **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
 

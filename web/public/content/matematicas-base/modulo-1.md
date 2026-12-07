@@ -57,7 +57,9 @@ Calcula \((-6)(4) \div (-3) + (-2)^3\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\((-24)/(-3) + (-8) = 8 - 8 = \mathbf{0}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \((-24)/(-3) + (-8) = 8 - 8 = \mathbf{0}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 
@@ -68,7 +70,9 @@ Evalúa \(-4^2 - 3(-2 - 5) + (-1)^{10}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(-16 - 3(-7) + 1 = -16 + 21 + 1 = \mathbf{6}\).
+- **Regla aplicada y por qué:** Propiedades algebraicas de números reales, exponentes, radicales o complejos.
+- **Desarrollo paso a paso:** \(-16 - 3(-7) + 1 = -16 + 21 + 1 = \mathbf{6}\).
+- **Comprobación:** Sustituye la solución obtenida en la expresión inicial para comprobar la igualdad.
 
 </details>
 

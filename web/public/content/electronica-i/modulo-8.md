@@ -13,8 +13,6 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 ### Tema 1: Modelo de pequeña señal r_π y g_m deducidos · Integración · 35 min
 
-**Fundamento teórico:** En **Modelo de pequeña señal r_π y g_m deducidos**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 #### Problema de apertura
 El BJT es exponencial en DC, pero queremos amplificar una señal pequeña de audio sin distorsión. ¿Cómo linealizamos el BJT alrededor del punto Q?
 
@@ -28,14 +26,6 @@ En emisor común (con \(R_E\) puenteada por un capacitor en AC), el voltaje de s
 
 ![Amplificador BJT en pequeña señal](/content/figures/circuitos/c20-bjt-divisor.svg)
 
-#### Procedimiento y ejemplo resuelto paso a paso (Modelo de pequeña señal r_π y g_m deducidos)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Modelo de pequeña señal r_π y g_m deducidos**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Modelo de pequeña señal r_π y g_m deducidos** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -47,7 +37,9 @@ Un BJT polarizado con \(I_{CQ} = 2.58\,\text{mA}\) y \(\beta = 100\) opera a \(V
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(g_m = \frac{2.58\,\text{mA}}{25.8\,\text{mV}} = \mathbf{0.1\,\text{S}}\), \(r_\pi = \frac{100}{0.1} = \mathbf{1\,\text{k}\Omega}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(g_m = \frac{2.58\,\text{mA}}{25.8\,\text{mV}} = \mathbf{0.1\,\text{S}}\), \(r_\pi = \frac{100}{0.1} = \mathbf{1\,\text{k}\Omega}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -60,7 +52,9 @@ Con \(g_m = 0.1\,\text{S}\) y \(R_C = 3.3\,\text{k}\Omega\) (emisor puenteado en
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(A_v = -g_m R_C = -0.1(3300) = \mathbf{-330}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(A_v = -g_m R_C = -0.1(3300) = \mathbf{-330}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -73,7 +67,9 @@ Si al amplificador anterior se conecta \(R_L = 3.3\,\text{k}\Omega\), ¿a cuánt
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(R_C \parallel R_L = 1.65\,\text{k}\Omega \implies A_v = -0.1(1650) = \mathbf{-165}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(R_C \parallel R_L = 1.65\,\text{k}\Omega \implies A_v = -0.1(1650) = \mathbf{-165}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -86,7 +82,9 @@ Con \(R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\text{k}\Omega, r_\pi = 1\,\text{k}\O
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(Z_{\text{in}} = R_1 \parallel R_2 \parallel r_\pi = 6.775\,\text{k} \parallel 1\,\text{k} \approx \mathbf{871\,\Omega}\).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(Z_{\text{in}} = R_1 \parallel R_2 \parallel r_\pi = 6.775\,\text{k} \parallel 1\,\text{k} \approx \mathbf{871\,\Omega}\).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -112,7 +110,9 @@ En un seguidor de emisor, ¿cuál es aproximadamente su ganancia de voltaje \(A_
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(A_v \approx \mathbf{+1}\) (sin inversión), con alta impedancia de entrada y baja impedancia de salida: sirve como **buffer** adaptador de impedancias.
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(A_v \approx \mathbf{+1}\) (sin inversión), con alta impedancia de entrada y baja impedancia de salida: sirve como **buffer** adaptador de impedancias.
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 

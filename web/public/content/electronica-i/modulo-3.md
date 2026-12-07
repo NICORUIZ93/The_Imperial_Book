@@ -67,17 +67,7 @@ Para un **solenoide** largo de longitud \(\ell\), área \(A\), \(N\) espiras y p
 
 ![Circuito RL con inductor](/content/figures/circuitos/c11-inductor.svg)
 
-#### Procedimiento y ejemplo resuelto paso a paso (Ley de Faraday, Lenz y deducción de v = L di/dt)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ley de Faraday, Lenz y deducción de v = L di/dt**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Ley de Faraday, Lenz y deducción de v = L di/dt** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 3: Energía w = ½Li², continuidad y DC estable · Aplicación · 25 min
-
-**Fundamento teórico:** En **Energía w = ½Li², continuidad y DC estable**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 #### De dónde sale \(w_L = \frac{1}{2} L i^2\)
 Integramos la potencia instantánea \(p(t) = v_L\,i_L = \left(L\frac{di_L}{dt}\right) i_L\):
@@ -90,14 +80,6 @@ w_L(t) = \int_{-\infty}^t \left(L\frac{di_L}{d\tau}\right)i_L\,d\tau = L\int_0^{
 1. **En DC estable:** \(i_L\) es constante \(\implies di_L/dt = 0 \implies v_L = 0\): el inductor se comporta como un **cortocircuito**.
 2. **Continuidad de la corriente:** un salto brusco en \(i_L\) haría \(di_L/dt \to \infty\), exigiendo un voltaje infinito; por eso \(\boxed{\,i_L(0^+) = i_L(0^-)\,}\).
 
-#### Procedimiento y ejemplo resuelto paso a paso (Energía w = ½Li², continuidad y DC estable)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Energía w = ½Li², continuidad y DC estable**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Energía w = ½Li², continuidad y DC estable** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
-
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -109,7 +91,9 @@ Por el inductor de \(L = 20\,\text{mH}\) la corriente crece linealmente de \(0\)
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[v_L = L\frac{di}{dt} = (20\times 10^{-3})\frac{3 - 0}{5\times 10^{-3}} = \mathbf{12\,\text{V}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[v_L = L\frac{di}{dt} = (20\times 10^{-3})\frac{3 - 0}{5\times 10^{-3}} = \mathbf{12\,\text{V}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -135,7 +119,9 @@ Calcula \(L_{\text{eq}}\) de \(10\,\text{mH}\) en serie con \((20\,\text{mH} \pa
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\(20\parallel 20 = 10\,\text{mH}\); en serie con \(10\,\text{mH}\): \(L_{\text{eq}} = \mathbf{20\,\text{mH}}\) (los inductores se combinan igual que resistores).
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \(20\parallel 20 = 10\,\text{mH}\); en serie con \(10\,\text{mH}\): \(L_{\text{eq}} = \mathbf{20\,\text{mH}}\) (los inductores se combinan igual que resistores).
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -148,7 +134,9 @@ Una bobina de \(N = 200\) espiras experimenta un cambio de flujo magnético de \
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[\lvert e\rvert = N\frac{\Delta\Phi}{\Delta t} = 200\frac{(5 - 2)\times 10^{-3}}{10\times 10^{-3}} = \mathbf{60\,\text{V}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[\lvert e\rvert = N\frac{\Delta\Phi}{\Delta t} = 200\frac{(5 - 2)\times 10^{-3}}{10\times 10^{-3}} = \mathbf{60\,\text{V}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -161,7 +149,9 @@ Un solenoide de \(N = 500\) espiras, longitud \(\ell = 0.25\,\text{m}\) y área 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[L = \frac{N^2 \mu_0 A}{\ell} = \frac{(500)^2(4\pi\times 10^{-7})(4\times 10^{-4})}{0.25} \approx \mathbf{0.503\,\text{mH}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[L = \frac{N^2 \mu_0 A}{\ell} = \frac{(500)^2(4\pi\times 10^{-7})(4\times 10^{-4})}{0.25} \approx \mathbf{0.503\,\text{mH}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
@@ -174,7 +164,9 @@ Si \(v_L(t) = 10\cos(50t)\,\text{V}\) se aplica a \(L = 0.4\,\text{H}\) con \(i_
 <details>
 <summary>Ver solución paso a paso</summary>
 
-\[i_L(t) = \frac{1}{0.4}\int_0^t 10\cos(50\tau)\,d\tau = 25\left[\frac{\operatorname{sen}(50\tau)}{50}\right]_0^t = \mathbf{0.5\operatorname{sen}(50t)\,\text{A}}\]
+- **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
+- **Desarrollo paso a paso:** \[i_L(t) = \frac{1}{0.4}\int_0^t 10\cos(50\tau)\,d\tau = 25\left[\frac{\operatorname{sen}(50\tau)}{50}\right]_0^t = \mathbf{0.5\operatorname{sen}(50t)\,\text{A}}\]
+- **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
 
 </details>
 
