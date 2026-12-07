@@ -120,7 +120,7 @@ Sistema simétrico: \(V_1 - 0.5V_2 = 6\), \(-0.5V_1 + V_2 - 0.25V_3 = 0\), \(-0.
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Supernodo con fuente dependiente](/content/figures/circuitos/c05-nodal.svg)
+![Supernodo con fuente dependiente](/content/figures/circuitos/ex05-8.svg)
 
 Entre \(V_1\) y \(V_2\) hay \(2 I_x\) (\(+\) en \(V_1\)), donde \(I_x = V_2/4\) baja por la resistencia de \(4\,\Omega\) del nodo 2. Al nodo 1 entra \(3\,\text{A}\) y tiene \(2\,\Omega\) a tierra. Halla \(V_1, V_2\).
 

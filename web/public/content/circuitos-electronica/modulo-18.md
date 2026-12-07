@@ -125,7 +125,7 @@ Plantea \(H(j\omega) = \mathbf{V}_o / \mathbf{V}_i\) para un inductor \(L\) en s
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Factor de sobretensión en resonancia](/content/figures/circuitos/c18-bode-rc.svg)
+![Circuito resonante RLC serie](/content/figures/circuitos/ex18-8.svg)
 
 En el RLC serie del ejercicio 4 (\(Q = 40\)) alimentado con \(10\,\text{V}\) a \(\omega = \omega_0\), halla el voltaje sobre el capacitor \(\lvert\mathbf{V}_C\rvert\).
 

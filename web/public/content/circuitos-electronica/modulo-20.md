@@ -171,7 +171,7 @@ En polarización por emisor sin \(R_E\) (polarización fija con \(V_{CC}=16\,\te
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Par Darlington con emisor a tierra](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Par Darlington NPN con emisor a tierra](/content/figures/circuitos/ex20-8.svg)
 
 Dos NPN idénticos en Darlington (\(\beta_1 = \beta_2 = 100\), \(V_{BE,\text{tot}} = 1.4\,\text{V}\)) con \(V_{CC} = 12\,\text{V}, R_B = 1\,\text{M}\Omega, R_C = 100\,\Omega\). Halla \(I_C\).
 

@@ -118,7 +118,7 @@ Un LED azul (\(V_F = 3.2\,\text{V}\)) debe operar a \(15\,\text{mA}\) desde \(5\
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Puente de diodos](/content/figures/circuitos/c19-zener.svg)
+![Rectificador con puente de diodos y filtro capacitivo](/content/figures/circuitos/ex19-8.svg)
 
 En un rectificador en puente completo (conducen 2 diodos de \(0.7\,\text{V}\) en serie cada semiciclo), si el secundario entrega \(12\,\text{V}_{\text{rms}}\), halla el voltaje DC pico en el capacitor.
 

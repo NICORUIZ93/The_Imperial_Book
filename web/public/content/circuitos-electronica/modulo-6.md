@@ -118,7 +118,7 @@ Sistema: \(4I_1 - 2I_2 = 14\), \(-2I_1 + 6I_2 - 2I_3 = 0\), \(-2I_2 + 4I_3 = 0 \
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Potencia en fuente dependiente](/content/figures/circuitos/c06-mallas.svg)
+![Potencia en fuente dependiente](/content/figures/circuitos/ex06-8.svg)
 
 Calcula la potencia de la fuente dependiente \(2I_x\) del ejercicio 5 (\(I_1=4\,\text{A}, I_2=1\,\text{A}\)).
 
