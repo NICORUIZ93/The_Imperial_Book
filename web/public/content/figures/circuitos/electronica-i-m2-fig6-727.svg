@@ -1,30 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 252" width="560" height="252">
   <rect width="560" height="252" rx="10" fill="#ffffff"/>
 
-  <text x="280" y="23" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#7c3aed">Potencia instantánea en capacitor</text>
-  <circle cx="95" cy="112" r="22" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/>
-  <text x="95" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">Vi</text>
-  <line x1="95" y1="58" x2="95" y2="90" stroke="#16a34a" stroke-width="2.2"/>
-  <line x1="95" y1="134" x2="95" y2="172" stroke="#64748b" stroke-width="2"/>
-  <path d="M 95 58 L 165 58 L 172 46 L 184 70 L 196 46 L 208 70 L 220 58 L 310 58" stroke="#7c3aed" stroke-width="2.4" fill="none"/>
-  <text x="195" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">R = R1</text>
-  <circle cx="310" cy="58" r="5" fill="#2563eb"/>
-  <line x1="310" y1="58" x2="415" y2="58" stroke="#0f172a" stroke-width="2"/>
-  <line x1="415" y1="58" x2="415" y2="102" stroke="#ea580c" stroke-width="2.4"/>
-  <line x1="395" y1="102" x2="435" y2="102" stroke="#ea580c" stroke-width="3"/>
-  <line x1="395" y1="114" x2="435" y2="114" stroke="#ea580c" stroke-width="3"/>
-  <line x1="415" y1="114" x2="415" y2="172" stroke="#ea580c" stroke-width="2.4"/>
-  <text x="448" y="110" font-size="11.5" font-weight="700" fill="#ea580c">C = 50 µF</text>
-  <text x="448" y="126" font-size="10.5" font-weight="700" fill="#dc2626">+ vC −</text>
-  <line x1="95" y1="172" x2="415" y2="172" stroke="#64748b" stroke-width="2"/>
+  <text x="280" y="23" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#7c3aed">Potencia instantánea en capacitor AC: pC(t) = vC(t) · iC(t)</text>
+  <line x1="115" y1="68" x2="115" y2="96" stroke="#16a34a" stroke-width="2.2"/>
+  <circle cx="115" cy="116" r="20" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+  <path d="M 103 116 Q 109 106 115 116 T 127 116" stroke="#16a34a" stroke-width="2" fill="none"/>
+  <line x1="115" y1="136" x2="115" y2="178" stroke="#64748b" stroke-width="2"/>
+  <text x="86" y="114" text-anchor="end" font-size="10.5" font-weight="700" fill="#16a34a">10 sen(100t) V</text>
+  <line x1="115" y1="68" x2="310" y2="68" stroke="#16a34a" stroke-width="2.2"/>
+  <polygon points="220,68 210,63 210,73" fill="#dc2626"/>
+  <text x="215" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">iC(t)</text>
+  <circle cx="310" cy="68" r="4.5" fill="#2563eb"/>
+  <line x1="310" y1="68" x2="310" y2="118" stroke="#ea580c" stroke-width="2.2"/><line x1="294" y1="118" x2="326" y2="118" stroke="#ea580c" stroke-width="3"/><line x1="294" y1="128" x2="326" y2="128" stroke="#ea580c" stroke-width="3"/><line x1="310" y1="128" x2="310" y2="178" stroke="#ea580c" stroke-width="2.2"/>
+  <text x="336" y="112" font-size="11.5" font-weight="700" fill="#ea580c">C = 50 µF</text>
+  <text x="336" y="130" font-size="10.5" font-weight="700" fill="#dc2626">+ vC(t) −</text>
+  <line x1="115" y1="178" x2="310" y2="178" stroke="#64748b" stroke-width="2.2"/>
+  <line x1="212" y1="178" x2="212" y2="188" stroke="#64748b" stroke-width="2"/><line x1="200" y1="188" x2="224" y2="188" stroke="#64748b" stroke-width="2"/><line x1="205" y1="193" x2="219" y2="193" stroke="#64748b" stroke-width="2"/><line x1="209" y1="198" x2="215" y2="198" stroke="#64748b" stroke-width="2"/>
 
 
   <rect x="8" y="218" width="544" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-  <circle cx="24" cy="231" r="4.5" fill="#16a34a"/><text x="33" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Entrada</text>
-  <circle cx="96" cy="231" r="4.5" fill="#ea580c"/><text x="105" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">C / L / Activo</text>
-  <circle cx="192" cy="231" r="4.5" fill="#2563eb"/><text x="201" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo LCK</text>
-  <circle cx="268" cy="231" r="4.5" fill="#7c3aed"/><text x="277" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Malla LVK</text>
-  <circle cx="352" cy="231" r="4.5" fill="#dc2626"/><text x="361" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Carga</text>
-  <circle cx="458" cy="231" r="4.5" fill="#64748b"/><text x="467" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Ref.</text>
+  <circle cx="22" cy="231" r="4.5" fill="#16a34a"/><text x="31" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Fuente / Entrada</text>
+  <circle cx="128" cy="231" r="4.5" fill="#ea580c"/><text x="137" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Capacitor / L</text>
+  <circle cx="228" cy="231" r="4.5" fill="#2563eb"/><text x="237" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo</text>
+  <circle cx="286" cy="231" r="4.5" fill="#7c3aed"/><text x="295" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Resistencia</text>
+  <circle cx="378" cy="231" r="4.5" fill="#dc2626"/><text x="387" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Variable</text>
+  <circle cx="492" cy="231" r="4.5" fill="#64748b"/><text x="501" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">GND</text>
 
 </svg>

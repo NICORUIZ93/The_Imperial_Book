@@ -1,30 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 252" width="560" height="252">
   <rect width="560" height="252" rx="10" fill="#ffffff"/>
 
-  <text x="280" y="23" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#7c3aed">Capacitancia geométrica</text>
-  <circle cx="95" cy="112" r="22" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/>
-  <text x="95" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">Vi</text>
-  <line x1="95" y1="58" x2="95" y2="90" stroke="#16a34a" stroke-width="2.2"/>
-  <line x1="95" y1="134" x2="95" y2="172" stroke="#64748b" stroke-width="2"/>
-  <path d="M 95 58 L 165 58 L 172 46 L 184 70 L 196 46 L 208 70 L 220 58 L 310 58" stroke="#7c3aed" stroke-width="2.4" fill="none"/>
-  <text x="195" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">R = R1</text>
-  <circle cx="310" cy="58" r="5" fill="#2563eb"/>
-  <line x1="310" y1="58" x2="415" y2="58" stroke="#0f172a" stroke-width="2"/>
-  <line x1="415" y1="58" x2="415" y2="102" stroke="#ea580c" stroke-width="2.4"/>
-  <line x1="395" y1="102" x2="435" y2="102" stroke="#ea580c" stroke-width="3"/>
-  <line x1="395" y1="114" x2="435" y2="114" stroke="#ea580c" stroke-width="3"/>
-  <line x1="415" y1="114" x2="415" y2="172" stroke="#ea580c" stroke-width="2.4"/>
-  <text x="448" y="110" font-size="11.5" font-weight="700" fill="#ea580c">C = 12 F</text>
-  <text x="448" y="126" font-size="10.5" font-weight="700" fill="#dc2626">+ vC −</text>
-  <line x1="95" y1="172" x2="415" y2="172" stroke="#64748b" stroke-width="2"/>
+  <text x="280" y="23" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#7c3aed">Capacitor de placas paralelas: C = ε₀ · A / d</text>
+  <!-- Terminal superior -->
+  <line x1="250" y1="44" x2="250" y2="74" stroke="#16a34a" stroke-width="2.4"/>
+  <circle cx="250" cy="44" r="4" fill="#2563eb"/>
+  <!-- Placa superior -->
+  <rect x="140" y="74" width="220" height="14" rx="2" fill="#fed7aa" stroke="#ea580c" stroke-width="2.2"/>
+  <text x="374" y="85" font-size="11" font-weight="700" fill="#ea580c">Placa superior (Área A = 0.02 m²)</text>
+  <!-- Dieléctrico aire + flechas campo E -->
+  <rect x="144" y="88" width="212" height="62" fill="#eff6ff" opacity="0.8"/>
+  <line x1="185" y1="92" x2="185" y2="144" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="3 2"/>
+  <polygon points="185,146 181,138 189,138" fill="#2563eb"/>
+  <line x1="250" y1="92" x2="250" y2="144" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="3 2"/>
+  <polygon points="250,146 246,138 254,138" fill="#2563eb"/>
+  <line x1="315" y1="92" x2="315" y2="144" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="3 2"/>
+  <polygon points="315,146 311,138 319,138" fill="#2563eb"/>
+  <text x="374" y="123" font-size="11" font-weight="700" fill="#2563eb">Dieléctrico: ε₀ (aire)</text>
+  <!-- Cota distancia d -->
+  <line x1="115" y1="88" x2="115" y2="150" stroke="#dc2626" stroke-width="1.8"/>
+  <line x1="108" y1="88" x2="122" y2="88" stroke="#dc2626" stroke-width="1.8"/>
+  <line x1="108" y1="150" x2="122" y2="150" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="102" y="123" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">d = 0.5 mm</text>
+  <!-- Placa inferior -->
+  <rect x="140" y="150" width="220" height="14" rx="2" fill="#fed7aa" stroke="#ea580c" stroke-width="2.2"/>
+  <line x1="250" y1="164" x2="250" y2="190" stroke="#64748b" stroke-width="2.2"/>
+  <line x1="250" y1="184" x2="250" y2="194" stroke="#64748b" stroke-width="2"/><line x1="238" y1="194" x2="262" y2="194" stroke="#64748b" stroke-width="2"/><line x1="243" y1="199" x2="257" y2="199" stroke="#64748b" stroke-width="2"/><line x1="247" y1="204" x2="253" y2="204" stroke="#64748b" stroke-width="2"/>
 
 
   <rect x="8" y="218" width="544" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-  <circle cx="24" cy="231" r="4.5" fill="#16a34a"/><text x="33" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Entrada</text>
-  <circle cx="96" cy="231" r="4.5" fill="#ea580c"/><text x="105" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">C / L / Activo</text>
-  <circle cx="192" cy="231" r="4.5" fill="#2563eb"/><text x="201" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo LCK</text>
-  <circle cx="268" cy="231" r="4.5" fill="#7c3aed"/><text x="277" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Malla LVK</text>
-  <circle cx="352" cy="231" r="4.5" fill="#dc2626"/><text x="361" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Carga</text>
-  <circle cx="458" cy="231" r="4.5" fill="#64748b"/><text x="467" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Ref.</text>
+  <circle cx="22" cy="231" r="4.5" fill="#16a34a"/><text x="31" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Fuente / Entrada</text>
+  <circle cx="128" cy="231" r="4.5" fill="#ea580c"/><text x="137" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Capacitor / L</text>
+  <circle cx="228" cy="231" r="4.5" fill="#2563eb"/><text x="237" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo</text>
+  <circle cx="286" cy="231" r="4.5" fill="#7c3aed"/><text x="295" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Resistencia</text>
+  <circle cx="378" cy="231" r="4.5" fill="#dc2626"/><text x="387" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Variable</text>
+  <circle cx="492" cy="231" r="4.5" fill="#64748b"/><text x="501" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">GND</text>
 
 </svg>
