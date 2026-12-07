@@ -50,7 +50,7 @@ jobs:
       - name: Post-deploy smoke test (HTTP via Caddy -> Nginx)
         run: |
           for i in $(seq 1 15); do
-            if curl -fsS http://127.0.0.1/healthz | grep -q "ok"; then
+            if curl -fsS http://127.0.0.1:8888/healthz | grep -q "ok"; then
               echo "Healthcheck OK en intento $i"
               exit 0
             fi

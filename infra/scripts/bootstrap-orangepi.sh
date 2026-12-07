@@ -32,9 +32,8 @@ echo "==> [4/5] Configurando firewall UFW y Fail2Ban..."
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp comment "SSH"
-ufw allow 80/tcp comment "HTTP Caddy"
-ufw allow 443/tcp comment "HTTPS Caddy"
-ufw allow 3000/tcp comment "Grafana LAN"
+ufw allow 8888/tcp comment "The Imperial Book HTTP"
+ufw allow 3001/tcp comment "Grafana LAN"
 ufw allow 9090/tcp comment "Prometheus LAN"
 ufw --force enable
 
