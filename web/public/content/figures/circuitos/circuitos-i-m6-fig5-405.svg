@@ -15,7 +15,7 @@
   <path d="M 295 68 L 295 103 L 303 107 L 287 114 L 303 121 L 287 128 L 303 135 L 287 142 L 295 145 L 295 178" stroke="#7c3aed" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
   <text x="310" y="126" font-size="10" font-weight="700" fill="#7c3aed">4 Ω</text>
   <path d="M 295 68 L 350 68 L 354 60 L 361 76 L 368 60 L 375 76 L 382 60 L 389 76 L 392 68 L 445 68" stroke="#7c3aed" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
-  <text x="370" y="52" text-anchor="middle" font-size="10" font-weight="700" fill="#7c3aed">2 Ω</text>
+  <text x="370" y="52" text-anchor="middle" font-size="10" font-weight="700" fill="#7c3aed">4 Ω</text>
   <circle cx="445" cy="68" r="4.5" fill="#dc2626"/>
   <text x="445" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">V₃</text>
   <path d="M 445 68 L 445 103 L 453 107 L 437 114 L 453 121 L 437 128 L 453 135 L 437 142 L 445 145 L 445 178" stroke="#dc2626" stroke-width="2.2" fill="none" stroke-linejoin="round"/>

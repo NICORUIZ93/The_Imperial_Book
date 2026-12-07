@@ -166,11 +166,11 @@ Si al nodo \(V_o\) del divisor \(V_i = 12\,\text{V}, R_1 = 2\,\text{k}\Omega, R_
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta — TE DAN:** Si al nodo \(V_o\) del divisor \(V_i = 12\,\text{V}, R_1 = 2\,\text{k}\Omega, R_2 = 2\,\text{k}\Omega\) se le conecta una carga \(R_L = 2\,\text{k}\Omega\) a tierra, la resistencia
+- **Mapa de la pregunta — TE DAN:** Si al nodo \(V_o\) del divisor \(V_i = 12\,\text{V}, R_1 = 2\,\text{k}\Omega, R_2 = 2\,\text{k}\Omega\) se le conecta una carga \(R_L = 2\,\text{k}\Omega\) a tierra, la resistencia inferior pasa a ser \(1\,\text{k}\Omega\). ¿Cuánto cae \(V_o\)?
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
-- **Desarrollo paso a paso:** Sin carga: \(V_o = 6\,\text{V}\). Con carga (\(R_{2\parallel L} = 1\,\text{k}\Omega\)): \(V_o = 12\cdot\frac{1}{2+1} = \mathbf{4\,\text{V}}\).
+- **Desarrollo paso a paso:** Sin carga: \(V_o = 6\,\text{V}\). Con carga (\(R_{2\parallel L} = 1\,\text{k}\Omega\)): \(V_o = 12\cdot\frac{1}{2+1} = 4\,\text{V}\), por lo que \(V_o\) cae \(\mathbf{2\,\text{V}}\) (de \(6\,\text{V}\) a \(\mathbf{4\,\text{V}}\)).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
@@ -184,12 +184,12 @@ Diseña \(R_1, R_2, R_3\) en serie con \(V_i = 12\,\text{V}\) para que la corrie
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Regla aplicada y por qué (teoría):** En una cadena de resistores en serie circula exactamente la misma corriente \(I\), y por Ley de Ohm cada caída de tensión vale \(\Delta V_k = I R_k\). La resistencia total es la suma de las resistencias individuales.
 - **Mapa de la pregunta — TE DAN:** Diseña \(R_1, R_2, R_3\) en serie con \(V_i = 12\,\text{V}\) para que la corriente sea \(1\,\text{mA}\) y los nodos intermedios entreguen \(9\,\text{V}\) y \(3\,\text{V}\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-\(R_{\text{tot}} = 12\,\text{V}/1\,\text{mA} = 12\,\text{k}\Omega\). Caídas: \(3\,\text{V}\) en \(R_1\), \(6\,\text{V}\) en \(R_2\), \(3\,\text{V}\) en \(R_3\) \(\implies \mathbf{R_1 = 3\,\text{k}\Omega,\; R_2 = 6\,\text{k}\Omega,\; R_3 = 3\,\text{k}\Omega}\).
-- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
+- **Desarrollo paso a paso:** \(R_{\text{tot}} = 12\,\text{V}/1\,\text{mA} = 12\,\text{k}\Omega\). Caídas: \(3\,\text{V}\) en \(R_1\), \(6\,\text{V}\) en \(R_2\), \(3\,\text{V}\) en \(R_3\) \(\implies \mathbf{R_1 = 3\,\text{k}\Omega,\; R_2 = 6\,\text{k}\Omega,\; R_3 = 3\,\text{k}\Omega}\).
+- **Comprobación:** Verifica que \(R_1 + R_2 + R_3 = 12\,\text{k}\Omega\), que las caídas sumen \(12\,\text{V}\) y que las unidades sean consistentes (V, mA, kΩ).
 
 </details>
 

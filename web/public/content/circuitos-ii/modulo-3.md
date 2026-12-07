@@ -87,10 +87,10 @@ Una carga absorbe \(\mathbf{V}_{\text{rms}} = 120\angle 0^\circ\,\text{V}\) y \(
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Una carga absorbe \(\mathbf{V}_{\text{rms}} = 120\angle 0^\circ\,\text{V}\) y \(\mathbf{I}_{\text{rms}} = 5\angle -36.87^\circ\,\text{A}\). **TE PIDEN:** Halla \(P, Q, \lvert\mathbf{S}\rvert\) y el factor de potencia.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** La potencia compleja se calcula con fasores eficaces (RMS) mediante \(\mathbf{S} = \mathbf{V}_{\text{rms}}\mathbf{I}_{\text{rms}}^* = P + jQ\), donde el factor de potencia es \(\text{fp} = \cos(\theta_v - \theta_i) = P/\lvert\mathbf{S}\rvert\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(\mathbf{S} = (120\angle 0^\circ)(5\angle +36.87^\circ) = 600\angle 36.87^\circ = \mathbf{480\,\text{W} + j360\,\text{var}}\). \(\lvert\mathbf{S}\rvert = \mathbf{600\,\text{VA}}\), \(\text{fp} = \cos(36.87^\circ) = \mathbf{0.8\text{ en atraso}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Comprueba el triángulo de potencias: \(\sqrt{480^2 + 360^2} = 600\,\text{VA}\).
 
 </details>
 
@@ -120,10 +120,10 @@ Un circuito tiene \(\mathbf{V}_{\text{th,rms}} = 20\angle 0^\circ\,\text{V}\) y 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Un circuito tiene \(\mathbf{V}_{\text{th,rms}} = 20\angle 0^\circ\,\text{V}\) y \(Z_{\text{th}} = 4 + j3\,\Omega\). **TE PIDEN:** Halla \(Z_L\) óptima y \(P_{\max}\).
-- **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
+- **Regla aplicada y por qué (teoría):** En AC, la máxima transferencia de potencia media hacia una carga se logra cuando la impedancia de carga es el conjugado complejo de la impedancia de Thévenin: \(Z_L = Z_{\text{th}}^*\) (cancelando las reactancias).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(Z_L = Z_{\text{th}}^* = \mathbf{4 - j3\,\Omega}\). \(P_{\max} = \frac{\lvert\mathbf{V}_{\text{th,rms}}\rvert^2}{4 R_{\text{th}}} = \frac{400}{16} = \mathbf{25\,\text{W}}\).
-- **Comprobación:** Verifica que con la carga reconectada el divisor \(V_{\text{th}} R_L / (R_{\text{th}} + R_L)\) coincida con el análisis directo.
+- **Comprobación:** Verifica que las partes reactivas se cancelen (\(X_L + X_{\text{th}} = 0\)) y que \(P_{\max} = \lvert\mathbf{I}_{\text{rms}}\rvert^2 R_L = (20/8)^2(4) = 25\,\text{W}\).
 
 </details>
 
@@ -137,11 +137,11 @@ Una carga industrial de \(480\,\text{W}\) a \(120\,\text{V}_{\text{rms}}\), \(60
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Una carga industrial de \(480\,\text{W}\) a \(120\,\text{V}_{\text{rms}}\), \(60\,\text{Hz}\) opera con \(\text{fp} = 0.6\) en atraso. **TE PIDEN:** Calcula \(Q_C\) y \(C\) para subir a \(\text{fp} = 0.95\) en atraso.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** Para corregir el factor de potencia manteniendo \(P\) constante, se conecta un capacitor en paralelo que aporte \(Q_C = P(\tan\theta_1 - \tan\theta_2)\), de donde \(C = Q_C / (\omega V_{\text{rms}}^2)\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(\theta_1 = \arccos(0.6) = 53.13^\circ \implies \tan\theta_1 = 1.333\); \(\theta_2 = \arccos(0.95) = 18.19^\circ \implies \tan\theta_2 = 0.3287\).
 - **Paso 3 · Despeje y cálculo:** \(Q_C = 480(1.333 - 0.3287) = \mathbf{482.2\,\text{var}}\). \(C = \frac{482.2}{377(120^2)} \approx \mathbf{88.8\,\mu\text{F}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Verifica que la potencia reactiva neta final sea \(Q_2 = 480\tan(18.19^\circ) \approx 157.8\,\text{var}\) y que \(P/\sqrt{P^2+Q_2^2} = 0.95\).
 
 </details>
 
@@ -155,11 +155,11 @@ Dos cargas en paralelo consumen: Carga 1 (\(P_1 = 4\,\text{kW}, \text{fp}=0.8\te
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Dos cargas en paralelo consumen: Carga 1 (\(P_1 = 4\,\text{kW}, \text{fp}=0.8\text{ atraso}\)) y Carga 2 (\(P_2 = 2\,\text{kW}, \text{fp}=1\)). **TE PIDEN:** Halla \(P_{\text{tot}}, Q_{\text{tot}}\) y \(\text{fp}_{\text{tot}}\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** En cargas en paralelo, se suman por separado las potencias activas (\(P_{\text{tot}} = \sum P_k\)) y las potencias reactivas (\(Q_{\text{tot}} = \sum Q_k\)) para construir el triángulo de potencias total.
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(Q_1 = 4\tan(36.87^\circ) = 3\,\text{kvar}\), \(Q_2 = 0\).
 - **Paso 3 · Despeje y cálculo:** Total: \(P = \mathbf{6\,\text{kW}},\; Q = \mathbf{3\,\text{kvar}},\; S = \sqrt{45} \approx 6.708\,\text{kVA},\; \text{fp} = 6/6.708 = \mathbf{0.894\text{ atraso}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Comprueba el triángulo de potencias total \(S^2 = P^2 + Q^2 = 36 + 9 = 45\) y unidades (kW, kvar, kVA).
 
 </details>
 
@@ -189,12 +189,12 @@ Una corriente vale \(i(t) = 3 + 4\cos(100t)\,\text{A}\). Calcula \(I_{\text{rms}
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Regla aplicada y por qué (teoría):** Por ortogonalidad de componentes de distinta frecuencia, el valor eficaz (RMS) total es la raíz de la suma de los cuadrados de los valores RMS individuales: \(I_{\text{rms}} = \sqrt{I_{\text{dc}}^2 + (I_m/\sqrt{2})^2}\), y \(P = I_{\text{rms}}^2 R\).
 - **Mapa de la pregunta — TE DAN:** Una corriente vale \(i(t) = 3 + 4\cos(100t)\,\text{A}\). Calcula \(I_{\text{rms}}\) y la potencia disipada en \(R = 5\,\Omega\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-Por ortogonalidad de frecuencias distintas: \(I_{\text{rms}} = \sqrt{3^2 + (4/\sqrt{2})^2} = \sqrt{9 + 8} = \sqrt{17} \approx \mathbf{4.123\,\text{A}}\). \(P = 17(5) = \mathbf{85\,\text{W}}\).
-- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
+- **Desarrollo paso a paso:** Por ortogonalidad de frecuencias distintas: \(I_{\text{rms}} = \sqrt{3^2 + (4/\sqrt{2})^2} = \sqrt{9 + 8} = \sqrt{17} \approx \mathbf{4.123\,\text{A}}\). \(P = 17(5) = \mathbf{85\,\text{W}}\).
+- **Comprobación:** Verifica que la potencia total coincida con la suma de potencias por frecuencia: \(P_{\text{dc}} + P_{\text{ac}} = 3^2(5) + \frac{1}{2}(4^2)(5) = 45 + 40 = 85\,\text{W}\).
 
 </details>
 

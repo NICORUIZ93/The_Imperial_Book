@@ -52,10 +52,10 @@ Resuelve el caso planteado en *Práctica guiada* para **Verilog HDL: Modelado Co
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Verilog HDL: Modelado Combinacional**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Principio físico o teorema del módulo respetando unidades del SI.
-- **Desarrollo paso a paso:** La herramienta sintetiza un latch para recordar el valor previo.
-- **Comprobación:** Comprueba signos, unidades y orden de magnitud del resultado.
+- **Mapa de la pregunta:** **TE DAN:** Un bloque combinacional `always @(*)` (o `always_comb`) con una sentencia `if (cond)` sin rama `else`. **TE PIDEN:** Explicar qué hardware sintetiza la herramienta y por qué ocurre.
+- **Regla aplicada y por qué:** En hardware combinacional la salida debe estar definida para **todas** las combinaciones de entrada. Si una señal no se asigna en alguna rama de un `if` o `case`, la herramienta deduce que debe **retener su valor anterior** cuando esa condición no se cumple.
+- **Desarrollo paso a paso:** Al faltar el `else`, el sintetizador infiere un **latch transparente** (memoria no deseada) para conservar el valor previo de la señal de salida.
+- **Comprobación:** Asigna un valor por defecto al inicio del bloque (o añade la rama `else` / `default`) y verifica que el reporte de síntesis indique `0 latches` inferidos.
 
 </details>
 

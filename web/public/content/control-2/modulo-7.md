@@ -8,20 +8,7 @@
 #### Marco teórico y modelo mental
 Cuando solo mides la salida \(y\), el observador corrige el modelo interno con la innovación \((y - C\hat{\mathbf{x}})\). Por el **Principio de Separación**, los polos del sistema completo son la unión independiente de los polos de \((A-BK)\) y \((A-LC)\).
 
-**Ficha conceptual (las 5 preguntas clave para Observadores de estado y Principio de Separación):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
-| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
-| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
-| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
-| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
-
-
 ### Tema 1: Observadores de estado y Principio de Separación · Integración · 2,5 h
-
-Cuando solo mides la salida \(y\), el observador corrige el modelo interno con la innovación \((y - C\hat{\mathbf{x}})\). Por el **Principio de Separación**, los polos del sistema completo son la unión independiente de los polos de \((A-BK)\) y \((A-LC)\).
 
 #### Procedimiento y ejemplo resuelto paso a paso
 
@@ -48,10 +35,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Observadores de estado y
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Observadores de estado y Principio de Separación**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
-- **Desarrollo paso a paso:** **No.** En sistemas lineales, controlador y observador se diseñan por separado.
-- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
+- **Regla aplicada y por qué:** Principio de Separación en sistemas lineales: la matriz de estado aumentada \([\mathbf{x},\, \mathbf{e}]^T\) es triangular por bloques.
+- **Desarrollo paso a paso:** **No.** En sistemas lineales, los autovalores totales son la unión de \(\operatorname{eig}(A-BK)\) y \(\operatorname{eig}(A-LC)\), por lo que controlador y observador se diseñan por separado.
+- **Comprobación:** El error de estimación \(\dot{\mathbf{e}}=(A-LC)\mathbf{e}\) no depende de \(K\) ni de \(u\). \(\checkmark\)
 
 </details>
 

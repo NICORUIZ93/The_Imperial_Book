@@ -56,10 +56,10 @@ Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada*
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Orientación y Puerta de Entrada** justificando cada paso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** Se plantean las ecuaciones físicas o matemáticas propias de diseno digital a partir de los datos dados, despejando la incógnita paso a paso en unidades consistentes.
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** \(2^3 = 8\) estados (`000` a `111`).
-- **Comprobación:** Sustituye el valor obtenido en la ecuación original y verifica coherencia de unidades y signo.
+- **Mapa de la pregunta:** **TE DAN:** Un sistema digital de \(n = 3\) bits. **TE PIDEN:** Determinar cuántos estados binarios distintos puede representar.
+- **Regla aplicada y por qué (teoría):** En un sistema binario posicional de \(n\) bits, cada bit adopta 2 valores (`0` o `1`) de forma independiente, por lo que el número total de combinaciones posibles es \(2^n\).
+- **Paso 1 · Planteamiento y cálculo:** Para \(n = 3\) bits: \(2^3 = \mathbf{8}\) estados distintos (`000`, `001`, `010`, `011`, `100`, `101`, `110`, `111`).
+- **Comprobación:** Enumera las combinaciones desde `000` (0 en decimal) hasta `111` (7 en decimal): hay \(7 - 0 + 1 = 8\) estados válidos.
 
 </details>
 
@@ -69,10 +69,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante asume que la 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Identifica la falla lógica o técnica y corrígela: Un estudiante asume que la salida de un flip-flop cambia sin pulso de reloj. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En diseño digital, la lógica combinacional minimiza compuertas mediante leyes booleanas y mapas de Karnaugh; la lógica secuencial sincroniza transiciones de estado con flancos de reloj respetando los tiempos de establecimiento (\(t_{\text{setup}}\)) y retención (\(t_{\text{hold}}\)).
-- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Orientación y Puerta de Entrada** y aplica la regla correcta.
-- **Comprobación:** Comprueba las filas clave de la tabla de verdad / mapa K y verifica que no queden latches no deseados ni violaciones de timing.
+- **Mapa de la pregunta:** **TE DAN:** Un estudiante asume que la salida de un flip-flop D cambia en cuanto cambia la entrada \(D\), sin esperar al pulso de reloj. **TE PIDEN:** Identificar el error y corregirlo.
+- **Regla aplicada y por qué (teoría):** A diferencia de la lógica combinacional (que responde de inmediato a las entradas), un **flip-flop síncrono** solo muestrea \(D\) y actualiza su salida \(Q\) en el **flanco activo del reloj** (`posedge clk`), manteniendo el estado estable el resto del periodo siempre que se respeten \(t_{\text{setup}}\) y \(t_{\text{hold}}\).
+- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** Se confundió un bloque secuencial síncrono (flip-flop disparado por flanco) con lógica combinacional o un latch transparente. **Corrección:** La salida \(Q\) permanece constante tras cambiar \(D\) hasta que llega el siguiente flanco de subida del reloj (`clk`).
+- **Comprobación:** Verifica en un diagrama temporal que cualquier cambio en \(D\) entre dos flancos de reloj no altera \(Q\) sino hasta el flanco siguiente.
 
 </details>
 

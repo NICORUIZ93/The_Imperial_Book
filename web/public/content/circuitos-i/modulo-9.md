@@ -61,9 +61,9 @@ Halla \(V_{\text{th}}\) y \(R_{\text{th}}\) entre los terminales \(a\text{–}b\
 - **Mapa de la pregunta:** **TE DAN:** Halla \(V_{\text{th}}\) y \(R_{\text{th}}\) entre los terminales \(a\text{–}b\) de la figura (\(15\,\text{V}, 6\,\Omega, 3\,\Omega, 2\,\Omega\)). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
-- **Paso 2 · Planteamiento:** 1.
+- **Paso 2 · Planteamiento:** Hallar \(V_{\text{th}} = V_{ab}\) en circuito abierto y luego \(R_{\text{th}}\) apagando la fuente independiente.
 - **Paso 3 · Despeje y cálculo:** Con \(a\text{–}b\) abierto, por \(2\,\Omega\) no pasa corriente: \(V_{\text{th}} = 15\cdot\frac{3}{6+3} = \mathbf{5\,\text{V}}\).
-- **Paso 4 · Resultado final:** 2. Apagando \(15\,\text{V}\) (corto): \(R_{\text{th}} = (6\parallel 3) + 2 = 2 + 2 = \mathbf{4\,\Omega}\).
+- **Paso 4 · Resultado final:** Apagando \(15\,\text{V}\) (corto): \(R_{\text{th}} = (6\parallel 3) + 2 = 2 + 2 = \mathbf{4\,\Omega}\).
 - **Comprobación:** Verifica que con la carga reconectada el divisor \(V_{\text{th}} R_L / (R_{\text{th}} + R_L)\) coincida con el análisis directo.
 
 </details>
@@ -165,7 +165,7 @@ Fuente de \(12\,\text{V}\) en serie con \(4\,\Omega\), nodo \(a\) (donde baja \(
 <summary>Ver solución paso a paso</summary>
 
 - **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
-- **Mapa de la pregunta — TE DAN:** Fuente de \(12\,\text{V}\) en serie con \(4\,\Omega\), nodo \(a\) (donde baja \(8\,\Omega\) a tierra), y fuente dependiente de corriente \(2 I_x\) entrando a \(a\), donde \(I_x\) b
+- **Mapa de la pregunta — TE DAN:** Fuente de \(12\,\text{V}\) en serie con \(4\,\Omega\), nodo \(a\) (donde baja \(8\,\Omega\) a tierra), y fuente dependiente de corriente \(2 I_x\) entrando a \(a\), donde \(I_x\) baja por \(8\,\Omega\). Halla \(V_{\text{th}}, R_{\text{th}}\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 1. En abierto: \(I_x = V_{\text{th}}/8\). LKC en \(a\): \(\frac{12-V_{\text{th}}}{4} + 2\frac{V_{\text{th}}}{8} = \frac{V_{\text{th}}}{8} \implies 3 - 0.25V_{\text{th}} + 0.25V_{\text{th}} = 0.125V_{\text{th}} \implies \mathbf{V_{\text{th}} = 24\,\text{V}}\).

@@ -48,10 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Puertas lógicas y Álgebra de Bo
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Puertas lógicas y Álgebra de Boole** justificando cada paso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En diseño digital, la lógica combinacional minimiza compuertas mediante leyes booleanas y mapas de Karnaugh; la lógica secuencial sincroniza transiciones de estado con flancos de reloj respetando los tiempos de establecimiento (\(t_{\text{setup}}\)) y retención (\(t_{\text{hold}}\)).
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** `0` (XOR detecta diferencia entre entradas).
-- **Comprobación:** Comprueba las filas clave de la tabla de verdad / mapa K y verifica que no queden latches no deseados ni violaciones de timing.
+- **Mapa de la pregunta:** **TE DAN:** Una puerta lógica XOR de 2 entradas con \(A = 1\) y \(B = 1\). **TE PIDEN:** Determinar el valor lógico de la salida \(Y = A \oplus B\).
+- **Regla aplicada y por qué (teoría):** La operación XOR (*OR exclusivo*) se define algebraicamente como \(A \oplus B = A\overline{B} + \overline{A}B\): entrega `1` únicamente cuando las dos entradas son distintas entre sí.
+- **Paso 1 · Planteamiento y cálculo:** Sustituyendo \(A = 1\) y \(B = 1\): \(Y = 1\cdot\overline{1} + \overline{1}\cdot 1 = 1\cdot 0 + 0\cdot 1 = \mathbf{0}\).
+- **Comprobación:** Verifica la tabla de verdad de XOR (`00->0`, `01->1`, `10->1`, `11->0`): con ambas entradas iguales a `1`, la salida es `0` ✓.
 
 </details>
 
@@ -61,10 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un diseñador construye 5 p
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Identifica la falla lógica o técnica y corrígela: Un diseñador construye 5 puertas en hardware cuando la expresión booleana se reducía a un solo cable. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En diseño digital, la lógica combinacional minimiza compuertas mediante leyes booleanas y mapas de Karnaugh; la lógica secuencial sincroniza transiciones de estado con flancos de reloj respetando los tiempos de establecimiento (\(t_{\text{setup}}\)) y retención (\(t_{\text{hold}}\)).
-- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Puertas lógicas y Álgebra de Boole** y aplica la regla correcta.
-- **Comprobación:** Comprueba las filas clave de la tabla de verdad / mapa K y verifica que no queden latches no deseados ni violaciones de timing.
+- **Mapa de la pregunta:** **TE DAN:** Un circuito implementado con 5 puertas lógicas cuya función booleana equivale a un único cable. **TE PIDEN:** Explicar la falla de diseño y cómo corregirla con álgebra de Boole.
+- **Regla aplicada y por qué (teoría):** El álgebra de Boole (leyes de identidad, complemento \(X + \overline{X} = 1\), absorción \(X + XY = X\) y De Morgan) permite simplificar expresiones redundantes antes de llevarlas a silicio o FPGA, reduciendo área, consumo y retardo de propagación.
+- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** El diseñador sintetizó la expresión sin simplificarla algebraicamente. **Corrección:** Aplica las leyes booleanas (por ejemplo \(A\cdot B + A\cdot\overline{B} = A(B+\overline{B}) = A\)) y reemplaza las 5 puertas por una conexión directa.
+- **Comprobación:** Compara la tabla de verdad del circuito original de 5 puertas con la del cable simplificado en las \(2^n\) combinaciones de entrada: deben ser idénticas.
 
 </details>
 

@@ -16,11 +16,11 @@ Un amplificador operacional (op-amp, como el clásico LM741 o TL081) es un circu
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
-| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
-| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
-| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
-| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+| **Qué es** | Un amplificador diferencial de altísima ganancia (\(A \to \infty\)), impedancia de entrada infinita (\(R_i \to \infty\)) y salida nula (\(R_o \to 0\)). |
+| **Para qué sirve** | Implementar amplificadores inversores, no inversores, sumadores, seguidores y restadores con ganancia fijada por resistencias externas. |
+| **De dónde sale** | De un par diferencial de entrada, etapa de ganancia y seguidor push-pull que, con realimentación negativa, fuerzan \(v_+ = v_-\) e \(i_+ = i_- = 0\). |
+| **Por qué se aplica aquí** | Porque simplifica el análisis de circuitos activos a LKC en los nodos de entrada y divisor de tensión sin depender de parámetros internos. |
+| **Cómo se comprueba** | Verificando LKC en \(v_-\) y comprobando que la salida ideal no exceda los rieles de alimentación (\(-V_{EE} \le V_o \le +V_{CC}\)). |
 
 
 ### Tema 1: Modelo del op-amp y por qué v+ = v- e i = 0 · Aplicación · 30 min

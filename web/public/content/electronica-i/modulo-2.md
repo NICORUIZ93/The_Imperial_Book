@@ -16,11 +16,11 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
-| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
-| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
-| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
-| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+| **Qué es** | Un componente pasivo de dos placas conductoras separadas por un dieléctrico que almacena energía en un campo eléctrico (\(q = C v\)). |
+| **Para qué sirve** | Filtrar señales, desacoplar fuentes DC, almacenar energía temporal y formar redes temporizadoras RC. |
+| **De dónde sale** | De la ley de Gauss (\(C = \varepsilon A/d\)) y la definición de corriente \(i_C = dq/dt = C\,dv_C/dt\). |
+| **Por qué se aplica aquí** | Porque introduce memoria en los circuitos: el voltaje \(v_C\) no puede cambiar instantáneamente sin corriente infinita. |
+| **Cómo se comprueba** | Verificando continuidad \(v_C(0^+) = v_C(0^-)\), comportamiento como circuito abierto en DC estable (\(i_C = 0\)) y balance de energía \(w_C = \frac{1}{2}Cv^2\). |
 
 
 ### Tema 1: De dónde sale C = εA/d e i = C dv/dt · Aplicación · 35 min
@@ -160,10 +160,10 @@ Dos placas paralelas de área \(A = 0.02\,\text{m}^2\) separadas \(d = 0.5\,\tex
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Dos placas paralelas de área \(A = 0.02\,\text{m}^2\) separadas \(d = 0.5\,\text{mm}\) en aire (\(\varepsilon_0 = 8.854\times 10^{-12}\,\text{F/m}\)). **TE PIDEN:** Calcula \(C\).
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Regla aplicada y por qué (teoría):** La capacitancia geométrica de placas paralelas depende exclusivamente de la permitividad del dieléctrico \(\varepsilon\), el área \(A\) y la separación \(d\) (\(C = \varepsilon A/d\)).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[C = \varepsilon_0\frac{A}{d} = 8.854\times 10^{-12}\frac{0.02}{5\times 10^{-4}} \approx \mathbf{354.2\,\text{pF}}\]
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
+- **Comprobación:** Verifica unidades SI (\(\text{F/m} \cdot \text{m}^2 / \text{m} = \text{F}\)) y orden de magnitud (picofaradios para áreas de centímetros cuadrados en aire).
 
 </details>
 
@@ -176,12 +176,12 @@ Dos capacitores descargados \(C_1 = 3\,\mu\text{F}\) y \(C_2 = 6\,\mu\text{F}\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Regla aplicada y por qué (teoría):** En capacitores en serie inicialmente descargados circula la misma corriente \(i(t)\), por lo que acumulan la misma carga \(q = C_{\text{eq}} V\) y el voltaje se reparte inversamente a la capacitancia (\(V_k = q/C_k\)).
 - **Mapa de la pregunta — TE DAN:** Dos capacitores descargados \(C_1 = 3\,\mu\text{F}\) y \(C_2 = 6\,\mu\text{F}\) en serie se conectan a \(18\,\text{V}\). Halla el voltaje final en cada uno.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-En serie comparten la misma carga \(q = C_{\text{eq}} V = (2\,\mu\text{F})(18\,\text{V}) = 36\,\mu\text{C}\).\nLuego \(V_1 = 36/3 = \mathbf{12\,\text{V}}\) y \(V_2 = 36/6 = \mathbf{6\,\text{V}}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
+En serie comparten la misma carga \(q = C_{\text{eq}} V = (2\,\mu\text{F})(18\,\text{V}) = 36\,\mu\text{C}\). Luego \(V_1 = 36/3 = \mathbf{12\,\text{V}}\) y \(V_2 = 36/6 = \mathbf{6\,\text{V}}\).
+- **Comprobación:** Verifica LKV (\(V_1 + V_2 = 12 + 6 = 18\,\text{V}\)) y que el capacitor más pequeño soporte la mayor fracción del voltaje.
 
 </details>
 

@@ -16,11 +16,11 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
-| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
-| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
-| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
-| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+| **Qué es** | Un componente pasivo (bobina) que almacena energía en un campo magnético proporcional a la corriente (\(v_L = L\,di_L/dt\)). |
+| **Para qué sirve** | Filtrar corrientes, almacenar energía en convertidores DC-DC, formar temporizadores RL y modelar relés o transformadores. |
+| **De dónde sale** | De las leyes de Biot-Savart (campo magnético de una corriente) y Faraday-Lenz (voltaje inducido por variación de flujo). |
+| **Por qué se aplica aquí** | Porque la corriente \(i_L\) no puede cambiar bruscamente sin inducir picos de voltaje peligrosos (efecto flyback). |
+| **Cómo se comprueba** | Verificando continuidad \(i_L(0^+) = i_L(0^-)\), comportamiento como cortocircuito en DC estable (\(v_L = 0\)) y energía \(w_L = \frac{1}{2}L i_L^2\). |
 
 
 ### Tema 1: Campo magnético de una corriente: ley de Biot-Savart · Aplicación · 30 min
@@ -155,10 +155,10 @@ Una bobina de \(N = 200\) espiras experimenta un cambio de flujo magnético de \
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Una bobina de \(N = 200\) espiras experimenta un cambio de flujo magnético de \(2\,\text{mWb}\) a \(5\,\text{mWb}\) en \(10\,\text{ms}\). **TE PIDEN:** Halla la magnitud del voltaje inducido.
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Regla aplicada y por qué (teoría):** La ley de Faraday establece que la magnitud de la fuerza electromotriz inducida en una bobina de \(N\) espiras es proporcional a la tasa de cambio del flujo magnético: \(\lvert e\rvert = N\,\lvert d\Phi/dt\rvert\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[\lvert e\rvert = N\frac{\Delta\Phi}{\Delta t} = 200\frac{(5 - 2)\times 10^{-3}}{10\times 10^{-3}} = \mathbf{60\,\text{V}}\]
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
+- **Comprobación:** Verifica la consistencia de unidades (\(1\,\text{Wb/s} = 1\,\text{V}\)) y el factor \(N = 200\) espiras.
 
 </details>
 
@@ -172,10 +172,10 @@ Un solenoide de \(N = 500\) espiras, longitud \(\ell = 0.25\,\text{m}\) y área 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Un solenoide de \(N = 500\) espiras, longitud \(\ell = 0.25\,\text{m}\) y área \(A = 4\times 10^{-4}\,\text{m}^2\) tiene núcleo de aire (\(\mu_0 = 4\pi\times 10^{-7}\,\text{H/m}\)). **TE PIDEN:** Calcula su inductancia \(L\).
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Regla aplicada y por qué (teoría):** La inductancia geométrica de un solenoide largo uniforme depende del cuadrado del número de espiras \(N^2\), la permeabilidad del núcleo \(\mu_0\), el área transversal \(A\) y la longitud \(\ell\): \(L = N^2\mu_0 A / \ell\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \[L = \frac{N^2 \mu_0 A}{\ell} = \frac{(500)^2(4\pi\times 10^{-7})(4\times 10^{-4})}{0.25} \approx \mathbf{0.503\,\text{mH}}\]
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
+- **Comprobación:** Verifica unidades SI (\(\text{H/m} \cdot \text{m}^2 / \text{m} = \text{H}\)) y el orden de magnitud (sub-milihenrio para núcleo de aire).
 
 </details>
 
@@ -205,12 +205,12 @@ Un conductor forma un arco de \(90^\circ\) (un cuarto de circunferencia) de radi
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** Por la ley de Biot-Savart, cada arco circular de ángulo \(\theta\) (en radianes) y radio \(r\) contribuye proporcionalmente al centro de curvatura: \(B = \frac{\mu_0 i}{4\pi r}\theta\); para \(90^\circ\) (\(\theta = \pi/2\)) equivale a \(\frac{1}{4}\) de espira completa.
 - **Mapa de la pregunta — TE DAN:** Un conductor forma un arco de \(90^\circ\) (un cuarto de circunferencia) de radio \(r = 5\,\text{cm}\) con corriente \(i = 8\,\text{A}\). Halla \(B\) en el centro de curvatura.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Una espira completa da \(\frac{\mu_0 i}{2r}\); un cuarto da la cuarta parte: \(B = \frac{\mu_0 i}{8r} = \frac{4\pi\times 10^{-7}(8)}{8(0.05)} = 8\pi\times 10^{-6} \approx \mathbf{25.13\,\mu\text{T}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Verifica unidades SI (\((\text{T}\cdot\text{m/A})\cdot\text{A}/\text{m} = \text{T}\)) y que un cuarto de espira dé exactamente la cuarta parte de \(B_{\text{espira}} = \frac{\mu_0 i}{2r} \approx 100.5\,\mu\text{T}\).
 
 </details>
 
@@ -223,13 +223,13 @@ Un relé de \(L = 0.5\,\text{H}\) conduce \(2\,\text{A}\) y se abre abruptamente
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** Por el modelo de caída constante de la unión PN, si la fuente supera la barrera \(V_\gamma\) (\(\approx 0.7\,\text{V}\) en Si, \(1.8\text{–}3.3\,\text{V}\) en LED), el diodo conduce fijando \(V_D = V_\gamma\) y la malla (LKV) determina la corriente \(I_D = (V_i - V_\gamma)/R\).
+- **Regla aplicada y por qué (teoría):** La ley constitutiva del inductor \(v_L = L\,di_L/dt\) indica que interrumpir una corriente en un tiempo \(\Delta t\) muy corto produce un pico de voltaje proporcional a \(\Delta i/\Delta t\) para oponerse al cambio de flujo (ley de Lenz).
 - **Mapa de la pregunta — TE DAN:** Un relé de \(L = 0.5\,\text{H}\) conduce \(2\,\text{A}\) y se abre abruptamente en \(0.1\,\text{ms}\). Estima el pico de voltaje inducido \(v_L\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[\lvert v_L\rvert \approx L\frac{\Delta i}{\Delta t} = 0.5\frac{2}{0.1\times 10^{-3}} = \mathbf{10\,000\,\text{V}}\]
 (Por eso todo transistor que conmuta bobinas lleva un diodo flyback en paralelo.)
-- **Comprobación:** Confirma que \(I_D > 0\) (sentido ánodo a cátodo) y que la suma de caídas \(I_D R + V_D\) iguala la fuente.
+- **Comprobación:** Verifica unidades (\(\text{H}\cdot\text{A/s} = \text{V}\)) y que la energía magnética inicial \(w_L = \frac{1}{2}(0.5)(2^2) = 1\,\text{J}\) debe disiparse en el arco o en un diodo flyback.
 
 </details>
 

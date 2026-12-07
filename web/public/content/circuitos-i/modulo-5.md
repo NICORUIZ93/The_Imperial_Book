@@ -122,7 +122,8 @@ Resuelve el circuito de dos lazos del Tema 3 (\(12\,\text{V}, 2\,\Omega, 4\,\Ome
 - **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Por LKC en \(A\): \(\frac{12 - V_A}{2} = \frac{V_A}{4} + \frac{V_A - 4}{2}\).
-- **Paso 3 · Despeje y cálculo:** Multiplicamos por 4: \(24 - 2V_A = V_A + 2V_A - 8 \implies 5V_A = 32 \implies \mathbf{V_A = 6.4\,\text{V}}\).\nCorrientes: \(I_1 = 2.8\,\text{A},\; I_2 = 1.6\,\text{A},\; I_3 = 1.2\,\text{A}\).
+- **Paso 3 · Despeje y cálculo:** Multiplicamos por 4: \(24 - 2V_A = V_A + 2V_A - 8 \implies 5V_A = 32 \implies \mathbf{V_A = 6.4\,\text{V}}\).
+Corrientes: \(I_1 = 2.8\,\text{A},\; I_2 = 1.6\,\text{A},\; I_3 = 1.2\,\text{A}\).
 - **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>

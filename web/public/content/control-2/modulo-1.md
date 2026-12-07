@@ -8,20 +8,7 @@ Calcula \(G(z)\) con ZOH para una planta integradora \(G_p(s) = 1/s\) con period
 #### Marco teórico y modelo mental
 Un DAC mantiene constante cada muestra durante un periodo \(T_s\) mediante un retenedor de orden cero \(G_{\text{ZOH}}(s) = \frac{1-e^{-T_s s}}{s}\). El ZOH introduce un retardo promedio de \(T_s/2\) que reduce el margen de fase.
 
-**Ficha conceptual (las 5 preguntas clave para Muestreo, retención ZOH y función de transferencia discreta G(z)):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
-| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
-| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
-| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
-| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
-
-
 ### Tema 1: Muestreo, retención ZOH y función de transferencia discreta G(z) · Fundamentos · 2,5 h
-
-Un DAC mantiene constante cada muestra durante un periodo \(T_s\) mediante un retenedor de orden cero \(G_{\text{ZOH}}(s) = \frac{1-e^{-T_s s}}{s}\). El ZOH introduce un retardo promedio de \(T_s/2\) que reduce el margen de fase.
 
 ![Esquema de Control Digital y Moderno](/content/figures/fundamentos/gap-control2.svg)
 
@@ -40,7 +27,7 @@ Un DAC mantiene constante cada muestra durante un periodo \(T_s\) mediante un re
 </details>
 
 #### Detecta el error
-Un estudiante aplica la Transformada Z directa a \(G_p(s)\) olvidando el factor del ZOH \((1 - z^{-1})/s\).
+Un estudiante aplica la Transformada Z directa a \(G_p(s)\) olvidando el retenedor de orden cero: dividir por \(s\) antes de transformar y multiplicar por \((1 - z^{-1})\) después.
 
 ### Ejercicios propuestos (con solución paso a paso)
 
@@ -50,10 +37,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Muestreo, retención ZOH
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Muestreo, retención ZOH y función de transferencia discreta G(z)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
+- **Regla aplicada y por qué:** Mapeo exacto entre polos continuos y discretos \(z = e^{sT_s}\).
 - **Desarrollo paso a paso:** \(z = e^{-2(0.1)} = e^{-0.2} \approx 0.8187\).
-- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
+- **Comprobación:** Como \(s=-2<0\), \(|z|=0.8187 < 1\) (dentro del círculo unitario) y, al ser real positivo, la respuesta decae sin oscilar. \(\checkmark\)
 
 </details>
 

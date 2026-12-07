@@ -48,10 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Lógica secuencial: Flip-Flops D,
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Lógica secuencial: Flip-Flops D, Reloj y Máquinas de Estados (FSM)** justificando cada paso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La conversión electromecánica enlaza el circuito eléctrico del estator/rotor con el flujo magnético (Ley de Faraday) y el par mecánico. En máquinas de inducción, el deslizamiento \(s = (n_s - n)/n_s\) gobierna la frecuencia rotórica y el par desarrollado.
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** **3 flip-flops** (\(2^2=4 < 6 \le 2^3=8\)).
-- **Comprobación:** Comprueba que el deslizamiento esté en \(s \in (0, 1)\) como motor, la relación de transformación y eficiencia \(\eta \le 100\%\).
+- **Mapa de la pregunta:** **TE DAN:** Una máquina de estados finitos (FSM) con \(N = 6\) estados distintos. **TE PIDEN:** Calcular el número mínimo \(m\) de flip-flops D necesarios para codificarlos en binario.
+- **Regla aplicada y por qué (teoría):** Con \(m\) flip-flops (1 bit por flip-flop) se pueden codificar hasta \(2^m\) estados binarios distintos; por tanto, se debe cumplir \(2^m \ge N\), es decir, \(m = \lceil \log_2 N \rceil\).
+- **Paso 1 · Planteamiento y cálculo:** Probamos potencias de 2: con \(m = 2\), \(2^2 = 4 < 6\) (insuficiente); con \(m = 3\), \(2^3 = 8 \ge 6\). Se necesitan como mínimo **3 flip-flops** (quedan 2 códigos sin usar: `110` y `111`).
+- **Comprobación:** Verifica que `000`, `001`, `010`, `011`, `100`, `101` cubren los 6 estados con códigos únicos de 3 bits ✓.
 
 </details>
 
@@ -61,10 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un diseño realimenta una s
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Identifica la falla lógica o técnica y corrígela: Un diseño realimenta una salida combinacional directamente a la entrada sin flip-flop de sincronización, creando oscilaciones. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La conversión electromecánica enlaza el circuito eléctrico del estator/rotor con el flujo magnético (Ley de Faraday) y el par mecánico. En máquinas de inducción, el deslizamiento \(s = (n_s - n)/n_s\) gobierna la frecuencia rotórica y el par desarrollado.
-- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Lógica secuencial: Flip-Flops D, Reloj y Máquinas de Estados (FSM)** y aplica la regla correcta.
-- **Comprobación:** Comprueba que el deslizamiento esté en \(s \in (0, 1)\) como motor, la relación de transformación y eficiencia \(\eta \le 100\%\).
+- **Mapa de la pregunta:** **TE DAN:** Un circuito donde una salida combinacional se realimenta directamente hacia su propia entrada sin pasar por un flip-flop. **TE PIDEN:** Identificar el problema físico y corregirlo.
+- **Regla aplicada y por qué (teoría):** Un lazo combinacional sin registro rompe la disciplina síncrona: si la inversión es impar o hay retardos desiguales, el nodo oscila indefinidamente o entra en metaestabilidad/latches impredecibles.
+- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** La realimentación combinacional directa crea un lazo asíncrono inestable (oscilador en anillo o condición de carrera). **Corrección:** Intercala un **Flip-Flop D disparado por flanco de reloj** (`posedge clk`) en el lazo de realimentación para muestrear el próximo estado de forma síncrona.
+- **Comprobación:** Verifica en el esquema/RTL que todo camino cerrado contenga al menos un elemento de memoria síncrono (Flip-Flop) y cumpla \(T_{\text{clk}} \ge t_{cq} + t_{\text{comb}} + t_{su}\).
 
 </details>
 

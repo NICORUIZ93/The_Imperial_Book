@@ -8,20 +8,7 @@
 #### Marco teórico y modelo mental
 Cuando planta \(B(s)/A(s)\) es coprima, resolver \(A(s)A_c(s) + B(s)B_c(s) = A_{\text{des}}(s)\) fija exactamente todos los polos en lazo cerrado.
 
-**Ficha conceptual (las 5 preguntas clave para Método algebraico y asignación polinomial (Ecuación Diofántica)):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
-| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
-| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
-| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
-| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
-
-
 ### Tema 1: Método algebraico y asignación polinomial (Ecuación Diofántica) · Experto · 2 h
-
-Cuando planta \(B(s)/A(s)\) es coprima, resolver \(A(s)A_c(s) + B(s)B_c(s) = A_{\text{des}}(s)\) fija exactamente todos los polos en lazo cerrado.
 
 #### Procedimiento y ejemplo resuelto paso a paso
 
@@ -48,10 +35,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Método algebraico y asi
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Método algebraico y asignación polinomial (Ecuación Diofántica)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
-- **Desarrollo paso a paso:** El modo inestable queda oculto internamente (sistema internamente inestable) y diverge ante cualquier perturbación.
-- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
+- **Regla aplicada y por qué:** Criterio de estabilidad interna en lazo cerrado: todas las funciones de transferencia internas (no solo \(Y/R\)) deben ser estables.
+- **Desarrollo paso a paso:** El modo inestable queda oculto en la función entrada-salida \(Y(s)/R(s)\), pero aparece en las transferencias internas desde perturbaciones o ruido hacia la señal de control \(U(s)/D(s)\), haciendo divergir el sistema.
+- **Comprobación:** Si \(A(s)\) y \(B_c(s)\) comparten una raíz en \(\operatorname{Re}(s)\ge 0\), esa raíz es un factor común no cancelable de \(A_{\text{des}}(s)\) que vuelve el lazo internamente inestable. \(\checkmark\)
 
 </details>
 

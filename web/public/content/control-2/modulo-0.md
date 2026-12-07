@@ -13,16 +13,6 @@
 #### Marco teórico y modelo mental
 Control 2 une el control en tiempo discreto (microcontroladores, plano \(z\)) con el control moderno en espacio de estados (LQR, observadores y Kalman).
 
-**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada (Control Digital y Moderno)):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
-| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
-| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
-| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
-| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
-
 
 ### Tema 1: Orientación y Puerta de Entrada (Control Digital y Moderno) · Fundamentos · 0,5 h
 
@@ -53,10 +43,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Orientación y Puerta de
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Orientación y Puerta de Entrada (Control Digital y Moderno)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
-- **Desarrollo paso a paso:** En el plano \(s\), \(\operatorname{Re}(s) < 0\); en el plano \(z\), los polos deben quedar **dentro del círculo unitario** \(|z| < 1\).
-- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
+- **Regla aplicada y por qué:** Mapeo exponencial \(z = e^{sT_s}\) entre el plano \(s\) y el plano \(z\).
+- **Desarrollo paso a paso:** En el plano \(s\), \(\operatorname{Re}(s) < 0\); al aplicar \(|z| = |e^{(\sigma+j\omega)T_s}| = e^{\sigma T_s}\), los polos estables (\(\sigma < 0\)) quedan **dentro del círculo unitario** \(|z| < 1\).
+- **Comprobación:** Si \(\sigma = 0\), \(|z|=1\) (estabilidad marginal); si \(\sigma > 0\), \(|z|>1\) (inestable). \(\checkmark\)
 
 </details>
 

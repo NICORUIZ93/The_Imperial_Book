@@ -128,12 +128,13 @@ Halla \(\mathcal{L}^{-1}\!\left\{\dfrac{10}{s(s^2 + 2s + 5)}\right\}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué:** Descomposición en fracciones parciales (polo real en el origen y factor cuadrático irreducible completando el cuadrado \((s+1)^2 + 2^2\)) y linealidad de \(\mathcal{L}^{-1}\).
 - **Mapa de la pregunta — TE DAN:** Halla \(\mathcal{L}^{-1}\!\left\{\dfrac{10}{s(s^2 + 2s + 5)}\right\}\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-\(\frac{10}{s(s^2+2s+5)} = \frac{A}{s} + \frac{Bs + C}{(s+1)^2 + 2^2}\). \(A = 2\). Igualando: \(2(s^2+2s+5) + s(Bs+C) = 10 \implies B=-2, C=-4\).\nLuego \(\frac{2}{s} - \frac{2(s+1) + 2}{(s+1)^2+2^2} \implies \mathbf{\bigl[2 - e^{-t}(2\cos 2t + \operatorname{sen} 2t)\bigr]u(t)}\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Desarrollo paso a paso:** \(\frac{10}{s(s^2+2s+5)} = \frac{A}{s} + \frac{Bs + C}{(s+1)^2 + 2^2}\). \(A = 2\). Igualando: \(2(s^2+2s+5) + s(Bs+C) = 10 \implies B=-2, C=-4\).
+Luego \(\frac{2}{s} - \frac{2(s+1) + 2}{(s+1)^2+2^2} \implies \mathbf{\bigl[2 - e^{-t}(2\cos 2t + \operatorname{sen} 2t)\bigr]u(t)}\).
+- **Comprobación:** Por el teorema del valor inicial, \(f(0^+) = \lim_{s\to\infty} sF(s) = 0\), y en la solución \(2 - 1(2 + 0) = 0\); además \(\lim_{t\to\infty} f(t) = 2 = \lim_{s\to 0} sF(s)\).
 
 </details>
 

@@ -8,22 +8,10 @@ Vas a deducir la fórmula del lazo cerrado, identificar los elementos de un lazo
 Un horno industrial tiene una planta \(G_p(s)\), un controlador \(G_c(s)\), un sensor \(H(s)\) y la apertura de la puerta como perturbación \(D(s)\). ¿Cómo calculas la temperatura final cuando actúan la referencia y la perturbación al mismo tiempo?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas de control y diagramas de bloques**.
-
-**Ficha conceptual (las 5 preguntas clave para Sistemas de control y diagramas de bloques):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. El álgebra de bloques permite reducir diagramas complejos a una única función de transferencia para referencia y perturbaciones.
 
 
 ### Tema 1: Lazo abierto y lazo cerrado
-
-**Fundamento teórico:** En **Lazo abierto y lazo cerrado**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 **Lazo abierto.** El controlador actúa sin medir la salida. Un temporizador que riega 5 minutos siempre riega igual en verano y en invierno: no corrige.
 
@@ -123,12 +111,12 @@ Identifica los elementos del lazo en un horno controlado por termostato.
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Identifica los elementos del lazo en un horno controlado por termostato. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Regla aplicada y por qué (teoría):** Identificación funcional de los componentes de un lazo cerrado: referencia, comparador, controlador, actuador, planta, sensor y perturbación.
 - **Paso 1 · Planteamiento:** Referencia: temperatura deseada.
-- **Paso 2 · Despeje y cálculo:** Sensor: termopar.
-- **Paso 3 · Despeje y cálculo:** Comparador: electrónica del termostato.
-- **Paso 4 · Resultado final:** Controlador: relé o PID. Actuador: resistencia o válvula de gas. Planta: horno. Perturbación: puerta abierta o temperatura ambiente.
-- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
+- **Paso 2 · Medición y comparación:** Sensor: termopar. Comparador: electrónica del termostato.
+- **Paso 3 · Acción:** Controlador: relé o PID. Actuador: resistencia o válvula de gas.
+- **Paso 4 · Proceso y entorno:** Planta: horno. Perturbación: puerta abierta o temperatura ambiente.
+- **Comprobación:** El sensor mide la variable controlada (temperatura) y el actuador entrega energía térmica a la planta.
 
 </details>
 
@@ -146,7 +134,7 @@ Reduce \(G_1=\frac{1}{s+1}\) en serie con \(G_2=\frac{2}{s+2}\).
 G_1G_2 &= \frac{2}{(s+1)(s+2)} = \frac{2}{s^2+3s+2}
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** En continua (\(s=0\)), \(G_1(0)G_2(0)=1\cdot 1 = 1 = 2/2\). \(\checkmark\)
 
 </details>
 
@@ -165,7 +153,7 @@ T(s) &= \frac{CG}{1+CGH} = \frac{\frac{20}{s+1}}{1+\frac{20}{s+1}} = \frac{20}{s
 T(0) &= \frac{20}{21} = 0.952
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** El polo en lazo cerrado está en \(s=-21<0\) (estable) y la ganancia en continua es menor que 1 (\(20/21\)), con error estacionario \(1/21 \approx 4.8\%\).
 
 </details>
 
@@ -177,12 +165,15 @@ Con los datos anteriores, calcula el efecto de una perturbación \(D\) que entra
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Con los datos anteriores, **TE PIDEN:** calcula el efecto de una perturbación \(D\) que entra en la planta: \(Y/D\).
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** \frac{Y}{D} &= \frac{G}{1+CGH} = \frac{\frac{10}{s+1}}{1+\frac{20}{s+1}} = \frac{10}{s+21}
-- **Paso 4 · Resultado final:** \end{aligned} \] En continua vale \(10/21=0.476\). Sin realimentación sería \(G(0)=10\): la perturbación se reduce más de 20 veces.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Regla aplicada y por qué (teoría):** Principio de superposición para sistemas lineales: con \(R=0\), el camino directo desde \(D\) hasta \(Y\) es \(G(s)\) y la ganancia de lazo abierto es \(C(s)G(s)H(s)\).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+\frac{Y}{D} &= \frac{G}{1+CGH} = \frac{\frac{10}{s+1}}{1+\frac{20}{s+1}} = \frac{10}{s+21}
+\end{aligned}
+\]
+En continua vale \(10/21=0.476\). Sin realimentación sería \(G(0)=10\): la perturbación se reduce más de 20 veces.
+- **Comprobación:** El denominador \(s+21\) coincide con el de \(T(s)=Y/R\), porque los polos en lazo cerrado son propios del lazo.
 
 </details>
 
@@ -193,10 +184,9 @@ Un lazo tiene \(G=\frac{K}{s(s+2)}\), \(H=1\). Halla \(K\) para que \(\zeta=0.5\
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Reducción de lazo cerrado unitario \(T(s)=\frac{G}{1+G}\) y comparación del denominador con la forma estándar de segundo orden \(s^2+2\zeta\omega_n s+\omega_n^2\).
 - **Mapa de la pregunta — TE DAN:** Un lazo tiene \(G=\frac{K}{s(s+2)}\), \(H=1\). Halla \(K\) para que \(\zeta=0.5\) y explica qué pasa si \(K\) crece demasiado.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** El valor de \(K\) y el análisis de comportamiento cuando \(K\to\infty\).
 \[
 \begin{aligned}
 T(s) &= \frac{K}{s^2+2s+K} \\
@@ -206,7 +196,7 @@ T(s) &= \frac{K}{s^2+2s+K} \\
 \]
 
 Con \(K=4\), polos en \(-1\pm j1.732\). Al crecer \(K\), \(\zeta=1/\sqrt K\) baja y el sobrepico aumenta; la parte real sigue en \(-1\), así que el sistema no se vuelve inestable para ningún \(K\) finito. El límite \(K\to\infty\) es una oscilación ideal de frecuencia infinita, no un caso físico.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** Para \(K=4\), las raíces de \(s^2+2s+4=0\) son \(-1\pm j\sqrt{3}\approx -1\pm j1.732\), y \(T(0)=1\) por tener un integrador en \(G(s)\).
 
 </details>
 
@@ -214,8 +204,8 @@ Con \(K=4\), polos en \(-1\pm j1.732\). Al crecer \(K\), \(\zeta=1/\sqrt K\) baj
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 4](/curso/control-1/4) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 1](/curso/control-1/1) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 6](/curso/control-1/6).
+Continúa ahora con el [Módulo 3](/curso/control-1/3).

@@ -8,22 +8,10 @@ Vas a deducir de dónde salen \(M_p\), \(t_p\), \(t_s\) y \(t_r\), y a diseñar 
 El pliego técnico de un dron exige sobreimpulso menor al \(10\%\) y tiempo de establecimiento al \(2\%\) menor a \(1.5\,\text{s}\). ¿En qué región exacta del plano \(s\) debes ubicar sus polos dominantes?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas de segundo orden**.
-
-**Ficha conceptual (las 5 preguntas clave para Sistemas de segundo orden):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+En un sistema de segundo orden en forma estándar \(G(s)=\frac{K\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}\), el factor de amortiguamiento \(\zeta\) fija el sobreimpulso \(M_p\) y la frecuencia natural \(\omega_n\) escala la rapidez temporal (\(t_p\), \(t_s\), \(t_r\)). Esto permite traducir directamente especificaciones de diseño a parámetros de la función de transferencia.
 
 
 ### Tema 1: Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)
-
-**Fundamento teórico:** En **Forma estándar: \(K\), \(\omega_n\) y \(\zeta\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Un segundo orden se normaliza así:
 
@@ -56,8 +44,6 @@ G(s) &= \frac{100}{100\left(\frac{s^2}{100}+\frac{10}{100}s+1\right)} = \frac{1}
 Comparando: \(\omega_n^2=100 \implies \omega_n=10\); \(2\zeta\omega_n=10 \implies \zeta=0.5\).
 
 ### Tema 2: Los cuatro casos según \(\zeta\)
-
-**Fundamento teórico:** En **Los cuatro casos según \(\zeta\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 | \(\zeta\) | Polos | Respuesta |
 |---|---|---|
@@ -144,7 +130,7 @@ Para \(G(s)=\dfrac{25}{s^2+4s+25}\), halla \(\omega_n\), \(\zeta\) y clasifica e
 \]
 
 Subamortiguado (\(0<\zeta<1\)).
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** Los polos están en \(s=-2\pm j\sqrt{21}\), ambos en el semiplano izquierdo, y \(G(0)=1\). \(\checkmark\)
 
 </details>
 
@@ -156,12 +142,15 @@ Calcula \(M_p\) y \(t_p\) del ejercicio anterior.
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Calcula \(M_p\) y \(t_p\) del ejercicio anterior. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** M_p &= e^{-\pi(0.4)/\sqrt{0.84}} = e^{-1.371}=0.254=25.4\% \\
-- **Paso 4 · Resultado final:** \omega_d &= 5\sqrt{0.84}=4.583, \qquad t_p=\frac{\pi}{4.583}=0.686\,\text{s} \end{aligned} \]
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Regla aplicada y por qué (teoría):** Fórmulas del caso subamortiguado: \(M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\), \(\omega_d=\omega_n\sqrt{1-\zeta^2}\) y \(t_p=\pi/\omega_d\).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+M_p &= e^{-\pi(0.4)/\sqrt{0.84}} = e^{-1.371}=0.254=25.4\% \\
+\omega_d &= 5\sqrt{0.84}=4.583\,\text{rad/s}, \qquad t_p=\frac{\pi}{4.583}=0.686\,\text{s}
+\end{aligned}
+\]
+- **Comprobación:** Para \(\zeta=0.4\), un sobrepico de \(25.4\%\) y \(t_p\approx 0.69\,\text{s}\) son consistentes con un sistema moderadamente subamortiguado (\(\zeta=0.5\) da \(16.3\%\)). \(\checkmark\)
 
 </details>
 
@@ -202,12 +191,16 @@ Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** \zeta &= \frac{2.9957}{\sqrt{9.8696+8.974}} = \frac{2.9957}{4.342}=0.690 \\
-- **Paso 4 · Resultado final:** \zeta\omega_n &= 4 \implies \omega_n=5.797, \quad \omega_n^2=33.61 \\ G(s) &= \frac{33.61}{s^2+8s+33.61} \end{aligned} \]
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Regla aplicada y por qué (teoría):** Conversión inversa de especificaciones: \(\zeta=\frac{|\ln M_p|}{\sqrt{\pi^2+\ln^2 M_p}}\) y \(\zeta\omega_n \approx \frac{4}{t_s}\) (criterio del \(2\%\)).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+\zeta &= \frac{2.9957}{\sqrt{9.8696+8.974}} = \frac{2.9957}{4.342}=0.690 \\
+\zeta\omega_n &= 4 \implies \omega_n=5.797, \quad \omega_n^2=33.61 \\
+G(s) &= \frac{33.61}{s^2+8s+33.61}
+\end{aligned}
+\]
+- **Comprobación:** Sustituyendo \(\zeta=0.690\) y \(\zeta\omega_n=4\): \(M_p = e^{-\pi(0.690)/\sqrt{1-0.690^2}} = 0.050\) (\(5\%\)) y \(t_s \approx 4/4 = 1\,\text{s}\). \(\checkmark\)
 
 </details>
 
@@ -221,7 +214,7 @@ Diseña \(G(s)\) con \(M_p=5\%\) y \(t_s=1\,\text{s}\).
 - **Mapa de la pregunta:** **TE DAN:** ¿Qué \(\zeta\) da \(M_p=0\%\)? ¿Y \(M_p=100\%\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \(M_p=0\) exige \(\zeta\ge1\) (sin sobrepico). \(M_p=100\%\) exige \(e^{-\pi\zeta/\sqrt{1-\zeta^2}}=1\), es decir, \(\zeta=0\): oscilación sostenida.
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** Para \(\zeta=0\), la respuesta al escalón es \(y(t)=1-\cos(\omega_n t)\), que oscila entre \(0\) y \(2\) (\(100\%\) sobre el valor final \(1\)). \(\checkmark\)
 
 </details>
 
@@ -232,10 +225,9 @@ Para \(G(s)=\dfrac{K}{s(s+2)}\) en lazo cerrado unitario, halla \(K\) para \(\ze
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Lazo cerrado unitario \(T(s)=\frac{G(s)}{1+G(s)}\), identificación de \(\omega_n\) y \(\zeta\), y cálculo de \(M_p\), \(t_p\) y \(t_s\).
 - **Mapa de la pregunta — TE DAN:** Para \(G(s)=\dfrac{K}{s(s+2)}\) en lazo cerrado unitario, halla \(K\) para \(\zeta=0.5\) y calcula \(M_p\), \(t_p\) y \(t_s\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** El valor de \(K\) y los índices temporales \(M_p\), \(t_p\) y \(t_s\).
 \[
 \begin{aligned}
 T(s) &= \frac{K}{s^2+2s+K} \implies \omega_n=\sqrt K, \quad \zeta=\frac{1}{\sqrt K} \\
@@ -244,7 +236,7 @@ T(s) &= \frac{K}{s^2+2s+K} \implies \omega_n=\sqrt K, \quad \zeta=\frac{1}{\sqrt
 M_p &= 16.3\%, \qquad t_p=\frac{\pi}{1.732}=1.814\,\text{s}, \qquad t_s=\frac{4}{1}=4\,\text{s}
 \end{aligned}
 \]
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** Con \(K=4\), \(s^2+2s+4=0\) tiene polos en \(-1\pm j1.732\), \(\sigma=-1\) da \(t_s\approx 4/1=4\,\text{s}\) y \(T(0)=1\). \(\checkmark\)
 
 </details>
 
@@ -252,8 +244,8 @@ M_p &= 16.3\%, \qquad t_p=\frac{\pi}{1.732}=1.814\,\text{s}, \qquad t_s=\frac{4}
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 11](/curso/control-1/11) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 7](/curso/control-1/7) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 13](/curso/control-1/13).
+Continúa ahora con el [Módulo 9](/curso/control-1/9).

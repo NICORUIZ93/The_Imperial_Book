@@ -122,7 +122,8 @@ El elemento recibe \(I = -3\,\text{A}\) entrando por el terminal positivo con \(
 
 - **Mapa de la pregunta:** **TE DAN:** El elemento recibe \(I = -3\,\text{A}\) entrando por el terminal positivo con \(V = 8\,\text{V}\). **TE PIDEN:** Calcula \(p\) e indica si absorbe o entrega potencia.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
-- **Desarrollo paso a paso:** \[p = V I = (8)(-3) = \mathbf{-24\,\text{W}}\]\nAl ser negativa en convención pasiva, el elemento **entrega \(24\,\text{W}\)** al circuito.
+- **Desarrollo paso a paso:** \[p = V I = (8)(-3) = \mathbf{-24\,\text{W}}\]
+Al ser negativa en convención pasiva, el elemento **entrega \(24\,\text{W}\)** al circuito.
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
 
 </details>
@@ -185,12 +186,12 @@ En el lazo, la fuente entrega \(15\,\text{V}\) a un resistor de \(5\,\Omega\) en
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC), la suma de voltajes en toda malla cerrada es cero (LKV) y la potencia total en una red cerrada suma cero (\(\sum p_k = 0\)). Con la convención pasiva de signos se distingue qué elementos entregan potencia (\(p < 0\)) y cuáles la absorben (\(p > 0\)).
 - **Mapa de la pregunta — TE DAN:** En el lazo, la fuente entrega \(15\,\text{V}\) a un resistor de \(5\,\Omega\) en serie con un motor de \(10\,\text{V}\) que absorbe corriente. Verifica el balance de potencia.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-\(I = (15 - 10)/5 = 1\,\text{A}\). Fuente de \(15\,\text{V}\): \(p = -15(1) = -15\,\text{W}\) (entrega). Resistor: \(5(1)^2 = +5\,\text{W}\). Motor: \(+10(1) = +10\,\text{W}\). Suma: \(-15 + 5 + 10 = \mathbf{0\,\text{W}}\).
-- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
+- **Desarrollo paso a paso:** \(I = (15 - 10)/5 = 1\,\text{A}\). Fuente de \(15\,\text{V}\): \(p = -15(1) = -15\,\text{W}\) (entrega). Resistor: \(5(1)^2 = +5\,\text{W}\). Motor: \(+10(1) = +10\,\text{W}\). Suma: \(-15 + 5 + 10 = \mathbf{0\,\text{W}}\).
+- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y las unidades SI (V, A, Ω, W).
 
 </details>
 

@@ -8,22 +8,10 @@ Vas a decidir si un lazo es estable sin calcular sus raíces, y a encontrar el r
 Tienes un polinomio característico de grado 5 con una ganancia variable \(K\). No puedes factorizar raíces de grado 5 a mano, pero necesitas el rango exacto de \(K\) para que no haya polos en el semiplano derecho.
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Estabilidad y criterio de Routh-Hurwitz**.
-
-**Ficha conceptual (las 5 preguntas clave para Estabilidad y criterio de Routh-Hurwitz):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+Un sistema LTI es BIBO estable si todos los polos de su función de transferencia en lazo cerrado tienen parte real estrictamente negativa. El criterio de Routh-Hurwitz determina cuántas raíces hay en el semiplano derecho a partir de los cambios de signo en la primera columna de la tabla, sin necesidad de factorizar polinomios de grado alto.
 
 
 ### Tema 1: Estabilidad BIBO y polos
-
-**Fundamento teórico:** En **Estabilidad BIBO y polos**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Un sistema es **BIBO estable** si toda entrada acotada produce una salida acotada. Para un sistema LTI con función de transferencia propia, eso equivale a que todos los polos estén en el semiplano izquierdo:
 
@@ -103,7 +91,7 @@ s^0 &: 1
 \]
 
 Sin cambios de signo: estable.
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** Para grado 3 con coeficientes positivos \(a_3 s^3+a_2 s^2+a_1 s+a_0\), la estabilidad exige \(a_2 a_1 > a_3 a_0\); aquí \(3\cdot 2 = 6 > 1\cdot 1 = 1\). \(\checkmark\)
 
 </details>
 
@@ -147,7 +135,7 @@ No hay cambios de signo, pero la fila de ceros delata raíces en \(\pm j\sqrt2\)
 - **Paso 1 · Planteamiento:** Que existen raíces en el eje imaginario o pares simétricos \(\pm\sigma\).
 - **Paso 2 · Despeje y cálculo:** El sistema no es asintóticamente estable; puede ser marginal o inestable.
 - **Paso 3 · Despeje y cálculo:** Hay que examinar el polinomio auxiliar.
-- **Comprobación:** Comprueba que los coeficientes del polinomio característico sean positivos y que los polos queden en el semiplano izquierdo.
+- **Comprobación:** En el ejemplo \(s^4+2s^3+3s^2+4s+2\), el polinomio auxiliar \(s^2+2=0\) dio directamente las raíces imaginarias \(s=\pm j\sqrt{2}\). \(\checkmark\)
 
 </details>
 
@@ -201,7 +189,7 @@ s^0 &: K
 \]
 
 Estable si \(0<K<8\).
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** En \(K=8\), el polinomio \(s^3+2s^2+4s+8=(s+2)(s^2+4)\) tiene polos en \(s=\pm j2\) (oscilación sostenida). \(\checkmark\)
 
 </details>
 
@@ -212,10 +200,9 @@ Un lazo tiene \(G(s)=\dfrac{K(s+1)}{s(s+2)(s+3)}\). Halla el rango de \(K\) para
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Ecuación característica en lazo cerrado \(1+G(s)=0\) y criterio de Routh-Hurwitz sobre el polinomio resultante.
 - **Mapa de la pregunta — TE DAN:** Un lazo tiene \(G(s)=\dfrac{K(s+1)}{s(s+2)(s+3)}\). Halla el rango de \(K\) para estabilidad.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** El rango de \(K\) que mantiene todas las raíces en el semiplano izquierdo.
 \[
 \begin{aligned}
 1+G &= \frac{s(s+2)(s+3)+K(s+1)}{s(s+2)(s+3)} \\
@@ -235,7 +222,7 @@ s^0 &: K
 \]
 
 Condiciones: \(K>0\) y \(30+4K>0\). El segundo se cumple para todo \(K>0\). Rango: \(K>0\). El cero en \(-1\) estabiliza el lazo para cualquier ganancia positiva.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** Probando \(K=10\): \(s^3+5s^2+16s+10\), donde \(5\cdot 16=80 > 10\), todos en el semiplano izquierdo. \(\checkmark\)
 
 </details>
 
@@ -246,10 +233,9 @@ Condiciones: \(K>0\) y \(30+4K>0\). El segundo se cumple para todo \(K>0\). Rang
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Criterio de Routh-Hurwitz para un polinomio de cuarto grado: el número de cambios de signo en la primera columna es igual al número de raíces en el semiplano derecho.
 - **Mapa de la pregunta — TE DAN:** ¿Puede ser estable \(s^4+2s^3+3s^2+4s+5\)? Usa Routh.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** Determinar si es estable y cuántas raíces hay en el semiplano derecho.
 \[
 \begin{aligned}
 s^4 &: 1 \quad 3 \quad 5 \\
@@ -261,7 +247,7 @@ s^0 &: 5
 \]
 
 La primera columna cambia de signo dos veces (\(1,2,1,-6,5\)): dos raíces en el semiplano derecho. **Inestable.**
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** A pesar de tener todos los coeficientes positivos, aparece un término negativo (\(-6\)) en la fila \(s^1\), demostrando que coeficientes positivos es condición necesaria pero no suficiente para grado \(\ge 3\). \(\checkmark\)
 
 </details>
 
@@ -269,8 +255,8 @@ La primera columna cambia de signo dos veces (\(1,2,1,-6,5\)): dos raíces en el
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 14](/curso/control-1/14) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 10](/curso/control-1/10) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 16](/curso/control-1/16).
+Continúa ahora con el [Módulo 12](/curso/control-1/12).

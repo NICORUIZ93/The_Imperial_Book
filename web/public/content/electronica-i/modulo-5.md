@@ -16,11 +16,11 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
-| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
-| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
-| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
-| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+| **Qué es** | Circuitos dinámicos con dos elementos almacenadores independientes (\(L\) y \(C\)) gobernados por una EDO de segundo orden. |
+| **Para qué sirve** | Modelar oscilaciones, resonancia, filtros RLC y transitorios con sobreimpulso en sistemas reales. |
+| **De dónde sale** | De combinar LKV/LKC con \(i_C = C\,dv_C/dt\) y \(v_L = L\,di_L/dt\), obteniendo \(s^2 + 2\alpha s + \omega_0^2 = 0\). |
+| **Por qué se aplica aquí** | Porque la relación entre \(\alpha\) y \(\omega_0\) clasifica la respuesta en sobreamortiguada, crítica o subamortiguada. |
+| **Cómo se comprueba** | Evaluando \(x(0^+)\), su derivada inicial \(\frac{dx}{dt}(0^+)\) (desde \(i_C(0^+)/C\) o \(v_L(0^+)/L\)) y el régimen permanente \(x(\infty)\). |
 
 
 ### Tema 1: RLC serie sin fuente: EDO y deducción de α y ω₀ · Integración · 40 min
@@ -97,10 +97,11 @@ Un circuito RLC serie tiene \(R = 10\,\Omega\), \(L = 0.5\,\text{H}\) y \(C = 2\
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Un circuito RLC serie tiene \(R = 10\,\Omega\), \(L = 0.5\,\text{H}\) y \(C = 2\,\text{mF}\). **TE PIDEN:** Halla \(\alpha\), \(\omega_0\) y clasifica el amortiguamiento.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** En un circuito RLC serie, la ecuación característica es \(s^2 + \frac{R}{L}s + \frac{1}{LC} = 0\), de modo que \(\alpha = \frac{R}{2L}\) y \(\omega_0 = \frac{1}{\sqrt{LC}}\). El régimen depende de comparar \(\alpha\) con \(\omega_0\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
-- **Paso 2 · Planteamiento y cálculo:** \[\alpha = \frac{R}{2L} = \frac{10}{2(0.5)} = \mathbf{10\,\text{Np/s}}, \qquad \omega_0 = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{0.5(2\times 10^{-3})}} \approx \mathbf{31.62\,\text{rad/s}}\]\nComo \(\alpha < \omega_0\), es **subamortiguado**.
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Paso 2 · Planteamiento y cálculo:** \[\alpha = \frac{R}{2L} = \frac{10}{2(0.5)} = \mathbf{10\,\text{Np/s}}, \qquad \omega_0 = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{0.5(2\times 10^{-3})}} \approx \mathbf{31.62\,\text{rad/s}}\]
+Como \(\alpha < \omega_0\), es **subamortiguado**.
+- **Comprobación:** Verifica las unidades (\(\text{Np/s}\) y \(\text{rad/s}\)) y que \(\alpha^2 - \omega_0^2 = 100 - 1000 < 0\) produce raíces complejas conjugadas.
 
 </details>
 
@@ -114,10 +115,10 @@ Para \(L = 1\,\text{H}\) y \(C = 0.04\,\text{F}\), ¿qué resistencia \(R\) prod
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Para \(L = 1\,\text{H}\) y \(C = 0.04\,\text{F}\), **TE PIDEN:** ¿qué resistencia \(R\) produce amortiguamiento crítico?
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** El amortiguamiento crítico en un RLC serie ocurre exactamente cuando el discriminante \(\alpha^2 - \omega_0^2 = 0\), es decir, \(\alpha = \omega_0\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** Exigimos \(\alpha = \omega_0\): \(\frac{R}{2L} = \frac{1}{\sqrt{LC}} \implies R = 2\sqrt{\frac{L}{C}} = 2\sqrt{25} = \mathbf{10\,\Omega}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Con \(R = 10\,\Omega\), \(\alpha = 10/(2\cdot 1) = 5\,\text{Np/s}\) y \(\omega_0 = 1/\sqrt{1\cdot 0.04} = 5\,\text{rad/s}\): coinciden.
 
 </details>
 
@@ -131,10 +132,11 @@ Un RLC paralelo tiene \(R = 250\,\Omega\), \(L = 10\,\text{mH}\) y \(C = 10\,\mu
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Un RLC paralelo tiene \(R = 250\,\Omega\), \(L = 10\,\text{mH}\) y \(C = 10\,\mu\text{F}\). **TE PIDEN:** Halla \(\alpha\) y \(\omega_0\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** En un circuito RLC paralelo, la ecuación característica es \(s^2 + \frac{1}{RC}s + \frac{1}{LC} = 0\), por lo que \(\alpha_{\text{par}} = \frac{1}{2RC}\) y \(\omega_0 = \frac{1}{\sqrt{LC}}\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
-- **Paso 2 · Planteamiento y cálculo:** \[\alpha = \frac{1}{2RC} = \mathbf{200\,\text{Np/s}}, \qquad \omega_0 = \frac{1}{\sqrt{10^{-2}\cdot 10^{-5}}} = \mathbf{3162.3\,\text{rad/s}}\]\nComo \(\alpha < \omega_0\), es **subamortiguado**.
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Paso 2 · Planteamiento y cálculo:** \[\alpha = \frac{1}{2RC} = \mathbf{200\,\text{Np/s}}, \qquad \omega_0 = \frac{1}{\sqrt{10^{-2}\cdot 10^{-5}}} = \mathbf{3162.3\,\text{rad/s}}\]
+Como \(\alpha < \omega_0\), es **subamortiguado**.
+- **Comprobación:** Verifica que \(\alpha = 200 < \omega_0 \approx 3162.3\), por lo que el circuito oscila antes de extinguirse.
 
 </details>
 
@@ -148,10 +150,10 @@ En el RLC serie sin fuente (\(R = 6\,\Omega, L = 1\,\text{H}, C = 0.125\,\text{F
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** En el RLC serie sin fuente (\(R = 6\,\Omega, L = 1\,\text{H}, C = 0.125\,\text{F}\)), \(v_C(0) = 10\,\text{V}\) e \(i(0) = 0\). **TE PIDEN:** Halla \(v_C(t)\) para \(t > 0\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** En un RLC serie sobreamortiguado (\(\alpha > \omega_0\)) sin fuente, \(v_C(t) = A_1 e^{s_1 t} + A_2 e^{s_2 t}\). Las constantes se determinan con \(v_C(0^+)\) y \(\frac{dv_C}{dt}(0^+) = \frac{i(0^+)}{C}\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
-- **Paso 2 · Planteamiento y cálculo:** \(\alpha = 3, \omega_0^2 = 8 \implies s = -3 \pm \sqrt{9-8} = -2, -4\).\nDe \(A_1 + A_2 = 10\) y \(-2A_1 - 4A_2 = 0\): \(A_1 = 20, A_2 = -10\). **Respuesta:** \(\mathbf{v_C(t) = 20e^{-2t} - 10e^{-4t}\,\text{V}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Paso 2 · Planteamiento y cálculo:** \(\alpha = 3, \omega_0^2 = 8 \implies s = -3 \pm \sqrt{9-8} = -2, -4\). De \(A_1 + A_2 = 10\) y \(-2A_1 - 4A_2 = 0\): \(A_1 = 20, A_2 = -10\). **Respuesta:** \(\mathbf{v_C(t) = 20e^{-2t} - 10e^{-4t}\,\text{V}}\).
+- **Comprobación:** Evalúa \(v_C(0) = 20 - 10 = 10\,\text{V}\), \(v_C'(0) = -40 + 40 = 0\,\text{V/s}\) (\(i(0)=0\)) y \(v_C(\infty) = 0\,\text{V}\).
 
 </details>
 
@@ -165,10 +167,10 @@ En un RLC serie (\(R = 2\,\Omega, L = 1\,\text{H}, C = 0.2\,\text{F}\)) con \(v_
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** En un RLC serie (\(R = 2\,\Omega, L = 1\,\text{H}, C = 0.2\,\text{F}\)) con \(v_C(0) = 4\,\text{V}\) e \(i(0) = 0\), **TE PIDEN:** halla \(v_C(t)\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** En un RLC serie subamortiguado (\(\alpha < \omega_0\)) sin fuente, \(v_C(t) = e^{-\alpha t}(A\cos\omega_d t + B\operatorname{sen}\omega_d t)\) con \(\omega_d = \sqrt{\omega_0^2 - \alpha^2}\). Las constantes salen de \(v_C(0^+)\) y \(\frac{dv_C}{dt}(0^+) = \frac{i(0^+)}{C}\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(\alpha = 1, \omega_0^2 = 5, \omega_d = \sqrt{5-1} = 2\). \(A = 4, -A + 2B = 0 \implies B = 2\). **Respuesta:** \(\mathbf{v_C(t) = e^{-t}(4\cos 2t + 2\operatorname{sen} 2t)\,\text{V}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Evalúa \(v_C(0) = 4\,\text{V}\), \(v_C'(0) = -4 + 4 = 0\,\text{V/s}\) y \(v_C(\infty) = 0\,\text{V}\).
 
 </details>
 
@@ -182,10 +184,10 @@ Al circuito del ejercicio 4 inicialmente en reposo (\(v_C(0)=0, i(0)=0\)) se le 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Al circuito del ejercicio 4 inicialmente en reposo (\(v_C(0)=0, i(0)=0\)) se le aplica un escalón \(V_s = 12\,\text{V}\) en \(t=0\). **TE PIDEN:** Halla \(v_C(t)\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** La respuesta completa al escalón en un RLC serie sobreamortiguado suma el valor final en DC estable (\(v_C(\infty) = V_s\)) más la respuesta transitoria \(A_1 e^{s_1 t} + A_2 e^{s_2 t}\), ajustada con \(v_C(0^+) = 0\) y \(\frac{dv_C}{dt}(0^+) = 0\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
-- **Paso 2 · Planteamiento y cálculo:** \(v_C(\infty) = 12\). \(v_C(t) = 12 - 24e^{-2t} + 12e^{-4t}\,\text{V}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Paso 2 · Planteamiento y cálculo:** \(v_C(\infty) = 12\). De \(12 + A_1 + A_2 = 0\) y \(-2A_1 - 4A_2 = 0\) resulta \(A_1 = -24, A_2 = 12\), luego \(v_C(t) = \mathbf{12 - 24e^{-2t} + 12e^{-4t}\,\text{V}}\).
+- **Comprobación:** Evalúa \(v_C(0) = 12 - 24 + 12 = 0\,\text{V}\), \(v_C'(0) = 48 - 48 = 0\,\text{V/s}\) y \(v_C(\infty) = 12\,\text{V}\).
 
 </details>
 
@@ -199,10 +201,10 @@ En un RLC paralelo (\(R = 100\,\Omega, L = 0.25\,\text{H}, C = 100\,\mu\text{F}\
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** En un RLC paralelo (\(R = 100\,\Omega, L = 0.25\,\text{H}, C = 100\,\mu\text{F}\)) con \(v(0^+) = 0\) e \(i_L(0^+) = 2\,\text{A}\), **TE PIDEN:** halla \(\frac{dv}{dt}(0^+)\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** En un RLC paralelo, la derivada inicial del voltaje se obtiene aplicando LKC en \(t = 0^+\) (con \(i_R(0^+) = v(0^+)/R = 0\)) y usando \(\frac{dv}{dt}(0^+) = \frac{i_C(0^+)}{C}\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
-- **Paso 2 · Planteamiento y cálculo:** Por LKC en \(0^+\): \(i_C(0^+) = -2\,\text{A} \implies \frac{dv}{dt}(0^+) = \frac{-2}{10^{-4}} = \mathbf{-20\,000\,\text{V/s}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Paso 2 · Planteamiento y cálculo:** Por LKC en \(0^+\): \(i_C(0^+) = -i_L(0^+) = -2\,\text{A} \implies \frac{dv}{dt}(0^+) = \frac{-2}{10^{-4}} = \mathbf{-20\,000\,\text{V/s}}\).
+- **Comprobación:** Verifica que \(i_R(0^+) + i_L(0^+) + i_C(0^+) = 0 + 2 - 2 = 0\,\text{A}\) y las unidades \(\text{A/F} = \text{V/s}\).
 
 </details>
 
@@ -216,10 +218,10 @@ Si en el ejercicio 1 hacemos \(R \to 0\), ¿cómo queda la respuesta natural?
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Si en el ejercicio 1 hacemos \(R \to 0\), **TE PIDEN:** ¿cómo queda la respuesta natural?
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Regla aplicada y por qué (teoría):** Cuando \(R \to 0\) en un RLC serie, no hay disipación de energía (\(\alpha = \frac{R}{2L} = 0\)); la ecuación característica \(s^2 + \omega_0^2 = 0\) tiene raíces imaginarias puras \(s = \pm j\omega_0\), generando un oscilador armónico sin amortiguamiento.
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
-- **Paso 2 · Planteamiento y cálculo:** \(\alpha = 0 \implies s = \pm j\omega_0\): oscilación sostenida sin amortiguamiento \(v_C(t) = V_0\cos(\omega_0 t)\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
+- **Paso 2 · Planteamiento y cálculo:** \(\alpha = 0 \implies s = \pm j\omega_0\): oscilación sostenida sin amortiguamiento \(v_C(t) = V_0\cos(\omega_0 t)\) (con \(\omega_0 \approx 31.62\,\text{rad/s}\) si \(i(0)=0\)).
+- **Comprobación:** Verifica que la energía total \(w_C(t) + w_L(t) = \frac{1}{2}CV_0^2\) permanece constante en todo \(t \ge 0\) porque \(R = 0\) no disipa calor.
 
 </details>
 

@@ -94,9 +94,9 @@ Calcula la energía total de \(x(t) = 4 e^{-2t} u(t)\) (donde \(u(t)=1\) para \(
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Calcula la energía total de \(x(t) = 4 e^{-2t} u(t)\) (donde \(u(t)=1\) para \(t \ge 0\) y \(0\) antes). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Energía total de señal continua: \(E = \int_{-\infty}^{\infty} |x(t)|^2\,dt\) (normalizada en \(1\,\Omega\)); el escalón \(u(t)\) fija el límite inferior en \(0\).
 - **Desarrollo paso a paso:** \[E = \int_0^\infty 16 e^{-4t}\,dt = 16\left[-\frac{1}{4}e^{-4t}\right]_0^\infty = \mathbf{4\,\text{J}}\]
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** El integrando \(16e^{-4t} > 0\) decae exponencialmente y la energía resulta finita y positiva (\(4\,\text{J} > 0\)), por lo que es una señal de energía (\(P=0\)).
 
 </details>
 
@@ -110,9 +110,9 @@ Calcula la potencia media de \(x(t) = 10\cos(50t + 30^\circ)\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Calcula la potencia media de \(x(t) = 10\cos(50t + 30^\circ)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Potencia media de una señal periódica: \(P = \frac{1}{T}\int_0^T |x(t)|^2\,dt\); para una senoide \(A\cos(\omega t + \phi)\), el promedio de \(\cos^2\) en un periodo es \(1/2\), independiente de \(\omega\) y \(\phi\).
 - **Desarrollo paso a paso:** En un periodo, el promedio de \(\cos^2\) es \(1/2\): \(P = \frac{10^2}{2} = \mathbf{50\,\text{W}}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** Usando \(V_{\text{rms}} = A/\sqrt{2} = 10/\sqrt{2}\), \(P = V_{\text{rms}}^2 / 1\,\Omega = 100/2 = 50\,\text{W}\). Coincide.
 
 </details>
 
@@ -126,9 +126,9 @@ Halla la parte par e impar de \(x(t) = e^{-t} u(t)\) para \(t \neq 0\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Halla la parte par e impar de \(x(t) = e^{-t} u(t)\) para \(t \neq 0\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Descomposición única par/impar: \(x_p(t) = \frac{x(t) + x(-t)}{2}\) y \(x_i(t) = \frac{x(t) - x(-t)}{2}\).
 - **Desarrollo paso a paso:** \(x_p(t) = \frac{1}{2}e^{-\lvert t\rvert}\), \(x_i(t) = \frac{1}{2}\operatorname{sgn}(t)e^{-\lvert t\rvert}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** Para \(t > 0\), \(x_p(t) + x_i(t) = \frac{1}{2}e^{-t} + \frac{1}{2}e^{-t} = e^{-t}\); para \(t < 0\), \(x_p(t) + x_i(t) = \frac{1}{2}e^{t} - \frac{1}{2}e^{t} = 0\). Reconstruye \(x(t)\).
 
 </details>
 
@@ -142,9 +142,9 @@ Halla el periodo fundamental de \(x(t) = \cos(2\pi t) + \operatorname{sen}(3\pi 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Halla el periodo fundamental de \(x(t) = \cos(2\pi t) + \operatorname{sen}(3\pi t)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Suma de señales periódicas: es periódica si el cociente \(T_1/T_2\) es racional, y el periodo fundamental es el mínimo común múltiplo \(\operatorname{mcm}(T_1, T_2)\).
 - **Desarrollo paso a paso:** \(T_1 = 1\,\text{s}\), \(T_2 = 2/3\,\text{s}\). El mínimo común múltiplo es \(T = \mathbf{2\,\text{s}}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** \(x(t + 2) = \cos(2\pi t + 4\pi) + \operatorname{sen}(3\pi t + 6\pi) = x(t)\), y en \(t+1\) el término \(\operatorname{sen}(3\pi t + 3\pi) = -\operatorname{sen}(3\pi t) \neq \operatorname{sen}(3\pi t)\).
 
 </details>
 
@@ -160,9 +160,9 @@ Calcula la energía de \(x[n] = (0.5)^n u[n]\).
 - **Mapa de la pregunta — TE DAN:** Calcula la energía de \(x[n] = (0.5)^n u[n]\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Energía de señal discreta: \(E = \sum_{n=-\infty}^{\infty} |x[n]|^2\), evaluada con la serie geométrica \(\sum_{n=0}^{\infty} r^n = \frac{1}{1-r}\) para \(|r| < 1\).
 - **Desarrollo paso a paso:** Serie geométrica ([Cálculo, módulo 10](/curso/calculo/10)): \(E = \sum_{n=0}^\infty (0.25)^n = \frac{1}{1 - 0.25} = \mathbf{\frac{4}{3}}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** El primer término es \(x[0]^2 = 1\) y la razón \(r = 0.25 < 1\), por lo que \(E > 1\) y converge a \(4/3 \approx 1.333\).
 
 </details>
 

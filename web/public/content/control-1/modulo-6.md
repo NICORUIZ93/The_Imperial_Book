@@ -8,17 +8,7 @@ Casi ningún sistema real es lineal. Aquí deduces cómo reemplazar una curva po
 Un levitador magnético o un péndulo invertido tiene términos con \(\sin\theta\) o \(1/x^2\), por lo que no admite función de transferencia global. ¿Cómo obtienes un modelo lineal válido cerca del punto de operación?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Linealización**.
-
-**Ficha conceptual (las 5 preguntas clave para Linealización):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+La linealización aproxima una ecuación diferencial no lineal alrededor de un punto de equilibrio \((x_0, u_0)\) mediante su expansión de Taylor de primer orden. El modelo en variables incrementales \(\Delta x = x - x_0\) solo es válido para desviaciones pequeñas cerca de ese punto de operación.
 
 
 ### Tema 1: La recta tangente como modelo
@@ -108,12 +98,16 @@ Linealiza \(f(x)=x^2\) alrededor de \(x_0=3\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Linealiza \(f(x)=x^2\) alrededor de \(x_0=3\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** El cálculo diferencial e integral modela tasas de cambio instantáneas y acumulación continua. Para resolver límites indeterminados se factoriza o aplica L'Hôpital; en integrales se busca una antiderivada por sustitución o partes; en EDOs se separa o usa ecuación característica.
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** f(3) &= 9, \qquad f'(3)=6 \\
-- **Paso 4 · Resultado final:** f(x) &\approx 9+6(x-3) = 6x-9 \end{aligned} \] En \(x=3.1\), el modelo da \(9.6\); el valor real, \(9.61\). El error es \(0.01\).
-- **Comprobación:** Deriva la antiderivada hallada o sustituye la función solución en la EDO original para verificar la identidad.
+- **Regla aplicada y por qué (teoría):** Expansión de Taylor de primer orden alrededor de \(x_0=3\): \(f(x)\approx f(x_0)+f'(x_0)(x-x_0)\).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+f(3) &= 9, \qquad f'(3)=6 \\
+f(x) &\approx 9+6(x-3) = 6x-9
+\end{aligned}
+\]
+En \(x=3.1\), el modelo da \(9.6\); el valor real, \(9.61\). El error es \(0.01\).
+- **Comprobación:** En \(x=x_0=3\), la aproximación vale \(6(3)-9=9=f(3)\) y su pendiente es \(6=f'(3)\). \(\checkmark\)
 
 </details>
 
@@ -125,11 +119,10 @@ Linealiza \(f(x)=x^2\) alrededor de \(x_0=3\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** ¿Por qué la linealización de \(\sqrt h\) no vale para \(h_0=0\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La conversión electromecánica enlaza el circuito eléctrico del estator/rotor con el flujo magnético (Ley de Faraday) y el par mecánico. En máquinas de inducción, el deslizamiento \(s = (n_s - n)/n_s\) gobierna la frecuencia rotórica y el par desarrollado.
-- **Paso 1 · Planteamiento:** Porque la derivada \(k/(2A\sqrt{h_0})\) tiende a infinito.
-- **Paso 2 · Despeje y cálculo:** En \(h=0\) la tangente es vertical: el sistema pierde sensibilidad finita y el modelo lineal no existe.
-- **Paso 3 · Despeje y cálculo:** Físicamente, el tanque vacío tarda mucho en empezar a llenarse.
-- **Comprobación:** Comprueba que el deslizamiento esté en \(s \in (0, 1)\) como motor, la relación de transformación y eficiencia \(\eta \le 100\%\).
+- **Regla aplicada y por qué (teoría):** Existencia de la derivada parcial en el punto de equilibrio para construir el modelo linealizado de Taylor.
+- **Paso 1 · Planteamiento:** La derivada \(\frac{d}{dh}\sqrt{h} = \frac{1}{2\sqrt{h}}\) tiende a infinito cuando \(h_0 \to 0^+\).
+- **Paso 2 · Interpretación:** En \(h=0\) la tangente es vertical: la resistencia hidráulica \(R=\frac{2\sqrt{h_0}}{k}\) se anula y no existe aproximación lineal válida.
+- **Comprobación:** Además, para \(h<0\) la función \(\sqrt{h}\) ni siquiera está definida en los reales, así que no admite variaciones bilaterales alrededor de \(h_0=0\).
 
 </details>
 
@@ -171,12 +164,16 @@ Para \(L=1\,\text{m}\), \(g=9.81\,\text{m/s}^2\), calcula la frecuencia de oscil
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Para \(L=1\,\text{m}\), \(g=9.81\,\text{m/s}^2\), **TE PIDEN:** calcula la frecuencia de oscilación del péndulo colgando.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** \omega_n &= \sqrt{9.81} = 3.132\,\text{rad/s} \\
-- **Paso 4 · Resultado final:** f &= \frac{\omega_n}{2\pi} = 0.498\,\text{Hz} \end{aligned} \] Periodo \(T=2\pi/\omega_n=2.006\,\text{s}\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Regla aplicada y por qué (teoría):** Linealización del péndulo colgando (\(\sin\theta \approx \theta\) cerca de \(\theta_0=0\)) que da \(\omega_n = \sqrt{g/L}\) y \(f=\omega_n/(2\pi)\).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+\omega_n &= \sqrt{9.81} = 3.132\,\text{rad/s} \\
+f &= \frac{\omega_n}{2\pi} = 0.498\,\text{Hz}
+\end{aligned}
+\]
+Periodo \(T=2\pi/\omega_n=2.006\,\text{s}\).
+- **Comprobación:** Análisis dimensional: \(\sqrt{(\text{m/s}^2)/\text{m}} = \text{rad/s}\), y \(T \approx 2\,\text{s}\) para un péndulo de \(1\,\text{m}\) es el resultado clásico. \(\checkmark\)
 
 </details>
 
@@ -188,12 +185,16 @@ Linealiza el tanque del ejemplo si el punto de operación sube a \(h_0=9\,\text{
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Linealiza el tanque del ejemplo si el punto de operación sube a \(h_0=9\,\text{m}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** \tau &= \frac{2(1)(3)}{0.5} = 12\,\text{s} \\
-- **Paso 4 · Resultado final:** G(s) &= \frac{1}{s+1/12} = \frac{1}{s+0.0833} \end{aligned} \] Más nivel implica más presión de salida, pero también más volumen que llenar: \(\tau\) sube de \(8\) a \(12\,\text{s}\) y la respuesta es más lenta. La ganancia de continua sube de \(8\) a \(12\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Regla aplicada y por qué (teoría):** Linealización del tanque de Torricelli con \(\tau = \frac{2A\sqrt{h_0}}{k}\) y \(G(s)=\frac{R}{RAs+1}=\frac{1}{s+1/\tau}\) (para \(A=1\)).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+\tau &= \frac{2(1)(3)}{0.5} = 12\,\text{s} \\
+G(s) &= \frac{1}{s+1/12} = \frac{1}{s+0.0833}
+\end{aligned}
+\]
+Más nivel implica más presión de salida, pero también más volumen que llenar: \(\tau\) sube de \(8\) a \(12\,\text{s}\) y la respuesta es más lenta. La ganancia de continua sube de \(8\) a \(12\).
+- **Comprobación:** El cociente \(\tau_2/\tau_1 = \sqrt{h_{0,2}/h_{0,1}} = \sqrt{9/4} = 1.5\), y \(8 \times 1.5 = 12\,\text{s}\). \(\checkmark\)
 
 </details>
 
@@ -204,10 +205,9 @@ Un sistema tiene \(\dot x=-x^3+u\). Linealiza alrededor de \(x_0=1\), \(u_0=1\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Linealización mediante derivadas parciales respecto al estado \(x\) y a la entrada \(u\) evaluadas en el equilibrio \((x_0,u_0)=(1,1)\).
 - **Mapa de la pregunta — TE DAN:** Un sistema tiene \(\dot x=-x^3+u\). Linealiza alrededor de \(x_0=1\), \(u_0=1\). ¿Es estable el modelo lineal?
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** El modelo lineal incremental y el análisis de estabilidad local.
 \[
 \begin{aligned}
 f(x,u) &= -x^3+u \\
@@ -218,7 +218,7 @@ f(x,u) &= -x^3+u \\
 \]
 
 Polo en \(s=-3\): estable. Alrededor de \(x_0=1\) el sistema vuelve al equilibrio tras una perturbación pequeña.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** En el equilibrio \(f(1,1)=-1^3+1=0\), y la función de transferencia incremental es \(\frac{\Delta X(s)}{\Delta U(s)}=\frac{1}{s+3}\), con polo en \(-3<0\). \(\checkmark\)
 
 </details>
 
@@ -226,9 +226,9 @@ Polo en \(s=-3\): estable. Alrededor de \(x_0=1\) el sistema vuelve al equilibri
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 8](/curso/control-1/8) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 5](/curso/control-1/5) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 10](/curso/control-1/10).
+Continúa ahora con el [Módulo 7](/curso/control-1/7).
 

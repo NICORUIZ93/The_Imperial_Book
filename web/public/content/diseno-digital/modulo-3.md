@@ -48,10 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Mapas de Karnaugh y minimización
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Mapas de Karnaugh y minimización combinacional** justificando cada paso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En electrónica de potencia los interruptores operan en conmutación (corte/saturación) para minimizar pérdidas. En régimen periódico estable, el voltaje promedio en el inductor durante un ciclo \(T_s\) es cero (balance volt-segundo) y la corriente promedio en el capacitor es cero (balance de carga).
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Únicamente potencias de 2: `1, 2, 4, 8, 16`.
-- **Comprobación:** Verifica que el ciclo útil esté en \(D \in (0, 1)\), las pérdidas térmicas sean seguras y el rizado cumpla la cota.
+- **Mapa de la pregunta:** **TE DAN:** Un mapa de Karnaugh con unos (`1`) y condiciones *don't care* (`X`). **TE PIDEN:** Determinar los tamaños válidos permitidos para los agrupamientos rectangulares.
+- **Regla aplicada y por qué (teoría):** Cada agrupamiento rectangular en un mapa de Karnaugh elimina \(k\) variables cuando combina \(2^k\) celdas adyacentes en Código Gray (aplicando \(X + \overline{X} = 1\) repetidamente).
+- **Paso 1 · Planteamiento y cálculo:** Para \(k = 0, 1, 2, 3, 4\), el tamaño del grupo solo puede ser una potencia de 2: \(2^k \in \{\mathbf{1, 2, 4, 8, 16}\}\).
+- **Comprobación:** Un grupo de tamaño 2 elimina 1 variable; de 4 elimina 2 variables; de 8 elimina 3 variables. Ningún número que no sea potencia de 2 cancela un número entero de variables.
 
 </details>
 
@@ -61,10 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un estudiante forma un grup
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Identifica la falla lógica o técnica y corrígela: Un estudiante forma un grupo de 3 unos en un mapa de Karnaugh. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En diseño digital, la lógica combinacional minimiza compuertas mediante leyes booleanas y mapas de Karnaugh; la lógica secuencial sincroniza transiciones de estado con flancos de reloj respetando los tiempos de establecimiento (\(t_{\text{setup}}\)) y retención (\(t_{\text{hold}}\)).
-- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Mapas de Karnaugh y minimización combinacional** y aplica la regla correcta.
-- **Comprobación:** Comprueba las filas clave de la tabla de verdad / mapa K y verifica que no queden latches no deseados ni violaciones de timing.
+- **Mapa de la pregunta:** **TE DAN:** Un estudiante agrupa 3 unos consecutivos en un mapa de Karnaugh. **TE PIDEN:** Identificar el error algebraico y mostrar cómo agrupar correctamente.
+- **Regla aplicada y por qué (teoría):** En un mapa de Karnaugh los grupos deben tener exactamente \(2^k\) celdas (potencias de 2) y forma rectangular; un grupo de 3 celdas no corresponde a ningún producto booleano simple porque no factoriza en potencias de 2.
+- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** El grupo de 3 unos es inválido (\(3 \neq 2^k\)). **Corrección:** Divide los 3 unos en **dos grupos solapados de 2 unos** cada uno (por ejemplo, celdas `00, 01` y celdas `01, 11`), ya que compartir un `1` es válido por idempotencia (\(X + X = X\)).
+- **Comprobación:** Evalúa la expresión resultante en las 3 celdas originales (`1`) y en la cuarta celda adyacente (`0`): debe dar `1` únicamente en las 3 celdas del grupo.
 
 </details>
 

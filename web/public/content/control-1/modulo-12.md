@@ -8,17 +8,7 @@ Vas a deducir de dónde salen \(\zeta\), \(\omega_n\), \(M_p\), \(t_s\) y \(t_p\
 Antes de mover una sola ganancia, necesitas dibujar en el plano \(s\) la zona donde deben caer los polos cerrados para garantizar simultáneamente \(M_p \le 15\%\) y \(t_s \le 2\,\text{s}\).
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Plano s, estabilidad y zona de diseño**.
-
-**Ficha conceptual (las 5 preguntas clave para Plano s, estabilidad y zona de diseño):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+La ubicación de un polo \(s = \sigma \pm j\omega_d\) en el plano complejo \(s\) determina directamente su respuesta temporal: \(\sigma = -\zeta\omega_n\) fija la rapidez de decaimiento (\(t_s \approx 4/|\sigma|\)) y el ángulo con el eje real negativo (\(\cos\theta = \zeta\)) fija el sobreimpulso \(M_p\). Así, un pliego de especificaciones se traduce en una región geométrica de diseño.
 
 
 ### Tema 1: Geometría de un polo en el plano s
@@ -94,12 +84,17 @@ Polos en \(-2\pm j3\). Halla \(\omega_n\), \(\zeta\), \(M_p\), \(t_s\), \(t_p\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Polos en \(-2\pm j3\). **TE PIDEN:** Halla \(\omega_n\), \(\zeta\), \(M_p\), \(t_s\), \(t_p\).
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** \omega_n &= \sqrt{2^2+3^2} = \sqrt{13} = 3.606 \\
-- **Paso 4 · Resultado final:** \zeta &= \frac{2}{3.606} = 0.5547 \\ M_p &= e^{-\pi(0.5547)/\sqrt{1-0.3077}} = e^{-2.094} = 0.1233 = 12.33\% \\ t_s &\approx \frac{4}{2} = 2\,\text{s}, \qquad t_p = \frac{\pi}{3} = 1.047\,\text{s} \end{aligned} \]
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Regla aplicada y por qué (teoría):** Geometría de polos complejos conjugados \(s = -\zeta\omega_n \pm j\omega_d\) y fórmulas de desempeño temporal \(M_p, t_s, t_p\).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+\omega_n &= \sqrt{2^2+3^2} = \sqrt{13} = 3.606 \\
+\zeta &= \frac{2}{3.606} = 0.5547 \\
+M_p &= e^{-\pi(0.5547)/\sqrt{1-0.3077}} = e^{-2.094} = 0.1233 = 12.33\% \\
+t_s &\approx \frac{4}{2} = 2\,\text{s}, \qquad t_p = \frac{\pi}{3} = 1.047\,\text{s}
+\end{aligned}
+\]
+- **Comprobación:** Con \(\zeta=0.555\), \(M_p=12.3\%\) queda entre el \(16.3\%\) de \(\zeta=0.5\) y el \(9.5\%\) de \(\zeta=0.6\). \(\checkmark\)
 
 </details>
 
@@ -128,11 +123,15 @@ Clasifica: (a) \(s=-1\pm j2\), (b) \(s=0,\,-3\), (c) \(s=1\pm j\).
 
 - **Mapa de la pregunta:** **TE DAN:** Clasifica: (a) \(s=-1\pm j2\), (b) \(s=0,\,-3\), (c) \(s=1\pm j\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** &\text{(a) } \operatorname{Re}=-1<0 \implies \text{estable} \\
-- **Paso 4 · Resultado final:** &\text{(b) polo en }0 \implies \text{marginal} \\ &\text{(c) } \operatorname{Re}=1>0 \implies \text{inestable} \end{aligned} \]
-- **Comprobación:** Comprueba que los coeficientes del polinomio característico sean positivos y que los polos queden en el semiplano izquierdo.
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+&\text{(a) } \operatorname{Re}=-1<0 \implies \text{estable} \\
+&\text{(b) polo en }0 \implies \text{marginal} \\
+&\text{(c) } \operatorname{Re}=1>0 \implies \text{inestable}
+\end{aligned}
+\]
+- **Comprobación:** En (b) no hay polos con parte real positiva, pero el polo simple en \(s=0\) actúa como integrador (salida constante ante impulso, no decae a cero). \(\checkmark\)
 
 </details>
 
@@ -177,7 +176,7 @@ t_s &= 1.333\,\text{s} \le 1.5\,\text{s} \;\checkmark
 \]
 
 Cumple ambos.
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** Los polos \(-3\pm j4\) tienen \(\sigma=-3 \le -4/1.5=-2.67\) y \(\zeta=0.6 \ge \zeta_{\min}(12\%)\approx 0.559\). \(\checkmark\)
 
 </details>
 
@@ -190,11 +189,15 @@ Halla la zona para \(M_p\le5\%\) y \(t_s\le2\,\text{s}\).
 
 - **Mapa de la pregunta:** **TE DAN:** Halla la zona para \(M_p\le5\%\) y \(t_s\le2\,\text{s}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** M_p &= 0.05 \implies \zeta \ge 0.690 \\
-- **Paso 4 · Resultado final:** t_s &\le 2 \implies |\sigma| \ge 2 \implies \sigma \le -2 \end{aligned} \] Zona: sector \(\zeta\ge0.69\) a la izquierda de \(\sigma=-2\).
-- **Comprobación:** Comprueba que los coeficientes del polinomio característico sean positivos y que los polos queden en el semiplano izquierdo.
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+M_p &= 0.05 \implies \zeta \ge 0.690 \\
+t_s &\le 2 \implies |\sigma| \ge 2 \implies \sigma \le -2
+\end{aligned}
+\]
+Zona: sector \(\zeta\ge0.69\) a la izquierda de \(\sigma=-2\).
+- **Comprobación:** El ángulo máximo desde el eje real negativo es \(\theta_{\max}=\arccos(0.690)\approx 46.4^\circ\), y la frecuencia natural mínima en el borde es \(\omega_n = 2/0.690 \approx 2.90\,\text{rad/s}\). \(\checkmark\)
 
 </details>
 
@@ -205,10 +208,9 @@ Un sistema tiene \(G(s)=\frac{K}{s(s+2)}\). Para \(K=8\), halla los polos, clasi
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Ecuación característica \(1+G(s)=0\) en lazo cerrado unitario, cálculo de polos y parámetros \(\omega_n, \zeta, M_p, t_s\).
 - **Mapa de la pregunta — TE DAN:** Un sistema tiene \(G(s)=\frac{K}{s(s+2)}\). Para \(K=8\), halla los polos, clasifica la estabilidad y calcula \(M_p\) y \(t_s\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** Los polos en lazo cerrado, la clasificación de estabilidad, \(M_p\) y \(t_s\).
 \[
 \begin{aligned}
 s^2+2s+8 &= 0 \implies s = \frac{-2\pm\sqrt{4-32}}{2} = -1\pm j\sqrt{7} \\
@@ -219,7 +221,7 @@ t_s &\approx \frac{4}{1} = 4\,\text{s}
 \]
 
 Polos con parte real \(-1<0\): estable, pero con sobrepico alto (30.5%).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** Suma de raíces \((-1+j\sqrt{7})+(-1-j\sqrt{7})=-2\) y producto \((-1)^2+(\sqrt{7})^2=8\), coincidiendo con \(s^2+2s+8\). \(\checkmark\)
 
 </details>
 
@@ -227,8 +229,8 @@ Polos con parte real \(-1<0\): estable, pero con sobrepico alto (30.5%).
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 15](/curso/control-1/15) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 11](/curso/control-1/11) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 17](/curso/control-1/17).
+Continúa ahora con el [Módulo 13](/curso/control-1/13).

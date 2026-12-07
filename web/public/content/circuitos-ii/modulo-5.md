@@ -93,11 +93,11 @@ Si intercambiamos \(R\) y \(C\) (salida ahora sobre \(R\)), escribe \(H(j\omega)
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Si intercambiamos \(R\) y \(C\) (salida ahora sobre \(R\)), escribe \(H(j\omega)\) y halla su límite cuando \(\omega \to 0\) y \(\omega \to \infty\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** La función de transferencia \(H(j\omega) = \mathbf{V}_o/\mathbf{V}_i\) se obtiene por divisor de tensión con impedancias \(Z_R = R\) y \(Z_C = 1/(j\omega C)\), y su comportamiento como filtro se verifica en los extremos \(\omega \to 0\) y \(\omega \to \infty\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(H(j\omega) = \frac{j\omega RC}{1 + j\omega RC}\).
 - **Paso 3 · Despeje y cálculo:** En \(\omega \to 0\) vale \(\mathbf{0}\) (bloquea DC); en \(\omega \to \infty\) vale \(\mathbf{1}\) (\(0\,\text{dB}\)).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** En \(\omega = \omega_c = 1/(RC)\), \(\lvert H(j\omega_c)\rvert = 1/\sqrt{2} \approx 0.707\) (\(-3.01\,\text{dB}\)) y la fase es \(+45^\circ\).
 
 </details>
 
@@ -111,10 +111,10 @@ Un RLC serie tiene \(R = 5\,\Omega, L = 20\,\text{mH}, C = 0.5\,\mu\text{F}\). H
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Un RLC serie tiene \(R = 5\,\Omega, L = 20\,\text{mH}, C = 0.5\,\mu\text{F}\). **TE PIDEN:** Halla \(\omega_0, Q\) y el ancho de banda \(B\).
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** En resonancia serie (\(\omega_0 = 1/\sqrt{LC}\)), las reactancias inductiva y capacitiva se cancelan exactamente, el factor de calidad es \(Q = \omega_0 L / R\) y el ancho de banda es \(B = \omega_0 / Q = R/L\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento y cálculo:** \(\omega_0 = \frac{1}{\sqrt{0.02 \cdot 0.5\times 10^{-6}}} = \mathbf{10\,000\,\text{rad/s}}\). \(Q = \frac{10000(0.02)}{5} = \mathbf{40}\). \(B = \frac{\omega_0}{Q} = \mathbf{250\,\text{rad/s}}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Verifica que \(X_L(\omega_0) = 10\,000(0.02) = 200\,\Omega\) iguala a \(X_C(\omega_0) = 1/(10\,000 \cdot 0.5\times 10^{-6}) = 200\,\Omega\), y que \(B = R/L = 5/0.02 = 250\,\text{rad/s}\).
 
 </details>
 

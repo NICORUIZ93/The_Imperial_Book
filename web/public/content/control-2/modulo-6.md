@@ -8,20 +8,7 @@ Para \(A=\begin{pmatrix}0 & 1\\ 0 & -2\end{pmatrix}, B=\begin{pmatrix}0\\ 1\end{
 #### Marco teórico y modelo mental
 Puedes reubicar todos los polos de \((A - BK)\) arbitrariamente si y solo si la matriz de controlabilidad \(\mathcal{C} = [B\; AB\; \dots\; A^{n-1}B]\) tiene rango completo \(n\).
 
-**Ficha conceptual (las 5 preguntas clave para Controlabilidad, observabilidad y ubicación de polos (Ackermann)):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
-| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
-| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
-| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
-| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
-
-
 ### Tema 1: Controlabilidad, observabilidad y ubicación de polos (Ackermann) · Integración · 2,5 h
-
-Puedes reubicar todos los polos de \((A - BK)\) arbitrariamente si y solo si la matriz de controlabilidad \(\mathcal{C} = [B\; AB\; \dots\; A^{n-1}B]\) tiene rango completo \(n\).
 
 #### Procedimiento y ejemplo resuelto paso a paso
 
@@ -48,10 +35,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Controlabilidad, observa
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Controlabilidad, observabilidad y ubicación de polos (Ackermann)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
-- **Desarrollo paso a paso:** Los autovalores asociados al subespacio no controlable.
-- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
+- **Regla aplicada y por qué:** Criterio de rango de la matriz de controlabilidad \(\mathcal{C}\) y descomposición de Kalman.
+- **Desarrollo paso a paso:** Los autovalores asociados al subespacio no controlable permanecen invariantes en \(\det(sI-(A-BK))\) sin importar la ganancia \(K\).
+- **Comprobación:** Por el test PBH, si \(\mathbf{v}^T B = 0\) para un autovector izquierdo \(\mathbf{v}^T A = \lambda \mathbf{v}^T\), entonces \(\mathbf{v}^T (A-BK) = \lambda \mathbf{v}^T\) y el polo \(\lambda\) no se mueve. \(\checkmark\)
 
 </details>
 

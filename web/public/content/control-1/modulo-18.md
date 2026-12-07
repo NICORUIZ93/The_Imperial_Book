@@ -8,17 +8,7 @@ Vas a diseñar adelantos y atrasos con Bode a partir del margen de fase y de \(K
 Te piden simultáneamente \(K_v \ge 20\,\text{s}^{-1}\) y un margen de fase de al menos \(50^\circ\). Subir la ganancia para lograr \(K_v\) reduce el margen de fase a \(15^\circ\): ¿cómo recuperas fase en la frecuencia de cruce?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Compensación en el dominio de la frecuencia**.
-
-**Ficha conceptual (las 5 preguntas clave para Compensación en el dominio de la frecuencia):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+El diseño en frecuencia ajusta la curva de Bode de \(L(j\omega)\) para lograr simultáneamente precisión en baja frecuencia (\(K_v\)) y estabilidad relativa en el cruce de ganancia (margen de fase MF y pico de sensibilidad \(M_s\)). El compensador de adelanto inyecta fase positiva cerca de \(\omega_{gc}\), mientras que el de atraso eleva la ganancia DC sin perturbar el cruce.
 
 
 ### Tema 1: Adelanto por margen de fase
@@ -74,7 +64,7 @@ Fase aportada en \(\omega_m\): \(37^\circ\). Fase de \(G\): \(-90^\circ-\arctan(
 - **Mapa de la pregunta:** **TE DAN:** ¿Qué hace un adelanto con la ganancia de continua? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** No la cambia: \(C(0)=1\). El adelanto modifica la fase y la ganancia en la zona del cruce, no el error estacionario.
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** Evaluando \(C(s)=\frac{1+\alpha Ts}{1+Ts}\) en \(s=0\) se obtiene \(C(0)=1\), por lo que \(K_p, K_v, K_a\) de lazo abierto permanecen intactas. \(\checkmark\)
 
 </details>
 
@@ -127,12 +117,16 @@ Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Diseña un atraso para \(G=\dfrac{2}{s(s+1)}\) con \(K_v=20\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Diseño de compensador de atraso en Bode: \(\beta = K_{v,\text{des}}/K_{v,\text{act}}\), \(z = \omega_{gc}/10\) y \(p = z/\beta\).
 - **Paso 1 · Planteamiento:** \(K_v\) actual \(=2\).
 - **Paso 2 · Despeje y cálculo:** Se necesita \(\beta=10\).
-- **Paso 3 · Despeje y cálculo:** El cruce actual: \(2/[\omega\sqrt{\omega^2+1}]=1\) implica \(\omega=1.250\). \(z=0.1250\), \(p=0.01250\):
-- **Paso 4 · Resultado final:** \[ \begin{aligned} C(s) &= \frac{s+0.1272}{s+0.01272} \end{aligned} \]
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Paso 3 · Cálculo del cruce y frecuencias:** El cruce actual: \(2/[\omega\sqrt{\omega^2+1}]=1\) implica \(\omega_{gc}=1.250\,\text{rad/s}\). Entonces \(z=0.1250\) y \(p=0.01250\):
+\[
+\begin{aligned}
+C(s) &= \frac{s+0.1250}{s+0.01250}
+\end{aligned}
+\]
+- **Comprobación:** En continua \(C(0)=0.1250/0.01250=10\), por lo que \(K_v=2\cdot 10=20\), y en \(\omega_{gc}=1.250\) la pérdida de fase es solo \(\arctan(10)-\arctan(100)\approx -5.1^\circ\). \(\checkmark\)
 
 </details>
 
@@ -178,10 +172,10 @@ El máximo es \(M_s\approx3.35\) cerca de \(\omega=3.24\). Un margen de fase de 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** ¿Qué indica \(M_s=3\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La respuesta en frecuencia evalúa \(G(j\omega)\) en magnitud (\(20\log_{10}|G|\) en dB) y fase (en grados). La estabilidad relativa en lazo cerrado se mide por el margen de fase (en \(|G|=1\)) y el margen de ganancia (en \(\angle G = -180^\circ\)).
+- **Regla aplicada y por qué (teoría):** Criterio de robustez mediante el pico de sensibilidad \(M_s = \max_\omega |1/(1+L(j\omega))|\), que mide la inversa de la distancia mínima de \(L(j\omega)\) al punto crítico \(-1\).
 - **Paso 1 · Planteamiento:** Un pico de sensibilidad muy alto: el lazo amplifica perturbaciones y cambios de planta casi al triple en alguna frecuencia.
-- **Paso 2 · Despeje y cálculo:** Es un diseño frágil, con poco margen de fase y sobrepico grande.
-- **Comprobación:** Comprueba pendientes asintóticas (\(\pm 20\,\text{dB/déc}\) por polo/cero simple) y que los márgenes positivos aseguren estabilidad.
+- **Paso 2 · Interpretación:** Es un diseño frágil, con poco margen de fase y sobrepico grande.
+- **Comprobación:** La distancia mínima al punto \(-1\) es \(1/M_s = 1/3 \approx 0.333\), lo que garantiza un margen de fase menor a \(2\arcsin(1/(2M_s)) \approx 19.2^\circ\). \(\checkmark\)
 
 </details>
 
@@ -192,17 +186,16 @@ Un adelanto tiene \(\alpha=9\). Calcula la fase máxima que aporta y la frecuenc
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** Fórmulas de fase máxima \(\sin\phi_{\max}=\frac{\alpha-1}{\alpha+1}\) y frecuencia central \(\omega_m = \frac{1}{T\sqrt{\alpha}}\) para el compensador de adelanto \(\frac{1+\alpha Ts}{1+Ts}\).
 - **Mapa de la pregunta — TE DAN:** Un adelanto tiene \(\alpha=9\). Calcula la fase máxima que aporta y la frecuencia donde ocurre si \(T=0.05\,\text{s}\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** \(\phi_{\max}\) y \(\omega_m\).
 \[
 \begin{aligned}
 \sin\phi_{\max} &= \frac{9-1}{9+1}=0.8 \implies \phi_{\max}=53.13^\circ \\
 \omega_m &= \frac{1}{0.05\sqrt9}=\frac{1}{0.15}=6.667\,\text{rad/s}
 \end{aligned}
 \]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Con \(z=1/(\alpha T)=2.222\) y \(p=1/T=20\), la media geométrica es \(\sqrt{2.222\cdot 20}=6.667\,\text{rad/s}\), y \(\arctan(6.667/2.222)-\arctan(6.667/20)=71.57^\circ-18.43^\circ=53.13^\circ\). \(\checkmark\)
 
 </details>
 
@@ -213,12 +206,11 @@ Un adelanto tiene \(\alpha=9\). Calcula la fase máxima que aporta y la frecuenc
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** Aporte de fase del compensador de atraso en la frecuencia de cruce de ganancia \(\omega_{gc}\).
 - **Mapa de la pregunta — TE DAN:** ¿Por qué no conviene poner el polo del atraso justo en el cruce?
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-Porque el polo aporta \(-45^\circ\) exactamente en su frecuencia y más retraso por encima. En el cruce, esa fase negativa reduce el margen de fase y puede desestabilizar. Por eso el polo se coloca una década o más por debajo del cruce.
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Mapa de la pregunta — TE PIDEN:** La justificación en términos de fase y margen de fase.
+Porque el polo aporta \(-45^\circ\) exactamente en su frecuencia y más retraso por encima. En el cruce, esa fase negativa reduce el margen de fase y puede desestabilizar. Por eso el polo y el cero se colocan una década o más por debajo del cruce.
+- **Comprobación:** Si \(z=\omega_{gc}/10\) y \(p<\omega_{gc}/10\), en \(\omega_{gc}\) la fase neta del atraso es \(\arctan(10)-\arctan(10\beta) \approx 84.3^\circ - 90^\circ \approx -5.7^\circ\), pérdida mínima frente a \(-45^\circ\). \(\checkmark\)
 
 </details>
 
@@ -226,8 +218,8 @@ Porque el polo aporta \(-45^\circ\) exactamente en su frecuencia y más retraso 
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 23](/curso/control-1/17) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 17](/curso/control-1/17) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 25](/curso/control-2/6).
+Continúa ahora con el [Módulo 19](/curso/control-1/19).

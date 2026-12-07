@@ -16,11 +16,11 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
-| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
-| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
-| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
-| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+| **Qué es** | Circuitos dinámicos con un único elemento almacenador equivalente (\(C\) o \(L\)) modelados por una EDO de primer orden. |
+| **Para qué sirve** | Predecir tiempos de carga/descarga (\(\tau\)), retardos de temporización y picos transitorios al conmutar interruptores. |
+| **De dónde sale** | De aplicar LKV/LKC junto con \(i_C = C\,dv_C/dt\) o \(v_L = L\,di_L/dt\) y resolver la EDO lineal de primer orden. |
+| **Por qué se aplica aquí** | Porque permite reducir cualquier red lineal RC o RL mediante Thévenin a \(x(t) = x(\infty) + [x(0^+) - x(\infty)]e^{-t/\tau}\). |
+| **Cómo se comprueba** | Verificando continuidad en \(t=0^+\) (\(v_C(0^+)=v_C(0^-)\) o \(i_L(0^+)=i_L(0^-)\)), el límite en \(t\to\infty\) y \(\tau = R_{\text{th}}C\) o \(L/R_{\text{th}}\). |
 
 
 ### Tema 1: Respuesta natural y de escalón deducidas (RC y RL) · Aplicación · 40 min
@@ -160,12 +160,12 @@ Fuente de \(18\,\text{V}\) en serie con \(6\,\text{k}\Omega\), nodo \(v_C\) con 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Fuente de \(18\,\text{V}\) en serie con \(6\,\text{k}\Omega\), nodo \(v_C\) con \(3\,\text{k}\Omega\) a tierra y \(C = 100\,\mu\text{F}\) (descargado inicialmente). **TE PIDEN:** Halla \(v_C(t)\).
-- **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
+- **Regla aplicada y por qué (teoría):** Cualquier red resistiva vista desde los terminales del capacitor se reduce a su equivalente de Thévenin (\(V_{\text{th}}\) en serie con \(R_{\text{th}}\)), de modo que \(v_C(\infty) = V_{\text{th}}\) y la constante de tiempo es \(\tau = R_{\text{th}} C\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Thévenin visto por \(C\): \(V_{\text{th}} = 18\cdot\frac{3}{9} = 6\,\text{V} = v_C(\infty)\); \(R_{\text{th}} = 6\,\text{k}\parallel 3\,\text{k} = 2\,\text{k}\Omega\).
 - **Paso 3 · Despeje y cálculo:** \(\tau = R_{\text{th}}C = 2\,\text{k}(100\,\mu\text{F}) = 0.2\,\text{s}\).
 - **Paso 4 · Resultado final:** **Respuesta:** \(\mathbf{v_C(t) = 6(1 - e^{-5t})\,\text{V}}\).
-- **Comprobación:** Verifica que con la carga reconectada el divisor \(V_{\text{th}} R_L / (R_{\text{th}} + R_L)\) coincida con el análisis directo.
+- **Comprobación:** Evalúa \(v_C(0^+) = 6(1-1) = 0\,\text{V}\) (descargado inicialmente) y \(v_C(\infty) = 6\,\text{V}\) (divisor \(18 \cdot 3/(6+3)\) con \(C\) abierto).
 
 </details>
 
@@ -218,7 +218,7 @@ Un capacitor tiene \(v_C(0^-) = 10\,\text{V}\). En \(t = 0\) se conecta a \(V_{\
 - **Mapa de la pregunta — TE DAN:** Un capacitor tiene \(v_C(0^-) = 10\,\text{V}\). En \(t = 0\) se conecta a \(V_{\text{th}} = 2\,\text{V}\) mediante \(R_{\text{th}} = 4\,\text{k}\Omega\) (\(C = 25\,\mu\text{F}\)). 
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-\(\tau = 4\,\text{k}(25\,\mu\text{F}) = 0.1\,\text{s}\). \(v_C(t) = 2 + (10 - 2)e^{-10t} = \mathbf{2 + 8e^{-10t}\,\text{V}}\).\nPara \(v_C = 4\): \(8e^{-10t} = 2 \implies e^{-10t} = 0.25 \implies t = \frac{\ln 4}{10} \approx \mathbf{0.1386\,\text{s}}\).
+\(\tau = 4\,\text{k}(25\,\mu\text{F}) = 0.1\,\text{s}\). \(v_C(t) = 2 + (10 - 2)e^{-10t} = \mathbf{2 + 8e^{-10t}\,\text{V}}\). Para \(v_C = 4\): \(8e^{-10t} = 2 \implies e^{-10t} = 0.25 \implies t = \frac{\ln 4}{10} \approx \mathbf{0.1386\,\text{s}}\).
 - **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>

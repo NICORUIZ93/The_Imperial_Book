@@ -8,22 +8,10 @@ Vas a deducir la respuesta al escalón, la rampa y el impulso de un primer orden
 Mides la respuesta al escalón de un tanque térmico: tarda \(12\,\text{s}\) en alcanzar el \(63.2\%\) de su cambio final. ¿Cuánto tiempo tardará en estabilizarse dentro del \(2\%\) y qué cambia si la tubería agrega un retardo puro?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Sistemas de primer orden y retardo**.
-
-**Ficha conceptual (las 5 preguntas clave para Sistemas de primer orden y retardo):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+Un sistema de primer orden \(G(s)=\frac{K}{\tau s+1}\) se caracteriza por su ganancia estática \(K\) y su constante de tiempo \(\tau\). Si existe un retardo de transporte \(e^{-Ts}\), la forma exponencial no cambia, pero la respuesta se desplaza \(T\) segundos y la fase cae linealmente con la frecuencia.
 
 
 ### Tema 1: Forma estándar: \(K\) y \(\tau\)
-
-**Fundamento teórico:** En **Forma estándar: \(K\) y \(\tau\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Todo primer orden se escribe
 
@@ -118,7 +106,7 @@ Escribe \(K\) y \(\tau\) de \(G(s)=\dfrac{10}{5s+1}\).
 K=10, \qquad \tau=5\,\text{s}, \qquad \text{polo en } s=-0.2
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** El polo \(s=-1/\tau=-0.2<0\) confirma estabilidad y \(G(0)=10\). \(\checkmark\)
 
 </details>
 
@@ -136,7 +124,7 @@ K=10, \qquad \tau=5\,\text{s}, \qquad \text{polo en } s=-0.2
 1-e^{-2} &= 1-0.1353 = 0.8647 = 86.5\%
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** Está entre el \(63.2\%\) de \(t=\tau\) y el \(95.0\%\) de \(t=3\tau\), como corresponde a una exponencial creciente. \(\checkmark\)
 
 </details>
 
@@ -192,7 +180,7 @@ Para el ejemplo, calcula \(y(2.5)\) ante un escalón unitario.
 y(2.5) &= 1-e^{-3(0.5)} = 1-e^{-1.5} = 1-0.2231 = 0.7769
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** Como \(2.5\,\text{s} > T=2\,\text{s}\), han transcurrido \(0.5\,\text{s}=1.5\tau\) desde el arranque, por lo que está por encima del \(63.2\%\). \(\checkmark\)
 
 </details>
 
@@ -223,12 +211,15 @@ Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\ta
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Una planta responde a un escalón de 4 con valor final 20, retardo 0.2 s y \(\tau=0.8\,\text{s}\). Escribe \(G(s)\) y calcula \(y(2\,\text{s})\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** K &= \frac{20}{4}=5, \qquad G(s)=\frac{5e^{-0.2s}}{0.8s+1} \\
-- **Paso 4 · Resultado final:** y(2) &= 20\left(1-e^{-(2-0.2)/0.8}\right) = 20\left(1-e^{-2.25}\right) = 20(0.8946)=17.89 \end{aligned} \]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Regla aplicada y por qué (teoría):** Respuesta al escalón de un primer orden con retardo: \(y(t)=AK\left(1-e^{-(t-T)/\tau}\right)\) para \(t\ge T\).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+K &= \frac{20}{4}=5, \qquad G(s)=\frac{5e^{-0.2s}}{0.8s+1} \\
+y(2) &= 20\left(1-e^{-(2-0.2)/0.8}\right) = 20\left(1-e^{-2.25}\right) = 20(0.8946)=17.89
+\end{aligned}
+\]
+- **Comprobación:** En \(t=T+\tau=1\,\text{s}\) vale \(12.64\) (\(63.2\%\)) y en \(t=T+3\tau=2.6\,\text{s}\) vale \(19\) (\(95\%\)); en \(t=2\,\text{s}\) está entre ambos (\(17.89\)). \(\checkmark\)
 
 </details>
 
@@ -239,10 +230,9 @@ Un horno se modela como \(G(s)=\dfrac{2e^{-5s}}{10s+1}\). Se aplica un escalón 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** Criterio del \(95\%\) para un primer orden con retardo puro \(T\): \(t_{95\%}=T+3\tau\).
 - **Mapa de la pregunta — TE DAN:** Un horno se modela como \(G(s)=\dfrac{2e^{-5s}}{10s+1}\). Se aplica un escalón de \(50\,^\circ\text{C}\). ¿Cuándo llega al 95% del valor final?
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** El instante de tiempo en que la salida alcanza el \(95\%\) del valor final.
 \[
 \begin{aligned}
 y_\infty &= 2(50)=100\,^\circ\text{C} \\
@@ -251,7 +241,7 @@ y_\infty &= 2(50)=100\,^\circ\text{C} \\
 \]
 
 A los \(35\,\text{s}\) del escalón, no a los \(30\): el retardo se suma.
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Evaluando \(y(35)=100(1-e^{-(35-5)/10})=100(1-e^{-3})=95.02\,^\circ\text{C}\). \(\checkmark\)
 
 </details>
 
@@ -259,8 +249,8 @@ A los \(35\,\text{s}\) del escalón, no a los \(30\): el retardo se suma.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 10](/curso/control-1/10) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 6](/curso/control-1/6) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 12](/curso/control-1/12).
+Continúa ahora con el [Módulo 8](/curso/control-1/8).

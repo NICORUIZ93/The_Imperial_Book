@@ -8,20 +8,7 @@ Si el ruido de medición del sensor \(R_k\) es enorme comparado con \(Q_k\), ¿e
 #### Marco teórico y modelo mental
 El Filtro de Kalman es el observador óptimo frente a ruido gaussiano: alterna **Predicción** (propagar estado y covarianza \(P\)) y **Actualización** (ponderar predicción vs sensor mediante la ganancia de Kalman \(K_k\)).
 
-**Ficha conceptual (las 5 preguntas clave para Estimación Óptima y Filtro de Kalman):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
-| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
-| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
-| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
-| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
-
-
 ### Tema 1: Estimación Óptima y Filtro de Kalman · Experto · 2,5 h
-
-El Filtro de Kalman es el observador óptimo frente a ruido gaussiano: alterna **Predicción** (propagar estado y covarianza \(P\)) y **Actualización** (ponderar predicción vs sensor mediante la ganancia de Kalman \(K_k\)).
 
 #### Procedimiento y ejemplo resuelto paso a paso
 
@@ -48,10 +35,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Estimación Óptima y Fi
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Estimación Óptima y Filtro de Kalman**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
-- **Desarrollo paso a paso:** Un regulador **LQR** conectado en serie con un estimador **Kalman** (principio de separación estocástico).
-- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
+- **Regla aplicada y por qué:** Principio de separación estocástico para sistemas lineales con ruido gaussiano (LQG).
+- **Desarrollo paso a paso:** Un regulador **LQR** conectado en serie con un estimador **Kalman** que provee \(\hat{\mathbf{x}}[k]\) para la ley de control \(u[k] = -K\hat{\mathbf{x}}[k]\).
+- **Comprobación:** El diseño de \(K\) (con \(Q, R\)) y el de \(K_k\) (con \(Q_k, R_k\)) se resuelven por dualidad mediante ecuaciones de Riccati independientes. \(\checkmark\)
 
 </details>
 

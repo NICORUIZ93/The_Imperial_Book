@@ -8,22 +8,10 @@ Vas a deducir qué hace cada acción sobre el error, cuándo aparece el error es
 Un controlador puramente proporcional deja un error permanente del \(8\%\) y si subes \(K_p\) el sistema empieza a oscilar violentamente. ¿Qué hace cada término del PID para eliminar el error sin perder amortiguamiento?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Acciones básicas de control: P, I, D**.
-
-**Ficha conceptual (las 5 preguntas clave para Acciones básicas de control: P, I, D):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+El controlador PID combina tres acciones sobre el error \(e(t)\): la acción proporcional (P) acelera la respuesta pero deja error estacionario ante escalón; la acción integral (I) añade un polo en \(s=0\) para anular el error estacionario a costa de menor margen de fase; y la acción derivativa (D) aporta anticipación para reducir el sobreimpulso, aunque amplifica el ruido de alta frecuencia.
 
 
 ### Tema 1: La idea: presente, pasado y tendencia
-
-**Fundamento teórico:** En **La idea: presente, pasado y tendencia**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 El controlador PID combina tres miradas sobre el error \(e(t)=r(t)-y(t)\):
 
@@ -93,7 +81,7 @@ Con \(K_p=9\), \(e_{ss}=1/19=0.0526\); con \(K_p=49\), \(0.0101\). Se reduce, no
 - **Mapa de la pregunta:** **TE DAN:** ¿Qué acción elimina el error ante escalón? ¿Por qué? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** La integral. Agrega un polo en el origen (tipo 1) y acumula el error mientras sea distinto de cero. En régimen, el sistema solo se equilibra con \(e=0\).
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** Por el Teorema del Valor Final, \(K_p=\lim_{s\to 0} C(s)G(s) = \infty\), luego \(e_{ss}=1/(1+K_p)=0\) si el lazo cerrado es estable. \(\checkmark\)
 
 </details>
 
@@ -165,7 +153,7 @@ K_p &= 6, \qquad T_i=2\,\text{s}, \qquad T_d=0.5\,\text{s} \\
 K_i &= 3, \qquad K_d=3
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** \(K_p=0.6(10)=6\), \(T_i=4/2=2\,\text{s}\), \(T_d=4/8=0.5\,\text{s}\), y \(K_i=K_p/T_i=3\), \(K_d=K_p T_d=3\). \(\checkmark\)
 
 </details>
 
@@ -177,12 +165,16 @@ Una planta tiene \(K=2\), \(\tau=6\,\text{s}\), \(L=1.5\,\text{s}\). Calcula el 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Una planta tiene \(K=2\), \(\tau=6\,\text{s}\), \(L=1.5\,\text{s}\). **TE PIDEN:** Calcula el PID por curva de reacción.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** K_p &= \frac{1.2(6)}{2(1.5)} = \frac{7.2}{3}=2.4 \\
-- **Paso 4 · Resultado final:** T_i &= 3\,\text{s}, \qquad T_d=0.75\,\text{s} \\ K_i &= \frac{2.4}{3}=0.8, \qquad K_d=2.4(0.75)=1.8 \end{aligned} \]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Regla aplicada y por qué (teoría):** Reglas de sintonía de Ziegler-Nichols en lazo abierto (curva de reacción) para una planta aproximada como \(G(s)\approx\frac{Ke^{-Ls}}{\tau s+1}\).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+K_p &= \frac{1.2(6)}{2(1.5)} = \frac{7.2}{3}=2.4 \\
+T_i &= 3\,\text{s}, \qquad T_d=0.75\,\text{s} \\
+K_i &= \frac{2.4}{3}=0.8, \qquad K_d=2.4(0.75)=1.8
+\end{aligned}
+\]
+- **Comprobación:** \(T_i=2L=2(1.5)=3\,\text{s}\), \(T_d=0.5L=0.75\,\text{s}\), y el producto \(K_p T_d = 1.8\). \(\checkmark\)
 
 </details>
 
@@ -202,11 +194,11 @@ Una planta tiene \(K=2\), \(\tau=6\,\text{s}\), \(L=1.5\,\text{s}\). Calcula el 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** ¿Por qué un PID con D puede empeorar una señal de sensor ruidosa? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Regla aplicada y por qué (teoría):** Respuesta en frecuencia de la acción derivativa \(C_D(j\omega) = j\omega K_d\): su ganancia crece linealmente con \(\omega\) (\(+20\,\text{dB/déc}\)) sin límite si no se filtra.
 - **Paso 1 · Planteamiento:** Porque la derivada de un ruido de alta frecuencia es grande: \(d/dt\) multiplica la amplitud por \(\omega\).
 - **Paso 2 · Despeje y cálculo:** El término D responde a ese ruido y satura el actuador.
-- **Paso 3 · Despeje y cálculo:** Se soluciona filtrando la derivada o usando \(T_d\) pequeño.
-- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
+- **Paso 3 · Solución práctica:** Se soluciona filtrando la derivada con un polo en alta frecuencia: \(\frac{K_d s}{1+T_f s}\).
+- **Comprobación:** Con el filtro pasa-bajos en la derivada, la ganancia en alta frecuencia se acota a \(K_d/T_f\). \(\checkmark\)
 
 </details>
 
@@ -217,10 +209,9 @@ Diseña un PI para \(G(s)=\dfrac{1}{s+1}\) que elimine el error ante escalón y 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Lazo cerrado con controlador PI \(C(s)=K_p(1+\frac{1}{T_i s})\) y comparación de la ecuación característica con la forma estándar de segundo orden.
 - **Mapa de la pregunta — TE DAN:** Diseña un PI para \(G(s)=\dfrac{1}{s+1}\) que elimine el error ante escalón y mantenga \(\zeta\ge0.7\). Usa \(T_i=0.5\,\text{s}\) y calcula el \(K_p\) máximo aproximado.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** El controlador PI y la condición sobre \(K_p\) para cumplir \(\zeta\ge 0.7\).
 \[
 \begin{aligned}
 C(s) &= K_p\left(1+\frac{1}{0.5s}\right)=K_p\frac{s+2}{s} \\
@@ -238,8 +229,8 @@ K_p^2-1.92K_p+1 &\ge0
 \end{aligned}
 \]
 
-El discriminante es negativo: la desigualdad se cumple para todo \(K_p>0\). Cualquier ganancia positiva mantiene \(\zeta>0.7\). \(\checkmark\)
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+El discriminante es negativo (\((-1.92)^2-4=-0.3136<0\)): la desigualdad se cumple para todo \(K_p>0\). Cualquier ganancia positiva mantiene \(\zeta>0.7\) en los polos, aunque el cero en \(s=-2\) puede aumentar algo el sobrepico real si \(K_p\) es grande. \(\checkmark\)
+- **Comprobación:** El mínimo de \(\zeta(K_p)\) ocurre en \(K_p=1\), donde \(\zeta = 2/(2\sqrt{2}) = 1/\sqrt{2} \approx 0.707 > 0.7\). \(\checkmark\)
 
 </details>
 
@@ -247,9 +238,9 @@ El discriminante es negativo: la desigualdad se cumple para todo \(K_p>0\). Cual
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 17](/curso/control-1/17) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 13](/curso/control-1/13) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 19](/curso/control-1/19).
+Continúa ahora con el [Módulo 15](/curso/control-1/15).
 

@@ -8,17 +8,7 @@ Vas a pasar de una ecuación diferencial a \(G(s)\), entender por qué \(G(s)\) 
 Dos ingenieros modelan la misma suspensión automotriz con distintas condiciones iniciales: uno parte en reposo y otro con desplazamiento previo. ¿Por qué ambos obtienen exactamente la misma función de transferencia \(G(s)\)?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Ecuaciones diferenciales y función de transferencia**.
-
-**Ficha conceptual (las 5 preguntas clave para Ecuaciones diferenciales y función de transferencia):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+Un sistema lineal e invariante en el tiempo (LTI) se modela en el dominio de Laplace mediante la razón \(G(s)=Y(s)/U(s)\) con condiciones iniciales nulas. Esta representación encapsula la dinámica interna (polos y ceros) independientemente de la señal de entrada aplicada.
 
 
 ### Tema 1: Qué es la función de transferencia
@@ -106,7 +96,7 @@ G(s) &= \frac{3}{5s+1} = \frac{0.6}{s+0.2} \\
 \text{Polo: } &s=-0.2, \qquad G(0)=3
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** El polo \(s=-0.2\) está en el semiplano izquierdo (sistema estable) y \(G(0)=3\) coincide con \(y/u\) en régimen permanente (\(\dot y=0\)).
 
 </details>
 
@@ -125,7 +115,7 @@ Resuelve \(\dot y + 4y = 8\) con \(y(0)=0\) y entrada escalón unitario.
 y(t) &= 2 - 2e^{-4t} = 2(1-e^{-4t})
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** En \(t=0\), \(y(0)=2-2=0\) \(\checkmark\); en \(t\to\infty\), \(y(\infty)=2\), que coincide con \(\lim_{s\to 0} sY(s)=8/4=2\).
 
 </details>
 
@@ -137,12 +127,16 @@ Halla \(G(s)\) y los polos de \(\ddot y + 6\dot y + 25y = 50u\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Halla \(G(s)\) y los polos de \(\ddot y + 6\dot y + 25y = 50u\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** (s^2+6s+25)Y &= 50U \implies G(s) = \frac{50}{s^2+6s+25} \\
-- **Paso 4 · Resultado final:** s &= \frac{-6\pm\sqrt{36-100}}{2} = \frac{-6\pm j8}{2} = -3\pm j4 \end{aligned} \] Polos complejos conjugados: estable y subamortiguado.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Regla aplicada y por qué (teoría):** Transformada de Laplace con condiciones iniciales nulas (\(\mathcal{L}\{y^{(n)}\}=s^n Y(s)\)) y fórmula cuadrática para hallar las raíces del denominador.
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+(s^2+6s+25)Y &= 50U \implies G(s) = \frac{50}{s^2+6s+25} \\
+s &= \frac{-6\pm\sqrt{36-100}}{2} = \frac{-6\pm j8}{2} = -3\pm j4
+\end{aligned}
+\]
+Polos complejos conjugados: sistema estable (\(\operatorname{Re}(s)=-3<0\)) y subamortiguado.
+- **Comprobación:** La suma de raíces es \(-3+j4-3-j4=-6\) (coincide con \(-b/a\)) y el producto es \((-3)^2+4^2=25\) (coincide con \(c/a\)).
 
 </details>
 
@@ -154,12 +148,16 @@ Para \(\dot y + 4y = 8\) con \(y(0)=1\), halla \(y(t)\) y verifica \(y(\infty)=2
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Para \(\dot y + 4y = 8\) con \(y(0)=1\), **TE PIDEN:** halla \(y(t)\) y verifica \(y(\infty)=2\).
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** (s+4)Y - 1 &= \frac{8}{s} \implies Y = \frac{s+8}{s(s+4)} = \frac{2}{s}-\frac{1}{s+4} \\
-- **Paso 4 · Resultado final:** y(t) &= 2 - e^{-4t} \\ y(0) &= 2-1=1 \;\checkmark, \qquad y(\infty)=2 \;\checkmark \end{aligned} \]
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Regla aplicada y por qué (teoría):** Propiedad de la derivada en Laplace con condición inicial no nula: \(\mathcal{L}\{\dot y\}=sY(s)-y(0)\), seguida de descomposición en fracciones parciales.
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+(s+4)Y - 1 &= \frac{8}{s} \implies Y = \frac{s+8}{s(s+4)} = \frac{2}{s}-\frac{1}{s+4} \\
+y(t) &= 2 - e^{-4t} \\
+y(0) &= 2-1=1 \;\checkmark, \qquad y(\infty)=2 \;\checkmark
+\end{aligned}
+\]
+- **Comprobación:** Sustituyendo en la EDO original: \(\dot y + 4y = 4e^{-4t} + 4(2-e^{-4t}) = 8\) \(\checkmark\).
 
 </details>
 
@@ -170,10 +168,9 @@ Un sistema tiene \(G(s)=\frac{10}{s^2+3s+2}\). Halla la respuesta al escalón un
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Respuesta al escalón unitario \(Y(s)=G(s)\frac{1}{s}\), expansión en fracciones parciales mediante el método de residuos (Heaviside) y Teorema del Valor Final.
 - **Mapa de la pregunta — TE DAN:** Un sistema tiene \(G(s)=\frac{10}{s^2+3s+2}\). Halla la respuesta al escalón unitario y su valor final.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** La respuesta temporal \(y(t)\) y \(y(\infty)\).
 \[
 \begin{aligned}
 Y(s) &= \frac{10}{s(s+1)(s+2)} = \frac{A}{s}+\frac{B}{s+1}+\frac{C}{s+2} \\
@@ -184,7 +181,7 @@ y(t) &= 5 - 10e^{-t} + 5e^{-2t} \\
 y(\infty) &= 5 \quad (\text{coincide con }G(0)=10/2=5)
 \end{aligned}
 \]
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** En \(t=0\), \(y(0)=5-10+5=0\) y \(\dot y(0)=10-10=0\), coherente con un sistema de segundo orden sin ceros y condiciones iniciales nulas.
 
 </details>
 
@@ -192,8 +189,8 @@ y(\infty) &= 5 \quad (\text{coincide con }G(0)=10/2=5)
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 3](/curso/control-1/3) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 0](/curso/control-1/0) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 5](/curso/control-1/5).
+Continúa ahora con el [Módulo 2](/curso/control-1/2).

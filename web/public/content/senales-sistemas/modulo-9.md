@@ -110,12 +110,12 @@ La onda cuadrada anterior (\(\omega_0 = 100\,\text{rad/s}\)) entra a un filtro p
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Mapa de la pregunta — TE DAN:** La onda cuadrada anterior (\(\omega_0 = 100\,\text{rad/s}\)) entra a un filtro pasa-bajas RC con \(H(j\omega) = \frac{1}{1 + j\omega/100}\). Halla la amplitud de salida del primer 
+- **Regla aplicada y por qué:** Superposición en sistemas LTI: en estado estacionario sinusoidal, cada armónico de frecuencia \(n\omega_0\) de la Serie de Fourier es escalado en amplitud por la magnitud de la respuesta en frecuencia \(|H(jn\omega_0)|\).
+- **Mapa de la pregunta — TE DAN:** La onda cuadrada anterior (\(\omega_0 = 100\,\text{rad/s}\)) entra a un filtro pasa-bajas RC con \(H(j\omega) = \frac{1}{1 + j\omega/100}\). Halla la amplitud de salida del primer armónico (\(n=1\)).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-Entrada en \(n=1\): \(b_1 = 4/\pi \approx 1.273\). Ganancia en \(\omega_0 = 100\): \(\lvert H(j100)\rvert = 1/\sqrt{2}\). Salida: \(\mathbf{\frac{4}{\pi\sqrt{2}} \approx 0.900}\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Desarrollo paso a paso:** Entrada en \(n=1\): \(b_1 = 4/\pi \approx 1.273\). Ganancia en \(\omega_0 = 100\): \(\lvert H(j100)\rvert = 1/\sqrt{2}\). Salida: \(\mathbf{\frac{4}{\pi\sqrt{2}} \approx 0.900}\).
+- **Comprobación:** \(\omega_0 = 100\,\text{rad/s}\) coincide con la frecuencia de corte (\(-3\,\text{dB}\)) del filtro, donde la ganancia es exactamente \(1/\sqrt{2} \approx 0.7071\), por lo que \(1.273 \times 0.7071 \approx 0.900\).
 
 </details>
 

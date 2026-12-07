@@ -8,17 +8,7 @@ Vas a diseñar compensadores con la condición de ángulo del lugar de raíces y
 El lugar de las raíces actual ni siquiera pasa por tu zona de polos deseada. ¿Cómo añades un polo y un cero para doblar las ramas hacia el semiplano izquierdo (adelanto) o multiplicar \(K_v\) sin arruinar los polos dominantes (atraso)?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Compensadores de adelanto y atraso**.
-
-**Ficha conceptual (las 5 preguntas clave para Compensadores de adelanto y atraso):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+Cuando variar la ganancia \(K\) no alcanza para cumplir el pliego, se añade un compensador \(C(s)=K_c\frac{s+z}{s+p}\). Si \(p>z\), el compensador es de **adelanto** (aporta fase positiva y desplaza el lugar de las raíces hacia el semiplano izquierdo); si \(p<z\), es de **atraso** (aumenta la ganancia DC para reducir el error estacionario sin perturbar los polos dominantes).
 
 
 ### Tema 1: Compensador de adelanto
@@ -87,7 +77,7 @@ La ganancia \(K_c\) se ajusta con la condición de magnitud: \(|C(s_d)G(s_d)|=1\
 - **Mapa de la pregunta:** **TE DAN:** ¿Qué signo tiene la fase de un adelanto? ¿Y la de un atraso? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** Adelanto: fase positiva (el cero actúa antes que el polo). Atraso: fase negativa (el polo actúa antes que el cero).
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** Evaluando en \(s=j\omega\), \(\angle\frac{j\omega+z}{j\omega+p} = \arctan(\omega/z)-\arctan(\omega/p)\), que es \(>0\) si \(z<p\) (adelanto) y \(<0\) si \(z>p\) (atraso). \(\checkmark\)
 
 </details>
 
@@ -99,12 +89,16 @@ Para el ejemplo, calcula \(K_c\) con \(s_d=-3+j5.196\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Para el ejemplo, **TE PIDEN:** calcula \(K_c\) con \(s_d=-3+j5.196\).
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** |G(s_d)| &= \frac{1}{|s_d||s_d+2|} = \frac{1}{(6)(5.292)}=0.0315 \\
-- **Paso 4 · Resultado final:** |C(s_d)| &= K_c\frac{|s_d+3|}{|s_d+7.5|} = K_c\frac{5.196}{6.874}=0.756K_c \\ |C G| &= 1 \implies 0.756K_c(0.0315)=1 \implies K_c=42.0 \end{aligned} \]
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Regla aplicada y por qué (teoría):** Condición de magnitud del lugar de las raíces \(|C(s_d)G(s_d)|=1\) evaluada en el polo deseado \(s_d=-3+j5.196\).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+|G(s_d)| &= \frac{1}{|s_d||s_d+2|} = \frac{1}{(6)(5.292)}=0.0315 \\
+|C(s_d)| &= K_c\frac{|s_d+3|}{|s_d+7.5|} = K_c\frac{5.196}{6.874}=0.756K_c \\
+|C G| &= 1 \implies 0.756K_c(0.0315)=1 \implies K_c=42.0
+\end{aligned}
+\]
+- **Comprobación:** Con \(K_c=42\), el lazo cerrado tiene numerador \(42(s+3)\) y denominador \((s+7.5)(s^2+2s)+42(s+3)=s^3+9.5s^2+57s+126\), cuyas raíces incluyen \(s=-3\pm j5.196\) (y el tercer polo en \(-3.5\)). \(\checkmark\)
 
 </details>
 
@@ -159,7 +153,7 @@ C(s) &= K_c\frac{s+0.2}{s+0.04}
 \]
 
 En continua, el factor es \(0.2/0.04=5\).
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** El polo \(p=0.04\) está más cerca del origen que el cero \(z=0.2\) (\(p<z\)), confirmando un compensador de atraso con ganancia DC \(C(0)=5K_c\). \(\checkmark\)
 
 </details>
 
@@ -229,12 +223,17 @@ Halla cero y polo de un atraso con \(R_1=100\,\text{k}\Omega\), \(R_2=10\,\text{
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Halla cero y polo de un atraso con \(R_1=100\,\text{k}\Omega\), \(R_2=10\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) en la red pasiva de atraso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Función de transferencia de la red pasiva RC de atraso \(\frac{V_o}{V_i}=\frac{1+sR_2 C}{1+s(R_1+R_2)C}\).
 - **Paso 1 · Planteamiento:** En la red de atraso, el polo está en \(-1/((R_1+R_2)C)\) y el cero en \(-1/(R_2C)\):
-- **Paso 2 · Despeje y cálculo:** \[
-- **Paso 3 · Despeje y cálculo:** \begin{aligned}
-- **Paso 4 · Resultado final:** p &= -\frac{1}{(1.1\times10^5)(10^{-6})}=-9.09\,\text{rad/s} \\ z &= -\frac{1}{(10^4)(10^{-6})}=-100\,\text{rad/s} \end{aligned} \] El polo está más cerca del origen: atraso.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Paso 2 · Cálculo:**
+\[
+\begin{aligned}
+p &= -\frac{1}{(1.1\times10^5)(10^{-6})}=-9.09\,\text{rad/s} \\
+z &= -\frac{1}{(10^4)(10^{-6})}=-100\,\text{rad/s}
+\end{aligned}
+\]
+El polo está más cerca del origen: atraso.
+- **Comprobación:** Análisis dimensional: \((\Omega\cdot\text{F})^{-1} = \text{s}^{-1} = \text{rad/s}\), y la razón \(|z|/|p| = (R_1+R_2)/R_2 = 11\). \(\checkmark\)
 
 </details>
 
@@ -245,10 +244,9 @@ Un adelanto debe aportar \(30^\circ\) en \(\omega=10\,\text{rad/s}\). Elige \(z=
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** Aporte de fase de un compensador de adelanto \(\phi(\omega)=\arctan(\omega/z)-\arctan(\omega/p)\) evaluado en \(\omega=10\,\text{rad/s}\).
 - **Mapa de la pregunta — TE DAN:** Un adelanto debe aportar \(30^\circ\) en \(\omega=10\,\text{rad/s}\). Elige \(z=10\) y calcula el polo \(p\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** El valor del polo \(p\).
 \[
 \begin{aligned}
 30^\circ &= \arctan\frac{10}{10}-\arctan\frac{10}{p} \\
@@ -256,7 +254,7 @@ Un adelanto debe aportar \(30^\circ\) en \(\omega=10\,\text{rad/s}\). Elige \(z=
 \frac{10}{p} &= \tan15^\circ=0.268 \implies p=37.3\,\text{rad/s}
 \end{aligned}
 \]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** \(p=37.3 > z=10\) (adelanto válido), y \(\arctan(1)-\arctan(10/37.3) = 45^\circ - 15^\circ = 30^\circ\). \(\checkmark\)
 
 </details>
 
@@ -264,8 +262,8 @@ Un adelanto debe aportar \(30^\circ\) en \(\omega=10\,\text{rad/s}\). Elige \(z=
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 18](/curso/control-1/18) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 14](/curso/control-1/14) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 20](/curso/control-1/20).
+Continúa ahora con el [Módulo 16](/curso/control-1/16).

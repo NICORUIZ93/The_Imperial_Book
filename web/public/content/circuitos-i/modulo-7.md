@@ -68,7 +68,9 @@ En el circuito de dos mallas de la figura (\(20\,\text{V}, 2\,\Omega, 4\,\Omega,
 - **Mapa de la pregunta:** **TE DAN:** En el circuito de dos mallas de la figura (\(20\,\text{V}, 2\,\Omega, 4\,\Omega, 6\,\Omega, 10\,\text{V}\)), **TE PIDEN:** halla las corrientes de malla \(I_1, I_2\) en sentido horario.
 - **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
-- **Paso 2 · Planteamiento:** Malla 1: \(6 I_1 - 4 I_2 = 20\).\nMalla 2: \(-4 I_1 + 10 I_2 = -10\).\nDe (1) \(3I_1 - 2I_2 = 10\); multiplicando por 5: \(15I_1 - 10I_2 = 50\).
+- **Paso 2 · Planteamiento:** Malla 1: \(6 I_1 - 4 I_2 = 20\).
+Malla 2: \(-4 I_1 + 10 I_2 = -10\).
+De (1) \(3I_1 - 2I_2 = 10\); multiplicando por 5: \(15I_1 - 10I_2 = 50\).
 - **Paso 3 · Despeje y cálculo:** Sumando con (2): \(11I_1 = 40 \implies \mathbf{I_1 = 40/11 \approx 3.636\,\text{A}}\), \(\mathbf{I_2 = 5/11 \approx 0.455\,\text{A}}\).
 - **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
@@ -137,7 +139,8 @@ En el circuito de la figura, reemplaza la fuente de \(10\,\text{V}\) derecha por
 - **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Malla 1: \(6I_1 - 4I_2 = 20\).
-- **Paso 3 · Despeje y cálculo:** Malla 2: \(-4I_1 + 10I_2 + 2(I_1 - I_2) = 0 \implies -2I_1 + 8I_2 = 0 \implies I_1 = 4I_2\).\nSustituyendo: \(24I_2 - 4I_2 = 20 \implies \mathbf{I_2 = 1\,\text{A},\; I_1 = 4\,\text{A}}\).
+- **Paso 3 · Despeje y cálculo:** Malla 2: \(-4I_1 + 10I_2 + 2(I_1 - I_2) = 0 \implies -2I_1 + 8I_2 = 0 \implies I_1 = 4I_2\).
+Sustituyendo: \(24I_2 - 4I_2 = 20 \implies \mathbf{I_2 = 1\,\text{A},\; I_1 = 4\,\text{A}}\).
 - **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
@@ -171,7 +174,8 @@ Tres mallas en fila tienen \(R = 2\,\Omega\) en sus ramas superiores y \(R = 2\,
 - **Mapa de la pregunta — TE DAN:** Tres mallas en fila tienen \(R = 2\,\Omega\) en sus ramas superiores y \(R = 2\,\Omega\) en las dos ramas compartidas; la malla 1 tiene fuente de \(14\,\text{V}\). Halla \(I_1, I_2, I_3\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-Sistema: \(4I_1 - 2I_2 = 14\), \(-2I_1 + 6I_2 - 2I_3 = 0\), \(-2I_2 + 4I_3 = 0 \implies I_2 = 2I_3\).\nLuego \(-2I_1 + 10I_3 = 0 \implies I_1 = 5I_3\). En ec. 1: \(20I_3 - 4I_3 = 14 \implies \mathbf{I_3 = 0.875\,\text{A},\; I_2 = 1.75\,\text{A},\; I_1 = 4.375\,\text{A}}\).
+- **Desarrollo paso a paso:** Sistema: \(4I_1 - 2I_2 = 14\), \(-2I_1 + 6I_2 - 2I_3 = 0\), \(-2I_2 + 4I_3 = 0 \implies I_2 = 2I_3\).
+Luego \(-2I_1 + 10I_3 = 0 \implies I_1 = 5I_3\). En ec. 1: \(20I_3 - 4I_3 = 14 \implies \mathbf{I_3 = 0.875\,\text{A},\; I_2 = 1.75\,\text{A},\; I_1 = 4.375\,\text{A}}\).
 - **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
@@ -185,12 +189,12 @@ Calcula la potencia de la fuente dependiente \(2I_x\) del ejercicio 5 (\(I_1=4\,
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Regla aplicada y por qué (teoría):** Aplicando la convención pasiva de signos, la potencia de una fuente dependiente es \(P = V I\) con signo \(+\) si la corriente entra por el terminal positivo (absorbe) y \(-\) si sale por el positivo (entrega).
 - **Mapa de la pregunta — TE DAN:** Calcula la potencia de la fuente dependiente \(2I_x\) del ejercicio 5 (\(I_1=4\,\text{A}, I_2=1\,\text{A}\)).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-\(I_x = 3\,\text{A}\), voltaje \(6\,\text{V}\) (\(+\) arriba), corriente horaria \(I_2 = 1\,\text{A}\) entra por el \(+\): \(P = +6(1) = \mathbf{+6\,\text{W}}\) (absorbe).
-- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
+- **Desarrollo paso a paso:** \(I_x = 3\,\text{A}\), voltaje \(6\,\text{V}\) (\(+\) arriba), corriente horaria \(I_2 = 1\,\text{A}\) entra por el \(+\): \(P = +6(1) = \mathbf{+6\,\text{W}}\) (absorbe).
+- **Comprobación:** Verifica el balance de potencias completo del circuito del ejercicio 5 (\(-20(4) + 2(4)^2 + 4(3)^2 + 6(1)^2 + 6 = -80 + 32 + 36 + 6 + 6 = 0\,\text{W}\)).
 
 </details>
 

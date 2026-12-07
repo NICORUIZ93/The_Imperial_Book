@@ -58,10 +58,10 @@ Completa y registra tus respuestas del diagnóstico inicial en tu bitácora.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Completa y registra tus respuestas del diagnóstico inicial en tu bitácora. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** El cálculo diferencial e integral modela tasas de cambio instantáneas y acumulación continua. Para resolver límites indeterminados se factoriza o aplica L'Hôpital; en integrales se busca una antiderivada por sustitución o partes; en EDOs se separa o usa ecuación característica.
+- **Mapa de la pregunta:** **TE DAN:** Las 10 preguntas del diagnóstico inicial sobre divisores, Thévenin, derivadas, \(C/L\) en DC, raíces características, diodos, BJT, Op-Amp y decibelios. **TE PIDEN:** Registrar tus respuestas y verificar si alcanzas el criterio mínimo (8/10) antes de iniciar el Módulo 1.
+- **Regla aplicada y por qué (teoría):** El análisis de electrónica analógica parte de leyes de circuitos DC (divisor de tensión, Thévenin), cálculo básico (derivada exponencial, raíces de 2.º orden) y relaciones constitutivas elementales (\(i=C\,dv/dt\), \(v=L\,di/dt\), \(v_+ \approx v_-\), \(V_D \approx 0.7\,\text{V}\)).
 - **Paso 1 · Planteamiento y cálculo:** 1) `V·R2/(R1+R2)`, 2) `Vth` en serie con `Rth`, 3) `-(1/τ)e^{-t/τ}`, 4) `0 A`, 5) `0 V`, 6) `-1, -2`, 7) `0.7 V`, 8) amplificación lineal vs interruptor cerrado, 9) `v+ ≈ v-`, 10) `20 dB`.
-- **Comprobación:** Deriva la antiderivada hallada o sustituye la función solución en la EDO original para verificar la identidad.
+- **Comprobación:** Compara tus 10 respuestas con la clave anterior; si tienes menos de 8 aciertos, repasa el prerrequisito (`circuitos-i`, `fisica-em` o `calculo`) antes de avanzar.
 
 </details>
 

@@ -8,22 +8,10 @@ Vas a obtener funciones de transferencia de circuitos con impedancias en \(s\) y
 En un controlador analógico implementado con un op-amp inversor, conectas una resistencia en serie con un condensador en la realimentación. ¿Qué acción de control (P, I, D o PI) acabas de construir físicamente?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Circuitos y amplificadores operacionales**.
-
-**Ficha conceptual (las 5 preguntas clave para Circuitos y amplificadores operacionales):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+Modelar redes eléctricas en el dominio \(s\) permite reemplazar derivadas e integrales por impedancias algebraicas \(Z_R=R\), \(Z_L=sL\) y \(Z_C=1/(sC)\). Con amplificadores operacionales ideales en realimentación negativa, la tierra virtual convierte las relaciones de impedancias en controladores analógicos P, I, D y PI.
 
 
 ### Tema 1: Impedancias de resistencia, bobina y condensador en \(s\)
-
-**Fundamento teórico:** En **Impedancias de resistencia, bobina y condensador en \(s\)**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Las leyes en el tiempo son
 
@@ -53,8 +41,6 @@ Z_R = R, \qquad Z_L = sL, \qquad Z_C = \frac{1}{sC}
 **Comprobación física.** En continua (\(s=0\)), el inductor es un cortocircuito (\(Z_L=0\)) y el condensador un circuito abierto (\(Z_C\to\infty\)). En alta frecuencia ocurre al revés. Si tu resultado no cumple esos límites, está mal.
 
 ### Tema 2: Divisor de voltaje y circuitos pasivos
-
-**Fundamento teórico:** En **Divisor de voltaje y circuitos pasivos**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Para dos impedancias en serie, la misma corriente las atraviesa:
 
@@ -98,13 +84,11 @@ Para \(R=1\,\text{k}\Omega\) y \(C=1\,\mu\text{F}\), halla el polo del RC pasa-b
 s &= -\frac{1}{RC} = -1000\,\text{rad/s}
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** El polo es real negativo (\(-1000\,\text{rad/s}\)) y en continua (\(s=0\)) el filtro tiene ganancia unitaria \(G(0)=1\).
 
 </details>
 
 ### Tema 3: El op-amp inversor y la tierra virtual
-
-**Fundamento teórico:** En **El op-amp inversor y la tierra virtual**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Un op-amp ideal con realimentación negativa tiene ganancia infinita. Si la salida no satura, la única forma de que la entrada diferencial sea finita es que sea cero:
 
@@ -196,7 +180,7 @@ Halla \(G(s)\) del inversor con \(Z_1=2\,\text{k}\Omega\) y \(Z_2=20\,\text{k}\O
 G &= -\frac{20\,\text{k}}{2\,\text{k}} = -10
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** La magnitud \(|G|=10\) es adimensional (\(\text{k}\Omega/\text{k}\Omega\)) y el signo negativo refleja la inversión de fase de \(180^\circ\).
 
 </details>
 
@@ -208,12 +192,18 @@ Obtén \(G(s)=V_C/V_i\) del RLC con \(R=10\,\Omega\), \(L=1\,\text{mH}\), \(C=1\
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Obtén \(G(s)=V_C/V_i\) del RLC con \(R=10\,\Omega\), \(L=1\,\text{mH}\), \(C=1\,\mu\text{F}\). Indica \(\omega_n\) y \(\zeta\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** LC &= 10^{-9}, \qquad RC = 10^{-5} \\
-- **Paso 4 · Resultado final:** G(s) &= \frac{1}{10^{-9}s^2+10^{-5}s+1} = \frac{10^9}{s^2+10^4s+10^9} \\ \omega_n &= \frac{1}{\sqrt{LC}} = 31623\,\text{rad/s} \\ 2\zeta\omega_n &= 10^4 \implies \zeta = \frac{10^4}{2(31623)} = 0.158 \end{aligned} \] Subamortiguado: oscila con poco amortiguamiento.
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Regla aplicada y por qué (teoría):** Divisor de impedancias en el dominio \(s\) para un circuito RLC serie y comparación con la forma estándar \(\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}\).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+LC &= 10^{-9}, \qquad RC = 10^{-5} \\
+G(s) &= \frac{1}{10^{-9}s^2+10^{-5}s+1} = \frac{10^9}{s^2+10^4s+10^9} \\
+\omega_n &= \frac{1}{\sqrt{LC}} = 31623\,\text{rad/s} \\
+2\zeta\omega_n &= 10^4 \implies \zeta = \frac{10^4}{2(31623)} = 0.158
+\end{aligned}
+\]
+Subamortiguado: oscila con poco amortiguamiento.
+- **Comprobación:** En continua (\(s=0\)), \(G(0)=1\) (el condensador es circuito abierto y la bobina cortocircuito), y \(\zeta<1\) confirma polos complejos conjugados.
 
 </details>
 
@@ -225,12 +215,16 @@ Diseña un derivador con \(R_2=100\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) y \(R
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Diseña un derivador con \(R_2=100\,\text{k}\Omega\), \(C=1\,\mu\text{F}\) y \(R_1=1\,\text{k}\Omega\). **TE PIDEN:** ¿Qué ganancia tiene a \(1\,\text{kHz}\)?
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** G(s) &= -\frac{R_2Cs}{1+R_1Cs} = -\frac{0.1s}{1+0.001s} \\
-- **Paso 4 · Resultado final:** |G(j2\pi1000)| &= \frac{0.1(6283)}{\sqrt{1+(6.283)^2}} = \frac{628.3}{6.362} = 98.8 \end{aligned} \] A baja frecuencia se comporta como derivador; a alta, la ganancia se satura en \(R_2/R_1=100\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Regla aplicada y por qué (teoría):** Ganancia del op-amp inversor \(G(s)=-Z_2(s)/Z_1(s)\) evaluada en régimen sinusoidal permanente \(s=j\omega\) con \(\omega=2\pi f\).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+G(s) &= -\frac{R_2Cs}{1+R_1Cs} = -\frac{0.1s}{1+0.001s} \\
+|G(j2\pi1000)| &= \frac{0.1(6283)}{\sqrt{1+(6.283)^2}} = \frac{628.3}{6.362} = 98.8
+\end{aligned}
+\]
+A baja frecuencia se comporta como derivador; a alta, la ganancia se satura en \(R_2/R_1=100\).
+- **Comprobación:** Como \(f=1\,\text{kHz}\) está muy por encima de la frecuencia de corte \(f_c = \frac{1}{2\pi R_1 C} \approx 159\,\text{Hz}\), la ganancia \(98.8\) ya está muy cerca de la asíntota \(R_2/R_1 = 100\). \(\checkmark\)
 
 </details>
 
@@ -241,10 +235,9 @@ Dos etapas inversoras en cascada: \(A_1=-10\) y \(A_2=-5\). ¿Cuál es la gananc
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Regla aplicada y por qué (teoría):** Conexión en cascada de dos etapas con impedancia de salida despreciable (op-amp ideal): la ganancia total es el producto \(A_{tot}=A_1 A_2\).
 - **Mapa de la pregunta — TE DAN:** Dos etapas inversoras en cascada: \(A_1=-10\) y \(A_2=-5\). ¿Cuál es la ganancia total y el signo? ¿Por qué no se cancela la tierra virtual?
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** La ganancia total, el signo y la explicación física de las tierras virtuales.
 \[
 \begin{aligned}
 A_{tot} &= (-10)(-5) = +50
@@ -252,7 +245,7 @@ A_{tot} &= (-10)(-5) = +50
 \]
 
 Cada etapa tiene su propia tierra virtual en su nodo de entrada. La segunda etapa recibe la salida de la primera y la invierte otra vez; el signo total es positivo y la ganancia se multiplica.
-- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
+- **Comprobación:** Dos inversiones de \(180^\circ\) suman \(360^\circ\equiv 0^\circ\) (ganancia positiva), y la impedancia de salida ideal nula de la etapa 1 evita efecto de carga sobre la etapa 2.
 
 </details>
 
@@ -260,8 +253,8 @@ Cada etapa tiene su propia tierra virtual en su nodo de entrada. La segunda etap
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 6](/curso/control-1/6) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 3](/curso/control-1/3) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 8](/curso/control-1/8).
+Continúa ahora con el [Módulo 5](/curso/control-1/5).

@@ -72,9 +72,9 @@ Evalúa \(\int_{-\infty}^{\infty} (t^2 + 3t + 5)\,\delta(t - 2)\,dt\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Evalúa \(\int_{-\infty}^{\infty} (t^2 + 3t + 5)\,\delta(t - 2)\,dt\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Propiedad de muestreo del impulso de Dirac: \(\int_{-\infty}^{\infty} f(t)\delta(t - t_0)\,dt = f(t_0)\) para \(f\) continua en \(t_0\).
 - **Desarrollo paso a paso:** Evaluando en \(t = 2\): \(2^2 + 3(2) + 5 = \mathbf{15}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** El impulso está centrado en \(t_0 = 2 \in (-\infty, \infty)\) y el polinomio es continuo en \(t=2\), luego el valor extraído es exacto.
 
 </details>
 
@@ -88,9 +88,9 @@ Escribe un pulso de altura \(5\) activo entre \(t = 1\) y \(t = 4\) usando escal
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Escribe un pulso de altura \(5\) activo entre \(t = 1\) y \(t = 4\) usando escalones unitarios. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Construcción de pulsos rectangulares mediante diferencia de escalones unitarios: \(u(t - a) - u(t - b)\) vale \(1\) en \((a, b)\) y \(0\) fuera.
 - **Desarrollo paso a paso:** \(x(t) = \mathbf{5\bigl[u(t - 1) - u(t - 4)\bigr]}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** En \(t=0\), \(5(0-0)=0\); en \(t=2\), \(5(1-0)=5\); en \(t=5\), \(5(1-1)=0\).
 
 </details>
 
@@ -104,9 +104,9 @@ Si \(x(t) = u(t) - u(t - 2)\) (activo en \([0, 2]\)), ¿en qué intervalo es dis
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Si \(x(t) = u(t) - u(t - 2)\) (activo en \([0, 2]\)), **TE PIDEN:** ¿en qué intervalo es distinto de cero \(x(3 - t)\)?
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Transformación temporal \(x(at - b)\): el argumento de \(x(\cdot)\) debe permanecer dentro del soporte original \([0, 2]\).
 - **Desarrollo paso a paso:** Exigimos \(0 \le 3 - t \le 2 \implies -3 \le -t \le -1 \implies \mathbf{1 \le t \le 3}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** En los extremos \(t=1 \implies 3-t=2\) y \(t=3 \implies 3-t=0\); para \(t=2 \implies x(1)=1\).
 
 </details>
 
@@ -120,9 +120,9 @@ Calcula \(\frac{dx}{dt}\) para \(x(t) = 3u(t) - 3u(t - 2)\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Calcula \(\frac{dx}{dt}\) para \(x(t) = 3u(t) - 3u(t - 2)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Derivada generalizada del escalón unitario: \(\frac{d}{dt}u(t - t_0) = \delta(t - t_0)\) por linealidad de la derivación.
 - **Desarrollo paso a paso:** \(\frac{dx}{dt} = \mathbf{3\delta(t) - 3\delta(t - 2)}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** Integrando \(\frac{dx}{dt}\) desde \(-\infty\) hasta \(t\) se recupera \(3u(t) - 3u(t - 2) = x(t)\).
 
 </details>
 
@@ -138,9 +138,9 @@ Usa \(\delta(a t) = \frac{1}{\lvert a\rvert}\delta(t)\) para evaluar \(\int_{-\i
 - **Mapa de la pregunta — TE DAN:** Usa \(\delta(a t) = \frac{1}{\lvert a\rvert}\delta(t)\) para evaluar \(\int_{-\infty}^\infty \cos(\pi t)\,\delta(2t - 1)\,dt\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Escalamiento temporal del impulso \(\delta(at - b) = \frac{1}{|a|}\delta(t - b/a)\) combinado con la propiedad de muestreo.
 - **Desarrollo paso a paso:** \(\delta(2(t - 0.5)) = \frac{1}{2}\delta(t - 0.5) \implies \frac{1}{2}\cos(0.5\pi) = \mathbf{0}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** Con el cambio de variable \(u = 2t - 1\) (\(dt = du/2\)), el integrando evaluado en \(u=0\) (\(t=0.5\)) da \(\frac{1}{2}\cos(\pi/2) = 0\).
 
 </details>
 

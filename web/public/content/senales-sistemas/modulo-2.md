@@ -54,9 +54,9 @@ Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo.
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Criterios de linealidad (\(T\{ax_1+bx_2\} = aT\{x_1\}+bT\{x_2\}\)) e invarianza temporal (\(T\{x(t-t_0)\} = y(t-t_0)\)).
 - **Desarrollo paso a paso:** **Lineal:** sí, \(t(ax_1 + bx_2) = a(tx_1) + b(tx_2)\). **No es invariante en el tiempo:** si entramos \(x(t-t_0)\) sale \(t\,x(t-t_0) \neq (t-t_0)x(t-t_0)\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** El coeficiente \(t\) multiplica explícitamente a la entrada y depende del reloj absoluto, rompiendo la invarianza temporal.
 
 </details>
 
@@ -70,9 +70,9 @@ Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo.
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** ¿Es lineal el sistema \(y(t) = x^2(t)\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Prueba de homogeneidad \(T\{a x(t)\} = a T\{x(t)\}\): basta un contraejemplo para refutar la linealidad.
 - **Desarrollo paso a paso:** **No:** \((2x)^2 = 4x^2 \neq 2x^2\) (viola homogeneidad).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** Tampoco cumple aditividad: \((x_1 + x_2)^2 = x_1^2 + 2x_1 x_2 + x_2^2 \neq x_1^2 + x_2^2\).
 
 </details>
 
@@ -86,9 +86,9 @@ Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) son causales. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Definición de causalidad: la salida en \(t_0\) solo puede depender de la entrada para \(t \le t_0\).
 - **Desarrollo paso a paso:** \(x(t+1)\) requiere el valor futuro en \(t+1\) (**no causal**). El integrador solo integra hasta \(t\) (**causal**).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** Evaluando en \(t_0 = 0\): \(x(0+1)=x(1)\) usa un instante futuro (\(1 > 0\)), mientras \(\int_{-\infty}^0 x(\tau)\,d\tau\) solo usa \(\tau \le 0\).
 
 </details>
 
@@ -102,9 +102,9 @@ Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** ¿Es BIBO estable el integrador ideal \(y(t) = \int_0^t x(\tau)\,d\tau\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Criterio de estabilidad BIBO: toda entrada acotada \(|x(t)| \le M_x < \infty\) debe producir salida acotada \(|y(t)| \le M_y < \infty\).
 - **Desarrollo paso a paso:** **No:** ante la entrada acotada \(x(t) = u(t)\) (\(\le 1\)), la salida \(y(t) = t\,u(t) \to \infty\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** Basta exhibir una entrada acotada (\(M_x = 1\)) cuya salida diverge cuando \(t \to \infty\).
 
 </details>
 
@@ -112,17 +112,17 @@ Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) 
 
 ![Prueba completa LTI](/content/figures/senales/senales-sistemas-m2-fig6-44.svg)
 
-Analiza linealidad, invarianza, causalidad y estabilidad BIBO de \(y(t) = 3x(t - 2) + \int_0^t e^{-\tau} x(t - \tau)\,d\tau\).
+Analiza linealidad, invarianza, causalidad y estabilidad BIBO de \(y(t) = 3x(t - 2) + \int_0^\infty e^{-\tau} x(t - \tau)\,d\tau\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta — TE DAN:** Analiza linealidad, invarianza, causalidad y estabilidad BIBO de \(y(t) = 3x(t - 2) + \int_0^t e^{-\tau} x(t - \tau)\,d\tau\).
+- **Mapa de la pregunta — TE DAN:** Analiza linealidad, invarianza, causalidad y estabilidad BIBO de \(y(t) = 3x(t - 2) + \int_0^\infty e^{-\tau} x(t - \tau)\,d\tau\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
-- **Desarrollo paso a paso:** Es **lineal**, **invariante en el tiempo**, **causal** y **BIBO estable** (pues \(\int_0^\infty e^{-\tau}d\tau = 1 < \infty\)).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Regla aplicada y por qué:** Representación LTI por convolución con \(h(t) = 3\delta(t - 2) + e^{-t}u(t)\): un sistema LTI es causal si \(h(t)=0\) para \(t<0\) y BIBO estable si \(\int_{-\infty}^{\infty} |h(t)|\,dt < \infty\).
+- **Desarrollo paso a paso:** Es **lineal**, **invariante en el tiempo**, **causal** (solo usa \(t - 2 \le t\) y \(t - \tau \le t\) para \(\tau \ge 0\)) y **BIBO estable** (pues \(\int_{-\infty}^{\infty} |h(t)|\,dt = 3 + \int_0^\infty e^{-\tau}d\tau = 4 < \infty\)).
+- **Comprobación:** Al retrasar \(x(t)\) en \(t_0\), \(y(t)\) se retrasa exactamente en \(t_0\); además, si \(|x(t)| \le M\), \(|y(t)| \le 4M < \infty\).
 
 </details>
 

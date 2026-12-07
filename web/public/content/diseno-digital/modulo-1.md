@@ -50,10 +50,10 @@ Resuelve el caso de *Práctica guiada* sobre **Sistemas numéricos: Binario, Hex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Sistemas numéricos: Binario, Hexadecimal y Complemento a 2** justificando cada paso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La manipulación algebraica y trigonométrica exige respetar la prioridad de operaciones, las leyes de exponentes/logaritmos y las identidades en el círculo unitario (\(\operatorname{sen}^2\theta + \cos^2\theta = 1\)), cuidando el cuadrante al pasar a forma polar.
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Porque cada dígito hex agrupa exactamente 4 bits (`0`–`F`), compactando cadenas binarias largas.
-- **Comprobación:** Sustituye el valor obtenido en la expresión o ecuación original para confirmar la igualdad numérica.
+- **Mapa de la pregunta:** **TE DAN:** Representación hexadecimal de direcciones de memoria y registros digitales. **TE PIDEN:** Justificar por qué se utiliza base 16 en lugar de escribir binario puro.
+- **Regla aplicada y por qué (teoría):** Como \(16 = 2^4\), existe una correspondencia exacta uno a uno entre **1 dígito hexadecimal** (`0`–`9`, `A`–`F`) y un grupo de **4 bits** (un *nibble*).
+- **Paso 1 · Planteamiento y cálculo:** Una palabra de 32 bits requiere 32 dígitos en binario, pero solo \(32 / 4 = 8\) dígitos en hexadecimal (por ejemplo, `1111 1010` = `0xFA`), sin necesidad de potencias intermedias de 10.
+- **Comprobación:** Convierte cada dígito hexadecimal de `0xFA` a su grupo de 4 bits (`F = 1111`, `A = 1010`) y verifica que al concatenarlos se recupera la cadena binaria original de 8 bits.
 
 </details>
 
@@ -63,10 +63,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno lee `1111` en com
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Identifica la falla lógica o técnica y corrígela: Un alumno lee `1111` en complemento a 2 de 4 bits como `15` en vez de `-1`. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** El cálculo de probabilidades exige definir el espacio muestral, verificar independencia o aplicar Teorema de Bayes para probabilidades condicionales. Las variables aleatorias se caracterizan por su esperanza, varianza y distribución acumulada.
-- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Sistemas numéricos: Binario, Hexadecimal y Complemento a 2** y aplica la regla correcta.
-- **Comprobación:** Comprueba que toda probabilidad pertenezca a \([0, 1]\) y que la suma o integral sobre todo el espacio sea \(1\).
+- **Mapa de la pregunta:** **TE DAN:** La palabra de 4 bits `1111` interpretada en complemento a 2. **TE PIDEN:** Identificar el error de leerla como `15` y calcular su valor real con signo.
+- **Regla aplicada y por qué (teoría):** En complemento a 2 de \(N\) bits, el bit más significativo (MSB) tiene peso negativo \(-2^{N-1}\); por tanto, si el MSB es `1`, el número es negativo (rango de 4 bits: \([-8, +7]\)).
+- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** El alumno interpretó `1111` como entero *sin signo* (\(8+4+2+1 = 15\)). **Corrección:** En complemento a 2 de 4 bits, el valor es \(-8 + 4 + 2 + 1 = \mathbf{-1}\) (o invirtiendo bits `0000` y sumando 1: `0001` \(\to -1\)).
+- **Comprobación:** Suma `0001` (\(+1\)) + `1111` (\(-1\)) en 4 bits: se obtiene `(1)0000`, cuyo resultado truncado a 4 bits es `0000` (\(0\)) ✓.
 
 </details>
 

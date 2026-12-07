@@ -48,10 +48,10 @@ Resuelve el caso planteado en *Práctica guiada* para **Síntesis, Análisis de 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Síntesis, Análisis de Timing (Setup/Hold) y Testbench**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Principio físico o teorema del módulo respetando unidades del SI.
-- **Desarrollo paso a paso:** Genera estímulos (`clk`, `rst`, entradas) y verifica salidas en simulación antes de programar la FPGA real.
-- **Comprobación:** Comprueba signos, unidades y orden de magnitud del resultado.
+- **Mapa de la pregunta:** **TE DAN:** Un diseño RTL en Verilog/SystemVerilog listo para simular antes de sintetizarlo en FPGA. **TE PIDEN:** Explicar la función exacta de un *testbench*.
+- **Regla aplicada y por qué:** Un *testbench* es un módulo no sintetizable que instancia el diseño bajo prueba (DUT), genera señales de estímulo (`clk`, `rst`, vectores de entrada) y compara las salidas obtenidas frente a un modelo de referencia (*self-checking*).
+- **Desarrollo paso a paso:** El *testbench* genera el reloj periódico, aplica el reset inicial, recorre los casos normales y de esquina en simulación temporal y reporta discrepancias (`$display` / `assert`) antes de programar la FPGA real.
+- **Comprobación:** Verifica en el visor de ondas (GTKWave/ModelSim) que todas las transiciones ocurran en el flanco esperado de `clk` y sin señales indeterminadas (`X` o `Z`).
 
 </details>
 

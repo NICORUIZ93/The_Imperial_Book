@@ -8,22 +8,10 @@ Vas a deducir la fórmula del error con el teorema del valor final, clasificar s
 Un radar debe seguir un avión que se mueve a velocidad constante sin acumular error de seguimiento infinito. ¿Cuántos integradores puros como mínimo necesita el lazo abierto \(G(s)H(s)\)?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Error en estado estacionario**.
-
-**Ficha conceptual (las 5 preguntas clave para Error en estado estacionario):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+El error en estado estacionario \(e_{ss}\) mide la diferencia entre la referencia y la salida cuando \(t\to\infty\). Si el lazo cerrado es estable, el Teorema del Valor Final determina \(e_{ss}\) a partir del tipo del sistema (número de integradores en \(s=0\) de la trayectoria directa) y las constantes de error \(K_p, K_v, K_a\).
 
 
 ### Tema 1: Fórmula general del error
-
-**Fundamento teórico:** En **Fórmula general del error**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Con realimentación unitaria, el error es \(E(s)=R(s)-Y(s)\). Como \(Y=GE\),
 
@@ -105,7 +93,7 @@ Clasifica el tipo de \(G(s)=\dfrac{10}{s^2(s+1)}\).
 - **Mapa de la pregunta:** **TE DAN:** Clasifica el tipo de \(G(s)=\dfrac{10}{s^2(s+1)}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** Tipo 2: hay dos polos en \(s=0\). Tendrá error cero ante escalón y rampa, y error finito ante parábola.
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** \(K_p=\infty\), \(K_v=\infty\) y \(K_a = \lim_{s\to 0} s^2 G(s) = 10\). \(\checkmark\)
 
 </details>
 
@@ -123,7 +111,7 @@ Para \(G(s)=\dfrac{100}{(s+2)(s+5)}\), calcula el error ante escalón unitario.
 K_p &= \frac{100}{10}=10, \qquad e_{ss}=\frac{1}{11}=0.0909
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** El lazo cerrado es \(\frac{100}{s^2+7s+110}\), estable (polos en \(-3.5\pm j9.89\)), y su ganancia DC es \(100/110 = 10/11\), luego \(e_{ss}=1-10/11=1/11\). \(\checkmark\)
 
 </details>
 
@@ -141,7 +129,7 @@ Para \(G(s)=\dfrac{8}{s(s+2)}\), calcula el error ante rampa unitaria.
 K_v &= \lim_{s\to0}\frac{8}{s+2}=4, \qquad e_{ss}=\frac{1}{4}=0.25
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** El lazo cerrado es \(\frac{8}{s^2+2s+8}\), estable (polos en \(-1\pm j\sqrt{7}\)), por lo que el Teorema del Valor Final es válido. \(\checkmark\)
 
 </details>
 
@@ -161,7 +149,7 @@ K_v &= \lim_{s\to0}\frac{8}{s+2}=4, \qquad e_{ss}=\frac{1}{4}=0.25
 K_p &= \frac{10}{2}=5, \qquad e_{ss}=\frac{1}{6}=0.1667
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** El lazo cerrado es \(\frac{10}{s^2+3s+12}\), estable (polos en \(-1.5\pm j3.12\)), y \(e_{ss}=1-T(0)=1-10/12=2/12=1/6\). \(\checkmark\)
 
 </details>
 
@@ -172,10 +160,9 @@ Un lazo tiene \(G(s)=\dfrac{K}{s(s+2)(s+5)}\). Halla \(K\) para error \(2\%\) an
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Constante de error de velocidad \(K_v = \lim_{s\to 0} sG(s)\) combinada con el criterio de Routh-Hurwitz para verificar la validez del Teorema del Valor Final.
 - **Mapa de la pregunta — TE DAN:** Un lazo tiene \(G(s)=\dfrac{K}{s(s+2)(s+5)}\). Halla \(K\) para error \(2\%\) ante rampa y verifica que el lazo sea estable.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** El valor de \(K\) y el análisis de estabilidad en lazo cerrado.
 \[
 \begin{aligned}
 K_v &= \lim_{s\to0}\frac{K}{(s+2)(s+5)}=\frac{K}{10} \\
@@ -194,8 +181,8 @@ s^0 &: 500
 \end{aligned}
 \]
 
-Hay un cambio de signo: **inestable**. El error del \(2\%\) no se puede lograr con esa estructura sin compensar.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+Hay dos cambios de signo en la primera columna (\(7 \to -61.4 \to 500\)): dos polos en el semiplano derecho, por lo que el lazo es **inestable**. El error del \(2\%\) no se puede lograr con esa estructura sin compensar (el límite estable es \(K < 70\)).
+- **Comprobación:** El límite de estabilidad ocurre en \(70-K=0 \implies K_{\max}=70\); como \(K=500>70\), la salida diverge y \(e_{ss}=0.02\) no existe físicamente. \(\checkmark\)
 
 </details>
 
@@ -203,8 +190,8 @@ Hay un cambio de signo: **inestable**. El error del \(2\%\) no se puede lograr c
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 13](/curso/control-1/13) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 9](/curso/control-1/9) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 15](/curso/control-1/15).
+Continúa ahora con el [Módulo 11](/curso/control-1/11).

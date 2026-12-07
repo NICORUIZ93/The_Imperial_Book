@@ -104,7 +104,7 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Solución temporal y matriz de transición de estados e^{At}",
+     "title": "Solución temporal y matriz de transición de estados \\(e^{At}\\)",
      "status": "actual",
      "current": {
       "module": "5",

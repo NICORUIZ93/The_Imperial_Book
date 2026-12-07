@@ -8,20 +8,7 @@ Convierte \(\ddot{y} + 5\dot{y} + 6y = u\) a matrices de estado.
 #### Marco teórico y modelo mental
 Mientras \(G(s)\) solo ve entrada-salida con condiciones iniciales nulas, el espacio de estados \(\dot{\mathbf{x}} = A\mathbf{x} + B\mathbf{u},\; \mathbf{y} = C\mathbf{x} + D\mathbf{u}\) captura toda la energía y estados internos (incluso MIMO).
 
-**Ficha conceptual (las 5 preguntas clave para Espacio de estados continuo y discreto (A, B, C, D)):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
-| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
-| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
-| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
-| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
-
-
 ### Tema 1: Espacio de estados continuo y discreto (A, B, C, D) · Aplicación · 2,5 h
-
-Mientras \(G(s)\) solo ve entrada-salida con condiciones iniciales nulas, el espacio de estados \(\dot{\mathbf{x}} = A\mathbf{x} + B\mathbf{u},\; \mathbf{y} = C\mathbf{x} + D\mathbf{u}\) captura toda la energía y estados internos (incluso MIMO).
 
 #### Procedimiento y ejemplo resuelto paso a paso
 
@@ -48,10 +35,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Espacio de estados conti
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Espacio de estados continuo y discreto (A, B, C, D)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
-- **Desarrollo paso a paso:** Exactamente los **polos** de la función de transferencia del sistema.
-- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
+- **Regla aplicada y por qué:** Relación entre la ecuación característica \(\det(sI-A)=0\) y el denominador de \(G(s)=C(sI-A)^{-1}B+D\).
+- **Desarrollo paso a paso:** Exactamente los **polos** de la función de transferencia del sistema (salvo cancelaciones polo-cero en modos no controlables o no observables).
+- **Comprobación:** Para el ejemplo, \(\det(sI-A)=s^2+5s+6=(s+2)(s+3)\), cuyos autovalores \(-2, -3\) son los polos de \(G(s)=\frac{1}{s^2+5s+6}\). \(\checkmark\)
 
 </details>
 

@@ -8,22 +8,10 @@ Vas a leer ganancia y fase de un sistema senoidal, dibujar Bode por factores y c
 En laboratorio no tienes las ecuaciones del motor, pero puedes inyectar senoides a distintas frecuencias y medir amplitud y desfase. ¿Cómo graficas y lees en escala logarítmica la dinámica completa del sistema?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Respuesta en frecuencia y diagramas de Bode**.
-
-**Ficha conceptual (las 5 preguntas clave para Respuesta en frecuencia y diagramas de Bode):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+La respuesta en frecuencia evalúa \(G(s)\) sobre el eje imaginario \(s=j\omega\), expresando la magnitud en decibeles (\(20\log_{10}|G(j\omega)|\)) y la fase en grados sobre una escala logarítmica de frecuencia. El diagrama de Bode permite sumar factores elementales y leer directamente la estabilidad relativa mediante el margen de fase (MF) y el margen de ganancia (MG).
 
 
 ### Tema 1: Qué es la respuesta en frecuencia
-
-**Fundamento teórico:** En **Qué es la respuesta en frecuencia**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Si a un sistema LTI estable se le aplica \(u(t)=A\sin\omega t\), en régimen la salida es otra senoidal de la misma frecuencia:
 
@@ -38,8 +26,6 @@ y(t) &= A|G(j\omega)|\sin\left(\omega t+\angle G(j\omega)\right)
 \(|G(j\omega)|\) es la ganancia a esa frecuencia y \(\angle G(j\omega)\) el desfase.
 
 ### Tema 2: Decibeles y escala logarítmica
-
-**Fundamento teórico:** En **Decibeles y escala logarítmica**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 La ganancia se expresa en decibeles:
 
@@ -103,7 +89,7 @@ Convierte a dB: \(|G|=2\), \(0.5\), \(1000\).
 20\log1000 &= 60\,\text{dB}
 \end{aligned}
 \]
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** Como \(0.5 = 1/2\), sus valores en dB son opuestos (\(\pm 6.02\,\text{dB}\)); y \(1000 = 10^3\) corresponde a \(3 \times 20 = 60\,\text{dB}\). \(\checkmark\)
 
 </details>
 
@@ -117,7 +103,7 @@ Convierte a dB: \(|G|=2\), \(0.5\), \(1000\).
 - **Mapa de la pregunta:** **TE DAN:** ¿Qué pendiente tiene \(1/s^2\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \(-40\) dB/dec (\(-20\) por cada integrador) y fase \(-180^\circ\).
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** Al multiplicar \(\omega\) por 10, \(|1/(j\omega)^2| = 1/\omega^2\) cae en factor 100, es decir, \(20\log_{10}(1/100) = -40\,\text{dB}\). \(\checkmark\)
 
 </details>
 
@@ -170,12 +156,18 @@ Para \(L(s)=\dfrac{4}{s(s+2)}\), halla \(\omega_{gc}\) y el margen de fase.
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Para \(L(s)=\dfrac{4}{s(s+2)}\), **TE PIDEN:** halla \(\omega_{gc}\) y el margen de fase.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Paso 1 · Planteamiento:** \[
-- **Paso 2 · Despeje y cálculo:** \begin{aligned}
-- **Paso 3 · Despeje y cálculo:** |L| &= \frac{4}{\omega\sqrt{\omega^2+4}}=1 \implies \omega^4+4\omega^2-16=0 \\
-- **Paso 4 · Resultado final:** \omega^2 &= \frac{-4+\sqrt{16+64}}{2}=2.472 \implies \omega_{gc}=1.572 \\ \angle L &= -90^\circ-\arctan(1.572/2)=-90^\circ-38.17^\circ=-128.17^\circ \\ \text{MF} &= 51.83^\circ \end{aligned} \] Este lazo tiene \(\zeta=0.5\) (\(\omega_n=2\)). Se cumple la regla \(\text{MF}\approx100\zeta\): \(100(0.5)=50^\circ\), muy cerca de \(51.8^\circ\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Regla aplicada y por qué (teoría):** Definición de frecuencia de cruce de ganancia \(|L(j\omega_{gc})|=1\) y margen de fase \(\text{MF}=180^\circ+\angle L(j\omega_{gc})\).
+- **Desarrollo paso a paso:**
+\[
+\begin{aligned}
+|L| &= \frac{4}{\omega\sqrt{\omega^2+4}}=1 \implies \omega^4+4\omega^2-16=0 \\
+\omega^2 &= \frac{-4+\sqrt{16+64}}{2}=2.472 \implies \omega_{gc}=1.572\,\text{rad/s} \\
+\angle L &= -90^\circ-\arctan(1.572/2)=-90^\circ-38.17^\circ=-128.17^\circ \\
+\text{MF} &= 51.83^\circ
+\end{aligned}
+\]
+Este lazo tiene \(\zeta=0.5\) (\(\omega_n=2\)). Se cumple la regla \(\text{MF}\approx100\zeta\): \(100(0.5)=50^\circ\), muy cerca de \(51.8^\circ\).
+- **Comprobación:** Evaluando \(|L(j1.572)| = \frac{4}{1.572\sqrt{2.472+4}} = \frac{4}{1.572\cdot 2.544} = 1.000\). \(\checkmark\)
 
 </details>
 
@@ -187,10 +179,10 @@ Para \(L(s)=\dfrac{4}{s(s+2)}\), halla \(\omega_{gc}\) y el margen de fase.
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** ¿Qué significa un margen de fase de \(0^\circ\)? ¿Y uno negativo? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** Interpretación del margen de fase \(\text{MF} = 180^\circ + \angle L(j\omega_{gc})\) respecto al punto crítico \(-1\) (\(1\angle -180^\circ\)).
 - **Paso 1 · Planteamiento:** MF \(=0^\circ\): la fase ya está en \(-180^\circ\) cuando la ganancia es 1; el lazo está en el límite de estabilidad (oscila).
-- **Paso 2 · Despeje y cálculo:** MF negativo: la fase pasó de \(-180^\circ\) con ganancia mayor que 1; el lazo es inestable.
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Paso 2 · Despeje y cálculo:** MF negativo: la fase pasó de \(-180^\circ\) con ganancia mayor que 1; para plantas de fase mínima en lazo abierto estable, el lazo cerrado es inestable.
+- **Comprobación:** Un \(\text{MF} = 0^\circ\) equivale a \(L(j\omega_{gc}) = -1\), es decir, \(1+L(j\omega_{gc})=0\) (polos sobre el eje \(j\omega\)). \(\checkmark\)
 
 </details>
 
@@ -201,10 +193,9 @@ Un lazo tiene MF \(=30^\circ\). Estima \(\zeta\) y el sobrepico.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
+- **Regla aplicada y por qué (teoría):** Relación aproximada \(\text{MF}\approx 100\zeta\) (en grados) para un sistema de segundo orden y fórmula de sobrepico \(M_p = e^{-\pi\zeta/\sqrt{1-\zeta^2}}\).
 - **Mapa de la pregunta — TE DAN:** Un lazo tiene MF \(=30^\circ\). Estima \(\zeta\) y el sobrepico.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** El factor de amortiguamiento \(\zeta\) estimado y el sobrepico \(M_p\).
 \[
 \begin{aligned}
 \zeta &\approx \frac{30}{100}=0.3 \\
@@ -213,7 +204,7 @@ M_p &= e^{-\pi(0.3)/\sqrt{1-0.09}}=e^{-0.988}=0.372=37.2\%
 \]
 
 Es una estimación para segundo orden; con retardos o polos adicionales, el sobrepico real puede ser mayor.
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Un margen de fase bajo (\(30^\circ\)) produce un amortiguamiento bajo (\(\zeta \approx 0.3\)) y un sobrepico elevado (\(>35\%\)), consistente con las tablas de segundo orden. \(\checkmark\)
 
 </details>
 
@@ -221,8 +212,8 @@ Es una estimación para segundo orden; con retardos o polos adicionales, el sobr
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 19](/curso/control-1/19) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 15](/curso/control-1/15) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 21](/curso/control-1/19).
+Continúa ahora con el [Módulo 17](/curso/control-1/17).

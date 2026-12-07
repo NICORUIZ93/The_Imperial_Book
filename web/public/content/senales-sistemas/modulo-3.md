@@ -149,9 +149,9 @@ Calcula \(y[n] = x[n] * h[n]\) para \(x[n] = \{1, 2, 1\}\) y \(h[n] = \{1, -1\}\
 - **Mapa de la pregunta — TE DAN:** Calcula \(y[n] = x[n] * h[n]\) para \(x[n] = \{1, 2, 1\}\) y \(h[n] = \{1, -1\}\) (empezando en \(n=0\)).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-- **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
+- **Regla aplicada y por qué:** Suma de convolución discreta \(y[n] = \sum_{k=-\infty}^{\infty} x[k]\,h[n - k]\) para secuencias causales (\(k \ge 0\), \(n - k \ge 0\)).
 - **Desarrollo paso a paso:** \(y[0]=1\), \(y[1]=2-1=1\), \(y[2]=1-2=-1\), \(y[3]=-1 \implies \mathbf{y[n] = \{1, 1, -1, -1\}}\).
-- **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
+- **Comprobación:** La longitud de la salida es \(N_x + N_h - 1 = 3 + 2 - 1 = 4\) muestras, y la suma de valores \(\sum y[n] = (\sum x[n])(\sum h[n]) = 4 \cdot 0 = 0 = 1 + 1 - 1 - 1\).
 
 </details>
 

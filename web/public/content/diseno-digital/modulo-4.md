@@ -48,10 +48,10 @@ Resuelve el caso de *Práctica guiada* sobre **Bloques combinacionales: Multiple
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Bloques combinacionales: Multiplexores, Decodificadores y Sumadores** justificando cada paso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** Con realimentación negativa, el Op-Amp ideal cumple dos reglas físicas: no entra corriente por sus entradas (\(i_+ = i_- = 0\)) y las iguala en tensión (\(v_+ = v_-\), cortocircuito virtual). En Op-Amp reales se añaden límites de rieles (\(\pm V_{CC}\)), ancho de banda (\(f_c = \text{GBWP}/|A_v|\)) y Slew Rate.
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** El Full-Adder incluye una tercera entrada para el acarreo previo (*Carry-in*).
-- **Comprobación:** Comprueba \(|V_o| < V_{\text{sat}}\) (sin recorte contra rieles) y la LKC en el nodo inversor.
+- **Mapa de la pregunta:** **TE DAN:** Dos bloques aritméticos combinacionales: Half-Adder (semisumador) y Full-Adder (sumador completo). **TE PIDEN:** Explicar la diferencia estructural y funcional entre ambos.
+- **Regla aplicada y por qué (teoría):** Un Half-Adder suma dos bits (\(A, B\)) generando Suma \(S = A \oplus B\) y Acarreo \(C_{\text{out}} = A \cdot B\). Un Full-Adder añade una tercera entrada de acarreo previo (\(C_{\text{in}}\)) para poder encadenar sumadores de múltiples bits.
+- **Paso 1 · Planteamiento y cálculo:** En el Full-Adder, \(S = A \oplus B \oplus C_{\text{in}}\) y \(C_{\text{out}} = AB + C_{\text{in}}(A \oplus B)\). Sin \(C_{\text{in}}\), solo se puede sumar el bit menos significativo (LSB).
+- **Comprobación:** Verifica el caso \(A=1, B=1, C_{\text{in}}=1\): el Full-Adder entrega \(S=1\) y \(C_{\text{out}}=1\) (\(1+1+1 = 3_{10} = 11_2\)).
 
 </details>
 
@@ -61,10 +61,10 @@ Identifica la falla lógica o técnica y corrígela: Un alumno olvida conectar e
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Identifica la falla lógica o técnica y corrígela: Un alumno olvida conectar el acarreo de salida al siguiente bit del sumador. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** Con realimentación negativa, el Op-Amp ideal cumple dos reglas físicas: no entra corriente por sus entradas (\(i_+ = i_- = 0\)) y las iguala en tensión (\(v_+ = v_-\), cortocircuito virtual). En Op-Amp reales se añaden límites de rieles (\(\pm V_{CC}\)), ancho de banda (\(f_c = \text{GBWP}/|A_v|\)) y Slew Rate.
-- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Bloques combinacionales: Multiplexores, Decodificadores y Sumadores** y aplica la regla correcta.
-- **Comprobación:** Comprueba \(|V_o| < V_{\text{sat}}\) (sin recorte contra rieles) y la LKC en el nodo inversor.
+- **Mapa de la pregunta:** **TE DAN:** Un sumador multibit en cascada donde se omitió conectar el acarreo de salida \(C_{\text{out}}\) hacia el siguiente bit. **TE PIDEN:** Identificar la falla lógica y corregirla.
+- **Regla aplicada y por qué (teoría):** En un sumador con propagación de acarreo (*ripple-carry adder*), el acarreo generado en el bit \(i\) (\(C_{\text{out},i}\)) representa una potencia de \(2^{i+1}\) y debe conectarse obligatoriamente a la entrada \(C_{\text{in},i+1}\) del bit siguiente.
+- **Paso 1 · Planteamiento y cálculo:** **Diagnóstico:** Al dejar \(C_{\text{in},i+1}\) desconectado (o en `0`), cada bit suma de forma aislada y las sumas con acarreo (como `01 + 01`) producen un resultado erróneo (`00` en lugar de `10`). **Corrección:** Conecta \(C_{\text{out},i} \to C_{\text{in},i+1}\) en todos los Full-Adders en cascada.
+- **Comprobación:** Prueba la suma `0011 + 0001` (`3 + 1`): con los acarreos conectados se propaga hasta el bit 2 dando `0100` (`4`) ✓.
 
 </details>
 

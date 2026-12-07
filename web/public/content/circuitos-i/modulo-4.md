@@ -127,9 +127,9 @@ Reduce la red mixta desde la derecha: \(2\,\Omega\) en serie con \(4\,\Omega\), 
 - **Mapa de la pregunta:** **TE DAN:** Reduce la red mixta desde la derecha: \(2\,\Omega\) en serie con \(4\,\Omega\), en paralelo con \(12\,\Omega\), y todo en serie con \(4\,\Omega\). **TE PIDEN:** Halla \(R_{\text{eq}}\) e \(I_{\text{total}}\).
 - **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
-- **Paso 2 · Planteamiento:** 1.
-- **Paso 3 · Despeje y cálculo:** Serie derecha: \(2+4 = 6\,\Omega\).
-- **Paso 4 · Resultado final:** 2. Paralelo: \(12\parallel 6 = \frac{72}{18} = 4\,\Omega\). 3. Serie izquierda: \(R_{\text{eq}} = 4 + 4 = \mathbf{8\,\Omega}\). 4. \(I_{\text{total}} = 18/8 = \mathbf{2.25\,\text{A}}\).
+- **Paso 2 · Planteamiento:** Reducir desde el extremo derecho hacia la fuente identificando grupos puros en serie y en paralelo.
+- **Paso 3 · Despeje y cálculo:** Serie derecha: \(2+4 = 6\,\Omega\). Paralelo: \(12\parallel 6 = \frac{72}{18} = 4\,\Omega\).
+- **Paso 4 · Resultado final:** Serie izquierda: \(R_{\text{eq}} = 4 + 4 = \mathbf{8\,\Omega}\). Corriente total: \(I_{\text{total}} = 18/8 = \mathbf{2.25\,\text{A}}\).
 - **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
@@ -175,13 +175,13 @@ Un triángulo tiene lados \(R_a = 10\,\Omega, R_b = 15\,\Omega, R_c = 25\,\Omega
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** En la transformación \(\Delta \to Y\) en DC, cada resistencia de la estrella equivale al producto de las dos resistencias del triángulo adyacentes a ese nodo dividido entre la suma de las tres resistencias del triángulo.
 - **Mapa de la pregunta — TE DAN:** Un triángulo tiene lados \(R_a = 10\,\Omega, R_b = 15\,\Omega, R_c = 25\,\Omega\). Calcula las resistencias de la estrella equivalente \(R_1, R_2, R_3\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-Suma \(S = 10+15+25 = 50\,\Omega\).
+- **Desarrollo paso a paso:** Suma \(S = 10+15+25 = 50\,\Omega\).
 \(R_1 = \frac{15\cdot 25}{50} = \mathbf{7.5\,\Omega}\), \(R_2 = \frac{10\cdot 25}{50} = \mathbf{5\,\Omega}\), \(R_3 = \frac{10\cdot 15}{50} = \mathbf{3\,\Omega}\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** Verifica que cada resistencia de la estrella sea menor que las del triángulo y que las unidades estén en \(\Omega\).
 
 </details>
 
@@ -194,12 +194,12 @@ En la red mixta del ejercicio 4 (\(V_s = 18\,\text{V}\)), halla la corriente que
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Al llegar a un nodo con dos ramas en paralelo, la corriente total se reparte según el divisor de corriente (\(I_1 = I_s \frac{R_2}{R_1+R_2}\)): pasa más corriente por la rama de menor resistencia.
 - **Mapa de la pregunta — TE DAN:** En la red mixta del ejercicio 4 (\(V_s = 18\,\text{V}\)), halla la corriente que circula por el resistor final de \(4\,\Omega\) a la derecha.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
-La corriente total es \(2.25\,\text{A}\). Al llegar al paralelo \(12\,\Omega \parallel 6\,\Omega\), la corriente por la rama derecha (\(6\,\Omega\)) vale \(2.25\cdot\frac{12}{12+6} = \mathbf{1.5\,\text{A}}\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Desarrollo paso a paso:** La corriente total es \(2.25\,\text{A}\). Al llegar al paralelo \(12\,\Omega \parallel 6\,\Omega\), la corriente por la rama derecha (\(6\,\Omega\)) vale \(2.25\cdot\frac{12}{12+6} = \mathbf{1.5\,\text{A}}\).
+- **Comprobación:** Verifica que la suma de corrientes en el nodo paralelo sea \(1.5 + 0.75 = 2.25\,\text{A}\) (LKC) y que las unidades sean consistentes (V, A, \(\Omega\)).
 
 </details>
 

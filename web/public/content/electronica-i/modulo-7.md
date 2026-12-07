@@ -16,11 +16,11 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
-| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
-| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
-| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
-| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+| **Qué es** | Un transistor bipolar de unión (BJT) polarizado en corriente continua para fijar su punto de operación \(Q = (V_{CEQ}, I_{CQ})\). |
+| **Para qué sirve** | Garantizar que el transistor opere en región activa (amplificación lineal) o en corte/saturación (conmutación digital). |
+| **De dónde sale** | De las leyes de LKV/LKC en las mallas base-emisor y colector-emisor combinadas con \(V_{BE} \approx 0.7\,\text{V}\) e \(I_C = \beta I_B\). |
+| **Por qué se aplica aquí** | Porque sin polarización DC estable, la señal AC se recortaría contra corte o saturación y \(\beta\) variaría con la temperatura. |
+| **Cómo se comprueba** | Verificando \(I_B > 0\) y \(V_{CE} > 0.2\,\text{V}\) (activa); si \(V_{CE} \le 0.2\,\text{V}\), el transistor está saturado. |
 
 
 ### Tema 1: Cómo funciona el BJT, recta de carga y punto Q · Integración · 35 min
@@ -146,11 +146,11 @@ Para el ejercicio 1 (\(V_{CC} = 12\,\text{V}, R_C = 2.2\,\text{k}\Omega, R_E = 0
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Para el ejercicio 1 (\(V_{CC} = 12\,\text{V}, R_C = 2.2\,\text{k}\Omega, R_E = 0\)), **TE PIDEN:** halla los extremos de la recta de carga.
-- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Regla aplicada y por qué (teoría):** La recta de carga DC representa todas las combinaciones posibles de \((V_{CE}, I_C)\) impuestas por LKV en la malla colector-emisor: \(V_{CE} = V_{CC} - I_C(R_C + R_E)\). Sus extremos son el corte (\(I_C = 0 \implies V_{CE} = V_{CC}\)) y la saturación ideal (\(V_{CE} \approx 0 \implies I_{C,\text{sat}} = V_{CC}/(R_C + R_E)\)).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Corte: \(\mathbf{(12\,\text{V}, 0\,\text{mA})}\).
 - **Paso 3 · Despeje y cálculo:** Saturación: \(\mathbf{(0\,\text{V}, 5.45\,\text{mA})}\).
-- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
+- **Comprobación:** Verifica que el punto \(Q\) del Ejercicio 1 \((6.82\,\text{V}, 2.354\,\text{mA})\) satisface la ecuación de la recta: \(6.82 + 2.354(2.2) \approx 12.0\,\text{V}\).
 
 </details>
 
@@ -164,11 +164,11 @@ En la figura (\(V_{CC} = 18\,\text{V}, R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\tex
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** En la figura (\(V_{CC} = 18\,\text{V}, R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\text{k}\Omega, R_C = 3.3\,\text{k}\Omega, R_E = 1\,\text{k}\Omega, \beta = 120\)), **TE PIDEN:** halla \(I_{CQ}\) y \(V_{CEQ}\).
-- **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
+- **Regla aplicada y por qué (teoría):** En polarización por divisor de voltaje, el divisor \(R_1, R_2\) conectado a la base se reduce a su equivalente de Thévenin (\(V_{\text{th}}, R_{\text{th}}\)) para poder aplicar LKV directamente en la malla base-emisor: \(V_{\text{th}} - I_B R_{\text{th}} - V_{BE} - (\beta+1)I_B R_E = 0\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(V_{\text{th}} = 18\frac{8.2}{47.2} = 3.127\,\text{V}\), \(R_{\text{th}} = 39\parallel 8.2 = 6.775\,\text{k}\Omega\).
 - **Paso 3 · Despeje y cálculo:** \(I_B = \frac{3.127 - 0.7}{6.775\,\text{k} + 121(1\,\text{k})} = 19.0\,\mu\text{A} \implies I_C = \mathbf{2.28\,\text{mA}},\; V_{CEQ} \approx 18 - 2.28(4.3) = \mathbf{8.20\,\text{V}}\).
-- **Comprobación:** Verifica que con la carga reconectada el divisor \(V_{\text{th}} R_L / (R_{\text{th}} + R_L)\) coincida con el análisis directo.
+- **Comprobación:** Como \(I_B > 0\) y \(V_{CEQ} = 8.20\,\text{V} > 0.2\,\text{V}\), se confirma operación en región activa lejos de saturación.
 
 </details>
 
@@ -234,7 +234,7 @@ Dos NPN idénticos en Darlington (\(\beta_1 = \beta_2 = 100\), \(V_{BE,\text{tot
 <summary>Ver solución paso a paso</summary>
 
 - **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
-- **Mapa de la pregunta — TE DAN:** Dos NPN idénticos en Darlington (\(\beta_1 = \beta_2 = 100\), \(V_{BE,\text{tot}} = 1.4\,\text{V}\)) con \(V_{CC} = 12\,\text{V}, R_B = 1\,\text{M}\Omega, R_C = 100\,\Omega\). Hall
+- **Mapa de la pregunta — TE DAN:** Dos NPN idénticos en Darlington (\(\beta_1 = \beta_2 = 100\), \(V_{BE,\text{tot}} = 1.4\,\text{V}\)) con \(V_{CC} = 12\,\text{V}, R_B = 1\,\text{M}\Omega, R_C = 100\,\Omega\). Halla \(I_C\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(I_{B1} = \frac{12 - 1.4}{1\,\text{M}\Omega} = 10.6\,\mu\text{A}\). Pero \(\beta_{\text{tot}} I_{B1} = 10^4(10.6\,\mu\text{A}) = 106\,\text{mA}\), mientras \(I_{C,\text{sat}} = 12/100 = 120\,\text{mA}\). Está activo cerca de saturación: \(I_C \approx \mathbf{106\,\text{mA}}\).

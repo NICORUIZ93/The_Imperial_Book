@@ -8,20 +8,7 @@ Convierte un integrador \(K_i / s\) a ecuación en diferencias con Euler hacia a
 #### Marco teórico y modelo mental
 La transformación bilineal (Tustin) \(s \approx \frac{2}{T_s}\frac{z-1}{z+1}\) mapea todo el semiplano izquierdo estable en el interior exacto del círculo unitario.
 
-**Ficha conceptual (las 5 preguntas clave para Discretización (Euler, Tustin) y PID digital con Anti-Windup):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
-| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
-| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
-| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
-| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
-
-
 ### Tema 1: Discretización (Euler, Tustin) y PID digital con Anti-Windup · Aplicación · 2,5 h
-
-La transformación bilineal (Tustin) \(s \approx \frac{2}{T_s}\frac{z-1}{z+1}\) mapea todo el semiplano izquierdo estable en el interior exacto del círculo unitario.
 
 #### Procedimiento y ejemplo resuelto paso a paso
 
@@ -48,10 +35,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Discretización (Euler, 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Discretización (Euler, Tustin) y PID digital con Anti-Windup**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
-- **Desarrollo paso a paso:** Para evitar *windup integral*, impidiendo que el integrador acumule error inútil durante la saturación.
-- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
+- **Regla aplicada y por qué:** Estrategia anti-windup por *clamping* cuando la señal de mando alcanza los límites físicos del actuador.
+- **Desarrollo paso a paso:** Para evitar *windup integral*, impidiendo que el integrador acumule error inútil durante la saturación y provoque un sobrepico excesivo al salir de ella.
+- **Comprobación:** Al desaturar el actuador, la salida vuelve a seguir el lazo lineal sin el retraso causado por un acumulador integral inflado. \(\checkmark\)
 
 </details>
 

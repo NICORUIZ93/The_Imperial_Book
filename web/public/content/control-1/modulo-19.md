@@ -10,17 +10,7 @@ Dos parciales completos, con el mismo formato del examen. Resuelve cada punto en
 En un parcial no te preguntan un tema aislado: te dan un diagrama físico, te piden estabilidad por Routh, luego error a rampa y finalmente el ajuste de ganancia para un \(M_p\) dado.
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Parciales resueltos**.
-
-**Ficha conceptual (las 5 preguntas clave para Anexo de evaluación — Parciales resueltos):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+Estos dos parciales integran el recorrido completo de Control 1: identificación de elementos del lazo, circuitos con op-amps, sistemas de primer orden con retardo, acciones P/I/D, lugar geométrico de las raíces, diagramas de Bode, sintonía PID y representación en espacio de estados.
 
 
 ### Tema 1: Parcial 1 resuelto paso a paso
@@ -34,10 +24,9 @@ Un sistema de control en lazo cerrado mide la salida real, la compara con la ref
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
-- **Mapa de la pregunta — TE DAN:** **Enunciado.** Un tanque se llena por una válvula motorizada. Un sensor de presión mide el nivel y un PLC compara con la consigna de \(1.5\,\text{m}\). Describe los elementos del l
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Estructura funcional de un lazo de control realimentado.
+- **Mapa de la pregunta — TE DAN:** Un tanque se llena por una válvula motorizada, un sensor de presión mide el nivel y un PLC compara con la consigna de \(1.5\,\text{m}\).
+- **Mapa de la pregunta — TE PIDEN:** Describir los elementos del lazo y explicar por qué es de lazo cerrado.
 - **Referencia \(r\):** nivel deseado, \(1.5\,\text{m}\).
 - **Sensor \(H\):** transductor de presión que entrega una señal proporcional al nivel.
 - **Comparador:** resta \(e=r-y\) en el PLC.
@@ -47,7 +36,7 @@ Un sistema de control en lazo cerrado mide la salida real, la compara con la ref
 - **Perturbación:** fuga o cambio de demanda aguas abajo.
 
 Es lazo cerrado porque la salida medida \(y\) se resta de la referencia y el resultado modifica la acción. Sin el sensor sería lazo abierto: la válvula se abriría siempre lo mismo.
-- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
+- **Comprobación:** Sin realimentación del sensor de presión hacia el PLC, la apertura de la válvula no reaccionaría ante fugas ni variaciones de demanda. \(\checkmark\)
 
 </details>
 
@@ -90,10 +79,9 @@ Verificación en continua: el condensador se abre, \(Z_2=R_2=100\,\text{k}\Omega
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Mapa de la pregunta — TE DAN:** **Enunciado.** Un horno responde a \(G(s)=\dfrac{2e^{-5s}}{10s+1}\). Se aplica un escalón de \(50\,^\circ\text{C}\). Halla el valor final, el tiempo al 95% y la temperatura en \(t=20\,\text{s}\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Respuesta al escalón de un sistema de primer orden con retardo \(y(t)=AK(1-e^{-(t-T)/\tau})\) para \(t\ge T\).
+- **Mapa de la pregunta — TE DAN:** Un horno con \(G(s)=\dfrac{2e^{-5s}}{10s+1}\) y un escalón de \(50\,^\circ\text{C}\).
+- **Mapa de la pregunta — TE PIDEN:** El valor final, el tiempo al \(95\%\) y la temperatura en \(t=20\,\text{s}\).
 \[
 \begin{aligned}
 K &= 2, \quad \tau=10\,\text{s}, \quad T=5\,\text{s} \\
@@ -105,7 +93,7 @@ y(20) &= 100\left(1-e^{-(20-5)/10}\right) = 100\left(1-e^{-1.5}\right) \\
 \]
 
 El retardo se suma al tiempo de subida; no se multiplica por \(\tau\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** En \(t=20\,\text{s}\) han pasado \(15\,\text{s}=1.5\tau\) desde el arranque en \(t=5\,\text{s}\), dando \(1-e^{-1.5}=77.69\%\) del cambio final (\(100\,^\circ\text{C}\)). \(\checkmark\)
 
 </details>
 
@@ -116,10 +104,9 @@ El retardo se suma al tiempo de subida; no se multiplica por \(\tau\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Mapa de la pregunta — TE DAN:** **Enunciado.** Para \(G(s)=\dfrac{2}{s+1}\), un control P con \(K_p=4\). Calcula el error ante escalón. Explica qué cambia con I y con D, con un número en cada caso.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Efecto de las acciones P, I y D sobre el error estacionario (Teorema del Valor Final), la fase y el ruido de medición.
+- **Mapa de la pregunta — TE DAN:** \(G(s)=\dfrac{2}{s+1}\) con control P de ganancia \(K_p=4\).
+- **Mapa de la pregunta — TE PIDEN:** El error ante escalón y el efecto cuantitativo/cualitativo de añadir I y D.
 \[
 \begin{aligned}
 e_{ss} &= \frac{1}{1+K_pG(0)} = \frac{1}{1+4(2)}=\frac{1}{9}=0.111
@@ -131,7 +118,7 @@ Queda un \(11.1\%\) del escalón sin corregir.
 - **I:** agrega un polo en \(s=0\); el lazo pasa a tipo 1 y \(e_{ss}=0\) ante escalón. El costo es fase negativa y posible oscilación.
 - **D:** con \(T_d=0.1\,\text{s}\) agrega un cero en \(-10\). No cambia el error estacionario (la derivada de un error constante es cero), pero reduce el sobrepico y adelanta la respuesta.
 - **Ruido:** D amplifica el ruido \(\omega\) veces; con sensor ruidoso hay que filtrarlo.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** En el lazo cerrado con P, \(T(s)=\frac{8}{s+9}\), cuya ganancia DC es \(8/9\) y \(e_{ss}=1-8/9=1/9\). \(\checkmark\)
 
 </details>
 
@@ -146,10 +133,9 @@ Queda un \(11.1\%\) del escalón sin corregir.
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Mapa de la pregunta — TE DAN:** **Enunciado.** Para \(G(s)=\dfrac{K}{s(s+2)}\) con realimentación unitaria, halla \(K\) para \(\zeta=0.5\), los polos y el quiebre del lugar.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Lazo cerrado unitario \(T(s)=\frac{G}{1+G}\), forma estándar de segundo orden y regla de puntos de ruptura \(dK/ds=0\) del LGR.
+- **Mapa de la pregunta — TE DAN:** \(G(s)=\dfrac{K}{s(s+2)}\) con realimentación unitaria.
+- **Mapa de la pregunta — TE PIDEN:** \(K\) para \(\zeta=0.5\), los polos resultantes y el punto de quiebre del lugar.
 \[
 \begin{aligned}
 T(s) &= \frac{K}{s^2+2s+K} \\
@@ -160,7 +146,7 @@ s &= -1\pm j\sqrt3
 \]
 
 Quiebre: \(K=-s(s+2)=-s^2-2s\), \(dK/ds=-2s-2=0 \implies s=-1\), \(K=1\). Las ramas salen de \(0\) y \(-2\), se juntan en \(-1\) y suben verticales.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** En \(K=4\), la ecuación \(s^2+2s+4=0\) tiene raíces \(-1\pm j\sqrt{3}\), con \(\omega_n=2\) y \(\zeta=1/2=0.5\). \(\checkmark\)
 
 </details>
 
@@ -173,10 +159,9 @@ Quiebre: \(K=-s(s+2)=-s^2-2s\), \(dK/ds=-2s-2=0 \implies s=-1\), \(K=1\). Las ra
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Mapa de la pregunta — TE DAN:** **Enunciado.** Para \(L(s)=\dfrac{10}{s(0.1s+1)}\), halla \(\omega_{gc}\), el margen de fase y el margen de ganancia.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Definición de frecuencia de cruce de ganancia \(|L(j\omega_{gc})|=1\), margen de fase \(\text{MF}=180^\circ+\angle L(j\omega_{gc})\) y margen de ganancia \(\text{MG}=-20\log_{10}|L(j\omega_{pc})|\).
+- **Mapa de la pregunta — TE DAN:** \(L(s)=\dfrac{10}{s(0.1s+1)}\).
+- **Mapa de la pregunta — TE PIDEN:** \(\omega_{gc}\), el margen de fase y el margen de ganancia.
 \[
 \begin{aligned}
 |L(j\omega)| &= \frac{10}{\omega\sqrt{1+0.01\omega^2}}=1 \\
@@ -187,7 +172,7 @@ Quiebre: \(K=-s(s+2)=-s^2-2s\), \(dK/ds=-2s-2=0 \implies s=-1\), \(K=1\). Las ra
 \]
 
 La fase tiende a \(-180^\circ\) pero no lo alcanza en frecuencia finita: \(\text{MG}=\infty\). El lazo es estable y con buen margen.
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Evaluando \(|L(j7.862)|=\frac{10}{7.862\sqrt{1+(0.7862)^2}} = \frac{10}{7.862\cdot 1.272} = 1.000\). \(\checkmark\)
 
 </details>
 
@@ -198,10 +183,9 @@ La fase tiende a \(-180^\circ\) pero no lo alcanza en frecuencia finita: \(\text
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Mapa de la pregunta — TE DAN:** **Enunciado.** Un ensayo de ganancia crítica da \(K_u=8\) y \(T_u=2\,\text{s}\). Calcula los parámetros PID de Ziegler-Nichols en forma estándar y paralela.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Sintonía de Ziegler-Nichols por ganancia crítica (\(K_u, T_u\)): \(K_p=0.6K_u\), \(T_i=T_u/2\), \(T_d=T_u/8\).
+- **Mapa de la pregunta — TE DAN:** \(K_u=8\) y \(T_u=2\,\text{s}\).
+- **Mapa de la pregunta — TE PIDEN:** Los parámetros PID en forma estándar y paralela.
 \[
 \begin{aligned}
 K_p &= 0.6K_u=4.8 \\
@@ -211,7 +195,7 @@ K_i &= \frac{K_p}{T_i}=4.8, \qquad K_d=K_pT_d=1.2
 \]
 
 Forma paralela: \(C(s)=4.8+\dfrac{4.8}{s}+1.2s\). Es una sintonía agresiva: verifica el sobrepico y el límite del actuador.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** Factorizando \(K_p(1+\frac{1}{T_i s}+T_d s) = 4.8(1+\frac{1}{s}+0.25s) = 4.8 + \frac{4.8}{s} + 1.2s\). \(\checkmark\)
 
 </details>
 
@@ -222,10 +206,9 @@ Forma paralela: \(C(s)=4.8+\dfrac{4.8}{s}+1.2s\). Es una sintonía agresiva: ver
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Mapa de la pregunta — TE DAN:** **Enunciado.** Para \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\), \(D=0\), halla \(G(s)\), sus polos 
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Conversión de espacio de estados a función de transferencia mediante \(G(s)=C(sI-A)^{-1}B+D\).
+- **Mapa de la pregunta — TE DAN:** \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\), \(D=0\).
+- **Mapa de la pregunta — TE PIDEN:** \(G(s)\), sus polos y la ganancia de continua.
 \[
 \begin{aligned}
 \det(sI-A) &= \begin{vmatrix}s&-1\\2&s+3\end{vmatrix}=s(s+3)+2=s^2+3s+2 \\
@@ -236,7 +219,7 @@ G(s) &= C(sI-A)^{-1}B = \frac{1}{s^2+3s+2} \\
 \]
 
 Verificación: \(C(-A)^{-1}B=1/2\). \(\checkmark\)
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** La traza de \(A\) es \(-3 = -1+(-2)\) y \(\det(A)=2=(-1)(-2)\), coincidiendo con los polos. \(\checkmark\)
 
 </details>
 
@@ -244,9 +227,9 @@ Verificación: \(C(-A)^{-1}B=1/2\). \(\checkmark\)
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 20](/curso/control-1/20) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 18](/curso/control-1/18) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 22](/curso/control-1/20).
+Continúa ahora con el [Módulo 20](/curso/control-1/20).
 

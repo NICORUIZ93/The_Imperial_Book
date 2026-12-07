@@ -15,11 +15,11 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
-| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
-| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
-| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
-| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+| **Qué es** | Un transistor de efecto de campo controlado por voltaje (\(V_{GS}\)) cuya compuerta aislada por óxido no drena corriente DC (\(I_G = 0\)). |
+| **Para qué sirve** | Conmutar cargas de potencia con baja pérdida (\(R_{DS(\text{on})}\)) y amplificar señales en etapas de altísima impedancia de entrada. |
+| **De dónde sale** | Del campo eléctrico en la estructura Metal-Óxido-Semiconductor que induce un canal conductor al superar \(V_{th}\). |
+| **Por qué se aplica aquí** | Porque separa limpiamente las regiones de corte, triodo (interruptor) y saturación (fuente de corriente \(I_D = \frac{1}{2}k_n(V_{GS}-V_{th})^2\)). |
+| **Cómo se comprueba** | Verificando \(V_{GS} > V_{th}\) y comparando \(V_{DS}\) frente a \(V_{GS} - V_{th}\) para distinguir saturación de triodo. |
 
 
 ### Tema 1: Regiones de corte, triodo y saturación e interruptor · Integración · 40 min

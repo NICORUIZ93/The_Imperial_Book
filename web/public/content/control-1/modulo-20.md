@@ -8,22 +8,10 @@ Seis puntos de frecuencia, Nyquist, compensación, estado y método algebraico. 
 Estás frente al examen final completo: debes diagnosticar primero estabilidad en frecuencia, luego compensar márgenes y finalmente verificar controlabilidad y observador en espacio de estados.
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Simulacro de examen final**.
-
-**Ficha conceptual (las 5 preguntas clave para Anexo de evaluación — Simulacro de examen final):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+Este simulacro final evalúa la integración entre el enfoque frecuencial (márgenes de Bode, criterio de Nyquist \(Z=N+P\), compensación en frecuencia) y el enfoque moderno en espacio de estados (observabilidad, asignación de polos de controlador y observador, y método algebraico).
 
 
 ### Tema 1: Bloque A — Frecuencia, Nyquist y compensación
-
-**Fundamento teórico:** En **Bloque A — Frecuencia, Nyquist y compensación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 #### Ejercicio 1 (Nivel 3 · Tipo Parcial)
 
@@ -32,10 +20,9 @@ Para \(L_1(s)=\dfrac{8}{s(s^2+6s+8)}\), halla \(\omega_{pc}\), el margen de gana
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Mapa de la pregunta — TE DAN:** Para \(L_1(s)=\dfrac{8}{s(s^2+6s+8)}\), halla \(\omega_{pc}\), el margen de ganancia, \(\omega_{gc}\) y el margen de fase.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Cálculo de frecuencias de cruce de fase (\(\angle L=-180^\circ\)) y ganancia (\(|L|=1\)) para obtener MG y MF.
+- **Mapa de la pregunta — TE DAN:** \(L_1(s)=\dfrac{8}{s(s^2+6s+8)}\).
+- **Mapa de la pregunta — TE PIDEN:** \(\omega_{pc}\), MG, \(\omega_{gc}\) y MF.
 Factorizando: \(L_1=\dfrac{8}{s(s+2)(s+4)}\).
 
 **Cruce de fase.** \(\angle L=-90^\circ-\arctan(\omega/2)-\arctan(\omega/4)=-180^\circ\). La suma de arcos debe ser \(90^\circ\), lo que ocurre cuando su producto es 1:
@@ -70,7 +57,7 @@ Con \(x=\omega^2\): \(x^3+20x^2+64x-64=0\). La raíz positiva es \(x=0.7947\), \
 \text{MF} &= 53.4^\circ
 \end{aligned}
 \]
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** Con Routh sobre \(s^3+6s^2+8s+8K=0\), el cruce ocurre en \(K=6\), por lo que para \(K=1\) el margen de ganancia es \(6 = 15.56\,\text{dB}\). \(\checkmark\)
 
 </details>
 
@@ -81,10 +68,9 @@ Para \(L_2(s)=\dfrac{K(s+3)}{s(s-1)}\), evalúa \(Z=N+P\) para \(K=0.5\) y \(K=2
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Mapa de la pregunta — TE DAN:** Para \(L_2(s)=\dfrac{K(s+3)}{s(s-1)}\), evalúa \(Z=N+P\) para \(K=0.5\) y \(K=2\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Criterio de Nyquist \(Z=N+P\) para una planta con polo inestable en lazo abierto (\(P=1\)).
+- **Mapa de la pregunta — TE DAN:** \(L_2(s)=\dfrac{K(s+3)}{s(s-1)}\) para \(K=0.5\) y \(K=2\).
+- **Mapa de la pregunta — TE PIDEN:** Evaluar \(Z=N+P\) y la estabilidad en ambos casos.
 Polo inestable en \(s=+1\): \(P=1\). El lazo cerrado tiene
 
 \[
@@ -96,7 +82,7 @@ s(s-1)+K(s+3) &= s^2+(K-1)s+3K
 **K=0.5:** \(s^2-0.5s+1.5=0\), raíces \(0.25\pm j1.199\): dos polos en el semiplano derecho, \(Z=2\). Entonces \(N=Z-P=1\): una vuelta horaria alrededor de \(-1\).
 
 **K=2:** \(s^2+s+6=0\), raíces \(-0.5\pm j2.398\): \(Z=0\). Entonces \(N=-1\): una vuelta antihoraria. El lazo es estable para \(K>1\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** Por Routh sobre \(s^2+(K-1)s+3K=0\), se requiere \(K-1>0\) y \(3K>0\), es decir, \(K>1\). \(\checkmark\)
 
 </details>
 
@@ -107,10 +93,9 @@ Para \(G_3(s)=\dfrac{1}{s(s+3)}\), diseña un adelanto con \(K_v\ge15\) y \(\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
-- **Mapa de la pregunta — TE DAN:** Para \(G_3(s)=\dfrac{1}{s(s+3)}\), diseña un adelanto con \(K_v\ge15\) y \(\text{MF}\ge50^\circ\).
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Diseño en frecuencia de un compensador de adelanto para cumplir \(K_v\) (ganancia DC) y margen de fase MF.
+- **Mapa de la pregunta — TE DAN:** \(G_3(s)=\dfrac{1}{s(s+3)}\), con \(K_v\ge 15\) y \(\text{MF}\ge 50^\circ\).
+- **Mapa de la pregunta — TE PIDEN:** La ganancia \(K\) y el compensador de adelanto \(C(s)\).
 **Ganancia para \(K_v=15\):**
 
 \[
@@ -133,7 +118,7 @@ C(s) &= \frac{1+0.201s}{1+0.0677s}
 \]
 
 Verificación: fase del adelanto \(29.7^\circ\), fase de \(G\) \(-160.7^\circ\), total \(-131^\circ\): MF \(=49^\circ\), cercano a \(50^\circ\). \(K_v\) no cambia porque \(C(0)=1\).
-- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
+- **Comprobación:** En \(\omega_m=8.56\,\text{rad/s}\), \(|KG_3(j\omega_m)C(j\omega_m)| = 0.580 \cdot \sqrt{2.976} = 1.00\), confirmando la nueva frecuencia de cruce. \(\checkmark\)
 
 </details>
 
@@ -146,10 +131,9 @@ Para \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(C=\begin{bmatrix}c&1\end{bm
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
-- **Mapa de la pregunta — TE DAN:** Para \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(C=\begin{bmatrix}c&1\end{bmatrix}\), halla los valores de \(c\) que hacen el sistema no observable.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Criterio de rango completo de la matriz de observabilidad \(\mathcal{O}=\begin{bmatrix}C\\CA\end{bmatrix}\) (\(\det\mathcal{O}\neq 0\)).
+- **Mapa de la pregunta — TE DAN:** \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(C=\begin{bmatrix}c&1\end{bmatrix}\).
+- **Mapa de la pregunta — TE PIDEN:** Los valores de \(c\) que hacen el sistema no observable.
 \[
 \begin{aligned}
 CA &= \begin{bmatrix}-6&c-5\end{bmatrix} \\
@@ -159,7 +143,7 @@ CA &= \begin{bmatrix}-6&c-5\end{bmatrix} \\
 \]
 
 No observable para \(c=2\) y \(c=3\).
-- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
+- **Comprobación:** Los autovalores de \(A\) son \(-2\) y \(-3\); cuando \(c=2\) o \(c=3\), la salida \(y=cx_1+x_2\) cancela exactamente el modo correspondiente. \(\checkmark\)
 
 </details>
 
@@ -170,10 +154,9 @@ Con \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bm
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Mapa de la pregunta — TE DAN:** Con \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\): coloca el controlador en \(-4\pm j4\), el observado
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Asignación de polos en espacio de estados para controlador (\(A-BK\)), observador (\(A-LC\)) y precompensación de referencia \(N=-1/[C(A-BK)^{-1}B]\).
+- **Mapa de la pregunta — TE DAN:** \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\), polos de controlador en \(-4\pm j4\) y de observador en \(-16,-16\).
+- **Mapa de la pregunta — TE PIDEN:** \(K\), \(L\) y la ganancia de prealimentación \(N\).
 **Controlador.** \((s+4)^2+16=s^2+8s+32\).
 
 \[
@@ -206,7 +189,7 @@ A-BK &= \begin{bmatrix}0&1\\-32&-8\end{bmatrix}, \qquad
 C(-A+BK)^{-1}B &= \frac{1}{32} \implies N=32
 \end{aligned}
 \]
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** Los autovalores de \(A-BK\) son \(-4\pm j4\) y los de \(A-LC\) son \(-16,-16\); además, con \(N=32\) la ganancia DC en lazo cerrado es \(N\cdot \frac{1}{32}=1\). \(\checkmark\)
 
 </details>
 
@@ -217,10 +200,9 @@ Para \(G=\dfrac{1}{s+1}\), diseña \(T_d=\dfrac{16}{s^2+4s+16}\) con uno y con d
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Mapa de la pregunta — TE DAN:** Para \(G=\dfrac{1}{s+1}\), diseña \(T_d=\dfrac{16}{s^2+4s+16}\) con uno y con dos parámetros. Compara el numerador.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Regla aplicada y por qué (teoría):** Diseño algebraico por asignación polinomial (ecuación diofántica \(AP+BQ=D\)) en arquitecturas de uno y dos grados de libertad.
+- **Mapa de la pregunta — TE DAN:** \(G=\dfrac{1}{s+1}\) y modelo deseado \(T_d=\dfrac{16}{s^2+4s+16}\).
+- **Mapa de la pregunta — TE PIDEN:** El diseño con uno y dos parámetros, comparando el numerador resultante.
 **Un parámetro.** Se resuelve \(AP+BQ=D\) con \(P=s\). Para \(A=s+1\), \(B=1\), \(D=s^2+4s+16\):
 
 \[
@@ -242,7 +224,7 @@ T &= \frac{16}{s^2+4s+16}
 \]
 
 Sin cero en el numerador: la respuesta es la del modelo deseado. El integrador en \(P\) mantiene error cero ante escalón y rechazo de perturbaciones.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** En ambos casos \(T(0)=1\) (error nulo ante escalón) y el polinomio característico es \(s^2+4s+16\). \(\checkmark\)
 
 </details>
 
@@ -250,9 +232,9 @@ Sin cero en el numerador: la respuesta es la del modelo deseado. El integrador e
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 27](/curso/control-2/10) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 19](/curso/control-1/19) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 29](/curso/control-1/20).
+Continúa ahora con el curso siguiente: [Control 2 — Módulo 0](/curso/control-2/0).
 

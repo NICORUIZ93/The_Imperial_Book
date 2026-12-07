@@ -72,9 +72,9 @@ En el circuito de la figura (\(12\,\text{V}\), \(6\,\Omega\), \(3\,\Omega\), \(2
 - **Mapa de la pregunta:** **TE DAN:** En el circuito de la figura (\(12\,\text{V}\), \(6\,\Omega\), \(3\,\Omega\), \(2\,\text{A}\)), **TE PIDEN:** halla \(V_x\) sumando el aporte de cada fuente independiente por separado.
 - **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
-- **Paso 2 · Planteamiento:** 1.
-- **Paso 3 · Despeje y cálculo:** Solo \(12\,\text{V}\) (\(2\,\text{A}\) abierto): divisor \(V_{x1} = 12\cdot\frac{3}{6+3} = 4\,\text{V}\).
-- **Paso 4 · Resultado final:** 2. Solo \(2\,\text{A}\) (\(12\,\text{V}\) corto): \(6\parallel 3 = 2\,\Omega \implies V_{x2} = 2\,\text{A}\cdot 2\,\Omega = 4\,\text{V}\).\nTotal: \(V_x = 4 + 4 = \mathbf{8\,\text{V}}\).
+- **Paso 2 · Planteamiento:** Apagar una fuente independiente a la vez (\(I_s \to\) abierto; \(V_s \to\) corto) y sumar las respuestas.
+- **Paso 3 · Despeje y cálculo:** Solo \(12\,\text{V}\) (\(2\,\text{A}\) abierto): divisor \(V_{x1} = 12\cdot\frac{3}{6+3} = 4\,\text{V}\). Solo \(2\,\text{A}\) (\(12\,\text{V}\) corto): \(6\parallel 3 = 2\,\Omega \implies V_{x2} = 2\,\text{A}\cdot 2\,\Omega = 4\,\text{V}\).
+- **Paso 4 · Resultado final:** Total: \(V_x = 4 + 4 = \mathbf{8\,\text{V}}\).
 - **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
@@ -190,14 +190,15 @@ Convierte \(I_s = 5\,\text{A} \parallel 4\,\Omega\) a voltaje, ponlo en serie co
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Regla aplicada y por qué (teoría):** Por transformación de fuentes, una fuente de corriente \(I_s\) en paralelo con \(R\) es equivalente en sus terminales externos a una fuente de voltaje \(V_s = I_s R\) en serie con la misma \(R\), y viceversa.
 - **Mapa de la pregunta — TE DAN:** Convierte \(I_s = 5\,\text{A} \parallel 4\,\Omega\) a voltaje, ponlo en serie con \(6\,\Omega\) y reconviértelo a corriente en paralelo.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Desarrollo paso a paso:**
 1. \(5\cdot 4 = 20\,\text{V}\) en serie con \(4\,\Omega\).
 2. Serie con \(6\,\Omega \to 20\,\text{V}\) en serie con \(10\,\Omega\).
 3. Reconvertido: \(20/10 = \mathbf{2\,\text{A} \parallel 10\,\Omega}\).
-- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
+- **Comprobación:** Verifica que el voltaje en circuito abierto (\(V_{\text{oc}} = 2\,\text{A} \cdot 10\,\Omega = 20\,\text{V}\)) y la resistencia vista (\(10\,\Omega\)) coincidan en ambas representaciones.
 
 </details>
 

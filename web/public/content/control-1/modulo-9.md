@@ -8,17 +8,7 @@ Un sistema de tercer orden no siempre necesita análisis de tercer orden. Aquí 
 Agregaste un compensador que introduce un cero cerca del origen o un tercer polo en \(s = -15\) frente a tus polos dominantes en \(-1 \pm j2\). ¿Cuál de los dos elementos puede disparar el sobreimpulso aunque \(\zeta\) no haya cambiado?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Polos dominantes, polos adicionales y ceros**.
-
-**Ficha conceptual (las 5 preguntas clave para Polos dominantes, polos adicionales y ceros):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+Un sistema de orden superior puede aproximarse por un segundo orden dominante cuando los polos adicionales están al menos 5 veces más lejos del eje imaginario que los polos dominantes. Sin embargo, un polo adicional cercano frena la respuesta y reduce el sobreimpulso, mientras que un cero cercano al origen puede incrementar fuertemente el sobreimpulso (o provocar respuesta inversa si está en el semiplano derecho).
 
 
 ### Tema 1: Polos dominantes
@@ -61,7 +51,7 @@ El factor 10 sale de evaluar el polo adicional en \(s=0\): \((0+10)=10\). La gan
 - **Mapa de la pregunta:** **TE DAN:** ¿Se puede aproximar \(G(s)=\dfrac{20}{(s+2)(s^2+4s+20)}\) por su segundo orden? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** Los polos del segundo orden tienen parte real \(-2\), igual que el polo adicional. La relación es 1: el polo adicional no es despreciable. La aproximación fallaría.
-- **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
+- **Comprobación:** La relación \(|\operatorname{Re}(s_{\text{adic}})| / |\operatorname{Re}(s_{\text{dom}})| = 2/2 = 1 < 5\), por lo que el término \(e^{-2t}\) del polo real decae al mismo ritmo que la envolvente oscilatoria. \(\checkmark\)
 
 </details>
 
@@ -73,12 +63,17 @@ Aproxima \(G(s)=\dfrac{50}{(s+20)(s^2+2s+50)}\) y calcula \(M_p\) del modelo red
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Aproxima \(G(s)=\dfrac{50}{(s+20)(s^2+2s+50)}\) y calcula \(M_p\) del modelo reducido. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
-- **Paso 1 · Planteamiento:** Relación \(20/1=20\): se desprecia el polo de \(-20\).
-- **Paso 2 · Despeje y cálculo:** \[
-- **Paso 3 · Despeje y cálculo:** \begin{aligned}
-- **Paso 4 · Resultado final:** G(s) &\approx \frac{50}{20(s^2+2s+50)} = \frac{2.5}{s^2+2s+50} \\ \omega_n &= \sqrt{50}=7.071, \qquad \zeta=\frac{2}{2(7.071)}=0.141 \\ M_p &= e^{-\pi(0.141)/\sqrt{0.98}} = e^{-0.447}=0.639=63.9\% \end{aligned} \]
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Regla aplicada y por qué (teoría):** Criterio de polo dominante (\(|\operatorname{Re}(s_{\text{adic}})| / |\operatorname{Re}(s_{\text{dom}})| \ge 5\)) conservando la ganancia de continua \(G(0)\), seguido de la fórmula de \(M_p\).
+- **Paso 1 · Planteamiento:** Relación \(20/1=20 \ge 5\): se desprecia el polo de \(-20\) evaluando \((s+20)|_{s=0}=20\).
+- **Paso 2 · Cálculo:**
+\[
+\begin{aligned}
+G(s) &\approx \frac{50}{20(s^2+2s+50)} = \frac{2.5}{s^2+2s+50} \\
+\omega_n &= \sqrt{50}=7.071, \qquad \zeta=\frac{2}{2(7.071)}=0.141 \\
+M_p &= e^{-\pi(0.141)/\sqrt{0.98}} = e^{-0.447}=0.639=63.9\%
+\end{aligned}
+\]
+- **Comprobación:** La ganancia DC original es \(G(0)=50/(20\cdot 50)=0.05\), y la del modelo reducido es \(2.5/50=0.05\). \(\checkmark\)
 
 </details>
 
@@ -92,7 +87,7 @@ Un polo adicional en \(-p\) agrega una exponencial rápida y **reduce** el sobre
 
 Para \(G_2\): \(\zeta=0.1\), \(M_p=e^{-\pi(0.1)/\sqrt{0.99}}=e^{-0.3157}=72.9\%\).
 
-Para \(G_3\), el polo en \(-10\) reduce el sobrepico real a aproximadamente \(48\%\). No se calcula con la fórmula de segundo orden: se simula o se obtiene la respuesta completa.
+Para \(G_3\), el polo en \(-10\) reduce el sobrepico real a aproximadamente \(49\%\). No se calcula con la fórmula de segundo orden: se simula o se obtiene la respuesta completa.
 
 #### Ejercicio 3 (Nivel 2 · Aplicación)
 
@@ -105,7 +100,7 @@ Para \(G_3\), el polo en \(-10\) reduce el sobrepico real a aproximadamente \(48
 - **Regla aplicada y por qué (teoría):** La dinámica de un sistema LTI está gobernada por los polos de su función de transferencia en lazo cerrado: la parte real \(-\sigma\) fija la rapidez de decaimiento (\(t_s \approx 4/\sigma\)) y la parte imaginaria \(\omega_d\) fija la oscilación. Todos los polos deben tener \(\operatorname{Re}(s) < 0\) para estabilidad.
 - **Paso 1 · Planteamiento:** Al acercarse a los polos dominantes, el polo adicional pesa más y reduce aún más el sobrepico, pero también hace más lenta la respuesta.
 - **Paso 2 · Despeje y cálculo:** Ya no se puede aproximar por segundo orden.
-- **Comprobación:** Comprueba que los coeficientes del polinomio característico sean positivos y que los polos queden en el semiplano izquierdo.
+- **Comprobación:** Todos los polos siguen en el semiplano izquierdo, pero el polo en \(-2\) ya tiene magnitud comparable a la de los polos dominantes y atenúa la componente derivativa/oscilatoria.
 
 </details>
 
@@ -145,10 +140,10 @@ Ese cero no se puede cancelar con un polo inestable sin perder estabilidad inter
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** ¿Qué cero produce subrespuesta inicial: \(s+2\) o \(s-2\)? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** La manipulación algebraica y trigonométrica exige respetar la prioridad de operaciones, las leyes de exponentes/logaritmos y las identidades en el círculo unitario (\(\operatorname{sen}^2\theta + \cos^2\theta = 1\)), cuidando el cuadrante al pasar a forma polar.
-- **Paso 1 · Planteamiento:** El cero \(s-2\) está en el semiplano derecho (\(s=+2\)): es de fase no mínima y produce subrespuesta inicial.
-- **Paso 2 · Despeje y cálculo:** El cero \(s+2\), en el semiplano izquierdo, adelanta sin invertir el sentido inicial.
-- **Comprobación:** Sustituye el valor obtenido en la expresión o ecuación original para confirmar la igualdad numérica.
+- **Regla aplicada y por qué (teoría):** Efecto de un cero de fase no mínima (ubicado en el semiplano derecho, \(\operatorname{Re}(s)>0\)) en la respuesta inicial al escalón.
+- **Paso 1 · Planteamiento:** El cero \(s-2\) está en el semiplano derecho (\(s=+2\)): es de fase no mínima y produce subrespuesta inicial (respuesta inversa).
+- **Paso 2 · Comparación:** El cero \(s+2\), en el semiplano izquierdo (\(s=-2\)), adelanta la respuesta sin invertir el sentido inicial.
+- **Comprobación:** Por el teorema del valor inicial, si \(G(s)=\frac{s-2}{(s+1)(s+4)}\), la pendiente inicial del escalón es \(\dot y(0^+)=\lim_{s\to\infty} s^2 G(s)/s = 1\)? No: para \(\frac{-s+2}{2(s+1)(s+4)}\) (con \(G(0)>0\)), \(\dot y(0^+)<0\), confirmando el arranque inverso.
 
 </details>
 
@@ -159,12 +154,11 @@ Un sistema tiene \(G(s)=\dfrac{10(s+5)}{(s+1)(s+10)}\). Identifica polos, ceros 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Identificación de polos y ceros, criterio de polo dominante y análisis del residuo cuando existe un cero cercano.
 - **Mapa de la pregunta — TE DAN:** Un sistema tiene \(G(s)=\dfrac{10(s+5)}{(s+1)(s+10)}\). Identifica polos, ceros y decide si el polo de \(-10\) es dominante.
-- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
-- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
+- **Mapa de la pregunta — TE PIDEN:** Los polos, ceros y el análisis de dominancia.
 Polos en \(-1\) y \(-10\); cero en \(-5\). El polo dominante es \(-1\). El polo de \(-10\) está 10 veces más a la izquierda: es no dominante para la dinámica lenta, pero el cero de \(-5\) está entre ambos y sí modifica la respuesta. La aproximación por primer orden con el polo \(-1\) es válida solo en régimen muy lento.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** En fracciones parciales para escalón unitario, \(Y(s)=\frac{10(s+5)}{s(s+1)(s+10)} = \frac{5}{s} - \frac{40/9}{s+1} - \frac{5/9}{s+10}\): el residuo de \(-10\) es \(8\) veces menor y decae \(10\) veces más rápido. \(\checkmark\)
 
 </details>
 
@@ -172,8 +166,8 @@ Polos en \(-1\) y \(-10\); cero en \(-5\). El polo dominante es \(-1\). El polo 
 
 #### Verificación autónoma (rutas de retorno)
 1. **Explicas con tus propias palabras el mecanismo o regla principal sin mirar el texto.** — *Si fallas:* relee el Tema 1 desde el principio.
-2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 12](/curso/control-1/12) para asegurar los requisitos previos.
+2. **Reproduces el ejemplo o código principal desde cero y verificas la salida esperada.** — *Si fallas:* revisa [Módulo 8](/curso/control-1/8) para asegurar los requisitos previos.
 3. **Resuelves los ejercicios propuestos antes de abrir la solución.** — *Si fallas:* repite el ejemplo paso a paso cambiando los datos de entrada.
 
 #### Puente a la siguiente unidad
-Continúa ahora con el [Módulo 14](/curso/control-1/14).
+Continúa ahora con el [Módulo 10](/curso/control-1/10).

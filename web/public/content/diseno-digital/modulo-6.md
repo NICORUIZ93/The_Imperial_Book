@@ -48,10 +48,10 @@ Resuelve el caso planteado en *Práctica guiada* para **Arquitectura de FPGAs: L
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Arquitectura de FPGAs: LUTs, Flip-Flops y BRAM**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Principio físico o teorema del módulo respetando unidades del SI.
-- **Desarrollo paso a paso:** \(2^4 = 16\) bits configurables.
-- **Comprobación:** Comprueba signos, unidades y orden de magnitud del resultado.
+- **Mapa de la pregunta:** **TE DAN:** Una *Look-Up Table* (LUT) de \(k = 4\) entradas dentro de un CLB de FPGA. **TE PIDEN:** Determinar cuántos bits de memoria de configuración (filas de tabla de verdad) requiere.
+- **Regla aplicada y por qué:** Una LUT de \(k\) entradas implementa cualquier función booleana de \(k\) variables almacenando la columna de salida completa de su tabla de verdad en una pequeña memoria SRAM de \(2^k\) bits.
+- **Desarrollo paso a paso:** Para \(k = 4\) entradas existen \(2^4 = \mathbf{16}\) combinaciones de entrada, por lo que la LUT almacena **16 bits** configurables.
+- **Comprobación:** Una LUT de 4 entradas puede implementar \(2^{16} = 65\,536\) funciones booleanas distintas de 4 variables, usando las 4 entradas como selector de un MUX 16:1 sobre esos 16 bits.
 
 </details>
 

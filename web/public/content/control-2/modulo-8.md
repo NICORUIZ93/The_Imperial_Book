@@ -8,20 +8,7 @@ Si aumentas el peso \(R\) manteniendo fijo \(Q\), ¿qué ocurre con la respuesta
 #### Marco teórico y modelo mental
 En vez de adivinar polos a mano, **LQR** encuentra la ganancia óptima \(K = R^{-1}B^T P\) que equilibra el error de estado (penalizado por \(Q\)) frente al gasto de energía/actuador (penalizado por \(R\)).
 
-**Ficha conceptual (las 5 preguntas clave para Control Óptimo Cuadrático (LQR)):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
-| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
-| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
-| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
-| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
-
-
 ### Tema 1: Control Óptimo Cuadrático (LQR) · Experto · 2,5 h
-
-En vez de adivinar polos a mano, **LQR** encuentra la ganancia óptima \(K = R^{-1}B^T P\) que equilibra el error de estado (penalizado por \(Q\)) frente al gasto de energía/actuador (penalizado por \(R\)).
 
 #### Procedimiento y ejemplo resuelto paso a paso
 
@@ -48,10 +35,9 @@ Resuelve el caso planteado en *Práctica guiada* para **Control Óptimo Cuadrát
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Control Óptimo Cuadrático (LQR)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
-- **Desarrollo paso a paso:** Margen de fase de al menos \(60^\circ\) y margen de ganancia infinito hacia arriba.
-- **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
+- **Regla aplicada y por qué:** Propiedad de optimalidad del regulador LQR en el dominio de la frecuencia (desigualdad de Kalman).
+- **Desarrollo paso a paso:** Margen de fase de al menos \(60^\circ\), margen de ganancia infinito hacia arriba y reducción de ganancia de hasta \(-6\,\text{dB}\) (\(1/2\)) sin perder estabilidad.
+- **Comprobación:** El diagrama de Nyquist de \(K(sI-A)^{-1}B\) nunca entra en el círculo unitario centrado en \(-1+j0\). \(\checkmark\)
 
 </details>
 

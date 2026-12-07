@@ -3,7 +3,7 @@
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
 > - **Prerrequisitos declarados:** `senales-sistemas` (dueño de Laplace), `algebra-lineal` (matrices y autovalores para espacio de estados) y `circuitos-electronica` (op-amps).
 > - **Resultado verificable:** Modelar plantas, evaluar estabilidad (Routh, Lugar de Raíces, Bode, Nyquist), sintonizar PID/compensadores y diseñar en espacio de estados.
-> - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña Laplace (`senales-sistemas` M5–M8), complejos (`matematicas-base` M15/M19) ni álgebra matricial (`algebra-lineal`). Las evaluaciones y parciales van al final como anexos (M27–M29).
+> - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña Laplace (`senales-sistemas` M5–M8), complejos (`matematicas-base` M15/M19) ni álgebra matricial (`algebra-lineal`). Las evaluaciones y parciales van al final como anexos (M19–M20).
 
 Este curso empieza en cero y termina en el nivel de Ogata: cada fórmula se deduce antes de usarse. Aquí tienes el mapa, el método de estudio y el plan para llegar al examen.
 
@@ -13,17 +13,7 @@ Este curso empieza en cero y termina en el nivel de Ogata: cada fórmula se dedu
 Tienes un motor de corriente continua cuya velocidad cae cada vez que aplicas una carga mecánica. ¿Por qué medir solo la entrada no basta para mantener la velocidad constante, y qué bloque matemático necesitas construir antes de diseñar un compensador?
 
 #### Marco teórico y modelo mental
-Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Cómo estudiar Control 1**.
-
-**Ficha conceptual (las 5 preguntas clave para Cómo estudiar Control 1):**
-
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
-| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
-| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
-| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
-| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador.
 
 
 ### Repaso previo por enlace (Fuente Única de Verdad)
@@ -37,18 +27,18 @@ El curso está ordenado por dependencia matemática, no por capítulos del libro
 
 | Bloque | Módulos | Qué resuelves |
 |---|---|---|
-| Fundamentos | 1–4 | Complejos, Laplace, antitransformada y \(G(s)\) |
-| Modelado | 5–10 | Bloques, circuitos, sistemas físicos, linealización y estados |
-| Dinámica | 11–14 | Primer orden, segundo orden, polos dominantes y error |
-| Estabilidad y diseño | 15–20 | Routh, plano \(s\), lugar de raíces, PID, compensadores y Bode |
-| Examen | 21–22 | Parciales y simulacro con formulario |
-| Avanzado | 23–29 | Nyquist, compensación en frecuencia, estado, observadores, diseño algebraico e IoT |
+| Fundamentos y bloques | 1–3 | Ecuaciones diferenciales, \(G(s)\), álgebra de bloques y regla de Mason |
+| Modelado físico | 4–6 | Circuitos/op-amps, sistemas mecánicos/térmicos/hidráulicos y linealización |
+| Respuesta temporal y error | 7–10 | Primer y segundo orden, polos dominantes y error en estado estacionario |
+| Estabilidad y diseño clásico | 11–15 | Routh-Hurwitz, plano \(s\), lugar de raíces, PID y compensadores |
+| Respuesta en frecuencia | 16–18 | Diagramas de Bode, criterio de Nyquist y compensación en frecuencia |
+| Evaluación | 19–20 | Parciales resueltos y simulacro de examen final |
+
+*Nota:* El modelado en espacio de estados, observadores, LQR y control digital se desarrollan en `control-2`.
 
 **Por qué este orden.** No se puede analizar estabilidad sin polos, ni calcular polos sin resolver \(s^2+bs+c=0\), ni obtener \(G(s)\) sin Laplace. Cada módulo usa solo lo anterior.
 
 ### Tema 2: Cómo está armado cada módulo
-
-**Fundamento teórico:** En **Cómo está armado cada módulo**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
 
 Cada tema sigue tres pasos:
 
@@ -66,12 +56,12 @@ Cada tema sigue tres pasos:
 
 | Semana | Módulos | Meta |
 |---|---|---|
-| 1 | 1–4 | Transformar, antitransformar y obtener \(G(s)\) sin errores |
-| 2 | 5–8 | Reducir bloques y modelar circuitos y sistemas físicos |
-| 3 | 9–12 | Linealizar y leer \(K\), \(\tau\), \(\zeta\), \(M_p\), \(t_s\) |
-| 4 | 13–17 | Error, Routh, plano \(s\) y lugar de raíces |
-| 5 | 18–20 | P/I/D, compensadores y Bode |
-| 6 | 21–22 | Parciales cronometrados y formulario propio |
+| 1 | 1–3 | Obtener \(G(s)\), reducir bloques y aplicar la regla de Mason |
+| 2 | 4–6 | Modelar circuitos, sistemas físicos y linealizar alrededor de un equilibrio |
+| 3 | 7–10 | Leer \(\tau\), \(\zeta\), \(\omega_n\), \(M_p\), \(t_s\) y calcular error estacionario |
+| 4 | 11–15 | Aplicar Routh-Hurwitz, lugar de raíces, PID y compensadores |
+| 5 | 16–18 | Trazar Bode, evaluar Nyquist y compensar en frecuencia |
+| 6 | 19–20 | Resolver parciales cronometrados y simulacro final |
 
 **Los cuatro errores que más cuestan en el Parcial 1:**
 
@@ -108,7 +98,7 @@ Librerías útiles: `python3 -m pip install numpy scipy control sympy matplotlib
 - **Paso 1 · Planteamiento:** La función de transferencia contiene la dinámica del sistema (polos y ceros).
 - **Paso 2 · Despeje y cálculo:** La salida es \(Y(s)=G(s)U(s)\): sin \(G(s)\) no hay relación entre entrada y salida.
 - **Paso 3 · Despeje y cálculo:** Conocer solo la ganancia de continua no alcanza, porque no dice cómo llega el sistema a ese valor.
-- **Comprobación:** Comprueba que los coeficientes del polinomio característico sean positivos y que los polos queden en el semiplano izquierdo.
+- **Comprobación:** Sin \(G(s)\) solo podrías estimar valores finales estáticos en casos simples, pero nunca la trayectoria temporal ni si el sistema oscila o es inestable.
 
 </details>
 
@@ -120,12 +110,15 @@ Un compañero memorizó \(M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\) pero no sabe qué
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Un compañero memorizó \(M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\) pero no sabe qué es \(\zeta\). **TE PIDEN:** ¿Qué debería estudiar primero y por qué?
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** La fórmula de sobrepico \(M_p = e^{-\pi\zeta/\sqrt{1-\zeta^2}}\) solo aplica a la forma estándar de segundo orden \(\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}\) sin ceros finitos.
 - **Paso 1 · Planteamiento:** Debe estudiar la forma estándar de segundo orden:
-- **Paso 2 · Despeje y cálculo:** \[
-- **Paso 3 · Despeje y cálculo:** \begin{aligned}
-- **Paso 4 · Resultado final:** G(s) &= \frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2} \end{aligned} \] \(\zeta\) es el amortiguamiento y sale de comparar el denominador real con la forma estándar. Sin ese paso, la fórmula de \(M_p\) es un símbolo sin significado y no se puede aplicar a un denominador que no esté normalizado.
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+\[
+\begin{aligned}
+G(s) &= \frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}
+\end{aligned}
+\]
+- **Paso 2 · Interpretación:** \(\zeta\) es el factor de amortiguamiento y sale de comparar el denominador real con la forma estándar. Sin ese paso, la fórmula de \(M_p\) es un símbolo sin significado y no se puede aplicar a un denominador que no esté normalizado.
+- **Comprobación:** Verifica que para \(0<\zeta<1\) los polos sean complejos conjugados en el semiplano izquierdo y \(0<M_p<1\).
 
 </details>
 
