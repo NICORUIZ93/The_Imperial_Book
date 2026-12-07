@@ -123,12 +123,12 @@ Reduce la red mixta desde la derecha: \(2\,\Omega\) en serie con \(4\,\Omega\), 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Reduce la red mixta desde la derecha: \(2\,\Omega\) en serie con \(4\,\Omega\), en paralelo con \(12\,\Omega\), y todo en serie con \(4\,\Omega\). **TE PIDEN:** Halla \(R_{\text{eq}}\) e \(I_{\text{total}}\).
-- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
+- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** 1.
 - **Paso 3 · Despeje y cálculo:** Serie derecha: \(2+4 = 6\,\Omega\).
 - **Paso 4 · Resultado final:** 2. Paralelo: \(12\parallel 6 = \frac{72}{18} = 4\,\Omega\). 3. Serie izquierda: \(R_{\text{eq}} = 4 + 4 = \mathbf{8\,\Omega}\). 4. \(I_{\text{total}} = 18/8 = \mathbf{2.25\,\text{A}}\).
-- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
+- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 

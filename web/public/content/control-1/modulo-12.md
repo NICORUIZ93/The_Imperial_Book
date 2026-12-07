@@ -94,12 +94,12 @@ Polos en \(-2\pm j3\). Halla \(\omega_n\), \(\zeta\), \(M_p\), \(t_s\), \(t_p\).
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Polos en \(-2\pm j3\). **TE PIDEN:** Halla \(\omega_n\), \(\zeta\), \(M_p\), \(t_s\), \(t_p\).
-- **Regla aplicada y por qué (teoría):** Con realimentación negativa, el Op-Amp ideal cumple dos reglas físicas: no entra corriente por sus entradas (\(i_+ = i_- = 0\)) y las iguala en tensión (\(v_+ = v_-\), cortocircuito virtual). En Op-Amp reales se añaden límites de rieles (\(\pm V_{CC}\)), ancho de banda (\(f_c = \text{GBWP}/|A_v|\)) y Slew Rate.
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Paso 1 · Planteamiento:** \[
 - **Paso 2 · Despeje y cálculo:** \begin{aligned}
 - **Paso 3 · Despeje y cálculo:** \omega_n &= \sqrt{2^2+3^2} = \sqrt{13} = 3.606 \\
 - **Paso 4 · Resultado final:** \zeta &= \frac{2}{3.606} = 0.5547 \\ M_p &= e^{-\pi(0.5547)/\sqrt{1-0.3077}} = e^{-2.094} = 0.1233 = 12.33\% \\ t_s &\approx \frac{4}{2} = 2\,\text{s}, \qquad t_p = \frac{\pi}{3} = 1.047\,\text{s} \end{aligned} \]
-- **Comprobación:** Comprueba \(|V_o| < V_{\text{sat}}\) (sin recorte contra rieles) y la LKC en el nodo inversor.
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

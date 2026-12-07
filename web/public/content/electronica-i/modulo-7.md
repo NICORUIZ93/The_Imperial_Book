@@ -146,11 +146,11 @@ Para el ejercicio 1 (\(V_{CC} = 12\,\text{V}, R_C = 2.2\,\text{k}\Omega, R_E = 0
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Para el ejercicio 1 (\(V_{CC} = 12\,\text{V}, R_C = 2.2\,\text{k}\Omega, R_E = 0\)), **TE PIDEN:** halla los extremos de la recta de carga.
-- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** Corte: \(\mathbf{(12\,\text{V}, 0\,\text{mA})}\).
 - **Paso 3 · Despeje y cálculo:** Saturación: \(\mathbf{(0\,\text{V}, 5.45\,\text{mA})}\).
-- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
+- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -164,11 +164,11 @@ En la figura (\(V_{CC} = 18\,\text{V}, R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\tex
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** En la figura (\(V_{CC} = 18\,\text{V}, R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\text{k}\Omega, R_C = 3.3\,\text{k}\Omega, R_E = 1\,\text{k}\Omega, \beta = 120\)), **TE PIDEN:** halla \(I_{CQ}\) y \(V_{CEQ}\).
-- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
 - **Paso 1 · Lectura por colores del diagrama:** Identifica la fuente/entrada (**verde**), los elementos reactivos o semiconductores (**naranja**), los nodos de conexión (**azul**), las mallas o resistencias de paso (**morado**) y la carga o salida (**rojo**).
 - **Paso 2 · Planteamiento:** \(V_{\text{th}} = 18\frac{8.2}{47.2} = 3.127\,\text{V}\), \(R_{\text{th}} = 39\parallel 8.2 = 6.775\,\text{k}\Omega\).
 - **Paso 3 · Despeje y cálculo:** \(I_B = \frac{3.127 - 0.7}{6.775\,\text{k} + 121(1\,\text{k})} = 19.0\,\mu\text{A} \implies I_C = \mathbf{2.28\,\text{mA}},\; V_{CEQ} \approx 18 - 2.28(4.3) = \mathbf{8.20\,\text{V}}\).
-- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
+- **Comprobación:** Verifica que con la carga reconectada el divisor \(V_{\text{th}} R_L / (R_{\text{th}} + R_L)\) coincida con el análisis directo.
 
 </details>
 
