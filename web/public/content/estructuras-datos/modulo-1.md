@@ -51,9 +51,9 @@ Resuelve el caso de *Práctica guiada* sobre **Análisis asintótico: Notación 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Análisis asintótico: Notación Big-O (Tiempo y Espacio)** justificando cada paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** La Infraestructura como Código (IaC) mantiene un archivo de estado (`state`) para calcular el *diff* declarativo (`plan` → `apply`), garantizando idempotencia: ejecutar el mismo código múltiples veces converge al mismo estado sin duplicar recursos.
+- **Regla aplicada y por qué (teoría):** El diseño de algoritmos elige la estructura de datos según las operaciones dominantes (tablas hash \(O(1)\) promedio en búsqueda, árboles balanceados \(O(\log n)\) en orden, BFS/DFS \(O(V+E)\) en grafos) cuidando casos base y memoria.
 - **Paso 1 · Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Porque al tender \(n\to\infty\), las constantes no cambian la tasa lineal de crecimiento.
-- **Comprobación:** Ejecuta `terraform plan` tras aplicar y confirma `No changes. Infrastructure is up-to-date`.
+- **Comprobación:** Verifica la complejidad temporal y espacial obtenida y prueba con entradas límite (vacío, 1 elemento, duplicados).
 
 </details>
 

@@ -49,9 +49,9 @@ Resuelve el caso de *Práctica guiada* sobre **Datasheets, RFCs y palabras clave
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Datasheets, RFCs y palabras clave normativas (MUST, SHOULD, MAY)** justificando cada paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** La Infraestructura como Código (IaC) mantiene un archivo de estado (`state`) para calcular el *diff* declarativo (`plan` → `apply`), garantizando idempotencia: ejecutar el mismo código múltiples veces converge al mismo estado sin duplicar recursos.
+- **Regla aplicada y por qué (teoría):** Se descompone el problema de ingles tecnico separando interfaz/entrada, lógica central y validación explícita de casos borde antes de producir la salida.
 - **Paso 1 · Desarrollo paso a paso:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Es un requisito absoluto e innegociable de la especificación.
-- **Comprobación:** Ejecuta `terraform plan` tras aplicar y confirma `No changes. Infrastructure is up-to-date`.
+- **Comprobación:** Ejecuta la solución sobre el caso nominal y al menos un caso borde verificando la salida y ausencia de errores.
 
 </details>
 

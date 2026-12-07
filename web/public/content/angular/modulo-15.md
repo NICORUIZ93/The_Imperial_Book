@@ -427,6 +427,130 @@ En `detalle-entrega.test.ts`, ¿qué función completa ambos huecos `____` de `@
 
 </details>
 
+### Tema 5: Persistencia local en el teléfono, cálculo de rachas y feedback háptico (App de hábitos) · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Persistir el estado reactivo de un servicio Angular (`HabitService` con `signal()`) en el almacenamiento local del dispositivo (`AsyncStorage`) para que los datos sobrevivan al cerrar la app.
+- Implementar el cálculo de **rachas consecutivas** como una función pura independiente de la UI y verificarla con pruebas unitarias rápidas en Node.
+- Encapsular APIs nativas de feedback físico (`expo-haptics`) y soporte de **modo oscuro con contraste** en Tailwind nativo sin acoplar las pantallas al hardware.
+
+**Problema real:** Construyes una app de hábitos con `signal()` en memoria: funciona perfecto mientras está abierta, pero al cerrar y volver a abrir la app en el teléfono todos los hábitos y rachas desaparecen porque nunca se hidrataron ni serializaron en almacenamiento persistente.
+
+**Modelo mental:** Un servicio Angular (`HabitService`) mantiene la **fuente de verdad en memoria** con `signal<Habito[]>([])` para que la UI reaccione al instante, y sincroniza de forma asíncrona con un adaptador de almacenamiento (`StorageService` sobre `@react-native-async-storage/async-storage`): al arrancar la app **hidrata** el signal desde disco (`JSON.parse`), y cada mutación (o un `effect()` tras hidratar) **persiste** (`JSON.stringify`) evitando sobrescribir los datos guardados con el arreglo vacío inicial antes de terminar la lectura asíncrona.
+
+#### Conceptos clave
+- **Hidratación segura (*hydration flag*):** Bandera `cargado` que impide que un `effect()` de autoguardado sobrescriba el almacenamiento con `[]` antes de que `AsyncStorage.getItem()` termine de leer los datos previos.
+- **Función pura de racha:** Función determinista que recibe un arreglo de fechas `YYYY-MM-DD` y la fecha de hoy, devolviendo cuántos días consecutivos lleva activo el hábito (fácil de testear sin emulador).
+- **Feedback háptico (`expo-haptics`):** Vibración sutil y nativa del motor Taptic/vibrador al completar una acción importante, envuelta en un servicio inyectable para poder mockearla en tests.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    A[Inicio de la app] --> B[StorageService.cargar JSON]
+    B --> C[HabitService actualiza signal + cargado = true]
+    C --> D[Usuario marca hábito como hecho]
+    D --> E[HapticsService.exito + recalcular racha]
+    D --> F[effect persiste JSON en AsyncStorage]
+```
+
+1. **Hidratación al arrancar:** `HabitService` lee la clave `'habitos_v1'` desde `AsyncStorage`, parsea el JSON con `try/catch` (protegiéndose de datos corruptos) y recién entonces marca `cargado = true`.
+2. **Cálculo puro de rachas:** Ordenar fechas únicas descendentes y contar días consecutivos desde hoy (o ayer si hoy aún no se marca) permite probar límites (cambio de mes, año o lista vacía) sin abrir Android Studio.
+3. **Toque nativo y modo oscuro:** Al marcar un hábito, `HapticsService` dispara una vibración ligera en paralelo y las clases Tailwind (`bg-stone-50 dark:bg-zinc-950`) garantizan contraste legible en ambos temas.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+```ts
+// src/app/habitos/rachas.ts — lógica pura sin dependencias nativas
+export function calcularRacha(fechasIso: string[], hoyIso: string): number {
+  const unicas = new Set(fechasIso);
+  let cursor = new Date(`${hoyIso}T00:00:00Z`);
+  if (!unicas.has(hoyIso)) {
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+  let racha = 0;
+  while (unicas.has(cursor.toISOString().slice(0, 10))) {
+    racha++;
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+  return racha;
+}
+```
+
+```ts
+// src/app/habitos/habit.service.ts — persistencia con AsyncStorage + Signals + Haptics
+import { Injectable, effect, inject, signal } from '@angular/core';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Haptics from 'expo-haptics';
+
+export interface Habito {
+  id: string;
+  titulo: string;
+  fechasCompletadas: string[];
+}
+
+const STORAGE_KEY = 'habitos_v1';
+
+@Injectable({ providedIn: 'root' })
+export class HabitService {
+  readonly habitos = signal<Habito[]>([]);
+  private cargado = false;
+
+  constructor() {
+    void this.hidratar();
+    effect(() => {
+      const actual = this.habitos();
+      if (!this.cargado) return; // Evita borrar datos antes de hidratar
+      void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(actual));
+    });
+  }
+
+  private async hidratar() {
+    try {
+      const raw = await AsyncStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        this.habitos.set(JSON.parse(raw) as Habito[]);
+      }
+    } catch {
+      this.habitos.set([]);
+    } finally {
+      this.cargado = true;
+    }
+  }
+
+  async marcarHoy(id: string, hoyIso: string) {
+    this.habitos.update(lista =>
+      lista.map(h =>
+        h.id === id && !h.fechasCompletadas.includes(hoyIso)
+          ? { ...h, fechasCompletadas: [...h.fechasCompletadas, hoyIso] }
+          : h
+      )
+    );
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  }
+}
+```
+
+> **Trampa común:** Registrar un `effect()` que llame a `AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(this.habitos()))` **sin** la guarda `if (!this.cargado) return;`: en el primer ciclo tras abrir la app, `habitos()` aún vale `[]` y el `effect` borraría los hábitos guardados del usuario antes de que termine `getItem()`.
+
+#### Ejercicio verificable 5
+
+En `HabitService`, ¿qué ocurre si eliminas `if (!this.cargado) return;` dentro del `effect()` cuando el usuario abre la app por segunda vez con 3 hábitos guardados?
+
+**Respuesta esperada:** El `effect()` se ejecuta con el valor inicial `[]` antes de que `await AsyncStorage.getItem(STORAGE_KEY)` resuelva, sobrescribiendo la clave `'habitos_v1'` con un arreglo vacío y perdiendo los 3 hábitos previos.
+
+</details>
+
 #### Práctica guiada (predice antes de ejecutar)
 Antes de abrir la respuesta o correr el comando/código de **Qué renderiza Angular Native y por qué no es un WebView**, escribe en 2 líneas qué resultado exacto esperas obtener y qué cambiaría si alteras el parámetro principal del ejemplo.
 
@@ -449,47 +573,44 @@ En una plantilla `@for (item of items; track $index)` eliminas el primer element
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **este módulo** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador.
+En una pantalla de Angular Native con `@ng-native/components`, un desarrollador escribe `<div class="p-4"><button (click)="guardar()">Guardar</button></div>` y la app falla al compilar. Corrige la plantilla usando las primitivas nativas y el evento táctil correcto.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **este módulo** desde cero en tu carpeta viva, modifica uno de los datos de entrada y comprueba el nuevo resultado en consola o navegador. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** La Infraestructura como Código (IaC) mantiene un archivo de estado (`state`) para calcular el *diff* declarativo (`plan` → `apply`), garantizando idempotencia: ejecutar el mismo código múltiples veces converge al mismo estado sin duplicar recursos.
-- **Paso 1 · Desarrollo paso a paso:** 1. Verifica tu carpeta actual con `pwd` y confirma que estás dentro de tu carpeta viva del curso.
-2. Ejecuta el ejemplo base sin errores y cambia un valor concreto (por ejemplo, un texto, número o estado inicial).
-3. Vuelve a ejecutar y verifica que la salida o la vista previa refleja exactamente el cambio esperado.
-- **Comprobación:** Ejecuta `terraform plan` tras aplicar y confirma `No changes. Infrastructure is up-to-date`.
+- **Mapa de la pregunta:** **TE DAN:** Plantilla web inválida (`<div>`, `<button>`, `(click)`) dentro de un proyecto Angular Native. **TE PIDEN:** Reescribirla con primitivas y eventos nativos válidos.
+- **Regla aplicada y por qué (teoría):** Angular Native no usa DOM ni WebView; su renderer traduce componentes directamente a vistas nativas mediante `@ng-native/components` (`View`, `Text`, `Pressable`) y eventos nativos como `(press)`.
+- **Paso 1 · Reemplazar contenedores y botones:** Cambia `<div>` por `<view>` y `<button>` por `<pressable>` (importando `View`, `Text`, `Pressable` en `imports` del componente standalone).
+- **Paso 2 · Envolver texto y cambiar evento:** Todo texto visible en nativo debe ir dentro de `<text>Guardar</text>`, y `(click)` se reemplaza por `(press)="guardar()"`.
+- **Comprobación:** Ejecuta `npx expo start` en emulador Android/iOS y verifica que el botón responde al toque sin errores de compilación.
 
 </details>
 
 #### Ejercicio 2 (Nivel 2 · Intermedio)
-Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **este módulo** para evitar fallos silenciosos.
+Implementa el guardado persistente en `HabitService` con `AsyncStorage` y un `effect()` de Signals asegurando que, al abrir la app tras cerrarla, no se pierdan los hábitos previos ni falle si el JSON guardado está corrupto.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **este módulo** para evitar fallos silenciosos. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** La Infraestructura como Código (IaC) mantiene un archivo de estado (`state`) para calcular el *diff* declarativo (`plan` → `apply`), garantizando idempotencia: ejecutar el mismo código múltiples veces converge al mismo estado sin duplicar recursos.
-- **Paso 1 · Desarrollo paso a paso:** 1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
-2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
-3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
-- **Comprobación:** Ejecuta `terraform plan` tras aplicar y confirma `No changes. Infrastructure is up-to-date`.
+- **Mapa de la pregunta:** **TE DAN:** Servicio Angular `HabitService` con `habitos = signal<Habito[]>([])` que debe persistir en `'habitos_v1'`. **TE PIDEN:** Hidratar al inicio sin sobrescribir datos y manejar JSON inválido.
+- **Regla aplicada y por qué (teoría):** `AsyncStorage.getItem()` es asíncrono; si el `effect()` guarda antes de terminar la lectura inicial, sobreescribirá el disco con `[]`. Además, `JSON.parse()` debe ir en `try/catch` para recuperarse de almacenamiento corrupto.
+- **Paso 1 · Hidratación segura:** Declara `private cargado = false;`, lee `AsyncStorage.getItem('habitos_v1')` dentro de `try/catch`, actualiza `habitos.set(...)` y pon `this.cargado = true` en `finally`.
+- **Paso 2 · Guarda en el `effect()`:** Dentro del `effect()`, lee `const actual = this.habitos();`, retorna temprano `if (!this.cargado) return;` y luego llama a `AsyncStorage.setItem(...)`.
+- **Comprobación:** Agrega un hábito, cierra completamente la app en el emulador, vuelve a abrirla y confirma que el hábito sigue listado.
 
 </details>
 
 #### Ejercicio 3 (Nivel 3 · Aplicación)
-Extiende la solución de **este módulo** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos.
+Escribe la función pura `calcularRacha(fechasIso, hoyIso)` y una prueba unitaria que valide: 1) racha de 3 días seguidos terminando hoy, y 2) racha que sigue viva aunque hoy todavía no se haya marcado (si ayer sí se completó).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Extiende la solución de **este módulo** separando la lógica pura de cálculo/estado de la presentación visual y escribe una comprobación automática o paso reproducible que verifique ambos casos. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** La Infraestructura como Código (IaC) mantiene un archivo de estado (`state`) para calcular el *diff* declarativo (`plan` → `apply`), garantizando idempotencia: ejecutar el mismo código múltiples veces converge al mismo estado sin duplicar recursos.
-- **Paso 1 · Desarrollo paso a paso:** 1. Extrae la transformación de datos a una función pura sin dependencias del DOM.
-2. Invoca esa función tanto desde la interfaz como desde un archivo de verificación rápida o prueba unitaria.
-3. Confirma con entrada válida y entrada límite que el resultado coincide con lo esperado.
-- **Comprobación:** Ejecuta `terraform plan` tras aplicar y confirma `No changes. Infrastructure is up-to-date`.
+- **Mapa de la pregunta:** **TE DAN:** Arreglo de fechas ISO `'YYYY-MM-DD'` y fecha actual `hoyIso`. **TE PIDEN:** Función pura de conteo de días consecutivos y sus dos casos de prueba unitaria sin simulador.
+- **Regla aplicada y por qué (teoría):** Separar la lógica de negocio (cálculo de fechas) en una función pura desacoplada de Expo/UI permite probar todos los casos borde en milisegundos dentro de CI con Node/Vitest/Jest.
+- **Paso 1 · Ajustar cursor inicial:** Convierte las fechas a un `Set<string>`. Si `hoyIso` no está en el `Set`, retrocede el cursor un día (a ayer) antes de empezar el bucle `while`.
+- **Paso 2 · Contar y verificar:** Incrementa `racha` mientras el día del cursor esté en el `Set` retrocediendo 1 día UTC por iteración. Verifica en test: `calcularRacha(['2026-12-05','2026-12-06','2026-12-07'], '2026-12-07') === 3` y `calcularRacha(['2026-12-05','2026-12-06'], '2026-12-07') === 2`.
+- **Comprobación:** Ejecuta el test unitario en Node y confirma que ambos casos pasan en < 100 ms sin levantar emulador.
 
 </details>
 

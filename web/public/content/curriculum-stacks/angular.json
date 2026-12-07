@@ -907,7 +907,7 @@
    "id": "15",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Qué renderiza Angular Native y por qué no es un WebView",
@@ -949,6 +949,17 @@
       "module": "15",
       "order": 4,
       "fragment": "tema-4-evaluar-la-madurez-de-una-tecnologia-alpha-con-criterio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Persistencia local en el teléfono, cálculo de rachas y feedback háptico (App de hábitos)",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 5,
+      "fragment": "tema-5-persistencia-local-en-el-telefono-calculo-de-rachas-y-feedback-haptico-app-de-habitos"
      },
      "sources": [],
      "courseSources": []
