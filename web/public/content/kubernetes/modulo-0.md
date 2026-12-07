@@ -56,17 +56,36 @@ flowchart LR
 
 #### Instalación del ambiente desde cero (Windows, macOS y Linux)
 
-No damos por instalada ninguna herramienta en tu equipo. Instala **Docker, kubectl, kind (clúster local en 1 minuto) y Helm** según tu sistema operativo:
+No damos por instalada ninguna herramienta en tu equipo. Instala **Docker, kubectl, Minikube (clúster local oficial según [minikube.sigs.k8s.io/docs](https://minikube.sigs.k8s.io/docs/)), kind y Helm** según tu sistema operativo:
 
 | Sistema Operativo | Comando oficial de instalación |
 |---|---|
-| **Windows 11/10** (PowerShell) | `winget install -e --id Docker.DockerDesktop Kubernetes.kubectl Kubernetes.kind Helm.Helm` |
-| **macOS** (Terminal + Homebrew) | `brew install kubectl kind helm && brew install --cask docker` |
-| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y docker.io curl && sudo snap install kubectl --classic && sudo snap install helm --classic` |
+| **Windows 11/10** (PowerShell) | `winget install -e --id Docker.DockerDesktop Kubernetes.kubectl Kubernetes.minikube Kubernetes.kind Helm.Helm` |
+| **macOS** (Terminal + Homebrew) | `brew install kubectl minikube kind helm && brew install --cask docker` |
+| **Linux (x86_64 / ARM64)** | `sudo apt update && sudo apt install -y docker.io curl && curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-$(dpkg --print-architecture) && sudo install minikube-linux-$(dpkg --print-architecture) /usr/local/bin/minikube` |
+
+**Arranque y flujo oficial de Minikube (`--driver=docker`):**
+```bash
+# 1. Iniciar clúster local con Docker driver y verificar nodos
+minikube start --driver=docker
+minikube status
+kubectl get nodes
+
+# 2. Habilitar addons oficiales (Ingress NGINX, métricas para HPA y Dashboard)
+minikube addons enable ingress
+minikube addons enable metrics-server
+minikube addons list
+
+# 3. Cargar una imagen local sin subirla a Docker Hub y exponer el Service
+minikube image load imperial-web:local
+kubectl apply -f infra/k8s/
+minikube service imperial-web -n imperial-book --url
+# (O en otra terminal `minikube tunnel` para exponer LoadBalancer / Ingress en localhost)
+```
 
 **Verificación rápida en tu terminal:**
 ```bash
-kubectl version --client && kind --version && helm version
+kubectl version --client && minikube version && helm version
 ```
 
 **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.

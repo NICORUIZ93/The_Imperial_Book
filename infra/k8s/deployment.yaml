@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: imperial-web
+  namespace: imperial-book
+  labels:
+    app: imperial-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: imperial-web
+  template:
+    metadata:
+      labels:
+        app: imperial-web
+    spec:
+      containers:
+        - name: web
+          image: imperial-web:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi

@@ -1,32 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 252" width="560" height="252">
   <rect width="560" height="252" rx="10" fill="#ffffff"/>
 
-  <text x="280" y="23" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#7c3aed">Impedancia de entrada Z_in</text>
-  <rect x="52" y="38" width="446" height="148" rx="12" fill="none" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="6,4" opacity="0.6"/>
-  <circle cx="85" cy="112" r="22" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/>
-  <text x="85" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">+</text>
-  <text x="85" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16a34a">Vi</text>
-  <line x1="85" y1="58" x2="85" y2="90" stroke="#16a34a" stroke-width="2.2"/>
-  <line x1="85" y1="134" x2="85" y2="172" stroke="#64748b" stroke-width="2"/>
-  <path d="M 85 58 L 145 58 L 152 46 L 164 70 L 176 46 L 188 70 L 200 58 L 265 58" stroke="#7c3aed" stroke-width="2.4" fill="none"/>
-  <text x="175" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">39 kΩ</text>
-  <circle cx="265" cy="58" r="5" fill="#2563eb"/>
-  <text x="265" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Nodo</text>
-  <path d="M 265 58 L 265 86 L 275 92 L 255 102 L 275 112 L 255 122 L 265 128 L 265 172" stroke="#2563eb" stroke-width="2.2" fill="none"/>
-  <text x="288" y="115" font-size="11" font-weight="700" fill="#2563eb">8.2 kΩ</text>
-  <line x1="265" y1="58" x2="435" y2="58" stroke="#0f172a" stroke-width="2"/>
-  <circle cx="435" cy="58" r="4.5" fill="#dc2626"/>
-  <path d="M 435 58 L 435 88 L 445 94 L 425 104 L 445 114 L 425 124 L 435 130 L 435 172" stroke="#dc2626" stroke-width="2.4" fill="none"/>
-  <text x="455" y="114" font-size="11" font-weight="700" fill="#dc2626">Salida</text>
-  <line x1="85" y1="172" x2="435" y2="172" stroke="#64748b" stroke-width="2"/>
+  <text x="280" y="23" text-anchor="middle" font-size="11.5" font-weight="700" font-family="sans-serif" fill="#7c3aed">Impedancia de entrada AC: Zin = R1 || R2 || rπ ≈ 871 Ω</text>
+  <circle cx="70" cy="115" r="18" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+  <text x="70" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">vi</text>
+  <line x1="88" y1="115" x2="415" y2="115" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="125" y="102" font-size="11" font-weight="700" fill="#2563eb">Zin →</text>
+  <!-- R1 (a VCC=tierra AC) -->
+  <circle cx="195" cy="115" r="4.5" fill="#2563eb"/>
+  <path d="M 195 115 L 195 130 L 205 135 L 185 143 L 205 151 L 185 159 L 195 164 L 195 178" stroke="#7c3aed" stroke-width="2.2" fill="none"/>
+  <text x="212" y="150" font-size="11" font-weight="700" fill="#7c3aed">R1 = 39 kΩ</text>
+  <!-- R2 -->
+  <circle cx="305" cy="115" r="4.5" fill="#2563eb"/>
+  <path d="M 305 115 L 305 130 L 315 135 L 295 143 L 315 151 L 295 159 L 305 164 L 305 178" stroke="#7c3aed" stroke-width="2.2" fill="none"/>
+  <text x="322" y="150" font-size="11" font-weight="700" fill="#7c3aed">R2 = 8.2 kΩ</text>
+  <!-- r_pi -->
+  <circle cx="415" cy="115" r="4.5" fill="#ea580c"/>
+  <path d="M 415 115 L 415 130 L 425 135 L 405 143 L 425 151 L 405 159 L 415 164 L 415 178" stroke="#ea580c" stroke-width="2.4" fill="none"/>
+  <text x="434" y="150" font-size="11" font-weight="700" fill="#ea580c">rπ = 1 kΩ</text>
+  <line x1="70" y1="133" x2="70" y2="178" stroke="#64748b" stroke-width="2"/>
+  <line x1="70" y1="178" x2="415" y2="178" stroke="#64748b" stroke-width="2"/>
+  <text x="255" y="194" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">En AC, +VCC también está en tierra (0 V)</text>
 
 
   <rect x="8" y="218" width="544" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-  <circle cx="24" cy="231" r="4.5" fill="#16a34a"/><text x="33" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Entrada</text>
-  <circle cx="96" cy="231" r="4.5" fill="#ea580c"/><text x="105" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">C / L / Activo</text>
-  <circle cx="192" cy="231" r="4.5" fill="#2563eb"/><text x="201" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo LCK</text>
-  <circle cx="268" cy="231" r="4.5" fill="#7c3aed"/><text x="277" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Malla LVK</text>
-  <circle cx="352" cy="231" r="4.5" fill="#dc2626"/><text x="361" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Carga</text>
-  <circle cx="458" cy="231" r="4.5" fill="#64748b"/><text x="467" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Ref.</text>
+  <circle cx="24" cy="231" r="4.5" fill="#16a34a"/><text x="33" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Entrada AC</text>
+  <circle cx="106" cy="231" r="4.5" fill="#ea580c"/><text x="115" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">BJT / Híbrido-π</text>
+  <circle cx="216" cy="231" r="4.5" fill="#2563eb"/><text x="225" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Nodo</text>
+  <circle cx="276" cy="231" r="4.5" fill="#7c3aed"/><text x="285" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">RC / RE / Bias</text>
+  <circle cx="382" cy="231" r="4.5" fill="#dc2626"/><text x="391" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">Salida / Carga</text>
+  <circle cx="486" cy="231" r="4.5" fill="#64748b"/><text x="495" y="235" font-size="10.5" font-family="sans-serif" fill="#0f172a">GND</text>
 
 </svg>

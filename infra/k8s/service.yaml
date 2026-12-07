@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: imperial-web
+  namespace: imperial-book
+spec:
+  type: ClusterIP
+  selector:
+    app: imperial-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
