@@ -10,28 +10,37 @@
 **Objetivo:** Resolverás los problemas del módulo justificando cada paso con las leyes deducidas.
 
 #### Marco teórico y modelo mental
-Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Amplificador operacional ideal**.
+Un amplificador operacional (op-amp, como el clásico LM741 o TL081) es un circuito integrado compuesto internamente por tres etapas: (1) un **par diferencial** de entrada con transistores apareados que ofrece una resistencia diferencial enorme (\(R_i \sim 10^6\text{–}10^{12}\,\Omega\)), (2) una etapa de **ganancia de voltaje muy alta** (\(A \sim 10^5\text{–}10^6\)) y (3) un seguidor **push-pull** de salida de muy baja impedancia (\(R_o \sim 50\text{–}100\,\Omega\)), alimentado externamente por dos rieles DC (\(+V_{CC}\) y \(-V_{EE}\), típicamente \(\pm 12\,\text{V}\) o \(\pm 15\,\text{V}\)).
 
 ### Tema 1: Modelo del op-amp y por qué v+ = v- e i = 0 · Aplicación · 30 min
 
-**Fundamento teórico:** En **Modelo del op-amp y por qué v+ = v- e i = 0**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
-
 #### Problema de apertura
-Un amplificador operacional real tiene ganancia \(10^5\), pero en lazo abierto satura al instante. ¿Qué logra conectarle una resistencia desde su salida hacia su entrada inversora?
+Un amplificador operacional real tiene ganancia \(A = 10^5\), pero si lo dejas en lazo abierto basta \(1\,\text{mV}\) de ruido en la entrada para que la salida sature contra el riel de \(\pm 15\,\text{V}\). ¿Cómo se modela el op-amp por dentro y qué logra conectarle una resistencia desde la salida hacia la entrada inversora?
 
-Un amplificador operacional (op-amp) amplifica la diferencia entre sus entradas por una ganancia en lazo abierto gigantesca (\(A \sim 10^5\text{–}10^6\)): \(V_o = A(v_+ - v_-)\). Como \(V_o\) está acotado (por ejemplo \(\pm 15\,\text{V}\)) cuando hay **realimentación negativa** (de la salida hacia \(v_-\)), la diferencia \(v_+ - v_- = V_o / A \approx 0\), y su impedancia de entrada es tan enorme que no entra corriente:
+#### Construcción y circuito equivalente interno
+El comportamiento eléctrico del op-amp en su zona lineal se representa mediante el circuito equivalente de dos puertos de la figura:
+
+![Modelo equivalente interno del amplificador operacional](/content/figures/circuitos/c09-modelo-equivalente.svg)
+
+De este modelo físico nacen las dos propiedades ideales cuando pasamos al límite de un op-amp ideal (\(R_i \to \infty,\; R_o \to 0,\; A \to \infty\)):
+1. **Corrientes de entrada nulas (\(i_+ = i_- = 0\)):** como \(R_i\) entre los terminales \(v_+\) y \(v_-\) es del orden de megaohmios o teraohmios (en JFET/CMOS), la corriente que entra por ambos pines es despreciable (\(i_+ = \frac{v_+ - v_-}{R_i} \approx 0\)).
+2. **Ecuación de la fuente controlada (\(V_o = A(v_+ - v_-)\)):** la salida amplifica únicamente la *diferencia* entre la entrada no inversora (\(+\)) y la inversora (\(-\)), acotada siempre por las fuentes de alimentación (\(-V_{EE} \le V_o \le +V_{CC}\)).
+
+#### Por qué la realimentación negativa fuerza \(v_+ = v_-\) (deducción numérica)
+Supón un op-amp con \(A = 10^5\) y alimentación \(\pm 15\,\text{V}\). Si conectas una trayectoria desde \(V_o\) hacia el pin inversor \(v_-\) (**realimentación negativa**) y el circuito fija \(V_o = 5\,\text{V}\) en la zona lineal:
+\[
+v_+ - v_- = \frac{V_o}{A} = \frac{5\,\text{V}}{10^5} = 50\,\mu\text{V} = 0.00005\,\text{V} \approx 0
+\]
+Cualquier desviación mínima hace que \(V_o\) empuje a \(v_-\) en sentido opuesto hasta igualar \(v_-\) con \(v_+\). En resumen, bajo **realimentación negativa sin saturación** se cumplen las dos reglas de oro:
 
 \[
 \boxed{\,v_+ = v_- \quad \text{(cortocircuito virtual)}, \qquad i_+ = i_- = 0\,}
 \]
 
-#### Procedimiento y ejemplo resuelto paso a paso (Modelo del op-amp y por qué v+ = v- e i = 0)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Modelo del op-amp y por qué v+ = v- e i = 0**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Modelo del op-amp y por qué v+ = v- e i = 0** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+#### Ejemplo resuelto 1.1: Lazo abierto (comparador) vs. realimentación negativa
+Un op-amp tiene ganancia en lazo abierto \(A = 2\times 10^5\), \(R_i = 2\,\text{M}\Omega\) y alimentación \(\pm 12\,\text{V}\).
+- **Caso A (lazo abierto, sin realimentación):** Si aplicas \(v_+ = 1.001\,\text{V}\) y \(v_- = 1.000\,\text{V}\), la salida ideal sería \(V_o = 2\times 10^5 (0.001) = +200\,\text{V}\). Como la alimentación máxima es \(+12\,\text{V}\), el op-amp **satura en \(+12\,\text{V}\)** y **NO se cumple** \(v_+ = v_-\).
+- **Caso B (con realimentación negativa, \(V_o = -6\,\text{V}\)):** La diferencia real entre pines vale \(v_+ - v_- = \frac{-6}{2\times 10^5} = -30\,\mu\text{V}\) y la corriente de entrada es \(i_+ = \frac{-30\,\mu\text{V}}{2\,\text{M}\Omega} = -15\,\text{pA} \approx 0\), validando \(v_+ = v_-\) e \(i_+ = i_- = 0\).
 
 ### Tema 2: Amplificador inversor y no inversor deducidos · Aplicación · 35 min
 

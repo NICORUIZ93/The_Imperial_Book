@@ -124,12 +124,3 @@ Sistema **LTI** = Lineal + Invariante en el tiempo.
 
 ## Bibliografía
 - Oppenheim, A. *Señales y sistemas*, Pearson, Cap. 1.5–1.6.
-
-#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
-
-- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Ejercicios propuestos**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
-- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
-- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
-
-*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Ejercicios propuestos**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
-

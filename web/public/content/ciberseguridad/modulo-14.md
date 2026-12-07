@@ -148,10 +148,3 @@ Para **Hardening, defensa en profundidad, Zero Trust y auditoría con Lynis**, p
 
 #### Puente a la siguiente unidad
 Continúa ahora con el [Módulo 15](/curso/ciberseguridad/15).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios prácticos Red Team / Blue Team)
-
-- **Paso 1 — Define el alcance y el entorno seguro:** Verifica requisitos previos, permisos/aislamiento y estado inicial antes de ejecutar.
-- **Paso 2 — Ejecuta el procedimiento técnico ordenado:** Aplica la configuración o comando exacto registrando la salida observable.
-- **Paso 3 — Valida el resultado con evidencia:** Comprueba logs, códigos de salida o pruebas reproducibles para confirmar que el cambio tuvo efecto sin efectos secundarios.
-

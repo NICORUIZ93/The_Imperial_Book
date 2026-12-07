@@ -140,10 +140,3 @@ Para **La web por dentro: peticiones HTTP, cookies, sesiones, APIs y bases de da
 
 #### Puente a la siguiente unidad
 Continúa ahora con el [Módulo 3](/curso/ciberseguridad/3).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios prácticos Red Team / Blue Team)
-
-- **Paso 1 — Define el alcance y el entorno seguro:** Verifica requisitos previos, permisos/aislamiento y estado inicial antes de ejecutar.
-- **Paso 2 — Ejecuta el procedimiento técnico ordenado:** Aplica la configuración o comando exacto registrando la salida observable.
-- **Paso 3 — Valida el resultado con evidencia:** Comprueba logs, códigos de salida o pruebas reproducibles para confirmar que el cambio tuvo efecto sin efectos secundarios.
-

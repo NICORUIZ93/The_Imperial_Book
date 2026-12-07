@@ -134,10 +134,3 @@ Para **Criptografía aplicada: hashes SHA-256, cifrado simétrico/asimétrico y 
 
 #### Puente a la siguiente unidad
 Continúa ahora con el [Módulo 5](/curso/ciberseguridad/5).
-
-#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios prácticos Red Team / Blue Team)
-
-- **Paso 1 — Define el alcance y el entorno seguro:** Verifica requisitos previos, permisos/aislamiento y estado inicial antes de ejecutar.
-- **Paso 2 — Ejecuta el procedimiento técnico ordenado:** Aplica la configuración o comando exacto registrando la salida observable.
-- **Paso 3 — Valida el resultado con evidencia:** Comprueba logs, códigos de salida o pruebas reproducibles para confirmar que el cambio tuvo efecto sin efectos secundarios.
-
