@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1846,
+  "currentTopics": 1874,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1846,
+  "provisionalTopics": 1874,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -1886,12 +1886,12 @@
    "id": "fisica-em",
    "asset": "content/curriculum-stacks/fisica-em.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 6,
+   "currentTopicCount": 34,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 6,
-   "moduleCount": 6,
+   "topicCount": 34,
+   "moduleCount": 8,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -1900,37 +1900,49 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 4
     },
     {
      "id": "1",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 4
     },
     {
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 4
     },
     {
      "id": "3",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 4
     },
     {
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 5
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 1
+     "topicCount": 4
+    },
+    {
+     "id": "6",
+     "kind": "current",
+     "title": null,
+     "topicCount": 4
+    },
+    {
+     "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 5
     }
    ]
   },

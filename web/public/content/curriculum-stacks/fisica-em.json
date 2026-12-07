@@ -6,15 +6,48 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+     "title": "La carga eléctrica y cómo se mueve en los materiales",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      "fragment": "tema-1-la-carga-electrica-y-como-se-mueve-en-los-materiales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ley de Coulomb y superposición",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-ley-de-coulomb-y-superposicion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El campo eléctrico",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 3,
+      "fragment": "tema-3-el-campo-electrico"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Una carga moviéndose en un campo uniforme",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 4,
+      "fragment": "tema-4-una-carga-moviendose-en-un-campo-uniforme"
      },
      "sources": [],
      "courseSources": []
@@ -25,15 +58,48 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Carga eléctrica, Ley de Coulomb y Campo Eléctrico",
+     "title": "Flujo eléctrico",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-carga-electrica-ley-de-coulomb-y-campo-electrico"
+      "fragment": "tema-1-flujo-electrico"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La ley de Gauss",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-la-ley-de-gauss"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Aplicar Gauss a esferas, cables y placas",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-aplicar-gauss-a-esferas-cables-y-placas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Conductores en equilibrio electrostático",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 4,
+      "fragment": "tema-4-conductores-en-equilibrio-electrostatico"
      },
      "sources": [],
      "courseSources": []
@@ -44,15 +110,48 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Potencial eléctrico y Capacitancia (origen de i = C dv/dt)",
+     "title": "Diferencia de potencial",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-potencial-electrico-y-capacitancia-origen-de-i-c-dv-dt"
+      "fragment": "tema-1-diferencia-de-potencial"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Potencial de cargas puntuales y de distribuciones",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-potencial-de-cargas-puntuales-y-de-distribuciones"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El campo a partir del potencial",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-el-campo-a-partir-del-potencial"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Conductores cargados y aplicaciones",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 4,
+      "fragment": "tema-4-conductores-cargados-y-aplicaciones"
      },
      "sources": [],
      "courseSources": []
@@ -63,15 +162,48 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Corriente, densidad de corriente y campo magnético (Biot-Savart)",
+     "title": "Qué es la capacitancia y cómo se calcula",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-corriente-densidad-de-corriente-y-campo-magnetico-biot-savart"
+      "fragment": "tema-1-que-es-la-capacitancia-y-como-se-calcula"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Capacitores en serie y en paralelo",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-capacitores-en-serie-y-en-paralelo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Energía almacenada",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-energia-almacenada"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Dieléctricos",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 4,
+      "fragment": "tema-4-dielectricos"
      },
      "sources": [],
      "courseSources": []
@@ -82,15 +214,59 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Ley de Faraday, Ley de Lenz e Inductancia (origen de v = L di/dt) · Integración · 2,5 h",
+     "title": "Corriente eléctrica y velocidad de arrastre",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-ley-de-faraday-ley-de-lenz-e-inductancia-origen-de-v-l-di-dt-integracion-2-5-h"
+      "fragment": "tema-1-corriente-electrica-y-velocidad-de-arrastre"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Resistencia, resistividad y temperatura",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-resistencia-resistividad-y-temperatura"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Potencia eléctrica",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-potencia-electrica"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Fuerza electromotriz, serie y paralelo, y leyes de Kirchhoff",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 4,
+      "fragment": "tema-4-fuerza-electromotriz-serie-y-paralelo-y-leyes-de-kirchhoff"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Circuitos RC",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 5,
+      "fragment": "tema-5-circuitos-rc"
      },
      "sources": [],
      "courseSources": []
@@ -101,15 +277,163 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Ondas electromagnéticas, ruido EMI y líneas de transmisión · Integración · 1,5 h",
+     "title": "La fuerza magnética sobre una carga",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-ondas-electromagneticas-ruido-emi-y-lineas-de-transmision-integracion-1-5-h"
+      "fragment": "tema-1-la-fuerza-magnetica-sobre-una-carga"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Fuerza sobre un cable y torque sobre una espira: el motor",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-fuerza-sobre-un-cable-y-torque-sobre-una-espira-el-motor"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Biot-Savart: el campo que produce una corriente",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-biot-savart-el-campo-que-produce-una-corriente"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ley de Ampère y el solenoide",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 4,
+      "fragment": "tema-4-ley-de-ampere-y-el-solenoide"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 4,
+   "topics": [
+    {
+     "title": "Ley de Faraday y ley de Lenz",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-ley-de-faraday-y-ley-de-lenz"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Fem de movimiento, generadores y corrientes de Foucault",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-fem-de-movimiento-generadores-y-corrientes-de-foucault"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Inductancia y circuitos RL",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-inductancia-y-circuitos-rl"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Energía magnética, inductancia mutua y oscilaciones LC",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 4,
+      "fragment": "tema-4-energia-magnetica-inductancia-mutua-y-oscilaciones-lc"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 5,
+   "topics": [
+    {
+     "title": "R, L y C en corriente alterna: la reactancia",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-r-l-y-c-en-corriente-alterna-la-reactancia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El circuito RLC en serie y la impedancia",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-el-circuito-rlc-en-serie-y-la-impedancia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Potencia, factor de potencia y resonancia",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-potencia-factor-de-potencia-y-resonancia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El transformador y la transmisión de energía",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 4,
+      "fragment": "tema-4-el-transformador-y-la-transmision-de-energia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ecuaciones de Maxwell y ondas electromagnéticas",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 5,
+      "fragment": "tema-5-ecuaciones-de-maxwell-y-ondas-electromagneticas"
      },
      "sources": [],
      "courseSources": []

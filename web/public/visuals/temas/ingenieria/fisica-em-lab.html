@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Laboratorio interactivo · Física E&M</title>
+<style>
+:root {
+  --bg: #0c0f1a; --surface: #131827; --card: #182034; --text: #f1f5f9; --muted: #94a3b8;
+  --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --err: #fb7185; --border: rgba(148,163,184,0.22); --grid: rgba(148,163,184,0.14);
+}
+:root[data-theme="light"] {
+  --bg: #f8fafc; --surface: #ffffff; --card: #f1f5f9; --text: #0f172a; --muted: #475569;
+  --accent: #1d4ed8; --ok: #059669; --warn: #b45309; --err: #dc2626; --border: #cbd5e1; --grid: rgba(71,85,105,0.15);
+}
+:root[data-theme="sepia"] {
+  --bg: #f5eedf; --surface: #fcf7ec; --card: #efe5cf; --text: #271b0e; --muted: #6b5439;
+  --accent: #b45309; --ok: #15803d; --warn: #a16207; --err: #b91c1c; --border: #d4c4a2; --grid: rgba(107,84,57,0.16);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 12px 14px; background: var(--bg); color: var(--text); font: 400 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+h1 { margin: 0 0 8px; font-size: 14.5px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+button { cursor: pointer; padding: 5px 9px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 600 11.5px/1.2 inherit; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+:root:not([data-theme="light"]):not([data-theme="sepia"]) button.active { color: #04131c; }
+.view { display: none; }
+.view.active { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(280px, 1.6fr); gap: 12px; }
+@media (max-width: 620px) { .view.active { grid-template-columns: 1fr; } }
+.card { border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 9px 11px; }
+.ctrl { margin: 6px 0; }
+.ctrl label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 2px; }
+.ctrl label b { font-family: ui-monospace, monospace; color: var(--accent); }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.kpi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+.kpi div { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 5px 7px; }
+.kpi small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .03em; }
+.kpi strong { font-size: 12.5px; color: var(--accent); font-family: ui-monospace, monospace; }
+.msg { margin-top: 8px; font-size: 12px; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); }
+.msg.ok { border-color: var(--ok); } .msg.warn { border-color: var(--warn); } .msg.err { border-color: var(--err); }
+svg { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+svg text { fill: var(--muted); font: 11px ui-monospace, monospace; }
+.note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<h1>Laboratorio de Física E&amp;M · mueve los controles y observa</h1>
+<div class="tabs" role="tablist">
+  <button data-tab="coulomb">1. Coulomb</button>
+  <button data-tab="gauss">2. Gauss</button>
+  <button data-tab="potencial">3. Potencial</button>
+  <button data-tab="capacitor">4. Capacitor</button>
+  <button data-tab="bateria">5. Batería</button>
+  <button data-tab="magnetico">6. Campo B</button>
+  <button data-tab="faraday">7. Faraday</button>
+  <button data-tab="rlc">8. RLC</button>
+</div>
+<section class="view" id="v-coulomb">
+  <div class="card">
+    <div class="ctrl"><label>q₁ (µC), en x = 0 <b id="cq1-v"></b></label><input id="cq1" type="range" min="-10" max="10" step="1" value="6"></div>
+    <div class="ctrl"><label>q₂ (µC), en x = d <b id="cq2-v"></b></label><input id="cq2" type="range" min="-10" max="10" step="1" value="-3"></div>
+    <div class="ctrl"><label>Separación d (m) <b id="cd-v"></b></label><input id="cd" type="range" min="0.1" max="1" step="0.05" value="0.5"></div>
+    <div class="kpi"><div><small>|F| entre ellas</small><strong id="c-f"></strong></div><div><small>tipo</small><strong id="c-t"></strong></div><div><small>E = 0 en el eje x</small><strong id="c-z"></strong></div><div><small>k</small><strong>8,99·10⁹</strong></div></div>
+    <div class="note">Flechas: dirección del campo eléctrico total (superposición). Roja: carga positiva; azul: negativa.</div>
+  </div>
+  <svg id="g-coulomb" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-gauss">
+  <div class="card">
+    <div class="ctrl"><label>Distribución <b id="gs-v"></b></label><input id="gs" type="range" min="0" max="2" step="1" value="0"></div>
+    <div class="ctrl"><label>Radio r de la superficie gaussiana (m) <b id="gr-v"></b></label><input id="gr" type="range" min="0.02" max="1" step="0.02" value="0.5"></div>
+    <div class="kpi"><div><small>carga encerrada</small><strong id="g-q"></strong></div><div><small>E en r</small><strong id="g-e"></strong></div></div>
+    <div class="note">Esfera aislante de radio 0,2 m con Q = 1 µC; cable con λ = 1 µC/m; placa con σ = 1 µC/m². Mira cómo cae E con la distancia: 1/r², 1/r o constante.</div>
+  </div>
+  <svg id="g-gauss" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-potencial">
+  <div class="card">
+    <div class="ctrl"><label>q₁ (nC) <b id="pq1-v"></b></label><input id="pq1" type="range" min="-10" max="10" step="1" value="5"></div>
+    <div class="ctrl"><label>q₂ (nC) <b id="pq2-v"></b></label><input id="pq2" type="range" min="-10" max="10" step="1" value="-5"></div>
+    <div class="ctrl"><label>Punto P: x (m) <b id="px-v"></b></label><input id="px" type="range" min="-0.9" max="0.9" step="0.05" value="0"></div>
+    <div class="ctrl"><label>Punto P: y (m) <b id="py-v"></b></label><input id="py" type="range" min="-0.5" max="0.5" step="0.05" value="0.3"></div>
+    <div class="kpi"><div><small>V en P</small><strong id="p-v"></strong></div><div><small>|E| = |−∇V| en P</small><strong id="p-e"></strong></div></div>
+    <div class="note">Cargas en x = ±0,4 m. Rojo: V positivo; azul: negativo. La flecha de E apunta siempre hacia donde V baja más rápido.</div>
+  </div>
+  <svg id="g-potencial" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-capacitor">
+  <div class="card">
+    <div class="ctrl"><label>Área A (cm²) <b id="ka-v"></b></label><input id="ka" type="range" min="10" max="400" step="10" value="100"></div>
+    <div class="ctrl"><label>Separación d (mm) <b id="kd-v"></b></label><input id="kd" type="range" min="0.01" max="2" step="0.01" value="1"></div>
+    <div class="ctrl"><label>Dieléctrico <b id="km-v"></b></label><input id="km" type="range" min="0" max="2" step="1" value="0"></div>
+    <div class="ctrl"><label>Tensión V (V) <b id="kv-v"></b></label><input id="kv" type="range" min="1" max="10000" step="1" value="12"></div>
+    <div class="kpi"><div><small>C = κε₀A/d</small><strong id="k-c"></strong></div><div><small>Q = CV</small><strong id="k-q"></strong></div><div><small>U = ½CV²</small><strong id="k-u"></strong></div><div><small>E = V/d</small><strong id="k-e"></strong></div></div>
+    <div id="k-msg" class="msg"></div>
+  </div>
+  <svg id="g-capacitor" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-bateria">
+  <div class="card">
+    <div class="ctrl"><label>Resistencia interna r (Ω) <b id="br-v"></b></label><input id="br" type="range" min="0.05" max="3" step="0.05" value="0.5"></div>
+    <div class="ctrl"><label>Carga R (Ω) <b id="bR-v"></b></label><input id="bR" type="range" min="0.1" max="20" step="0.1" value="5"></div>
+    <div class="kpi"><div><small>I = ε/(R + r)</small><strong id="b-i"></strong></div><div><small>ΔV en bornes</small><strong id="b-v"></strong></div><div><small>potencia en R</small><strong id="b-p"></strong></div><div><small>eficiencia</small><strong id="b-n"></strong></div></div>
+    <div class="note">ε = 12 V. La recta es ΔV = ε − I r: a más corriente, menos tensión en los bornes. La potencia en R es máxima cuando R = r.</div>
+  </div>
+  <svg id="g-bateria" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-magnetico">
+  <div class="card">
+    <div class="ctrl"><label>Partícula <b id="mp-v"></b></label><input id="mp" type="range" min="0" max="1" step="1" value="0"></div>
+    <div class="ctrl"><label>Rapidez v (10⁵ m/s) <b id="mv-v"></b></label><input id="mv" type="range" min="0.5" max="10" step="0.5" value="2"></div>
+    <div class="ctrl"><label>Campo B (mT) <b id="mb-v"></b></label><input id="mb" type="range" min="50" max="1000" step="10" value="500"></div>
+    <div class="kpi"><div><small>r = mv/(|q|B)</small><strong id="m-r"></strong></div><div><small>periodo T = 2πm/(|q|B)</small><strong id="m-t"></strong></div></div>
+    <div class="note">B sale de la pantalla (puntos). La fuerza qv×B siempre es perpendicular a la velocidad: la partícula gira sin ganar rapidez. Protón y electrón giran en sentidos opuestos.</div>
+  </div>
+  <svg id="g-magnetico" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-faraday">
+  <div class="card">
+    <div class="ctrl"><label>Vueltas N <b id="fn-v"></b></label><input id="fn" type="range" min="10" max="200" step="10" value="100"></div>
+    <div class="ctrl"><label>Campo B (T) <b id="fb-v"></b></label><input id="fb" type="range" min="0.05" max="1" step="0.05" value="0.5"></div>
+    <div class="ctrl"><label>Área A (cm²) <b id="fa-v"></b></label><input id="fa" type="range" min="10" max="200" step="10" value="100"></div>
+    <div class="ctrl"><label>Frecuencia f (Hz) <b id="ff-v"></b></label><input id="ff" type="range" min="5" max="120" step="5" value="60"></div>
+    <div class="kpi"><div><small>ε máx = NBAω</small><strong id="f-max"></strong></div><div><small>ε rms</small><strong id="f-rms"></strong></div></div>
+    <div class="note">Azul: flujo Φ = BA cos ωt (escalado). Naranja: fem = −N dΦ/dt. La fem es máxima justo cuando el flujo pasa por cero: importa cuánto cambia, no cuánto hay.</div>
+  </div>
+  <svg id="g-faraday" viewBox="0 0 420 240"></svg>
+</section>
+<section class="view" id="v-rlc">
+  <div class="card">
+    <div class="ctrl"><label>R (Ω) <b id="rr-v"></b></label><input id="rr" type="range" min="5" max="100" step="1" value="30"></div>
+    <div class="ctrl"><label>L (H) <b id="rl-v"></b></label><input id="rl" type="range" min="0.01" max="0.5" step="0.01" value="0.2"></div>
+    <div class="ctrl"><label>C (µF) <b id="rc-v"></b></label><input id="rc" type="range" min="5" max="200" step="1" value="50"></div>
+    <div class="ctrl"><label>Frecuencia f (Hz) <b id="rf-v"></b></label><input id="rf" type="range" min="10" max="200" step="1" value="60"></div>
+    <div class="kpi"><div><small>X_L · X_C</small><strong id="r-x"></strong></div><div><small>Z ∠ φ</small><strong id="r-z"></strong></div><div><small>I rms</small><strong id="r-i"></strong></div><div><small>P · factor de potencia</small><strong id="r-p"></strong></div><div><small>f₀ resonancia</small><strong id="r-f0"></strong></div></div>
+    <div id="r-msg" class="msg"></div>
+  </div>
+  <svg id="g-rlc" viewBox="0 0 420 240"></svg>
+</section>
+<script>
+(() => {
+  const t = new URLSearchParams(location.search).get('theme');
+  if (t === 'light' || t === 'sepia' || t === 'dark') document.documentElement.dataset.theme = t;
+  const $ = id => document.getElementById(id);
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (svg, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; svg.appendChild(e); return e; };
+  const clear = svg => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+  const num = (x, d = 2) => String(Number((Math.abs(x) < 1e-12 ? 0 : x).toFixed(d))).replace('.', ',');
+  const line = (svg, x1, y1, x2, y2, st, w = 1.5, dash) => el(svg, 'line', { x1, y1, x2, y2, stroke: st, 'stroke-width': w, ...(dash ? { 'stroke-dasharray': dash } : {}) });
+  const path = (svg, pts, c, w = 2, fill = 'none') => el(svg, 'path', { d: pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('') + (fill !== 'none' ? 'Z' : ''), fill, stroke: c, 'stroke-width': w });
+  const arrow = (svg, x1, y1, x2, y2, c, w = 2.5) => { line(svg, x1, y1, x2, y2, c, w); const a = Math.atan2(y2 - y1, x2 - x1); el(svg, 'path', { d: `M${x2},${y2} L${x2 - 9 * Math.cos(a - 0.4)},${y2 - 9 * Math.sin(a - 0.4)} L${x2 - 9 * Math.cos(a + 0.4)},${y2 - 9 * Math.sin(a + 0.4)} Z`, fill: c }); };
+  const axes = (g, X, Y, n = 5) => { line(g, 0, Y(0), 420, Y(0), css('--muted'), 1); line(g, X(0), 0, X(0), 260, css('--muted'), 1); for (let k = -n; k <= n; k++) if (k) { el(g, 'text', { x: X(k) - 4, y: Y(0) + 13 }, k); } };
+  const plotAxes = (g, X, Y, x0, x1, y0, y1, lx, ly) => { line(g, X(x0), Y(y0), X(x1), Y(y0), css('--muted'), 1); line(g, X(x0), Y(y0), X(x0), Y(y1), css('--muted'), 1); if (lx) el(g, 'text', { x: X(x1) - 40, y: Y(y0) - 6 }, lx); if (ly) el(g, 'text', { x: X(x0) + 6, y: Y(y1) + 12 }, ly); };
+  const sig = (x, unit, d = 3) => { if (!isFinite(x)) return '∞'; if (x === 0) return '0 ' + unit; const P = [[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']]; const a = Math.abs(x); const p = P.find(([v]) => a >= v * 0.9995) || P[P.length - 1]; return String(Number((x / p[0]).toPrecision(d))).replace('.', ',') + ' ' + p[1] + unit; };
+  const k = 8.99e9, e0 = 8.854e-12;
+
+  function coulomb() {
+    const q1 = +$('cq1').value * 1e-6, q2 = +$('cq2').value * 1e-6, d = +$('cd').value, g = $('g-coulomb'); clear(g);
+    $('cq1-v').textContent = num(q1 * 1e6, 0); $('cq2-v').textContent = num(q2 * 1e6, 0); $('cd-v').textContent = num(d);
+    $('c-f').textContent = sig(k * Math.abs(q1 * q2) / d / d, 'N'); $('c-t').textContent = q1 * q2 > 0 ? 'repulsión' : (q1 * q2 < 0 ? 'atracción' : 'ninguna');
+    let zero = '—';
+    if (q1 && q2) {
+      const r = Math.sqrt(Math.abs(q2 / q1));
+      if (q1 * q2 > 0) zero = 'x = ' + num(d / (1 + r), 3) + ' m';
+      else if (Math.abs(r - 1) > 1e-9) { const x = d / (1 - r); zero = 'x = ' + num(x, 3) + ' m'; }
+    }
+    $('c-z').textContent = zero;
+    const X = x => 210 + (x - d / 2) / 1.6 * 400, Y = y => 120 - y / 1.6 * 400;
+    line(g, 0, 120, 420, 120, css('--grid'), 1);
+    const Ef = (x, y) => { let ex = 0, ey = 0; for (const [q, cx] of [[q1, 0], [q2, d]]) { const dx = x - cx, dy = y, r2 = dx * dx + dy * dy, r = Math.sqrt(r2); if (r < 0.04) return null; ex += k * q * dx / r2 / r; ey += k * q * dy / r2 / r; } return [ex, ey]; };
+    for (let i = 0; i < 15; i++) for (let j = 0; j < 8; j++) {
+      const sx = 14 + i * 28, sy = 15 + j * 30, x = (sx - 210) / 400 * 1.6 + d / 2, y = -(sy - 120) / 400 * 1.6, E = Ef(x, y); if (!E) continue;
+      const m = Math.hypot(E[0], E[1]); if (!m) continue; const L = 7 + 5 * Math.min(1, Math.log10(1 + m / 1e5));
+      arrow(g, sx - E[0] / m * L, sy + E[1] / m * L, sx + E[0] / m * L, sy - E[1] / m * L, css('--muted'), 1.1);
+    }
+    for (const [q, cx, n] of [[q1, 0, 'q₁'], [q2, d, 'q₂']]) { el(g, 'circle', { cx: X(cx), cy: Y(0), r: 10, fill: q > 0 ? css('--err') : (q < 0 ? css('--accent') : css('--muted')) }); el(g, 'text', { x: X(cx) - 7, y: Y(0) + 26 }, n); }
+  }
+
+  function gauss() {
+    const s = +$('gs').value, r = +$('gr').value, g = $('g-gauss'); clear(g);
+    const names = ['esfera', 'cable', 'placa']; $('gs-v').textContent = names[s]; $('gr-v').textContent = num(r);
+    const a = 0.2, Q = 1e-6, lam = 1e-6, sig_ = 1e-6;
+    const E = x => s === 0 ? (x < a ? k * Q * x / a ** 3 : k * Q / x / x) : (s === 1 ? 2 * k * lam / x : sig_ / (2 * e0));
+    const qin = s === 0 ? Q * Math.min(1, (r / a) ** 3) : (s === 1 ? lam * 2 * r : sig_ * Math.PI * r * r);
+    $('g-q').textContent = sig(qin, 'C') + (s === 1 ? ' (cilindro de largo 2r)' : (s === 2 ? ' (cilindro de radio r)' : ''));
+    $('g-e').textContent = sig(E(r), 'N/C');
+    const Em = s === 0 ? E(a) * 1.15 : (s === 1 ? E(0.02) : E(1) * 1.6);
+    const X = x => 30 + x / 1 * 380, Y = y => 210 - Math.min(y, Em) / Em * 190;
+    plotAxes(g, X, Y, 0, 1, 0, Em, 'r (m)', 'E (N/C)');
+    const pts = []; for (let x = 0.02; x <= 1; x += 0.005) pts.push([X(x), Y(E(x))]); path(g, pts, css('--accent'), 2.5);
+    if (s === 0) { line(g, X(a), Y(0), X(a), Y(Em), css('--muted'), 1, '4 4'); el(g, 'text', { x: X(a) + 4, y: 30 }, 'borde de la esfera'); }
+    line(g, X(r), Y(0), X(r), Y(E(r)), css('--warn'), 1.5, '4 4'); el(g, 'circle', { cx: X(r), cy: Y(E(r)), r: 5, fill: css('--warn') });
+    el(g, 'text', { x: 200, y: 16 }, ['dentro ∝ r · fuera ∝ 1/r²', 'E ∝ 1/r', 'E constante = σ/2ε₀'][s]);
+  }
+
+  function potencial() {
+    const q1 = +$('pq1').value * 1e-9, q2 = +$('pq2').value * 1e-9, px = +$('px').value, py = +$('py').value, g = $('g-potencial'); clear(g);
+    $('pq1-v').textContent = num(q1 * 1e9, 0); $('pq2-v').textContent = num(q2 * 1e9, 0); $('px-v').textContent = num(px); $('py-v').textContent = num(py);
+    const V = (x, y) => { let v = 0; for (const [q, cx] of [[q1, -0.4], [q2, 0.4]]) v += k * q / Math.max(0.03, Math.hypot(x - cx, y)); return v; };
+    const X = x => 210 + x * 210, Y = y => 120 - y * 210;
+    const cw = 14, ch = 12;
+    for (let sx = 0; sx < 420; sx += cw) for (let sy = 0; sy < 240; sy += ch) {
+      const v = V((sx + cw / 2 - 210) / 210, -(sy + ch / 2 - 120) / 210), o = Math.min(0.8, Math.abs(v) / 600);
+      el(g, 'rect', { x: sx, y: sy, width: cw, height: ch, fill: v > 0 ? css('--err') : css('--accent'), 'fill-opacity': o.toFixed(3) });
+    }
+    const v0 = V(px, py), h = 1e-4, Ex = -(V(px + h, py) - V(px - h, py)) / 2 / h, Ey = -(V(px, py + h) - V(px, py - h)) / 2 / h, Em = Math.hypot(Ex, Ey);
+    $('p-v').textContent = sig(v0, 'V'); $('p-e').textContent = sig(Em, 'N/C');
+    for (const [q, cx] of [[q1, -0.4], [q2, 0.4]]) el(g, 'circle', { cx: X(cx), cy: Y(0), r: 8, fill: q > 0 ? css('--err') : (q < 0 ? css('--accent') : css('--muted')), stroke: css('--text'), 'stroke-width': 1 });
+    el(g, 'circle', { cx: X(px), cy: Y(py), r: 5, fill: css('--warn') });
+    if (Em > 0) arrow(g, X(px), Y(py), X(px) + Ex / Em * 34, Y(py) - Ey / Em * 34, css('--warn'), 2.5);
+    el(g, 'text', { x: X(px) + 8, y: Y(py) - 8 }, 'P');
+  }
+
+  function capacitor() {
+    const A = +$('ka').value * 1e-4, d = +$('kd').value * 1e-3, mi = +$('km').value, V = +$('kv').value, g = $('g-capacitor'); clear(g);
+    const mats = [['aire', 1.00059, 3e6], ['Mylar', 3.2, 7e6], ['papel', 3.7, 16e6]], [mn, kap, Emax] = mats[mi];
+    $('ka-v').textContent = num(A * 1e4, 0); $('kd-v').textContent = num(d * 1e3); $('km-v').textContent = `${mn} (κ = ${num(kap, 2)})`; $('kv-v').textContent = V;
+    const C = kap * e0 * A / d, E = V / d;
+    $('k-c').textContent = sig(C, 'F'); $('k-q').textContent = sig(C * V, 'C'); $('k-u').textContent = sig(C * V * V / 2, 'J'); $('k-e').textContent = sig(E, 'V/m');
+    const m = $('k-msg'); const ratio = E / Emax;
+    m.className = 'msg ' + (ratio >= 1 ? 'err' : (ratio > 0.7 ? 'warn' : 'ok'));
+    m.textContent = ratio >= 1 ? `¡Ruptura! E supera la rigidez dieléctrica del ${mn} (${sig(Emax, 'V/m')}).` : `E es el ${num(ratio * 100, 1)} % de la rigidez dieléctrica del ${mn}.`;
+    const w = 60 + Math.sqrt(A / 0.04) * 200, gap = 20 + d / 2e-3 * 120, x0 = 210 - w / 2, y0 = 120 - gap / 2;
+    if (mi) el(g, 'rect', { x: x0, y: y0, width: w, height: gap, fill: css('--warn'), 'fill-opacity': 0.25 });
+    el(g, 'rect', { x: x0, y: y0 - 6, width: w, height: 6, fill: css('--err') }); el(g, 'rect', { x: x0, y: y0 + gap, width: w, height: 6, fill: css('--accent') });
+    const nA = Math.max(3, Math.round(w / 28)); for (let i = 0; i < nA; i++) { const x = x0 + (i + 0.5) * w / nA; arrow(g, x, y0 + 4, x, y0 + gap - 4, css('--muted'), 1.2); }
+    el(g, 'text', { x: x0, y: y0 - 12 }, '+Q'); el(g, 'text', { x: x0, y: y0 + gap + 20 }, '−Q'); el(g, 'text', { x: x0 + w + 6, y: 124 }, 'd');
+  }
+
+  function bateria() {
+    const eps = 12, r = +$('br').value, R = +$('bR').value, g = $('g-bateria'); clear(g);
+    $('br-v').textContent = num(r); $('bR-v').textContent = num(R, 1);
+    const I = eps / (R + r), Vt = eps - I * r;
+    $('b-i').textContent = num(I, 3) + ' A'; $('b-v').textContent = num(Vt, 3) + ' V'; $('b-p').textContent = num(I * I * R, 2) + ' W'; $('b-n').textContent = num(R / (R + r) * 100, 1) + ' %';
+    const Ip = Math.max(2 * eps / (R + r), 1.2 * eps / Math.max(R, 0.5)), X = i => 30 + i / Ip * 380, Y = v => 210 - v / 13 * 190;
+    plotAxes(g, X, Y, 0, Ip, 0, 13, 'I (A)', '');
+    el(g, 'text', { x: 36, y: 16 }, 'azul: ΔV = ε − Ir (batería) · gris: ΔV = IR (carga)');
+    line(g, X(0), Y(eps), X(Ip), Y(Math.max(0, eps - Ip * r)), css('--accent'), 2.5);
+    const Ic = Math.min(Ip, 13 / R); line(g, X(0), Y(0), X(Ic), Y(Ic * R), css('--muted'), 1.2, '5 4');
+    el(g, 'circle', { cx: X(I), cy: Y(Vt), r: 5, fill: css('--warn') }); el(g, 'text', { x: X(I) + 8, y: Y(Vt) - 8 }, 'punto de trabajo');
+  }
+
+  function magnetico() {
+    const pi = +$('mp').value, v = +$('mv').value * 1e5, B = +$('mb').value * 1e-3, g = $('g-magnetico'); clear(g);
+    const q = 1.602e-19, m = pi ? 9.109e-31 : 1.673e-27, name = pi ? 'electrón' : 'protón';
+    $('mp-v').textContent = name; $('mv-v').textContent = num(v / 1e5, 1); $('mb-v').textContent = num(B * 1e3, 0);
+    const r = m * v / q / B, T = 2 * Math.PI * m / q / B;
+    $('m-r').textContent = sig(r, 'm'); $('m-t').textContent = sig(T, 's');
+    for (let i = 0; i < 14; i++) for (let j = 0; j < 8; j++) el(g, 'circle', { cx: 15 + i * 30, cy: 15 + j * 30, r: 1.6, fill: css('--muted') });
+    const rmin = m * 0.5e5 / q / 1, rmx = m * 1e6 / q / 0.05, R = 12 + 92 * Math.log10(r / rmin) / Math.log10(rmx / rmin);
+    const cx = 210, cy = 120, dir = pi ? 1 : -1;
+    el(g, 'circle', { cx: cx, cy: cy, r: R, fill: 'none', stroke: css('--accent'), 'stroke-width': 2.2, 'stroke-dasharray': '6 4' });
+    const px = cx, py = cy + R; el(g, 'circle', { cx: px, cy: py, r: 6, fill: pi ? css('--accent') : css('--err') });
+    arrow(g, px, py, px + dir * 40, py, css('--ok'), 2.2); el(g, 'text', { x: px + dir * 44 - (dir < 0 ? 12 : 0), y: py + 4 }, 'v');
+    arrow(g, px, py, px, py - 36, css('--warn'), 2.2); el(g, 'text', { x: px + 6, y: py - 40 }, 'F');
+    el(g, 'text', { x: 12, y: 232 }, `${name}: sentido ${pi ? 'antihorario' : 'horario'} · radio en escala log`);
+  }
+
+  function faraday() {
+    const N = +$('fn').value, B = +$('fb').value, A = +$('fa').value * 1e-4, f = +$('ff').value, g = $('g-faraday'); clear(g);
+    $('fn-v').textContent = N; $('fb-v').textContent = num(B); $('fa-v').textContent = num(A * 1e4, 0); $('ff-v').textContent = f;
+    const w = 2 * Math.PI * f, Em = N * B * A * w;
+    $('f-max').textContent = sig(Em, 'V'); $('f-rms').textContent = sig(Em / Math.SQRT2, 'V');
+    const T = 2 / f, X = t => 30 + t / T * 380, Y = y => 120 - y * 95;
+    line(g, X(0), Y(0), X(T), Y(0), css('--muted'), 1); el(g, 'text', { x: X(T) - 60, y: Y(0) - 6 }, '2 periodos');
+    const a = [], b = []; for (let t = 0; t <= T; t += T / 400) { a.push([X(t), Y(Math.cos(w * t))]); b.push([X(t), Y(Math.sin(w * t))]); }
+    path(g, a, css('--accent'), 2.2); path(g, b, css('--warn'), 2.5);
+    el(g, 'text', { x: 36, y: 16 }, `Φ por vuelta (azul) · fem (naranja), pico ${sig(Em, 'V')}`);
+  }
+
+  function rlc() {
+    const R = +$('rr').value, L = +$('rl').value, C = +$('rc').value * 1e-6, f = +$('rf').value, Vr = 120, g = $('g-rlc'); clear(g);
+    $('rr-v').textContent = R; $('rl-v').textContent = num(L); $('rc-v').textContent = num(C * 1e6, 0); $('rf-v').textContent = f;
+    const w = 2 * Math.PI * f, XL = w * L, XC = 1 / (w * C), X = XL - XC, Z = Math.hypot(R, X), ph = Math.atan2(X, R), I = Vr / Z, f0 = 1 / (2 * Math.PI * Math.sqrt(L * C));
+    $('r-x').textContent = `${num(XL, 1)} · ${num(XC, 1)} Ω`; $('r-z').textContent = `${num(Z, 2)} Ω ∠ ${num(ph * 180 / Math.PI, 1)}°`;
+    $('r-i').textContent = num(I, 3) + ' A'; $('r-p').textContent = `${num(I * I * R, 1)} W · ${num(Math.cos(ph), 3)}`; $('r-f0').textContent = num(f0, 2) + ' Hz';
+    const m = $('r-msg'), near = Math.abs(f - f0) / f0 < 0.03;
+    m.className = 'msg ' + (near ? 'ok' : 'warn');
+    m.textContent = near ? 'En resonancia: X_L ≈ X_C, Z ≈ R y la corriente es máxima.' : (X > 0 ? 'Inductivo: la corriente se atrasa respecto a la tensión.' : 'Capacitivo: la corriente se adelanta respecto a la tensión.');
+    const cx = 110, cy = 125, s = 100 / Math.max(I * R, I * XL, I * XC, Vr);
+    line(g, 20, cy, 200, cy, css('--grid'), 1); line(g, cx - 90, cy, cx - 90, cy, css('--grid'), 1);
+    arrow(g, cx - 80, cy, cx - 80 + I * R * s, cy, css('--accent'), 2.5); el(g, 'text', { x: cx - 80 + I * R * s / 2 - 10, y: cy + 16 }, 'V_R');
+    const bx = cx - 80 + I * R * s;
+    arrow(g, bx, cy, bx, cy - I * XL * s, css('--err'), 2.2); el(g, 'text', { x: bx + 4, y: cy - I * XL * s + 4 }, 'V_L');
+    arrow(g, bx + 10, cy, bx + 10, cy + I * XC * s, css('--ok'), 2.2); el(g, 'text', { x: bx + 14, y: cy + I * XC * s }, 'V_C');
+    arrow(g, cx - 80, cy, bx, cy - I * X * s, css('--warn'), 2.8); el(g, 'text', { x: 24, y: 20 }, 'fasores (naranja: V = 120 V)');
+    const Xt = t => 230 + t * 180, Yt = y => 130 - y * 80;
+    line(g, 230, 130, 410, 130, css('--muted'), 1);
+    const a = [], b = []; for (let t = 0; t <= 1; t += 0.005) { const th = t * 4 * Math.PI; a.push([Xt(t), Yt(Math.sin(th))]); b.push([Xt(t), Yt(0.75 * Math.sin(th - ph))]); }
+    path(g, a, css('--warn'), 2.2); path(g, b, css('--accent'), 2.2); el(g, 'text', { x: 236, y: 20 }, 'v (naranja) · i (azul)');
+  }
+
+  const views = { coulomb, gauss, potencial, capacitor, bateria, magnetico, faraday, rlc };
+  function show(name) {
+    if (!views[name]) name = 'coulomb';
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'v-' + name));
+    views[name]();
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { history.replaceState(null, '', '#' + b.dataset.tab); show(b.dataset.tab); }));
+  document.querySelectorAll('input[type="range"]').forEach(inp => inp.addEventListener('input', () => views[inp.closest('.view').id.slice(2)]()));
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
