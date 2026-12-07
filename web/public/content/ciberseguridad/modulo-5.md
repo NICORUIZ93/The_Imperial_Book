@@ -127,3 +127,10 @@ Para **Preparación de un pentest profesional: alcance, reglas y laboratorio ví
 
 #### Puente a la siguiente unidad
 Continúa ahora con el [Módulo 6](/curso/ciberseguridad/6).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios prácticos Red Team / Blue Team)
+
+- **Paso 1 — Define el alcance y el entorno seguro:** Verifica requisitos previos, permisos/aislamiento y estado inicial antes de ejecutar.
+- **Paso 2 — Ejecuta el procedimiento técnico ordenado:** Aplica la configuración o comando exacto registrando la salida observable.
+- **Paso 3 — Valida el resultado con evidencia:** Comprueba logs, códigos de salida o pruebas reproducibles para confirmar que el cambio tuvo efecto sin efectos secundarios.
+

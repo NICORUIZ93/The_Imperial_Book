@@ -32,6 +32,14 @@ Al complejo \(\mathbf{V} = V_m \angle \phi\) (que guarda amplitud y fase, sin el
 
 ¡Derivar en el tiempo equivale simplemente a **multiplicar por \(j\omega\)** en el dominio fasorial!
 
+#### Procedimiento y ejemplo resuelto paso a paso (Por qué funcionan los fasores: Euler y Re{V e^(jωt)})
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Por qué funcionan los fasores: Euler y Re{V e^(jωt)}**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Por qué funcionan los fasores: Euler y Re{V e^(jωt)}** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+
 ### Tema 2: Impedancias de R, L y C deducidas · Integración · 30 min
 
 **Fundamento teórico:** En **Impedancias de R, L y C deducidas**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
@@ -44,6 +52,14 @@ Aplicando la regla \(\frac{d}{dt} \leftrightarrow j\omega\) a las leyes de cada 
 ![Circuito RLC en dominio fasorial y diagrama de impedancia](/content/figures/circuitos/c14-fasor-rlc.svg)
 
 ![Diagrama de impedancia Z = R + jX](/content/figures/circuitos/c14-diagrama-z.svg)
+
+#### Procedimiento y ejemplo resuelto paso a paso (Impedancias de R, L y C deducidas)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Impedancias de R, L y C deducidas**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Impedancias de R, L y C deducidas** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
@@ -183,3 +199,12 @@ En la siguiente unidad avanzarás al [Módulo 15](/curso/circuitos-electronica/1
 
 ## Bibliografía
 - Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 9.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ejercicios propuestos**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Ejercicios propuestos** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+

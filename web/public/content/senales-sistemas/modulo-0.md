@@ -22,6 +22,14 @@ Una **señal** es una función que transporta información sobre un fenómeno f�
 
 ![Señal continua y señal discreta](/content/figures/senales/s00-continua-discreta.svg)
 
+#### Procedimiento y ejemplo resuelto paso a paso (Qué es una señal: continua, discreta, analógica y digital)
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Qué es una señal: continua, discreta, analógica y digital**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Qué es una señal: continua, discreta, analógica y digital**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
+
 ### Tema 2: Señales periódicas, pares e impares · Básico · 20 min
 
 **Fundamento teórico:** Una señal es periódica si existe \(T>0\) tal que \(x(t+T)=x(t)\) para todo \(t\); el menor \(T>0\) es su periodo fundamental \(T_0\). Además, toda señal admite una descomposición única en parte par (simétrica: \(x_p(t)=\frac{1}{2}[x(t)+x(-t)]\)) y parte impar (antisimétrica: \(x_i(t)=\frac{1}{2}[x(t)-x(-t)]\)), propiedad clave para simplificar integrales y series de Fourier.
@@ -32,6 +40,14 @@ Una señal es **periódica** de periodo fundamental \(T > 0\) si \(x(t + T) = x(
 \boxed{\,x_p(t) = \frac{x(t) + x(-t)}{2}, \qquad x_i(t) = \frac{x(t) - x(-t)}{2}\,}
 \]
 
+#### Procedimiento y ejemplo resuelto paso a paso (Señales periódicas, pares e impares)
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Señales periódicas, pares e impares**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Señales periódicas, pares e impares**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
+
 ### Tema 3: Energía y potencia de una señal · Básico · 30 min
 
 **Fundamento teórico:** Por convención normalizada sobre una carga de \(1\,\Omega\), la potencia instantánea es \(|x(t)|^2\). Si la integral total \(E = \int_{-\infty}^{\infty} |x(t)|^2\,dt\) es finita (típico de pulsos y transitorios que se apagan), la señal es de **energía** (y su potencia promedio es 0). Si \(E=\infty\) pero el promedio temporal \(P = \lim_{T\to\infty}\frac{1}{2T}\int_{-T}^T |x(t)|^2\,dt\) es finito y positivo (típico de señales periódicas), es de **potencia**.
@@ -41,6 +57,14 @@ Tomando una resistencia unitaria \(R = 1\,\Omega\), la potencia instantánea es 
 \[
 \boxed{\,E = \int_{-\infty}^\infty \lvert x(t)\rvert^2\,dt, \qquad P = \lim_{T\to\infty}\frac{1}{T}\int_{-T/2}^{T/2} \lvert x(t)\rvert^2\,dt\,}
 \]
+
+#### Procedimiento y ejemplo resuelto paso a paso (Energía y potencia de una señal)
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Energía y potencia de una señal**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Energía y potencia de una señal**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
 
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
@@ -135,3 +159,12 @@ En la siguiente unidad avanzarás al [Módulo 1](/curso/senales-sistemas/1).
 
 ## Bibliografía
 - Oppenheim, A. *Señales y sistemas*, Pearson, Cap. 1.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Ejercicios propuestos**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Ejercicios propuestos**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
+

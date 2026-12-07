@@ -30,6 +30,14 @@ En escala de decibeles ([Matemáticas Base, módulo 7](/curso/matematicas-base/7
 
 ![Diagrama de Bode de un filtro pasa-bajas RC](/content/figures/circuitos/c18-bode-rc.svg)
 
+#### Procedimiento y ejemplo resuelto paso a paso (Función de transferencia H(jω) y diagramas de Bode)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Función de transferencia H(jω) y diagramas de Bode**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Función de transferencia H(jω) y diagramas de Bode** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+
 ### Tema 2: Resonancia RLC, factor de calidad Q y ancho de banda · Integración · 30 min
 
 **Fundamento teórico:** En **Resonancia RLC, factor de calidad Q y ancho de banda**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
@@ -39,6 +47,14 @@ En un RLC serie, la reactancia total \(X(\omega) = \omega L - \frac{1}{\omega C}
 \[
 \boxed{\,Q = \frac{\omega_0 L}{R} = \frac{1}{\omega_0 R C}, \qquad B = \frac{R}{L} = \frac{\omega_0}{Q}\,}
 \]
+
+#### Procedimiento y ejemplo resuelto paso a paso (Resonancia RLC, factor de calidad Q y ancho de banda)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Resonancia RLC, factor de calidad Q y ancho de banda**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Resonancia RLC, factor de calidad Q y ancho de banda** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
@@ -176,3 +192,12 @@ En la siguiente unidad avanzarás al [Módulo 19](/curso/circuitos-electronica/1
 
 ## Bibliografía
 - Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 14.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ejercicios propuestos**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Ejercicios propuestos** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+

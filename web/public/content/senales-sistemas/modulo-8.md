@@ -26,6 +26,14 @@ Transformando \(v_L = L\,di/dt\) con Laplace obtenemos \(V_L(s) = sL\,I_L(s) - L
 
 Las raíces del numerador son los **ceros**, las del denominador son los **polos** (¡los mismos autovalores que en [Cálculo, módulo 14](/curso/calculo/14)!). Un sistema LTI es estable si y solo si **todos sus polos están en el semiplano izquierdo** (\(\operatorname{Re}(p_k) < 0\)).
 
+#### Procedimiento y ejemplo resuelto paso a paso (Circuitos en s, función de transferencia, polos y ceros)
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Circuitos en s, función de transferencia, polos y ceros**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Circuitos en s, función de transferencia, polos y ceros**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
+
 ### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -106,3 +114,12 @@ En la siguiente unidad avanzarás al [Módulo 9](/curso/senales-sistemas/9).
 
 ## Bibliografía
 - Ogata, K. *Ingeniería de control moderna*, Pearson, Cap. 2.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Ejercicios propuestos**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Ejercicios propuestos**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
+

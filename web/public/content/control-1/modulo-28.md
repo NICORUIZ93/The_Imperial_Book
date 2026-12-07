@@ -111,6 +111,14 @@ Verificación: fase del adelanto \(29.7^\circ\), fase de \(G\) \(-160.7^\circ\),
 
 </details>
 
+#### Procedimiento y ejemplo resuelto paso a paso (Bloque A — Frecuencia, Nyquist y compensación)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Bloque A — Frecuencia, Nyquist y compensación**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 2: Bloque B — Estado y método algebraico
 
 #### Ejercicio 4 (Nivel 3 · Tipo Parcial)
@@ -214,3 +222,12 @@ Sin cero en el numerador: la respuesta es la del modelo deseado. El integrador e
 
 #### Puente a la siguiente unidad
 Continúa ahora con el [Módulo 29](/curso/control-1/29).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Bloque B — Estado y método algebraico)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Bloque B — Estado y método algebraico**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+

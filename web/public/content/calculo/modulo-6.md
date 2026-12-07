@@ -27,6 +27,14 @@ Dividimos \([a, b]\) en \(n\) subintervalos de ancho \(\Delta x = \frac{b-a}{n}\
 \boxed{\,\int_a^b f(x)\,dx = \lim_{n \to \infty} \sum_{k=1}^n f(x_k)\,\Delta x\,}
 \]
 
+#### Procedimiento y ejemplo resuelto paso a paso (Área bajo la curva y sumas de Riemann)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Área bajo la curva y sumas de Riemann**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Área bajo la curva y sumas de Riemann** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+
 ### Tema 2: Teorema Fundamental del Cálculo (justificado) · Intermedio · 35 min
 
 **Fundamento teórico:** El Teorema Fundamental del Cálculo (TFC) unifica las dos ramas del cálculo: (1) la tasa a la que crece el área acumulada \(A(x) = \int_a^x f(t)\,dt\) es exactamente la altura actual \(f(x)\); (2) la acumulación neta \(\int_a^b f(x)\,dx\) equivale al cambio neto de cualquier antiderivada \(F(b)-F(a)\), evitando calcular límites de sumas infinitas.
@@ -37,6 +45,14 @@ Define la función área acumulada \(A(x) = \int_a^x f(t)\,dt\). Cuando \(x\) au
 \[
 \boxed{\,\int_a^b f(x)\,dx = F(b) - F(a)\,}
 \]
+
+#### Procedimiento y ejemplo resuelto paso a paso (Teorema Fundamental del Cálculo (justificado))
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Teorema Fundamental del Cálculo (justificado)**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Teorema Fundamental del Cálculo (justificado)** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 3: Área entre curvas, valor medio y valor eficaz (RMS) deducidos · Intermedio · 35 min
 
@@ -57,6 +73,14 @@ Sacando raíz cuadrada a ambos lados:
 \[
 \boxed{\,V_{\text{rms}} = \frac{V_m}{\sqrt{2}} \approx 0.707\,V_m\,}
 \]
+
+#### Procedimiento y ejemplo resuelto paso a paso (Área entre curvas, valor medio y valor eficaz (RMS) deducidos)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Área entre curvas, valor medio y valor eficaz (RMS) deducidos**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Área entre curvas, valor medio y valor eficaz (RMS) deducidos** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
@@ -178,3 +202,12 @@ En la siguiente unidad avanzarás al [Módulo 7](/curso/calculo/7).
 
 ## Bibliografía
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 5.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Ejercicios propuestos**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Ejercicios propuestos** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+

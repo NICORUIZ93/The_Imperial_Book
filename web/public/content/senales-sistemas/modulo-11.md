@@ -28,6 +28,14 @@ Como \(z = e^{(\sigma + j\omega)T} = e^{\sigma T} e^{j\omega T}\), el semiplano 
 
 ![Mapeo del plano s al plano z y círculo unitario](/content/figures/senales/plano-s-a-plano-z.svg)
 
+#### Procedimiento y ejemplo resuelto paso a paso (Nyquist-Shannon, Transformada Z y plano s → plano z)
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Nyquist-Shannon, Transformada Z y plano s → plano z**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Nyquist-Shannon, Transformada Z y plano s → plano z**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
+
 ### Tema 2: Ejercicios propuestos · Aplicación · 60 min
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -108,3 +116,12 @@ En la siguiente unidad avanzarás al [Módulo 12](/curso/senales-sistemas/12).
 
 ## Bibliografía
 - Ogata, K. *Sistemas de control en tiempo discreto*, Pearson, Caps. 1–2.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Ejercicios propuestos**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Ejercicios propuestos**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
+

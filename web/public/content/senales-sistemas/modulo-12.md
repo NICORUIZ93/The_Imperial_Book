@@ -34,6 +34,14 @@ Y(s)\bigl[1 + G(s)H(s)\bigr] &= G(s)R(s) \implies \boxed{\,\frac{Y(s)}{R(s)} = \
 
 ![Lazo cerrado canónico con realimentación negativa](/content/figures/senales/s12-lazo-cerrado.svg)
 
+#### Procedimiento y ejemplo resuelto paso a paso (Sistemas mecánicos, motor DC y lazo cerrado deducido)
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Sistemas mecánicos, motor DC y lazo cerrado deducido**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Sistemas mecánicos, motor DC y lazo cerrado deducido**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
+
 ### Tema 2: Simulacro integrador y paso a Control 1 (Ogata) · Aplicación · 60 min
 
 #### Ejercicio 1 (Examen · Mecánica)
@@ -114,3 +122,12 @@ Ya tienes toda la base matemática, física, de circuitos y de transformadas. Co
 
 ## Bibliografía
 - Ogata, K. *Ingeniería de control moderna*, Pearson, Caps. 2–3.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Simulacro integrador y paso a Control 1 (Ogata))
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Simulacro integrador y paso a Control 1 (Ogata)**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Simulacro integrador y paso a Control 1 (Ogata)**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
+

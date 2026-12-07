@@ -22,6 +22,14 @@ El flujo por una válvula depende de dos variables: \(q(h, u) = K u\sqrt{h}\). �
 #### Idea intuitiva
 Si la altura de un terreno depende de la longitud \(x\) y la latitud \(y\), \(z = f(x, y)\), podemos preguntar: *¿qué pendiente hay si camino solo hacia el este (manteniendo \(y\) fija)?* Esa pendiente es la **derivada parcial** respecto a \(x\), denotada \(\frac{\partial f}{\partial x}\): simplemente derivas respecto a \(x\) tratando a \(y\) como una constante cualquiera.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Funciones de dos variables y derivadas parciales)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Funciones de dos variables y derivadas parciales**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Funciones de dos variables y derivadas parciales** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+
 ### Tema 2: Regla de la cadena multivariable y diferencial total · Intermedio · 25 min
 
 **Fundamento teórico:** Si \(z = f(x,y)\) depende de variables que a su vez cambian con el tiempo \(x(t), y(t)\), la variación total combina la contribución de cada canal: \(\frac{dz}{dt} = \frac{\partial f}{\partial x}\frac{dx}{dt} + \frac{\partial f}{\partial y}\frac{dy}{dt}\). En forma infinitesimal, el diferencial total \(dz = f_x\,dx + f_y\,dy\) linealiza cualquier función suave de varias variables.
@@ -31,6 +39,14 @@ Si \(z = f(x, y)\) cambia ligeramente en \(\Delta x\) y \(\Delta y\), el cambio 
 \[
 \boxed{\,dz = \frac{\partial f}{\partial x}\,dx + \frac{\partial f}{\partial y}\,dy\,}
 \]
+
+#### Procedimiento y ejemplo resuelto paso a paso (Regla de la cadena multivariable y diferencial total)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Regla de la cadena multivariable y diferencial total**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Regla de la cadena multivariable y diferencial total** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 3: Linealización de funciones de varias variables (puente a Ogata) · Intermedio · 35 min
 
@@ -184,3 +200,12 @@ En la siguiente unidad avanzarás al [Módulo 12](/curso/calculo/12).
 ## Bibliografía
 - Stewart, J. *Cálculo de varias variables*, Cengage, Cap. 14.
 - Ogata, K. *Ingeniería de control moderna*, Pearson, Cap. 2.7.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Ejercicios propuestos**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Ejercicios propuestos** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+

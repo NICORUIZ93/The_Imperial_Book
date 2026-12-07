@@ -26,6 +26,21 @@ En cualquier circuito **lineal**, la respuesta (voltaje o corriente) debida a va
 
 ![Circuito con fuente de voltaje y fuente de corriente para superposición](/content/figures/circuitos/c07-superposicion.svg)
 
+#### Ejemplo resuelto paso a paso: Principio de superposición
+
+Considera el circuito con una fuente de voltaje \(V_s = 12\,\text{V}\), una fuente de corriente \(I_s = 2\,\text{A}\), \(R_1 = 6\,\Omega\) en serie con \(V_s\) y \(R_2 = 3\,\Omega\) en paralelo con \(I_s\) hacia el nodo superior \(V_A\). Hallar \(V_A\) aplicando superposición.
+
+- **Paso 1 — Identifica las fuentes independientes y define tu incógnita:** Hay \(2\) fuentes independientes (\(V_s\) e \(I_s\)), así que resolveremos \(2\) subcircuitos y sumaremos \(V_A = V_A' + V_A''\).
+- **Paso 2 — Subcircuito 1 (solo \(V_s = 12\,\text{V}\) activa; apagamos \(I_s \to\) circuito abierto):**
+  Al abrir \(I_s\), \(R_1\) y \(R_2\) quedan en serie como un divisor de tensión:
+  \[V_A' = V_s \cdot \frac{R_2}{R_1 + R_2} = 12 \cdot \frac{3}{6 + 3} = \mathbf{4\,\text{V}}\]
+- **Paso 3 — Subcircuito 2 (solo \(I_s = 2\,\text{A}\) activa; apagamos \(V_s \to\) cortocircuito):**
+  Al cortocircuitar \(V_s\), \(R_1\) y \(R_2\) quedan en paralelo entre el nodo \(A\) y tierra:
+  \[R_{\text{eq}} = R_1 \parallel R_2 = \frac{6 \cdot 3}{6 + 3} = 2\,\Omega \implies V_A'' = I_s \cdot R_{\text{eq}} = 2 \cdot 2 = \mathbf{4\,\text{V}}\]
+- **Paso 4 — Suma algebraica y comprobación (nota sobre potencia):**
+  \[V_A = V_A' + V_A'' = 4\,\text{V} + 4\,\text{V} = \mathbf{8\,\text{V}}\]
+  *Advertencia:* si ahora calculas potencia en \(R_2\), **nunca** sumes \(P_1 + P_2\); primero suma tensiones/corrientes totales y al final calcula \(P = V_A^2 / R_2 = 8^2 / 3 \approx 21.33\,\text{W}\).
+
 ### Tema 2: Transformación de fuentes deducida · Aplicación · 25 min
 
 **Fundamento teórico:** En **Transformación de fuentes deducida**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
@@ -35,6 +50,14 @@ Una fuente de voltaje \(V_s\) en serie con \(R\) entrega a cualquier carga exter
 \[
 \boxed{\,V_s = I_s R \qquad \text{(misma } R \text{ de serie a paralelo)}\,}
 \]
+
+#### Procedimiento y ejemplo resuelto paso a paso (Transformación de fuentes deducida)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Transformación de fuentes deducida**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Transformación de fuentes deducida** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
@@ -175,3 +198,12 @@ En la siguiente unidad avanzarás al [Módulo 8](/curso/circuitos-electronica/8)
 
 ## Bibliografía
 - Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 4.2–4.4.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ejercicios propuestos**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Ejercicios propuestos** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+

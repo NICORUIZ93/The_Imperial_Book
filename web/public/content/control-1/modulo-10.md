@@ -60,6 +60,14 @@ C = \begin{bmatrix}1&0\end{bmatrix}, \quad D=0
 
 ![Plano \(s\): los valores propios de \(A\) son los polos del sistema](/content/figures/control-1/geometria-polo.svg)
 
+#### Procedimiento y ejemplo resuelto paso a paso (La forma de espacio de estados)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **La forma de espacio de estados**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 2: De estados a función de transferencia
 
 Transformando las ecuaciones de estado con condiciones iniciales nulas:

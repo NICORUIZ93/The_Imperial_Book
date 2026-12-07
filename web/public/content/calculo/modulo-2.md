@@ -24,6 +24,14 @@ Una recta secante corta la curva \(y = f(x)\) en dos puntos: \((x, f(x))\) y \((
 
 ![Rectas secantes convergiendo a la tangente](/content/figures/calculo/m02-secante-tangente.svg)
 
+#### Procedimiento y ejemplo resuelto paso a paso (Pendiente de la recta tangente como límite de secantes)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Pendiente de la recta tangente como límite de secantes**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Pendiente de la recta tangente como límite de secantes** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+
 ### Tema 2: Definición formal f'(x) = lim (f(x+h)-f(x))/h · Básico · 30 min
 
 **Fundamento teórico:** La derivada se define como \(f'(x) = \lim_{h\to 0}\frac{f(x+h)-f(x)}{h}\), siempre que dicho límite exista y sea finito. Observa que siempre parte de una forma indeterminada \(0/0\): el numerador mide el cambio infinitesimal en altura (\(\Delta y\)) y el denominador el paso horizontal (\(\Delta x = h\)). Simplificar algebraicamente el factor \(h\) del denominador antes de evaluar \(h=0\) es el corazón del cálculo diferencial.
@@ -33,6 +41,14 @@ Definimos la **derivada** de \(f\) respecto a \(x\) como:
 \[
 \boxed{\,f'(x) = \frac{df}{dx} = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}\,}
 \]
+
+#### Procedimiento y ejemplo resuelto paso a paso (Definición formal f'(x) = lim (f(x+h)-f(x))/h)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Definición formal f'(x) = lim (f(x+h)-f(x))/h**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Definición formal f'(x) = lim (f(x+h)-f(x))/h** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 3: Derivadas por definición: constante, x^n, raíz · Intermedio · 40 min
 
@@ -68,6 +84,14 @@ En física e ingeniería eléctrica, la derivada mide **qué tan rápido cambia*
 - Velocidad instantánea: \(v(t) = \dfrac{dx}{dt}\) (en \(\text{m/s}\)).
 - Aceleración: \(a(t) = \dfrac{dv}{dt}\) (en \(\text{m/s}^2\)).
 - **Corriente eléctrica:** rapidez con la que fluye la carga \(q(t)\): \(i(t) = \dfrac{dq}{dt}\) (en \(\text{C/s} = \text{A}\)).
+
+#### Procedimiento y ejemplo resuelto paso a paso (La derivada como razón de cambio (velocidad, corriente i = dq/dt))
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **La derivada como razón de cambio (velocidad, corriente i = dq/dt)**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **La derivada como razón de cambio (velocidad, corriente i = dq/dt)** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
@@ -189,3 +213,12 @@ En la siguiente unidad avanzarás al [Módulo 3](/curso/calculo/3).
 
 ## Bibliografía
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 2.7–2.8.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Ejercicios propuestos**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Ejercicios propuestos** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+

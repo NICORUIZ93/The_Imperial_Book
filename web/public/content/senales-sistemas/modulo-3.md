@@ -32,11 +32,31 @@ El error más frecuente al evaluar \(\int_{-\infty}^{\infty} x(\tau) h(t - \tau)
 2. Si \(h(u)\) solo vive en \([c, d]\), entonces para \(h(t - \tau)\) exige \(c \le t - \tau \le d \iff \mathbf{t - d \le \tau \le t - c}\).
 3. La integral solo corre sobre la **intersección** de ambos intervalos: \([\max(a, t-d),\; \min(b, t-c)]\). Si el límite inferior supera al superior, la convolución vale \(0\).
 
+#### Procedimiento y ejemplo resuelto paso a paso (De dónde sale la integral de convolución)
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **De dónde sale la integral de convolución**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **De dónde sale la integral de convolución**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
+
 ### Tema 2: Convolución gráfica y estabilidad BIBO · Aplicación · 35 min
 
 **Fundamento teórico:** La integral de convolución \(y(t) = \int_{-\infty}^{\infty} x(\tau)h(t-\tau)\,d\tau\) se interpreta gráficamente en cuatro pasos: (1) refleja \(h(\tau)\) para obtener \(h(-\tau)\), (2) desplázala en \(t\) para tener \(h(t-\tau)\), (3) multiplica punto a punto con \(x(\tau)\) e (4) integra el área de traslape. Un sistema LTI es BIBO estable si y solo si su respuesta al impulso es absolutamente integrable: \(\int_{-\infty}^\infty |h(t)|\,dt < \infty\).
 
 Para evaluar \(\int x(\tau)h(t-\tau)\,d\tau\) gráficamente: (1) dibuja \(x(\tau)\) y \(h(\tau)\); (2) **voltea** \(h(-\tau)\); (3) **desplaza** a \(h(t-\tau)\); (4) **multiplica e integra** el área superpuesta según los intervalos de \(t\). Además, un sistema LTI es BIBO estable si y solo si su respuesta al impulso es absolutamente integrable: \(\boxed{\,\int_{-\infty}^\infty \lvert h(t)\rvert\,dt < \infty\,}\).
+
+#### Ejemplo resuelto paso a paso: Convolución gráfica de dos pulsos
+
+Calcula \(y(t) = x(t) * h(t)\) donde \(x(t) = u(t) - u(t-2)\) (pulso rectangular de ancho 2) y \(h(t) = u(t) - u(t-1)\) (pulso de ancho 1).
+
+- **Paso 1 — Refleja y desplaza \(h(\tau) \to h(t-\tau)\):** El pulso \(h(t-\tau)\) tiene soporte en \([t-1,\, t]\) con altura \(1\).
+- **Paso 2 — Evalúa el traslape por tramos de \(t\):**
+  - \(t < 0\) o \(t > 3\): sin traslape \(\implies y(t) = 0\).
+  - \(0 \le t < 1\): traslape en \([0, t]\), área \(= t\).
+  - \(1 \le t \le 2\): \(h(t-\tau)\) cae completo dentro de \([0,2]\), área constante \(= 1\).
+  - \(2 < t \le 3\): traslape en \([t-1, 2]\), área \(= 3 - t\).
+- **Paso 3 — Resultado y chequeo BIBO:** Forma un trapecio continuo de altura \(1\) y soporte \([0,3]\). Como \(\int_{-\infty}^\infty |h(t)|\,dt = 1 < \infty\), el sistema es **BIBO estable**.
 
 ### Tema 3: Ejercicios propuestos · Aplicación · 60 min
 
@@ -133,3 +153,12 @@ En la siguiente unidad avanzarás al [Módulo 4](/curso/senales-sistemas/4).
 
 ## Bibliografía
 - Oppenheim, A. *Señales y sistemas*, Pearson, Cap. 2.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Caracteriza soporte temporal y linealidad/invariancia:** Para **Ejercicios propuestos**, escribe primero la expresión analítica por tramos con escalones \(u(t)\) o verifica si la señal es de energía/potencia y causal.
+- **Paso 2 — Aplica la integral o transformada correspondiente:** Evalúa los límites de integración con cuidado (especialmente cuando intervienen \(\delta(t)\) o regiones de convergencia) y simplifica términos algebraicos.
+- **Paso 3 — Interpreta física y espectralmente:** Verifica valores extremos (\(t=0\), \(t\to\infty\), \(\omega=0\)) y estabilidad BIBO.
+
+*Ejemplo ilustrativo:* Al analizar \(x(t) = 2e^{-3t}u(t)\) en el contexto de **Ejercicios propuestos**, el escalón fija el límite inferior en \(t=0\), la parte exponencial garantiza convergencia para \(t\to\infty\) (polo en \(s=-3 < 0\)) y la evaluación directa produce un resultado finito verificable.
+

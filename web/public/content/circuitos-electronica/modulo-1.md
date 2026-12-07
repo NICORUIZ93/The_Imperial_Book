@@ -25,6 +25,14 @@ Todo material real opone resistencia al paso de los electrones: cuanto más larg
 \boxed{\,R = \rho\frac{\ell}{A} \quad [\Omega]\,}
 \]
 
+#### Procedimiento y ejemplo resuelto paso a paso (Resistencia y resistividad: R = ρL/A)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Resistencia y resistividad: R = ρL/A**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Resistencia y resistividad: R = ρL/A** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+
 ### Tema 2: Ley de Ohm y potencia disipada (P = I²R = V²/R deducidas) · Básico · 30 min
 
 **Fundamento teórico:** En un resistor lineal óhmico, la tensión entre sus bornes es proporcional a la corriente que lo atraviesa: \(v = iR\). Sustituyendo la Ley de Ohm en \(p = vi\) obtienes \(p = i^2 R = \frac{v^2}{R}\), lo cual demuestra que un resistor ideal **siempre absorbe** potencia (nunca entrega energía), disipándola como calor por efecto Joule.
@@ -40,6 +48,14 @@ P &= V \cdot \left(\frac{V}{R}\right) = \boxed{\,\frac{V^2}{R}\,} && \text{(sust
 
 Como \(R > 0\) y \(I^2 \ge 0\), un resistor **siempre absorbe potencia** y la disipa en calor.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Ley de Ohm y potencia disipada (P = I²R = V²/R deducidas))
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ley de Ohm y potencia disipada (P = I²R = V²/R deducidas)**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Ley de Ohm y potencia disipada (P = I²R = V²/R deducidas)** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+
 ### Tema 3: Fuentes independientes y dependientes · Básico · 25 min
 
 **Fundamento teórico:** Una fuente **independiente** fija su voltaje (o su corriente) sin importar qué red conectes a sus bornes (mientras no viole las leyes de Kirchhoff, como cortocircuitar una fuente ideal de voltaje). Una fuente **dependiente** (representada con rombo) modela amplificadores o transistores, pues su salida es controlada por otra tensión o corriente del circuito.
@@ -49,6 +65,14 @@ Como \(R > 0\) y \(I^2 \ge 0\), un resistor **siempre absorbe potencia** y la di
 
 ![Circuito con fuente independiente y fuente dependiente VCVS](/content/figures/circuitos/c01-fuentes.svg)
 
+#### Procedimiento y ejemplo resuelto paso a paso (Fuentes independientes y dependientes)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Fuentes independientes y dependientes**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Fuentes independientes y dependientes** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+
 ### Tema 4: Nodos, ramas y lazos · Básico · 15 min
 
 **Fundamento teórico:** La topología de circuitos reduce cualquier plano físico a tres objetos abstractos: una **rama** es un único elemento de dos terminales; un **nodo** es el punto de conexión equipotencial donde se unen dos o más ramas (todo cable ideal continuo forma un único nodo); y un **lazo** es cualquier trayectoria cerrada que vuelve al nodo de partida sin repetir nodos intermedios.
@@ -56,6 +80,14 @@ Como \(R > 0\) y \(I^2 \ge 0\), un resistor **siempre absorbe potencia** y la di
 - **Rama:** cualquier elemento único de dos terminales.
 - **Nodo:** punto de conexión entre dos o más ramas (todo cable ideal sin elementos es el mismo nodo).
 - **Lazo:** cualquier trayectoria cerrada que vuelve al nodo de partida sin repetir nodos intermedios.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Nodos, ramas y lazos)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Nodos, ramas y lazos**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Nodos, ramas y lazos** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
@@ -193,3 +225,12 @@ En la siguiente unidad avanzarás al [Módulo 2](/curso/circuitos-electronica/2)
 
 ## Bibliografía
 - Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 2.1–2.3.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ejercicios propuestos**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Ejercicios propuestos** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+

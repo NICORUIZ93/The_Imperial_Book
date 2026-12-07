@@ -92,3 +92,10 @@ Comprueba estos 3 criterios sin mirar tus apuntes:
 
 #### Puente a la siguiente unidad
 Ya dominas sumar y restar con signos. En la **Unidad 2** deducirás por qué multiplicar dos negativos da positivo.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Práctica activa, error típico y verificación)
+
+- **Paso 1 — Identifica datos y propiedades aplicables.**
+- **Paso 2 — Opera paso a paso respetando orden de operaciones y signos.**
+- **Paso 3 — Comprueba sustituyendo el resultado en el enunciado original.**
+

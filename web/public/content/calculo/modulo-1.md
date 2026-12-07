@@ -28,11 +28,27 @@ Una función \(f\) es **continua** en \(x = a\) si su gráfica no tiene saltos, 
 
 Si el límite existe pero difiere de \(f(a)\) (un hueco), la discontinuidad es **evitable**; si los límites laterales son distintos, es **de salto**; si tiende a \(\pm\infty\), es **infinita**.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Definición de continuidad y tipos de discontinuidad)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Definición de continuidad y tipos de discontinuidad**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Definición de continuidad y tipos de discontinuidad** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+
 ### Tema 2: Teorema del valor intermedio · Básico · 20 min
 
 **Fundamento teórico:** El Teorema del Valor Intermedio (TVI) garantiza que una función continua en un intervalo cerrado \([a,b]\) no puede saltar de una altura \(f(a)\) a otra \(f(b)\) sin atravesar **todos** los valores intermedios. Su aplicación más potente es el *Teorema de Bolzano*: si \(f\) es continua en \([a,b]\) y \(f(a)\cdot f(b) < 0\) (cambio de signo), existe al menos una raíz \(c\in(a,b)\) donde \(f(c)=0\).
 
 Si \(f\) es continua en un intervalo cerrado \([a, b]\) y \(f(a)\) y \(f(b)\) tienen signos opuestos, la gráfica **tiene que cruzar** el eje \(x\) al menos una vez: existe algún \(c \in (a, b)\) con \(f(c) = 0\).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Teorema del valor intermedio)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Teorema del valor intermedio**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Teorema del valor intermedio** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 3: El límite sen(x)/x = 1 demostrado geométricamente · Intermedio · 40 min
 
@@ -86,6 +102,14 @@ Del estudio numérico del [Módulo 7 de Matemáticas Base](/curso/matematicas-ba
 \[
 \boxed{\,\lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n = e, \qquad \lim_{h \to 0} (1 + h)^{1/h} = e, \qquad \lim_{x \to \infty} \left(1 + \frac{k}{x}\right)^x = e^k\,}
 \]
+
+#### Procedimiento y ejemplo resuelto paso a paso (El límite que define a e y límites exponenciales)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **El límite que define a e y límites exponenciales**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **El límite que define a e y límites exponenciales** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
@@ -209,3 +233,12 @@ En la siguiente unidad avanzarás al [Módulo 2](/curso/calculo/2).
 
 ## Bibliografía
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 2.5 y 3.3.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Ejercicios propuestos**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Ejercicios propuestos** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+

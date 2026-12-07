@@ -76,6 +76,14 @@ J\ddot\theta+b\dot\theta+k\theta &= \tau(t) \\
 
 La estructura es idéntica a la traslación: cambian los nombres, no la matemática.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Mecánico de rotación)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Mecánico de rotación**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 3: Motor DC
 
 Dos ecuaciones acopladas: la eléctrica y la mecánica.
@@ -252,3 +260,12 @@ G(0) &= \frac{12.5}{7.25} = 1.724\,\text{rad/s per V}
 
 #### Puente a la siguiente unidad
 Continúa ahora con el [Módulo 9](/curso/control-1/9).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Analogías entre dominios)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Analogías entre dominios**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+

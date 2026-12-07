@@ -24,6 +24,14 @@ v(t)=\frac{dx}{dt}, \qquad x(t)=x(0)+\int_0^t v(\tau)d\tau
 
 De ahí salen las leyes de los componentes: \(i_C=C\,dv/dt\) (el condensador integra corriente) y \(v_L=L\,di/dt\) (la bobina integra voltaje). Un modelo de primer orden, \(\tau\dot y+y=Ku\), aparece en sensores, hornos y tanques.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Matemáticas aplicadas: derivada, integral y modelos)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Matemáticas aplicadas: derivada, integral y modelos**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 2: Circuitos DC y AC: Kirchhoff, Thévenin y Norton
 
 **Fundamento teórico:** En **Circuitos DC y AC: Kirchhoff, Thévenin y Norton**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -56,6 +64,14 @@ V_{out} &= 12\frac{5}{15}=4\,\text{V}, \qquad I=\frac{12}{15\,\text{k}}=0.8\,\te
 \end{aligned}
 \]
 
+#### Procedimiento y ejemplo resuelto paso a paso (Circuitos DC y AC: Kirchhoff, Thévenin y Norton)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Circuitos DC y AC: Kirchhoff, Thévenin y Norton**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 3: Electrónica analógica: diodos, transistores y amplificadores
 
 **Fundamento teórico:** En **Electrónica analógica: diodos, transistores y amplificadores**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -73,6 +89,14 @@ V_{p,out} &= V_{p,in}-2V_D
 **Op-amp ideal.** Con realimentación negativa, \(v_+=v_-\) e \(i_+=i_-=0\). Inversor: \(V_o/V_i=-R_f/R_{in}\). No inversor: \(1+R_f/R_1\).
 
 **Ejemplo.** No inversor con \(R_1=1\,\text{k}\Omega\), \(R_f=10\,\text{k}\Omega\): \(A_v=11\). Con \(V_i=0.2\,\text{V}\), \(V_o=2.2\,\text{V}\) (si la alimentación lo permite).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Electrónica analógica: diodos, transistores y amplificadores)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Electrónica analógica: diodos, transistores y amplificadores**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
 ### Tema 4: Electrónica digital: lógica y máquinas de estados
 
@@ -95,6 +119,14 @@ Q_{n+1} &= D \quad (\text{en el flanco de reloj})
 \]
 
 **Ejemplo.** \(F(A,B,C)=\sum m(1,3,5,7)\). Los cuatro mintérminos tienen \(C=1\): \(F=C\).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Electrónica digital: lógica y máquinas de estados)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Electrónica digital: lógica y máquinas de estados**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
 ### Tema 5: Microcontroladores: GPIO, ADC, PWM e interrupciones
 
@@ -120,6 +152,14 @@ V_{prom} &= D\,V_{cc}
 
 **Ejemplo.** ADC de 10 bits, \(V_{ref}=5\,\text{V}\): \(\Delta V=5/1023=4.89\,\text{mV}\). Una lectura de 512 corresponde a \(2.50\,\text{V}\).
 
+#### Procedimiento y ejemplo resuelto paso a paso (Microcontroladores: GPIO, ADC, PWM e interrupciones)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Microcontroladores: GPIO, ADC, PWM e interrupciones**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 6: Comunicaciones: modulación y detección de errores
 
 **Fundamento teórico:** En **Comunicaciones: modulación y detección de errores**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -142,6 +182,14 @@ C &= 10^6\log_2(101)=6.66\,\text{Mbit/s}
 \end{aligned}
 \]
 
+#### Procedimiento y ejemplo resuelto paso a paso (Comunicaciones: modulación y detección de errores)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Comunicaciones: modulación y detección de errores**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 7: Señales y sistemas: muestreo, Fourier y convolución
 
 **Fundamento teórico:** En **Señales y sistemas: muestreo, Fourier y convolución**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -160,6 +208,14 @@ En la práctica se usan 5–10 veces \(f_{\max}\) para dejar margen al filtro an
 
 **Convolución.** La salida es \(y(t)=\int x(\tau)h(t-\tau)d\tau\): cada entrada pasada pesa según la respuesta al impulso.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Señales y sistemas: muestreo, Fourier y convolución)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Señales y sistemas: muestreo, Fourier y convolución**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 8: DSP: filtros digitales y compresión
 
 **Fundamento teórico:** En **DSP: filtros digitales y compresión**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -177,6 +233,14 @@ Es siempre estable (no tiene polos) y de fase lineal si los coeficientes son sim
 **Aliasing.** Si \(f_s<2f_{\max}\), las frecuencias altas se pliegan sobre las bajas y ya no se pueden separar. No hay software que lo arregle: hay que filtrar antes de muestrear.
 
 **Cuantización.** Cada bit agrega 6.02 dB de relación señal-ruido ideal.
+
+#### Procedimiento y ejemplo resuelto paso a paso (DSP: filtros digitales y compresión)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **DSP: filtros digitales y compresión**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
 ### Tema 9: Instrumentación: calibración, DAQ e incertidumbre
 
@@ -212,6 +276,14 @@ El integrador elimina el error ante escalón; el derivativo anticipa pero amplif
 
 **Tiempo de muestreo.** Debe ser al menos 10 veces menor que la constante de tiempo dominante. Si el lazo es más rápido que el muestreo, el control discreto se vuelve inestable aunque el continuo no lo sea.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Control automático: realimentación, PID y estabilidad)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Control automático: realimentación, PID y estabilidad**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 11: Potencia: conversión, eficiencia y disipación
 
 **Fundamento teórico:** En **Potencia: conversión, eficiencia y disipación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -236,6 +308,14 @@ P_{dis} &= (V_{in}-V_{out})I
 
 **Ejemplo.** Pasar de \(12\,\text{V}\) a \(5\,\text{V}\) con \(1\,\text{A}\) en lineal: \(P_{dis}=7\,\text{W}\), \(\eta=5/12=41.7\%\). En un buck con 90% de eficiencia, la pérdida sería \(0.56\,\text{W}\).
 
+#### Procedimiento y ejemplo resuelto paso a paso (Potencia: conversión, eficiencia y disipación)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Potencia: conversión, eficiencia y disipación**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 12: PCB: esquemático, ERC, DRC y fabricación
 
 **Fundamento teórico:** En **PCB: esquemático, ERC, DRC y fabricación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -255,6 +335,14 @@ V &= IR=0.048\,\text{V}=48\,\text{mV}
 \end{aligned}
 \]
 
+#### Procedimiento y ejemplo resuelto paso a paso (PCB: esquemático, ERC, DRC y fabricación)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **PCB: esquemático, ERC, DRC y fabricación**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 13: Sistemas embebidos: RTOS, buses y firmware
 
 **Fundamento teórico:** En **Sistemas embebidos: RTOS, buses y firmware**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -268,6 +356,14 @@ Un RTOS planifica tareas por prioridad. El **priority inversion** ocurre cuando 
 
 **Watchdog.** Reinicia el sistema si el firmware deja de refrescarlo; es la última defensa contra un bloqueo.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Sistemas embebidos: RTOS, buses y firmware)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Sistemas embebidos: RTOS, buses y firmware**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 14: Programación de bajo nivel: C, memoria y depuración
 
 **Fundamento teórico:** En **Programación de bajo nivel: C, memoria y depuración**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -275,6 +371,14 @@ Un RTOS planifica tareas por prioridad. El **priority inversion** ocurre cuando 
 En C, un puntero guarda una dirección; la aritmética avanza en unidades del tipo apuntado. `volatile` impide que el compilador optimice accesos a registros de hardware o variables modificadas por una interrupción.
 
 **Errores típicos.** Buffer overflow, uso después de liberar, condición de carrera y desbordamiento de enteros. Se detectan con sanitizers, revisiones y pruebas de estrés, no “leyendo el código”.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Programación de bajo nivel: C, memoria y depuración)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Programación de bajo nivel: C, memoria y depuración**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
 ### Tema 15: Electromagnetismo: Faraday y líneas de transmisión
 
@@ -300,6 +404,14 @@ Z_0 &= \sqrt{\frac{L}{C}}
 
 y una línea mal terminada refleja parte de la señal. En baja frecuencia se desprecia; en RF y en cables largos, no.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Electromagnetismo: Faraday y líneas de transmisión)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Electromagnetismo: Faraday y líneas de transmisión**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+
 ### Tema 16: Gestión profesional: requisitos, riesgos y evidencia
 
 **Fundamento teórico:** En **Gestión profesional: requisitos, riesgos y evidencia**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -309,6 +421,14 @@ Un requisito verificable tiene condición, umbral y método de prueba. “El sen
 **Riesgo.** Se prioriza con \(RPN=S\times O\times D\) (severidad, ocurrencia, detección). Un fallo de seguridad con \(S=10\) no se acepta aunque sea improbable.
 
 **Evidencia.** Registro de calibración, versión de firmware, condiciones de prueba y resultados. Sin evidencia, la simulación no acredita el dispositivo.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Gestión profesional: requisitos, riesgos y evidencia)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Gestión profesional: requisitos, riesgos y evidencia**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
 
 ### Tema 17: PLC y control industrial: ciclo de scan e IEC 61131-3
 
@@ -418,3 +538,12 @@ Con \(2.85\,\text{W}\) hace falta disipador. Alternativa: convertidor buck, con 
 
 #### Puente a la siguiente unidad
 Completaste todos los módulos de **control-1**.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios integradores)
+
+- **Paso 1 — Reduce al formato estándar del dominio:** En **Ejercicios integradores**, expresa la planta o polinomio en su forma normalizada (ganancia DC \(K\), constante de tiempo \(\tau\), \(\omega_n, \zeta\) o matrices \((A,B,C,D)\)).
+- **Paso 2 — Calcula polos, ceros o márgenes clave:** Aplica el criterio correspondiente (Routh, ángulo/magnitud, Bode, Nyquist o Ackermann) mostrando cada fila o término intermedio.
+- **Paso 3 — Contrasta con las especificaciones de diseño:** Verifica estabilidad absoluta (todos los polos en \(\operatorname{Re}\{s\}<0\)) y desempeño (\(M_p, t_s, e_{ss}\)).
+
+*Ejemplo rápido:* Dada la planta de prueba \(G(s)=\frac{4}{s+2}\) en lazo unitario, la función cerrada es \(T(s)=\frac{4}{s+6}\), el polo se mueve a \(s=-6\) (estable), \(\tau=1/6\,\text{s}\) y el valor estacionario ante escalón es \(T(0)=4/6=0.667\).
+

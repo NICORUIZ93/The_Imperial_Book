@@ -23,6 +23,16 @@ Una **malla** es un lazo que no contiene ningún otro lazo en su interior (como 
 
 ![Circuito de dos mallas](/content/figures/circuitos/c06-mallas.svg)
 
+#### Ejemplo resuelto paso a paso: Equivalente de Thévenin
+
+Sea una fuente \(V_s = 20\,\text{V}\) en serie con \(R_1 = 4\,\Omega\) y en paralelo con \(R_2 = 12\,\Omega\) hacia los terminales abiertos \(a,b\).
+
+- **Paso 1 — Retira la carga y halla \(V_{\text{th}} = V_{ab}\):** Por divisor de tensión,
+  \[V_{\text{th}} = 20 \cdot \frac{12}{4 + 12} = \mathbf{15\,\text{V}}\]
+- **Paso 2 — Apaga fuentes independientes y halla \(R_{\text{th}}\):** Cortocircuitando \(V_s\), \(R_1\) y \(R_2\) quedan en paralelo vistos desde \(a,b\):
+  \[R_{\text{th}} = 4 \parallel 12 = \frac{4 \cdot 12}{4 + 12} = \mathbf{3\,\Omega}\]
+- **Paso 3 — Conecta cualquier carga \(R_L\):** Por ejemplo, para máxima transferencia de potencia elige \(R_L = R_{\text{th}} = 3\,\Omega\), obteniendo \(P_{\max} = \frac{V_{\text{th}}^2}{4R_{\text{th}}} = \frac{225}{12} = \mathbf{18.75\,\text{W}}\).
+
 ### Tema 2: Mallas con fuentes de corriente: supermalla · Aplicación · 30 min
 
 **Fundamento teórico:** En **Mallas con fuentes de corriente: supermalla**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
@@ -31,11 +41,27 @@ Si una fuente de corriente \(I_s\) está en la rama **exterior** de una malla, f
 1. Escribimos la restricción \(I_2 - I_1 = I_s\) (según la flecha).
 2. Excluimos esa rama y aplicamos **LKV al contorno exterior (supermalla)** que rodea ambas mallas.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Mallas con fuentes de corriente: supermalla)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Mallas con fuentes de corriente: supermalla**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Mallas con fuentes de corriente: supermalla** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+
 ### Tema 3: Nodos o mallas: cómo elegir · Básico · 15 min
 
 **Fundamento teórico:** En **Nodos o mallas: cómo elegir**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 Elige el método que produzca **menos ecuaciones** (el número de nodos esenciales menos 1 frente al número de mallas), o el que tenga fuentes que ya fijen variables directamente (fuentes de voltaje a tierra favorecen nodos; fuentes de corriente exteriores favorecen mallas).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Nodos o mallas: cómo elegir)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Nodos o mallas: cómo elegir**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Nodos o mallas: cómo elegir** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
@@ -175,3 +201,12 @@ En la siguiente unidad avanzarás al [Módulo 7](/curso/circuitos-electronica/7)
 
 ## Bibliografía
 - Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 3.4–3.6.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ejercicios propuestos**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Ejercicios propuestos** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+

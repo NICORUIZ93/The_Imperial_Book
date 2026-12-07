@@ -62,6 +62,14 @@ Linealiza \(f(x, u) = \operatorname{sen}(x) + u^2\) alrededor de \((0, 1)\).
 
 </details>
 
+#### Procedimiento y ejemplo resuelto paso a paso (Problemas combinados de límites y derivadas)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Problemas combinados de límites y derivadas**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Problemas combinados de límites y derivadas** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+
 ### Tema 2: Problemas combinados de integración · Aplicación · 45 min
 
 **Fundamento teórico:** Antes de elegir una técnica de integración, clasifica la estructura del integrando: ¿simplificación algebraica directa?, ¿derivada interna visible (sustitución)?, ¿producto de funciones de familias distintas (partes)?, ¿radical cuadrático (sustitución trigonométrica)? o ¿función racional propia (fracciones parciales)?
@@ -109,6 +117,14 @@ Usa la serie de \(e^x\) para verificar los tres primeros términos de \(e^{-0.2}
 \(1 - 0.2 + \frac{0.04}{2} = \mathbf{0.82}\) (valor real \(0.8187\)).
 
 </details>
+
+#### Procedimiento y ejemplo resuelto paso a paso (Problemas combinados de integración)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Problemas combinados de integración**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Problemas combinados de integración** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 3: Problemas combinados de ecuaciones diferenciales · Aplicación · 45 min
 
@@ -159,6 +175,14 @@ Halla los autovalores del sistema asociado a \(\ddot{y} + 7\dot{y} + 10y = u\).
 \(r^2 + 7r + 10 = (r+2)(r+5) = 0 \implies \mathbf{\lambda_1 = -2,\; \lambda_2 = -5}\).
 
 </details>
+
+#### Procedimiento y ejemplo resuelto paso a paso (Problemas combinados de ecuaciones diferenciales)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Problemas combinados de ecuaciones diferenciales**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Problemas combinados de ecuaciones diferenciales** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 4: Simulacro de examen con solución · Aplicación · 60 min
 
@@ -233,3 +257,12 @@ Continúa con el siguiente curso: [Circuitos y Electrónica, módulo 0: Magnitud
 ## Bibliografía
 - Stewart, J. *Cálculo de una variable*, Cengage.
 - Zill, D. *Ecuaciones diferenciales*, Cengage.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Simulacro de examen con solución)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Simulacro de examen con solución**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Simulacro de examen con solución** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+

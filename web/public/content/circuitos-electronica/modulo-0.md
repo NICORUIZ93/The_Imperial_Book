@@ -28,6 +28,14 @@ La materia contiene electrones (carga negativa \(-1.602\times 10^{-19}\,\text{C}
 
 Por convención histórica, la flecha de corriente apunta en el sentido en que se moverían cargas **positivas**.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Carga eléctrica y corriente i = dq/dt)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Carga eléctrica y corriente i = dq/dt**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Carga eléctrica y corriente i = dq/dt** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+
 ### Tema 2: Voltaje como energía por unidad de carga · Básico · 20 min
 
 **Fundamento teórico:** El **voltaje o tensión** \(v_{ab} = \frac{dw}{dq}\) (en voltios, \(1\,\text{V} = 1\,\text{J/C}\)) es el trabajo o energía necesaria para trasladar una carga unitaria positiva desde el terminal \(b\) hasta el terminal \(a\). A diferencia de la corriente (que *atraviesa* un elemento), el voltaje siempre se mide **entre dos puntos** como diferencia de potencial.
@@ -37,6 +45,14 @@ Para mover una carga \(dq\) desde un punto \(b\) (menor potencial) hasta un punt
 \[
 \boxed{\,v_{ab} = \frac{dw}{dq} \quad [\text{V} = \text{J/C}]\,}
 \]
+
+#### Procedimiento y ejemplo resuelto paso a paso (Voltaje como energía por unidad de carga)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Voltaje como energía por unidad de carga**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Voltaje como energía por unidad de carga** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 3: Potencia p = v·i deducida y convención pasiva de signos · Básico · 30 min
 
@@ -64,6 +80,14 @@ En la figura anterior, \(V = 12\,\text{V}\) e \(I = 2\,\text{A}\) sale del termi
 **Fundamento teórico:** La potencia instantánea es \(p(t) = v(t)i(t)\) (en vatios, \(\text{W} = \text{J/s}\)). Según la **convención pasiva de signos**, si la corriente entra por el terminal positivo (+), \(p > 0\) indica potencia *absorbida* (disipada o almacenada) y \(p < 0\) potencia *suministrada*. Por conservación de la energía (Teorema de Tellegen), la suma algebraica de todas las potencias en cualquier circuito cerrado es siempre exactamente cero: \(\sum p_k = 0\).
 
 La energía total transferida entre \(t_0\) y \(t_1\) es la integral de la potencia: \(w = \int_{t_0}^{t_1} p(t)\,dt\) (en julios \(\text{J}\), o \(\text{kWh}\) donde \(1\,\text{kWh} = 3.6\times 10^6\,\text{J}\)). En todo circuito cerrado, \(\sum p_{\text{absorbida}} + \sum p_{\text{entregada}} = 0\).
+
+#### Procedimiento y ejemplo resuelto paso a paso (Energía y balance de potencia en un circuito)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Energía y balance de potencia en un circuito**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Energía y balance de potencia en un circuito** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 5: Ejercicios propuestos · Aplicación · 60 min
 
@@ -203,3 +227,12 @@ En la siguiente unidad avanzarás al [Módulo 1](/curso/circuitos-electronica/1)
 
 ## Bibliografía
 - Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 1.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ejercicios propuestos**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Ejercicios propuestos** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+

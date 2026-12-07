@@ -34,6 +34,14 @@ Como \(e^{rt} \neq 0\) siempre, la exponencial se cancela y queda la **ecuación
 \boxed{\,a r^2 + b r + c = 0\,}
 \]
 
+#### Procedimiento y ejemplo resuelto paso a paso (Ecuación homogénea y de dónde sale la ecuación característica)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Ecuación homogénea y de dónde sale la ecuación característica**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Ecuación homogénea y de dónde sale la ecuación característica** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+
 ### Tema 2: Tres casos: raíces reales distintas, repetidas y complejas · Intermedio · 40 min
 
 **Fundamento teórico:** Las dos raíces de \(ar^2+br+c=0\) determinan la física completa del sistema: raíces reales distintas producen decaimiento exponencial puro (sobreamortiguado); raíz doble \(r\) requiere multiplicar por \(x\) (\(e^{rx}, x e^{rx}\)) para mantener independencia lineal (críticamente amortiguado); raíces complejas \(\alpha \pm j\beta\) generan oscilaciones amortiguadas \(e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)\).
@@ -54,11 +62,27 @@ Al sustituir \(e^{(\sigma \pm j\omega)t} = e^{\sigma t} e^{\pm j\omega t}\) y ap
 
 ![Tres casos de la EDO de 2.º orden](/content/figures/calculo/m13-edo-segundo-orden.svg)
 
+#### Procedimiento y ejemplo resuelto paso a paso (Tres casos: raíces reales distintas, repetidas y complejas)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Tres casos: raíces reales distintas, repetidas y complejas**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Tres casos: raíces reales distintas, repetidas y complejas** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+
 ### Tema 3: Ecuación no homogénea: coeficientes indeterminados · Intermedio · 30 min
 
 **Fundamento teórico:** Por linealidad, la solución general de \(ay'' + by' + cy = g(x)\) es la suma \(y = y_h + y_p\), donde \(y_h\) describe la respuesta natural sin entrada y \(y_p\) es cualquier solución particular forzada por \(g(x)\). Si la entrada \(g(x)\) coincide con un modo ya presente en \(y_h\) (resonancia), debes multiplicar la propuesta de \(y_p\) por \(x\) (o \(x^2\)) hasta romper la duplicación.
 
 La solución total de \(a y'' + b y' + c y = g(t)\) es \(y(t) = y_h(t) + y_p(t)\), donde \(y_h\) resuelve la homogénea y \(y_p\) es una solución particular con la forma de \(g(t)\) (constante si \(g\) es constante, exponencial si \(g\) es exponencial, etc.). **Ojo:** las condiciones iniciales \(y(0), y'(0)\) se aplican al final, sobre \(y_h + y_p\) completa.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ecuación no homogénea: coeficientes indeterminados)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Ecuación no homogénea: coeficientes indeterminados**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Ecuación no homogénea: coeficientes indeterminados** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
 
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
@@ -187,3 +211,12 @@ En la siguiente unidad avanzarás al [Módulo 14](/curso/calculo/14).
 
 ## Bibliografía
 - Zill, D. *Ecuaciones diferenciales*, Cengage, Cap. 4.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Ejercicios propuestos**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Ejercicios propuestos** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+

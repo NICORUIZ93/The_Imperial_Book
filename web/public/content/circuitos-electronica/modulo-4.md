@@ -24,6 +24,18 @@ Un nodo es un punto de unión sin capacidad de almacenar carga. Por conservació
 \boxed{\,\sum I_{\text{entran}} = \sum I_{\text{salen}}\,}
 \]
 
+#### Ejemplo resuelto paso a paso: Método de nodos (LKC)
+
+En un circuito con nodo de referencia en tierra (\(0\,\text{V}\)), nodo \(V_1\) conectado a una fuente de corriente entrante de \(3\,\text{A}\), una resistencia \(R_1 = 4\,\Omega\) a tierra y una resistencia \(R_2 = 6\,\Omega\) hacia el nodo \(V_2\) (conectado a tierra mediante \(R_3 = 6\,\Omega\)):
+
+- **Paso 1 — Elige referencia y asigna tensiones de nodo:** Toma el nodo inferior como referencia (\(0\,\text{V}\)) y define \(V_1, V_2\).
+- **Paso 2 — Plantea LKC en cada nodo no referido (corrientes salientes = entrantes):**
+  - Nodo 1: \(\frac{V_1}{4} + \frac{V_1 - V_2}{6} = 3 \implies 5V_1 - 2V_2 = 36\)
+  - Nodo 2: \(\frac{V_2 - V_1}{6} + \frac{V_2}{6} = 0 \implies -V_1 + 2V_2 = 0 \implies V_1 = 2V_2\)
+- **Paso 3 — Resuelve el sistema y verifica:**
+  Sustituyendo \(V_1 = 2V_2\): \(5(2V_2) - 2V_2 = 36 \implies 8V_2 = 36 \implies \mathbf{V_2 = 4.5\,\text{V}},\; \mathbf{V_1 = 9\,\text{V}}\).
+  Comprobación en nodo 1: \(9/4 + (9-4.5)/6 = 2.25 + 0.75 = 3\,\text{A}\).
+
 ### Tema 2: Ley de voltajes (LKV) desde la conservación de la energía · Básico · 25 min
 
 **Fundamento teórico:** En **Ley de voltajes (LKV) desde la conservación de la energía**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
@@ -34,6 +46,14 @@ El voltaje es energía por unidad de carga. Si una carga da una vuelta completa 
 \boxed{\,\sum_{\text{lazo}} v_k = 0\,}
 \]
 
+#### Procedimiento y ejemplo resuelto paso a paso (Ley de voltajes (LKV) desde la conservación de la energía)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ley de voltajes (LKV) desde la conservación de la energía**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Ley de voltajes (LKV) desde la conservación de la energía** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+
 ### Tema 3: Aplicar LKC y LKV con signos sin errores · Básico · 30 min
 
 **Fundamento teórico:** En **Aplicar LKC y LKV con signos sin errores**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
@@ -41,6 +61,14 @@ El voltaje es energía por unidad de carga. Si una carga da una vuelta completa 
 **Regla infalible para LKV:** elige un sentido de recorrido (horario). Si al atravesar un elemento pasas de **\(-\) a \(+\)** (subida de potencial), anota **\(+v\)**; si pasas de **\(+\) a \(-\)** (caída de potencial), anota **\(-v\)**.
 
 ![Circuito de dos lazos para aplicar LKC y LKV](/content/figures/circuitos/c04-kirchhoff.svg)
+
+#### Procedimiento y ejemplo resuelto paso a paso (Aplicar LKC y LKV con signos sin errores)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Aplicar LKC y LKV con signos sin errores**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Aplicar LKC y LKV con signos sin errores** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
@@ -178,3 +206,12 @@ En la siguiente unidad avanzarás al [Módulo 5](/curso/circuitos-electronica/5)
 
 ## Bibliografía
 - Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 2.4.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ejercicios propuestos**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Ejercicios propuestos** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+

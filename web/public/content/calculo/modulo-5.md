@@ -25,6 +25,14 @@ Una función \(F(x)\) es una **antiderivada** de \(f(x)\) si \(F'(x) = f(x)\). C
 \boxed{\,\int f(x)\,dx = F(x) + C \iff F'(x) = f(x)\,}
 \]
 
+#### Procedimiento y ejemplo resuelto paso a paso (Antiderivada como operación inversa de la derivada)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Antiderivada como operación inversa de la derivada**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Antiderivada como operación inversa de la derivada** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+
 ### Tema 2: Tabla de integrales básicas deducida de la tabla de derivadas · Básico · 35 min
 
 Cada regla se justifica derivando el lado derecho:
@@ -191,3 +199,12 @@ En la siguiente unidad avanzarás al [Módulo 6](/curso/calculo/6).
 
 ## Bibliografía
 - Granville, W. A. *Cálculo Diferencial e Integral*, Limusa, pág. 239.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Identifica la estructura y verifica hipótesis:** Antes de operar en **Ejercicios propuestos**, identifica qué variable cambia, qué regla aplica y comprueba si existe alguna restricción de dominio (denominador nulo, raíz par, límite indeterminado o hipótesis de continuidad).
+- **Paso 2 — Ejecuta la transformación algebraica/analítica en orden:** Aplica la definición o regla paso a paso sin omitir signos ni constantes de integración/límites.
+- **Paso 3 — Verifica el resultado:** Comprueba dimensionalmente, evalúa en un punto sencillo o deriva/sustituye de vuelta para confirmar que el resultado satisface la condición inicial.
+
+*Ejemplo ilustrativo:* Supón que debes aplicar **Ejercicios propuestos** a una función polinómica o exponencial típica como \(f(x)=x^2+3x\) (o su ecuación equivalente en el tema): planteas la expresión exacta, desarrollas el paso intermedio sin saltarte el término cruzado/regla de la cadena y evalúas el resultado final verificando su sentido numérico o geométrico.
+

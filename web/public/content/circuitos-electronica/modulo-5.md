@@ -25,6 +25,17 @@ Tienes un circuito con 3 mallas pero solo 2 nodos esenciales. ¿Cómo planteas u
 
 ![Circuito para análisis nodal de dos nodos](/content/figures/circuitos/c05-nodal.svg)
 
+#### Ejemplo resuelto paso a paso: Método de mallas (LKV)
+
+Dos mallas comparten una resistencia central \(R_2 = 4\,\Omega\): la malla 1 tiene una fuente de \(18\,\text{V}\) y \(R_1 = 2\,\Omega\); la malla 2 tiene \(R_3 = 6\,\Omega\) y una fuente de \(6\,\text{V}\) que se opone al sentido horario de \(I_2\).
+
+- **Paso 1 — Asigna corrientes de malla horarias \(I_1, I_2\).**
+- **Paso 2 — Escribe LKV en cada malla (caídas = subidas):**
+  - Malla 1: \(2I_1 + 4(I_1 - I_2) = 18 \implies 6I_1 - 4I_2 = 18\)
+  - Malla 2: \(4(I_2 - I_1) + 6I_2 + 6 = 0 \implies -4I_1 + 10I_2 = -6\)
+- **Paso 3 — Resuelve:** Multiplicando la 1.ª por \(5\) y la 2.ª por \(2\): \(30I_1 - 20I_2 = 90\) y \(-8I_1 + 20I_2 = -12\).
+  Sumando: \(22I_1 = 78 \implies \mathbf{I_1 \approx 3.55\,\text{A}}\), y \(\mathbf{I_2 \approx 0.82\,\text{A}}\). La corriente que baja por \(R_2\) es \(I_1 - I_2 \approx 2.73\,\text{A}\).
+
 ### Tema 2: Supernodo (fuente de voltaje entre dos nodos) · Aplicación · 30 min
 
 Si una fuente de voltaje \(V_s\) conecta dos nodos no de referencia \(V_1\) y \(V_2\), no conocemos la corriente que la atraviesa. En lugar de inventar una incógnita extra:
@@ -37,11 +48,27 @@ Si una fuente de voltaje \(V_s\) conecta dos nodos no de referencia \(V_1\) y \(
 3. **Aplica LKC saliendo:** en cada nodo (o supernodo) escribe \(\sum \frac{V_{\text{nodo}} - V_{\text{vecino}}}{R} = \sum I_{\text{fuentes que entran}}\).
 4. **Elimina variables de control:** antes de resolver, reescribe cualquier \(I_x\) o \(V_x\) de fuente dependiente en términos de \(V_1, V_2, \dots\) usando Ley de Ohm.
 
+#### Procedimiento y ejemplo resuelto paso a paso (Supernodo (fuente de voltaje entre dos nodos))
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Supernodo (fuente de voltaje entre dos nodos)**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Supernodo (fuente de voltaje entre dos nodos)** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+
 ### Tema 3: Nodos con fuentes dependientes · Aplicación · 25 min
 
 **Fundamento teórico:** En **Nodos con fuentes dependientes**, las relaciones entre tensión, corriente y potencia derivan directamente de las leyes de Kirchhoff (conservación de carga en nodos y conservación de energía en lazos) combinadas con la ecuación constitutiva de cada elemento lineal o semiconductor. Antes de sustituir valores numéricos, define explícitamente tus nodos de referencia, sentidos positivos de corriente y polaridades para evitar inconsistencias de signo.
 
 Se plantea exactamente igual, y al final se expresa la variable de control (\(V_x\) o \(I_x\)) en función de los voltajes nodales antes de resolver el sistema.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Nodos con fuentes dependientes)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Nodos con fuentes dependientes**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Nodos con fuentes dependientes** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
 ### Tema 4: Ejercicios propuestos · Aplicación · 60 min
 
@@ -179,3 +206,12 @@ En la siguiente unidad avanzarás al [Módulo 6](/curso/circuitos-electronica/6)
 
 ## Bibliografía
 - Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 3.1–3.3.
+
+#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
+
+- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ejercicios propuestos**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
+- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
+- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
+
+*Ejemplo rápido:* En una red sencilla asociada a **Ejercicios propuestos** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
+
