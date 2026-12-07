@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Linealidad, superposición y transformación de fuentes**.
 
+**Ficha conceptual (las 5 preguntas clave para Linealidad, superposición y transformación de fuentes):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Relación física entre voltaje, corriente, resistencia y potencia en redes de corriente continua. |
+| **Para qué sirve** | Calcular corrientes, caídas de tensión y potencias en cualquier circuito lineal DC. |
+| **De dónde sale** | De las leyes de conservación de carga (LKC) y energía (LKV) junto a la Ley de Ohm. |
+| **Por qué se aplica aquí** | Porque todo diseño electrónico o de control parte de polarizar y alimentar correctamente redes DC. |
+| **Cómo se comprueba** | Verificando que en cada nodo \(\sum I = 0\) y en la red completa \(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\). |
+
+
 ### Tema 1: Principio de superposición paso a paso · Aplicación · 35 min
 
 #### Problema de apertura
@@ -143,6 +154,9 @@ Una salida lineal cumple \(V_o = 2 V_1 - 3 I_2 + 0.5 V_3\). Si \(V_1 = 4\,\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Una salida lineal cumple \(V_o = 2 V_1 - 3 I_2 + 0.5 V_3\). Si \(V_1 = 4\,\text{V}, I_2 = 2\,\text{A}, V_3 = 10\,\text{V}\), halla \(V_o\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(V_o = 2(4) - 3(2) + 0.5(10) = 8 - 6 + 5 = \mathbf{7\,\text{V}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -158,6 +172,9 @@ Convierte \(I_s = 5\,\text{A} \parallel 4\,\Omega\) a voltaje, ponlo en serie co
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Convierte \(I_s = 5\,\text{A} \parallel 4\,\Omega\) a voltaje, ponlo en serie con \(6\,\Omega\) y reconviértelo a corriente en paralelo.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 1. \(5\cdot 4 = 20\,\text{V}\) en serie con \(4\,\Omega\).
 2. Serie con \(6\,\Omega \to 20\,\text{V}\) en serie con \(10\,\Omega\).
 3. Reconvertido: \(20/10 = \mathbf{2\,\text{A} \parallel 10\,\Omega}\).

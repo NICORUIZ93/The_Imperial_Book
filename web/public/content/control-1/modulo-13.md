@@ -10,6 +10,17 @@ Quieres ver cómo se mueven todos los polos del lazo cerrado al variar la gananc
 #### Marco teórico y modelo mental
 Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Lugar geométrico de las raíces**.
 
+**Ficha conceptual (las 5 preguntas clave para Lugar geométrico de las raíces):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
+| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
+| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
+| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
+| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+
+
 ### Tema 1: Las dos condiciones
 
 **Fundamento teórico:** En **Las dos condiciones**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -151,6 +162,9 @@ Dibuja el lugar de \(G_0=\dfrac{s+2}{s(s+1)}\) e indica si el sistema puede ser 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Dibuja el lugar de \(G_0=\dfrac{s+2}{s(s+1)}\) e indica si el sistema puede ser inestable para algún \(K>0\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Polos en \(0\) y \(-1\), cero en \(-2\). El eje real pertenece al lugar entre \(0\) y \(-1\), y a la izquierda de \(-2\) (allí hay tres elementos a la derecha: dos polos y un cero). Entre \(-1\) y \(-2\) no hay lugar, porque a la derecha quedan dos elementos (par).
 
 Quiebres: con \(K=-\dfrac{s(s+1)}{s+2}\),

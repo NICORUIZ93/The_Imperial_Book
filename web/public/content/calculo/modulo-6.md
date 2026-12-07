@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **La integral definida y el Teorema Fundamental del Cálculo**.
 
+**Ficha conceptual (las 5 preguntas clave para La integral definida y el Teorema Fundamental del Cálculo):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Estudio formal del cambio instantáneo (derivadas), acumulación (integrales) y ecuaciones diferenciales. |
+| **Para qué sirve** | Modelar movimiento, crecimiento, optimización y dinámica de sistemas físicos. |
+| **De dónde sale** | De pasar al límite cocientes incrementales (\(\Delta y/\Delta x\)) y sumas infinitas de rectángulos (Riemann). |
+| **Por qué se aplica aquí** | Porque toda ley física continua en ingeniería se formula como derivada o ecuación diferencial. |
+| **Cómo se comprueba** | Derivando el resultado de una integral o sustituyendo la solución hallada de vuelta en la EDO. |
+
+
 ### Tema 1: Área bajo la curva y sumas de Riemann · Básico · 25 min
 
 **Fundamento teórico:** Cuando la tasa de cambio no es constante, no puedes multiplicar «base por altura» una sola vez. Divides el intervalo \([a,b]\) en \(n\) subintervalos de ancho \(\Delta x\), aproximas el área de cada franja por un rectángulo \(f(x_i^*)\Delta x\) y sumas. La integral definida \(\int_a^b f(x)\,dx\) es el límite exacto de estas sumas de Riemann cuando \(n\to\infty\) y \(\Delta x\to 0\).
@@ -145,6 +156,9 @@ Calcula el valor RMS de una señal que vale \(10\,\text{V}\) durante \(0 \le t <
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Calcula el valor RMS de una señal que vale \(10\,\text{V}\) durante \(0 \le t < 2\,\text{ms}\) y \(0\,\text{V}\) durante \(2 \le t < 8\,\text{ms}\) (periodo \(T = 8\,\text{ms}\)).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[V_{\text{rms}} = \sqrt{\frac{1}{8}\int_0^2 10^2\,dt} = \sqrt{\frac{200}{8}} = \sqrt{25} = \mathbf{5\,\text{V}}\]
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -158,6 +172,9 @@ Calcula el área total (no el valor neto) limitada por \(y = \operatorname{sen} 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Calcula el área total (no el valor neto) limitada por \(y = \operatorname{sen} x\) y el eje \(x\) en \([0, 2\pi]\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Como en \([\pi, 2\pi]\) es negativa, \(A = \int_0^\pi \operatorname{sen} x\,dx + \left\lvert\int_\pi^{2\pi} \operatorname{sen} x\,dx\right\rvert = 2 + 2 = \mathbf{4}\).
 
 </details>

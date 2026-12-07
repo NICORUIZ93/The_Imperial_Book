@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **SQL Injection y Command I
 #### Marco teórico y modelo mental
 La seguridad en aplicaciones parte de asumir que toda entrada externa es hostil y aplicar **defensa en profundidad**: validación estricta en el servidor, consultas parametrizadas, hashing lento para contraseñas (`Argon2`/`bcrypt`), control de acceso por recurso (evitando IDOR) y gestión segura de secretos. En este módulo aplicas exactamente ese principio al trabajar con **Inyecciones (SQLi, Command Injection, SSRF) y validación estricta**.
 
+**Ficha conceptual (las 5 preguntas clave para Inyecciones (SQLi, Command Injection, SSRF) y validación estricta):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: SQL Injection y Command Injection: separar siempre código de datos · Intermedio · 40 min
 
 <details open>

@@ -8,6 +8,17 @@ Un datasheet dice *Absolute Max Vcc = 6 V, Recommended Operating = 3.3 V*. ¿A q
 #### Marco teórico y modelo mental
 En estándares de red (RFC 2119), `MUST` / `SHALL` es requisito absoluto, `SHOULD` es recomendado salvo razón justificada y `MAY` es opcional. En datasheets electrónicos, *Absolute Maximum Ratings* marca el límite de destrucción física, nunca el punto de operación normal.
 
+**Ficha conceptual (las 5 preguntas clave para Datasheets, RFCs y palabras clave normativas (MUST, SHOULD, MAY)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Datasheets, RFCs y palabras clave normativas (MUST, SHOULD, MAY) · Aplicación · 1,5 h
 
 En estándares de red (RFC 2119), `MUST` / `SHALL` es requisito absoluto, `SHOULD` es recomendado salvo razón justificada y `MAY` es opcional. En datasheets electrónicos, *Absolute Maximum Ratings* marca el límite de destrucción física, nunca el punto de operación normal.

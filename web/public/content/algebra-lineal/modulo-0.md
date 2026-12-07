@@ -13,6 +13,17 @@
 #### Marco teórico y modelo mental
 Aquí conoces el alcance del curso, sus prerrequisitos y resuelves el diagnóstico de 10 preguntas antes de iniciar el contenido formal en el Módulo 1.
 
+**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Instalación del entorno desde cero (Windows, macOS y Linux)
 - **Windows:** instala Python 3 y ejecuta `pip install numpy` o usa calculadora científica.
 - **macOS:** en Terminal `brew install python` y `pip3 install numpy`.

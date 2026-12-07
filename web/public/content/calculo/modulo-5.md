@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **La integral indefinida (antiderivada)**.
 
+**Ficha conceptual (las 5 preguntas clave para La integral indefinida (antiderivada)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Estudio formal del cambio instantáneo (derivadas), acumulación (integrales) y ecuaciones diferenciales. |
+| **Para qué sirve** | Modelar movimiento, crecimiento, optimización y dinámica de sistemas físicos. |
+| **De dónde sale** | De pasar al límite cocientes incrementales (\(\Delta y/\Delta x\)) y sumas infinitas de rectángulos (Riemann). |
+| **Por qué se aplica aquí** | Porque toda ley física continua en ingeniería se formula como derivada o ecuación diferencial. |
+| **Cómo se comprueba** | Derivando el resultado de una integral o sustituyendo la solución hallada de vuelta en la EDO. |
+
+
 ### Tema 1: Antiderivada como operación inversa de la derivada · Básico · 25 min
 
 **Fundamento teórico:** Si derivar responde «¿cuál es la tasa de cambio de esta función?», antiderivar responde el problema inverso: «conocida la velocidad o tasa \(f(x)\), ¿qué función \(F(x)\) la produjo?». Como la derivada de cualquier constante \(C\) es cero, existen infinitas antiderivadas paralelas verticalmente \(F(x)+C\), llamadas integral indefinida.
@@ -159,6 +170,9 @@ Halla \(f(x)\) sabiendo que \(f'(x) = \dfrac{4}{x} - 3e^x\) (\(x>0\)) y \(f(1) =
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Halla \(f(x)\) sabiendo que \(f'(x) = \dfrac{4}{x} - 3e^x\) (\(x>0\)) y \(f(1) = 2\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \(f(x) = 4\ln x - 3e^x + C\). \(f(1) = 0 - 3e + C = 2 \implies C = 2 + 3e\). **Respuesta:** \(\mathbf{f(x) = 4\ln x - 3e^x + 2 + 3e}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -172,6 +186,9 @@ Un inductor de \(L = 0.25\,\text{H}\) con \(i_L(0) = 2\,\text{A}\) recibe \(v_L(
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Un inductor de \(L = 0.25\,\text{H}\) con \(i_L(0) = 2\,\text{A}\) recibe \(v_L(t) = 5\cos(10t)\,\text{V}\). Halla \(i_L(t) = \frac{1}{L}\int v_L\,dt\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[i_L(t) = 4\int 5\cos(10t)\,dt = 2\operatorname{sen}(10t) + C\]\nCon \(i_L(0) = 0 + C = 2\), resulta \(\mathbf{i_L(t) = 2 + 2\operatorname{sen}(10t)\,\text{A}}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).

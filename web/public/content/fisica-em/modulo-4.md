@@ -8,6 +8,17 @@ Una bobina de \(20\,\text{mH}\) experimenta un cambio de corriente de \(50\,\tex
 #### Marco teórico y modelo mental
 Un flujo magnético variable induce un voltaje que **se opone** al cambio que lo produjo (Ley de Lenz, signo menos). En una bobina con \(\Phi_B = Li/N\), resulta \(v = L\frac{di}{dt}\).
 
+**Ficha conceptual (las 5 preguntas clave para Ley de Faraday, Ley de Lenz e Inductancia (origen de v = L di/dt)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Ley de Faraday, Ley de Lenz e Inductancia (origen de v = L di/dt) · Integración · 2,5 h
 
 Un flujo magnético variable induce un voltaje que **se opone** al cambio que lo produjo (Ley de Lenz, signo menos). En una bobina con \(\Phi_B = Li/N\), resulta \(v = L\frac{di}{dt}\).

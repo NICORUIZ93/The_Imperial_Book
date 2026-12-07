@@ -8,6 +8,17 @@ En una aplicación real de **Válvulas y Actuadores**, ¿qué criterio técnico 
 #### Marco teórico y modelo mental
 En **Válvulas de control, actuadores neumáticos e I/P (4-20 mA a 3-15 psi)**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Características lineal/isoporcentual, posición de falla (*fail-open/fail-close*) y posicionadores.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Válvulas de control, actuadores neumáticos e I/P (4-20 mA a 3-15 psi)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Válvulas de control, actuadores neumáticos e I/P (4-20 mA a 3-15 psi) · Integración · 2 h
 
 Características lineal/isoporcentual, posición de falla (*fail-open/fail-close*) y posicionadores.

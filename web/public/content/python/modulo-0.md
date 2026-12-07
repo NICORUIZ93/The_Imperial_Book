@@ -14,6 +14,17 @@ Ejecutas un script en otro equipo y falla por versiones distintas de librerías.
 Un entorno virtual (`python3 -m venv .venv`) aísla dependencias por proyecto evitando conflictos globales en el sistema operativo.
 
 
+**Ficha conceptual (las 5 preguntas clave para Orientación, entorno Python 3 y Diagnóstico):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Instalación del entorno desde cero (Windows, macOS y Linux)
 - **Windows:** descarga Python 3.12+ desde python.org marcando *Add Python to PATH* y verifica `python --version`.
 - **macOS:** ejecuta `brew install python` y verifica `python3 --version`.

@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **Por qué Dart usa Isolate
 #### Marco teórico y modelo mental
 Flutter dibuja cada píxel directamente sobre el motor gráfico (Impeller/Skia) a partir de un árbol inmutable de **Widgets** ligero, respaldado por árboles de `Element` y `RenderObject` que reutilizan la geometría cuando cambia el estado. Mantener el método `build()` puro y rápido garantiza animaciones constantes a 60/120 FPS. En este módulo aplicas exactamente ese principio al trabajar con **Rendimiento nativo: Isolates para cómputo pesado sin trabar UI y Dart FFI**.
 
+**Ficha conceptual (las 5 preguntas clave para Rendimiento nativo: Isolates para cómputo pesado sin trabar UI y Dart FFI):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Por qué Dart usa Isolates y cuándo delegar CPU con Isolate.run · Avanzado · 50 min
 
 <details open>

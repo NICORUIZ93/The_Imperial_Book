@@ -10,6 +10,17 @@ Estás frente al examen final completo: debes diagnosticar primero estabilidad e
 #### Marco teórico y modelo mental
 Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Simulacro de examen final**.
 
+**Ficha conceptual (las 5 preguntas clave para Anexo de evaluación — Simulacro de examen final):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
+| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
+| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
+| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
+| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+
+
 ### Tema 1: Bloque A — Frecuencia, Nyquist y compensación
 
 **Fundamento teórico:** En **Bloque A — Frecuencia, Nyquist y compensación**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -21,6 +32,9 @@ Para \(L_1(s)=\dfrac{8}{s(s^2+6s+8)}\), halla \(\omega_{pc}\), el margen de gana
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Para \(L_1(s)=\dfrac{8}{s(s^2+6s+8)}\), halla \(\omega_{pc}\), el margen de ganancia, \(\omega_{gc}\) y el margen de fase.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Factorizando: \(L_1=\dfrac{8}{s(s+2)(s+4)}\).
 
 **Cruce de fase.** \(\angle L=-90^\circ-\arctan(\omega/2)-\arctan(\omega/4)=-180^\circ\). La suma de arcos debe ser \(90^\circ\), lo que ocurre cuando su producto es 1:
@@ -65,6 +79,9 @@ Para \(L_2(s)=\dfrac{K(s+3)}{s(s-1)}\), evalúa \(Z=N+P\) para \(K=0.5\) y \(K=2
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Para \(L_2(s)=\dfrac{K(s+3)}{s(s-1)}\), evalúa \(Z=N+P\) para \(K=0.5\) y \(K=2\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Polo inestable en \(s=+1\): \(P=1\). El lazo cerrado tiene
 
 \[
@@ -86,6 +103,9 @@ Para \(G_3(s)=\dfrac{1}{s(s+3)}\), diseña un adelanto con \(K_v\ge15\) y \(\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Para \(G_3(s)=\dfrac{1}{s(s+3)}\), diseña un adelanto con \(K_v\ge15\) y \(\text{MF}\ge50^\circ\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 **Ganancia para \(K_v=15\):**
 
 \[
@@ -120,6 +140,9 @@ Para \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(C=\begin{bmatrix}c&1\end{bm
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Para \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(C=\begin{bmatrix}c&1\end{bmatrix}\), halla los valores de \(c\) que hacen el sistema no observable.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[
 \begin{aligned}
 CA &= \begin{bmatrix}-6&c-5\end{bmatrix} \\
@@ -139,6 +162,9 @@ Con \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bm
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Con \(A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\): coloca el controlador en \(-4\pm j4\), el observado
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 **Controlador.** \((s+4)^2+16=s^2+8s+32\).
 
 \[
@@ -181,6 +207,9 @@ Para \(G=\dfrac{1}{s+1}\), diseña \(T_d=\dfrac{16}{s^2+4s+16}\) con uno y con d
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Para \(G=\dfrac{1}{s+1}\), diseña \(T_d=\dfrac{16}{s^2+4s+16}\) con uno y con dos parámetros. Compara el numerador.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 **Un parámetro.** Se resuelve \(AP+BQ=D\) con \(P=s\). Para \(A=s+1\), \(B=1\), \(D=s^2+4s+16\):
 
 \[

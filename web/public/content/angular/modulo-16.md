@@ -12,6 +12,17 @@ Antes de escribir una sola línea de solución sobre **Estructura del proyecto i
 #### Marco teórico y modelo mental
 Angular organiza la aplicación mediante un árbol de componentes *standalone*, **inyección de dependencias jerárquica** y reactividad explícita basada en **Signals** y RxJS. La detección de cambios actualiza el DOM de forma granular cuando cambian las señales leídas en la plantilla, evitando ciclos innecesarios si mantienes el estado predecible e inmutable. En este módulo aplicas exactamente ese principio al trabajar con **Proyecto integrador — aplicación standalone completa**.
 
+**Ficha conceptual (las 5 preguntas clave para Proyecto integrador — aplicación standalone completa):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Estructura del proyecto integrador · Avanzado · 45 min
 
 <details open>

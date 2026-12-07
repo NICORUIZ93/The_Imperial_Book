@@ -13,6 +13,17 @@
 #### Marco teórico y modelo mental
 El Módulo 0 sirve exclusivamente como orientación, mapa de ruta y puerta de entrada diagnóstica. El contenido técnico formal inicia en el Módulo 1.
 
+**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada (Electrónica I)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
+| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
+| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
+| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
+| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+
+
 ### Tema 1: Puerta de entrada (Diagnóstico de 10 preguntas) · Básico · 30 min
 
 #### Procedimiento y ejemplo resuelto paso a paso (Diagnóstico)

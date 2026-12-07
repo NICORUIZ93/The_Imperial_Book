@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Funciones de varias variables y derivadas parciales**.
 
+**Ficha conceptual (las 5 preguntas clave para Funciones de varias variables y derivadas parciales):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Estudio formal del cambio instantáneo (derivadas), acumulación (integrales) y ecuaciones diferenciales. |
+| **Para qué sirve** | Modelar movimiento, crecimiento, optimización y dinámica de sistemas físicos. |
+| **De dónde sale** | De pasar al límite cocientes incrementales (\(\Delta y/\Delta x\)) y sumas infinitas de rectángulos (Riemann). |
+| **Por qué se aplica aquí** | Porque toda ley física continua en ingeniería se formula como derivada o ecuación diferencial. |
+| **Cómo se comprueba** | Derivando el resultado de una integral o sustituyendo la solución hallada de vuelta en la EDO. |
+
+
 ### Tema 1: Funciones de dos variables y derivadas parciales · Básico · 30 min
 
 **Fundamento teórico:** En funciones de varias variables \(z = f(x,y)\), una derivada parcial \(\partial f/\partial x\) congela todas las demás variables (tratando a \(y\) como constante) para medir la pendiente de la superficie en la dirección exclusiva del eje \(x\). El vector gradiente \(\nabla f = (\partial f/\partial x, \partial f/\partial y)\) apunta en la dirección de máximo crecimiento de la superficie.
@@ -148,6 +159,9 @@ Verifica que \(\frac{\partial^2 f}{\partial x \partial y} = \frac{\partial^2 f}{
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Verifica que \(\frac{\partial^2 f}{\partial x \partial y} = \frac{\partial^2 f}{\partial y \partial x}\) para \(f(x, y) = x e^{xy}\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(f_x = e^{xy} + xy e^{xy}\), derivando en \(y\): \(f_{xy} = 2x e^{xy} + x^2 y e^{xy}\).
 \(f_y = x^2 e^{xy}\), derivando en \(x\): \(f_{yx} = 2x e^{xy} + x^2 y e^{xy}\) (idénticas).
 
@@ -160,6 +174,9 @@ En levitación magnética, la fuerza es \(F(i, x) = K\dfrac{i^2}{x^2}\). Obtén 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** En levitación magnética, la fuerza es \(F(i, x) = K\dfrac{i^2}{x^2}\). Obtén \(\Delta F\) alrededor de \((i_0, x_0)\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[\left.\frac{\partial F}{\partial i}\right|_0 = \frac{2Ki_0}{x_0^2}, \qquad \left.\frac{\partial F}{\partial x}\right|_0 = -\frac{2Ki_0^2}{x_0^3} \implies \mathbf{\Delta F \approx \frac{2Ki_0}{x_0^2}\Delta i - \frac{2Ki_0^2}{x_0^3}\Delta x}\]
 
 </details>

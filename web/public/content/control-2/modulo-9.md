@@ -8,6 +8,17 @@ Si el ruido de medición del sensor \(R_k\) es enorme comparado con \(Q_k\), ¿e
 #### Marco teórico y modelo mental
 El Filtro de Kalman es el observador óptimo frente a ruido gaussiano: alterna **Predicción** (propagar estado y covarianza \(P\)) y **Actualización** (ponderar predicción vs sensor mediante la ganancia de Kalman \(K_k\)).
 
+**Ficha conceptual (las 5 preguntas clave para Estimación Óptima y Filtro de Kalman):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
+| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
+| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
+| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
+| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
+
+
 ### Tema 1: Estimación Óptima y Filtro de Kalman · Experto · 2,5 h
 
 El Filtro de Kalman es el observador óptimo frente a ruido gaussiano: alterna **Predicción** (propagar estado y covarianza \(P\)) y **Actualización** (ponderar predicción vs sensor mediante la ganancia de Kalman \(K_k\)).

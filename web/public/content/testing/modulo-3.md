@@ -8,6 +8,17 @@ Tu código llama a `Date.now()` y falla cada medianoche. ¿Cómo lo haces determ
 #### Marco teórico y modelo mental
 Un **Fake** implementa un reemplazo funcional ligero en memoria; un **Stub** devuelve datos fijos; un **Mock** verifica interacciones. Abusar de mocks internos rompe las pruebas en cada refactorización.
 
+**Ficha conceptual (las 5 preguntas clave para Dobles de prueba: Stubs, Fakes, Spies y Mocks sin abuso):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Dobles de prueba: Stubs, Fakes, Spies y Mocks sin abuso · Aplicación · 2 h
 
 Un **Fake** implementa un reemplazo funcional ligero en memoria; un **Stub** devuelve datos fijos; un **Mock** verifica interacciones. Abusar de mocks internos rompe las pruebas en cada refactorización.

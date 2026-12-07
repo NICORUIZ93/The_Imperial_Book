@@ -8,6 +8,17 @@ Si una tabla tiene 4 filas y otra 5 filas, ¿cuántas filas produce su producto 
 #### Marco teórico y modelo mental
 Las bases de datos relacionales implementan álgebra de conjuntos: un `CROSS JOIN` es un producto cartesiano \(A \times B\) y una clave primaria garantiza una función inyectiva.
 
+**Ficha conceptual (las 5 preguntas clave para Conjuntos, relaciones y funciones discretas):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Conjuntos, relaciones y funciones discretas · Fundamentos · 2 h
 
 Las bases de datos relacionales implementan álgebra de conjuntos: un `CROSS JOIN` es un producto cartesiano \(A \times B\) y una clave primaria garantiza una función inyectiva.

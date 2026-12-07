@@ -25,6 +25,17 @@ Antes de escribir una sola línea de solución sobre **Animaciones: resortes, fo
 #### Marco teórico y modelo mental
 En iOS, Swift combina seguridad de tipos, semántica de **valor (`struct`/`enum`) frente a referencia (`class`)** y gestión automática de memoria por conteo de referencias (**ARC**). Todo cambio visual debe ejecutarse en el hilo principal (`MainActor`), evitando ciclos de retención mediante referencias `[weak self]` en cierres asíncronos. En este módulo aplicas exactamente ese principio al trabajar con **SwiftUI avanzado: animación, diseño propio con el protocolo Layout, interoperabilidad con UIKit**.
 
+**Ficha conceptual (las 5 preguntas clave para SwiftUI avanzado: animación, diseño propio con el protocolo Layout, interoperabilidad con UIKit):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Animaciones: resortes, fotogramas clave y cómo probarlas · Avanzado · 45 min
 
 <details open>

@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **Logs de auditoría de seg
 #### Marco teórico y modelo mental
 La seguridad en aplicaciones parte de asumir que toda entrada externa es hostil y aplicar **defensa en profundidad**: validación estricta en el servidor, consultas parametrizadas, hashing lento para contraseñas (`Argon2`/`bcrypt`), control de acceso por recurso (evitando IDOR) y gestión segura de secretos. En este módulo aplicas exactamente ese principio al trabajar con **Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes**.
 
+**Ficha conceptual (las 5 preguntas clave para Auditoría de Seguridad, DevSecOps (SAST/DAST) y Respuesta a Incidentes):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Logs de auditoría de seguridad (Audit Trail) y detección temprana de anomalías · Avanzado · 40 min
 
 <details open>

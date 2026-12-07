@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 Un amplificador operacional (op-amp, como el clásico LM741 o TL081) es un circuito integrado compuesto internamente por tres etapas: (1) un **par diferencial** de entrada con transistores apareados que ofrece una resistencia diferencial enorme (\(R_i \sim 10^6\text{–}10^{12}\,\Omega\)), (2) una etapa de **ganancia de voltaje muy alta** (\(A \sim 10^5\text{–}10^6\)) y (3) un seguidor **push-pull** de salida de muy baja impedancia (\(R_o \sim 50\text{–}100\,\Omega\)), alimentado externamente por dos rieles DC (\(+V_{CC}\) y \(-V_{EE}\), típicamente \(\pm 12\,\text{V}\) o \(\pm 15\,\text{V}\)).
 
+**Ficha conceptual (las 5 preguntas clave para Amplificador operacional ideal):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
+| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
+| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
+| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
+| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+
+
 ### Tema 1: Modelo del op-amp y por qué v+ = v- e i = 0 · Aplicación · 30 min
 
 #### Problema de apertura

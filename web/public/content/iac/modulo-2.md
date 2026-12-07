@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **Cómo funciona terraform.
 #### Marco teórico y modelo mental
 La Infraestructura como Código (IaC) sustituye clics manuales irreproducibles por definiciones versionables, revisables e **idempotentes** respaldadas por un archivo de estado (`state`). El ciclo `plan → review → apply` permite predecir exactamente qué recursos se crearán, modificarán o destruirán antes de tocar producción. En este módulo aplicas exactamente ese principio al trabajar con **El estado (state) por dentro, grafo de dependencias y data sources**.
 
+**Ficha conceptual (las 5 preguntas clave para El estado (state) por dentro, grafo de dependencias y data sources):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Cómo funciona terraform.tfstate y el grafo de dependencias (DAG) · Básico · 40 min
 
 <details open>

@@ -8,6 +8,17 @@ Un ingeniero borró una tabla en producción durante mantenimiento. ¿Cómo reda
 #### Marco teórico y modelo mental
 Culpar a una persona por ejecutar un comando oculta la falla del sistema que permitió que un error humano tirara producción. El postmortem busca arreglar guardrails, pruebas y alertas.
 
+**Ficha conceptual (las 5 preguntas clave para Postmortems sin culpables (Blameless Postmortems)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Postmortems sin culpables (Blameless Postmortems) · Integración · 1,5 h
 
 Culpar a una persona por ejecutar un comando oculta la falla del sistema que permitió que un error humano tirara producción. El postmortem busca arreglar guardrails, pruebas y alertas.

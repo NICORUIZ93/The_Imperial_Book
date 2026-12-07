@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Ecuaciones diferenciales de primer orden**.
 
+**Ficha conceptual (las 5 preguntas clave para Ecuaciones diferenciales de primer orden):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Estudio formal del cambio instantáneo (derivadas), acumulación (integrales) y ecuaciones diferenciales. |
+| **Para qué sirve** | Modelar movimiento, crecimiento, optimización y dinámica de sistemas físicos. |
+| **De dónde sale** | De pasar al límite cocientes incrementales (\(\Delta y/\Delta x\)) y sumas infinitas de rectángulos (Riemann). |
+| **Por qué se aplica aquí** | Porque toda ley física continua en ingeniería se formula como derivada o ecuación diferencial. |
+| **Cómo se comprueba** | Derivando el resultado de una integral o sustituyendo la solución hallada de vuelta en la EDO. |
+
+
 ### Tema 1: Qué es una ecuación diferencial y ecuaciones separables · Básico · 30 min
 
 **Fundamento teórico:** Una ecuación diferencial ordinaria (EDO) relaciona una función desconocida con sus derivadas. Una EDO de primer orden es *separable* si puedes factorizarla como \(y' = g(x)h(y)\), permitiendo agrupar todas las \(y\) con \(dy\) a un lado y las \(x\) con \(dx\) al otro antes de integrar.
@@ -150,6 +161,9 @@ Resuelve \(y' + y = \cos t\) con \(y(0) = 0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Resuelve \(y' + y = \cos t\) con \(y(0) = 0\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(\mu = e^t\): \((e^t y)' = e^t\cos t\). Por la integral cíclica del Módulo 7: \(e^t y = \frac{e^t(\cos t + \operatorname{sen} t)}{2} + C\). Con \(y(0)=0\), \(C = -1/2\). **Respuesta:** \(\mathbf{y(t) = \frac{\cos t + \operatorname{sen} t}{2} - \frac{1}{2}e^{-t}}\).
 
 </details>
@@ -161,6 +175,9 @@ Un tanque de \(100\,\text{L}\) con \(10\,\text{kg}\) de sal recibe salmuera a \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Un tanque de \(100\,\text{L}\) con \(10\,\text{kg}\) de sal recibe salmuera a \(5\,\text{L/min}\) con \(0.2\,\text{kg/L}\) y sale mezcla bien agitada a \(5\,\text{L/min}\). Plantea
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(\frac{dm}{dt} = \text{entra} - \text{sale} = 5(0.2) - 5\left(\frac{m}{100}\right) = 1 - 0.05 m \implies 20 m' + m = 20\).\nCon \(m(0) = 10\), \(m(\infty) = 20\), \(\tau = 20\): \(\mathbf{m(t) = 20 - 10e^{-t/20}\,\text{kg}}\).
 
 </details>

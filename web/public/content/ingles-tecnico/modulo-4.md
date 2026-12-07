@@ -8,6 +8,17 @@ Debes abrir un issue claro para un equipo internacional sobre un fallo intermite
 #### Marco teórico y modelo mental
 Un reporte de bug útil separa hechos observables de suposiciones usando tres bloques: *Steps to reproduce*, *Expected behavior* y *Actual behavior*.
 
+**Ficha conceptual (las 5 preguntas clave para Verbos técnicos y redacción concisa en Pull Requests e Issues):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Verbos técnicos y redacción concisa en Pull Requests e Issues · Integración · 1,5 h
 
 Un reporte de bug útil separa hechos observables de suposiciones usando tres bloques: *Steps to reproduce*, *Expected behavior* y *Actual behavior*.

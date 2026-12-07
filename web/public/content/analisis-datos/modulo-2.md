@@ -8,6 +8,17 @@ Una columna de precios viene como texto `'$1,250.50'`. ¿Cómo la conviertes a f
 #### Marco teórico y modelo mental
 Borrar todas las filas con algún nulo puede sesgar tu análisis si los nulos no son aleatorios. Siempre mide primero cuántos nulos hay y por qué faltan.
 
+**Ficha conceptual (las 5 preguntas clave para Limpieza de datos: nulos, duplicados y tipos):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Limpieza de datos: nulos, duplicados y tipos · Aplicación · 2 h
 
 Borrar todas las filas con algún nulo puede sesgar tu análisis si los nulos no son aleatorios. Siempre mide primero cuántos nulos hay y por qué faltan.

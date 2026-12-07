@@ -8,6 +8,17 @@ Diseña casos borde para una función `descuento(porcentaje)` válida entre `0` 
 #### Marco teórico y modelo mental
 Cada prueba debe probar un comportamiento concreto en tres fases limpias: prepara datos (*Arrange*), ejecuta la acción (*Act*) y verifica el resultado (*Assert*). Los bugs viven en los bordes (`0`, `-1`, vacío, `null`, máximo).
 
+**Ficha conceptual (las 5 preguntas clave para Anatomía de un test: Arrange-Act-Assert y casos borde):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Anatomía de un test: Arrange-Act-Assert y casos borde · Fundamentos · 1,5 h
 
 Cada prueba debe probar un comportamiento concreto en tres fases limpias: prepara datos (*Arrange*), ejecuta la acción (*Act*) y verifica el resultado (*Assert*). Los bugs viven en los bordes (`0`, `-1`, vacío, `null`, máximo).

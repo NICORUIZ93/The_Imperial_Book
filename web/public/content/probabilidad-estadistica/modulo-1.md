@@ -8,6 +8,17 @@ Un sistema falla si cae la base de datos (\(P=0.02\)) o la red (\(P=0.01\)), y a
 #### Marco teórico y modelo mental
 Toda probabilidad cumple tres axiomas: \(0 \le P(A) \le 1\), \(P(\Omega) = 1\) y para eventos mutuamente excluyentes \(P(A\cup B)=P(A)+P(B)\). Si los eventos se traslapan, debes restar la intersección \(P(A\cap B)\).
 
+**Ficha conceptual (las 5 preguntas clave para Espacio muestral, conteo y axiomas de probabilidad):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Espacio muestral, conteo y axiomas de probabilidad · Fundamentos · 2 h
 
 Toda probabilidad cumple tres axiomas: \(0 \le P(A) \le 1\), \(P(\Omega) = 1\) y para eventos mutuamente excluyentes \(P(A\cup B)=P(A)+P(B)\). Si los eventos se traslapan, debes restar la intersección \(P(A\cap B)\).

@@ -8,6 +8,17 @@ Para \(A=\begin{pmatrix}0 & 1\\ 0 & -2\end{pmatrix}, B=\begin{pmatrix}0\\ 1\end{
 #### Marco teórico y modelo mental
 Puedes reubicar todos los polos de \((A - BK)\) arbitrariamente si y solo si la matriz de controlabilidad \(\mathcal{C} = [B\; AB\; \dots\; A^{n-1}B]\) tiene rango completo \(n\).
 
+**Ficha conceptual (las 5 preguntas clave para Controlabilidad, observabilidad y ubicación de polos (Ackermann)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
+| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
+| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
+| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
+| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
+
+
 ### Tema 1: Controlabilidad, observabilidad y ubicación de polos (Ackermann) · Integración · 2,5 h
 
 Puedes reubicar todos los polos de \((A - BK)\) arbitrariamente si y solo si la matriz de controlabilidad \(\mathcal{C} = [B\; AB\; \dots\; A^{n-1}B]\) tiene rango completo \(n\).

@@ -8,6 +8,17 @@ Llegan en promedio \(\lambda = 3\) errores 5xx por minuto. ¿Cuál es la probabi
 #### Marco teórico y modelo mental
 Cada fenómeno físico tiene su distribución natural: Binomial cuenta éxitos en \(n\) intentos; Poisson cuenta eventos en intervalos de tiempo a tasa \(\lambda\); Exponencial mide el tiempo de espera entre llegadas de Poisson; Normal surge al sumar muchos efectos independientes.
 
+**Ficha conceptual (las 5 preguntas clave para Distribuciones clave: Binomial, Poisson, Exponencial y Normal):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Distribuciones clave: Binomial, Poisson, Exponencial y Normal · Aplicación · 2,5 h
 
 Cada fenómeno físico tiene su distribución natural: Binomial cuenta éxitos en \(n\) intentos; Poisson cuenta eventos en intervalos de tiempo a tasa \(\lambda\); Exponencial mide el tiempo de espera entre llegadas de Poisson; Normal surge al sumar muchos efectos independientes.

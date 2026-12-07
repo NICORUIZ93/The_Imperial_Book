@@ -8,6 +8,17 @@ Identifica centro y radio de \(x^2 - 4x + y^2 + 6y = 3\).
 #### Marco teórico y modelo mental
 Las cónicas surgen al cortar un cono con un plano; en ingeniería modelan órbitas, antenas parabólicas, respuestas de frecuencia y curvas de nivel.
 
+**Ficha conceptual (las 5 preguntas clave para Cónicas: circunferencia, elipse, parábola e hipérbola):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Cónicas: circunferencia, elipse, parábola e hipérbola · Integración · 2 h
 
 Las cónicas surgen al cortar un cono con un plano; en ingeniería modelan órbitas, antenas parabólicas, respuestas de frecuencia y curvas de nivel.

@@ -8,6 +8,17 @@ Un usuario no llega a tu API. ¿En qué orden exacto diagnosticas red?
 #### Marco teórico y modelo mental
 Un proxy inverso termina TLS en el borde, oculta los servidores internos y enruta peticiones HTTP según ruta o dominio.
 
+**Ficha conceptual (las 5 preguntas clave para NAT, Firewalls, Proxies Inversos y Diagnóstico):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: NAT, Firewalls, Proxies Inversos y Diagnóstico · Integración · 1,5 h
 
 Un proxy inverso termina TLS en el borde, oculta los servidores internos y enruta peticiones HTTP según ruta o dominio.

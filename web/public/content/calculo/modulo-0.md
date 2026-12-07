@@ -18,6 +18,17 @@
 #### Marco teórico y modelo mental
 El cálculo unifica dos preguntas geométricas y físicas: cómo medir la **tasa de cambio instantánea** (derivada: pendiente de la tangente) y cómo reconstruir la **acumulación total** a partir de tasas variables (integral: área neta), conectadas por el Teorema Fundamental del Cálculo y extendidas a ecuaciones diferenciales. En este módulo aplicas exactamente ese principio al trabajar con **Límites: la idea de acercarse**.
 
+**Ficha conceptual (las 5 preguntas clave para Límites: la idea de acercarse):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Estudio formal del cambio instantáneo (derivadas), acumulación (integrales) y ecuaciones diferenciales. |
+| **Para qué sirve** | Modelar movimiento, crecimiento, optimización y dinámica de sistemas físicos. |
+| **De dónde sale** | De pasar al límite cocientes incrementales (\(\Delta y/\Delta x\)) y sumas infinitas de rectángulos (Riemann). |
+| **Por qué se aplica aquí** | Porque toda ley física continua en ingeniería se formula como derivada o ecuación diferencial. |
+| **Cómo se comprueba** | Derivando el resultado de una integral o sustituyendo la solución hallada de vuelta en la EDO. |
+
+
 ### Tema 1: Del problema de la velocidad instantánea al límite · Básico · 25 min
 
 #### Problema de apertura
@@ -163,6 +174,9 @@ Calcula \(\lim_{x \to \infty} \dfrac{4x - 1}{\sqrt{9x^2 + 5}}\.
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Calcula \(\lim_{x \to \infty} \dfrac{4x - 1}{\sqrt{9x^2 + 5}}\.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Para \(x > 0\), \(\sqrt{x^2} = x\). Dividiendo entre \(x\): \(\lim_{x\to\infty} \frac{4 - 1/x}{\sqrt{9 + 5/x^2}} = \mathbf{\frac{4}{3}}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -176,6 +190,9 @@ Calcula \(\lim_{s \to 1} \dfrac{s^3 - 1}{s^2 - 1}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Calcula \(\lim_{s \to 1} \dfrac{s^3 - 1}{s^2 - 1}\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Usando \(s^3 - 1 = (s-1)(s^2+s+1)\):
 \[\lim_{s \to 1} \frac{(s-1)(s^2+s+1)}{(s-1)(s+1)} = \frac{1+1+1}{1+1} = \mathbf{\frac{3}{2}}\]

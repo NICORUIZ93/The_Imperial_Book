@@ -12,6 +12,17 @@ En un parcial no te preguntan un tema aislado: te dan un diagrama físico, te pi
 #### Marco teórico y modelo mental
 Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Parciales resueltos**.
 
+**Ficha conceptual (las 5 preguntas clave para Anexo de evaluación — Parciales resueltos):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
+| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
+| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
+| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
+| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+
+
 ### Tema 1: Parcial 1 resuelto paso a paso
 
 #### Ejercicio 1 (Nivel 3 · Tipo Parcial) — Elementos del lazo
@@ -23,6 +34,9 @@ Un sistema de control en lazo cerrado mide la salida real, la compara con la ref
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** **Enunciado.** Un tanque se llena por una válvula motorizada. Un sensor de presión mide el nivel y un PLC compara con la consigna de \(1.5\,\text{m}\). Describe los elementos del l
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Referencia \(r\):** nivel deseado, \(1.5\,\text{m}\).
 - **Sensor \(H\):** transductor de presión que entrega una señal proporcional al nivel.
 - **Comparador:** resta \(e=r-y\) en el PLC.
@@ -44,6 +58,9 @@ Es lazo cerrado porque la salida medida \(y\) se resta de la referencia y el res
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** **Enunciado.** Op-amp inversor con \(R_1=10\,\text{k}\Omega\) de entrada, \(R_2=100\,\text{k}\Omega\) y \(C=1\,\mu\text{F}\) en paralelo con \(R_2\) en la realimentación. Halla \(G
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[
 \begin{aligned}
 Z_1 &= R_1 = 10\,\text{k}\Omega \\
@@ -69,6 +86,9 @@ Verificación en continua: el condensador se abre, \(Z_2=R_2=100\,\text{k}\Omega
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** **Enunciado.** Un horno responde a \(G(s)=\dfrac{2e^{-5s}}{10s+1}\). Se aplica un escalón de \(50\,^\circ\text{C}\). Halla el valor final, el tiempo al 95% y la temperatura en \(t=
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[
 \begin{aligned}
 K &= 2, \quad \tau=10\,\text{s}, \quad T=5\,\text{s} \\
@@ -90,6 +110,9 @@ El retardo se suma al tiempo de subida; no se multiplica por \(\tau\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** **Enunciado.** Para \(G(s)=\dfrac{2}{s+1}\), un control P con \(K_p=4\). Calcula el error ante escalón. Explica qué cambia con I y con D, con un número en cada caso.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[
 \begin{aligned}
 e_{ss} &= \frac{1}{1+K_pG(0)} = \frac{1}{1+4(2)}=\frac{1}{9}=0.111
@@ -115,6 +138,9 @@ Queda un \(11.1\%\) del escalón sin corregir.
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** **Enunciado.** Para \(G(s)=\dfrac{K}{s(s+2)}\) con realimentación unitaria, halla \(K\) para \(\zeta=0.5\), los polos y el quiebre del lugar.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[
 \begin{aligned}
 T(s) &= \frac{K}{s^2+2s+K} \\
@@ -137,6 +163,9 @@ Quiebre: \(K=-s(s+2)=-s^2-2s\), \(dK/ds=-2s-2=0 \implies s=-1\), \(K=1\). Las ra
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** **Enunciado.** Para \(L(s)=\dfrac{10}{s(0.1s+1)}\), halla \(\omega_{gc}\), el margen de fase y el margen de ganancia.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[
 \begin{aligned}
 |L(j\omega)| &= \frac{10}{\omega\sqrt{1+0.01\omega^2}}=1 \\
@@ -157,6 +186,9 @@ La fase tiende a \(-180^\circ\) pero no lo alcanza en frecuencia finita: \(\text
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** **Enunciado.** Un ensayo de ganancia crítica da \(K_u=8\) y \(T_u=2\,\text{s}\). Calcula los parámetros PID de Ziegler-Nichols en forma estándar y paralela.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[
 \begin{aligned}
 K_p &= 0.6K_u=4.8 \\
@@ -176,6 +208,9 @@ Forma paralela: \(C(s)=4.8+\dfrac{4.8}{s}+1.2s\). Es una sintonía agresiva: ver
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** **Enunciado.** Para \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=\begin{bmatrix}1&0\end{bmatrix}\), \(D=0\), halla \(G(s)\), sus polos 
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[
 \begin{aligned}
 \det(sI-A) &= \begin{vmatrix}s&-1\\2&s+3\end{vmatrix}=s(s+3)+2=s^2+3s+2 \\

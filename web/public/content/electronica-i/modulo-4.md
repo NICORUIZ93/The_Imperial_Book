@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Circuitos de primer orden RC y RL**.
 
+**Ficha conceptual (las 5 preguntas clave para Circuitos de primer orden RC y RL):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
+| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
+| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
+| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
+| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+
+
 ### Tema 1: Respuesta natural y de escalón deducidas (RC y RL) · Aplicación · 40 min
 
 #### Problema de apertura
@@ -184,6 +195,9 @@ Un capacitor tiene \(v_C(0^-) = 10\,\text{V}\). En \(t = 0\) se conecta a \(V_{\
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Un capacitor tiene \(v_C(0^-) = 10\,\text{V}\). En \(t = 0\) se conecta a \(V_{\text{th}} = 2\,\text{V}\) mediante \(R_{\text{th}} = 4\,\text{k}\Omega\) (\(C = 25\,\mu\text{F}\)). 
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(\tau = 4\,\text{k}(25\,\mu\text{F}) = 0.1\,\text{s}\). \(v_C(t) = 2 + (10 - 2)e^{-10t} = \mathbf{2 + 8e^{-10t}\,\text{V}}\).\nPara \(v_C = 4\): \(8e^{-10t} = 2 \implies e^{-10t} = 0.25 \implies t = \frac{\ln 4}{10} \approx \mathbf{0.1386\,\text{s}}\).
 
 </details>
@@ -197,6 +211,9 @@ Un capacitor de \(10\,\mu\text{F}\) cargado a \(100\,\text{V}\) se descarga tota
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Un capacitor de \(10\,\mu\text{F}\) cargado a \(100\,\text{V}\) se descarga totalmente sobre una resistencia \(R\). ¿Cuánta energía se disipa en \(R\) (sin importar cuánto valga \(
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
 - **Desarrollo paso a paso:** Toda la energía inicial se transforma en calor en \(R\): \(W = \frac{1}{2}CV_0^2 = \frac{1}{2}(10\times 10^{-6})(100^2) = \mathbf{50\,\text{mJ}}\).
 - **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).

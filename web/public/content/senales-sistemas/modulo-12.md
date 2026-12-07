@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 Una señal representa la evolución de una magnitud física y un sistema LTI se caracteriza por completo mediante su **respuesta al impulso** \(h(t)\) en el tiempo (convolución) o su **función de transferencia / respuesta en frecuencia** \(H(s), H(j\omega)\) en el dominio transformado, donde las ecuaciones diferenciales se vuelven productos algebraicos. En este módulo aplicas exactamente ese principio al trabajar con **Puente a Ogata: modelado de sistemas físicos y diagramas de bloques**.
 
+**Ficha conceptual (las 5 preguntas clave para Puente a Ogata: modelado de sistemas físicos y diagramas de bloques):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Representación de señales y sistemas LTI en el tiempo (convolución) y en frecuencia/Laplace/Z. |
+| **Para qué sirve** | Predecir la salida de cualquier sistema lineal y convertir ecuaciones diferenciales en álgebra. |
+| **De dónde sale** | De la superposición de impulsos desplazados (convolución) y autofunciones exponenciales \(e^{st}\). |
+| **Por qué se aplica aquí** | Porque es la base matemática directa de filtros, comunicaciones y Control 1–2. |
+| **Cómo se comprueba** | Comprobando la Región de Convergencia (ROC), polos en \(\operatorname{Re}(s)<0\) y estabilidad BIBO. |
+
+
 ### Tema 1: Sistemas mecánicos, motor DC y lazo cerrado deducido · Experto · 45 min
 
 #### Problema de apertura
@@ -53,6 +64,9 @@ Un sistema tiene \(m = 2\,\text{kg}, b = 6\,\text{N}\cdot\text{s/m}, k = 8\,\tex
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Un sistema tiene \(m = 2\,\text{kg}, b = 6\,\text{N}\cdot\text{s/m}, k = 8\,\text{N/m}\). Halla \(X(s)/F(s)\) y sus polos.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** \(G(s) = \frac{1}{2s^2 + 6s + 8} = \frac{0.5}{s^2 + 3s + 4}\). Polos en \(s = \mathbf{-1.5 \pm j1.323}\).
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
@@ -68,6 +82,9 @@ En el lazo cerrado de la figura, \(G(s) = \dfrac{10}{s(s+2)}\) y \(H(s) = 1\) (r
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** En el lazo cerrado de la figura, \(G(s) = \dfrac{10}{s(s+2)}\) y \(H(s) = 1\) (realimentación unitaria). Halla \(T(s) = Y(s)/R(s)\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** \[T(s) = \frac{\frac{10}{s(s+2)}}{1 + \frac{10}{s(s+2)}} = \mathbf{\frac{10}{s^2 + 2s + 10}}\]
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
@@ -83,6 +100,9 @@ Un motor DC tiene \(V_a = I_a R_a + K_e\omega\) y par \(\tau = K_t I_a = J\dot{\
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Un motor DC tiene \(V_a = I_a R_a + K_e\omega\) y par \(\tau = K_t I_a = J\dot{\omega} + b\omega\) (con \(L_a \approx 0\)). Despeja \(\Omega(s)/V_a(s)\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Sustituyendo \(I_a = (V_a - K_e\omega)/R_a\): \((Js + b + \frac{K_t K_e}{R_a})\Omega(s) = \frac{K_t}{R_a}V_a(s) \implies \mathbf{\frac{\Omega(s)}{V_a(s)} = \frac{K_t}{R_a(Js + b) + K_t K_e}}\).
 
 </details>
@@ -96,6 +116,9 @@ En la analogía fuerza-voltaje entre sistema mecánico y circuito RLC serie, ¿a
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** En la analogía fuerza-voltaje entre sistema mecánico y circuito RLC serie, ¿a qué elemento eléctrico equivalen la masa \(m\), la fricción \(b\) y el resorte \(k\)?
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** \(m \leftrightarrow L\) (inductor), \(b \leftrightarrow R\) (resistor), \(k \leftrightarrow 1/C\) (inverso de capacitancia).
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).

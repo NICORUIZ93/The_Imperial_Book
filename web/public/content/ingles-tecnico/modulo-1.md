@@ -8,6 +8,17 @@ Tienes 80 líneas rojas de traceback en terminal. ¿Qué dos líneas lees primer
 #### Marco teórico y modelo mental
 En un stack trace o log de error, el orden varía según el lenguaje: Java/JS muestran primero el error arriba y la pila debajo; Python muestra la pila arriba y el error real en la **última línea**.
 
+**Ficha conceptual (las 5 preguntas clave para Anatomía de un Stack Trace y mensajes de error):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Anatomía de un Stack Trace y mensajes de error · Fundamentos · 1,5 h
 
 En un stack trace o log de error, el orden varía según el lenguaje: Java/JS muestran primero el error arriba y la pila debajo; Python muestra la pila arriba y el error real en la **última línea**.

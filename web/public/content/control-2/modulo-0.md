@@ -13,6 +13,17 @@
 #### Marco teórico y modelo mental
 Control 2 une el control en tiempo discreto (microcontroladores, plano \(z\)) con el control moderno en espacio de estados (LQR, observadores y Kalman).
 
+**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada (Control Digital y Moderno)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
+| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
+| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
+| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
+| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
+
+
 ### Tema 1: Orientación y Puerta de Entrada (Control Digital y Moderno) · Fundamentos · 0,5 h
 
 Control 2 une el control en tiempo discreto (microcontroladores, plano \(z\)) con el control moderno en espacio de estados (LQR, observadores y Kalman).

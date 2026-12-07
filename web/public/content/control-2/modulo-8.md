@@ -8,6 +8,17 @@ Si aumentas el peso \(R\) manteniendo fijo \(Q\), ¿qué ocurre con la respuesta
 #### Marco teórico y modelo mental
 En vez de adivinar polos a mano, **LQR** encuentra la ganancia óptima \(K = R^{-1}B^T P\) que equilibra el error de estado (penalizado por \(Q\)) frente al gasto de energía/actuador (penalizado por \(R\)).
 
+**Ficha conceptual (las 5 preguntas clave para Control Óptimo Cuadrático (LQR)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
+| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
+| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
+| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
+| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
+
+
 ### Tema 1: Control Óptimo Cuadrático (LQR) · Experto · 2,5 h
 
 En vez de adivinar polos a mano, **LQR** encuentra la ganancia óptima \(K = R^{-1}B^T P\) que equilibra el error de estado (penalizado por \(Q\)) frente al gasto de energía/actuador (penalizado por \(R\)).

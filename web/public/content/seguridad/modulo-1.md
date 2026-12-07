@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **Codificación (Base64) vs
 #### Marco teórico y modelo mental
 La seguridad en aplicaciones parte de asumir que toda entrada externa es hostil y aplicar **defensa en profundidad**: validación estricta en el servidor, consultas parametrizadas, hashing lento para contraseñas (`Argon2`/`bcrypt`), control de acceso por recurso (evitando IDOR) y gestión segura de secretos. En este módulo aplicas exactamente ese principio al trabajar con **Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS**.
 
+**Ficha conceptual (las 5 preguntas clave para Criptografía práctica: Hashing, HMAC, cifrado autenticado (AES-GCM) y TLS):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Codificación (Base64) vs Hashing (SHA-256) vs Cifrado vs Firma (HMAC) · Básico · 40 min
 
 <details open>

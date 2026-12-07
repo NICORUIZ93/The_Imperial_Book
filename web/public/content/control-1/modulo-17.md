@@ -10,6 +10,17 @@ Cuando una planta ya es inestable en lazo abierto (\(P > 0\)) o tiene un retardo
 #### Marco teórico y modelo mental
 Un sistema de control en lazo cerrado mide la salida real, la compara con la referencia deseada y calcula una acción correctiva para reducir el error y rechazar perturbaciones sin volverse inestable. Modelar en \(s\) o espacio de estados permite ubicar polos y márgenes de estabilidad con precisión matemática antes de implementar el controlador. En este módulo aplicas exactamente ese principio al trabajar con **Criterio de Nyquist**.
 
+**Ficha conceptual (las 5 preguntas clave para Criterio de Nyquist):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Modelado entrada-salida en \(s\) y diseño de lazos cerrados estables con especificaciones temporales/frecuenciales. |
+| **Para qué sirve** | Lograr que una planta física siga la referencia con error acotado, rapidez y sin oscilar ni inestabilizarse. |
+| **De dónde sale** | De combinar ecuaciones diferenciales de la planta con retroalimentación negativa y criterio de Nyquist/Routh. |
+| **Por qué se aplica aquí** | Porque permite diseñar PID y compensadores matemáticamente antes de tocar el hardware. |
+| **Cómo se comprueba** | Verificando polos cerrados en semiplano izquierdo, margen de fase positivo y error estacionario esperado. |
+
+
 ### Tema 1: Del Bode al diagrama polar
 
 **Fundamento teórico:** En **Del Bode al diagrama polar**, el análisis en ingeniería de control traduce la dinámica física del sistema en relaciones entrada-salida manipulables (dominio del tiempo, plano complejo \(s\) o respuesta en frecuencia). Comprender el significado físico de cada parámetro (ganancia, constante de tiempo, polos y ceros) te permite predecir estabilidad y desempeño antes de calcular cualquier controlador.
@@ -146,6 +157,9 @@ Para \(L=\dfrac{K}{s-1}\), demuestra con \(Z=N+P\) que el lazo es estable para \
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Para \(L=\dfrac{K}{s-1}\), demuestra con \(Z=N+P\) que el lazo es estable para \(K>1\) y explica por qué subir \(K\) estabiliza.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Con \(P=1\): para \(K>1\), el círculo de diámetro \([-K,0]\) contiene a \(-1\) y se recorre una vez antihoraria, \(N=-1\). \(Z=-1+1=0\): estable. Para \(K<1\), \(-1\) queda fuera, \(N=0\), \(Z=1\): inestable.
 
 Subir \(K\) agranda el círculo y obliga a que \(-1\) quede dentro. Físicamente, la realimentación gana autoridad suficiente para invertir la dinámica inestable.

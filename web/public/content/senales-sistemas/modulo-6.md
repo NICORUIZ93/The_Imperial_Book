@@ -11,6 +11,17 @@
 #### Marco teórico y modelo mental
 Una señal representa la evolución de una magnitud física y un sistema LTI se caracteriza por completo mediante su **respuesta al impulso** \(h(t)\) en el tiempo (convolución) o su **función de transferencia / respuesta en frecuencia** \(H(s), H(j\omega)\) en el dominio transformado, donde las ecuaciones diferenciales se vuelven productos algebraicos. En este módulo aplicas exactamente ese principio al trabajar con **Propiedades de la transformada de Laplace**.
 
+**Ficha conceptual (las 5 preguntas clave para Propiedades de la transformada de Laplace):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Representación de señales y sistemas LTI en el tiempo (convolución) y en frecuencia/Laplace/Z. |
+| **Para qué sirve** | Predecir la salida de cualquier sistema lineal y convertir ecuaciones diferenciales en álgebra. |
+| **De dónde sale** | De la superposición de impulsos desplazados (convolución) y autofunciones exponenciales \(e^{st}\). |
+| **Por qué se aplica aquí** | Porque es la base matemática directa de filtros, comunicaciones y Control 1–2. |
+| **Cómo se comprueba** | Comprobando la Región de Convergencia (ROC), polos en \(\operatorname{Re}(s)<0\) y estabilidad BIBO. |
+
+
 ### Tema 1: Propiedades demostradas (derivada, integral, desplazamiento y valor final) · Aplicación · 45 min
 
 #### Problema de apertura
@@ -113,6 +124,9 @@ Transforma la EDO \(y'' + 5y' + 6y = 12u(t)\) con \(y(0^-) = 1, y'(0^-) = 2\) al
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Transforma la EDO \(y'' + 5y' + 6y = 12u(t)\) con \(y(0^-) = 1, y'(0^-) = 2\) al dominio \(s\) y despeja \(Y(s)\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** \([s^2 Y - s - 2] + 5[sY - 1] + 6Y = \frac{12}{s} \implies (s^2+5s+6)Y(s) = s + 7 + \frac{12}{s} \implies \mathbf{Y(s) = \frac{s^2 + 7s + 12}{s(s+2)(s+3)}}\).
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).

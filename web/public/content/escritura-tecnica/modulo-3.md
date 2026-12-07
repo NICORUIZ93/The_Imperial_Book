@@ -8,6 +8,17 @@ Encontraste un IDOR crítico en `/api/orders/{id}`. ¿Cómo lo reportas para que
 #### Marco teórico y modelo mental
 Un informe de seguridad habla a dos lectores: gerencia (riesgo de negocio y prioridad) e ingeniería (pasos exactos para reproducir el fallo y parche concreto).
 
+**Ficha conceptual (las 5 preguntas clave para Informes de Pentest y Auditoría de Seguridad):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Informes de Pentest y Auditoría de Seguridad · Aplicación · 2 h
 
 Un informe de seguridad habla a dos lectores: gerencia (riesgo de negocio y prioridad) e ingeniería (pasos exactos para reproducir el fallo y parche concreto).

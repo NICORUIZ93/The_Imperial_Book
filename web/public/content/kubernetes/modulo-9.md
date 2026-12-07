@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **Kustomize (integrado en k
 #### Marco teórico y modelo mental
 Kubernetes funciona bajo un **bucle de reconciliación declarativo**: tú defines el estado deseado en manifiestos YAML (réplicas, sondas de salud, recursos) y los controladores observan continuamente el estado real del clúster para converger hacia él. Los Pods son efímeros por diseño; la estabilidad reside en Services, Deployments y probes bien configuradas. En este módulo aplicas exactamente ese principio al trabajar con **Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize**.
 
+**Ficha conceptual (las 5 preguntas clave para Empaquetado repetible: Helm Charts y overlays declarativos con Kustomize):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Kustomize (integrado en kubectl): base común + overlays dev y prod sin plantillas · Intermedio · 40 min
 
 <details open>

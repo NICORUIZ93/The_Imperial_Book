@@ -11,6 +11,17 @@
 #### Marco teórico y modelo mental
 Una señal representa la evolución de una magnitud física y un sistema LTI se caracteriza por completo mediante su **respuesta al impulso** \(h(t)\) en el tiempo (convolución) o su **función de transferencia / respuesta en frecuencia** \(H(s), H(j\omega)\) en el dominio transformado, donde las ecuaciones diferenciales se vuelven productos algebraicos. En este módulo aplicas exactamente ese principio al trabajar con **Series de Fourier**.
 
+**Ficha conceptual (las 5 preguntas clave para Series de Fourier):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Representación de señales y sistemas LTI en el tiempo (convolución) y en frecuencia/Laplace/Z. |
+| **Para qué sirve** | Predecir la salida de cualquier sistema lineal y convertir ecuaciones diferenciales en álgebra. |
+| **De dónde sale** | De la superposición de impulsos desplazados (convolución) y autofunciones exponenciales \(e^{st}\). |
+| **Por qué se aplica aquí** | Porque es la base matemática directa de filtros, comunicaciones y Control 1–2. |
+| **Cómo se comprueba** | Comprobando la Región de Convergencia (ROC), polos en \(\operatorname{Re}(s)<0\) y estabilidad BIBO. |
+
+
 ### Tema 1: Ortogonalidad y deducción de los coeficientes de Fourier · Integración · 40 min
 
 **Fundamento teórico:** Las funciones armónicas \(e^{jk\omega_0 t}\) son **mutuamente ortogonales** sobre un periodo completo \(T_0\): el producto interno entre dos armónicos distintos vale exactamente cero. Gracias a esta ortogonalidad, al multiplicar \(x(t)\) por \(e^{-jn\omega_0 t}\) e integrar en un periodo desaparecen todos los términos salvo el \(n\)-ésimo coeficiente \(c_n\).
@@ -96,6 +107,9 @@ La onda cuadrada anterior (\(\omega_0 = 100\,\text{rad/s}\)) entra a un filtro p
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** La onda cuadrada anterior (\(\omega_0 = 100\,\text{rad/s}\)) entra a un filtro pasa-bajas RC con \(H(j\omega) = \frac{1}{1 + j\omega/100}\). Halla la amplitud de salida del primer 
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Entrada en \(n=1\): \(b_1 = 4/\pi \approx 1.273\). Ganancia en \(\omega_0 = 100\): \(\lvert H(j100)\rvert = 1/\sqrt{2}\). Salida: \(\mathbf{\frac{4}{\pi\sqrt{2}} \approx 0.900}\).
 
 </details>

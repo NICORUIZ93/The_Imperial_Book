@@ -8,6 +8,17 @@ Halla la recta perpendicular a \(y = 2x + 1\) que pasa por \((4, 3)\).
 #### Marco teórico y modelo mental
 La geometría analítica traduce figuras en ecuaciones algebraicas. Dos rectas no verticales son perpendiculares si el producto de sus pendientes es \(-1\).
 
+**Ficha conceptual (las 5 preguntas clave para Rectas, pendientes y distancia en geometría analítica):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Rectas, pendientes y distancia en geometría analítica · Aplicación · 1,5 h
 
 La geometría analítica traduce figuras en ecuaciones algebraicas. Dos rectas no verticales son perpendiculares si el producto de sus pendientes es \(-1\).

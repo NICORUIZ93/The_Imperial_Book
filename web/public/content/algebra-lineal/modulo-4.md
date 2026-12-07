@@ -8,6 +8,17 @@ En Control debes calcular la matriz de controlabilidad y verificar si es inverti
 #### Marco teórico y modelo mental
 El determinante \(\det(A)\) mide el factor de escala de área/volumen de la transformación \(A\). Si \(\det(A) = 0\), la transformación colapsa el espacio a una dimensión menor y **no existe matriz inversa**.
 
+**Ficha conceptual (las 5 preguntas clave para Determinantes e inversa de una matriz):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Determinantes e inversa de una matriz · Aplicación · 2 h
 
 El determinante \(\det(A)\) mide el factor de escala de área/volumen de la transformación \(A\). Si \(\det(A) = 0\), la transformación colapsa el espacio a una dimensión menor y **no existe matriz inversa**.

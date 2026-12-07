@@ -13,6 +13,17 @@ En una aplicación real de **Orientación**, ¿qué criterio técnico o ecuació
 #### Marco teórico y modelo mental
 En **Orientación y Puerta de Entrada**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Módulo 0 de orientación y diagnóstico sobre señales analógicas y Ley de Ohm.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Instalación del entorno desde cero (Windows, macOS y Linux)
 - **Windows:** Python 3 / OpenPLC Editor / simulador SCADA web según el módulo.
 - **macOS:** Python 3 (`brew install python`) y simuladores en navegador/Docker.

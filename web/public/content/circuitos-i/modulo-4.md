@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Resistencias en paralelo, divisor de corriente y redes mixtas**.
 
+**Ficha conceptual (las 5 preguntas clave para Resistencias en paralelo, divisor de corriente y redes mixtas):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Relación física entre voltaje, corriente, resistencia y potencia en redes de corriente continua. |
+| **Para qué sirve** | Calcular corrientes, caídas de tensión y potencias en cualquier circuito lineal DC. |
+| **De dónde sale** | De las leyes de conservación de carga (LKC) y energía (LKV) junto a la Ley de Ohm. |
+| **Por qué se aplica aquí** | Porque todo diseño electrónico o de control parte de polarizar y alimentar correctamente redes DC. |
+| **Cómo se comprueba** | Verificando que en cada nodo \(\sum I = 0\) y en la red completa \(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\). |
+
+
 ### Tema 1: Por qué en paralelo el voltaje es el mismo · Básico · 20 min
 
 #### Problema de apertura
@@ -153,6 +164,9 @@ Un triángulo tiene lados \(R_a = 10\,\Omega, R_b = 15\,\Omega, R_c = 25\,\Omega
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Un triángulo tiene lados \(R_a = 10\,\Omega, R_b = 15\,\Omega, R_c = 25\,\Omega\). Calcula las resistencias de la estrella equivalente \(R_1, R_2, R_3\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Suma \(S = 10+15+25 = 50\,\Omega\).
 \(R_1 = \frac{15\cdot 25}{50} = \mathbf{7.5\,\Omega}\), \(R_2 = \frac{10\cdot 25}{50} = \mathbf{5\,\Omega}\), \(R_3 = \frac{10\cdot 15}{50} = \mathbf{3\,\Omega}\).
 
@@ -167,6 +181,9 @@ En la red mixta del ejercicio 4 (\(V_s = 18\,\text{V}\)), halla la corriente que
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** En la red mixta del ejercicio 4 (\(V_s = 18\,\text{V}\)), halla la corriente que circula por el resistor final de \(4\,\Omega\) a la derecha.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 La corriente total es \(2.25\,\text{A}\). Al llegar al paralelo \(12\,\Omega \parallel 6\,\Omega\), la corriente por la rama derecha (\(6\,\Omega\)) vale \(2.25\cdot\frac{12}{12+6} = \mathbf{1.5\,\text{A}}\).
 
 </details>

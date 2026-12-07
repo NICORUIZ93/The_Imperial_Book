@@ -16,6 +16,17 @@
 #### Marco teórico y modelo mental
 La escritura técnica no busca adornar texto sino reducir la ambigüedad a cero para que otro ingeniero reproduzca o audite tu trabajo meses después.
 
+**Ficha conceptual (las 5 preguntas clave para Orientación y Diagnóstico de Comunicación Técnica):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Orientación y Diagnóstico de Comunicación Técnica · Fundamentos · 0,5 h
 
 La escritura técnica no busca adornar texto sino reducir la ambigüedad a cero para que otro ingeniero reproduzca o audite tu trabajo meses después.

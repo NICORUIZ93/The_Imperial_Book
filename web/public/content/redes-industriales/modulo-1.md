@@ -8,6 +8,17 @@ En una aplicación real de **Determinismo**, ¿qué criterio técnico o ecuació
 #### Marco teórico y modelo mental
 En **Pirámide de automatización y determinismo en tiempo real**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Por qué Ethernet estándar no garantiza latencia acotada frente a buses cíclicos industriales.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Pirámide de automatización y determinismo en tiempo real):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Pirámide de automatización y determinismo en tiempo real · Fundamentos · 1,5 h
 
 Por qué Ethernet estándar no garantiza latencia acotada frente a buses cíclicos industriales.

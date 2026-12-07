@@ -8,6 +8,17 @@
 #### Marco teórico y modelo mental
 Un autovector \(\mathbf{v} \neq \mathbf{0}\) es una dirección privilegiada que no rota al aplicar \(A\): solo se estira por su autovalor \(\lambda\) (\(A\mathbf{v} = \lambda\mathbf{v}\)). En sistemas dinámicos \(\dot{\mathbf{x}} = A\mathbf{x}\), los autovalores de \(A\) son exactamente los polos del sistema.
 
+**Ficha conceptual (las 5 preguntas clave para Autovalores, autovectores y diagonalización):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Autovalores, autovectores y diagonalización · Experto · 3 h
 
 Un autovector \(\mathbf{v} \neq \mathbf{0}\) es una dirección privilegiada que no rota al aplicar \(A\): solo se estira por su autovalor \(\lambda\) (\(A\mathbf{v} = \lambda\mathbf{v}\)). En sistemas dinámicos \(\dot{\mathbf{x}} = A\mathbf{x}\), los autovalores de \(A\) son exactamente los polos del sistema.

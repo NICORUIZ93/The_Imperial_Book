@@ -8,6 +8,17 @@ Implementa un validador de paréntesis balanceados `({[]})` usando la estructura
 #### Marco teórico y modelo mental
 Un arreglo permite acceso aleatorio en \(O(1)\), pero insertar al inicio cuesta \(O(n)\). Una pila (LIFO) y una cola (FIFO) restringen las operaciones a los extremos logrando \(O(1)\).
 
+**Ficha conceptual (las 5 preguntas clave para Arreglos, Listas Enlazadas, Pilas y Colas):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Arreglos, Listas Enlazadas, Pilas y Colas · Aplicación · 2 h
 
 Un arreglo permite acceso aleatorio en \(O(1)\), pero insertar al inicio cuesta \(O(n)\). Una pila (LIFO) y una cola (FIFO) restringen las operaciones a los extremos logrando \(O(1)\).

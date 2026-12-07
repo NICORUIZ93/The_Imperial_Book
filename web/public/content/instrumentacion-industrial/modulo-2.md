@@ -8,6 +8,17 @@ En una aplicación real de **Temperatura**, ¿qué criterio técnico o ecuación
 #### Marco teórico y modelo mental
 En **Medición de temperatura: RTD (Pt100), Termopares y compensación de unión fría**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Puentes de 2, 3 y 4 hilos en Pt100, efecto Seebeck y tablas de termopares J/K.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Medición de temperatura: RTD (Pt100), Termopares y compensación de unión fría):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Medición de temperatura: RTD (Pt100), Termopares y compensación de unión fría · Aplicación · 2 h
 
 Puentes de 2, 3 y 4 hilos en Pt100, efecto Seebeck y tablas de termopares J/K.

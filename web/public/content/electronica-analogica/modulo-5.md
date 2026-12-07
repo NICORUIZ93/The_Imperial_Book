@@ -8,6 +8,17 @@ En una aplicación real de **Estabilidad**, ¿qué criterio técnico o ecuación
 #### Marco teórico y modelo mental
 En **Estabilidad en amplificadores y compensación dominante**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Margen de fase en op-amps realimentados, cargas capacitivas y polo dominante.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Estabilidad en amplificadores y compensación dominante):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Estabilidad en amplificadores y compensación dominante · Integración · 2 h
 
 Margen de fase en op-amps realimentados, cargas capacitivas y polo dominante.

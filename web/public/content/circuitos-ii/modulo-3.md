@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Potencia en AC: media, eficaz, compleja y factor de potencia**.
 
+**Ficha conceptual (las 5 preguntas clave para Potencia en AC: media, eficaz, compleja y factor de potencia):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Análisis en régimen sinusoidal permanente mediante fasores e impedancias complejas \(Z = R + jX\). |
+| **Para qué sirve** | Resolver redes AC, corregir factor de potencia y diseñar filtros pasivos sin resolver EDOs cada vez. |
+| **De dónde sale** | De la fórmula de Euler \(e^{j\omega t}\) que convierte derivadas temporales en productos por \(j\omega\). |
+| **Por qué se aplica aquí** | Porque la red eléctrica industrial, los motores AC y los filtros trabajan con señales senoidales. |
+| **Cómo se comprueba** | Comprobando el triángulo de potencias \(S^2 = P^2 + Q^2\) y evaluando límites en \(\omega \to 0\) y \(\omega \to \infty\). |
+
+
 ### Tema 1: Potencia instantánea, media y triángulo de potencias deducidos · Integración · 40 min
 
 #### Problema de apertura
@@ -156,6 +167,9 @@ Una corriente vale \(i(t) = 3 + 4\cos(100t)\,\text{A}\). Calcula \(I_{\text{rms}
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Una corriente vale \(i(t) = 3 + 4\cos(100t)\,\text{A}\). Calcula \(I_{\text{rms}}\) y la potencia disipada en \(R = 5\,\Omega\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Por ortogonalidad de frecuencias distintas: \(I_{\text{rms}} = \sqrt{3^2 + (4/\sqrt{2})^2} = \sqrt{9 + 8} = \sqrt{17} \approx \mathbf{4.123\,\text{A}}\). \(P = 17(5) = \mathbf{85\,\text{W}}\).
 
 </details>
@@ -169,6 +183,9 @@ Por ortogonalidad de frecuencias distintas: \(I_{\text{rms}} = \sqrt{3^2 + (4/\s
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** ¿Cuántos \(\text{var}\) capacitivos se necesitan para corregir a \(\text{fp} = 1.0\) una carga con \(\mathbf{S} = 10\,\text{kW} + j6\,\text{kvar}\)?
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** Para anular la componente reactiva se requiere exactamente \(Q_C = \mathbf{6\,\text{kvar}}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).

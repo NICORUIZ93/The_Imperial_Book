@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **Counters, Gauges e Histog
 #### Marco teórico y modelo mental
 Monitorear dice si algo está caído; **observar** permite explicar *por qué* ocurre un comportamiento inédito combinando los tres pilares: **métricas** (agregados numéricos y percentiles p95/p99), **logs estructurados** (eventos discretos con contexto JSON) y **trazas distribuidas** (recorrido completo de una petición). En este módulo aplicas exactamente ese principio al trabajar con **Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE**.
 
+**Ficha conceptual (las 5 preguntas clave para Métricas esenciales: Counter, Gauge, Histogram y señales RED / USE):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Counters, Gauges e Histograms: los 3 tipos fundamentales de métricas · Básico · 40 min
 
 <details open>

@@ -8,6 +8,17 @@ En una aplicación real de **Osciladores**, ¿qué criterio técnico o ecuación
 #### Marco teórico y modelo mental
 En **Osciladores senoidales y de relajación (Wien, Colpitts, 555)**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Criterio de Barkhausen (\(|A\beta|=1, \angle A\beta=0^\circ\)) y temporizadores.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Osciladores senoidales y de relajación (Wien, Colpitts, 555)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Osciladores senoidales y de relajación (Wien, Colpitts, 555) · Experto · 2 h
 
 Criterio de Barkhausen (\(|A\beta|=1, \angle A\beta=0^\circ\)) y temporizadores.

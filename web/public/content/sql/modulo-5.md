@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **INNER JOIN multi-tabla: r
 #### Marco teórico y modelo mental
 Una base de datos relacional opera sobre **conjuntos y álgebra relacional**, no fila por fila como un bucle imperativo. Las cláusulas `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING` y `SELECT` tienen un orden lógico de evaluación distinto al orden en que las escribes; comprender ese orden y cómo el optimizador usa los índices (B-Tree) evita errores silenciosos y consultas lentas. En este módulo aplicas exactamente ese principio al trabajar con **Combinar tablas a fondo: INNER JOIN, LEFT JOIN, self-join y trampas de multiplicación**.
 
+**Ficha conceptual (las 5 preguntas clave para Combinar tablas a fondo: INNER JOIN, LEFT JOIN, self-join y trampas de multiplicación):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: INNER JOIN multi-tabla: reconstruir la factura completa de un pedido · Intermedio · 50 min
 
 <details open>

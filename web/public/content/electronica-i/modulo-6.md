@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Semiconductores y diodos**.
 
+**Ficha conceptual (las 5 preguntas clave para Semiconductores y diodos):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
+| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
+| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
+| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
+| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+
+
 ### Tema 1: Semiconductores, unión PN y modelos del diodo · Integración · 30 min
 
 #### Problema de apertura
@@ -131,6 +142,9 @@ Un LED azul (\(V_F = 3.2\,\text{V}\)) debe operar a \(15\,\text{mA}\) desde \(5\
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Un LED azul (\(V_F = 3.2\,\text{V}\)) debe operar a \(15\,\text{mA}\) desde \(5\,\text{V}\). Halla la resistencia serie exacta y su potencia.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
 - **Desarrollo paso a paso:** \(R = \frac{5 - 3.2}{0.015} = \mathbf{120\,\Omega}\), \(P_R = (0.015)^2(120) = \mathbf{27\,\text{mW}}\).
 - **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).
@@ -146,6 +160,9 @@ En un rectificador en puente completo (conducen 2 diodos de \(0.7\,\text{V}\) en
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** En un rectificador en puente completo (conducen 2 diodos de \(0.7\,\text{V}\) en serie cada semiciclo), si el secundario entrega \(12\,\text{V}_{\text{rms}}\), halla el voltaje DC 
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
 - **Desarrollo paso a paso:** \(V_{s,\text{pico}} = 12\sqrt{2} \approx 16.97\,\text{V}\). Restando dos caídas: \(V_{\text{pico}} = 16.97 - 1.4 = \mathbf{15.57\,\text{V}}\).
 - **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).

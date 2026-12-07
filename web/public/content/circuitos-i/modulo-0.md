@@ -13,6 +13,17 @@
 #### Marco teórico y modelo mental
 El Módulo 0 sirve exclusivamente como orientación, mapa de ruta y puerta de entrada diagnóstica. El contenido técnico formal inicia en el Módulo 1.
 
+**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada (Circuitos I DC)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Relación física entre voltaje, corriente, resistencia y potencia en redes de corriente continua. |
+| **Para qué sirve** | Calcular corrientes, caídas de tensión y potencias en cualquier circuito lineal DC. |
+| **De dónde sale** | De las leyes de conservación de carga (LKC) y energía (LKV) junto a la Ley de Ohm. |
+| **Por qué se aplica aquí** | Porque todo diseño electrónico o de control parte de polarizar y alimentar correctamente redes DC. |
+| **Cómo se comprueba** | Verificando que en cada nodo \(\sum I = 0\) y en la red completa \(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\). |
+
+
 ### Tema 1: Puerta de entrada (Diagnóstico de 10 preguntas) · Básico · 30 min
 
 #### Procedimiento y ejemplo resuelto paso a paso (Diagnóstico)

@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Transistor BJT: polarización en DC**.
 
+**Ficha conceptual (las 5 preguntas clave para Transistor BJT: polarización en DC):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
+| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
+| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
+| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
+| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+
+
 ### Tema 1: Cómo funciona el BJT, recta de carga y punto Q · Integración · 35 min
 
 #### Problema de apertura
@@ -183,6 +194,9 @@ En polarización por emisor sin \(R_E\) (polarización fija con \(V_{CC}=16\,\te
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** En polarización por emisor sin \(R_E\) (polarización fija con \(V_{CC}=16\,\text{V}, \beta=100\)), diseña \(R_C\) y \(R_B\) para obtener \(I_{CQ} = 4\,\text{mA}\) y \(V_{CEQ} = 8\,
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(R_C = \frac{16 - 8}{4\,\text{mA}} = \mathbf{2\,\text{k}\Omega}\). \(I_B = 4\,\text{mA}/100 = 40\,\mu\text{A} \implies R_B = \frac{15.3}{40\,\mu\text{A}} = \mathbf{382.5\,\text{k}\Omega}\).
 
 </details>
@@ -196,6 +210,9 @@ Dos NPN idénticos en Darlington (\(\beta_1 = \beta_2 = 100\), \(V_{BE,\text{tot
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Dos NPN idénticos en Darlington (\(\beta_1 = \beta_2 = 100\), \(V_{BE,\text{tot}} = 1.4\,\text{V}\)) con \(V_{CC} = 12\,\text{V}, R_B = 1\,\text{M}\Omega, R_C = 100\,\Omega\). Hall
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(I_{B1} = \frac{12 - 1.4}{1\,\text{M}\Omega} = 10.6\,\mu\text{A}\). Pero \(\beta_{\text{tot}} I_{B1} = 10^4(10.6\,\mu\text{A}) = 106\,\text{mA}\), mientras \(I_{C,\text{sat}} = 12/100 = 120\,\text{mA}\). Está activo cerca de saturación: \(I_C \approx \mathbf{106\,\text{mA}}\).
 
 </details>

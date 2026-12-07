@@ -8,6 +8,17 @@ Un script de monitoreo se queda congelado 2 horas cuando un servidor remoto deja
 #### Marco teórico y modelo mental
 Toda llamada de red debe definir un **`timeout`** explícito y verificar el código de estado HTTP antes de parsear el cuerpo JSON, porque la red externa puede colgar indefinidamente o devolver HTML de error.
 
+**Ficha conceptual (las 5 preguntas clave para Networking, HTTP y automatización práctica):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Networking, HTTP y automatización práctica · Aplicación · 2,5 h
 
 Toda llamada de red debe definir un **`timeout`** explícito y verificar el código de estado HTTP antes de parsear el cuerpo JSON, porque la red externa puede colgar indefinidamente o devolver HTML de error.

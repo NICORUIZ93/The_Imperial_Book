@@ -8,6 +8,17 @@ En una aplicación real de **LDO y Proyecto**, ¿qué criterio técnico o ecuaci
 #### Marco teórico y modelo mental
 En **Reguladores lineales, LDOs y diseño integrador analógico**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Reguladores serie, baja caída (LDO), disipación térmica y etapa analógica completa.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Reguladores lineales, LDOs y diseño integrador analógico):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Reguladores lineales, LDOs y diseño integrador analógico · Experto · 2,5 h
 
 Reguladores serie, baja caída (LDO), disipación térmica y etapa analógica completa.

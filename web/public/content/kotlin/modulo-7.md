@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **Inicializar build.gradle.
 #### Marco teórico y modelo mental
 Kotlin distingue en el propio sistema de tipos entre referencias anulables (`T?`) y no anulables (`T`), eliminando gran parte de los `NullPointerException` en compilación. Las funciones de orden superior, clases de datos (`data class`), `sealed class` y **corrutinas** permiten modelar estados exhaustivos y asincronía secuencial sin bloquear hilos. En este módulo aplicas exactamente ese principio al trabajar con **Gradle Kotlin DSL y pruebas automatizadas con JUnit 5**.
 
+**Ficha conceptual (las 5 preguntas clave para Gradle Kotlin DSL y pruebas automatizadas con JUnit 5):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Inicializar build.gradle.kts y estructura estándar src/main/kotlin + src/test/kotlin · Intermedio · 45 min
 
 <details open>

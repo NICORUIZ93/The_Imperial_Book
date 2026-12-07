@@ -15,6 +15,17 @@ Antes de escribir una sola línea de solución sobre **Superficie mínima, harde
 #### Marco teórico y modelo mental
 La ciberseguridad analiza la tríada **Confidencialidad, Integridad y Disponibilidad (CIA)** desde la mentalidad de superficie de ataque y modelo de amenazas. Toda práctica defensiva u ofensiva ética exige entornos aislados, evidencia reproducible y mitigaciones verificables sobre configuraciones reales. En este módulo aplicas exactamente ese principio al trabajar con **Hardening, defensa en profundidad, Zero Trust y auditoría con Lynis**.
 
+**Ficha conceptual (las 5 preguntas clave para Hardening, defensa en profundidad, Zero Trust y auditoría con Lynis):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Superficie mínima, hardening SSH/UFW, Lynis, Zero Trust y NIST CSF 2.0 · Experto · 50 min
 
 <details open>

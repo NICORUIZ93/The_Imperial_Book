@@ -8,6 +8,17 @@ En 100 peticiones, 95 tardan 20 ms y 5 tardan 2000 ms. ¿Por qué el p95 y el p9
 #### Marco teórico y modelo mental
 En latencias web y tiempos de respuesta la distribución es fuertemente asimétrica hacia la derecha. La media se distorsiona con pocos valores extremos y oculta problemas de cola; por eso los SLOs de SRE se definen sobre **p95** y **p99**.
 
+**Ficha conceptual (las 5 preguntas clave para Estadística descriptiva y percentiles p50, p95, p99 (SLOs)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Estadística descriptiva y percentiles p50, p95, p99 (SLOs) · Integración · 2 h
 
 En latencias web y tiempos de respuesta la distribución es fuertemente asimétrica hacia la derecha. La media se distorsiona con pocos valores extremos y oculta problemas de cola; por eso los SLOs de SRE se definen sobre **p95** y **p99**.

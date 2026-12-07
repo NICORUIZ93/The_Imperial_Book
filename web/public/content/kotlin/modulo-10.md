@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **Construir tu propio DSL t
 #### Marco teórico y modelo mental
 Kotlin distingue en el propio sistema de tipos entre referencias anulables (`T?`) y no anulables (`T`), eliminando gran parte de los `NullPointerException` en compilación. Las funciones de orden superior, clases de datos (`data class`), `sealed class` y **corrutinas** permiten modelar estados exhaustivos y asincronía secuencial sin bloquear hilos. En este módulo aplicas exactamente ese principio al trabajar con **DSLs tipados, interoperabilidad Java y proyecto final master Kotlin**.
 
+**Ficha conceptual (las 5 preguntas clave para DSLs tipados, interoperabilidad Java y proyecto final master Kotlin):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Construir tu propio DSL tipado con lambdas con receptor (PedidoDsl) · Avanzado · 50 min
 
 <details open>

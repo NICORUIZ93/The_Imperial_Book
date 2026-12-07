@@ -8,6 +8,17 @@ Una planta industrial opera con factor de potencia 0.72 inductivo y sufre penali
 #### Marco teórico y modelo mental
 La potencia activa \(P\) realiza trabajo útil; la reactiva \(Q\) oscila entre fuente y carga aumentando la corriente y pérdidas en cables. Añadir capacitores aporta \(Q_C < 0\) reduciendo \(S\).
 
+**Ficha conceptual (las 5 preguntas clave para Taller integrador de Circuitos AC y Potencia):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Análisis en régimen sinusoidal permanente mediante fasores e impedancias complejas \(Z = R + jX\). |
+| **Para qué sirve** | Resolver redes AC, corregir factor de potencia y diseñar filtros pasivos sin resolver EDOs cada vez. |
+| **De dónde sale** | De la fórmula de Euler \(e^{j\omega t}\) que convierte derivadas temporales en productos por \(j\omega\). |
+| **Por qué se aplica aquí** | Porque la red eléctrica industrial, los motores AC y los filtros trabajan con señales senoidales. |
+| **Cómo se comprueba** | Comprobando el triángulo de potencias \(S^2 = P^2 + Q^2\) y evaluando límites en \(\omega \to 0\) y \(\omega \to \infty\). |
+
+
 ### Tema 1: Corrección del factor de potencia e integración AC · Experto · 2,5 h
 
 #### Procedimiento y ejemplo resuelto paso a paso

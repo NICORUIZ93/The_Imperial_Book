@@ -8,6 +8,17 @@ Un circuito eléctrico de 3 mallas genera un sistema 3×3 acoplado. ¿Cómo lo r
 #### Marco teórico y modelo mental
 La eliminación gaussiana reduce sistemáticamente un sistema \(A\mathbf{x}=\mathbf{b}\) a forma triangular superior sin alterar su conjunto solución, revelando pivotes y variables libres.
 
+**Ficha conceptual (las 5 preguntas clave para Sistemas lineales y eliminación gaussiana):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Sistemas lineales y eliminación gaussiana · Aplicación · 2,5 h
 
 La eliminación gaussiana reduce sistemáticamente un sistema \(A\mathbf{x}=\mathbf{b}\) a forma triangular superior sin alterar su conjunto solución, revelando pivotes y variables libres.

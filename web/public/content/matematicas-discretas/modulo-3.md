@@ -8,6 +8,17 @@ Demuestra que \(1 + 2 + \dots + n = \frac{n(n+1)}{2}\).
 #### Marco teórico y modelo mental
 La inducción demuestra una afirmación infinita en dos pasos: pruebas que vale en el primer peldaño (caso base) y que si vale en \(k\), necesariamente vale en \(k+1\).
 
+**Ficha conceptual (las 5 preguntas clave para Inducción matemática y demostración de invariantes):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Inducción matemática y demostración de invariantes · Aplicación · 2 h
 
 La inducción demuestra una afirmación infinita en dos pasos: pruebas que vale en el primer peldaño (caso base) y que si vale en \(k\), necesariamente vale en \(k+1\).

@@ -7,6 +7,17 @@
 #### Marco teórico y modelo mental
 Las matemáticas no son memorización de recetas mecánicas: son un sistema deductivo donde cada regla nueva (fracciones, potencias, ecuaciones, funciones) se justifica a partir de propiedades fundamentales de los números reales y relaciones geométricas. En este módulo aplicas exactamente ese principio al trabajar con **Función, pendiente de una recta y punto-pendiente**.
 
+**Ficha conceptual (las 5 preguntas clave para Función, pendiente de una recta y punto-pendiente):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Propiedades fundamentales de aritmética, álgebra, funciones, logaritmos y números complejos. |
+| **Para qué sirve** | Manipular expresiones y despejar incógnitas con rapidez y cero errores de signo. |
+| **De dónde sale** | De los axiomas de los números reales y su extensión al plano complejo con \(j = \sqrt{-1}\). |
+| **Por qué se aplica aquí** | Porque todo error en Cálculo, Circuitos o Control suele originarse en un despeje o signo básico. |
+| **Cómo se comprueba** | Sustituyendo el valor numérico hallado en la ecuación original para comprobar la igualdad. |
+
+
 ### Tema 1: De la situación concreta a la regla · Básico · 25 min
 
 #### Problema de apertura

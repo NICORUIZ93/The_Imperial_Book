@@ -13,6 +13,17 @@
 #### Marco teórico y modelo mental
 El Módulo 0 sirve exclusivamente como orientación, mapa de ruta y puerta de entrada diagnóstica. El contenido técnico formal inicia en el Módulo 1.
 
+**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada (Circuitos II AC)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Análisis en régimen sinusoidal permanente mediante fasores e impedancias complejas \(Z = R + jX\). |
+| **Para qué sirve** | Resolver redes AC, corregir factor de potencia y diseñar filtros pasivos sin resolver EDOs cada vez. |
+| **De dónde sale** | De la fórmula de Euler \(e^{j\omega t}\) que convierte derivadas temporales en productos por \(j\omega\). |
+| **Por qué se aplica aquí** | Porque la red eléctrica industrial, los motores AC y los filtros trabajan con señales senoidales. |
+| **Cómo se comprueba** | Comprobando el triángulo de potencias \(S^2 = P^2 + Q^2\) y evaluando límites en \(\omega \to 0\) y \(\omega \to \infty\). |
+
+
 ### Tema 1: Puerta de entrada (Diagnóstico de 10 preguntas) · Básico · 30 min
 
 #### Procedimiento y ejemplo resuelto paso a paso (Diagnóstico)

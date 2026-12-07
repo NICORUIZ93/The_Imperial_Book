@@ -15,6 +15,17 @@ Antes de escribir una sola línea de solución sobre **Qué es CI/CD (la línea 
 #### Marco teórico y modelo mental
 Integración Continua (CI) y Entrega/Despliegue Continuo (CD) automatizan compilación, pruebas y empaquetado de artefactos **inmutables** ante cada cambio de código. El principio clave es «construir una sola vez, promover el mismo artefacto» entre entornos cambiando únicamente configuración externa e inyectando secretos de forma segura. En este módulo aplicas exactamente ese principio al trabajar con **Qué es CI/CD explicado simple y tu primer proyecto verificable**.
 
+**Ficha conceptual (las 5 preguntas clave para Qué es CI/CD explicado simple y tu primer proyecto verificable):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Qué es CI/CD (la línea de ensamblaje automática de tu software) · Básico · 40 min
 
 <details open>

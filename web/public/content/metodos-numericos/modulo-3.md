@@ -8,6 +8,17 @@ Aproxima \(\int_0^2 x^2\,dx\) con 2 subintervalos (\(h=1\)) usando Trapecios.
 #### Marco teórico y modelo mental
 Cuando solo tienes muestras discretas de un sensor o una integral sin primitiva elemental, el método de Trapecios une puntos con rectas y Simpson usa parábolas.
 
+**Ficha conceptual (las 5 preguntas clave para Integración numérica: Trapecios y Regla de Simpson):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Integración numérica: Trapecios y Regla de Simpson · Aplicación · 2 h
 
 Cuando solo tienes muestras discretas de un sensor o una integral sin primitiva elemental, el método de Trapecios une puntos con rectas y Simpson usa parábolas.

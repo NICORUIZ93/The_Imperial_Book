@@ -8,6 +8,17 @@ Necesitas encontrar el menor número de saltos entre dos usuarios en una red soc
 #### Marco teórico y modelo mental
 **BFS** explora por niveles usando una **Cola** y garantiza el camino más corto en grafos sin pesos; **DFS** explora ramas completas usando una **Pila/recursión** (ideal para detectar ciclos y ordenamiento topológico).
 
+**Ficha conceptual (las 5 preguntas clave para Árboles, Heaps y Grafos (BFS y DFS)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Árboles, Heaps y Grafos (BFS y DFS) · Experto · 2,5 h
 
 **BFS** explora por niveles usando una **Cola** y garantiza el camino más corto en grafos sin pesos; **DFS** explora ramas completas usando una **Pila/recursión** (ideal para detectar ciclos y ordenamiento topológico).

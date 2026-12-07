@@ -8,6 +8,17 @@ Una señal eléctrica de 60 Hz tiene amplitud 170 V. Halla su frecuencia angular
 #### Marco teórico y modelo mental
 En \(v(t) = A\cos(\omega t + \phi)\), \(A\) es la amplitud pico, \(\omega = 2\pi f = 2\pi/T\) la frecuencia angular en rad/s y \(\phi\) el ángulo de fase que desplaza la onda en el tiempo.
 
+**Ficha conceptual (las 5 preguntas clave para Ondas senoidales: amplitud, frecuencia y desfase):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Ondas senoidales: amplitud, frecuencia y desfase · Aplicación · 2 h
 
 En \(v(t) = A\cos(\omega t + \phi)\), \(A\) es la amplitud pico, \(\omega = 2\pi f = 2\pi/T\) la frecuencia angular en rad/s y \(\phi\) el ángulo de fase que desplaza la onda en el tiempo.

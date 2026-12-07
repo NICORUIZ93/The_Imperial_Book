@@ -8,6 +8,17 @@ En una aplicación real de **OEE y MES**, ¿qué criterio técnico o ecuación f
 #### Marco teórico y modelo mental
 En **KPIs de producción: cálculo de OEE (Disponibilidad × Rendimiento × Calidad)**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Identificación de las 6 grandes pérdidas e integración vertical hacia sistemas MES/ERP.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para KPIs de producción: cálculo de OEE (Disponibilidad × Rendimiento × Calidad)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: KPIs de producción: cálculo de OEE (Disponibilidad × Rendimiento × Calidad) · Integración · 2 h
 
 Identificación de las 6 grandes pérdidas e integración vertical hacia sistemas MES/ERP.

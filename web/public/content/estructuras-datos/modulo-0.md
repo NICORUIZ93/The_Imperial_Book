@@ -16,6 +16,17 @@ Tienes que buscar si un ID existe entre 1 millón de usuarios 1000 veces por seg
 #### Marco teórico y modelo mental
 Escribir código que funcione con 10 registros es fácil; que siga respondiendo en milisegundos con 10 millones depende de tu elección de estructura de datos y algoritmo.
 
+**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Orientación y Puerta de Entrada · Fundamentos · 0,5 h
 
 Escribir código que funcione con 10 registros es fácil; que siga respondiendo en milisegundos con 10 millones depende de tu elección de estructura de datos y algoritmo.

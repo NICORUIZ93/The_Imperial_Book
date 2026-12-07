@@ -8,6 +8,17 @@ Filtra pedidos completados mayores a 100 USD sin alterar el DataFrame original.
 #### Marco teórico y modelo mental
 Un DataFrame es una tabla en memoria donde cada columna tiene un tipo homogéneo vectorizado (operaciones rápidas sin escribir bucles `for` en Python).
 
+**Ficha conceptual (las 5 preguntas clave para Tablas y DataFrames: selección, filtros e inspección):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Tablas y DataFrames: selección, filtros e inspección · Fundamentos · 2 h
 
 Un DataFrame es una tabla en memoria donde cada columna tiene un tipo homogéneo vectorizado (operaciones rápidas sin escribir bucles `for` en Python).

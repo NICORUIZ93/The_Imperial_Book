@@ -12,6 +12,17 @@
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía**.
 
+**Ficha conceptual (las 5 preguntas clave para Magnitudes eléctricas: carga, corriente, voltaje, potencia y energía):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Relación física entre voltaje, corriente, resistencia y potencia en redes de corriente continua. |
+| **Para qué sirve** | Calcular corrientes, caídas de tensión y potencias en cualquier circuito lineal DC. |
+| **De dónde sale** | De las leyes de conservación de carga (LKC) y energía (LKV) junto a la Ley de Ohm. |
+| **Por qué se aplica aquí** | Porque todo diseño electrónico o de control parte de polarizar y alimentar correctamente redes DC. |
+| **Cómo se comprueba** | Verificando que en cada nodo \(\sum I = 0\) y en la red completa \(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\). |
+
+
 ### Tema 1: Carga eléctrica y corriente i = dq/dt · Básico · 25 min
 
 **Fundamento teórico:** La carga eléctrica \(q\) (en culombios, \(\text{C}\)) es una propiedad conservada de la materia. La **corriente eléctrica** \(i(t) = \frac{dq}{dt}\) (en amperios, \(1\,\text{A} = 1\,\text{C/s}\)) mide el flujo neto de carga positiva que atraviesa una sección transversal del conductor por unidad de tiempo. Por convención histórica, la corriente apunta en sentido del flujo de carga positiva (opuesto al movimiento real de los electrones).
@@ -165,6 +176,9 @@ En el lazo, la fuente entrega \(15\,\text{V}\) a un resistor de \(5\,\Omega\) en
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** En el lazo, la fuente entrega \(15\,\text{V}\) a un resistor de \(5\,\Omega\) en serie con un motor de \(10\,\text{V}\) que absorbe corriente. Verifica el balance de potencia.
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(I = (15 - 10)/5 = 1\,\text{A}\). Fuente de \(15\,\text{V}\): \(p = -15(1) = -15\,\text{W}\) (entrega). Resistor: \(5(1)^2 = +5\,\text{W}\). Motor: \(+10(1) = +10\,\text{W}\). Suma: \(-15 + 5 + 10 = \mathbf{0\,\text{W}}\).
 
 </details>
@@ -178,6 +192,9 @@ Un resistor de \(1\,\text{k}\Omega\) está especificado para máximo \(0.25\,\te
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Un resistor de \(1\,\text{k}\Omega\) está especificado para máximo \(0.25\,\text{W}\). ¿Cuál es el voltaje máximo seguro aplicable?
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(P = \frac{V^2}{R} \le 0.25 \implies V^2 \le 0.25 \times 1000 = 250 \implies V_{\max} = \sqrt{250} \approx \mathbf{15.81\,\text{V}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.

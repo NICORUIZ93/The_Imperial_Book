@@ -15,6 +15,17 @@ Antes de escribir una sola línea de solución sobre **Llamada directa (síncron
 #### Marco teórico y modelo mental
 Los sistemas de mensajería asíncrona desacoplan productores y consumidores en el tiempo y en capacidad de carga mediante colas o *topics* persistentes. En entornos distribuidos la red falla y reintenta: por eso la garantía realista suele ser **at-least-once**, haciendo obligatoria la **idempotencia** en los consumidores y el uso de *Dead Letter Queues*. En este módulo aplicas exactamente ese principio al trabajar con **Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento**.
 
+**Ficha conceptual (las 5 preguntas clave para Qué es la mensajería asíncrona desde cero: colas, buzón y desacoplamiento):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Llamada directa (síncrona) vs buzón de mensajes (asíncrono) explicado como a un niño · Básico · 40 min
 
 <details open>

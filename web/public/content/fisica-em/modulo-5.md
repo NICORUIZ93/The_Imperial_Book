@@ -8,6 +8,17 @@
 #### Marco teórico y modelo mental
 En electrónica rápida, los cables no son ideales: trazas paralelas forman capacitancias parásitas y lazos de retorno grandes forman antenas que captan ruido EMI.
 
+**Ficha conceptual (las 5 preguntas clave para Ondas electromagnéticas, ruido EMI y líneas de transmisión):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Ondas electromagnéticas, ruido EMI y líneas de transmisión · Integración · 1,5 h
 
 En electrónica rápida, los cables no son ideales: trazas paralelas forman capacitancias parásitas y lazos de retorno grandes forman antenas que captan ruido EMI.

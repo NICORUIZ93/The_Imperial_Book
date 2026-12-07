@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **Dockerfile multi-stage li
 #### Marco teórico y modelo mental
 En microservicios con Node.js, la ligereza del proceso facilita escalar horizontalmente, pero exige disciplina estricta en **contratos de API**, correlación distribuida (`trace_id`), propagación de *timeouts* con `AbortController` y manejo elegante de apagado (*graceful shutdown*) para no cortar peticiones en vuelo. En este módulo aplicas exactamente ese principio al trabajar con **Contenedores Docker multi-stage, Kubernetes, HPA y CI/CD**.
 
+**Ficha conceptual (las 5 preguntas clave para Contenedores Docker multi-stage, Kubernetes, HPA y CI/CD):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Dockerfile multi-stage ligero y seguro (usuario non-root) para Node · Avanzado · 50 min
 
 <details open>

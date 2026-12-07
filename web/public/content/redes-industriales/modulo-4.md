@@ -8,6 +8,17 @@ En una aplicación real de **CAN / CANopen**, ¿qué criterio técnico o ecuaci�
 #### Marco teórico y modelo mental
 En **Bus CAN y CANopen en maquinaria móvil y robótica**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Arbitraje no destructivo por ID, tramas PDO/SDO y robustez en entornos ruidosos.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Bus CAN y CANopen en maquinaria móvil y robótica):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Bus CAN y CANopen en maquinaria móvil y robótica · Integración · 2 h
 
 Arbitraje no destructivo por ID, tramas PDO/SDO y robustez en entornos ruidosos.

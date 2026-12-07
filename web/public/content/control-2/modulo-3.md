@@ -8,6 +8,17 @@ Convierte un integrador \(K_i / s\) a ecuación en diferencias con Euler hacia a
 #### Marco teórico y modelo mental
 La transformación bilineal (Tustin) \(s \approx \frac{2}{T_s}\frac{z-1}{z+1}\) mapea todo el semiplano izquierdo estable en el interior exacto del círculo unitario.
 
+**Ficha conceptual (las 5 preguntas clave para Discretización (Euler, Tustin) y PID digital con Anti-Windup):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
+| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
+| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
+| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
+| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
+
+
 ### Tema 1: Discretización (Euler, Tustin) y PID digital con Anti-Windup · Aplicación · 2,5 h
 
 La transformación bilineal (Tustin) \(s \approx \frac{2}{T_s}\frac{z-1}{z+1}\) mapea todo el semiplano izquierdo estable en el interior exacto del círculo unitario.

@@ -8,6 +8,17 @@ Dentro de 6 meses alguien pregunta por qué eligieron PostgreSQL en vez de Dynam
 #### Marco teórico y modelo mental
 Un ADR es un registro inmutable corto (1 página): *Contexto*, *Opciones consideradas*, *Decisión*, *Consecuencias positivas y negativas (trade-offs)*. Si cambia la decisión, creas un nuevo ADR que reemplaza al anterior.
 
+**Ficha conceptual (las 5 preguntas clave para Architecture Decision Records (ADRs)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Architecture Decision Records (ADRs) · Aplicación · 1,5 h
 
 Un ADR es un registro inmutable corto (1 página): *Contexto*, *Opciones consideradas*, *Decisión*, *Consecuencias positivas y negativas (trade-offs)*. Si cambia la decisión, creas un nuevo ADR que reemplaza al anterior.

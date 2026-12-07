@@ -8,6 +8,17 @@ Necesitas usar una función nueva en 3 minutos sin leer un tutorial de 20 págin
 #### Marco teórico y modelo mental
 La documentación oficial sigue un patrón estable: *Signature / Synopsis* (qué entra y qué sale), *Parameters / Flags*, *Return value*, *Throws / Errors* y *Caveats / Warnings*.
 
+**Ficha conceptual (las 5 preguntas clave para Lectura eficiente de Documentación Oficial y APIs):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Lectura eficiente de Documentación Oficial y APIs · Aplicación · 1,5 h
 
 La documentación oficial sigue un patrón estable: *Signature / Synopsis* (qué entra y qué sale), *Parameters / Flags*, *Return value*, *Throws / Errors* y *Caveats / Warnings*.

@@ -16,6 +16,17 @@ Un CSV reporta ventas totales negativas o fechas en el año 2099. ¿Qué haces a
 #### Marco teórico y modelo mental
 El 80 % del trabajo real en datos no es aplicar fórmulas complejas, sino detectar valores faltantes, fechas mal formateadas, unidades mezcladas y duplicados silenciosos.
 
+**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Orientación y Puerta de Entrada · Fundamentos · 0,5 h
 
 El 80 % del trabajo real en datos no es aplicar fórmulas complejas, sino detectar valores faltantes, fechas mal formateadas, unidades mezcladas y duplicados silenciosos.

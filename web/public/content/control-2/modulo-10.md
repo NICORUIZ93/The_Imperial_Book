@@ -8,6 +8,17 @@
 #### Marco teórico y modelo mental
 Cuando planta \(B(s)/A(s)\) es coprima, resolver \(A(s)A_c(s) + B(s)B_c(s) = A_{\text{des}}(s)\) fija exactamente todos los polos en lazo cerrado.
 
+**Ficha conceptual (las 5 preguntas clave para Método algebraico y asignación polinomial (Ecuación Diofántica)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
+| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
+| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
+| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
+| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
+
+
 ### Tema 1: Método algebraico y asignación polinomial (Ecuación Diofántica) · Experto · 2 h
 
 Cuando planta \(B(s)/A(s)\) es coprima, resolver \(A(s)A_c(s) + B(s)B_c(s) = A_{\text{des}}(s)\) fija exactamente todos los polos en lazo cerrado.

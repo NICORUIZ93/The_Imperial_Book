@@ -8,6 +8,17 @@ En una aplicación real de **Alarmas ISA-18.2**, ¿qué criterio técnico o ecua
 #### Marco teórico y modelo mental
 En **Gestión de alarmas industriales sin fatiga (Norma ISA-18.2)**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Priorización, bandas muertas/retardos para evitar *chattering* y racionalización.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Gestión de alarmas industriales sin fatiga (Norma ISA-18.2)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Gestión de alarmas industriales sin fatiga (Norma ISA-18.2) · Aplicación · 2 h
 
 Priorización, bandas muertas/retardos para evitar *chattering* y racionalización.

@@ -8,6 +8,17 @@ Si \(t_{cq}=2\,\text{ns}\), ruta combinacional \(t_{\text{comb}}=6\,\text{ns}\) 
 #### Marco teórico y modelo mental
 Para que un flip-flop capture datos sin metaestabilidad, la señal debe permanecer estable antes del flanco (**setup time** \(t_{su}\)) y después del flanco (**hold time** \(t_h\)). El periodo mínimo de reloj satisface \(T_{\text{clk}} \ge t_{cq} + t_{\text{comb}} + t_{su}\).
 
+**Ficha conceptual (las 5 preguntas clave para Síntesis, Análisis de Timing (Setup/Hold) y Testbench):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Síntesis, Análisis de Timing (Setup/Hold) y Testbench · Experto · 2,5 h
 
 Para que un flip-flop capture datos sin metaestabilidad, la señal debe permanecer estable antes del flanco (**setup time** \(t_{su}\)) y después del flanco (**hold time** \(t_h\)). El periodo mínimo de reloj satisface \(T_{\text{clk}} \ge t_{cq} + t_{\text{comb}} + t_{su}\).

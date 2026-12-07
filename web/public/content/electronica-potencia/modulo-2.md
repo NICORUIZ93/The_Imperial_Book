@@ -8,6 +8,17 @@ En una aplicación real de **Térmica y Drivers**, ¿qué criterio técnico o ec
 #### Marco teórico y modelo mental
 En **Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Resistencias térmicas \(R_{\theta JA}\), bootstrap de lado alto y tiempo muerto (*dead-time*).). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Cálculo térmico, disipadores y circuitos de disparo (Gate Drivers) · Aplicación · 2 h
 
 Resistencias térmicas \(R_{\theta JA}\), bootstrap de lado alto y tiempo muerto (*dead-time*).

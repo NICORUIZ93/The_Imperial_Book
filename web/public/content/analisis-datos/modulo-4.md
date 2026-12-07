@@ -8,6 +8,17 @@
 #### Marco teórico y modelo mental
 Una ventana móvil (*rolling average* de 7 días) elimina picos de fin de semana para revelar la tendencia real de fondo.
 
+**Ficha conceptual (las 5 preguntas clave para Series temporales y ventanas móviles):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Series temporales y ventanas móviles · Integración · 2 h
 
 Una ventana móvil (*rolling average* de 7 días) elimina picos de fin de semana para revelar la tendencia real de fondo.

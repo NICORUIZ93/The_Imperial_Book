@@ -8,6 +8,17 @@
 #### Marco teórico y modelo mental
 Integrar todo el ciclo (discretización ZOH, cálculo de \(K\) LQR, observador discreto y validación ante ruido y saturación) cierra la brecha entre la teoría moderna y el firmware real.
 
+**Ficha conceptual (las 5 preguntas clave para Proyecto integrador de Control Digital y Moderno):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
+| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
+| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
+| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
+| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
+
+
 ### Tema 1: Proyecto integrador de Control Digital y Moderno · Experto · 3 h
 
 Integrar todo el ciclo (discretización ZOH, cálculo de \(K\) LQR, observador discreto y validación ante ruido y saturación) cierra la brecha entre la teoría moderna y el firmware real.

@@ -8,6 +8,17 @@ Un detector de intrusiones alerta con 95 % de sensibilidad, pero las intrusiones
 #### Marco teórico y modelo mental
 La información nueva restringe el espacio muestral al evento observado \(B\): \(P(A|B) = \frac{P(A\cap B)}{P(B)}\). El Teorema de Bayes invierte el condicionamiento para diagnosticar causas probables a partir de síntomas o alertas.
 
+**Ficha conceptual (las 5 preguntas clave para Probabilidad condicional, independencia y Teorema de Bayes):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Probabilidad condicional, independencia y Teorema de Bayes · Aplicación · 2,5 h
 
 La información nueva restringe el espacio muestral al evento observado \(B\): \(P(A|B) = \frac{P(A\cap B)}{P(B)}\). El Teorema de Bayes invierte el condicionamiento para diagnosticar causas probables a partir de síntomas o alertas.

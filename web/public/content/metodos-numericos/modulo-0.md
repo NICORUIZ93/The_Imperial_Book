@@ -16,6 +16,17 @@
 #### Marco teórico y modelo mental
 En ingeniería real casi ninguna ecuación no lineal o EDO tiene solución cerrada en papel: la computadora aproxima el resultado controlando el error de truncamiento y redondeo.
 
+**Ficha conceptual (las 5 preguntas clave para Orientación, Punto Flotante y Diagnóstico):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Orientación, Punto Flotante y Diagnóstico · Fundamentos · 0,5 h
 
 En ingeniería real casi ninguna ecuación no lineal o EDO tiene solución cerrada en papel: la computadora aproxima el resultado controlando el error de truncamiento y redondeo.

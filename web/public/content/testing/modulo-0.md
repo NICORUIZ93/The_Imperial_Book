@@ -16,6 +16,17 @@
 #### Marco teórico y modelo mental
 Probar software a mano en la interfaz cada vez que cambias una línea no escala. Las pruebas automáticas son una red de seguridad ejecutable en segundos.
 
+**Ficha conceptual (las 5 preguntas clave para Orientación y Puerta de Entrada):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Orientación y Puerta de Entrada · Fundamentos · 0,5 h
 
 Probar software a mano en la interfaz cada vez que cambias una línea no escala. Las pruebas automáticas son una red de seguridad ejecutable en segundos.

@@ -8,6 +8,17 @@ En una aplicación real de **Analógicas en PLC**, ¿qué criterio técnico o ec
 #### Marco teórico y modelo mental
 En **Procesamiento de entradas/salidas analógicas (escalado NORM_X/SCALE_X)**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Conversión de cuentas crudas (0–27648 / 4–20 mA) a unidades de ingeniería reales y detección de fallas.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Procesamiento de entradas/salidas analógicas (escalado NORM_X/SCALE_X)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Procesamiento de entradas/salidas analógicas (escalado NORM_X/SCALE_X) · Integración · 2 h
 
 Conversión de cuentas crudas (0–27648 / 4–20 mA) a unidades de ingeniería reales y detección de fallas.

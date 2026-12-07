@@ -8,6 +8,17 @@ En una aplicación real de **Ruido Analógico**, ¿qué criterio técnico o ecua
 #### Marco teórico y modelo mental
 En **Ruido térmico/shot y relación señal-ruido (SNR)**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Densidad espectral de ruido en resistores/transistores y cálculo de SNR en preamplificadores.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
 
+**Ficha conceptual (las 5 preguntas clave para Ruido térmico/shot y relación señal-ruido (SNR)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Ruido térmico/shot y relación señal-ruido (SNR) · Experto · 2 h
 
 Densidad espectral de ruido en resistores/transistores y cálculo de SNR en preamplificadores.

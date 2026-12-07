@@ -8,6 +8,17 @@ Tienes una matriz de controlabilidad \(\mathcal{C}\) de \(3\times 3\) y solo tie
 #### Marco teórico y modelo mental
 Un conjunto de vectores es linealmente independiente si ningún vector es redundante (ninguno puede construirse como combinación de los demás). El **rango** de \(A\) es el número de pivotes y coincide con la dimensión del espacio columna.
 
+**Ficha conceptual (las 5 preguntas clave para Rango, independencia lineal y bases):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Rango, independencia lineal y bases · Integración · 2,5 h
 
 Un conjunto de vectores es linealmente independiente si ningún vector es redundante (ninguno puede construirse como combinación de los demás). El **rango** de \(A\) es el número de pivotes y coincide con la dimensión del espacio columna.

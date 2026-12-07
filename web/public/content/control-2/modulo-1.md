@@ -8,6 +8,17 @@ Calcula \(G(z)\) con ZOH para una planta integradora \(G_p(s) = 1/s\) con period
 #### Marco teórico y modelo mental
 Un DAC mantiene constante cada muestra durante un periodo \(T_s\) mediante un retenedor de orden cero \(G_{\text{ZOH}}(s) = \frac{1-e^{-T_s s}}{s}\). El ZOH introduce un retardo promedio de \(T_s/2\) que reduce el margen de fase.
 
+**Ficha conceptual (las 5 preguntas clave para Muestreo, retención ZOH y función de transferencia discreta G(z)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
+| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
+| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
+| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
+| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
+
+
 ### Tema 1: Muestreo, retención ZOH y función de transferencia discreta G(z) · Fundamentos · 2,5 h
 
 Un DAC mantiene constante cada muestra durante un periodo \(T_s\) mediante un retenedor de orden cero \(G_{\text{ZOH}}(s) = \frac{1-e^{-T_s s}}{s}\). El ZOH introduce un retardo promedio de \(T_s/2\) que reduce el margen de fase.

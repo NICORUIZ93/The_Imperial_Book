@@ -8,6 +8,17 @@ Halla \(e^{At}\) para \(A = \begin{pmatrix}-1 & 0\\ 0 & -3\end{pmatrix}\).
 #### Marco teórico y modelo mental
 La matriz de transición \(\Phi(t)\) evoluciona cualquier estado inicial \(\mathbf{x}(0)\) hacia \(\mathbf{x}(t) = \Phi(t)\mathbf{x}(0) + \int_0^t \Phi(t-\tau)B\mathbf{u}(\tau)\,d\tau\).
 
+**Ficha conceptual (las 5 preguntas clave para Solución temporal y matriz de transición de estados e^{At}):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
+| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
+| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
+| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
+| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
+
+
 ### Tema 1: Solución temporal y matriz de transición de estados e^{At} · Integración · 2 h
 
 La matriz de transición \(\Phi(t)\) evoluciona cualquier estado inicial \(\mathbf{x}(0)\) hacia \(\mathbf{x}(t) = \Phi(t)\mathbf{x}(0) + \int_0^t \Phi(t-\tau)B\mathbf{u}(\tau)\,d\tau\).

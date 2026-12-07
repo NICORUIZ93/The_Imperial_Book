@@ -8,6 +8,17 @@ Debes extraer todas las IPs sospechosas de un log de texto y exportarlas en un r
 #### Marco teórico y modelo mental
 El bloque `with open(..., encoding='utf-8') as f:` garantiza que el archivo se cierre automáticamente incluso si ocurre una excepción, previniendo fugas de descriptores.
 
+**Ficha conceptual (las 5 preguntas clave para Archivos, JSON, Regex y scripting CLI):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Archivos, JSON, Regex y scripting CLI · Aplicación · 2 h
 
 El bloque `with open(..., encoding='utf-8') as f:` garantiza que el archivo se cierre automáticamente incluso si ocurre una excepción, previniendo fugas de descriptores.

@@ -8,6 +8,17 @@ Verifica la estabilidad de \(P(z) = z^2 - 1.2z + 0.35 = 0\).
 #### Marco teórico y modelo mental
 Los polos con \(|z| < 1\) decaen a cero; si \(|z| = 1\) oscilan sostenidamente; si \(z\) es real negativo alternan signo en cada muestra.
 
+**Ficha conceptual (las 5 preguntas clave para Estabilidad en el plano z y Criterio de Jury):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Control en tiempo discreto (plano \(z\)) y control moderno en espacio de estados (LQR, observadores, Kalman). |
+| **Para qué sirve** | Implementar controladores reales en microcontroladores y controlar sistemas MIMO con estados no medidos. |
+| **De dónde sale** | Del muestreo ZOH (\(z = e^{sT_s}\)) y el álgebra lineal de matrices de estado \((A,B,C,D)\). |
+| **Por qué se aplica aquí** | Porque los controladores actuales corren en firmware digital y muchas variables internas se estiman. |
+| **Cómo se comprueba** | Comprobando polos dentro de \(|z|<1\), rango completo de controlabilidad/observabilidad y simulación con ruido. |
+
+
 ### Tema 1: Estabilidad en el plano z y Criterio de Jury · Aplicación · 2 h
 
 Los polos con \(|z| < 1\) decaen a cero; si \(|z| = 1\) oscilan sostenidamente; si \(z\) es real negativo alternan signo en cada muestra.

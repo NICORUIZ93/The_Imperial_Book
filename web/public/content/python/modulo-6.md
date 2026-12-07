@@ -8,6 +8,17 @@
 #### Marco teórico y modelo mental
 En Python, `pytest` detecta archivos `test_*.py` y funciones `test_*` usando `assert` nativo, generando reportes detallados de fallo sin código repetitivo.
 
+**Ficha conceptual (las 5 preguntas clave para Testing con pytest y proyecto CLI verificable):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Testing con pytest y proyecto CLI verificable · Integración · 2 h
 
 En Python, `pytest` detecta archivos `test_*.py` y funciones `test_*` usando `assert` nativo, generando reportes detallados de fallo sin código repetitivo.

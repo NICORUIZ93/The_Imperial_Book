@@ -8,6 +8,17 @@ Cambias un algoritmo de caché y la conversión sube de 4.0 % a 4.4 % en 500 usu
 #### Marco teórico y modelo mental
 Una prueba A/B decide si una mejora real existe o es puro ruido muestral. El **p-valor** mide qué tan probable sería observar una diferencia igual o mayor suponiendo que la hipótesis nula (sin efecto) es cierta.
 
+**Ficha conceptual (las 5 preguntas clave para Inferencia, intervalos de confianza y pruebas de hipótesis):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
+| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
+| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
+| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
+| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+
+
 ### Tema 1: Inferencia, intervalos de confianza y pruebas de hipótesis · Experto · 2,5 h
 
 Una prueba A/B decide si una mejora real existe o es puro ruido muestral. El **p-valor** mide qué tan probable sería observar una diferencia igual o mayor suponiendo que la hipótesis nula (sin efecto) es cierta.

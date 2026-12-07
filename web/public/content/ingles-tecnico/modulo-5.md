@@ -8,6 +8,17 @@ Un postmortem menciona: *The retry storm amplified the blast radius due to missi
 #### Marco teórico y modelo mental
 Comprender términos como *blast radius* (alcance del daño), *backpressure* (contrapresión) y *graceful degradation* permite entender artículos de ingeniería de alto nivel sin ambigüedades.
 
+**Ficha conceptual (las 5 preguntas clave para Vocabulario de Arquitectura, Cloud y Seguridad):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: Vocabulario de Arquitectura, Cloud y Seguridad · Integración · 1,5 h
 
 Comprender términos como *blast radius* (alcance del daño), *backpressure* (contrapresión) y *graceful degradation* permite entender artículos de ingeniería de alto nivel sin ambigüedades.

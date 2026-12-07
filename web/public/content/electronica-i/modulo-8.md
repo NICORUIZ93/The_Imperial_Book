@@ -11,6 +11,17 @@
 #### Marco teórico y modelo mental
 Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (**LKC** para carga en nodos y **LKV** para energía en lazos) unidas a las ecuaciones constitutivas de cada elemento (\(R, L, C\), diodos y transistores). En dominio temporal describen ecuaciones diferenciales; en régimen sinusoidal y Laplace se transforman en álgebra de impedancias. En este módulo aplicas exactamente ese principio al trabajar con **BJT en pequeña señal**.
 
+**Ficha conceptual (las 5 preguntas clave para BJT en pequeña señal):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Comportamiento dinámico de \(C, L\) y dispositivos activos (Op-Amp, diodos, BJT, MOSFET). |
+| **Para qué sirve** | Amplificar señales, filtrar ruido, conmutar cargas y modelar transitorios reales. |
+| **De dónde sale** | De la física de campos (\(i=C\,dv/dt, v=L\,di/dt\)) y uniones semiconductoras. |
+| **Por qué se aplica aquí** | Porque conecta el análisis de circuitos lineales con la electrónica real de sensores y actuadores. |
+| **Cómo se comprueba** | Validando continuidad en \(t=0^+\), región de operación (activa/saturación/corte) y límites de rieles. |
+
+
 ### Tema 1: Modelo de pequeña señal r_π y g_m deducidos · Integración · 35 min
 
 #### Problema de apertura
@@ -97,6 +108,9 @@ Si \(R_E = 200\,\Omega\) no está puenteada en AC, estima la ganancia \(A_v \app
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** Si \(R_E = 200\,\Omega\) no está puenteada en AC, estima la ganancia \(A_v \approx -\frac{R_C}{R_E + 1/g_m}\).
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(1/g_m = 10\,\Omega\), \(R_C = 3.3\,\text{k}\Omega \implies A_v \approx -\frac{3300}{210} \approx \mathbf{-15.7}\) (menor ganancia, pero mucha mayor estabilidad lineal).
 
 </details>
@@ -110,6 +124,9 @@ En un seguidor de emisor, ¿cuál es aproximadamente su ganancia de voltaje \(A_
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta — TE DAN:** En un seguidor de emisor, ¿cuál es aproximadamente su ganancia de voltaje \(A_v\) y para qué se usa?
+- **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
+- **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Continuidad en \(C/L\), modelo por tramos del diodo/transistor o tierra virtual del op-amp.
 - **Desarrollo paso a paso:** \(A_v \approx \mathbf{+1}\) (sin inversión), con alta impedancia de entrada y baja impedancia de salida: sirve como **buffer** adaptador de impedancias.
 - **Comprobación:** Verifica que el punto de operación pertenezca a la región asumida (activa, saturación o corte).

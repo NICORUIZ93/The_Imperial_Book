@@ -10,6 +10,17 @@ Antes de escribir una sola línea de solución sobre **SRP, OCP y el poder real 
 #### Marco teórico y modelo mental
 La arquitectura de software trata sobre las **decisiones difíciles de cambiar**: fronteras entre módulos, dirección de dependencias y flujo de datos. La regla de oro es proteger las reglas del negocio (dominio) de los detalles cambiantes (frameworks, bases de datos, APIs externas) logrando alta cohesión interna y bajo acoplamiento entre fronteras. En este módulo aplicas exactamente ese principio al trabajar con **Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)**.
 
+**Ficha conceptual (las 5 preguntas clave para Principios SOLID y patrones de diseño prácticos (sin sobreingeniería)):**
+
+| Pregunta | Respuesta directa |
+|---|---|
+| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
+| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
+| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
+| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+
+
 ### Tema 1: SRP, OCP y el poder real de DIP (Inversión de Dependencias) · Básico · 40 min
 
 <details open>
