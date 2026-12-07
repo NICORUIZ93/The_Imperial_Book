@@ -1,7 +1,7 @@
 # Módulo 6: Análisis nodal
 
 **Vienes de:** [Circuitos, módulo 4](/curso/circuitos-i/5) — ya dominas LKC y LKV.
-**Necesitas:** LKC ([Módulo 4](/curso/circuitos-i/5)) y sistemas lineales/Cramer ([Matemáticas Base, módulos 4 y 11](/curso/matematicas-base/11)).
+**Necesitas:** LKC ([Módulo 4](/curso/circuitos-i/5)) y sistemas lineales/Cramer ([Matemáticas Base, capítulo 4](/curso/matematicas-base/4)).
 **Al terminar podrás:**
 - Plantear ecuaciones de voltaje de nodo de forma sistemática.
 - Manejar fuentes de voltaje flotantes mediante **supernodos**.

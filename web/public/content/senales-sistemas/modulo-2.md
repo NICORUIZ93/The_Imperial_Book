@@ -1,7 +1,7 @@
 # Módulo 2: Sistemas y sus propiedades
 
 **Vienes de:** [Señales y Sistemas, módulo 1](/curso/senales-sistemas/1).
-**Necesitas:** Funciones ([Matemáticas Base, módulo 6](/curso/matematicas-base/6)).
+**Necesitas:** Funciones ([Matemáticas Base, capítulo 6](/curso/matematicas-base/6)).
 **Al terminar podrás:**
 - Demostrar o refutar linealidad, invarianza temporal, causalidad y estabilidad BIBO de cualquier sistema.
 

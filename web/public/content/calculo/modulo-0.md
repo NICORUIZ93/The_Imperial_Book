@@ -3,8 +3,8 @@
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
 > - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña complejos (`matematicas-base`), álgebra lineal matricial (`algebra-lineal`) ni Transformada de Laplace (`senales-sistemas`).
 
-**Vienes de:** [Matemáticas Base, módulo 14](/curso/matematicas-base/14) — ya dominas álgebra, factorización, funciones y trigonometría.
-**Necesitas:** Factorización ([Matemáticas Base, módulo 2](/curso/matematicas-base/2)) y gráficas ([Matemáticas Base, módulo 6](/curso/matematicas-base/6)).
+**Vienes de:** [Matemáticas Base, capítulo 7](/curso/matematicas-base/7) — ya dominas álgebra, factorización, funciones y trigonometría.
+**Necesitas:** Factorización ([Matemáticas Base, capítulo 2](/curso/matematicas-base/2)) y gráficas ([Matemáticas Base, capítulo 6](/curso/matematicas-base/6)).
 **Al terminar podrás:**
 - Explicar qué significa \(\lim_{x \to a} f(x) = L\) aunque \(f(a)\) no exista.
 - Evaluar límites laterales y detectar cuándo un límite no existe.

@@ -14,7 +14,7 @@ Todo análisis de circuitos descansa sobre dos leyes físicas de conservación (
 #### Problema de apertura
 Tienes un circuito AC con resistores, bobinas, capacitores y fuentes dependientes a \(60\,\text{Hz}\). ¿Cómo aplicas nodos y mallas sin volver a las EDO?
 
-Todas las leyes de Kirchhoff y teoremas de red que aprendiste en DC (nodos, mallas, superposición, Thévenin, op-amp ideal) son **100 % válidos en AC**: solo reemplaza cada resistencia \(R\) por su impedancia compleja \(Z(j\omega)\) y opera con aritmética compleja ([Matemáticas Base, módulo 10](/curso/matematicas-base/10)).
+Todas las leyes de Kirchhoff y teoremas de red que aprendiste en DC (nodos, mallas, superposición, Thévenin, op-amp ideal) son **100 % válidos en AC**: solo reemplaza cada resistencia \(R\) por su impedancia compleja \(Z(j\omega)\) y opera con aritmética compleja ([Matemáticas Base, capítulo 5](/curso/matematicas-base/5)).
 
 **Regla crucial para superposición multifrecuencia:** si dos fuentes oscilan a frecuencias distintas (p. ej. \(\omega_1 = 0\,\text{rad/s}\) DC y \(\omega_2 = 100\,\text{rad/s}\) AC), **no puedes sumar sus fasores**; calcula la respuesta temporal \(v_1(t)\) y \(v_2(t)\) por separado (recalculando \(Z(j\omega)\) para cada frecuencia) y suma en el tiempo: \(v(t) = v_1(t) + v_2(t)\).
 

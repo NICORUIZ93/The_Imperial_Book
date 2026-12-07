@@ -1,7 +1,7 @@
 # Módulo 10: Sucesiones, series y series de Taylor
 
 **Vienes de:** [Cálculo, módulo 9](/curso/calculo/9) — ya manejas límites e integrales impropias.
-**Necesitas:** Derivadas de orden superior ([Módulo 3](/curso/calculo/3)) y complejos ([Matemáticas Base, módulo 10](/curso/matematicas-base/10)).
+**Necesitas:** Derivadas de orden superior ([Módulo 3](/curso/calculo/3)) y complejos ([Matemáticas Base, capítulo 5](/curso/matematicas-base/5)).
 **Al terminar podrás:**
 - Calcular la suma de una serie geométrica convergente.
 - Deducir los coeficientes de la serie de Taylor y Maclaurin.

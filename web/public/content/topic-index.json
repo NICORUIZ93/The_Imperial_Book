@@ -6084,202 +6084,126 @@
   "matematicas-base": {
     "0": [
       {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+        "title": "Números negativos y la recta real",
+        "fragment": "tema-1-numeros-negativos-y-la-recta-real"
       },
       {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+        "title": "Ley de signos en multiplicación, división y potencias",
+        "fragment": "tema-2-ley-de-signos-en-multiplicacion-division-y-potencias"
+      },
+      {
+        "title": "Fracciones: equivalencia, suma y resta",
+        "fragment": "tema-3-fracciones-equivalencia-suma-y-resta"
+      },
+      {
+        "title": "Producto, división y fracciones compuestas",
+        "fragment": "tema-4-producto-division-y-fracciones-compuestas"
       }
     ],
     "1": [
       {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+        "title": "Potencias enteras y leyes de exponentes",
+        "fragment": "tema-1-potencias-enteras-y-leyes-de-exponentes"
       },
       {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+        "title": "Raíces como exponentes fraccionarios",
+        "fragment": "tema-2-raices-como-exponentes-fraccionarios"
+      },
+      {
+        "title": "Notación científica y prefijos SI",
+        "fragment": "tema-3-notacion-cientifica-y-prefijos-si"
       }
     ],
     "2": [
       {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+        "title": "Variables, términos semejantes y propiedad distributiva",
+        "fragment": "tema-1-variables-terminos-semejantes-y-propiedad-distributiva"
       },
       {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+        "title": "Productos notables",
+        "fragment": "tema-2-productos-notables"
+      },
+      {
+        "title": "Factorización",
+        "fragment": "tema-3-factorizacion"
       }
     ],
     "3": [
       {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+        "title": "La ecuación lineal y las operaciones que la conservan",
+        "fragment": "tema-1-la-ecuacion-lineal-y-las-operaciones-que-la-conservan"
       },
       {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+        "title": "Despejar una letra en una fórmula",
+        "fragment": "tema-2-despejar-una-letra-en-una-formula"
+      },
+      {
+        "title": "Ecuaciones con raíces y soluciones falsas",
+        "fragment": "tema-3-ecuaciones-con-raices-y-soluciones-falsas"
       }
     ],
     "4": [
       {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+        "title": "Sistemas 2×2 por sustitución y eliminación",
+        "fragment": "tema-1-sistemas-2-2-por-sustitucion-y-eliminacion"
       },
       {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+        "title": "Sistemas 3×3 por eliminación escalonada",
+        "fragment": "tema-2-sistemas-3-3-por-eliminacion-escalonada"
+      },
+      {
+        "title": "Regla de Cramer para 2×2",
+        "fragment": "tema-3-regla-de-cramer-para-2-2"
       }
     ],
     "5": [
       {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+        "title": "Ecuación cuadrática: factorizar, completar el cuadrado y fórmula general",
+        "fragment": "tema-1-ecuacion-cuadratica-factorizar-completar-el-cuadrado-y-formula-general"
       },
       {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+        "title": "Números complejos y la unidad imaginaria j",
+        "fragment": "tema-2-numeros-complejos-y-la-unidad-imaginaria-j"
+      },
+      {
+        "title": "Raíces complejas de la cuadrática",
+        "fragment": "tema-3-raices-complejas-de-la-cuadratica"
       }
     ],
     "6": [
       {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+        "title": "Qué es una función y cómo se lee su gráfica",
+        "fragment": "tema-1-que-es-una-funcion-y-como-se-lee-su-grafica"
       },
       {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+        "title": "La recta: pendiente y ecuación punto-pendiente",
+        "fragment": "tema-2-la-recta-pendiente-y-ecuacion-punto-pendiente"
+      },
+      {
+        "title": "La función exponencial y el número e",
+        "fragment": "tema-3-la-funcion-exponencial-y-el-numero-e"
+      },
+      {
+        "title": "Logaritmos y decibeles",
+        "fragment": "tema-4-logaritmos-y-decibeles"
       }
     ],
     "7": [
       {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+        "title": "Ángulos en radianes, Pitágoras y el círculo unitario",
+        "fragment": "tema-1-angulos-en-radianes-pitagoras-y-el-circulo-unitario"
       },
       {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "8": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+        "title": "Seno, coseno y tangente",
+        "fragment": "tema-2-seno-coseno-y-tangente"
       },
       {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "9": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
+        "title": "Senoides: amplitud, frecuencia y fase",
+        "fragment": "tema-3-senoides-amplitud-frecuencia-y-fase"
       },
       {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "10": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
-      },
-      {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "11": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
-      },
-      {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "12": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
-      },
-      {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "13": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
-      },
-      {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "14": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
-      },
-      {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "15": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
-      },
-      {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "16": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
-      },
-      {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "17": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
-      },
-      {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "18": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
-      },
-      {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
-      }
-    ],
-    "19": [
-      {
-        "title": "De la situación concreta a la regla",
-        "fragment": "tema-1-de-la-situacion-concreta-a-la-regla"
-      },
-      {
-        "title": "Práctica activa, error típico y verificación",
-        "fragment": "tema-2-practica-activa-error-tipico-y-verificacion"
+        "title": "Complejos en forma polar y la fórmula de Euler",
+        "fragment": "tema-4-complejos-en-forma-polar-y-la-formula-de-euler"
       }
     ]
   },

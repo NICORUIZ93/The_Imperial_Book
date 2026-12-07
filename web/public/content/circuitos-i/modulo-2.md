@@ -1,7 +1,7 @@
 # Módulo 2: Elementos de circuito: resistencia, Ley de Ohm y fuentes
 
 **Vienes de:** [Circuitos, módulo 0](/curso/circuitos-i/1) — ya dominas corriente, voltaje y potencia.
-**Necesitas:** Despejes básicos ([Matemáticas Base, módulo 3](/curso/matematicas-base/3)).
+**Necesitas:** Despejes básicos ([Matemáticas Base, capítulo 3](/curso/matematicas-base/3)).
 **Al terminar podrás:**
 - Calcular resistencias a partir de su geometría (\(R = \rho\ell/A\)) y aplicar la Ley de Ohm.
 - Deducir \(P = I^2 R = V^2/R\) y distinguir fuentes independientes de dependientes.

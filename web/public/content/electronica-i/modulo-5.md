@@ -1,7 +1,7 @@
 # Módulo 5: Circuitos de segundo orden RLC
 
 **Vienes de:** [Circuitos, módulo 12](/curso/electronica-i/4) — ya dominas transitorios RC y RL de primer orden.
-**Necesitas:** EDO de segundo orden ([Cálculo, módulo 13](/curso/calculo/13)) y complejos ([Matemáticas Base, módulo 10](/curso/matematicas-base/10)).
+**Necesitas:** EDO de segundo orden ([Cálculo, módulo 13](/curso/calculo/13)) y complejos ([Matemáticas Base, capítulo 5](/curso/matematicas-base/5)).
 **Al terminar podrás:**
 - Plantear la EDO de un circuito RLC serie y paralelo usando Kirchhoff.
 - **Deducir de dónde salen** \(\alpha = \frac{R}{2L}\) (serie), \(\alpha = \frac{1}{2RC}\) (paralelo) y \(\omega_0 = \frac{1}{\sqrt{LC}}\).
@@ -36,7 +36,7 @@ Como demostramos en [Cálculo, módulo 13](/curso/calculo/13), proponemos \(v_C(
 s^2 + \frac{R}{L} s + \frac{1}{LC} = 0
 \]
 
-Aplicamos la fórmula cuadrática ([Matemáticas Base, módulo 5](/curso/matematicas-base/5)):
+Aplicamos la fórmula cuadrática ([Matemáticas Base, capítulo 5](/curso/matematicas-base/5)):
 
 \[
 \begin{aligned}

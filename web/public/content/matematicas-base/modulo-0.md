@@ -1,112 +1,356 @@
-# Módulo 0: Números enteros negativos y suma/resta en la recta real
+# Módulo 0: Números con signo y fracciones
 
-> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Qué NO cubre (Fuente Única de Verdad):** No cubre cálculo diferencial/integral (`calculo`), matrices y autovalores (`algebra-lineal`) ni circuitos físicos (`circuitos-electronica`). **Es dueño único de Números Complejos (M15, M19).**
+> **Contrato del curso:** este curso es la base de toda la ruta de Ingeniería (de aquí a Ogata). No cubre cálculo (`calculo`), matrices (`algebra-lineal`) ni circuitos (`circuitos-i`), aunque los usa como ejemplos. Es el dueño de los números complejos (capítulos 5 y 7).
 
-#### Puerta de entrada (Orientación y Diagnóstico de 10 preguntas)
-Antes de iniciar el contenido técnico, comprueba tu punto de partida: **(1)** ¿Cuánto es `-7 + 3`?; **(2)** `(-4)·(-5)`; **(3)** `1/2 + 1/3`; **(4)** `(2/3)/(4/5)`; **(5)** `2^3 · 2^4`; **(6)** `√16`; **(7)** `10^-3` en prefijo SI; **(8)** `3(x - 2)`; **(9)** despeja `x` en `2x + 4 = 10`; **(10)** ¿cuál es el grado de `x^2 + 3x + 2`?
+#### Puerta de entrada (diagnóstico de 10 preguntas)
+Antes de empezar, resuelve en tu cuaderno y sin calculadora: **(1)** `-7 + 3`; **(2)** `(-4)·(-5)`; **(3)** `1/2 + 1/3`; **(4)** `(2/3)/(4/5)`; **(5)** `2^3 · 2^4`; **(6)** `√16`; **(7)** `10^-3` como prefijo SI; **(8)** `3(x - 2)`; **(9)** despeja `x` en `2x + 4 = 10`; **(10)** grado de `x^2 + 3x + 2`.
 
 <details>
-<summary>Ver respuestas del diagnóstico inicial</summary>
+<summary>Ver respuestas del diagnóstico</summary>
 
-1) `-4`, 2) `20`, 3) `5/6`, 4) `5/6`, 5) `128`, 6) `4`, 7) `mili (m)`, 8) `3x - 6`, 9) `x = 3`, 10) `2`.
+1) `-4` · 2) `20` · 3) `5/6` · 4) `5/6` · 5) `128` · 6) `4` · 7) mili (m) · 8) `3x - 6` · 9) `x = 3` · 10) `2`.
+
+Si fallaste 1–4, este capítulo es para ti: hazlo completo. Si fallaste 5–7, el Capítulo 1. Si fallaste 8–10, el Capítulo 2 y 3. Si acertaste todo, haz igual el Taller 0 de este capítulo: usa estas operaciones en circuitos.
 
 </details>
 
-**Inicio de la ruta Ingeniería: De cero a Ogata.** Solo asume operaciones con números naturales (0, 1, 2, …).
+En este capítulo dominas las cuatro operaciones con números negativos y con fracciones. Parece aritmética de colegio, pero es donde se originan la mayoría de errores en circuitos y control: un signo cambiado invierte una corriente, y una fracción mal sumada da una resistencia equivocada. Cierra con el **Taller 0**: calcular tensiones de una malla y resistencias en paralelo.
 
-**Objetivo:** Calcularás sumas y restas con números positivos y negativos representándolas como desplazamientos sobre la recta real.
+## Aprende construyendo
 
-### Tema 1: De la situación concreta a la regla · Básico · 25 min
+### Tema 1: Números negativos y la recta real · Básico · 30 min
 
-#### Problema de apertura
-Un ascensor está en el piso \(2\). Baja \(5\) pisos y luego sube \(1\) piso. ¿En qué piso queda? Con solo los números naturales (\(0, 1, 2, \dots\)) no puedes escribir el resultado intermedio \(2 - 5\).
+**Para qué sirve:** en ingeniería casi toda magnitud tiene sentido o dirección. Una corriente que entra a un nodo es positiva y una que sale es negativa; una temperatura bajo cero, una caída de tensión, una deuda. El signo **es información**, no un adorno.
 
-#### Concepto mínimo
-Extendemos la recta hacia la izquierda del cero: \(-1, -2, -3, \dots\). Sumar un positivo mueve a la **derecha**; sumar un negativo (o restar un positivo) mueve a la **izquierda**.
+**La idea.** Los números naturales (0, 1, 2, …) no alcanzan para responder: un ascensor está en el piso 2, baja 5 y sube 1, ¿dónde queda? El paso intermedio `2 − 5` no existe en los naturales. Por eso extendemos la recta hacia la izquierda del cero: −1, −2, −3, …
 
 ![Ubicación de enteros y fracciones en la recta real](/content/figures/matematicas-base/m00-recta-numerica.svg)
 
-#### Formalización y por qué funciona
-Restar un número \(b\) equivale a sumar su opuesto \(-b\). ¿Por qué restar un negativo \(a - (-b)\) suma \(+b\)? Porque quitar una deuda de \(b\) te deja \(b\) unidades más rico (en la recta, invertir dos veces el sentido apunta a la derecha):
+Piensa cada número como un **desplazamiento**: sumar un positivo te mueve a la derecha; sumar un negativo, a la izquierda.
+
+**La regla y por qué funciona.** Restar es sumar el opuesto:
 
 \[
 \boxed{\,a - b = a + (-b), \qquad a - (-b) = a + b\,}
 \]
 
-#### Ejemplo resuelto
-Evalúa \(E = -4 - (-9) + (-7)\).
+¿Por qué restar un negativo suma? Porque «quitar una deuda de \(b\)» te deja \(b\) más rico. En la recta: el signo menos invierte el sentido; dos inversiones seguidas vuelven a apuntar a la derecha.
+
+**Ejemplo resuelto.** Calcula \(E = -4 - (-9) + (-7)\).
+
+1. Convierte cada resta en suma del opuesto: \(-4 - (-9) = -4 + 9\). Queda \(E = -4 + 9 - 7\).
+2. Agrupa positivos y negativos: positivos \(+9\); negativos \(-4 - 7 = -11\).
+3. Combina: \(9 - 11 = -2\). Gana el negativo porque su tamaño (11) es mayor.
 
 \[
-\begin{aligned}
-E &= -4 + 9 - 7 && \text{(restar }-9\text{ equivale a sumar }9\text{)} \\
-  &= 5 - 7 = \mathbf{-2} && \text{(de }5\text{ bajamos }7\text{ a la izquierda)}
-\end{aligned}
+E = -4 + 9 - 7 = \mathbf{-2}
 \]
-**Comprobación:** Total a la derecha: \(+9\); total a la izquierda: \(-4 - 7 = -11\); neto: \(9 - 11 = -2\).
 
-### Tema 2: Práctica activa, error típico y verificación · Aplicación · 35 min
+**El ascensor:** \(2 - 5 + 1 = -2\): queda en el sótano 2.
 
-#### Práctica guiada (predice antes de desplegar)
-Sin hacer cuentas todavía, **predice el signo** (positivo o negativo) de \(-18 + 25 - 12\) y luego calcúlalo paso a paso.
+> **Error común:** escribir \(6 - (-8) = -2\), es decir, tratar el «menos menos» como si fuera solo «menos». Antes de operar, reescribe siempre \(-(-8)\) como \(+8\).
+
+**Comprueba.** Calcula \(-18 + 25 - 12\). Antes, **predice el signo**.
 
 <details>
-<summary>Comprobar predicción y desarrollo</summary>
+<summary>Ver solución</summary>
 
-Como los negativos suman \(-30\) y el positivo es \(+25\), gana el negativo. Resultado: \(-30 + 25 = \mathbf{-5}\).
+Negativos: \(-18 - 12 = -30\). Positivos: \(+25\). Como 30 > 25, el resultado es negativo: \(25 - 30 = \mathbf{-5}\).
 
 </details>
 
-#### Práctica sola (incluye problema de esfuerzo real)
-#### Problema 1 (Básico)
+### Tema 2: Ley de signos en multiplicación, división y potencias · Básico · 30 min
 
+**Para qué sirve:** la potencia eléctrica \(P = V \cdot I\) es negativa cuando un elemento **entrega** energía en lugar de consumirla. Un error de signo aquí te dice que una batería se está cargando cuando se está descargando.
+
+**La regla.**
+
+| Operación | Resultado |
+|---|---|
+| \((+)\cdot(+)\) y \((-)\cdot(-)\) | positivo |
+| \((+)\cdot(-)\) y \((-)\cdot(+)\) | negativo |
+| División | la misma tabla: \(\dfrac{-24}{-6} = 4\), \(\dfrac{-24}{6} = -4\) |
+
+**Por qué \((-a)(-b) = +ab\)** (no es una convención arbitraria). Sabemos que \(-b + b = 0\). Multiplica ambos lados por \(-a\):
+
+\[
+(-a)(-b) + (-a)(b) = (-a)\cdot 0 = 0
+\]
+
+Como \((-a)(b) = -ab\), queda \((-a)(-b) - ab = 0\), y entonces \((-a)(-b) = ab\). La regla es la **única** que mantiene válida la propiedad distributiva.
+
+**Con varios factores:** cuenta los negativos. Par → positivo; impar → negativo.
+
+\[
+(-2)(3)(-1)(-5) \;\Rightarrow\; \text{3 negativos (impar)} \;\Rightarrow\; -(2\cdot 3\cdot 1\cdot 5) = \mathbf{-30}
+\]
+
+**Potencias y el paréntesis.** El exponente afecta **solo** a lo que tiene inmediatamente a la izquierda:
+
+\[
+(-3)^2 = (-3)(-3) = 9, \qquad -3^2 = -(3\cdot 3) = -9, \qquad (-2)^3 = -8
+\]
+
+> **Error común:** escribir \(-3^2 = 9\). En una calculadora, escribe siempre `(-3)^2` con paréntesis si quieres elevar el negativo.
+
+**Comprueba.** Calcula \((-2)^4\) y \(-2^4\).
+
+<details>
+<summary>Ver solución</summary>
+
+\((-2)^4 = (-2)(-2)(-2)(-2)\): 4 negativos (par) → \(\mathbf{16}\). En \(-2^4\) el exponente solo afecta al 2: \(-(16) = \mathbf{-16}\).
+
+</details>
+
+### Tema 3: Fracciones: equivalencia, suma y resta · Básico · 40 min
+
+**Para qué sirve:** las resistencias en paralelo se combinan sumando fracciones: \(\dfrac{1}{R} = \dfrac{1}{R_1} + \dfrac{1}{R_2}\). Si no dominas la suma de fracciones, no puedes calcular un paralelo a mano.
+
+**Equivalencia.** Multiplicar arriba y abajo por el mismo número no cambia el valor, porque es multiplicar por 1:
+
+\[
+\frac{1}{2} = \frac{1\cdot 3}{2\cdot 3} = \frac{3}{6}
+\]
+
+**Por qué no se suman los denominadores.** El denominador dice **en cuántas partes** se dividió la unidad. \(\frac{1}{2} + \frac{1}{3}\) suma «mitades» con «tercios»: piezas de distinto tamaño. Primero hay que cortar ambas en piezas iguales (sextos):
+
+\[
+\frac{1}{2} + \frac{1}{3} = \frac{3}{6} + \frac{2}{6} = \frac{5}{6} \qquad \left(\text{no } \tfrac{2}{5}\right)
+\]
+
+**Procedimiento con el mínimo común múltiplo (MCM).**
+
+1. Halla el MCM de los denominadores: el menor número que todos dividen.
+2. Convierte cada fracción a ese denominador.
+3. Suma o resta los numeradores; el denominador se mantiene.
+4. Simplifica al final.
+
+**Ejemplo resuelto.** \(\dfrac{5}{12} - \dfrac{3}{8}\).
+
+1. Múltiplos de 12: 12, **24**, 36… El 24 también es múltiplo de 8. MCM = 24.
+2. \(\dfrac{5}{12} = \dfrac{10}{24}\) (×2) y \(\dfrac{3}{8} = \dfrac{9}{24}\) (×3).
+3. \(\dfrac{10 - 9}{24} = \mathbf{\dfrac{1}{24}}\).
+
+**Ejemplo con tres términos.** \(\dfrac{2}{3} + \dfrac{5}{6} - \dfrac{1}{4}\). MCM(3, 6, 4) = 12:
+
+\[
+\frac{8}{12} + \frac{10}{12} - \frac{3}{12} = \frac{15}{12} = \mathbf{\frac{5}{4}} \quad (\text{dividiendo arriba y abajo entre } 3)
+\]
+
+> **Error común:** sumar numeradores con numeradores y denominadores con denominadores (\(\frac{1}{2} + \frac{1}{3} = \frac{2}{5}\)). Comprobación rápida: \(\frac{2}{5} = 0{,}4\), que es **menor** que \(\frac{1}{2}\) solo; una suma de positivos no puede ser menor que uno de sus sumandos.
+
+**Comprueba.** \(\dfrac{3}{4} - \dfrac{5}{6}\).
+
+<details>
+<summary>Ver solución</summary>
+
+MCM(4, 6) = 12. \(\dfrac{9}{12} - \dfrac{10}{12} = \mathbf{-\dfrac{1}{12}}\). El resultado es negativo porque \(\frac{5}{6}\) es mayor que \(\frac{3}{4}\).
+
+</details>
+
+### Tema 4: Producto, división y fracciones compuestas · Básico · 40 min
+
+**Para qué sirve:** la fórmula de dos resistencias en paralelo, \(R = \dfrac{1}{\frac{1}{R_1} + \frac{1}{R_2}}\), es una **fracción compuesta** (fracción dentro de fracción). Simplificarla da la famosa regla «producto sobre suma».
+
+**Multiplicar:** numerador por numerador y denominador por denominador. Simplifica **antes** para trabajar con números pequeños:
+
+\[
+\frac{2}{3}\cdot\frac{9}{4} = \frac{\cancel{2}^{\,1}}{\cancel{3}_{\,1}}\cdot\frac{\cancel{9}^{\,3}}{\cancel{4}_{\,2}} = \mathbf{\frac{3}{2}}
+\]
+
+**Dividir:** multiplica por el recíproco (la fracción volteada).
+
+\[
+\frac{2}{3} \div \frac{4}{5} = \frac{2}{3}\cdot\frac{5}{4} = \frac{10}{12} = \mathbf{\frac{5}{6}}
+\]
+
+**Por qué funciona.** Dividir entre \(\frac{4}{5}\) pregunta «¿cuántas veces cabe \(\frac{4}{5}\)?». Multiplicar dividendo y divisor por el mismo número no cambia el cociente; si los multiplicas por \(\frac{5}{4}\), el divisor se vuelve 1 y el dividendo queda \(\frac{2}{3}\cdot\frac{5}{4}\).
+
+**Fracciones compuestas:** resuelve por separado el numerador y el denominador grandes, y luego divide.
+
+\[
+\frac{1 + \frac{1}{2}}{1 - \frac{1}{3}} = \frac{\frac{3}{2}}{\frac{2}{3}} = \frac{3}{2}\cdot\frac{3}{2} = \mathbf{\frac{9}{4}}
+\]
+
+> **Error común:** «cancelar» sumandos: en \(\frac{2 + 3}{2}\) **no** puedes tachar los 2 (da 3, pero el valor real es 2,5). Solo se cancelan **factores** (cosas que multiplican a todo el numerador y a todo el denominador).
+
+**Comprueba.** \(\dfrac{\frac{1}{2} + \frac{1}{3}}{\frac{1}{2} - \frac{1}{3}}\).
+
+<details>
+<summary>Ver solución</summary>
+
+Numerador: \(\frac{3}{6} + \frac{2}{6} = \frac{5}{6}\). Denominador: \(\frac{3}{6} - \frac{2}{6} = \frac{1}{6}\). Cociente: \(\frac{5}{6}\cdot\frac{6}{1} = \mathbf{5}\).
+
+</details>
+
+## Taller 0: Tensiones de una malla y resistencias en paralelo
+
+> **Qué vas a resolver:** cinco cálculos reales de circuitos que solo necesitan lo de este capítulo: números con signo y fracciones. No hace falta saber circuitos: cada paso te dice qué regla física se usa; tú haces la aritmética.
+> **Tiempo:** 45 min · **Material:** cuaderno y lápiz; la calculadora solo para comprobar al final. Todos los resultados fueron verificados.
+
+[Laboratorio interactivo: recta real, signos y fracciones (Pestaña 1)](/visuals/temas/ingenieria/matematicas-base-lab.html#signos)
+
+### Paso 0. La convención de signos
+
+En una malla (un camino cerrado del circuito) recorrida en un sentido, cada fuente que **sube** la tensión cuenta \(+\) y cada resistencia que la **baja** cuenta \(-\). La ley de Kirchhoff de tensiones dice que, al dar la vuelta completa, la suma es **cero**: vuelves al mismo punto, a la misma tensión.
+
+### Paso 1. Halla la tensión que falta en una malla
+
+Una fuente de \(12\ \text{V}\) alimenta tres resistencias en serie. Las dos primeras bajan \(3\ \text{V}\) y \(5\ \text{V}\). ¿Cuánto baja la tercera, \(V_3\)?
+
+\[
++12 - 3 - 5 - V_3 = 0
+\]
+
+1. Agrupa los números: \(12 - 3 - 5 = 4\).
+2. Queda \(4 - V_3 = 0\), luego \(V_3 = \mathbf{4\ V}\).
+
+**Comprobación:** \(12 - 3 - 5 - 4 = 0\). ✓
+
+### Paso 2. Corrientes en un nodo
+
+En un nodo, las corrientes que **entran** cuentan \(+\) y las que **salen** \(-\); su suma es cero (no se acumula carga). Entran \(3\ \text{A}\) y \(1{,}5\ \text{A}\); salen \(2\ \text{A}\) y una corriente desconocida \(I\):
+
+\[
++3 + 1{,}5 - 2 - I = 0 \;\Rightarrow\; I = 3 + 1{,}5 - 2 = \mathbf{2{,}5\ A}
+\]
+
+Si te hubiera dado negativo, \(I = -2{,}5\ \text{A}\), no sería un error: significaría que esa corriente en realidad **entra**. El signo te dice el sentido real.
+
+### Paso 3. Dos resistencias en paralelo
+
+Para \(R_1 = 6\ \Omega\) y \(R_2 = 3\ \Omega\) en paralelo:
+
+\[
+\frac{1}{R} = \frac{1}{6} + \frac{1}{3} = \frac{1}{6} + \frac{2}{6} = \frac{3}{6} = \frac{1}{2}
+\]
+
+Si \(\frac{1}{R} = \frac{1}{2}\), entonces \(R = \mathbf{2\ \Omega}\) (voltea ambos lados).
+
+**Comprobación de sentido:** el paralelo siempre es **menor** que la resistencia más pequeña (2 < 3). ✓
+
+### Paso 4. Tres resistencias en paralelo
+
+\(R_1 = 4\ \Omega\), \(R_2 = 6\ \Omega\), \(R_3 = 12\ \Omega\). MCM(4, 6, 12) = 12:
+
+\[
+\frac{1}{R} = \frac{3}{12} + \frac{2}{12} + \frac{1}{12} = \frac{6}{12} = \frac{1}{2} \;\Rightarrow\; R = \mathbf{2\ \Omega}
+\]
+
+### Paso 5. Deduce la regla «producto sobre suma»
+
+Simplifica la fracción compuesta del paralelo de dos resistencias:
+
+\[
+R = \frac{1}{\frac{1}{R_1} + \frac{1}{R_2}}
+\]
+
+1. Suma el denominador con denominador común \(R_1 R_2\): \(\dfrac{1}{R_1} + \dfrac{1}{R_2} = \dfrac{R_2}{R_1 R_2} + \dfrac{R_1}{R_1 R_2} = \dfrac{R_1 + R_2}{R_1 R_2}\).
+2. Divide 1 entre esa fracción, que es multiplicar por su recíproco:
+
+\[
+R = 1 \cdot \frac{R_1 R_2}{R_1 + R_2} = \boxed{\frac{R_1 R_2}{R_1 + R_2}}
+\]
+
+**Comprobación con el Paso 3:** \(\dfrac{6\cdot 3}{6 + 3} = \dfrac{18}{9} = 2\ \Omega\). ✓ Llegaste por dos caminos al mismo número.
+
+### Paso 6. Divisor de tensión
+
+Una fuente de \(12\ \text{V}\) alimenta \(R_1 = 4\ \Omega\) en serie con el paralelo del Paso 3 (\(2\ \Omega\)). La tensión en el paralelo es la fracción de la resistencia total que le corresponde:
+
+\[
+V_{\text{salida}} = 12 \cdot \frac{2}{4 + 2} = 12 \cdot \frac{2}{6} = 12\cdot\frac{1}{3} = \mathbf{4\ V}
+\]
+
+**Comprobación con la malla:** la resistencia de \(4\ \Omega\) se queda con \(12 - 4 = 8\ \text{V}\), el doble que el paralelo, porque tiene el doble de resistencia. ✓
+
+### Si algo falla
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| En el Paso 1 te da \(V_3 = 20\ \text{V}\) | Sumaste todo como positivo (\(12 + 3 + 5\)) | Las caídas restan. Escribe primero los signos y luego opera. |
+| En el Paso 3 te da \(R = 9\ \Omega\) | Sumaste \(6 + 3\) en vez de sus inversos | En paralelo se suman \(\frac{1}{R}\), no \(R\). |
+| Te da \(R = \frac{1}{2}\ \Omega\) | Olvidaste voltear al final | Lo que calculaste es \(\frac{1}{R}\); \(R\) es su recíproco. |
+| En el Paso 4 te da \(\frac{3}{22}\) | Sumaste denominadores (\(4 + 6 + 12\)) | Lleva todo al MCM antes de sumar numeradores. |
+| El paralelo te da mayor que alguna resistencia | Error de fracciones | Imposible físicamente: revisa el MCM. |
+
+### Retos para afianzar
+
+1. Una malla tiene una fuente de \(9\ \text{V}\), una de \(-3\ \text{V}\) (conectada al revés) y dos resistencias que bajan \(2\ \text{V}\) y \(V_x\). Halla \(V_x\).
+2. Calcula el paralelo de \(3\ \Omega\), \(6\ \Omega\) y \(2\ \Omega\). (Respuesta: \(1\ \Omega\).)
+3. Demuestra que dos resistencias **iguales** \(R\) en paralelo equivalen a \(\frac{R}{2}\) usando la regla del Paso 5.
+
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
 Calcula \(-7 + 12 - 9\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Paso 1 · Planteamiento y cálculo:** \(-7 + 12 = 5\); \(5 - 9 = \mathbf{-4}\).
+1. De izquierda a derecha: \(-7 + 12 = 5\) (desde −7 avanzas 12 a la derecha).
+2. \(5 - 9 = -4\) (desde 5 retrocedes 9).
+
+**Resultado:** \(\mathbf{-4}\).
 
 </details>
 
-#### Problema 2 (Intermedio)
-
+#### Ejercicio 2 (Nivel 1 · Básico)
 Calcula \(6 - (-8) - 15 + (-3)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Paso 1 · Planteamiento y cálculo:** \(6 + 8 - 15 - 3 = 14 - 18 = \mathbf{-4}\).
+1. Reescribe los dobles signos: \(-(-8) = +8\) y \(+(-3) = -3\). Queda \(6 + 8 - 15 - 3\).
+2. Positivos: \(6 + 8 = 14\). Negativos: \(-15 - 3 = -18\).
+3. \(14 - 18 = \mathbf{-4}\).
 
 </details>
 
-#### Problema 3 (Esfuerzo real · Abierto)
-
-La suma de dos enteros es \(-3\) y su diferencia es \(11\). Encuentra ambos números razonando sobre la recta real (sin usar álgebra).
+#### Ejercicio 3 (Nivel 2 · Intermedio)
+Un elemento tiene tensión \(V = -5\ \text{V}\) y corriente \(I = -2\ \text{A}\). Otro tiene \(V = 4\ \text{V}\) e \(I = -3\ \text{A}\). Calcula \(P = V\cdot I\) en cada uno y di cuál consume energía (\(P > 0\)) y cuál la entrega (\(P < 0\)).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Paso 1 · Planteamiento:** Si están separados 11 unidades y su punto medio está en \(-3/2 = -1.5\), están a \(5.5\) unidades a cada lado de \(-1.5\): \(-1.5 + 5.5 = \mathbf{4}\) y \(-1.5 - 5.5 = \mathbf{-7}\).
-- **Paso 2 · Despeje y cálculo:** Comprobación: \(4 + (-7) = -3\) y \(4 - (-7) = 11\).
+1. Primero: \((-5)(-2)\). Dos negativos → positivo: \(P = +10\ \text{W}\). **Consume.**
+2. Segundo: \((4)(-3)\). Un negativo → negativo: \(P = -12\ \text{W}\). **Entrega** (actúa como fuente).
 
 </details>
 
-#### Detecta el error
-Un compañero escribió: \(-5 - (-3) = -5 - 3 = -8\). Explica qué regla violó y corrige el cálculo.
+#### Ejercicio 4 (Nivel 2 · Intermedio)
+Calcula \(\dfrac{5}{6} \div \dfrac{10}{9}\).
 
-#### Verificación autónoma (rutas de retorno)
-Comprueba estos 3 criterios sin mirar tus apuntes:
-1. **Ubicas cualquier entero negativo en la recta y sumas/restas desplazándote sin dudar.** — *Si fallas:* Revisa la figura y el Concepto mínimo de esta unidad.
-2. **Conviertes \(a - (-b)\) en \(a + b\) automáticamente.** — *Si fallas:* Repasa la Formalización de esta unidad.
-3. **Resuelves cadenas de 4 sumas y restas con signos mixtos en menos de 30 s sin fallar.** — *Si fallas:* Repite los Problemas 1 y 2 cambiando los signos.
+<details>
+<summary>Ver solución paso a paso</summary>
 
-#### Puente a la siguiente unidad
-Ya dominas sumar y restar con signos. En la **Unidad 2** deducirás por qué multiplicar dos negativos da positivo.
+1. Multiplica por el recíproco: \(\dfrac{5}{6}\cdot\dfrac{9}{10}\).
+2. Simplifica en cruz: 5 y 10 → 1 y 2; 9 y 6 → 3 y 2. Queda \(\dfrac{1}{2}\cdot\dfrac{3}{2}\).
+3. \(\mathbf{\dfrac{3}{4}}\).
 
-#### Procedimiento y ejemplo resuelto paso a paso (Práctica activa, error típico y verificación)
+</details>
 
-- **Paso 1 — Identifica datos y propiedades aplicables.**
-- **Paso 2 — Opera paso a paso respetando orden de operaciones y signos.**
-- **Paso 3 — Comprueba sustituyendo el resultado en el enunciado original.**
+#### Ejercicio 5 (Nivel 3 · Avanzado)
+Simplifica \(\dfrac{\frac{1}{a} + \frac{1}{b}}{\frac{1}{a} - \frac{1}{b}}\) y compruébalo con \(a = 2\), \(b = 3\).
 
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Numerador con denominador común \(ab\): \(\dfrac{b + a}{ab}\).
+2. Denominador: \(\dfrac{b - a}{ab}\).
+3. Divide: \(\dfrac{b + a}{ab}\cdot\dfrac{ab}{b - a} = \mathbf{\dfrac{a + b}{b - a}}\) (el \(ab\) se cancela porque es factor de ambos).
+4. Comprueba: \(\dfrac{2 + 3}{3 - 2} = 5\), el mismo resultado del «Comprueba» del Tema 4. ✓
+
+</details>
+
+#### Ejercicio 6 (Nivel 3 · Avanzado)
+Detecta el error: un compañero escribió \(-2^2 + (-3)^2 = 4 + 9 = 13\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. \(-2^2\): el exponente solo afecta al 2, así que vale \(-4\), no \(4\).
+2. \((-3)^2 = 9\) sí es correcto.
+3. Resultado correcto: \(-4 + 9 = \mathbf{5}\).
+
+</details>

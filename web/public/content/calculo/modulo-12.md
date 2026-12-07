@@ -1,7 +1,7 @@
 # Módulo 12: Ecuaciones diferenciales de primer orden
 
 **Vienes de:** [Cálculo, módulo 11](/curso/calculo/11) — ya manejas derivadas parciales e integración.
-**Necesitas:** Técnicas de integración ([Módulos 5–7](/curso/calculo/5)) y logaritmos ([Matemáticas Base, módulo 7](/curso/matematicas-base/7)).
+**Necesitas:** Técnicas de integración ([Módulos 5–7](/curso/calculo/5)) y logaritmos ([Matemáticas Base, capítulo 6](/curso/matematicas-base/6)).
 **Al terminar podrás:**
 - Resolver EDO de primer orden por separación de variables.
 - Deducir el método del factor integrante para EDO lineales \(y' + P(t)y = Q(t)\).

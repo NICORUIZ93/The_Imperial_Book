@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Laboratorio interactivo · Matemáticas Base para Ingeniería</title>
+<style>
+:root {
+  --bg: #0c0f1a; --surface: #131827; --card: #182034; --text: #f1f5f9; --muted: #94a3b8;
+  --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --err: #fb7185; --border: rgba(148,163,184,0.22); --grid: rgba(148,163,184,0.14);
+}
+:root[data-theme="light"] {
+  --bg: #f8fafc; --surface: #ffffff; --card: #f1f5f9; --text: #0f172a; --muted: #475569;
+  --accent: #1d4ed8; --ok: #059669; --warn: #b45309; --err: #dc2626; --border: #cbd5e1; --grid: rgba(71,85,105,0.15);
+}
+:root[data-theme="sepia"] {
+  --bg: #f5eedf; --surface: #fcf7ec; --card: #efe5cf; --text: #271b0e; --muted: #6b5439;
+  --accent: #b45309; --ok: #15803d; --warn: #a16207; --err: #b91c1c; --border: #d4c4a2; --grid: rgba(107,84,57,0.16);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 12px 14px; background: var(--bg); color: var(--text); font: 400 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+h1 { margin: 0 0 8px; font-size: 14.5px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+button { cursor: pointer; padding: 5px 9px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 600 11.5px/1.2 inherit; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+:root:not([data-theme="light"]):not([data-theme="sepia"]) button.active { color: #04131c; }
+.view { display: none; }
+.view.active { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(280px, 1.6fr); gap: 12px; }
+@media (max-width: 620px) { .view.active { grid-template-columns: 1fr; } }
+.card { border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 9px 11px; }
+.ctrl { margin: 6px 0; }
+.ctrl label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 2px; }
+.ctrl label b { font-family: ui-monospace, monospace; color: var(--accent); }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.kpi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+.kpi div { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 5px 7px; }
+.kpi small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .03em; }
+.kpi strong { font-size: 12.5px; color: var(--accent); font-family: ui-monospace, monospace; }
+.msg { margin-top: 8px; font-size: 12px; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); }
+.msg.ok { border-color: var(--ok); } .msg.warn { border-color: var(--warn); } .msg.err { border-color: var(--err); }
+svg { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+svg text { fill: var(--muted); font: 11px ui-monospace, monospace; }
+.note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<h1>Laboratorio de Matemáticas Base · mueve los controles y observa</h1>
+<div class="tabs" role="tablist">
+  <button data-tab="signos">1. Signos</button>
+  <button data-tab="prefijos">2. Prefijos SI</button>
+  <button data-tab="factorizar">3. Factorizar</button>
+  <button data-tab="despeje">4. Despeje</button>
+  <button data-tab="sistemas">5. Sistemas</button>
+  <button data-tab="raices">6. Raíces RLC</button>
+  <button data-tab="exponencial">7. Exponencial y dB</button>
+  <button data-tab="fasor">8. Fasor</button>
+</div>
+
+<section class="view" id="v-signos">
+  <div class="card">
+    <div class="ctrl"><label>Punto de partida a <b id="sa-v"></b></label><input id="sa" type="range" min="-9" max="9" value="-4"></div>
+    <div class="ctrl"><label>Desplazamiento b <b id="sb-v"></b></label><input id="sb" type="range" min="-9" max="9" value="9"></div>
+    <div class="kpi"><div><small>a + b</small><strong id="s-sum"></strong></div><div><small>a − b</small><strong id="s-dif"></strong></div><div><small>a · b</small><strong id="s-prod"></strong></div><div><small>(−a)²  vs  −a²</small><strong id="s-pow"></strong></div></div>
+    <div class="note">Sumar un negativo mueve a la izquierda. Restar un negativo es sumar su opuesto.</div>
+  </div>
+  <svg id="g-signos" viewBox="0 0 420 200" aria-label="Recta real con desplazamientos"></svg>
+</section>
+
+<section class="view" id="v-prefijos">
+  <div class="card">
+    <div class="ctrl"><label>Tensión en la resistencia V <b id="pv-v"></b></label><input id="pv" type="range" min="1" max="24" step="0.5" value="7"></div>
+    <div class="ctrl"><label>Resistencia R <b id="pr-v"></b></label><input id="pr" type="range" min="2" max="6" step="0.01" value="3.672"></div>
+    <div class="kpi"><div><small>R en notación científica</small><strong id="p-rs"></strong></div><div><small>I = V / R</small><strong id="p-i"></strong></div><div><small>I en notación científica</small><strong id="p-is"></strong></div><div><small>P = I² R</small><strong id="p-p"></strong></div></div>
+    <div id="p-msg" class="msg"></div>
+  </div>
+  <svg id="g-prefijos" viewBox="0 0 420 200" aria-label="Escala de prefijos SI"></svg>
+</section>
+
+<section class="view" id="v-factorizar">
+  <div class="card">
+    <div class="ctrl"><label>Raíz r₁ <b id="fr1-v"></b></label><input id="fr1" type="range" min="-5" max="5" step="0.5" value="-2"></div>
+    <div class="ctrl"><label>Raíz r₂ <b id="fr2-v"></b></label><input id="fr2" type="range" min="-5" max="5" step="0.5" value="-3"></div>
+    <div class="kpi"><div><small>Factorizado</small><strong id="f-fac"></strong></div><div><small>Expandido</small><strong id="f-exp"></strong></div><div><small>suma = −b</small><strong id="f-sum"></strong></div><div><small>producto = c</small><strong id="f-prod"></strong></div></div>
+    <div class="note">Para factorizar x² + bx + c buscas dos números con producto c y suma b: son las raíces con el signo cambiado.</div>
+  </div>
+  <svg id="g-factorizar" viewBox="0 0 420 220" aria-label="Parábola y sus raíces"></svg>
+</section>
+
+<section class="view" id="v-despeje">
+  <div class="card">
+    <div class="ctrl"><label>V entrada <b id="dvi-v"></b></label><input id="dvi" type="range" min="1" max="24" step="0.5" value="12"></div>
+    <div class="ctrl"><label>R₁ (kΩ) <b id="dr1-v"></b></label><input id="dr1" type="range" min="0.5" max="20" step="0.5" value="7"></div>
+    <div class="ctrl"><label>V salida deseada <b id="dvo-v"></b></label><input id="dvo" type="range" min="0.5" max="24" step="0.5" value="5"></div>
+    <div class="kpi"><div><small>R₂ = Vo·R₁/(Vi − Vo)</small><strong id="d-r2"></strong></div><div><small>Comprobación Vi·R₂/(R₁+R₂)</small><strong id="d-chk"></strong></div></div>
+    <div id="d-msg" class="msg"></div>
+  </div>
+  <svg id="g-despeje" viewBox="0 0 420 200" aria-label="Divisor de tensión"></svg>
+</section>
+
+<section class="view" id="v-sistemas">
+  <div class="card">
+    <div class="ctrl"><label>Recta 1: <b id="se1"></b></label><input id="sa1" type="range" min="-6" max="6" value="6" aria-label="a1"><input id="sb1" type="range" min="-6" max="6" value="-4" aria-label="b1"></div>
+    <div class="ctrl"><label>Recta 2: <b id="se2"></b></label><input id="sa2" type="range" min="-6" max="6" value="-4" aria-label="a2"><input id="sb2" type="range" min="-8" max="8" value="8" aria-label="b2"></div>
+    <div class="kpi"><div><small>D = a₁b₂ − b₁a₂</small><strong id="s-d"></strong></div><div><small>Solución (x, y)</small><strong id="s-xy"></strong></div></div>
+    <div id="s-msg" class="msg"></div>
+    <div class="note">Lados derechos fijos: 10 y −4 (el sistema del Taller 4). Si D = 0 las rectas son paralelas.</div>
+  </div>
+  <svg id="g-sistemas" viewBox="0 0 420 240" aria-label="Dos rectas y su cruce"></svg>
+</section>
+
+<section class="view" id="v-raices">
+  <div class="card">
+    <div class="ctrl"><label>Resistencia R (Ω) en s² + Rs + 4 <b id="rr-v"></b></label><input id="rr" type="range" min="0" max="6" step="0.1" value="2"></div>
+    <div class="kpi"><div><small>Δ = R² − 16</small><strong id="r-d"></strong></div><div><small>Polos</small><strong id="r-p"></strong></div></div>
+    <div id="r-msg" class="msg"></div>
+    <div class="note">Izquierda: plano s (×). Derecha: cómo vuelve al reposo el circuito tras un golpe.</div>
+  </div>
+  <svg id="g-raices" viewBox="0 0 420 210" aria-label="Polos y respuesta en el tiempo"></svg>
+</section>
+
+<section class="view" id="v-exponencial">
+  <div class="card">
+    <div class="ctrl"><label>R (kΩ) <b id="er-v"></b></label><input id="er" type="range" min="0.5" max="10" step="0.1" value="4.7"></div>
+    <div class="ctrl"><label>C (µF) <b id="ec-v"></b></label><input id="ec" type="range" min="1" max="100" step="1" value="47"></div>
+    <div class="ctrl"><label>Ganancia G (veces) <b id="eg-v"></b></label><input id="eg" type="range" min="-3" max="3" step="0.01" value="2"></div>
+    <div class="kpi"><div><small>τ = RC</small><strong id="e-tau"></strong></div><div><small>v(τ) con 12 V</small><strong id="e-vt"></strong></div><div><small>t para 6 V = τ ln 2</small><strong id="e-t50"></strong></div><div><small>20 log₁₀ G</small><strong id="e-db"></strong></div></div>
+  </div>
+  <svg id="g-exponencial" viewBox="0 0 420 210" aria-label="Carga de un condensador"></svg>
+</section>
+
+<section class="view" id="v-fasor">
+  <div class="card">
+    <div class="ctrl"><label>R (Ω) <b id="zr-v"></b></label><input id="zr" type="range" min="0" max="10" step="0.5" value="3"></div>
+    <div class="ctrl"><label>X (Ω) bobina + / condensador − <b id="zx-v"></b></label><input id="zx" type="range" min="-10" max="10" step="0.5" value="4"></div>
+    <div class="kpi"><div><small>Z en polar</small><strong id="z-pol"></strong></div><div><small>I = 120∠0° / Z</small><strong id="z-i"></strong></div><div><small>Retraso de i(t)</small><strong id="z-dt"></strong></div><div><small>P = V I cos θ</small><strong id="z-p"></strong></div></div>
+    <button id="z-play" style="margin-top:8px">Pausar giro</button>
+  </div>
+  <svg id="g-fasor" viewBox="0 0 420 210" aria-label="Fasores girando y sus senoides"></svg>
+</section>
+
+<script>
+(() => {
+  const t = new URLSearchParams(location.search).get('theme');
+  if (t === 'light' || t === 'sepia' || t === 'dark') document.documentElement.dataset.theme = t;
+  const $ = id => document.getElementById(id);
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (svg, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; svg.appendChild(e); return e; };
+  const clear = svg => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+  const fmt = (x, d = 2) => (Math.abs(x) < 1e-12 ? 0 : x).toFixed(d).replace('.', ',').replace(/,?0+$/, m => (m.startsWith(',') ? '' : m)).replace(/,$/, '');
+  const num = (x, d = 2) => { const s = Number(x.toFixed(d)); return String(s).replace('.', ','); };
+  const PREF = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
+  const si = (v, u) => { if (v === 0) return '0 ' + u; for (const [f, p] of PREF) if (Math.abs(v) >= f * 0.9995) return num(v / f, 3) + ' ' + p + u; return num(v / 1e-12, 3) + ' p' + u; };
+  const sci = v => { if (v === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(v))); return num(v / 10 ** e, 3) + '×10^' + e; };
+  const line = (svg, x1, y1, x2, y2, st, w = 1.5, dash) => el(svg, 'line', { x1, y1, x2, y2, stroke: st, 'stroke-width': w, ...(dash ? { 'stroke-dasharray': dash } : {}) });
+  const arrowHead = (svg, x, y, dir, c) => el(svg, 'path', { d: `M${x},${y} l${-8 * dir},-5 l0,10 z`, fill: c });
+  const path = (svg, pts, c, w = 2) => el(svg, 'path', { d: pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(''), fill: 'none', stroke: c, 'stroke-width': w });
+
+  // ---------- 1. Signos ----------
+  function signos() {
+    const a = +$('sa').value, b = +$('sb').value, g = $('g-signos'); clear(g);
+    $('sa-v').textContent = a; $('sb-v').textContent = b;
+    $('s-sum').textContent = `${a} + (${b}) = ${a + b}`; $('s-dif').textContent = `${a} − (${b}) = ${a - b}`;
+    $('s-prod').textContent = `${a}·${b} = ${a * b}`; $('s-pow').textContent = `${a * a} vs ${-(a * a)}`;
+    const X = v => 210 + v * 11, y0 = 150;
+    line(g, 10, y0, 410, y0, css('--muted'));
+    for (let v = -18; v <= 18; v++) { line(g, X(v), y0 - (v % 5 ? 3 : 7), X(v), y0 + (v % 5 ? 3 : 7), css('--muted'), 1); if (v % 5 === 0) el(g, 'text', { x: X(v) - 6, y: y0 + 20 }, v); }
+    el(g, 'circle', { cx: X(a), cy: y0, r: 5, fill: css('--text') }); el(g, 'text', { x: X(a) - 8, y: y0 - 14 }, 'a');
+    const c = b >= 0 ? css('--ok') : css('--err'), yy = 100;
+    line(g, X(a), yy, X(a + b), yy, c, 3); if (b) arrowHead(g, X(a + b), yy, Math.sign(b), c);
+    line(g, X(a), yy, X(a), y0, css('--muted'), 1, '3 3'); line(g, X(a + b), yy, X(a + b), y0, c, 1, '3 3');
+    el(g, 'circle', { cx: X(a + b), cy: y0, r: 6, fill: c }); el(g, 'text', { x: X(a + b) - 18, y: y0 + 36 }, 'a+b=' + (a + b));
+    el(g, 'text', { x: 14, y: 30 }, b >= 0 ? 'b positivo: avanza a la DERECHA' : 'b negativo: retrocede a la IZQUIERDA');
+    const yy2 = 60, c2 = css('--warn');
+    line(g, X(a), yy2, X(a - b), yy2, c2, 2, '6 3'); if (b) arrowHead(g, X(a - b), yy2, -Math.sign(b), c2);
+    el(g, 'text', { x: 14, y: 48 }, 'a − b (línea punteada): el opuesto de b');
+  }
+
+  // ---------- 2. Prefijos ----------
+  function prefijos() {
+    const V = +$('pv').value, R = 10 ** +$('pr').value, I = V / R, P = I * I * R, g = $('g-prefijos'); clear(g);
+    $('pv-v').textContent = num(V, 1) + ' V'; $('pr-v').textContent = si(R, 'Ω');
+    $('p-rs').textContent = sci(R) + ' Ω'; $('p-i').textContent = si(I, 'A'); $('p-is').textContent = sci(I) + ' A'; $('p-p').textContent = si(P, 'W');
+    const m = $('p-msg'); m.className = 'msg ' + (P > 0.25 ? 'err' : 'ok');
+    m.textContent = P > 0.25 ? 'Más de 0,25 W: una resistencia de ¼ W se quemaría.' : 'Una resistencia de ¼ W soporta esta potencia.';
+    const exps = [9, 6, 3, 0, -3, -6, -9, -12], names = ['G', 'M', 'k', '—', 'm', 'µ', 'n', 'p'];
+    el(g, 'text', { x: 12, y: 22 }, 'Cada escalón es ×1000. ¿Dónde caen R (Ω) e I (A)?');
+    exps.forEach((e, i) => { const x = 25 + i * 49; el(g, 'rect', { x, y: 40, width: 44, height: 38, rx: 6, fill: css('--card'), stroke: css('--border') }); el(g, 'text', { x: x + 16, y: 58 }, names[i]); el(g, 'text', { x: x + 6, y: 72 }, '10^' + e); });
+    const mark = (v, label, y, c) => { const e = Math.log10(v); const idx = (9 - e) / 3; const x = 25 + idx * 49 + 22; line(g, x, 80, x, y - 12, c, 2); el(g, 'circle', { cx: x, cy: y - 6, r: 5, fill: c }); el(g, 'text', { x: Math.min(x - 20, 330), y: y + 12 }, label); };
+    mark(R, 'R = ' + si(R, 'Ω'), 120, css('--accent')); mark(I, 'I = ' + si(I, 'A'), 170, css('--ok'));
+  }
+
+  // ---------- 3. Factorizar ----------
+  function factorizar() {
+    const r1 = +$('fr1').value, r2 = +$('fr2').value, b = -(r1 + r2), c = r1 * r2, g = $('g-factorizar'); clear(g);
+    $('fr1-v').textContent = num(r1); $('fr2-v').textContent = num(r2);
+    const f = r => (r <= 0 ? '+ ' + num(-r) : '− ' + num(r));
+    $('f-fac').textContent = `(x ${f(r1)})(x ${f(r2)})`;
+    $('f-exp').textContent = `x² ${b >= 0 ? '+' : '−'} ${num(Math.abs(b))}x ${c >= 0 ? '+' : '−'} ${num(Math.abs(c))}`;
+    $('f-sum').textContent = num(r1 + r2); $('f-prod').textContent = num(c);
+    const X = x => 210 + x * 30, Y = y => 110 - y * 6;
+    line(g, 0, Y(0), 420, Y(0), css('--muted'), 1); line(g, X(0), 0, X(0), 220, css('--muted'), 1);
+    for (let x = -6; x <= 6; x++) if (x) el(g, 'text', { x: X(x) - 4, y: Y(0) + 14 }, x);
+    const pts = []; for (let x = -7; x <= 7; x += 0.05) { const y = x * x + b * x + c; if (Y(y) > -50 && Y(y) < 270) pts.push([X(x), Y(y)]); }
+    path(g, pts, css('--accent'), 2.5);
+    [r1, r2].forEach(r => el(g, 'circle', { cx: X(r), cy: Y(0), r: 6, fill: css('--ok') }));
+    el(g, 'text', { x: 10, y: 16 }, 'Las raíces son donde la parábola corta el eje x');
+  }
+
+  // ---------- 4. Despeje ----------
+  function despeje() {
+    const Vi = +$('dvi').value, R1 = +$('dr1').value, Vo = +$('dvo').value, g = $('g-despeje'); clear(g);
+    $('dvi-v').textContent = num(Vi, 1) + ' V'; $('dr1-v').textContent = num(R1, 1) + ' kΩ'; $('dvo-v').textContent = num(Vo, 1) + ' V';
+    const m = $('d-msg');
+    if (Vo >= Vi) { $('d-r2').textContent = '—'; $('d-chk').textContent = '—'; m.className = 'msg err'; m.textContent = 'Imposible: un divisor nunca entrega más tensión que la de entrada (el denominador Vi − Vo sería ≤ 0).'; }
+    else { const R2 = Vo * R1 / (Vi - Vo); $('d-r2').textContent = num(R2, 2) + ' kΩ'; $('d-chk').textContent = num(Vi * R2 / (R1 + R2), 3) + ' V'; m.className = 'msg ok'; m.textContent = 'La comprobación devuelve exactamente la tensión pedida.'; }
+    const h = 150, top = 30, frac = Vo >= Vi ? 1 : Vo / Vi;
+    el(g, 'text', { x: 20, y: 20 }, 'Reparto de la tensión entre R₁ y R₂');
+    el(g, 'rect', { x: 60, y: top, width: 60, height: h * (1 - frac), fill: css('--warn'), opacity: 0.7 });
+    el(g, 'rect', { x: 60, y: top + h * (1 - frac), width: 60, height: h * frac, fill: css('--ok'), opacity: 0.7 });
+    el(g, 'text', { x: 130, y: top + h * (1 - frac) / 2 + 4 }, 'R₁: ' + num(Math.max(Vi - Vo, 0), 1) + ' V');
+    el(g, 'text', { x: 130, y: top + h * (1 - frac) + h * frac / 2 + 4 }, 'R₂: ' + num(Math.min(Vo, Vi), 1) + ' V');
+    el(g, 'text', { x: 250, y: 90 }, 'Vo/Vi = R₂/(R₁+R₂)'); el(g, 'text', { x: 250, y: 110 }, '= ' + num(frac, 3));
+  }
+
+  // ---------- 5. Sistemas ----------
+  function sistemas() {
+    const a1 = +$('sa1').value, b1 = +$('sb1').value, a2 = +$('sa2').value, b2 = +$('sb2').value, c1 = 10, c2 = -4, g = $('g-sistemas'); clear(g);
+    const eq = (a, b, c) => `${a}x ${b >= 0 ? '+' : '−'} ${Math.abs(b)}y = ${c}`;
+    $('se1').textContent = eq(a1, b1, c1); $('se2').textContent = eq(a2, b2, c2);
+    const D = a1 * b2 - b1 * a2; $('s-d').textContent = D;
+    const X = x => 210 + x * 35, Y = y => 120 - y * 35;
+    line(g, 0, Y(0), 420, Y(0), css('--muted'), 1); line(g, X(0), 0, X(0), 240, css('--muted'), 1);
+    for (let k = -5; k <= 5; k++) if (k) { el(g, 'text', { x: X(k) - 4, y: Y(0) + 13 }, k); el(g, 'text', { x: X(0) + 4, y: Y(k) + 4 }, k); }
+    const drawL = (a, b, c, col) => { if (b !== 0) { const ys = x => (c - a * x) / b; line(g, X(-7), Y(ys(-7)), X(7), Y(ys(7)), col, 2.5); } else if (a !== 0) { const x = c / a; line(g, X(x), 0, X(x), 240, col, 2.5); } };
+    drawL(a1, b1, c1, css('--accent')); drawL(a2, b2, c2, css('--warn'));
+    const m = $('s-msg');
+    if (D === 0) { $('s-xy').textContent = '—'; m.className = 'msg warn'; m.textContent = 'D = 0: rectas paralelas (o la misma). No hay solución única.'; }
+    else { const x = (c1 * b2 - b1 * c2) / D, y = (a1 * c2 - c1 * a2) / D; $('s-xy').textContent = `(${num(x, 3)}; ${num(y, 3)})`; el(g, 'circle', { cx: X(x), cy: Y(y), r: 6, fill: css('--ok') }); m.className = 'msg ok'; m.textContent = 'El cruce de las rectas es la solución del sistema (Cramer).'; }
+  }
+
+  // ---------- 6. Raíces RLC ----------
+  function raices() {
+    const R = +$('rr').value, g = $('g-raices'); clear(g);
+    $('rr-v').textContent = num(R, 1); const D = R * R - 16; $('r-d').textContent = num(D, 2);
+    let poles, kind, cls, resp;
+    if (D > 1e-9) { const s1 = (-R + Math.sqrt(D)) / 2, s2 = (-R - Math.sqrt(D)) / 2; poles = [[s1, 0], [s2, 0]]; kind = 'Sobreamortiguado: vuelve sin oscilar.'; cls = 'ok'; resp = t => (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s2 - s1); $('r-p').textContent = `${num(s1, 2)} y ${num(s2, 2)}`; }
+    else if (D > -1e-9) { const s = -R / 2; poles = [[s, 0]]; kind = 'Crítico: lo más rápido posible sin oscilar.'; cls = 'ok'; resp = t => (1 - s * t) * Math.exp(s * t); $('r-p').textContent = `${num(s, 2)} (doble)`; }
+    else { const sg = -R / 2, w = Math.sqrt(-D) / 2; poles = [[sg, w], [sg, -w]]; kind = R === 0 ? 'Oscila para siempre (parte real 0).' : 'Subamortiguado: oscila mientras se apaga.'; cls = R === 0 ? 'warn' : 'ok'; resp = t => Math.exp(sg * t) * (Math.cos(w * t) - (w ? sg / w : 0) * Math.sin(w * t)); $('r-p').textContent = `${num(sg, 2)} ± ${num(w, 2)}j`; }
+    const m = $('r-msg'); m.className = 'msg ' + cls; m.textContent = kind;
+    const PX = x => 100 + x * 18, PY = y => 105 - y * 18;
+    el(g, 'rect', { x: 5, y: 10, width: 185, height: 190, fill: 'none', stroke: css('--border') });
+    line(g, 5, PY(0), 190, PY(0), css('--muted'), 1); line(g, PX(0), 10, PX(0), 200, css('--muted'), 1);
+    el(g, 'text', { x: 150, y: PY(0) - 4 }, 'Re'); el(g, 'text', { x: PX(0) + 4, y: 22 }, 'Im');
+    el(g, 'rect', { x: 5, y: 10, width: PX(0) - 5, height: 190, fill: css('--ok'), opacity: 0.06 });
+    poles.forEach(([re, im]) => { const x = PX(re), y = PY(im); line(g, x - 6, y - 6, x + 6, y + 6, css('--err'), 3); line(g, x - 6, y + 6, x + 6, y - 6, css('--err'), 3); });
+    const TX = t => 205 + t * 21, TY = y => 105 - y * 70;
+    line(g, 205, TY(0), 415, TY(0), css('--muted'), 1); el(g, 'text', { x: 380, y: TY(0) - 4 }, 't (s)');
+    const pts = []; for (let t = 0; t <= 10; t += 0.02) pts.push([TX(t), TY(Math.max(-1.3, Math.min(1.3, resp(t))))]);
+    path(g, pts, css('--accent'), 2.5);
+  }
+
+  // ---------- 7. Exponencial ----------
+  function exponencial() {
+    const R = +$('er').value * 1e3, C = +$('ec').value * 1e-6, tau = R * C, Gl = +$('eg').value, G = 10 ** Gl, g = $('g-exponencial'); clear(g);
+    $('er-v').textContent = num(R / 1e3, 1) + ' kΩ'; $('ec-v').textContent = $('ec').value + ' µF'; $('eg-v').textContent = num(G, G < 1 ? 3 : 1);
+    $('e-tau').textContent = si(tau, 's'); $('e-vt').textContent = num(12 * (1 - Math.exp(-1)), 2) + ' V'; $('e-t50').textContent = si(tau * Math.LN2, 's'); $('e-db').textContent = num(20 * Gl, 1) + ' dB';
+    const Tmax = 1.2, X = t => 40 + t / Tmax * 360, Y = v => 180 - v * 13;
+    line(g, 40, Y(0), 405, Y(0), css('--muted'), 1); line(g, 40, Y(0), 40, 15, css('--muted'), 1);
+    [0, 6, 12].forEach(v => el(g, 'text', { x: 12, y: Y(v) + 4 }, v + ' V'));
+    for (let k = 0; k <= Tmax; k += 0.2) el(g, 'text', { x: X(k) - 8, y: 198 }, num(k, 1) + 's');
+    line(g, 40, Y(12), 405, Y(12), css('--muted'), 1, '4 4');
+    const pts = []; for (let t = 0; t <= Tmax; t += 0.004) pts.push([X(t), Y(12 * (1 - Math.exp(-t / tau)))]);
+    path(g, pts, css('--accent'), 2.5);
+    [1, 5].forEach(k => { const t = k * tau; if (t <= Tmax) { line(g, X(t), Y(0), X(t), Y(12 * (1 - Math.exp(-k))), css('--warn'), 1, '3 3'); el(g, 'text', { x: X(t) + 3, y: Y(12 * (1 - Math.exp(-k))) + 14 }, k + 'τ'); } });
+    el(g, 'text', { x: 60, y: 30 }, 'v(t) = 12(1 − e^(−t/τ))');
+  }
+
+  // ---------- 8. Fasor ----------
+  let phase = 0, playing = true, last = performance.now();
+  function fasorStatic() {
+    const R = +$('zr').value, Xv = +$('zx').value; $('zr-v').textContent = num(R, 1); $('zx-v').textContent = num(Xv, 1);
+    const mod = Math.hypot(R, Xv), ang = Math.atan2(Xv, R) * 180 / Math.PI;
+    $('z-pol').textContent = mod ? `${num(mod, 2)}∠${num(ang, 1)}°` : '0';
+    if (!mod) { ['z-i', 'z-dt', 'z-p'].forEach(i => ($(i).textContent = '∞ (cortocircuito)')); return { mod, ang }; }
+    const I = 120 / mod; $('z-i').textContent = `${num(I, 2)}∠${num(-ang, 1)}° A`;
+    $('z-dt').textContent = (ang >= 0 ? 'retrasada ' : 'adelantada ') + num(Math.abs(ang) / 360 * 1000 / 60, 2) + ' ms';
+    $('z-p').textContent = num(120 * I * Math.cos(ang * Math.PI / 180), 0) + ' W (fp ' + num(Math.cos(ang * Math.PI / 180), 2) + ')';
+    return { mod, ang };
+  }
+  function fasorDraw() {
+    const { mod, ang } = fasorStatic(), g = $('g-fasor'); clear(g);
+    const cx = 90, cy = 105, r = 70, iamp = mod ? Math.min(1, 24 / (120 / mod)) : 0;
+    el(g, 'circle', { cx, cy, r, fill: 'none', stroke: css('--border') });
+    line(g, cx - r - 8, cy, cx + r + 8, cy, css('--muted'), 1); line(g, cx, cy - r - 8, cx, cy + r + 8, css('--muted'), 1);
+    const th = phase, thI = phase - ang * Math.PI / 180, ri = r * (mod ? Math.min(1, 5 / mod) : 0);
+    const vx = cx + r * Math.cos(th), vy = cy - r * Math.sin(th), ix = cx + ri * Math.cos(thI), iy = cy - ri * Math.sin(thI);
+    line(g, cx, cy, vx, vy, css('--accent'), 3); line(g, cx, cy, ix, iy, css('--ok'), 3);
+    el(g, 'text', { x: 8, y: 16 }, 'V (azul) e I (verde) giran a 60 vueltas/s');
+    const X0 = 190, W = 220, Y = v => cy - v;
+    line(g, X0, cy, X0 + W, cy, css('--muted'), 1);
+    line(g, vx, vy, X0, vy, css('--accent'), 1, '2 3'); line(g, ix, iy, X0, iy, css('--ok'), 1, '2 3');
+    const pv = [], pi = []; for (let k = 0; k <= W; k += 2) { const a = th - k / W * 2 * Math.PI; pv.push([X0 + k, Y(r * Math.sin(a))]); pi.push([X0 + k, Y(ri * Math.sin(a - ang * Math.PI / 180))]); }
+    path(g, pv, css('--accent'), 2); path(g, pi, css('--ok'), 2);
+    void iamp;
+  }
+  function loop(now) { const dt = (now - last) / 1000; last = now; if (playing && document.getElementById('v-fasor').classList.contains('active')) { phase += dt * 1.2; fasorDraw(); } requestAnimationFrame(loop); }
+  $('z-play').addEventListener('click', () => { playing = !playing; $('z-play').textContent = playing ? 'Pausar giro' : 'Reanudar giro'; });
+
+  const views = { signos, prefijos, factorizar, despeje, sistemas, raices, exponencial, fasor: fasorDraw };
+  function show(name) {
+    if (!views[name]) name = 'signos';
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'v-' + name));
+    views[name]();
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { history.replaceState(null, '', '#' + b.dataset.tab); show(b.dataset.tab); }));
+  document.querySelectorAll('input[type="range"]').forEach(inp => inp.addEventListener('input', () => { const v = inp.closest('.view').id.slice(2); views[v](); }));
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # Módulo 5: Respuesta en frecuencia, función de transferencia, resonancia y filtros pasivos
 
 **Vienes de:** [Circuitos, módulo 17](/curso/circuitos-ii/4) — ya dominas circuitos AC a frecuencia fija.
-**Necesitas:** Decibeles ([Matemáticas Base, módulo 7](/curso/matematicas-base/7)) y fasores ([Módulo 14](/curso/circuitos-ii/1)).
+**Necesitas:** Decibeles ([Matemáticas Base, capítulo 6](/curso/matematicas-base/6)) y fasores ([Módulo 14](/curso/circuitos-ii/1)).
 **Al terminar podrás:**
 - Definir la función de transferencia \(H(j\omega) = \mathbf{V}_o / \mathbf{V}_i\) y trazar su diagrama de Bode asintótico.
 - Deducir la frecuencia de resonancia \(\omega_0 = 1/\sqrt{LC}\), el factor de calidad \(Q\) y el ancho de banda \(B\).
@@ -21,7 +21,7 @@ En lugar de fijar \(\omega\), dejamos la frecuencia libre y calculamos la razón
 H(j\omega) = \frac{\frac{1}{j\omega C}}{R + \frac{1}{j\omega C}} = \boxed{\,\frac{1}{1 + j(\omega / \omega_c)}, \qquad \omega_c = \frac{1}{RC}\,}
 \]
 
-En escala de decibeles ([Matemáticas Base, módulo 7](/curso/matematicas-base/7)), \(\lvert H\rvert_{\text{dB}} = -20\log_{10}\sqrt{1 + (\omega/\omega_c)^2}\):
+En escala de decibeles ([Matemáticas Base, capítulo 6](/curso/matematicas-base/6)), \(\lvert H\rvert_{\text{dB}} = -20\log_{10}\sqrt{1 + (\omega/\omega_c)^2}\):
 - Para \(\omega \ll \omega_c\): \(0\,\text{dB}\) (asíntota horizontal).
 - En \(\omega = \omega_c\): \(-20\log_{10}(\sqrt{2}) = \mathbf{-3.01\,\text{dB}}\) y fase \(\mathbf{-45^\circ}\).
 - Para \(\omega \gg \omega_c\): cae a razón de **\(-20\,\text{dB/década}\)** y la fase tiende a \(-90^\circ\).

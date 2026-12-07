@@ -1,7 +1,7 @@
 # Módulo 4: Circuitos trifásicos balanceados
 
 **Vienes de:** [Circuitos, módulo 16](/curso/circuitos-ii/3) — ya dominas potencia compleja en AC.
-**Necesitas:** Fasores ([Módulo 14](/curso/circuitos-ii/1)) y suma de complejos ([Matemáticas Base, módulo 10](/curso/matematicas-base/10)).
+**Necesitas:** Fasores ([Módulo 14](/curso/circuitos-ii/1)) y suma de complejos ([Matemáticas Base, capítulo 7](/curso/matematicas-base/7)).
 **Al terminar podrás:**
 - Deducir la relación entre voltajes de línea y de fase en conexión estrella (\(V_L = \sqrt{3} V_f \angle +30^\circ\)).
 - Analizar sistemas trifásicos balanceados reduciéndolos a un circuito equivalente monofásico por fase.

@@ -1,86 +1,284 @@
-# Módulo 2: Fracciones equivalentes y suma/resta con denominador común
+# Módulo 2: Expresiones algebraicas, productos notables y factorización
 
-**Vienes de:** [Módulo 1: Ley de signos](/curso/matematicas-base/1).
+Aquí pasas de calcular con números a razonar con **letras**. Es el salto que te permite escribir una fórmula una vez y usarla con cualquier valor: la de una resistencia equivalente, la de una función de transferencia. Aprendes a expandir y, sobre todo, a **factorizar**, que en Control es encontrar los polos de un sistema. Cierra con el **Taller 2**: simplificar expresiones de circuitos y tu primera función de transferencia.
 
-**Objetivo:** Sumarás y restarás fracciones positivas y negativas reduciéndolas primero a un denominador común.
+## Aprende construyendo
 
-### Tema 1: De la situación concreta a la regla · Básico · 25 min
+### Tema 1: Variables, términos semejantes y propiedad distributiva · Básico · 35 min
 
-#### Problema de apertura
-Tienes dos resistencias de valor \(1/2\) y \(1/3\) en una fórmula y necesitas sumarlas: \(\frac{1}{2} + \frac{1}{3}\). ¿Por qué no vale decir \(\frac{2}{5}\)?
+**Para qué sirve:** una fórmula como \(R_{\text{total}} = R + \frac{2R}{3}\) solo se puede simplificar si sabes cuándo dos términos se pueden sumar.
 
-#### Concepto mínimo
-No puedes sumar mitades con tercios porque las porciones tienen distinto tamaño. Si partes cada mitad en 3 (quedan sextos) y cada tercio en 2 (quedan sextos), todas las piezas miden lo mismo: \(\frac{3}{6} + \frac{2}{6} = \frac{5}{6}\).
+**Qué es una variable.** Una letra que representa un número que todavía no conoces o que puede cambiar. \(3x\) significa \(3\cdot x\); el 3 es el **coeficiente**.
 
-#### Formalización y por qué funciona
-Multiplicar numerador y denominador por un mismo \(k \neq 0\) equivale a multiplicar por \(1 = k/k\), así que no altera el valor: \(\frac{a}{b} = \frac{ak}{bk}\). Llevando ambas fracciones al denominador común \(bd\) (o al mínimo común múltiplo):
+**Términos semejantes:** tienen exactamente la misma parte literal (misma letra con el mismo exponente). Solo esos se suman, sumando sus coeficientes:
 
 \[
-\boxed{\,\frac{a}{b} \pm \frac{c}{d} = \frac{ad \pm bc}{bd}\,}
+3x + 5x = 8x, \qquad 2x^2 + 4x \text{ no se puede juntar (}x^2 \text{ y } x \text{ son distintos)}
 \]
 
-#### Ejemplo resuelto
-Calcula \(\dfrac{3}{4} - \dfrac{5}{6} + \dfrac{7}{12}\).
-El mínimo común múltiplo de \(4, 6, 12\) es \(12\):
+Piensa en unidades: 3 resistencias más 5 resistencias son 8 resistencias; pero 2 metros cuadrados más 4 metros no dan 6 de nada.
+
+**Propiedad distributiva:** multiplicar un número por una suma es multiplicarlo por cada sumando:
 
 \[
-\frac{9}{12} - \frac{10}{12} + \frac{7}{12} = \frac{9 - 10 + 7}{12} = \frac{6}{12} = \mathbf{\frac{1}{2}}
+a(b + c) = ab + ac
 \]
 
-### Tema 2: Práctica activa, error típico y verificación · Aplicación · 35 min
+**Ejemplo resuelto.** Simplifica \(3(x - 2) - 2(4 - x)\).
 
-#### Práctica guiada (predice antes de desplegar)
-**Predice** si \(\frac{5}{8} - \frac{2}{3}\) es positivo o negativo comparando con \(1/2\), y calcúlalo.
+1. Distribuye el 3: \(3x - 6\).
+2. Distribuye el \(-2\), **con su signo**, a cada término: \(-2\cdot 4 = -8\) y \(-2\cdot(-x) = +2x\).
+3. Junta: \(3x - 6 - 8 + 2x\).
+4. Agrupa semejantes: \((3x + 2x) + (-6 - 8) = \mathbf{5x - 14}\).
+
+> **Error común:** distribuir el menos solo al primer término: \(-2(4 - x) = -8 - x\). El signo afecta a **todos** los términos del paréntesis: es \(-8 + 2x\).
+
+**Comprueba.** Simplifica \(2(3a - b) - (a - 4b)\).
 
 <details>
-<summary>Comprobar predicción y desarrollo</summary>
+<summary>Ver solución</summary>
 
-\(5/8 = 0.625\) y \(2/3 \approx 0.667\), así que será ligeramente negativo. Con denominador \(24\): \(\frac{15 - 16}{24} = \mathbf{-\frac{1}{24}}\).
+\(6a - 2b - a + 4b = \mathbf{5a + 2b}\). El menos delante del segundo paréntesis es un \(-1\) que multiplica a \(a\) y a \(-4b\).
 
 </details>
 
-#### Práctica sola (incluye problema de esfuerzo real)
-#### Problema 1 (Básico)
+### Tema 2: Productos notables · Básico · 40 min
 
-Calcula \(\dfrac{2}{5} + \dfrac{3}{10} - \dfrac{1}{2}\).
+**Para qué sirve:** al expandir \((s + 1)^2 + 4\) aparece el polinomio \(s^2 + 2s + 5\), típico de un sistema de segundo orden. Reconocer estas formas te ahorra multiplicar término a término y, al revés, te permite factorizar de un vistazo.
+
+**Cuadrado de un binomio, deducido con un dibujo.** Un cuadrado de lado \(a + b\) se divide en cuatro piezas: un cuadrado \(a^2\), otro \(b^2\) y dos rectángulos \(ab\).
+
+![Cuadrado del binomio como suma de áreas](/content/figures/matematicas-base/m01-cuadrado-binomio.svg)
+
+\[
+\boxed{(a + b)^2 = a^2 + 2ab + b^2} \qquad \boxed{(a - b)^2 = a^2 - 2ab + b^2}
+\]
+
+El término del medio, \(2ab\), son esos dos rectángulos. Olvidarlo es el error más frecuente del álgebra.
+
+**Diferencia de cuadrados.** Al multiplicar, los términos cruzados se anulan:
+
+\[
+(a + b)(a - b) = a^2 - ab + ab - b^2 = \boxed{a^2 - b^2}
+\]
+
+**Ejemplos.**
+
+\[
+(x + 3)^2 = x^2 + 6x + 9, \qquad (2x - 5)^2 = 4x^2 - 20x + 25, \qquad (x + 4)(x - 4) = x^2 - 16
+\]
+
+En \((2x - 5)^2\): \(a = 2x\), así que \(a^2 = 4x^2\) (el 2 también se eleva) y \(2ab = 2(2x)(5) = 20x\).
+
+> **Error común:** \((x + 3)^2 = x^2 + 9\). Pruébalo con \(x = 1\): \((1 + 3)^2 = 16\), pero \(1 + 9 = 10\). Falta \(2\cdot x\cdot 3 = 6x\).
+
+**Comprueba.** Expande \((3y - 1)^2\) y \((5 + 2t)(5 - 2t)\).
+
+<details>
+<summary>Ver solución</summary>
+
+\((3y)^2 - 2(3y)(1) + 1^2 = \mathbf{9y^2 - 6y + 1}\). Diferencia de cuadrados: \(\mathbf{25 - 4t^2}\).
+
+</details>
+
+### Tema 3: Factorización · Intermedio · 50 min
+
+**Para qué sirve:** factorizar es escribir una expresión como **producto**. En Control, factorizar el denominador de una función de transferencia, \(s^2 + 5s + 6 = (s + 2)(s + 3)\), te da los **polos** del sistema (\(-2\) y \(-3\)), que deciden si es estable. Es el uso más importante de este capítulo.
+
+**Por qué el producto es tan útil.** Si \(A\cdot B = 0\), entonces \(A = 0\) o \(B = 0\). Una suma no tiene esa propiedad. Por eso factorizar permite resolver ecuaciones y simplificar fracciones.
+
+**Método, en este orden:**
+
+1. **Factor común.** ¿Todos los términos comparten un número o una letra? Sácalo.
+   \(6x^2 - 9x = 3x(2x - 3)\).
+2. **Diferencia de cuadrados.** ¿Son dos cuadrados restados? \(x^2 - 49 = (x + 7)(x - 7)\).
+3. **Trinomio cuadrado perfecto.** ¿Primer y último término son cuadrados y el del medio es el doble de su producto? \(4x^2 - 12x + 9 = (2x - 3)^2\).
+4. **Trinomio \(x^2 + bx + c\).** Busca dos números que **multiplicados** den \(c\) y **sumados** den \(b\).
+   \(x^2 + 5x + 6\): \(2\cdot 3 = 6\) y \(2 + 3 = 5\) → \((x + 2)(x + 3)\).
+   \(x^2 - x - 12\): \(-4\cdot 3 = -12\) y \(-4 + 3 = -1\) → \((x - 4)(x + 3)\).
+5. **Trinomio \(ax^2 + bx + c\) (método ac).** Busca dos números que multiplicados den \(a\cdot c\) y sumados \(b\); con ellos parte el término del medio y factoriza por grupos.
+
+**Ejemplo resuelto (método ac).** \(6x^2 - x - 2\).
+
+1. \(a\cdot c = 6\cdot(-2) = -12\). Dos números con producto \(-12\) y suma \(-1\): \(-4\) y \(3\).
+2. Parte el término del medio: \(6x^2 - 4x + 3x - 2\).
+3. Agrupa: \(2x(3x - 2) + 1(3x - 2)\).
+4. Factor común \((3x - 2)\): \(\mathbf{(3x - 2)(2x + 1)}\).
+
+**Comprobación (obligatoria):** expande el resultado y debe volver al original. \((3x - 2)(2x + 1) = 6x^2 + 3x - 4x - 2 = 6x^2 - x - 2\). ✓
+
+**Simplificar fracciones algebraicas:** factoriza arriba y abajo, y cancela **factores** iguales:
+
+\[
+\frac{x^2 - 9}{x^2 + x - 6} = \frac{(x - 3)(x + 3)}{(x + 3)(x - 2)} = \frac{x - 3}{x - 2} \quad (x \neq -3)
+\]
+
+> **Error común:** cancelar términos sueltos: \(\frac{x^2 + 3}{x^2} = 3\). Solo se cancelan factores que multiplican a **todo** el numerador y a **todo** el denominador.
+
+**Comprueba.** Factoriza \(2x^2 + 7x + 3\).
+
+<details>
+<summary>Ver solución</summary>
+
+\(a\cdot c = 6\); números con producto 6 y suma 7: 6 y 1. \(2x^2 + 6x + x + 3 = 2x(x + 3) + 1(x + 3) = \mathbf{(x + 3)(2x + 1)}\).
+
+</details>
+
+## Taller 2: Simplificar circuitos y tu primera función de transferencia
+
+> **Qué vas a resolver:** cinco expresiones reales de circuitos y control escritas con letras. Al final habrás encontrado los polos de un sistema, que es la pregunta central de toda la asignatura de Control.
+> **Tiempo:** 45 min · **Material:** cuaderno. Todos los resultados fueron verificados con álgebra simbólica.
+
+[Laboratorio interactivo: factoriza moviendo las raíces (Pestaña 3)](/visuals/temas/ingenieria/matematicas-base-lab.html#factorizar)
+
+### Paso 0. La regla de oro del taller
+
+Después de cada simplificación, **sustituye un número** (por ejemplo, \(R = 3\) o \(s = 1\)) en la expresión original y en la simplificada. Si no dan lo mismo, hay un error. Esta comprobación toma 30 segundos y atrapa casi todos los errores.
+
+### Paso 1. Resistencia equivalente con letras
+
+Una resistencia \(R\) en serie con el paralelo de \(R\) y \(2R\). Usa la regla «producto sobre suma» del Taller 0:
+
+\[
+R_{\text{eq}} = R + \frac{R\cdot 2R}{R + 2R} = R + \frac{2R^2}{3R}
+\]
+
+1. Simplifica la fracción: \(\frac{2R^2}{3R} = \frac{2R}{3}\) (se cancela un factor \(R\)).
+2. Suma términos semejantes: \(R + \frac{2R}{3} = \frac{3R}{3} + \frac{2R}{3} = \mathbf{\frac{5R}{3}}\).
+
+**Comprobación con \(R = 3\ \Omega\):** original: \(3 + \frac{3\cdot 6}{3 + 6} = 3 + 2 = 5\). Simplificada: \(\frac{5\cdot 3}{3} = 5\). ✓
+
+La ventaja: ahora sirve para **cualquier** \(R\) sin volver a hacer el paralelo.
+
+### Paso 2. Potencia entre dos nodos
+
+La potencia en una resistencia entre dos nodos de tensiones \(V_1\) y \(V_2\) es \(P = \frac{(V_1 - V_2)^2}{R}\). Expande el numerador:
+
+\[
+(V_1 - V_2)^2 = V_1^2 - 2V_1V_2 + V_2^2
+\]
+
+**Comprobación con \(V_1 = 5\), \(V_2 = 2\):** \((5 - 2)^2 = 9\) y \(25 - 20 + 4 = 9\). ✓ Observa que **no** es \(V_1^2 - V_2^2 = 21\).
+
+### Paso 3. Encuentra los polos de un sistema
+
+En Control, un sistema se describe con un cociente de polinomios en la variable \(s\). Los valores de \(s\) que anulan el **denominador** se llaman **polos**. Para el denominador \(s^2 + 5s + 6\):
+
+1. Busca dos números con producto 6 y suma 5: 2 y 3.
+2. \(s^2 + 5s + 6 = (s + 2)(s + 3)\).
+3. Igualando cada factor a cero: \(s = -2\) y \(s = -3\).
+
+**Polos: \(s = -2\) y \(s = -3\).** Ambos son negativos, y (lo verás en Control) eso significa que el sistema es **estable**: ante un golpe vuelve al reposo.
+
+### Paso 4. Simplifica una función de transferencia
+
+\[
+G(s) = \frac{s^2 + 3s + 2}{s^2 - 1}
+\]
+
+1. Numerador: producto 2, suma 3 → \((s + 1)(s + 2)\).
+2. Denominador: diferencia de cuadrados → \((s + 1)(s - 1)\).
+3. Cancela el factor común \((s + 1)\):
+
+\[
+G(s) = \frac{(s + 1)(s + 2)}{(s + 1)(s - 1)} = \mathbf{\frac{s + 2}{s - 1}}
+\]
+
+**Comprobación con \(s = 2\):** original \(\frac{4 + 6 + 2}{4 - 1} = \frac{12}{3} = 4\); simplificada \(\frac{4}{1} = 4\). ✓
+
+El polo que queda es \(s = +1\), **positivo**: este sistema es inestable. Lo descubriste factorizando.
+
+### Paso 5. De la forma completada a la expandida
+
+En sistemas de segundo orden aparece \((s + 1)^2 + 4\). Expándelo con el cuadrado de binomio:
+
+\[
+(s + 1)^2 + 4 = s^2 + 2s + 1 + 4 = \mathbf{s^2 + 2s + 5}
+\]
+
+Este polinomio **no** se factoriza con números reales: no hay dos números con producto 5 y suma 2. En el Capítulo 5 verás que sus raíces son complejas (\(-1 \pm 2j\)) y que eso significa una respuesta que **oscila**.
+
+### Si algo falla
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| \(R_{\text{eq}} = 3R\) o \(\frac{2R}{3}\) | Sumaste mal la serie, o no simplificaste \(\frac{2R^2}{3R}\) | Haz la comprobación con \(R = 3\) del Paso 1. |
+| \((V_1 - V_2)^2 = V_1^2 - V_2^2\) | Olvidaste el término del medio | El cuadrado de un binomio tiene **tres** términos. |
+| Polos \(s = 2\) y \(s = 3\) | Igualaste los factores al revés | \(s + 2 = 0 \Rightarrow s = -2\). |
+| Cancelaste \(s^2\) arriba y abajo en el Paso 4 | Cancelaste términos, no factores | Factoriza primero; solo cancela paréntesis completos. |
+| No encuentras los dos números del trinomio | Te faltan los negativos | Prueba con signos: producto positivo y suma negativa → ambos negativos. |
+
+### Retos para afianzar
+
+1. Halla los polos de \(s^2 + 7s + 10\) y di si el sistema es estable.
+2. Simplifica \(\dfrac{s^2 + 4s + 3}{s^2 + 6s + 9}\) y compruébalo con \(s = 1\).
+3. Factoriza \(s^3 + 4s^2 + 3s\) (pista: empieza por el factor común). ¿Cuántos polos tiene?
+
+## Ejercicios propuestos (con solución paso a paso)
+
+#### Ejercicio 1 (Nivel 1 · Básico)
+Simplifica \(4(2x + 1) - 3(x - 5)\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Paso 1 · Planteamiento y cálculo:** \(\frac{4 + 3 - 5}{10} = \frac{2}{10} = \mathbf{\frac{1}{5}}\).
+1. \(8x + 4 - 3x + 15\) (el \(-3\) multiplica a \(-5\) y da \(+15\)).
+2. Agrupa: \(\mathbf{5x + 19}\).
 
 </details>
 
-#### Problema 2 (Intermedio)
-
-Calcula \(-\dfrac{5}{6} + \dfrac{3}{8} - \dfrac{1}{4}\).
+#### Ejercicio 2 (Nivel 1 · Básico)
+Expande \((x - 6)^2\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Paso 1 · Planteamiento y cálculo:** MCM = 24: \(\frac{-20 + 9 - 6}{24} = \mathbf{-\frac{17}{24}}\).
+1. \(a = x\), \(b = 6\): \(x^2 - 2(x)(6) + 36\).
+2. \(\mathbf{x^2 - 12x + 36}\). Comprueba con \(x = 1\): \((1 - 6)^2 = 25\) y \(1 - 12 + 36 = 25\). ✓
 
 </details>
 
-#### Problema 3 (Esfuerzo real · Abierto)
-
-Encuentra dos fracciones positivas distintas con denominadores diferentes cuya suma sea exactamente \(\dfrac{7}{12}\).
+#### Ejercicio 3 (Nivel 2 · Intermedio)
+Factoriza \(x^2 - x - 12\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Paso 1 · Planteamiento y cálculo:** Por ejemplo, \(\frac{1}{3} + \frac{1}{4} = \frac{4+3}{12} = \frac{7}{12}\), o \(\frac{1}{2} + \frac{1}{12} = \frac{7}{12}\).
+1. Producto \(-12\) (signos distintos) y suma \(-1\) (gana el negativo): \(-4\) y \(3\).
+2. \(\mathbf{(x - 4)(x + 3)}\). Comprueba: \(x^2 + 3x - 4x - 12 = x^2 - x - 12\). ✓
 
 </details>
 
-#### Detecta el error
-Un alumno escribió \(\dfrac{3}{5} + \dfrac{1}{2} = \dfrac{4}{7}\). Explica por qué \(4/7\) es imposible (compáralo con \(3/5\)) y corrígelo.
+#### Ejercicio 4 (Nivel 2 · Intermedio)
+Factoriza \(4x^2 - 12x + 9\).
 
-#### Verificación autónoma (rutas de retorno)
-Comprueba estos 3 criterios sin mirar tus apuntes:
-1. **Llevas cualquier pareja o trío de fracciones a su mínimo común denominador.** — *Si fallas:* Repasa el Ejemplo resuelto.
-2. **Manejas signos negativos en numeradores sin perder ningún signo.** — *Si fallas:* Vuelve al Módulo 0 (ley de signos en suma/resta).
-3. **Simplificas el resultado final dividiendo numerador y denominador entre su factor común.** — *Si fallas:* Repite los Problemas 1 y 2.
+<details>
+<summary>Ver solución paso a paso</summary>
 
-#### Puente a la siguiente unidad
-Ya sumas y restas fracciones. En la **Unidad 4** aprenderás a multiplicarlas, dividirlas y simplificar fracciones dentro de fracciones.
+1. \(4x^2 = (2x)^2\) y \(9 = 3^2\). El término del medio: \(2(2x)(3) = 12x\). Es trinomio cuadrado perfecto.
+2. Como el del medio es negativo: \(\mathbf{(2x - 3)^2}\).
+
+</details>
+
+#### Ejercicio 5 (Nivel 3 · Avanzado)
+Simplifica \(\dfrac{x^2 - 9}{x^2 + x - 6}\) e indica qué valor de \(x\) no se permite.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. Numerador: \((x - 3)(x + 3)\). Denominador: producto \(-6\), suma 1 → \((x + 3)(x - 2)\).
+2. Cancela \((x + 3)\): \(\mathbf{\dfrac{x - 3}{x - 2}}\).
+3. No se permiten \(x = 2\) (anula el denominador final) ni \(x = -3\) (anulaba el original).
+
+</details>
+
+#### Ejercicio 6 (Nivel 3 · Avanzado)
+Factoriza \(x^3 - 8\) usando \(a^3 - b^3 = (a - b)(a^2 + ab + b^2)\), y comprueba expandiendo.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+1. \(x^3 - 2^3\), con \(a = x\), \(b = 2\): \(\mathbf{(x - 2)(x^2 + 2x + 4)}\).
+2. Expande: \(x^3 + 2x^2 + 4x - 2x^2 - 4x - 8 = x^3 - 8\). ✓
+
+</details>

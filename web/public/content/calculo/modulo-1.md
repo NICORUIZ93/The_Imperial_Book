@@ -1,7 +1,7 @@
 # Módulo 1: Continuidad y límites notables
 
 **Vienes de:** [Cálculo, módulo 0](/curso/calculo/0) — ya calculas límites algebraicos y laterales.
-**Necesitas:** Trigonometría ([Matemáticas Base, módulo 8](/curso/matematicas-base/8)) y número \(e\) ([Matemáticas Base, módulo 7](/curso/matematicas-base/7)).
+**Necesitas:** Trigonometría ([Matemáticas Base, capítulo 7](/curso/matematicas-base/7)) y número \(e\) ([Matemáticas Base, capítulo 6](/curso/matematicas-base/6)).
 **Al terminar podrás:**
 - Verificar las tres condiciones de continuidad en un punto y clasificar discontinuidades.
 - Aplicar el Teorema del Valor Intermedio para garantizar existencia de raíces.
@@ -76,7 +76,7 @@ Calcula el límite trigonométrico de la gráfica:
 
 **Fundamento teórico:** La constante \(e = \lim_{n\to\infty}(1+1/n)^n \approx 2.71828\) surge al capitalizar un crecimiento de forma continua en lugar de hacerlo en pasos discretos. En general, \(\lim_{x\to\infty}(1 + a/x)^{bx} = e^{ab}\), porque cada incremento infinitesimal aporta una tasa proporcional al valor acumulado, base de toda dinámica exponencial y de las ecuaciones diferenciales lineales.
 
-Del estudio numérico del [Módulo 7 de Matemáticas Base](/curso/matematicas-base/7), el límite fundamental exponencial es:
+Del estudio numérico del [Capítulo 6 de Matemáticas Base](/curso/matematicas-base/6), el límite fundamental exponencial es:
 
 \[
 \boxed{\,\lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n = e, \qquad \lim_{h \to 0} (1 + h)^{1/h} = e, \qquad \lim_{x \to \infty} \left(1 + \frac{k}{x}\right)^x = e^k\,}

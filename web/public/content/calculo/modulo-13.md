@@ -1,7 +1,7 @@
 # Módulo 13: Ecuaciones diferenciales lineales de segundo orden
 
 **Vienes de:** [Cálculo, módulo 12](/curso/calculo/12) — ya resuelves EDO de primer orden.
-**Necesitas:** Fórmula cuadrática y raíces complejas ([Matemáticas Base, módulo 5](/curso/matematicas-base/5)) y Euler ([Módulo 10](/curso/calculo/10)).
+**Necesitas:** Fórmula cuadrática y raíces complejas ([Matemáticas Base, capítulo 5](/curso/matematicas-base/5)) y Euler ([Módulo 10](/curso/calculo/10)).
 **Al terminar podrás:**
 - Deducir la ecuación característica de \(a y'' + b y' + c y = 0\) proponiendo \(y = e^{rt}\).
 - Resolver los tres casos (sobreamortiguado, crítico y subamortiguado usando Euler).

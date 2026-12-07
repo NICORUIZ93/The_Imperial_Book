@@ -1,7 +1,7 @@
 # Módulo 2: La derivada: definición y significado
 
 **Vienes de:** [Cálculo, módulo 1](/curso/calculo/1) — ya calculas límites con rigor.
-**Necesitas:** Límites ([Módulo 0](/curso/calculo/0)) y pendiente de la recta ([Matemáticas Base, módulo 6](/curso/matematicas-base/6)).
+**Necesitas:** Límites ([Módulo 0](/curso/calculo/0)) y pendiente de la recta ([Matemáticas Base, capítulo 6](/curso/matematicas-base/6)).
 **Al terminar podrás:**
 - Interpretar la derivada como pendiente de la recta tangente y como razón de cambio instantánea.
 - Calcular derivadas por definición para constantes, potencias \(x^n\) y raíces.

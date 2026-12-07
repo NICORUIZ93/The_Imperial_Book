@@ -1,7 +1,7 @@
 # Módulo 8: Técnicas de integración II: trigonométricas y fracciones parciales
 
 **Vienes de:** [Cálculo, módulo 7](/curso/calculo/7) — ya dominas sustitución e integración por partes.
-**Necesitas:** Factorización ([Matemáticas Base, módulo 2](/curso/matematicas-base/2)) e identidades trigonométricas ([Matemáticas Base, módulo 9](/curso/matematicas-base/9)).
+**Necesitas:** Factorización ([Matemáticas Base, capítulo 2](/curso/matematicas-base/2)) e identidades trigonométricas ([Trigonometría, módulo 3](/curso/trigonometria/3)).
 **Al terminar podrás:**
 - Integrar potencias de seno y coseno mediante identidades pitagóricas y de ángulo doble.
 - Resolver integrales con radicales \(\sqrt{a^2 - x^2}\) mediante sustitución trigonométrica.
@@ -50,7 +50,7 @@ B &= \left.\frac{5s + 7}{s + 1}\right|_{s = -3} = \frac{-15 + 7}{-3 + 1} = \frac
 
 #### Por qué aparecen varios términos en factores repetidos e irreducibles
 Si el denominador tiene \((s + 1)^2\), no basta poner \(\frac{A}{s+1}\) porque al sumar seguiría teniendo denominador de grado 1. Necesitas \(\frac{A_1}{s+1} + \frac{A_2}{(s+1)^2}\) para cubrir todos los numeradores posibles de grado 1.
-Y cuando un factor cuadrático \(s^2 + bs + c\) tiene discriminante \(b^2 - 4c < 0\), no tiene raíces reales; por eso su numerador debe ser lineal (\(Ms + N\)), y se resuelve completando el cuadrado ([Matemáticas Base, módulo 14](/curso/matematicas-base/14)) para separar un término de tipo \(\ln\) y otro de tipo \(\arctan\).
+Y cuando un factor cuadrático \(s^2 + bs + c\) tiene discriminante \(b^2 - 4c < 0\), no tiene raíces reales; por eso su numerador debe ser lineal (\(Ms + N\)), y se resuelve completando el cuadrado ([Matemáticas Base, capítulo 5](/curso/matematicas-base/5)) para separar un término de tipo \(\ln\) y otro de tipo \(\arctan\).
 
 ### Tema 4: Factores repetidos y cuadráticos irreducibles · Intermedio · 30 min
 

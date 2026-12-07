@@ -1,7 +1,7 @@
 # Módulo 7: Análisis de mallas
 
 **Vienes de:** [Circuitos, módulo 5](/curso/circuitos-i/6) — ya dominas el análisis nodal.
-**Necesitas:** LKV ([Módulo 4](/curso/circuitos-i/5)) y sistemas lineales ([Matemáticas Base, módulo 4](/curso/matematicas-base/4)).
+**Necesitas:** LKV ([Módulo 4](/curso/circuitos-i/5)) y sistemas lineales ([Matemáticas Base, capítulo 4](/curso/matematicas-base/4)).
 **Al terminar podrás:**
 - Plantear ecuaciones de corrientes de malla aplicando LKV sistemáticamente.
 - Resolver redes con fuentes de corriente compartidas mediante **supermallas**.

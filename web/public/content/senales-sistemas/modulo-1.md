@@ -1,7 +1,7 @@
 # Módulo 1: Operaciones con señales y señales singulares
 
 **Vienes de:** [Señales y Sistemas, módulo 0](/curso/senales-sistemas/0).
-**Necesitas:** Transformaciones de gráficas ([Matemáticas Base, módulo 6](/curso/matematicas-base/6)) e integrales ([Cálculo, módulo 6](/curso/calculo/6)).
+**Necesitas:** Transformaciones de gráficas ([Matemáticas Base, capítulo 6](/curso/matematicas-base/6)) e integrales ([Cálculo, módulo 6](/curso/calculo/6)).
 **Al terminar podrás:**
 - Desplazar, escalar e invertir señales en el tiempo sin errores de orden.
 - Definir escalón unitario \(u(t)\), rampa \(r(t)\) e impulso de Dirac \(\delta(t)\) con su propiedad de muestreo.
