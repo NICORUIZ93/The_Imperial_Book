@@ -1,7 +1,9 @@
-# Módulo 0: Tu primer programa en Java: hablar con la computadora desde cero
+# Módulo 0: Tus primeros programas: variables, decisiones, bucles y métodos
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
 > - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña Git (`git`), Linux (`linux`), SQL (`sql`), Seguridad JWT/OAuth2 (`seguridad`), Mensajería Kafka/RabbitMQ (`mensajeria`) ni Observabilidad (`observabilidad`): consulta los cursos dueños.
+
+En este capítulo pasas de no haber programado nunca a escribir programas que deciden, repiten y se dividen en métodos. Cierra con el **Taller 0**: un cotizador de la Tienda Aurora que calcula el total de un pedido desde la terminal.
 
 ## Aprende construyendo
 
@@ -276,6 +278,474 @@ Total exacto: $29.80
 #### Detecta el error
 Un endpoint compara tokens con `if (token == "secreto")` y devuelve `false` aunque el texto sea idéntico. ¿Qué compara `==` en objetos Java frente a `.equals()`?
 
+### Tema 4: Decisiones claras con if/else y switch expresión · Básico · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema sabrás:
+- escribir reglas condicionales legibles sin `if` anidados innecesarios
+- usar `switch` como expresión moderna (`->`) que devuelve un valor sin olvidar `break`
+- aplicar operadores lógicos (`&&`, `||`, `!`) con cortocircuito seguro
+
+**Problema real:** Un cálculo de descuentos usa un `switch` clásico y olvida un `break`, haciendo que los clientes estándar reciban por error el descuento VIP del 20 %.
+
+#### Cómo funciona
+
+```mermaid
+flowchart TD
+  Nivel["Nivel cliente: ORO / PLATA / BASE"] --> Sw{"switch expresión"}
+  Sw -->|"ORO"| D15["15 % descuento"]
+  Sw -->|"PLATA"| D08["8 % descuento"]
+  Sw -->|"default"| D00["0 % descuento"]
+```
+
+1. **Evaluar condiciones de guarda:** Descartas primero entradas inválidas (`if (subtotal <= 0)`) para mantener el flujo principal plano.
+2. **Mapear categorías con `switch ->`:** Asignas directamente `int pct = switch (nivel) { case "ORO" -> 15; ... };` sin riesgo de caída entre casos.
+3. **Combinar reglas con `&&`:** Si el lado izquierdo de `&&` es `false`, Java ni siquiera evalúa el derecho (cortocircuito).
+
+#### Conceptos clave
+- **Switch expresión:** Forma moderna de `switch` que retorna un valor directamente con `->` y no necesita `break`.
+- **Cortocircuito lógico:** Evaluación perezosa de `&&` y `||` que detiene la comprobación apenas conoce el resultado final.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ReglasDescuento.java` en `~/labs/java/tienda-aurora` para aplicar descuentos según categoría de cliente:
+
+```java
+public class ReglasDescuento {
+    public static void main(String[] args) {
+        String nivelCliente = "ORO";
+        long subtotalCentavos = 12000L; // 120.00 USD
+
+        int porcentaje = switch (nivelCliente) {
+            case "ORO" -> 15;
+            case "PLATA" -> 8;
+            default -> 0;
+        };
+
+        if (subtotalCentavos >= 10000L && porcentaje < 10) {
+            porcentaje = 10; // bono por pedido alto
+        }
+
+        long descuento = (subtotalCentavos * porcentaje) / 100;
+        long total = subtotalCentavos - descuento;
+        System.out.printf("Nivel %s -> descuento %d%% | Total: %.2f%n",
+                nivelCliente, porcentaje, total / 100.0);
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
+
+```bash
+javac ReglasDescuento.java && java ReglasDescuento
+```
+
+La expresión `switch` devuelve `15` directamente a `porcentaje`. Como `15` no es menor que `10`, el `if` posterior no sobreescribe el beneficio ORO.
+
+**Salida esperada:**
+```text
+Nivel ORO -> descuento 15% | Total: 102.00
+```
+
+> **Trampa común:** Olvidar `default` en un `switch` expresión sobre `String`: el compilador exige cubrir todos los casos posibles para poder devolver un valor.
+
+**Si algo falla:**
+- **`the switch expression does not cover all possible input values`:** Añade `default -> 0;` al final del `switch`.
+
+#### Ejercicio verificable 1
+¿Qué ventaja clave ofrece `switch` con flechas (`->`) frente al `switch` clásico con `:`?
+
+**Respuesta esperada:** Devuelve un valor directamente y elimina el riesgo de fall-through por olvidar break
+
+</details>
+
+### Tema 5: Bucles (for, while, for-each) y métodos reutilizables · Básico · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema sabrás:
+- extraer cálculos repetidos a métodos pequeños con firma clara (parámetros y tipo de retorno)
+- elegir entre `for` con índice, `for-each` y `while` según la tarea
+- entender que Java pasa argumentos siempre **por valor**
+
+**Problema real:** Copiar y pegar la fórmula de IVA en cinco lugares del programa hace que, cuando cambia el impuesto, actualices cuatro sitios y olvides el quinto.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Main["main()"] -->|"calcularTotal(1490, 3)"| M1["calcularTotal()"]
+  M1 -->|"aplicarIva(4470, 19)"| M2["aplicarIva()"]
+  M2 -->|"5319"| Main
+```
+
+1. **Definir contrato del método:** `static long aplicarIva(long subtotal, int pct)` declara qué recibe y qué devuelve.
+2. **Iterar con `for` cuando conoces el límite:** Ideal para contar de `1` a `N` cuotas o índices exactos.
+3. **Iterar con `while` cuando dependes de una condición:** Repite mientras la condición sea verdadera, asegurando siempre actualizar la variable de control para evitar bucles infinitos.
+
+#### Conceptos clave
+- **Firma de método:** Combinación del nombre del método y los tipos de sus parámetros.
+- **Paso por valor:** Java siempre copia el valor del argumento al parámetro; cambiar un `int` dentro del método no altera la variable del llamador.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `MetodosCotizador.java` para descomponer el cálculo de cuotas en métodos pequeños y probarlos con un bucle `for`:
+
+```java
+public class MetodosCotizador {
+    static long calcularSubtotal(long precioUnitario, int unidades) {
+        return precioUnitario * unidades;
+    }
+
+    static long aplicarIva(long subtotal, int pctIva) {
+        return subtotal + (subtotal * pctIva) / 100;
+    }
+
+    public static void main(String[] args) {
+        long subtotal = calcularSubtotal(2500L, 4); // 100.00 USD
+        long totalConIva = aplicarIva(subtotal, 19); // 119.00 USD
+        int cuotas = 3;
+        long valorCuota = totalConIva / cuotas;
+
+        for (int i = 1; i <= cuotas; i++) {
+            System.out.printf("Cuota %d de %d: %.2f%n", i, cuotas, valorCuota / 100.0);
+        }
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
+
+```bash
+javac MetodosCotizador.java && java MetodosCotizador
+```
+
+`main` queda limpio como un índice de pasos: primero llama a `calcularSubtotal`, luego a `aplicarIva`, y finalmente usa un bucle `for` del `1` al `3` para imprimir cada cuota.
+
+**Salida esperada:**
+```text
+Cuota 1 de 3: 39.66
+Cuota 2 de 3: 39.66
+Cuota 3 de 3: 39.66
+```
+
+> **Trampa común:** Olvidar incrementar el contador en un bucle `while` genera un bucle infinito que congela la terminal (pulsa `Ctrl+C` para detenerlo).
+
+**Si algo falla:**
+- **`non-static method cannot be referenced from a static context`:** Como `main` es `static`, los métodos auxiliares llamados directamente desde `main` en este módulo llevan `static` (en el Módulo 1 crearemos objetos con métodos de instancia).
+
+#### Ejercicio verificable 2
+Si llamas a un método que recibe `int x` y dentro hace `x = x + 10;`, ¿cambia la variable original en `main`?
+
+**Respuesta esperada:** No, porque Java pasa los primitivos por valor (una copia)
+
+</details>
+
+### Tema 6: Arreglos (arrays): índices, recorrido seguro y copias defensivas · Básico · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema sabrás:
+- crear y recorrer arreglos de longitud fija con `for-each` y `.length`
+- evitar el clásico error `ArrayIndexOutOfBoundsException` al usar índices `0 .. length - 1`
+- copiar y comparar arreglos correctamente con `Arrays.copyOf` y `Arrays.equals`
+
+**Problema real:** Alguien recorre un arreglo de 3 elementos usando `i <= precios.length` y el programa estalla en el último paso intentando leer la posición `3` que no existe.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  A["precios = [1490, 2990, 890]"] -->|"índice 0"| E0["1490"]
+  A -->|"índice 1"| E1["2990"]
+  A -->|"índice 2 (length-1)"| E2["890"]
+```
+
+1. **Declarar e inicializar:** `long[] precios = {1490L, 2990L, 890L};` fija `precios.length` en `3`.
+2. **Recorrer sin errores de índice:** Cuando solo necesitas leer cada valor usa `for (long precio : precios)` (`for-each`).
+3. **Copiar antes de compartir:** `Arrays.copyOf(precios, precios.length)` crea una copia independiente para que nadie modifique tu arreglo interno.
+
+#### Conceptos clave
+- **`ArrayIndexOutOfBoundsException`:** Excepción lanzada al acceder a un índice negativo o mayor/igual que `array.length`.
+- **Copia defensiva:** Duplicado independiente de una estructura mutable para evitar modificaciones accidentales desde fuera.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `CatalogoArreglos.java` para sumar precios de un carrito con `for-each` y demostrar la copia segura con `Arrays.copyOf`:
+
+```java
+import java.util.Arrays;
+
+public class CatalogoArreglos {
+    public static void main(String[] args) {
+        String[] productos = {"Café", "Taza", "Filtro"};
+        long[] precios = {1490L, 2990L, 890L};
+
+        long total = 0L;
+        for (long precio : precios) {
+            total += precio;
+        }
+
+        long[] copiaSegura = Arrays.copyOf(precios, precios.length);
+        copiaSegura[0] = 9999L; // no altera precios[0]
+
+        System.out.println("Productos: " + Arrays.toString(productos));
+        System.out.printf("Total carrito: %.2f%n", total / 100.0);
+        System.out.println("Original[0]=" + precios[0] + " | Copia[0]=" + copiaSegura[0]);
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
+
+```bash
+javac CatalogoArreglos.java && java CatalogoArreglos
+```
+
+`Arrays.toString(productos)` imprime el contenido legible del arreglo (imprimir `productos` directo mostraría algo ilegible como `[Ljava.lang.String;@...`). Modificar `copiaSegura[0]` deja intacto a `precios[0]`.
+
+**Salida esperada:**
+```text
+Productos: [Café, Taza, Filtro]
+Total carrito: 53.70
+Original[0]=1490 | Copia[0]=9999
+```
+
+**Trampa común:** Imprimir un arreglo con `System.out.println(precios)` o compararlo con `precios.equals(copia)` (eso compara referencias; usa siempre `Arrays.toString` y `Arrays.equals`).
+
+**Si algo falla:**
+- **`cannot find symbol: variable Arrays`:** Asegúrate de incluir `import java.util.Arrays;` en la primera línea.
+
+#### Ejercicio verificable 3
+En un arreglo `int[] notas = new int[5];`, ¿cuál es el primer índice válido y cuál es el último?
+
+**Respuesta esperada:** 0 y 4
+
+</details>
+
+#### Detecta el error
+Un bucle recorre un arreglo de 3 elementos con `for (int i = 0; i <= precios.length; i++)` y falla en la última iteración. ¿Qué excepción lanza Java y cuál debe ser la condición correcta?
+
+## Taller 0: Cotizador de la Tienda Aurora en la terminal
+
+> **Qué vas a construir:** un programa que muestra el catálogo, te pide productos y cantidades, aplica el descuento del cliente y imprime el total. Usa todo lo del capítulo: variables en centavos, `Scanner`, `while`, `if`, `switch` expresión, arreglos y métodos.
+> **Tiempo:** 45–60 min · **Probado con:** JDK 25. Las salidas de este taller son reales.
+
+```mermaid
+flowchart LR
+  A["Mostrar catálogo"] --> B{"¿Código = 0?"}
+  B -- "no" --> C["Pedir cantidad y sumar línea"] --> B
+  B -- "sí" --> D["Pedir nivel del cliente"] --> E["Aplicar descuento e imprimir total"]
+```
+
+### Paso 0. Prepara la carpeta
+
+Trabaja en tu carpeta viva del curso. Crea el archivo `Cotizador.java` dentro de ella:
+
+```bash
+mkdir -p ~/labs/java/tienda-aurora
+cd ~/labs/java/tienda-aurora
+java -version
+```
+
+`java -version` debe mostrar la versión 21 o superior. Si no aparece, vuelve a la guía de instalación del Tema 1.
+
+### Paso 1. Muestra el catálogo
+
+Los precios se guardan **en centavos** (`long`), nunca en `double`, para que `0.1 + 0.2` no te dé `0.30000000000000004`. Dos arreglos paralelos guardan nombres y precios: la posición `i` de uno corresponde a la posición `i` del otro.
+
+**Archivo:** `Cotizador.java`
+
+```java
+public class Cotizador {
+
+    static final String[] NOMBRES = {"Teclado", "Mouse", "Monitor"};
+    static final long[] PRECIOS_CENTAVOS = {4500L, 1990L, 89900L};
+
+    public static void main(String[] args) {
+        mostrarCatalogo();
+    }
+
+    static void mostrarCatalogo() {
+        System.out.println("=== Tienda Aurora ===");
+        for (int i = 0; i < NOMBRES.length; i++) {
+            System.out.printf("%d) %-8s %s%n", i + 1, NOMBRES[i], formatear(PRECIOS_CENTAVOS[i]));
+        }
+    }
+
+    static String formatear(long centavos) {
+        return String.format("$%d.%02d", centavos / 100, centavos % 100);
+    }
+}
+```
+
+| Pieza | Qué hace |
+|---|---|
+| `static final` | Constante de la clase: se crea una vez y no cambia. |
+| `%-8s` | Imprime el texto alineado a la izquierda en 8 columnas, para que los precios queden en fila. |
+| `centavos / 100` y `centavos % 100` | División entera para los pesos y resto para los centavos; `%02d` rellena con cero (`5` → `05`). |
+
+Compila y ejecuta:
+
+```bash
+javac Cotizador.java && java Cotizador
+```
+
+**Salida real:**
+```text
+=== Tienda Aurora ===
+1) Teclado  $45.00
+2) Mouse    $19.90
+3) Monitor  $899.00
+```
+
+### Paso 2. Pide productos en un bucle
+
+Añade `import java.util.Scanner;` como **primera línea** del archivo y reemplaza el `main` por este. El bucle `while (true)` se repite hasta que el usuario escribe `0`; `break` sale del bucle y `continue` salta a la siguiente vuelta sin sumar nada.
+
+```java
+    public static void main(String[] args) {
+        Scanner entrada = new Scanner(System.in);
+        mostrarCatalogo();
+
+        long subtotal = 0L;
+        while (true) {
+            System.out.print("Código de producto (0 para terminar): ");
+            int codigo = entrada.nextInt();
+            if (codigo == 0) {
+                break;
+            }
+            if (codigo < 1 || codigo > NOMBRES.length) {
+                System.out.println("  Código inválido, intenta de nuevo.");
+                continue;
+            }
+            System.out.print("Cantidad: ");
+            int cantidad = entrada.nextInt();
+            if (cantidad <= 0) {
+                System.out.println("  La cantidad debe ser mayor que cero.");
+                continue;
+            }
+            long linea = calcularLinea(PRECIOS_CENTAVOS[codigo - 1], cantidad);
+            subtotal += linea;
+            System.out.printf("  + %d x %s = %s%n", cantidad, NOMBRES[codigo - 1], formatear(linea));
+        }
+        // El Paso 3 continúa aquí
+    }
+```
+
+Y añade este método debajo de `mostrarCatalogo`:
+
+```java
+    static long calcularLinea(long precioCentavos, int cantidad) {
+        return precioCentavos * cantidad;
+    }
+```
+
+`codigo - 1` convierte el número que ve el usuario (1, 2, 3) en el índice del arreglo (0, 1, 2). Las dos validaciones (`codigo` fuera de rango y `cantidad <= 0`) van **antes** de usar el arreglo: así nunca lees una posición que no existe.
+
+### Paso 3. Aplica el descuento y muestra el total
+
+Reemplaza el comentario `// El Paso 3 continúa aquí` por:
+
+```java
+        System.out.print("Nivel del cliente (ORO, PLATA, BASE): ");
+        String nivel = entrada.next().trim().toUpperCase();
+        int porcentaje = porcentajeDescuento(nivel);
+        long descuento = subtotal * porcentaje / 100;
+
+        System.out.println("-----------------------------");
+        System.out.println("Subtotal:  " + formatear(subtotal));
+        System.out.println("Descuento: " + formatear(descuento) + " (" + porcentaje + " %)");
+        System.out.println("Total:     " + formatear(subtotal - descuento));
+```
+
+Y el método que decide el porcentaje con `switch` expresión:
+
+```java
+    static int porcentajeDescuento(String nivel) {
+        return switch (nivel) {
+            case "ORO" -> 15;
+            case "PLATA" -> 8;
+            default -> 0;
+        };
+    }
+```
+
+`toUpperCase()` hace que `oro`, `Oro` y `ORO` den lo mismo. Fíjate en el orden de `subtotal * porcentaje / 100`: primero se multiplica y después se divide; al revés (`porcentaje / 100`) la división entera daría `0` y nunca habría descuento.
+
+### Paso 4. Pruébalo con casos buenos y malos
+
+```bash
+javac Cotizador.java && java Cotizador
+```
+
+Escribe exactamente lo que aparece después de cada `:` para recorrer un caso normal, un código inválido y una cantidad inválida.
+
+**Sesión real** (lo que escribes va al final de cada pregunta):
+```text
+=== Tienda Aurora ===
+1) Teclado  $45.00
+2) Mouse    $19.90
+3) Monitor  $899.00
+Código de producto (0 para terminar): 1
+Cantidad: 2
+  + 2 x Teclado = $90.00
+Código de producto (0 para terminar): 4
+  Código inválido, intenta de nuevo.
+Código de producto (0 para terminar): 3
+Cantidad: 1
+  + 1 x Monitor = $899.00
+Código de producto (0 para terminar): 2
+Cantidad: 0
+  La cantidad debe ser mayor que cero.
+Código de producto (0 para terminar): 0
+Nivel del cliente (ORO, PLATA, BASE): oro
+-----------------------------
+Subtotal:  $989.00
+Descuento: $148.35 (15 %)
+Total:     $840.65
+```
+
+**Comprueba:** `989.00 × 15 % = 148.35` y `989.00 − 148.35 = 840.65`. Si tus números coinciden, el taller está completo. Repite con un solo Mouse y nivel `plata`: debes obtener `Total: $18.31`.
+
+### Si algo falla
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| `error: cannot find symbol ... Scanner` | Falta el `import` | Añade `import java.util.Scanner;` en la primera línea. |
+| `Exception ... InputMismatchException` | Escribiste letras donde se esperaba un número | Es normal en esta versión: `nextInt()` solo acepta enteros. En el Capítulo 2 aprenderás a capturar este error con excepciones. |
+| `ArrayIndexOutOfBoundsException` | Usaste `codigo` en lugar de `codigo - 1`, o quitaste la validación de rango | Revisa el Paso 2: la validación va antes de leer el arreglo. |
+| El descuento sale `$0.00` siempre | Escribiste `porcentaje / 100 * subtotal` | Multiplica primero: `subtotal * porcentaje / 100`. |
+| `class Cotizador is public, should be declared in a file named Cotizador.java` | El archivo tiene otro nombre | El nombre del archivo debe ser idéntico al de la clase, con mayúsculas. |
+
+### Retos para afianzar
+
+1. Agrega un cuarto producto (`Audífonos`, `$129.50`) tocando **solo** los dos arreglos. Si el resto del programa sigue funcionando sin cambios, entendiste por qué el bucle usa `NOMBRES.length`.
+2. Añade el nivel `DIAMANTE` con 20 % en `porcentajeDescuento`.
+3. Si el subtotal supera `$500.00`, el envío es gratis; si no, suma `$12.00` de envío al total. Imprime una línea `Envío:`.
+
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
@@ -340,3 +810,84 @@ public class ValidadorCupon {
 
 </details>
 
+#### Ejercicio 4 (Nivel 1 · Básico)
+Escribe un método `static int porcentajeEnvio(String zona)` usando `switch` expresión que devuelva `0` para `"LOCAL"`, `10` para `"NACIONAL"`, `25` para `"INTERNACIONAL"` y `-1` en `default`, y pruébalo desde `main`.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Regla aplicada y por qué (teoría):** `switch` como expresión obliga a cubrir todos los casos (`default`) y evita errores de *fall-through* al prescindir de `break`.
+```java
+public class TarifaEnvio {
+    static int porcentajeEnvio(String zona) {
+        return switch (zona) {
+            case "LOCAL" -> 0;
+            case "NACIONAL" -> 10;
+            case "INTERNACIONAL" -> 25;
+            default -> -1;
+        };
+    }
+
+    public static void main(String[] args) {
+        System.out.println("NACIONAL -> " + porcentajeEnvio("NACIONAL") + "%");
+        System.out.println("OTRA -> " + porcentajeEnvio("OTRA"));
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac TarifaEnvio.java && java TarifaEnvio` y verifica `NACIONAL -> 10%` y `OTRA -> -1`.
+
+</details>
+
+#### Ejercicio 5 (Nivel 2 · Intermedio)
+Dado un arreglo `long[] precios = {1490L, 2990L, 890L};`, crea un método `static long maximo(long[] valores)` que valide que el arreglo no esté vacío (`IllegalArgumentException` si `valores.length == 0`) y devuelva el mayor precio.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Regla aplicada y por qué (teoría):** Las cláusulas de guarda al inicio del método evitan `ArrayIndexOutOfBoundsException` al leer `valores[0]`.
+```java
+public class MaximoPrecio {
+    static long maximo(long[] valores) {
+        if (valores == null || valores.length == 0) {
+            throw new IllegalArgumentException("El arreglo no puede estar vacío");
+        }
+        long mayor = valores[0];
+        for (long v : valores) {
+            if (v > mayor) mayor = v;
+        }
+        return mayor;
+    }
+
+    public static void main(String[] args) {
+        long[] precios = {1490L, 2990L, 890L};
+        System.out.println("Máximo: " + maximo(precios));
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac MaximoPrecio.java && java MaximoPrecio` y verifica `Máximo: 2990`.
+
+</details>
+
+#### Ejercicio 6 (Nivel 3 · Aplicación)
+Crea una copia defensiva de `long[] precios` con `Arrays.copyOf`, aplica un incremento de `100L` solo a la copia y verifica con `Arrays.equals` que el arreglo original y la copia ahora son distintos.
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Regla aplicada y por qué (teoría):** `Arrays.copyOf` reserva un nuevo arreglo en memoria; `Arrays.equals` compara el contenido elemento a elemento en lugar de las referencias.
+```java
+import java.util.Arrays;
+
+public class VerificarCopiaArreglo {
+    public static void main(String[] args) {
+        long[] original = {1490L, 2990L, 890L};
+        long[] copia = Arrays.copyOf(original, original.length);
+        copia[0] += 100L;
+        System.out.println("Iguales?: " + Arrays.equals(original, copia));
+        System.out.println("Original[0]=" + original[0] + " | Copia[0]=" + copia[0]);
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac VerificarCopiaArreglo.java && java VerificarCopiaArreglo` y confirma `Iguales?: false` y `Original[0]=1490 | Copia[0]=1590`.
+
+</details>

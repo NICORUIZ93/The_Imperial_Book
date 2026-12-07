@@ -1,36 +1,40 @@
-# Módulo 2: Programación orientada a objetos: clases, records e interfaces
+# Módulo 1: Colecciones, genéricos y manejo de errores
+
+Guardas muchos datos con `List`, `Set` y `Map`, escribes código genérico reutilizable y manejas los errores con excepciones propias del dominio. Cierra con el **Taller 2**: un inventario en memoria que rechaza operaciones inválidas.
 
 ## Aprende construyendo
 
-### Tema 1: Clases, objetos, constructores y encapsulación real · Básico · 50 min
+### Tema 1: Elegir entre List, Set y Map según el acceso real · Básico · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema sabrás:
-- definir una clase con campos `private` protegidos contra estados inválidos
-- validar invariantes directamente en el constructor antes de crear el objeto
-- exponer métodos de negocio claros en lugar de dejar campos públicos editables
+- distinguir cuándo usar `List` (orden y duplicados), `Set` (unicidad) y `Map` (búsqueda clave -> valor)
+- programar contra la interfaz (`List<String>`) en lugar de la implementación (`ArrayList<String>`)
+- evitar listas mutables expuestas usando `List.of(...)` o `List.copyOf(...)`
 
-**Problema real:** Con campos `public`, cualquier parte del código puede escribir `producto.stock = -50;` y vender inventario inexistente sin que nadie lo detenga.
+**Problema real:** Guardar 50,000 productos en un `ArrayList` y buscar por SKU con un bucle `for` en cada petición hace que cada consulta recorra miles de filas innecesarias en lugar de ir directo en $O(1)$.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Call["cliente.descontarStock(2)"] --> Val{"cantidad > 0 && cantidad <= stock?"}
-  Val -->|"Sí"| Ok["stock -= 2 (estado válido)"]
-  Val -->|"No"| Err["IllegalArgumentException"]
+  Need["¿Qué necesitas?"] -->|"Orden + repetidos"| L["List (ArrayList)"]
+  Need -->|"Elementos únicos"| S["Set (HashSet / LinkedHashSet)"]
+  Need -->|"Buscar por clave"| M["Map (HashMap)"]
 ```
 
-1. **Ocultar el estado:** Declaras los campos `private` para controlar quién y cómo los lee o modifica.
-2. **Validar al nacer:** En el constructor rechazas precios negativos o nombres vacíos lanzando `IllegalArgumentException`.
-3. **Operar por comportamiento:** En vez de `setStock(-5)`, expones `descontarStock(int unidades)` que garantiza las reglas de negocio.
+1. **Declarar por interfaz:** Escribes `Map<String, Integer> inventario = new HashMap<>();` para poder cambiar de implementación sin romper llamadores.
+2. **Evitar `null` al consultar `Map`:** Usa `inventario.getOrDefault(sku, 0)` para obtener un valor por defecto limpio cuando falta la clave.
+3. **Crear listas inmutables rápidas:** `List.of("CAF-001", "TAZ-002")` crea una colección inmutable que rechaza `add` o `null`.
 
 #### Conceptos clave
-- **Encapsulación:** Principio de ocultar los detalles internos de un objeto y permitir cambios solo a través de métodos que preservan invariantes.
-- **Invariante:** Regla que un objeto debe cumplir siempre durante toda su vida (por ejemplo, `stock >= 0`).
+- **`HashMap`:** Implementación de `Map` respaldada por tabla hash con inserción y búsqueda promedio en tiempo constante O(1).
+- **`HashSet`:** Implementación de `Set` que impide elementos duplicados usando `hashCode()` y `equals()`.
+
+[Laboratorio visual interactivo: Clases, objetos y referencias en memoria](/visuals/temas/java/modulo-1-poo.html)
 
 </details>
 
@@ -39,40 +43,24 @@ flowchart LR
 
 #### Implementación paso a paso
 
-Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoProducto.java` en `~/labs/java/tienda-aurora` con la clase `Producto` encapsulada:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `InventarioColecciones.java` en `~/labs/java/tienda-aurora` usando `List`, `Set` y `Map` en conjunto:
 
 ```java
-class Producto {
-    private final String sku;
-    private final long precioCentavos;
-    private int stock;
+import java.util.*;
 
-    Producto(String sku, long precioCentavos, int stockInicial) {
-        if (sku == null || sku.isBlank()) throw new IllegalArgumentException("SKU obligatorio");
-        if (precioCentavos <= 0) throw new IllegalArgumentException("Precio debe ser positivo");
-        if (stockInicial < 0) throw new IllegalArgumentException("Stock no puede ser negativo");
-        this.sku = sku;
-        this.precioCentavos = precioCentavos;
-        this.stock = stockInicial;
-    }
-
-    public void descontarStock(int unidades) {
-        if (unidades <= 0 || unidades > stock) {
-            throw new IllegalArgumentException("Unidades inválidas o sin stock suficiente");
-        }
-        this.stock -= unidades;
-    }
-
-    public String getSku() { return sku; }
-    public long getPrecioCentavos() { return precioCentavos; }
-    public int getStock() { return stock; }
-}
-
-public class DemoProducto {
+public class InventarioColecciones {
     public static void main(String[] args) {
-        Producto cafe = new Producto("CAF-001", 1490L, 10);
-        cafe.descontarStock(3);
-        System.out.println(cafe.getSku() + " -> stock restante: " + cafe.getStock());
+        List<String> pedidosRecientes = List.of("CAF-001", "TAZ-002", "CAF-001");
+        Set<String> skusUnicos = new LinkedHashSet<>(pedidosRecientes);
+
+        Map<String, Integer> stockPorSku = new HashMap<>();
+        stockPorSku.put("CAF-001", 12);
+        stockPorSku.put("TAZ-002", 5);
+
+        System.out.println("Pedidos (con duplicados): " + pedidosRecientes);
+        System.out.println("SKUs únicos             : " + skusUnicos);
+        System.out.println("Stock CAF-001           : " + stockPorSku.getOrDefault("CAF-001", 0));
+        System.out.println("Stock INEXISTENTE       : " + stockPorSku.getOrDefault("XXX-999", 0));
     }
 }
 ```
@@ -80,57 +68,59 @@ public class DemoProducto {
 Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
-javac DemoProducto.java && java DemoProducto
+javac InventarioColecciones.java && java InventarioColecciones
 ```
 
-`sku` y `precioCentavos` son `private final` (inmutables); solo `stock` cambia, y únicamente a través de `descontarStock`, haciendo imposible un stock negativo.
+`LinkedHashSet` elimina el duplicado `"CAF-001"` conservando el orden de llegada. `getOrDefault` devuelve `0` en vez de `null` para `"XXX-999"`.
 
 **Salida esperada:**
 ```text
-CAF-001 -> stock restante: 7
+Pedidos (con duplicados): [CAF-001, TAZ-002, CAF-001]
+SKUs únicos             : [CAF-001, TAZ-002]
+Stock CAF-001           : 12
+Stock INEXISTENTE       : 0
 ```
 
-> **Trampa común:** Generar automáticamente getters y setters públicos para todos los campos destruye la encapsulación y convierte la clase en una simple bolsa de variables mutables.
+> **Trampa común:** Intentar llamar `.add(...)` sobre una lista creada con `List.of(...)`: lanza `UnsupportedOperationException` porque es inmutable.
 
 **Si algo falla:**
-- **Dos clases en un archivo:** Solo la clase que coincide con el nombre del archivo (`DemoProducto`) puede declararse `public`; `Producto` queda con visibilidad de paquete en este ejercicio.
+- **`NullPointerException` en `List.of`:** Las colecciones creadas con `List.of`/`Map.of` prohíben elementos `null` por diseño.
 
 #### Ejercicio verificable 1
-¿Qué impide que un objeto `Producto` termine con `stock` negativo en nuestro ejemplo?
+¿Qué estructura de `java.util` elegirías para consultar el precio de un producto por su `sku` en tiempo promedio O(1)?
 
-**Respuesta esperada:** Que stock es private y tanto el constructor como descontarStock validan el rango antes de modificarlo
+**Respuesta esperada:** HashMap
 
 </details>
 
-### Tema 2: Modelos inmutables sin boilerplate con record · Básico · 45 min
+### Tema 2: El contrato equals y hashCode y el peligro de claves mutables · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema sabrás:
-- declarar tipos de datos inmutables en una sola línea con `record` (Java 16+)
-- añadir validación en el constructor compacto de un `record`
-- comprobar que `record` genera automáticamente `equals`, `hashCode`, `toString` y accesores
+- explicar la regla obligatoria entre `equals` y `hashCode` en tablas hash
+- demostrar por qué mutar un campo usado en `hashCode` hace "desaparecer" una clave dentro de un `HashMap`
+- usar objetos inmutables (`String`, `record`) como claves seguras de `Map` y `Set`
 
-**Problema real:** Dos objetos `LineaPedido` con el mismo SKU y cantidad devuelven `false` al compararlos con `.equals()` porque olvidaste sobrescribir `equals` y `hashCode`.
+**Problema real:** Guardas un objeto cliente en un `HashMap`, cambias su campo `email` después de insertarlo y al buscarlo `map.get(cliente)` devuelve `null` aunque el objeto siga atrapado dentro del mapa.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Rec["record LineaPedido(sku, cantidad, precio)"] --> Auto1["Constructor + validación compacta"]
-  Rec --> Auto2["equals() y hashCode() por valor"]
-  Rec --> Auto3["toString() legible + subtotal()"]
+  Put["put(clave) -> hash=10 -> Cajón 10"] --> Mut["Mutas campo -> nuevo hash=42"]
+  Mut --> Get["get(clave) busca en Cajón 42 -> null!"]
 ```
 
-1. **Declarar el record:** `record LineaPedido(String sku, int cantidad, long precioCentavos)` define los campos `private final` de golpe.
-2. **Validar con constructor compacto:** Escribes `LineaPedido { if (cantidad <= 0) throw ...; }` sin repetir la lista de parámetros.
-3. **Añadir métodos derivados:** Puedes incluir métodos puros como `long subtotal() { return cantidad * precioCentavos; }`.
+1. **Regla de oro:** Si `a.equals(b)` es `true`, entonces `a.hashCode()` DEBE ser igual a `b.hashCode()`.
+2. **Nunca mutar claves:** Una clave de `HashMap` o elemento de `HashSet` debe basar su igualdad solo en campos `final` inmutables.
+3. **Preferir `record` como clave:** Un `record ClaveSku(String codigo)` es inmutable por construcción e implementa `equals`/`hashCode` sin fallos.
 
 #### Conceptos clave
-- **`record`:** Clase especial inmutable de Java diseñada para portar datos con igualdad por valor generada automáticamente por el compilador.
-- **Constructor compacto:** Bloque de validación dentro de un `record` que se ejecuta antes de asignar los campos finales.
+- **Colisión de hash:** Situación válida donde dos objetos distintos producen el mismo `hashCode()`; `HashMap` los distingue usando `equals()`.
+- **Clave inmutable:** Objeto cuyo estado relevante para `equals`/`hashCode` jamás cambia tras crearse.
 
 </details>
 
@@ -139,30 +129,22 @@ flowchart LR
 
 #### Implementación paso a paso
 
-Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoRecord.java` para modelar líneas de pedido inmutables y comprobar su igualdad por valor:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ContratoHash.java` para comprobar cómo un `record` funciona como clave segura en `HashMap`:
 
 ```java
-record LineaPedido(String sku, int cantidad, long precioCentavos) {
-    LineaPedido {
-        if (sku == null || sku.isBlank()) throw new IllegalArgumentException("SKU vacío");
-        if (cantidad <= 0) throw new IllegalArgumentException("Cantidad debe ser > 0");
-        if (precioCentavos <= 0) throw new IllegalArgumentException("Precio debe ser > 0");
-        sku = sku.trim().toUpperCase();
-    }
+import java.util.*;
 
-    long subtotal() {
-        return cantidad * precioCentavos;
-    }
-}
+record ClaveProducto(String pais, String sku) {}
 
-public class DemoRecord {
+public class ContratoHash {
     public static void main(String[] args) {
-        LineaPedido a = new LineaPedido(" caf-001 ", 2, 1490L);
-        LineaPedido b = new LineaPedido("CAF-001", 2, 1490L);
+        Map<ClaveProducto, Long> tarifas = new HashMap<>();
+        tarifas.put(new ClaveProducto("CO", "CAF-001"), 1490L);
+        tarifas.put(new ClaveProducto("MX", "CAF-001"), 1650L);
 
-        System.out.println("Línea: " + a);
-        System.out.println("Subtotal: " + a.subtotal() + " centavos");
-        System.out.println("¿Son iguales por valor?: " + a.equals(b));
+        ClaveProducto consulta = new ClaveProducto("CO", "CAF-001");
+        System.out.println("Tarifa encontrada: " + tarifas.get(consulta));
+        System.out.println("Tamaño del mapa  : " + tarifas.size());
     }
 }
 ```
@@ -170,59 +152,58 @@ public class DemoRecord {
 Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
-javac DemoRecord.java && java DemoRecord
+javac ContratoHash.java && java ContratoHash
 ```
 
-Nota cómo `sku = sku.trim().toUpperCase();` normaliza el parámetro antes de guardarse en el campo final, de modo que `a.equals(b)` resulta `true`. Además los accesores son `a.sku()`, no `getSku()`.
+Aunque `consulta` es una instancia nueva creada con `new`, `record` genera `hashCode()` y `equals()` consistentes con los valores `"CO"` y `"CAF-001"`, encontrando `1490` al instante.
 
 **Salida esperada:**
 ```text
-Línea: LineaPedido[sku=CAF-001, cantidad=2, precioCentavos=1490]
-Subtotal: 2980 centavos
-¿Son iguales por valor?: true
+Tarifa encontrada: 1490
+Tamaño del mapa  : 2
 ```
 
-> **Trampa común:** Intentar reasignar un campo de un `record` o esperar métodos `getSku()`: en records el accesor lleva el nombre exacto del componente (`sku()`).
+> **Trampa común:** Sobrescribir `equals` en una clase normal y olvidar sobrescribir `hashCode`: `map.get(otraInstanciaIgual)` devolverá `null` de forma silenciosa.
 
 **Si algo falla:**
-- **Error de compilación en `record`:** Verifica que tu `javac -version` sea Java 16 o superior (recomendado Java 21+).
+- **Dos objetos "iguales" se duplican en un `HashSet`:** Verifica que implementaste tanto `equals` como `hashCode` (o convierte la clase en `record`).
 
 #### Ejercicio verificable 2
-¿Qué tres métodos clave de `Object` genera automáticamente el compilador para un `record`?
+Si `a.equals(b)` devuelve `true`, ¿qué relación debe cumplirse obligatoriamente entre `a.hashCode()` y `b.hashCode()`?
 
-**Respuesta esperada:** equals, hashCode y toString
+**Respuesta esperada:** Deben devolver exactamente el mismo entero
 
 </details>
 
-### Tema 3: Interfaces, polimorfismo y composición sobre herencia · Básico · 50 min
+### Tema 3: Excepciones, excepciones de dominio y try-with-resources · Básico · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema sabrás:
-- definir contratos de comportamiento con `interface`
-- aplicar polimorfismo pasando distintas implementaciones al mismo método sin `if` gigantes
-- preferir composición (inyectar una interfaz) frente a cadenas rígidas de herencia (`extends`)
+- distinguir excepciones verificadas (*checked*, como `IOException`) de no verificadas (*unchecked*, `RuntimeException`)
+- cerrar recursos automáticamente con `try-with-resources` sin fugas de descriptores
+- crear una excepción de negocio clara sin tragar errores con `catch` vacíos
 
-**Problema real:** Cada vez que marketing inventa una nueva promoción (Black Friday, Cupón 2x1, Cliente VIP), terminas modificando un `if/else` de 200 líneas que rompe descuentos anteriores.
+**Problema real:** Un `catch (Exception e) {}` vacío oculta un fallo de escritura en disco y el sistema responde «Pedido guardado» mientras pierde los datos del cliente.
 
 #### Cómo funciona
 
 ```mermaid
-flowchart LR
-  Cot["Cotizador"] --> Int["interface PoliticaDescuento"]
-  Int -.->|"implements"| P1["DescuentoPorcentaje"]
-  Int -.->|"implements"| P2["DescuentoFijo"]
+flowchart TD
+  Try["try (var r = abrirRecurso())"] --> Work["Procesar datos"]
+  Work -->|"Éxito o Excepción"| Close["r.close() garantizado"]
+  Close --> Catch["catch específico registra o traduce error"]
 ```
 
-1. **Declarar el contrato:** `interface PoliticaDescuento { long aplicar(long subtotal); }` define una capacidad clara.
-2. **Crear implementaciones independientes:** Cada regla (`DescuentoPorcentaje`, `DescuentoFijo`) vive en su propia clase pequeña y fácil de probar.
-3. **Componer en lugar de heredar:** Recibes `PoliticaDescuento` por parámetro o constructor y llamas a `politica.aplicar(subtotal)` sin preguntar qué clase concreta llegó.
+1. **Declarar recurso dentro de `try (...)`:** Cualquier clase que implemente `AutoCloseable` se cierra automáticamente al salir del bloque.
+2. **Definir excepciones de dominio:** Creas `StockInsuficienteException extends RuntimeException` con mensaje útil (SKU y unidades).
+3. **Nunca silenciar errores:** Solo captura una excepción si puedes recuperarte, traducirla o registrarla y relanzarla.
 
 #### Conceptos clave
-- **Polimorfismo:** Capacidad de tratar distintas implementaciones a través de una interfaz común ejecutando el comportamiento real de cada una.
-- **Composición:** Construir comportamientos combinando objetos colaboradores a través de interfaces en lugar de heredar de una clase base rígida.
+- **`try-with-resources`:** Bloque `try (...)` que invoca `close()` automáticamente sobre recursos `AutoCloseable` incluso si ocurre una excepción.
+- **Excepción no verificada:** Subclase de `RuntimeException` usada para errores de programación o reglas de negocio sin obligar `throws` en cada firma intermedia.
 
 </details>
 
@@ -231,42 +212,37 @@ flowchart LR
 
 #### Implementación paso a paso
 
-Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoPolimorfismo.java` para intercambiar políticas de descuento sin tocar la lógica del cotizador:
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `ManejoExcepciones.java` para practicar una excepción de negocio y el cierre automático con `try-with-resources`:
 
 ```java
-interface PoliticaDescuento {
-    long calcularDescuento(long subtotalCentavos);
-}
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.StringReader;
 
-class DescuentoPorcentaje implements PoliticaDescuento {
-    private final int porcentaje;
-    DescuentoPorcentaje(int porcentaje) { this.porcentaje = porcentaje; }
-
-    @Override
-    public long calcularDescuento(long subtotalCentavos) {
-        return (subtotalCentavos * porcentaje) / 100;
+class StockInsuficienteException extends RuntimeException {
+    StockInsuficienteException(String sku, int pedido, int disponible) {
+        super("Stock insuficiente para " + sku + ": pedido=" + pedido + ", disponible=" + disponible);
     }
 }
 
-class DescuentoFijo implements PoliticaDescuento {
-    private final long montoCentavos;
-    DescuentoFijo(long montoCentavos) { this.montoCentavos = montoCentavos; }
-
-    @Override
-    public long calcularDescuento(long subtotalCentavos) {
-        return Math.min(montoCentavos, subtotalCentavos);
-    }
-}
-
-public class DemoPolimorfismo {
-    static long totalFinal(long subtotal, PoliticaDescuento politica) {
-        return subtotal - politica.calcularDescuento(subtotal);
+public class ManejoExcepciones {
+    static void reservar(String sku, int pedido, int disponible) {
+        if (pedido > disponible) throw new StockInsuficienteException(sku, pedido, disponible);
     }
 
-    public static void main(String[] args) {
-        long subtotal = 10000L; // 100.00 USD
-        System.out.println("Con 15%: " + totalFinal(subtotal, new DescuentoPorcentaje(15)));
-        System.out.println("Con cupón 25.00: " + totalFinal(subtotal, new DescuentoFijo(2500L)));
+    public static void main(String[] args) throws IOException {
+        try (BufferedReader lector = new BufferedReader(new StringReader("CAF-001,10\nTAZ-002,2"))) {
+            String linea;
+            while ((linea = lector.readLine()) != null) {
+                System.out.println("Leído: " + linea);
+            }
+        }
+
+        try {
+            reservar("TAZ-002", 5, 2);
+        } catch (StockInsuficienteException ex) {
+            System.out.println("Regla de negocio activada: " + ex.getMessage());
+        }
     }
 }
 ```
@@ -274,130 +250,309 @@ public class DemoPolimorfismo {
 Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
-javac DemoPolimorfismo.java && java DemoPolimorfismo
+javac ManejoExcepciones.java && java ManejoExcepciones
 ```
 
-El método `totalFinal` nunca usa `if` ni `instanceof`: funciona igual con cualquier nueva política futura que implemente `PoliticaDescuento`. `@Override` le pide al compilador verificar que realmente sobrescribes el método del contrato.
+`BufferedReader` se declara dentro de `try (...)` y se cierra automáticamente al terminar el bloque. En el segundo bloque capturamos específicamente `StockInsuficienteException` y mostramos un diagnóstico accionable.
 
 **Salida esperada:**
 ```text
-Con 15%: 8500
-Con cupón 25.00: 7500
+Leído: CAF-001,10
+Leído: TAZ-002,2
+Regla de negocio activada: Stock insuficiente para TAZ-002: pedido=5, disponible=2
 ```
 
-**Trampa común:** Usar herencia (`extends`) solo para reutilizar dos métodos utilitarios; termina acoplando subclases frágiles que se rompen al cambiar la clase padre.
+**Trampa común:** Capturar `Exception` genérica y solo llamar `e.printStackTrace()` continuando como si nada hubiera fallado.
 
 **Si algo falla:**
-- **`attempting to assign weaker access privileges`:** Los métodos de una interfaz son implícitamente `public`, así que al implementarlos debes escribir `public`.
+- **`unreported exception IOException; must be caught or declared to be thrown`:** `IOException` es *checked*; debes declararla en `throws` o capturarla explícitamente.
 
 #### Ejercicio verificable 3
-¿Por qué es recomendable anotar siempre con `@Override` los métodos que implementan una interfaz?
+¿Qué interfaz debe implementar un recurso para poder usarse dentro de `try (...)` con cierre automático?
 
-**Respuesta esperada:** Porque el compilador avisa de inmediato si escribes mal el nombre o los parámetros del método del contrato
+**Respuesta esperada:** AutoCloseable
 
 </details>
 
 #### Detecta el error
-Mientras recorres una `List<Pedido>` con `for (Pedido p : pedidos)` llamas `pedidos.remove(p)` y salta `ConcurrentModificationException`. ¿Cómo eliminas de forma segura?
+Un endpoint compara tokens con `if (token == "secreto")` y devuelve `false` aunque el texto sea idéntico. ¿Qué compara `==` en objetos Java frente a `.equals()`?
 
-## Ejercicios propuestos (con solución paso a paso)
+### Tema 4: Genéricos seguros: clases, métodos y comodines (? extends / ? super) · Intermedio · 50 min
 
-#### Ejercicio 1 (Nivel 1 · Básico)
-Crea un `record Cliente(String id, String nombre)` con constructor compacto que rechace `id` o `nombre` en blanco (`isBlank()`) y verifica en `main` que dos instancias con los mismos datos son iguales con `.equals()`.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-<details>
-<summary>Ver solución paso a paso</summary>
+#### Objetivos
+Al terminar este tema sabrás:
+- escribir clases y métodos genéricos (`<T>`) sin recurrir a casts inseguros sobre `Object`
+- aplicar la regla PECS (*Producer Extends, Consumer Super*) al diseñar APIs con colecciones
+- entender el borrado de tipos (*type erasure*) en tiempo de ejecución
 
-- **Regla aplicada y por qué (teoría):** Los `record` generan automáticamente `equals`, `hashCode`, `toString` y getters inmutables; el constructor compacto valida antes de asignar campos.
-```java
-record Cliente(String id, String nombre) {
-    Cliente {
-        if (id == null || id.isBlank()) throw new IllegalArgumentException("id requerido");
-        if (nombre == null || nombre.isBlank()) throw new IllegalArgumentException("nombre requerido");
-    }
-}
+**Problema real:** Un método antiguo devuelve `Object` para servir a cualquier tipo; un desarrollador hace `(Producto) respuesta` cuando venía un `String` y el servidor explota en producción con `ClassCastException`.
 
-public class PruebaCliente {
-    public static void main(String[] args) {
-        Cliente a = new Cliente("C-01", "Ana");
-        Cliente b = new Cliente("C-01", "Ana");
-        System.out.println("Iguales: " + a.equals(b) + " -> " + a);
-    }
-}
+**Modelo mental:** Un genérico es una caja transparente etiquetada en fábrica: si creas `Resultado<Producto>`, el compilador te impide meter un `Integer` dentro y te entrega un `Producto` sin adivinar ni castear.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Res["Resultado<T>"] -->|"T = Producto"| P["Resultado<Producto> (sin cast)"]
+  Res -->|"T = Long"| L["Resultado<Long> (sin cast)"]
 ```
-- **Comprobación:** Ejecuta `javac PruebaCliente.java && java PruebaCliente` y confirma `Iguales: true -> Cliente[id=C-01, nombre=Ana]`.
+
+1. **Declarar parámetro de tipo `<T>`:** `record Resultado<T>(boolean ok, T valor, String error)` sirve para cualquier tipo `T` con seguridad estática.
+2. **Restringir con `extends`:** `static <T extends Number> double sumar(List<T> items)` garantiza que solo lleguen números.
+3. **Aplicar PECS:** Si el método solo **lee** de una lista usa `List<? extends Number>`; si **escribe** en ella usa `List<? super Integer>`.
+
+#### Conceptos clave
+- **PECS:** Regla mnemotécnica *Producer Extends, Consumer Super* para elegir entre `? extends T` y `? super T`.
+- **Type erasure:** Mecanismo de la JVM donde los parámetros genéricos se verifican en compilación y se borran en el bytecode.
 
 </details>
 
-#### Ejercicio 2 (Nivel 2 · Intermedio)
-Define una clase `CuentaPuntos` con saldo privado (`int puntos`) que solo permita `acumular(int p)` y `canjear(int p)` validando que `p > 0` y que nunca quede saldo negativo.
-
 <details>
-<summary>Ver solución paso a paso</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-- **Regla aplicada y por qué (teoría):** La encapsulación protege invariantes ocultando los campos `private` y exponiendo únicamente métodos de dominio con validaciones explícitas.
+#### Implementación paso a paso
+
+Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Crea `DemoGenericos.java` en `~/labs/java/tienda-aurora` implementando `Resultado<T>` y un sumador con comodín `? extends Number`:
+
 ```java
-public class CuentaPuntos {
-    private int puntos;
+import java.util.List;
 
-    public void acumular(int p) {
-        if (p <= 0) throw new IllegalArgumentException("Puntos positivos requeridos");
-        puntos += p;
+record Resultado<T>(boolean ok, T valor, String error) {
+    static <T> Resultado<T> exito(T valor) { return new Resultado<>(true, valor, null); }
+    static <T> Resultado<T> fallo(String error) { return new Resultado<>(false, null, error); }
+}
+
+public class DemoGenericos {
+    static double sumarTodos(List<? extends Number> numeros) {
+        double suma = 0.0;
+        for (Number n : numeros) suma += n.doubleValue();
+        return suma;
     }
-
-    public void canjear(int p) {
-        if (p <= 0 || p > puntos) throw new IllegalArgumentException("Saldo insuficiente");
-        puntos -= p;
-    }
-
-    public int saldo() { return puntos; }
 
     public static void main(String[] args) {
-        CuentaPuntos c = new CuentaPuntos();
-        c.acumular(100);
-        c.canjear(40);
-        System.out.println("Saldo final: " + c.saldo());
+        Resultado<String> r1 = Resultado.exito("PED-1001");
+        Resultado<Long> r2 = Resultado.fallo("Cupón expirado");
+        System.out.println("r1=" + r1 + " | r2=" + r2);
+        System.out.println("Suma enteros: " + sumarTodos(List.of(10, 20, 30)));
+        System.out.println("Suma doubles: " + sumarTodos(List.of(1.5, 2.5)));
     }
 }
 ```
-- **Comprobación:** Ejecuta `javac CuentaPuntos.java && java CuentaPuntos` y verifica `Saldo final: 60`.
+
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
+
+```bash
+javac DemoGenericos.java && java DemoGenericos
+```
+
+`sumarTodos` acepta tanto `List<Integer>` como `List<Double>` gracias a `List<? extends Number>`. Sin el comodín, `List<Integer>` no sería aceptado donde se pide `List<Number>`.
+
+**Salida esperada:**
+```text
+r1=Resultado[ok=true, valor=PED-1001, error=null] | r2=Resultado[ok=false, valor=null, error=Cupón expirado]
+Suma enteros: 60.0
+Suma doubles: 4.0
+```
+
+> **Trampa común:** Intentar hacer `new T()` o `instanceof List<String>` dentro de un método genérico: falla por *type erasure*.
+
+**Si algo falla:**
+- **`incompatible types: List<Integer> cannot be converted to List<Number>`:** Cambia el parámetro a `List<? extends Number>`.
+
+#### Ejercicio verificable 1
+Según la regla PECS, ¿qué comodín usas si un método solo va a leer elementos numéricos de una lista?
+
+**Respuesta esperada:** ? extends Number
 
 </details>
 
-#### Ejercicio 3 (Nivel 3 · Aplicación)
-Implementa una nueva política `DescuentoTope(int pct, long topeCentavos)` que implemente `PoliticaDescuento` y verifique en `main` que un descuento del 50 % sobre `10000L` con tope `2000L` devuelve `8000L`.
+## Taller 2: Inventario en memoria que rechaza operaciones inválidas
 
-<details>
-<summary>Ver solución paso a paso</summary>
+> **Qué vas a construir:** el inventario de la Tienda Aurora sobre un `Map`, con excepciones propias que explican **qué** salió mal, un historial genérico reutilizable y un turno de caja que se cierra siempre con `try-with-resources`.
+> **Tiempo:** 45–60 min · **Probado con:** JDK 25. Las salidas de este taller son reales.
 
-- **Regla aplicada y por qué (teoría):** Programar contra interfaces permite extender comportamiento agregando clases nuevas (Principio Abierto/Cerrado).
+### Paso 0. Prepara el archivo
+
+Crea `Inventario.java` en `~/labs/java/tienda-aurora`. Lo ejecutarás con `java Inventario.java`.
+
+### Paso 1. Excepciones que hablan el idioma del negocio
+
+Un `IllegalArgumentException("error")` no dice nada a quien lo atrapa. Una excepción propia lleva el nombre del problema y un mensaje con los datos exactos. Ambas extienden `RuntimeException` (no verificadas): el compilador no obliga a capturarlas, pero quien quiera reaccionar puede hacerlo por tipo.
+
 ```java
-interface PoliticaDescuento {
-    long aplicar(long subtotalCentavos);
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+class ProductoNoExisteException extends RuntimeException {
+    ProductoNoExisteException(String sku) {
+        super("No existe el producto " + sku);
+    }
 }
 
-class DescuentoConTope implements PoliticaDescuento {
-    private final int pct;
-    private final long topeCentavos;
-    DescuentoConTope(int pct, long topeCentavos) {
-        this.pct = pct;
-        this.topeCentavos = topeCentavos;
+class StockInsuficienteException extends RuntimeException {
+    StockInsuficienteException(String sku, int pedido, int disponible) {
+        super("Stock insuficiente de " + sku + ": pediste " + pedido + ", hay " + disponible);
     }
+}
+```
+
+### Paso 2. Un historial genérico
+
+`Historial<T>` funciona con **cualquier** tipo: hoy guarda movimientos, mañana puede guardar pedidos, sin copiar código. La `T` se fija al crearlo (`new Historial<Movimiento>()`) y desde ese momento el compilador impide meter otra cosa.
+
+```java
+record Movimiento(String sku, int cambio) {}
+
+class Historial<T> {
+    private final List<T> elementos = new ArrayList<>();
+
+    void agregar(T elemento) {
+        elementos.add(elemento);
+    }
+
+    List<T> ultimos(int n) {
+        int desde = Math.max(0, elementos.size() - n);
+        return List.copyOf(elementos.subList(desde, elementos.size()));
+    }
+}
+```
+
+### Paso 3. Un turno que se cierra solo
+
+Cualquier clase que implemente `AutoCloseable` se puede usar en `try (...)`. Java llama a `close()` al salir del bloque **aunque haya una excepción**. Es el mismo mecanismo que cierra archivos y conexiones a bases de datos en los capítulos 4 y 6.
+
+```java
+class Turno implements AutoCloseable {
+    private final String cajero;
+
+    Turno(String cajero) {
+        this.cajero = cajero;
+        System.out.println("[turno abierto: " + cajero + "]");
+    }
+
     @Override
-    public long aplicar(long subtotalCentavos) {
-        long rebaja = Math.min((subtotalCentavos * pct) / 100, topeCentavos);
-        return subtotalCentavos - rebaja;
-    }
-}
-
-public class PruebaDescuentoTope {
-    public static void main(String[] args) {
-        PoliticaDescuento p = new DescuentoConTope(50, 2000L);
-        System.out.println("Total con tope: " + p.aplicar(10000L));
+    public void close() {
+        System.out.println("[turno cerrado: " + cajero + "]");
     }
 }
 ```
-- **Comprobación:** Ejecuta `javac PruebaDescuentoTope.java && java PruebaDescuentoTope` y confirma `Total con tope: 8000`.
 
-</details>
+### Paso 4. El inventario
 
+```java
+public class Inventario {
+    private final Map<String, Integer> stock = new TreeMap<>();
+    private final Historial<Movimiento> historial = new Historial<>();
+
+    void registrar(String sku, int unidades) {
+        stock.merge(sku, unidades, Integer::sum);
+        historial.agregar(new Movimiento(sku, unidades));
+    }
+
+    void retirar(String sku, int unidades) {
+        Integer disponible = stock.get(sku);
+        if (disponible == null) {
+            throw new ProductoNoExisteException(sku);
+        }
+        if (unidades > disponible) {
+            throw new StockInsuficienteException(sku, unidades, disponible);
+        }
+        stock.put(sku, disponible - unidades);
+        historial.agregar(new Movimiento(sku, -unidades));
+    }
+
+    static <T extends Comparable<T>> T mayor(List<T> valores) {
+        T max = valores.get(0);
+        for (T v : valores) {
+            if (v.compareTo(max) > 0) {
+                max = v;
+            }
+        }
+        return max;
+    }
+
+    // main en el Paso 5
+}
+```
+
+| Decisión | Por qué |
+|---|---|
+| `TreeMap` en vez de `HashMap` | Mantiene las claves ordenadas: la salida siempre sale igual. `HashMap` es más rápido pero no garantiza orden. |
+| `stock.merge(sku, unidades, Integer::sum)` | Si el SKU no existe lo crea con `unidades`; si existe, suma. Reemplaza un `if/else` completo. |
+| Validar **antes** de `put` | Si la operación es inválida, el inventario queda intacto. |
+| `<T extends Comparable<T>>` | Método genérico: acepta listas de cualquier tipo que se pueda comparar (`Integer`, `String`...). |
+
+### Paso 5. Pruébalo con operaciones buenas y malas
+
+Pega este `main` dentro de `Inventario`, en lugar del comentario:
+
+```java
+    public static void main(String[] args) {
+        Inventario inv = new Inventario();
+        inv.registrar("TEC-1042", 15);
+        inv.registrar("MOU-0007", 40);
+        inv.registrar("TEC-1042", 5);
+        System.out.println("Stock inicial: " + inv.stock);
+
+        try (Turno turno = new Turno("Ana")) {
+            inv.retirar("TEC-1042", 3);
+            inv.retirar("MON-3001", 1);
+            System.out.println("Esta línea no se imprime");
+        } catch (ProductoNoExisteException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        try {
+            inv.retirar("MOU-0007", 100);
+        } catch (StockInsuficienteException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        System.out.println("Stock final:   " + inv.stock);
+        System.out.println("Últimos 3 movimientos: " + inv.historial.ultimos(3));
+        System.out.println("Mayor existencia: " + mayor(List.copyOf(inv.stock.values())));
+        System.out.println("SKU alfabéticamente mayor: " + mayor(List.copyOf(inv.stock.keySet())));
+    }
+```
+
+```bash
+java Inventario.java
+```
+
+**Salida real:**
+```text
+Stock inicial: {MOU-0007=40, TEC-1042=20}
+[turno abierto: Ana]
+[turno cerrado: Ana]
+Error: No existe el producto MON-3001
+Error: Stock insuficiente de MOU-0007: pediste 100, hay 40
+Stock final:   {MOU-0007=40, TEC-1042=17}
+Últimos 3 movimientos: [Movimiento[sku=MOU-0007, cambio=40], Movimiento[sku=TEC-1042, cambio=5], Movimiento[sku=TEC-1042, cambio=-3]]
+Mayor existencia: 40
+SKU alfabéticamente mayor: TEC-1042
+```
+
+**Comprueba tres cosas en la salida:**
+1. `TEC-1042` empezó en 20 (15 + 5 gracias a `merge`) y terminó en 17: el retiro válido se aplicó.
+2. `[turno cerrado: Ana]` aparece **antes** del mensaje de error: `close()` se ejecuta al salir del `try` y solo después entra al `catch`.
+3. `MOU-0007` sigue en 40: el retiro inválido no dejó el inventario a medias.
+
+### Si algo falla
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| `NullPointerException` al retirar un SKU inexistente | Usaste `int disponible = stock.get(sku)` | Usa `Integer` (puede ser `null`) y compáralo con `null` antes de operar. |
+| El stock queda negativo | Hiciste `put` antes de validar | Las dos validaciones van antes del `put`. |
+| `incompatible types: String cannot be converted to Movimiento` | Intentaste `historial.agregar("texto")` | Es el compilador protegiéndote: el historial es de `Movimiento`. |
+| No se imprime `[turno cerrado...]` | `Turno` no implementa `AutoCloseable` o lo creaste fuera de los paréntesis del `try` | Declara `Turno turno = new Turno(...)` **dentro** de `try ( ... )`. |
+
+### Retos para afianzar
+
+1. Haz que `retirar` lance `IllegalArgumentException` si `unidades <= 0` y pruébalo.
+2. Añade `List<String> agotados()` que devuelva los SKU con stock cero.
+3. Cambia `TreeMap` por `HashMap`, ejecuta varias veces y observa el orden de la salida. Explica por qué en una prueba automática conviene no depender de ese orden.

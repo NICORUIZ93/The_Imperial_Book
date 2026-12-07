@@ -4683,23 +4683,21 @@
       {
         "title": "Centavos exactos, textos limpios y leer datos desde teclado",
         "fragment": "tema-3-centavos-exactos-textos-limpios-y-leer-datos-desde-teclado"
-      }
-    ],
-    "1": [
+      },
       {
         "title": "Decisiones claras con if/else y switch expresión",
-        "fragment": "tema-1-decisiones-claras-con-if-else-y-switch-expresion"
+        "fragment": "tema-4-decisiones-claras-con-if-else-y-switch-expresion"
       },
       {
         "title": "Bucles (for, while, for-each) y métodos reutilizables",
-        "fragment": "tema-2-bucles-for-while-for-each-y-metodos-reutilizables"
+        "fragment": "tema-5-bucles-for-while-for-each-y-metodos-reutilizables"
       },
       {
         "title": "Arreglos (arrays): índices, recorrido seguro y copias defensivas",
-        "fragment": "tema-3-arreglos-arrays-indices-recorrido-seguro-y-copias-defensivas"
+        "fragment": "tema-6-arreglos-arrays-indices-recorrido-seguro-y-copias-defensivas"
       }
     ],
-    "2": [
+    "1": [
       {
         "title": "Clases, objetos, constructores y encapsulación real",
         "fragment": "tema-1-clases-objetos-constructores-y-encapsulacion-real"
@@ -4711,9 +4709,29 @@
       {
         "title": "Interfaces, polimorfismo y composición sobre herencia",
         "fragment": "tema-3-interfaces-polimorfismo-y-composicion-sobre-herencia"
+      },
+      {
+        "title": "Jerarquías cerradas con sealed interface y record",
+        "fragment": "tema-4-jerarquias-cerradas-con-sealed-interface-y-record"
+      },
+      {
+        "title": "Pattern matching con guardas (when) y desestructuración de records",
+        "fragment": "tema-5-pattern-matching-con-guardas-when-y-desestructuracion-de-records"
+      },
+      {
+        "title": "Enums enriquecidos con atributos y reglas de negocio",
+        "fragment": "tema-6-enums-enriquecidos-con-atributos-y-reglas-de-negocio"
+      },
+      {
+        "title": "Inmutabilidad real en records que contienen colecciones",
+        "fragment": "tema-7-inmutabilidad-real-en-records-que-contienen-colecciones"
+      },
+      {
+        "title": "Clases anidadas estáticas frente a internas (fuga de this$0)",
+        "fragment": "tema-8-clases-anidadas-estaticas-frente-a-internas-fuga-de-this-0"
       }
     ],
-    "3": [
+    "2": [
       {
         "title": "Elegir entre List, Set y Map según el acceso real",
         "fragment": "tema-1-elegir-entre-list-set-y-map-segun-el-acceso-real"
@@ -4725,37 +4743,35 @@
       {
         "title": "Excepciones, excepciones de dominio y try-with-resources",
         "fragment": "tema-3-excepciones-excepciones-de-dominio-y-try-with-resources"
-      }
-    ],
-    "4": [
-      {
-        "title": "Genéricos seguros: clases, métodos y comodines (? extends / ? super)",
-        "fragment": "tema-1-genericos-seguros-clases-metodos-y-comodines-extends-super"
       },
       {
+        "title": "Genéricos seguros: clases, métodos y comodines (? extends / ? super)",
+        "fragment": "tema-4-genericos-seguros-clases-metodos-y-comodines-extends-super"
+      }
+    ],
+    "3": [
+      {
         "title": "Lambdas e interfaces funcionales: Predicate, Function, Consumer y Supplier",
-        "fragment": "tema-2-lambdas-e-interfaces-funcionales-predicate-function-consumer-y-supplier"
+        "fragment": "tema-1-lambdas-e-interfaces-funcionales-predicate-function-consumer-y-supplier"
       },
       {
         "title": "Composición funcional con and, negate y andThen",
-        "fragment": "tema-3-composicion-funcional-con-and-negate-y-andthen"
-      }
-    ],
-    "5": [
+        "fragment": "tema-2-composicion-funcional-con-and-negate-y-andthen"
+      },
       {
         "title": "Tuberías Stream: filter, map, sorted y toList",
-        "fragment": "tema-1-tuberias-stream-filter-map-sorted-y-tolist"
+        "fragment": "tema-3-tuberias-stream-filter-map-sorted-y-tolist"
       },
       {
         "title": "Agrupaciones y reportes con Collectors.groupingBy y summarizingLong",
-        "fragment": "tema-2-agrupaciones-y-reportes-con-collectors-groupingby-y-summarizinglong"
+        "fragment": "tema-4-agrupaciones-y-reportes-con-collectors-groupingby-y-summarizinglong"
       },
       {
         "title": "Optional sin abusos: ausencia explícita en retornos",
-        "fragment": "tema-3-optional-sin-abusos-ausencia-explicita-en-retornos"
+        "fragment": "tema-5-optional-sin-abusos-ausencia-explicita-en-retornos"
       }
     ],
-    "6": [
+    "4": [
       {
         "title": "NIO.2 moderno: Path, Files y UTF-8 explícito",
         "fragment": "tema-1-nio-2-moderno-path-files-y-utf-8-explicito"
@@ -4767,6 +4783,70 @@
       {
         "title": "Contratos JSON seguros: mapeo limpio y escape de caracteres",
         "fragment": "tema-3-contratos-json-seguros-mapeo-limpio-y-escape-de-caracteres"
+      },
+      {
+        "title": "Fechas y zonas horarias sin errores con java.time",
+        "fragment": "tema-4-fechas-y-zonas-horarias-sin-errores-con-java-time"
+      },
+      {
+        "title": "Dinero y tasas exactas con BigDecimal y RoundingMode",
+        "fragment": "tema-5-dinero-y-tasas-exactas-con-bigdecimal-y-roundingmode"
+      },
+      {
+        "title": "Expresiones regulares eficientes con Pattern precompilado",
+        "fragment": "tema-6-expresiones-regulares-eficientes-con-pattern-precompilado"
+      }
+    ],
+    "5": [
+      {
+        "title": "Estructura estándar de proyecto y build.gradle.kts desde cero",
+        "fragment": "tema-1-estructura-estandar-de-proyecto-y-build-gradle-kts-desde-cero"
+      },
+      {
+        "title": "Wrapper reproducible (./gradlew), dependencias transitivas y Maven",
+        "fragment": "tema-2-wrapper-reproducible-gradlew-dependencias-transitivas-y-maven"
+      },
+      {
+        "title": "Proyectos multi-módulo sin dependencias circulares",
+        "fragment": "tema-3-proyectos-multi-modulo-sin-dependencias-circulares"
+      },
+      {
+        "title": "Anatomía de un test JUnit 5: Arrange-Act-Assert y ciclo de vida",
+        "fragment": "tema-4-anatomia-de-un-test-junit-5-arrange-act-assert-y-ciclo-de-vida"
+      },
+      {
+        "title": "Aislar dependencias externas con Mockito y dobles de prueba",
+        "fragment": "tema-5-aislar-dependencias-externas-con-mockito-y-dobles-de-prueba"
+      },
+      {
+        "title": "Pruebas parametrizadas (@ParameterizedTest) para cubrir casos borde",
+        "fragment": "tema-6-pruebas-parametrizadas-parameterizedtest-para-cubrir-casos-borde"
+      }
+    ],
+    "6": [
+      {
+        "title": "Conexión JDBC, PreparedStatement y prevención real de SQL Injection",
+        "fragment": "tema-1-conexion-jdbc-preparedstatement-y-prevencion-real-de-sql-injection"
+      },
+      {
+        "title": "El patrón DAO: aislar el SQL del resto de tu aplicación",
+        "fragment": "tema-2-el-patron-dao-aislar-el-sql-del-resto-de-tu-aplicacion"
+      },
+      {
+        "title": "Transacciones ACID en JDBC: autoCommit(false), commit y rollback",
+        "fragment": "tema-3-transacciones-acid-en-jdbc-autocommit-false-commit-y-rollback"
+      },
+      {
+        "title": "Entidades JPA, @Id y ciclo de vida del EntityManager",
+        "fragment": "tema-4-entidades-jpa-id-y-ciclo-de-vida-del-entitymanager"
+      },
+      {
+        "title": "Relaciones (@ManyToOne / @OneToMany) y FetchType.LAZY por defecto",
+        "fragment": "tema-5-relaciones-manytoone-onetomany-y-fetchtype-lazy-por-defecto"
+      },
+      {
+        "title": "El problema N+1 y su solución con JOIN FETCH y proyecciones DTO",
+        "fragment": "tema-6-el-problema-n-1-y-su-solucion-con-join-fetch-y-proyecciones-dto"
       }
     ],
     "7": [
@@ -4781,107 +4861,21 @@
       {
         "title": "Virtual Threads (Java 21+): alta concurrencia en E/S con código simple",
         "fragment": "tema-3-virtual-threads-java-21-alta-concurrencia-en-e-s-con-codigo-simple"
+      },
+      {
+        "title": "Visibilidad entre hilos: volatile y relación happens-before",
+        "fragment": "tema-4-visibilidad-entre-hilos-volatile-y-relacion-happens-before"
+      },
+      {
+        "title": "Concurrencia sin carreras: Atomic, ConcurrentHashMap y ReentrantLock",
+        "fragment": "tema-5-concurrencia-sin-carreras-atomic-concurrenthashmap-y-reentrantlock"
+      },
+      {
+        "title": "Consumir APIs con java.net.http.HttpClient y timeouts obligatorios",
+        "fragment": "tema-6-consumir-apis-con-java-net-http-httpclient-y-timeouts-obligatorios"
       }
     ],
     "8": [
-      {
-        "title": "Jerarquías cerradas con sealed interface y record",
-        "fragment": "tema-1-jerarquias-cerradas-con-sealed-interface-y-record"
-      },
-      {
-        "title": "Pattern matching con guardas (when) y desestructuración de records",
-        "fragment": "tema-2-pattern-matching-con-guardas-when-y-desestructuracion-de-records"
-      },
-      {
-        "title": "Enums enriquecidos con atributos y reglas de negocio",
-        "fragment": "tema-3-enums-enriquecidos-con-atributos-y-reglas-de-negocio"
-      }
-    ],
-    "9": [
-      {
-        "title": "Inmutabilidad real en records que contienen colecciones",
-        "fragment": "tema-1-inmutabilidad-real-en-records-que-contienen-colecciones"
-      },
-      {
-        "title": "Copia superficial frente a copia profunda (wither pattern)",
-        "fragment": "tema-2-copia-superficial-frente-a-copia-profunda-wither-pattern"
-      },
-      {
-        "title": "Clases anidadas estáticas frente a internas (fuga de this$0)",
-        "fragment": "tema-3-clases-anidadas-estaticas-frente-a-internas-fuga-de-this-0"
-      }
-    ],
-    "10": [
-      {
-        "title": "Fechas y zonas horarias sin errores con java.time",
-        "fragment": "tema-1-fechas-y-zonas-horarias-sin-errores-con-java-time"
-      },
-      {
-        "title": "Dinero y tasas exactas con BigDecimal y RoundingMode",
-        "fragment": "tema-2-dinero-y-tasas-exactas-con-bigdecimal-y-roundingmode"
-      },
-      {
-        "title": "Expresiones regulares eficientes con Pattern precompilado",
-        "fragment": "tema-3-expresiones-regulares-eficientes-con-pattern-precompilado"
-      }
-    ],
-    "11": [
-      {
-        "title": "Estructura estándar de proyecto y build.gradle.kts desde cero",
-        "fragment": "tema-1-estructura-estandar-de-proyecto-y-build-gradle-kts-desde-cero"
-      },
-      {
-        "title": "Wrapper reproducible (./gradlew), dependencias transitivas y Maven",
-        "fragment": "tema-2-wrapper-reproducible-gradlew-dependencias-transitivas-y-maven"
-      },
-      {
-        "title": "Proyectos multi-módulo sin dependencias circulares",
-        "fragment": "tema-3-proyectos-multi-modulo-sin-dependencias-circulares"
-      }
-    ],
-    "12": [
-      {
-        "title": "Anatomía de un test JUnit 5: Arrange-Act-Assert y ciclo de vida",
-        "fragment": "tema-1-anatomia-de-un-test-junit-5-arrange-act-assert-y-ciclo-de-vida"
-      },
-      {
-        "title": "Aislar dependencias externas con Mockito y dobles de prueba",
-        "fragment": "tema-2-aislar-dependencias-externas-con-mockito-y-dobles-de-prueba"
-      },
-      {
-        "title": "Pruebas parametrizadas (@ParameterizedTest) para cubrir casos borde",
-        "fragment": "tema-3-pruebas-parametrizadas-parameterizedtest-para-cubrir-casos-borde"
-      }
-    ],
-    "13": [
-      {
-        "title": "Conexión JDBC, PreparedStatement y prevención real de SQL Injection",
-        "fragment": "tema-1-conexion-jdbc-preparedstatement-y-prevencion-real-de-sql-injection"
-      },
-      {
-        "title": "El patrón DAO: aislar el SQL del resto de tu aplicación",
-        "fragment": "tema-2-el-patron-dao-aislar-el-sql-del-resto-de-tu-aplicacion"
-      },
-      {
-        "title": "Transacciones ACID en JDBC: autoCommit(false), commit y rollback",
-        "fragment": "tema-3-transacciones-acid-en-jdbc-autocommit-false-commit-y-rollback"
-      }
-    ],
-    "14": [
-      {
-        "title": "Entidades JPA, @Id y ciclo de vida del EntityManager",
-        "fragment": "tema-1-entidades-jpa-id-y-ciclo-de-vida-del-entitymanager"
-      },
-      {
-        "title": "Relaciones (@ManyToOne / @OneToMany) y FetchType.LAZY por defecto",
-        "fragment": "tema-2-relaciones-manytoone-onetomany-y-fetchtype-lazy-por-defecto"
-      },
-      {
-        "title": "El problema N+1 y su solución con JOIN FETCH y proyecciones DTO",
-        "fragment": "tema-3-el-problema-n-1-y-su-solucion-con-join-fetch-y-proyecciones-dto"
-      }
-    ],
-    "15": [
       {
         "title": "Builder fluido para configuraciones con múltiples parámetros opcionales",
         "fragment": "tema-1-builder-fluido-para-configuraciones-con-multiples-parametros-opcionales"
@@ -4893,51 +4887,25 @@
       {
         "title": "Decorator componible para auditoría, reintentos y métricas",
         "fragment": "tema-3-decorator-componible-para-auditoria-reintentos-y-metricas"
-      }
-    ],
-    "16": [
-      {
-        "title": "Consumir APIs con java.net.http.HttpClient y timeouts obligatorios",
-        "fragment": "tema-1-consumir-apis-con-java-net-http-httpclient-y-timeouts-obligatorios"
       },
-      {
-        "title": "Integridad y autenticación de mensajes con SHA-256 y HMAC",
-        "fragment": "tema-2-integridad-y-autenticacion-de-mensajes-con-sha-256-y-hmac"
-      },
-      {
-        "title": "Cifrado autenticado con AES-256-GCM y SecureRandom",
-        "fragment": "tema-3-cifrado-autenticado-con-aes-256-gcm-y-securerandom"
-      }
-    ],
-    "17": [
       {
         "title": "Minimizar la superficie pública y encapsular paquetes internos",
-        "fragment": "tema-1-minimizar-la-superficie-publica-y-encapsular-paquetes-internos"
-      },
-      {
-        "title": "Compatibilidad binaria frente a compatibilidad de código fuente",
-        "fragment": "tema-2-compatibilidad-binaria-frente-a-compatibilidad-de-codigo-fuente"
+        "fragment": "tema-4-minimizar-la-superficie-publica-y-encapsular-paquetes-internos"
       },
       {
         "title": "Evolucionar interfaces con default methods y @Deprecated(since, forRemoval)",
-        "fragment": "tema-3-evolucionar-interfaces-con-default-methods-y-deprecated-since-forremoval"
-      }
-    ],
-    "18": [
-      {
-        "title": "Encapsulación fuerte: module-info.java, exports y requires",
-        "fragment": "tema-1-encapsulacion-fuerte-module-info-java-exports-y-requires"
+        "fragment": "tema-5-evolucionar-interfaces-con-default-methods-y-deprecated-since-forremoval"
       },
       {
-        "title": "Acceso reflexivo controlado con opens para frameworks (Jackson/JPA)",
-        "fragment": "tema-2-acceso-reflexivo-controlado-con-opens-para-frameworks-jackson-jpa"
+        "title": "Encapsulación fuerte: module-info.java, exports y requires",
+        "fragment": "tema-6-encapsulacion-fuerte-module-info-java-exports-y-requires"
       },
       {
         "title": "Desacoplamiento con ServiceLoader (provides / uses)",
-        "fragment": "tema-3-desacoplamiento-con-serviceloader-provides-uses"
+        "fragment": "tema-7-desacoplamiento-con-serviceloader-provides-uses"
       }
     ],
-    "19": [
+    "9": [
       {
         "title": "Anatomía de memoria JVM: Stack, Heap generacional y Metaspace",
         "fragment": "tema-1-anatomia-de-memoria-jvm-stack-heap-generacional-y-metaspace"
@@ -4949,37 +4917,25 @@
       {
         "title": "Profiling de bajo impacto en producción con Java Flight Recorder (JFR)",
         "fragment": "tema-3-profiling-de-bajo-impacto-en-produccion-con-java-flight-recorder-jfr"
-      }
-    ],
-    "20": [
-      {
-        "title": "Visibilidad entre hilos: volatile y relación happens-before",
-        "fragment": "tema-1-visibilidad-entre-hilos-volatile-y-relacion-happens-before"
-      },
-      {
-        "title": "Concurrencia sin carreras: Atomic, ConcurrentHashMap y ReentrantLock",
-        "fragment": "tema-2-concurrencia-sin-carreras-atomic-concurrenthashmap-y-reentrantlock"
       },
       {
         "title": "Por qué System.nanoTime() engaña y cómo medir con JMH",
-        "fragment": "tema-3-por-que-system-nanotime-engana-y-como-medir-con-jmh"
-      }
-    ],
-    "21": [
+        "fragment": "tema-4-por-que-system-nanotime-engana-y-como-medir-con-jmh"
+      },
       {
         "title": "Crear runtimes mínimos con jdeps y jlink para contenedores ligeros",
-        "fragment": "tema-1-crear-runtimes-minimos-con-jdeps-y-jlink-para-contenedores-ligeros"
+        "fragment": "tema-5-crear-runtimes-minimos-con-jdeps-y-jlink-para-contenedores-ligeros"
       },
       {
         "title": "Acelerar el arranque con AppCDS (Class Data Sharing)",
-        "fragment": "tema-2-acelerar-el-arranque-con-appcds-class-data-sharing"
+        "fragment": "tema-6-acelerar-el-arranque-con-appcds-class-data-sharing"
       },
       {
         "title": "Diagnóstico clínico en vivo: jcmd, thread dumps y apagado limpio SIGTERM",
-        "fragment": "tema-3-diagnostico-clinico-en-vivo-jcmd-thread-dumps-y-apagado-limpio-sigterm"
+        "fragment": "tema-7-diagnostico-clinico-en-vivo-jcmd-thread-dumps-y-apagado-limpio-sigterm"
       }
     ],
-    "22": [
+    "10": [
       {
         "title": "Arquitectura del núcleo de dominio inmutable y sellado",
         "fragment": "tema-1-arquitectura-del-nucleo-de-dominio-inmutable-y-sellado"
