@@ -74,7 +74,7 @@ En el amplificador inversor de la figura, \(R_1 = 2\,\text{k}\Omega\), \(R_f = 1
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Amplificador no inversor](/content/figures/circuitos/c09-opamp-inversor.svg)
+![Amplificador no inversor](/content/figures/circuitos/c09-ej2-no-inversor.svg)
 
 Un amplificador no inversor recibe \(V_i = 0.8\,\text{V}\) en su entrada \(+\) y tiene \(R_1 = 1\,\text{k}\Omega\) a tierra y \(R_f = 9\,\text{k}\Omega\). Calcula \(V_o\).
 
@@ -87,7 +87,7 @@ Un amplificador no inversor recibe \(V_i = 0.8\,\text{V}\) en su entrada \(+\) y
 
 #### Ejercicio 3 (Nivel 1 · Básico)
 
-![Seguidor de voltaje (buffer)](/content/figures/circuitos/c09-opamp-inversor.svg)
+![Seguidor de voltaje (buffer)](/content/figures/circuitos/c09-ej3-seguidor.svg)
 
 Si conectas la salida directamente a la entrada inversora (\(R_f = 0, R_1 = \infty\)) y aplicas \(3.3\,\text{V}\) en \(v_+\), ¿qué voltaje entrega \(V_o\)?
 
@@ -100,7 +100,7 @@ Como \(v_- = v_+\) y \(v_- = V_o\), entonces \(\mathbf{V_o = 3.3\,\text{V}}\) (a
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Amplificador sumador inversor](/content/figures/circuitos/c09-opamp-inversor.svg)
+![Amplificador sumador inversor](/content/figures/circuitos/c09-ej4-sumador.svg)
 
 Dos entradas \(V_1 = 2\,\text{V}\) (por \(10\,\text{k}\Omega\)) y \(V_2 = -1\,\text{V}\) (por \(5\,\text{k}\Omega\)) entran al nodo \(v_-\) con \(R_f = 20\,\text{k}\Omega\). Halla \(V_o\).
 
@@ -113,7 +113,7 @@ LKC en el nodo virtual \(v_- = 0\): \(\frac{2}{10\,\text{k}} + \frac{-1}{5\,\tex
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Saturación de rieles](/content/figures/circuitos/c09-opamp-inversor.svg)
+![Saturación de rieles](/content/figures/circuitos/c09-ej5-saturacion.svg)
 
 Un op-amp alimentado con \(\pm 12\,\text{V}\) tiene ganancia \(-15\) y recibe \(V_i = 1.2\,\text{V}\). ¿Qué entrega realmente a la salida?
 
@@ -126,7 +126,7 @@ Idealmente sería \(-15(1.2) = -18\,\text{V}\), pero no puede superar la aliment
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-![Amplificador diferencial](/content/figures/circuitos/c09-opamp-inversor.svg)
+![Amplificador diferencial](/content/figures/circuitos/c09-ej6-diferencial.svg)
 
 En un amplificador diferencial con las cuatro resistencias iguales \(R = 10\,\text{k}\Omega\), \(V_1 = 3.2\,\text{V}\) (rama inversora) y \(V_2 = 5.0\,\text{V}\) (rama no inversora). Halla \(V_o\).
 
@@ -139,7 +139,7 @@ En un amplificador diferencial con las cuatro resistencias iguales \(R = 10\,\te
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Dos etapas en cascada](/content/figures/circuitos/c09-opamp-inversor.svg)
+![Dos etapas en cascada](/content/figures/circuitos/c09-ej7-cascada.svg)
 
 Una primera etapa inversora (\(R_1 = 2\,\text{k}\Omega, R_f = 6\,\text{k}\Omega\)) alimenta a una segunda etapa no inversora (\(R_a = 1\,\text{k}\Omega, R_b = 4\,\text{k}\Omega\)). Si \(V_i = 0.5\,\text{V}\), halla \(V_o\).
 
@@ -152,7 +152,7 @@ Una primera etapa inversora (\(R_1 = 2\,\text{k}\Omega, R_f = 6\,\text{k}\Omega\
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Corriente de salida con carga en inversor](/content/figures/circuitos/c09-opamp-inversor.svg)
+![Corriente de salida con carga en inversor](/content/figures/circuitos/c09-ej8-carga3k.svg)
 
 En el circuito inversor con \(V_i = 2\,\text{V}, R_1 = 4\,\text{k}\Omega, R_f = 12\,\text{k}\Omega\) y carga \(R_L = 3\,\text{k}\Omega\) a tierra, calcula \(V_o\) y la corriente que entrega el pin de salida del op-amp.
 
@@ -178,11 +178,11 @@ Un alumno asumió \(v_+ = v_-\) en un circuito con realimentación **positiva**.
 
 #### Verificación autónoma (rutas de retorno)
 1. **Deduces la fórmula principal sin copiarla de memoria.** — *Si fallas:* vuelve a la sección de derivación del Tema 1 de este módulo.
-2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Módulo 8](/curso/circuitos-i/9).
+2. **Identificas y corriges el error típico planteado sin ayuda.** — *Si fallas:* repasa [Thévenin y Norton](/curso/circuitos-i/9).
 3. **Resuelves al menos los dos primeros ejercicios con sus unidades SI correctas.** — *Si fallas:* rehace los ejemplos resueltos paso a paso.
 
 #### Puente a la siguiente unidad
-En la siguiente unidad avanzarás al [Módulo 10](/curso/electronica-i/2).
+En la siguiente unidad avanzarás al [Módulo 2: Capacitores](/curso/electronica-i/2).
 
 ## Resumen de fórmulas
 
@@ -193,12 +193,4 @@ En la siguiente unidad avanzarás al [Módulo 10](/curso/electronica-i/2).
 
 ## Bibliografía
 - Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 5.
-
-#### Procedimiento y ejemplo resuelto paso a paso (Ejercicios propuestos)
-
-- **Paso 1 — Define polaridades, nodo de referencia y modelo del componente:** Antes de escribir ecuaciones para **Ejercicios propuestos**, marca tierra (\(0\,\text{V}\)), sentidos positivos de corriente y el modelo válido del elemento (lineal, fasorial o por tramos en diodos/transistores).
-- **Paso 2 — Aplica LKC/LKV y la ecuación constitutiva:** Plantea las ecuaciones del circuito en orden simbólico antes de reemplazar valores numéricos.
-- **Paso 3 — Resuelve y valida el balance de potencia:** Calcula la variable pedida y verifica que las unidades (\(\text{V}, \text{A}, \Omega, \text{W}\)) y signos físicos sean coherentes (\(\sum P = 0\)).
-
-*Ejemplo rápido:* En una red sencilla asociada a **Ejercicios propuestos** con fuente de \(12\,\text{V}\) y resistencias/impedancias de \(4\,\Omega\) y \(2\,\Omega\), primero obtienes la magnitud equivalente (\(6\,\Omega\) en serie o \(1.33\,\Omega\) en paralelo), calculas la corriente principal (\(2\,\text{A}\)) y verificas caídas parciales (\(8\,\text{V} + 4\,\text{V} = 12\,\text{V}\)).
 
