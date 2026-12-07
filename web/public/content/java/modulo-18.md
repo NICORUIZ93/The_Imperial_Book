@@ -72,7 +72,11 @@ mkdir -p src/com.aurora.dominio
 module com.aurora.dominio {
     exports com.aurora.dominio.api;
 }
+```
 
+**Paso 3 — Escribe `src/com.aurora.dominio/com/aurora/dominio/api/SaludoModulo.java`**:
+
+```java
 // src/com.aurora.dominio/com/aurora/dominio/api/SaludoModulo.java
 package com.aurora.dominio.api;
 
@@ -161,19 +165,20 @@ module com.aurora.dominio {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
+Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora` (recompilando `module-info.java` primero):
 
 ```bash
-java --describe-module -p out com.aurora.dominio
+javac -d out --module-source-path src -m com.aurora.dominio && java -p out --describe-module com.aurora.dominio
 ```
 
-`java --describe-module` inspecciona el descriptor compilado confirmando qué paquetes están exportados (`exports`), cuáles abiertos (`opens`) y qué dependencias requiere (`requires java.base`).
+`java -p out --describe-module com.aurora.dominio` inspecciona el descriptor compilado confirmando qué paquetes están exportados (`exports`), cuáles abiertos (`qualified opens`) y qué dependencias requiere (`requires java.base`).
 
 **Salida esperada:**
 ```text
 com.aurora.dominio
 exports com.aurora.dominio.api
 requires java.base mandated
+qualified opens com.aurora.dominio.api to java.base
 ```
 
 > **Trampa común:** Confundir `exports` con `opens`: un paquete únicamente en `exports` sigue bloqueando `Field.setAccessible(true)` sobre campos `private`.

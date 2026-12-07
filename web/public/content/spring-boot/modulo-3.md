@@ -61,7 +61,14 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Añade las dependencias JDBC, Flyway y drivers** en el bloque `dependencies { ... }` de `build.gradle.kts` y crea la carpeta de migraciones:
+
+```kotlin
+implementation("org.springframework.boot:spring-boot-starter-jdbc")
+implementation("org.springframework.boot:spring-boot-starter-flyway")
+runtimeOnly("com.h2database:h2")
+runtimeOnly("org.postgresql:postgresql")
+```
 
 ```bash
 mkdir -p src/main/resources/db/migration
@@ -318,7 +325,7 @@ Tu predicción es válida si especifica el estado inicial, la transformación ap
 </details>
 
 #### Detecta el error
-Una entidad JPA carga una relación `@OneToMany` en un bucle fuera de transacción y falla con `LazyInitializationException` o dispara consultas N+1. ¿Cómo lo resuelves con `JOIN FETCH` o DTO?
+Un método `@Transactional` captura una `RuntimeException` con `try/catch` sin relanzarla ni marcar rollback, y los cambios parciales quedan guardados en PostgreSQL. ¿Por qué ocurrió el `COMMIT`?
 
 #### Procedimiento recomendado antes de programar (Persistencia SQL con JdbcClient, Flyway y @Transactional)
 

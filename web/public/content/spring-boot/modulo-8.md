@@ -118,7 +118,7 @@ BUILD SUCCESSFUL
 > **Trampa común:** Olvidar `return pjp.proceed();` dentro de un `@Around`: el método real nunca se ejecuta y devuelve `null` silenciosamente.
 
 **Si algo falla:**
-- **El aspecto nunca se dispara:** Confirma que añadiste `spring-boot-starter-aop` en `build.gradle.kts`, que el aspecto tiene `@Component` y que la llamada viene de otro bean.
+- **El aspecto nunca se dispara:** Confirma que añadiste `spring-boot-starter-aspectj` en `build.gradle.kts`, que el aspecto tiene `@Component` y que la llamada viene de otro bean.
 
 #### Ejercicio verificable 1
 ¿Qué método de `ProceedingJoinPoint` ejecuta realmente el método objetivo dentro de un consejo `@Around`?
@@ -323,7 +323,7 @@ Tu predicción es válida si especifica el estado inicial, la transformación ap
 </details>
 
 #### Detecta el error
-Un `@RestController` recibe un DTO sin `@Valid` y guarda registros con campos vacíos en base de datos. ¿Qué anotación activa la validación automática?
+Un método `@Service` anotado con `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` intenta hacer un `INSERT` en otra tabla dentro del listener, pero el nuevo registro nunca aparece en PostgreSQL. ¿Por qué ocurre y cómo se soluciona?
 
 #### Procedimiento recomendado antes de programar (AOP, proxies en acción, eventos locales y tareas programadas)
 
@@ -340,11 +340,11 @@ Reproduce el ejemplo principal de **AOP, proxies en acción, eventos locales y t
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **AOP, proxies en acción, eventos locales y tareas programadas** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
+- **Regla aplicada y por qué (teoría):** En Spring, AOP y `@Transactional` actúan mediante proxies dinámicos sobre llamadas externas a métodos `public`, mientras `@TransactionalEventListener(AFTER_COMMIT)` desacopla efectos secundarios hasta confirmar la transacción SQL.
 - **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+2. Ejecuta `./gradlew compileJava` y valida que termina con código de salida `0`.
+3. Invoca el método anotado con `@MedirTiempo` desde otro bean y observa el log de latencia en milisegundos.
+- **Comprobación:** Verifica en los logs de consola que el aspecto registra el tiempo de ejecución y el listener solo corre tras `COMMIT`.
 
 </details>
 
@@ -355,11 +355,11 @@ Provoca de forma controlada un caso de error o entrada límite relacionado con *
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **AOP, proxies en acción, eventos locales y tareas programadas** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Regla aplicada y por qué (teoría):** La autoinvocación (`this.metodo()`) evita el proxy de Spring, haciendo que `@Around`, `@Transactional` o `@Async` sean ignorados silenciosamente.
+- **Paso 1 · Desarrollo paso a paso:** 1. Llama a un método `@MedirTiempo` usando `this.` dentro del mismo `@Service` y observa que el aspecto no se ejecuta.
+2. Extrae el método a un bean colaborador e inyéctalo por constructor.
+3. Re-ejecuta y confirma que el proxy intercepta la llamada y registra la duración.
+- **Comprobación:** Verifica en los logs que aparece la línea `Método ... completado en X ms`.
 
 </details>
 
@@ -370,11 +370,11 @@ Automatiza la comprobación del ejemplo principal de **AOP, proxies en acción, 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **AOP, proxies en acción, eventos locales y tareas programadas** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
+- **Regla aplicada y por qué (teoría):** Las pruebas automatizadas siguen el patrón **Arrange–Act–Assert**, aíslan dependencias externas mediante *doubles* (*mocks/stubs*) en unitarias y validan contratos reales en pruebas de integración.
 - **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+2. Escribe una aserción o test de integración que verifique que el `@TransactionalEventListener(AFTER_COMMIT)` no se dispara cuando la transacción hace rollback.
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Comprobación:** Ejecuta `./gradlew test` verificando que pase de forma determinista y cubra tanto el camino feliz como el rollback.
 
 </details>
 

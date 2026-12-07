@@ -144,7 +144,7 @@ flowchart LR
   C3 --> C4["4. Probes Actuator + Micrometer + Docker non-root"]
 ```
 
-1. **Comprobar seguridad:** `GET /api/pedidos` sin token -> `401`; token de otro usuario -> `403`/`404`; `/api/health` -> `200`.
+1. **Comprobar seguridad:** `GET /api/pedidos` sin token -> `401`; token de otro usuario -> `403`/`404`; `/actuator/health` y `/api/hola` -> `200`.
 2. **Comprobar observabilidad:** `/actuator/health/readiness` responde `UP` y `/actuator/metrics` reporta `aurora.pedidos.total`.
 3. **Comprobar imagen Docker:** Ejecutar `docker run --rm --read-only ...` verificando `id` distinto de `root` (`uid=10001`).
 
@@ -162,7 +162,7 @@ flowchart LR
 Asegúrate de estar dentro de `~/labs/spring-boot/aurora-api` y Ejecuta esta verificación rápida sobre `aurora-api` levantado localmente en `:8080`:
 
 ```bash
-curl -sf http://localhost:8080/api/health && echo ""
+curl -sf http://localhost:8080/api/hola && echo ""
 curl -sf http://localhost:8080/actuator/health/readiness && echo ""
 curl -sf http://localhost:8080/actuator/health/liveness && echo ""
 ```
@@ -170,14 +170,14 @@ curl -sf http://localhost:8080/actuator/health/liveness && echo ""
 Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 
 ```bash
-curl -sf http://localhost:8080/api/health && curl -sf http://localhost:8080/actuator/health/readiness
+curl -sf http://localhost:8080/api/hola && curl -sf http://localhost:8080/actuator/health/readiness
 ```
 
 El flag `-sf` de `curl` falla con código de salida distinto de `0` si el servidor devuelve cualquier `4xx` o `5xx`, ideal para scripts de humo en CI/CD.
 
 **Salida esperada:**
 ```text
-{"servicio":"aurora-api","estado":"OK",...}
+{"tienda":"Tienda Aurora","estado":"abierta"}
 {"status":"UP"}
 {"status":"UP"}
 ```

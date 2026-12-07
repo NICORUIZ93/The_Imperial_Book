@@ -168,10 +168,10 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.kafka.annotation.BackOff;
 import org.springframework.kafka.annotation.DltHandler;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.annotation.RetryableTopic;
-import org.springframework.retry.annotation.Backoff;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -180,7 +180,7 @@ public class PedidoKafkaConsumer {
     // En producción sustituir por tabla SQL eventos_procesados(event_id PRIMARY KEY) dentro de @Transactional
     private final Set<String> procesados = ConcurrentHashMap.newKeySet();
 
-    @RetryableTopic(attempts = "3", backoff = @Backoff(delay = 1000, multiplier = 2.0))
+    @RetryableTopic(attempts = "3", backOff = @BackOff(delay = 1000, multiplier = 2.0))
     @KafkaListener(topics = "aurora.pedidos", groupId = "aurora-facturacion")
     public void consumir(PedidoKafkaProducer.PedidoEvento evento) {
         if (!procesados.add(evento.eventId())) {

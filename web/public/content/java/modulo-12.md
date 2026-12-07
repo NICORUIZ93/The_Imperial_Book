@@ -59,7 +59,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Verifica que `build.gradle.kts` incluya Mockito** (si no lo añadiste en el Módulo 11, agrega `testImplementation("org.mockito:mockito-core:5.21.0")` en `dependencies {}`, compatible con JDK 21–27) y prepara la carpeta:
 
 ```bash
 mkdir -p src/test/java/com/aurora
@@ -157,7 +157,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Verifica que `build.gradle.kts` incluya Mockito** (si no lo añadiste en el Módulo 11, agrega `testImplementation("org.mockito:mockito-core:5.21.0")` en `dependencies {}`, compatible con JDK 21–27) y prepara la carpeta:
 
 ```bash
 mkdir -p src/test/java/com/aurora
@@ -257,7 +257,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Verifica que `build.gradle.kts` incluya Mockito** (si no lo añadiste en el Módulo 11, agrega `testImplementation("org.mockito:mockito-core:5.21.0")` en `dependencies {}`, compatible con JDK 21–27) y prepara la carpeta:
 
 ```bash
 mkdir -p src/test/java/com/aurora

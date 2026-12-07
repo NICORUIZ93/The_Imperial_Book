@@ -148,13 +148,13 @@ flowchart LR
 Asegúrate de estar dentro de `~/labs/spring-boot/aurora-api` y Crea `Dockerfile` multi-stage por capas y sin root dentro de `~/labs/spring-boot/aurora-api`:
 
 ```dockerfile
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /src
 COPY . .
 RUN ./gradlew bootJar --no-daemon -x test && \
     java -Djarmode=tools -jar build/libs/*-SNAPSHOT.jar extract --layers --destination /extracted
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN addgroup -S aurora && adduser -S -u 10001 -G aurora aurora
 WORKDIR /app
 COPY --from=build --chown=aurora:aurora /extracted/dependencies/ ./

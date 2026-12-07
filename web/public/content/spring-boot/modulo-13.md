@@ -73,14 +73,14 @@ mkdir -p src/main/java/com/aurora/api/batch
 package com.aurora.api.batch;
 
 import java.util.List;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.Step;
+import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
-import org.springframework.batch.item.ItemProcessor;
-import org.springframework.batch.item.ItemWriter;
-import org.springframework.batch.item.support.ListItemReader;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.support.ListItemReader;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -90,7 +90,8 @@ public class CierreBatchConfig {
     @Bean
     public Step cierreStep(JobRepository repo, PlatformTransactionManager tx) {
         return new StepBuilder("cierreStep", repo)
-            .<String, String>chunk(2, tx)
+            .<String, String>chunk(2)
+            .transactionManager(tx)
             .reader(new ListItemReader<>(List.of("PED-1", "PED-2", "PED-3")))
             .processor((ItemProcessor<String, String>) id -> id + ":CERRADO")
             .writer((ItemWriter<String>) chunk -> chunk.forEach(System.out::println))
@@ -179,10 +180,10 @@ mkdir -p src/main/java/com/aurora/api/batch
 ```java
 package com.aurora.api.batch;
 
-import org.springframework.batch.core.Step;
 import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
-import org.springframework.batch.item.support.ListItemReader;
+import org.springframework.batch.infrastructure.item.support.ListItemReader;
 import org.springframework.dao.TransientDataAccessException;
 import org.springframework.transaction.PlatformTransactionManager;
 import java.util.List;
@@ -190,7 +191,8 @@ import java.util.List;
 public final class PoliticaTolerancia {
     public static Step crearStepResiliente(JobRepository repo, PlatformTransactionManager tx) {
         return new StepBuilder("importarCatalogo", repo)
-            .<String, Long>chunk(100, tx)
+            .<String, Long>chunk(100)
+            .transactionManager(tx)
             .reader(new ListItemReader<>(List.of("1490", "INVALIDO", "2990")))
             .processor(Long::parseLong)
             .writer(chunk -> {})
@@ -278,7 +280,10 @@ mkdir -p src/main/java/com/aurora/api/batch
 package com.aurora.api.batch;
 
 import java.time.LocalDate;
-import org.springframework.batch.core.*;
+import org.springframework.batch.core.BatchStatus;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.stereotype.Component;
 

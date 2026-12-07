@@ -80,18 +80,19 @@ repositories {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(Runtime.version().feature()) // usa tu JDK 21+ instalado (o fija 21 con foojay-resolver)
     }
 }
 
 dependencies {
     implementation("com.fasterxml.jackson.core:jackson-databind:2.18.2")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testImplementation("org.mockito:mockito-core:5.21.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 application {
-    mainClass = "com.aurora.App"
+    mainClass = providers.gradleProperty("mainClass").orElse("com.aurora.App")
 }
 
 tasks.test {
@@ -250,7 +251,7 @@ flowchart TD
 
 #### Implementación paso a paso
 
-Asegúrate de estar dentro de `~/labs/java/tienda-aurora` y Estructura mínima de `settings.gradle.kts` para separar `:dominio` puro de `:app`:
+**Nota:** Prueba esta estructura multi-módulo en una carpeta aparte (por ejemplo `~/labs/java/aurora-multimodulo`) para no sobreescribir el `settings.gradle.kts` de `~/labs/java/tienda-aurora` que usarás en los módulos 12–14:
 
 ```kotlin
 // settings.gradle.kts
@@ -263,7 +264,7 @@ include("dominio", "app")
 // }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
+Ejecuta en tu terminal dentro de esa carpeta multi-módulo (tras crear `mkdir -p dominio app`):
 
 ```bash
 gradle projects -q

@@ -69,6 +69,8 @@ No damos por instalada ninguna herramienta en tu equipo. Instala **Flutter SDK (
 flutter --version && flutter doctor
 ```
 
+> **Nota para principiantes:** Es normal que `flutter doctor` muestre advertencias en Android Studio o Xcode si aún no los instalas; para empezar este curso te basta con tener **Dart/Flutter** y **Chrome** (o **macOS/Windows** desktop) disponibles.
+
 **Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
 
 [Laboratorio visual interactivo: Arquitectura Móvil (UDF, Ciclo de Vida y Offline-First)](/visuals/temas/mobile/ciclo-vida-estado-ui-lab.html)
@@ -199,7 +201,7 @@ void main() {
 
   print('Productos en tienda: ${productos.length}');
   print('Primero: ${productos.first}');
-  print('Total de 2 cafes: $$total');
+  print('Total de 2 cafes: \$$total');
 }
 ```
 

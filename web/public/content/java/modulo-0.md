@@ -47,7 +47,7 @@ flowchart LR
   Trad -->|"java Hola"| Pantalla["3. Aparece el saludo en pantalla"]
 ```
 
-1. **Comprobar Java:** Abre tu terminal y escribe `java -version`. Si muestra un número como `21`, ya estás listo; si no, instala Java 21 gratis desde adoptium.net.
+1. **Comprobar Java:** Abre tu terminal y escribe `java --version`. Si muestra `21` o superior (por ejemplo `25`), ya estás listo; si no, instala JDK 25 LTS gratis desde adoptium.net.
 2. **Crear un archivo con el mismo nombre que la clase:** Si dentro escribes `public class Hola`, el archivo debe llamarse exactamente `Hola.java` (con H mayúscula).
 3. **Traducir y ejecutar:** Primero ejecutas `javac Hola.java` para comprobar que no hay errores de escritura, y luego `java Hola` para ver el resultado.
 
@@ -117,7 +117,7 @@ Hola, bienvenido a Tienda Aurora
 > **Trampa común:** Guardar el archivo como `hola.java` en minúscula cuando dentro dice `class Hola`: Java distingue mayúsculas de minúsculas y te pedirá que coincidan exactamente.
 
 **Si algo falla:**
-- **`javac: command not found`:** Descarga Java 21 LTS (Eclipse Temurin) en adoptium.net, instálalo y abre una terminal nueva.
+- **`javac: command not found`:** Descarga JDK 25 LTS (o 21+, Eclipse Temurin) en adoptium.net, instálalo y abre una terminal nueva.
 - **Falta un punto y coma `;`:** En Java, cada orden dentro de `main` termina con `;`, igual que el punto final de una oración.
 
 #### Ejercicio verificable 1
@@ -316,47 +316,70 @@ Un endpoint compara tokens con `if (token == "secreto")` y devuelve `false` aunq
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Tu primer programa en Java: hablar con la computadora desde cero** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+Crea `SaludoTienda.java` dentro de `~/labs/java/tienda-aurora` que imprima el nombre de tu tienda y el horario de atención en dos líneas usando `System.out.println`.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Tu primer programa en Java: hablar con la computadora desde cero** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Mapa de la pregunta:** **TE DAN:** Crear un programa Java básico con `main` que imprima dos líneas en consola. **TE PIDEN:** El archivo `SaludoTienda.java` compilado y ejecutado con `javac` y `java`.
+- **Regla aplicada y por qué (teoría):** El nombre del archivo debe coincidir exactamente (respetando mayúsculas) con el de la clase `public class SaludoTienda`, y cada sentencia dentro de `main` termina con `;`.
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+public class SaludoTienda {
+    public static void main(String[] args) {
+        System.out.println("Bienvenido a Tienda Aurora");
+        System.out.println("Horario: 09:00 a 19:00");
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac SaludoTienda.java && java SaludoTienda` y verifica que ambas líneas aparezcan en pantalla con código de salida `0`.
 
 </details>
 
 #### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Tu primer programa en Java: hablar con la computadora desde cero** y corrígelo con una validación explícita.
+Partiendo de `EtiquetaPrecio.java`, añade una constante `final int IVA_PCT = 19;` y calcula el total con IVA en centavos usando aritmética entera (`long`) sin usar `double`.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Tu primer programa en Java: hablar con la computadora desde cero** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Mapa de la pregunta:** **TE DAN:** Un precio unitario de `1490L` centavos y cantidad `2`. **TE PIDEN:** Calcular subtotal e IVA (`19%`) en centavos exactos y mostrar el total formateado.
+- **Regla aplicada y por qué (teoría):** Guardar dinero en `long` (centavos) evita errores de redondeo binario de `double`, y `final` protege constantes de modificaciones accidentales.
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+public class EtiquetaConIva {
+    public static void main(String[] args) {
+        final int IVA_PCT = 19;
+        long subtotal = 1490L * 2; // 2980 centavos
+        long iva = (subtotal * IVA_PCT) / 100; // 566 centavos
+        long total = subtotal + iva; // 3546 centavos
+        System.out.printf("Total con IVA: $%d.%02d%n", total / 100, total % 100);
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac EtiquetaConIva.java && java EtiquetaConIva` y confirma la salida `Total con IVA: $35.46`.
 
 </details>
 
 #### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Tu primer programa en Java: hablar con la computadora desde cero** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+Normaliza un código de cupón ingresado con espacios y minúsculas (`"  promo-10  "`) usando `.trim().toUpperCase()` y compáralo de forma segura con `.equals("PROMO-10")` para decidir si aplica descuento.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Tu primer programa en Java: hablar con la computadora desde cero** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Mapa de la pregunta:** **TE DAN:** Una cadena `"  promo-10  "` con espacios y minúsculas. **TE PIDEN:** Limpiarla y compararla correctamente en Java sin usar `==`.
+- **Regla aplicada y por qué (teoría):** `String` es inmutable (`.trim().toUpperCase()` devuelve una nueva cadena) y `.equals(...)` compara el contenido real carácter por carácter.
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+public class ValidadorCupon {
+    public static void main(String[] args) {
+        String entrada = "  promo-10  ";
+        String limpio = entrada.trim().toUpperCase();
+        boolean valido = limpio.equals("PROMO-10");
+        System.out.println("Cupón [" + limpio + "] válido: " + valido);
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac ValidadorCupon.java && java ValidadorCupon` y confirma `Cupón [PROMO-10] válido: true`.
 
 </details>
 

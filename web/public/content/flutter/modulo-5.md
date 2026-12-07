@@ -63,8 +63,8 @@ flowchart LR
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-flutter pub add flutter_riverpod
-mkdir -p aurora_app/lib/state
+cd aurora_app && flutter pub add flutter_riverpod
+mkdir -p lib/state
 ```
 
 **Paso 2 — Escribe `aurora_app/lib/state/carrito_notifier.dart`** dentro de `~/labs/flutter/aurora-app`:
@@ -103,7 +103,7 @@ final totalArticulosProvider = Provider<int>((ref) {
 Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
-cd aurora_app && flutter pub add flutter_riverpod && flutter analyze
+cd aurora_app && flutter analyze
 ```
 
 `totalArticulosProvider` es un **estado derivado**: se recalcula automáticamente cada vez que cambia `carritoProvider`, y cualquier widget que escuche solo el conteo no necesita duplicar lógica.
@@ -336,11 +336,11 @@ Reproduce el ejemplo principal de **Gestión de estado escalable con ChangeNotif
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Gestión de estado escalable con ChangeNotifier y Riverpod** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Kubernetes reconcilia el estado deseado mediante controladores declarativos: los `Deployment` gestionan réplicas, los `Service` desacoplan IPs efímeras vía DNS/selectores, y las sondas `readiness`/`liveness` evitan enviar tráfico a pods no listos.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+- **Regla aplicada y por qué (teoría):** En Riverpod, `Notifier` y `AsyncNotifier` exponen estado inmutable (`state = {...state, ...}`), permitiendo que los widgets reaccionen con `ref.watch` (y `.select(...)`) mientras las acciones puntuales usan `ref.read`.
+- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de `aurora_app`.
+2. Ejecuta `flutter analyze` y valida que termina con código de salida `0`.
 3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Comprueba el estado con `kubectl get/describe`, eventos del pod y respuesta del endpoint a través del `Service`.
+- **Comprobación:** Ejecuta `flutter test` usando `ProviderContainer` para validar el estado inicial, transiciones y limpieza con `addTearDown(container.dispose)`.
 
 </details>
 

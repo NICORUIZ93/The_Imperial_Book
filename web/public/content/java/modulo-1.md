@@ -299,7 +299,7 @@ Tu predicción es válida si especifica el estado inicial, la transformación ap
 </details>
 
 #### Detecta el error
-Un método llama `optionalUsuario.get().getEmail()` sin verificar `isPresent()` ni usar `orElseThrow()`. ¿Qué excepción rompe la petición cuando no existe el registro?
+Un bucle recorre un arreglo de 3 elementos con `for (int i = 0; i <= precios.length; i++)` y falla en la última iteración. ¿Qué excepción lanza Java y cuál debe ser la condición correcta?
 
 #### Procedimiento recomendado antes de programar (Control de flujo, métodos y arreglos)
 
@@ -310,47 +310,90 @@ Un método llama `optionalUsuario.get().getEmail()` sin verificar `isPresent()` 
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Control de flujo, métodos y arreglos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+Escribe un método `static int porcentajeEnvio(String zona)` usando `switch` expresión que devuelva `0` para `"LOCAL"`, `10` para `"NACIONAL"`, `25` para `"INTERNACIONAL"` y `-1` en `default`, y pruébalo desde `main`.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Control de flujo, métodos y arreglos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** El código idiomático aprovecha el sistema de tipos (interfaces, genéricos, `Result`/`Optional`, *type narrowing*) y el modelo de concurrencia del lenguaje para hacer inválidos los estados erróneos en tiempo de compilación o análisis estático.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Ejecuta el compilador/typechecker y pruebas unitarias confirmando cero advertencias de tipos y manejo correcto de errores.
+- **Mapa de la pregunta:** **TE DAN:** Tres zonas de envío (`LOCAL`, `NACIONAL`, `INTERNACIONAL`) y un caso por defecto. **TE PIDEN:** Implementar `porcentajeEnvio` con `switch ->` y comprobarlo en consola.
+- **Regla aplicada y por qué (teoría):** `switch` como expresión obliga a cubrir todos los casos (`default`) y evita errores de *fall-through* al prescindir de `break`.
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+public class TarifaEnvio {
+    static int porcentajeEnvio(String zona) {
+        return switch (zona) {
+            case "LOCAL" -> 0;
+            case "NACIONAL" -> 10;
+            case "INTERNACIONAL" -> 25;
+            default -> -1;
+        };
+    }
+
+    public static void main(String[] args) {
+        System.out.println("NACIONAL -> " + porcentajeEnvio("NACIONAL") + "%");
+        System.out.println("OTRA -> " + porcentajeEnvio("OTRA"));
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac TarifaEnvio.java && java TarifaEnvio` y verifica `NACIONAL -> 10%` y `OTRA -> -1`.
 
 </details>
 
 #### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Control de flujo, métodos y arreglos** y corrígelo con una validación explícita.
+Dado un arreglo `long[] precios = {1490L, 2990L, 890L};`, crea un método `static long maximo(long[] valores)` que valide que el arreglo no esté vacío (`IllegalArgumentException` si `valores.length == 0`) y devuelva el mayor precio.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Control de flujo, métodos y arreglos** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** El código idiomático aprovecha el sistema de tipos (interfaces, genéricos, `Result`/`Optional`, *type narrowing*) y el modelo de concurrencia del lenguaje para hacer inválidos los estados erróneos en tiempo de compilación o análisis estático.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Ejecuta el compilador/typechecker y pruebas unitarias confirmando cero advertencias de tipos y manejo correcto de errores.
+- **Mapa de la pregunta:** **TE DAN:** Un arreglo de precios en centavos. **TE PIDEN:** Encontrar el máximo validando primero el caso borde de arreglo vacío.
+- **Regla aplicada y por qué (teoría):** Las cláusulas de guarda al inicio del método evitan `ArrayIndexOutOfBoundsException` al leer `valores[0]`.
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+public class MaximoPrecio {
+    static long maximo(long[] valores) {
+        if (valores == null || valores.length == 0) {
+            throw new IllegalArgumentException("El arreglo no puede estar vacío");
+        }
+        long mayor = valores[0];
+        for (long v : valores) {
+            if (v > mayor) mayor = v;
+        }
+        return mayor;
+    }
+
+    public static void main(String[] args) {
+        long[] precios = {1490L, 2990L, 890L};
+        System.out.println("Máximo: " + maximo(precios));
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac MaximoPrecio.java && java MaximoPrecio` y verifica `Máximo: 2990`.
 
 </details>
 
 #### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Control de flujo, métodos y arreglos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+Crea una copia defensiva de `long[] precios` con `Arrays.copyOf`, aplica un incremento de `100L` solo a la copia y verifica con `Arrays.equals` que el arreglo original y la copia ahora son distintos.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Control de flujo, métodos y arreglos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Las pruebas automatizadas siguen el patrón **Arrange–Act–Assert**, aíslan dependencias externas mediante *doubles* (*mocks/stubs*) en unitarias y validan contratos reales en pruebas de integración.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Ejecuta la suite de pruebas verificando que pase de forma determinista y cubra tanto el camino feliz como bordes.
+- **Mapa de la pregunta:** **TE DAN:** Un arreglo `precios`. **TE PIDEN:** Copiarlo de forma independiente, modificar la copia y comprobar que el original permanece intacto.
+- **Regla aplicada y por qué (teoría):** `Arrays.copyOf` reserva un nuevo arreglo en memoria; `Arrays.equals` compara el contenido elemento a elemento en lugar de las referencias.
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+import java.util.Arrays;
+
+public class VerificarCopiaArreglo {
+    public static void main(String[] args) {
+        long[] original = {1490L, 2990L, 890L};
+        long[] copia = Arrays.copyOf(original, original.length);
+        copia[0] += 100L;
+        System.out.println("Iguales?: " + Arrays.equals(original, copia));
+        System.out.println("Original[0]=" + original[0] + " | Copia[0]=" + copia[0]);
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac VerificarCopiaArreglo.java && java VerificarCopiaArreglo` y confirma `Iguales?: false` y `Original[0]=1490 | Copia[0]=1590`.
 
 </details>
 

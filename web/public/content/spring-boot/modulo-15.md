@@ -257,7 +257,7 @@ package com.aurora.api.graphql;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.graphql.GraphQlTest;
+import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
 import org.springframework.graphql.test.tester.GraphQlTester;
 
 @GraphQlTest(ProductoGraphQlController.class)
@@ -290,7 +290,7 @@ ProductoGraphQlTest > consultaListaDeProductosSolicitandoSoloSku() PASSED
 **Trampa común:** Asumir que porque `/graphql` devuelve HTTP `200`, no hubo errores: siempre debes inspeccionar el campo `errors` de la respuesta GraphQL.
 
 **Si algo falla:**
-- **`GraphQlTester` no disponible:** Añade `testImplementation("org.springframework.graphql:spring-graphql-test")` en `build.gradle.kts`.
+- **`GraphQlTester` no disponible:** Añade `testImplementation("org.springframework.boot:spring-boot-starter-graphql-test")` en `build.gradle.kts`.
 
 #### Ejercicio verificable 3
 ¿Por qué la seguridad en GraphQL se aplica con `@PreAuthorize` por método/resolver y no solo por URL en `SecurityFilterChain`?

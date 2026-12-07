@@ -88,11 +88,13 @@ sealed class ProductoModelo with _$ProductoModelo {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
+Ejecuta en tu terminal dentro de la raíz de `aurora_app`:
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 ```
+
+> **Nota de versión:** En `build_runner` 2.x reciente ya no es necesario pasar `--delete-conflicting-outputs` (si usas una versión anterior y ves conflictos, puedes añadir `-d` / `--delete-conflicting-outputs`).
 
 Añadir `@Default(false)` garantiza que si la API aún no envía `enOferta`, el modelo no falla al deserializar y mantiene `false` por defecto.
 
@@ -187,11 +189,13 @@ class PedidoDto {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
+Ejecuta en tu terminal dentro de la raíz de `aurora_app`:
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 ```
+
+> **Nota de versión:** En `build_runner` 2.x reciente ya no es necesario pasar `--delete-conflicting-outputs` (si usas una versión anterior y ves conflictos, puedes añadir `-d` / `--delete-conflicting-outputs`).
 
 `fieldRename: FieldRename.snake` mapea automáticamente `pedido_id` y `total_centavos` a `pedidoId` y `totalCentavos`, y `unknownEnumValue` blinda `estado`.
 

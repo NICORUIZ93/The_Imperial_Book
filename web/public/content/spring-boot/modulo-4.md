@@ -60,10 +60,54 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Añade Spring Data JPA** en `build.gradle.kts` (`implementation("org.springframework.boot:spring-boot-starter-data-jpa")`), crea la carpeta y escribe la entidad `src/main/java/com/aurora/api/pedidos/Pedido.java`:
 
 ```bash
 mkdir -p src/main/java/com/aurora/api/pedidos
+```
+
+```java
+package com.aurora.api.pedidos;
+
+import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "pedidos")
+public class Pedido {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 32)
+    private String codigo;
+
+    @Column(nullable = false, length = 24)
+    private String estado;
+
+    @Column(name = "total_centavos", nullable = false)
+    private long totalCentavos;
+
+    @ElementCollection
+    @CollectionTable(name = "lineas_pedido", joinColumns = @JoinColumn(name = "pedido_id"))
+    @Column(name = "sku")
+    private List<String> lineas = new ArrayList<>();
+
+    protected Pedido() {}
+
+    public Pedido(String codigo, String estado, long totalCentavos) {
+        this.codigo = codigo;
+        this.estado = estado;
+        this.totalCentavos = totalCentavos;
+    }
+
+    public Long getId() { return id; }
+    public String getCodigo() { return codigo; }
+    public String getEstado() { return estado; }
+    public long getTotalCentavos() { return totalCentavos; }
+    public List<String> getLineas() { return lineas; }
+}
 ```
 
 **Paso 2 — Escribe `src/main/java/com/aurora/api/pedidos/PedidoRepository.java`** dentro de `~/labs/spring-boot/aurora-api`:
@@ -154,10 +198,54 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Añade Spring Data JPA** en `build.gradle.kts` (`implementation("org.springframework.boot:spring-boot-starter-data-jpa")`), crea la carpeta y escribe la entidad `src/main/java/com/aurora/api/pedidos/Pedido.java`:
 
 ```bash
 mkdir -p src/main/java/com/aurora/api/pedidos
+```
+
+```java
+package com.aurora.api.pedidos;
+
+import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "pedidos")
+public class Pedido {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 32)
+    private String codigo;
+
+    @Column(nullable = false, length = 24)
+    private String estado;
+
+    @Column(name = "total_centavos", nullable = false)
+    private long totalCentavos;
+
+    @ElementCollection
+    @CollectionTable(name = "lineas_pedido", joinColumns = @JoinColumn(name = "pedido_id"))
+    @Column(name = "sku")
+    private List<String> lineas = new ArrayList<>();
+
+    protected Pedido() {}
+
+    public Pedido(String codigo, String estado, long totalCentavos) {
+        this.codigo = codigo;
+        this.estado = estado;
+        this.totalCentavos = totalCentavos;
+    }
+
+    public Long getId() { return id; }
+    public String getCodigo() { return codigo; }
+    public String getEstado() { return estado; }
+    public long getTotalCentavos() { return totalCentavos; }
+    public List<String> getLineas() { return lineas; }
+}
 ```
 
 **Paso 2 — Escribe `src/main/java/com/aurora/api/pedidos/PaginaRes.java`** dentro de `~/labs/spring-boot/aurora-api`:
@@ -243,10 +331,54 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Añade Spring Data JPA** en `build.gradle.kts` (`implementation("org.springframework.boot:spring-boot-starter-data-jpa")`), crea la carpeta y escribe la entidad `src/main/java/com/aurora/api/pedidos/Pedido.java`:
 
 ```bash
 mkdir -p src/main/java/com/aurora/api/pedidos
+```
+
+```java
+package com.aurora.api.pedidos;
+
+import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "pedidos")
+public class Pedido {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 32)
+    private String codigo;
+
+    @Column(nullable = false, length = 24)
+    private String estado;
+
+    @Column(name = "total_centavos", nullable = false)
+    private long totalCentavos;
+
+    @ElementCollection
+    @CollectionTable(name = "lineas_pedido", joinColumns = @JoinColumn(name = "pedido_id"))
+    @Column(name = "sku")
+    private List<String> lineas = new ArrayList<>();
+
+    protected Pedido() {}
+
+    public Pedido(String codigo, String estado, long totalCentavos) {
+        this.codigo = codigo;
+        this.estado = estado;
+        this.totalCentavos = totalCentavos;
+    }
+
+    public Long getId() { return id; }
+    public String getCodigo() { return codigo; }
+    public String getEstado() { return estado; }
+    public long getTotalCentavos() { return totalCentavos; }
+    public List<String> getLineas() { return lineas; }
+}
 ```
 
 **Paso 2 — Escribe `src/main/java/com/aurora/api/pedidos/PedidoDetalleRepository.java`** dentro de `~/labs/spring-boot/aurora-api`:
@@ -317,11 +449,11 @@ Reproduce el ejemplo principal de **Spring Data JPA: repositorios, paginación y
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Spring Data JPA: repositorios, paginación y solución al problema N+1** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En desarrollo móvil, la UI declarativa reacciona a un estado inmutable expuesto por el ViewModel/Controller, ejecutando E/S fuera del hilo principal (coroutines/async-await) para mantener 60–120 fps sin bloquear la interfaz.
+- **Regla aplicada y por qué (teoría):** En Spring Data JPA, mantener `open-in-view: false`, usar proyecciones DTO para lecturas y `@EntityGraph` / `JOIN FETCH` para asociaciones evita fugas de conexiones y el problema N+1.
 - **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Verifica ciclo de vida (rotación/background), manejo de estados *loading/error/data* y ausencia de fugas en el hilo UI.
+2. Ejecuta `./gradlew compileJava` y valida que termina con código de salida `0`.
+3. Modifica la consulta para proyectar un nuevo campo y comprueba el SQL generado.
+- **Comprobación:** Activa `spring.jpa.show-sql: true` en pruebas y verifica que la consulta se resuelve en un solo `SELECT` sin cargas `LAZY` inesperadas.
 
 </details>
 
@@ -332,11 +464,11 @@ Provoca de forma controlada un caso de error o entrada límite relacionado con *
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Spring Data JPA: repositorios, paginación y solución al problema N+1** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En desarrollo móvil, la UI declarativa reacciona a un estado inmutable expuesto por el ViewModel/Controller, ejecutando E/S fuera del hilo principal (coroutines/async-await) para mantener 60–120 fps sin bloquear la interfaz.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
+- **Regla aplicada y por qué (teoría):** Acotar `max-page-size` y validar los campos de `Sort` evita consultas sin índice o agotamiento de memoria (`OutOfMemoryError`).
+- **Paso 1 · Desarrollo paso a paso:** 1. Envía una petición con `size=999999` o `sort=campoInvalido` y lee el mensaje exacto del error.
+2. Añade una lista blanca de campos ordenables antes de construir `PageRequest.of(...)`.
 3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Verifica ciclo de vida (rotación/background), manejo de estados *loading/error/data* y ausencia de fugas en el hilo UI.
+- **Comprobación:** Verifica en los logs SQL que el `LIMIT` aplicado no supera el máximo permitido y que `sort` inválido responde `400 Bad Request`.
 
 </details>
 

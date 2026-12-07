@@ -29,7 +29,7 @@ Spring Boot construye un **Contenedor de Inversión de Control (IoC)** que insta
 #### Objetivos
 Al terminar este tema sabrás:
 - configurar `TopicExchange`, `Queue` durable y `Binding` como beans en Spring Boot
-- enviar `record`s en JSON usando `Jackson2JsonMessageConverter` en `RabbitTemplate`
+- enviar `record`s en JSON usando `JacksonJsonMessageConverter` en `RabbitTemplate`
 - entender la ruta Productor -> Exchange -> Routing Key -> Queue -> Consumidor
 
 **Problema real:** Un equipo usa la serialización binaria por defecto de Java en RabbitMQ: los mensajes son ilegibles en la consola web y fallan si otro servicio en Node o Python intenta leerlos.
@@ -45,13 +45,13 @@ flowchart LR
   Q --> Lis["@RabbitListener"]
 ```
 
-1. **Declarar `Jackson2JsonMessageConverter`:** Garantiza que todo mensaje viaje en JSON estándar UTF-8.
+1. **Declarar `JacksonJsonMessageConverter`:** Garantiza que todo mensaje viaje en JSON estándar UTF-8.
 2. **Crear colas durables (`QueueBuilder.durable(...)`):** Sobreviven si el broker RabbitMQ se reinicia.
 3. **Adjuntar `deadLetterExchange` desde el diseño:** Todo mensaje venenoso tendrá adónde ir sin atascar la cola principal.
 
 #### Conceptos clave
 - **`TopicExchange`:** Intercambiador AMQP que enruta mensajes según patrones de *routing key* (`pedido.*`, `pedido.#`).
-- **`Jackson2JsonMessageConverter`:** Conversor de Spring AMQP que serializa y deserializa automáticamente mensajes en JSON.
+- **`JacksonJsonMessageConverter`:** Conversor de Spring AMQP 4 que serializa y deserializa automáticamente mensajes en JSON (reemplaza al obsoleto `Jackson2JsonMessageConverter`).
 
 </details>
 
@@ -72,7 +72,7 @@ mkdir -p src/main/java/com/aurora/api/mensajeria
 package com.aurora.api.mensajeria;
 
 import org.springframework.amqp.core.*;
-import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -97,7 +97,7 @@ public class RabbitConfig {
         return BindingBuilder.bind(enviosQueue).to(auroraExchange).with("pedido.creado");
     }
 
-    @Bean MessageConverter jsonConverter() { return new Jackson2JsonMessageConverter(); }
+    @Bean MessageConverter jsonConverter() { return new JacksonJsonMessageConverter(); }
 }
 ```
 
@@ -122,7 +122,7 @@ BUILD SUCCESSFUL
 #### Ejercicio verificable 1
 ¿Qué bean de Spring AMQP debes declarar para enviar y recibir mensajes en JSON en lugar de serialización binaria de Java?
 
-**Respuesta esperada:** Jackson2JsonMessageConverter
+**Respuesta esperada:** JacksonJsonMessageConverter
 
 </details>
 

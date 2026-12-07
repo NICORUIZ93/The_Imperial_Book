@@ -237,11 +237,11 @@ flowchart TD
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Crea el proyecto Flutter `aurora_app` dentro de `~/labs/flutter/aurora-app`** (ejecuta en tu terminal):
 
 ```bash
-flutter create --org com.aurora --project-name aurora_app .
-mkdir -p aurora_app/lib
+cd ~/labs/flutter/aurora-app
+flutter create --org com.aurora aurora_app
 ```
 
 **Paso 2 — Escribe `aurora_app/lib/main.dart`** dentro de `~/labs/flutter/aurora-app`:
@@ -289,7 +289,7 @@ class PortadaPage extends StatelessWidget {
 Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
-flutter create aurora_app && cd aurora_app && flutter analyze
+cd aurora_app && flutter analyze
 ```
 
 Usar `const` en `AuroraApp`, `PortadaPage`, `Center` e `Icon` permite a Flutter omitir reconstrucciones innecesarias. `flutter analyze` verifica cero advertencias incluso sin abrir un emulador.

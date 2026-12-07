@@ -216,9 +216,7 @@ Al terminar este tema sabrás:
 
 **Problema real:** Un código concatena `"{"nombre":"" + nombre + ""}"`; un cliente escribe `Taza "Pro"` con comillas dobles y rompe el JSON de toda la respuesta HTTP.
 
-**Modelo mental:** Serializar a JSON no es pegar texto: es traducir tipos estructurados (`String`, números, booleanos) respetando reglas estrictas de comillas y escapes (`"`, `\`, `
-
-`), trabajo que delegamos a un serializador bien diseñado.
+**Modelo mental:** Serializar a JSON no es pegar texto: es traducir tipos estructurados (`String`, números, booleanos) respetando reglas estrictas de comillas y escapes (`"`, `\`, `\n`), trabajo que delegamos a un serializador bien diseñado.
 
 #### Cómo funciona
 
@@ -252,8 +250,7 @@ public class SerializadorJson {
     static String escapar(String texto) {
         return texto.replace("\\", "\\\\")
                     .replace("\"", "\\\"")
-                    .replace("
-", "\\n");
+                    .replace("\n", "\\n");
     }
 
     static String aJson(ProductoDto dto) {
@@ -275,8 +272,7 @@ Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 javac SerializadorJson.java && java SerializadorJson
 ```
 
-La función `escapar` protege `\`, `"` y `
-` para que el JSON generado sea siempre sintácticamente válido. En el Módulo 11 sustituirás esta función manual por Jackson (`com.fasterxml.jackson.databind.ObjectMapper`).
+La función `escapar` protege `\`, `"` y `\n` para que el JSON generado sea siempre sintácticamente válido. En el Módulo 11 sustituirás esta función manual por Jackson (`com.fasterxml.jackson.databind.ObjectMapper`).
 
 **Salida esperada:**
 ```text

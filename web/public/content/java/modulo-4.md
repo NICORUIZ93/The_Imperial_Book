@@ -309,47 +309,85 @@ Un método llama `optionalUsuario.get().getEmail()` sin verificar `isPresent()` 
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Genéricos y programación funcional en Java** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+Implementa un método genérico `static <T> Optional<T> primeroSeguro(List<T> lista)` que devuelva `Optional.empty()` si la lista es nula o está vacía, y pruébalo con una `List<String>` y una `List<Integer>`.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Genéricos y programación funcional en Java** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Mapa de la pregunta:** **TE DAN:** Un método utilitario para obtener el primer elemento de cualquier `List<T>`. **TE PIDEN:** Escribirlo con genéricos `<T>` y `Optional<T>` sin retornos `null`.
+- **Regla aplicada y por qué (teoría):** Los genéricos aportan seguridad de tipos en tiempo de compilación sin duplicar métodos por cada tipo.
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+import java.util.List;
+import java.util.Optional;
+
+public class GenericoPrimero {
+    static <T> Optional<T> primeroSeguro(List<T> lista) {
+        if (lista == null || lista.isEmpty()) return Optional.empty();
+        return Optional.of(lista.get(0));
+    }
+
+    public static void main(String[] args) {
+        System.out.println(primeroSeguro(List.of("CAF-001", "TAZ-002")).orElse("VACÍO"));
+        System.out.println(primeroSeguro(List.<Integer>of()).orElse(-1));
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac GenericoPrimero.java && java GenericoPrimero` y verifica `CAF-001` y `-1`.
 
 </details>
 
 #### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Genéricos y programación funcional en Java** y corrígelo con una validación explícita.
+Combina dos `Predicate<String>` (`noVacio` y `esSku`) usando `.and(...)` para filtrar una lista de códigos sin escribir `if` manuales.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Genéricos y programación funcional en Java** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Mapa de la pregunta:** **TE DAN:** Una lista de códigos `List.of("CAF-001", "", "X", "TAZ-002")`. **TE PIDEN:** Componer dos predicados funcionales con `.and(...)`.
+- **Regla aplicada y por qué (teoría):** `Predicate<T>` permite componer reglas pequeñas (`and`, `or`, `negate`) manteniendo cada regla fácil de probar por separado.
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+import java.util.List;
+import java.util.function.Predicate;
+
+public class FiltroSkuFuncional {
+    public static void main(String[] args) {
+        Predicate<String> noVacio = s -> s != null && !s.isBlank();
+        Predicate<String> tieneGuion = s -> s.contains("-");
+        Predicate<String> valido = noVacio.and(tieneGuion);
+
+        List<String> codigos = List.of("CAF-001", "", "SIN_GUION", "TAZ-002");
+        codigos.stream().filter(valido).forEach(System.out::println);
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac FiltroSkuFuncional.java && java FiltroSkuFuncional` y confirma que imprime `CAF-001` y `TAZ-002`.
 
 </details>
 
 #### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Genéricos y programación funcional en Java** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+Usa `Function<Long, Long>` y `.andThen(...)` para encadenar un descuento del 10 % seguido de un cargo fijo de envío de `500L` centavos sobre `10000L`.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Genéricos y programación funcional en Java** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Mapa de la pregunta:** **TE DAN:** Un monto base de `10000L` centavos. **TE PIDEN:** Componer dos transformaciones `Function<Long, Long>` en orden explícito con `andThen`.
+- **Regla aplicada y por qué (teoría):** `f.andThen(g)` aplica primero `f` y luego `g` sobre el resultado, haciendo explícito el flujo de transformación.
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+import java.util.function.Function;
+
+public class PipelinePrecio {
+    public static void main(String[] args) {
+        Function<Long, Long> descuento10 = total -> total - (total * 10) / 100;
+        Function<Long, Long> sumarEnvio = total -> total + 500L;
+        Function<Long, Long> pipeline = descuento10.andThen(sumarEnvio);
+
+        System.out.println("Total final: " + pipeline.apply(10000L));
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac PipelinePrecio.java && java PipelinePrecio` y verifica `Total final: 9500`.
 
 </details>
 

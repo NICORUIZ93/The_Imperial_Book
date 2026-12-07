@@ -337,7 +337,7 @@ class _ResumenCarritoLocalState extends State<ResumenCarritoLocal> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         SelectorCantidad(alCambiar: (n) => setState(() => _unidades = n)),
-        Text('Total: $$total', style: Theme.of(context).textTheme.titleMedium),
+        Text('Total: \$$total', style: Theme.of(context).textTheme.titleMedium),
       ],
     );
   }
@@ -398,11 +398,11 @@ Reproduce el ejemplo principal de **Estado local e interacción: StatefulWidget,
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Estado local e interacción: StatefulWidget, setState y formularios** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En interfaces reactivas modernas, el flujo de datos unidireccional actualiza el DOM solo cuando cambia el estado (signals/hooks/observables), evitando mutaciones directas y fugas de memoria al cancelar suscripciones en el desmontaje.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
+- **Regla aplicada y por qué (teoría):** En Flutter, el flujo de datos unidireccional eleva el estado compartido al ancestro común y pasa callbacks (`ValueChanged<int>`) hacia los hijos, llamando a `setState()` solo en el widget que posee ese estado y liberando controladores en `dispose()`.
+- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de `aurora_app`.
+2. Ejecuta `flutter analyze` y valida que termina con código de salida `0`.
 3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Comprueba en el navegador o test de componente que el estado inicial, las transiciones y la limpieza de efectos funcionen sin errores.
+- **Comprobación:** Ejecuta `flutter test` (`testWidgets`) comprobando el estado inicial, la interacción con botones (`tester.tap`) y la limpieza en `dispose()`.
 
 </details>
 

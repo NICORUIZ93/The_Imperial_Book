@@ -58,11 +58,28 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Prepara las dependencias y `pubspec.yaml`** (ejecuta en la raíz de `aurora_app`):
 
 ```bash
 flutter pub add intl
+flutter pub add flutter_localizations --sdk=flutter
 mkdir -p lib/l10n
+```
+
+Asegúrate de activar `generate: true` bajo la sección `flutter:` en `pubspec.yaml`:
+
+```yaml
+flutter:
+  uses-material-design: true
+  generate: true
+```
+
+Crea también `l10n.yaml` en la raíz de `aurora_app` indicando que el archivo plantilla es `app_es.arb`:
+
+```yaml
+arb-dir: lib/l10n
+template-arb-file: app_es.arb
+output-localization-file: app_localizations.dart
 ```
 
 **Paso 2 — Escribe `lib/l10n/app_es.arb`** dentro de `~/labs/flutter/aurora-app`:
@@ -249,6 +266,7 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   exclude:
+    - "build/**"
     - "**/*.g.dart"
     - "**/*.freezed.dart"
   language:

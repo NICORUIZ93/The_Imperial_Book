@@ -63,8 +63,8 @@ flowchart LR
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-flutter pub add sqflite path
-mkdir -p aurora_app/lib/data
+cd aurora_app && flutter pub add shared_preferences
+mkdir -p lib/data
 ```
 
 **Paso 2 — Escribe `aurora_app/lib/data/preferencias_repo.dart`** dentro de `~/labs/flutter/aurora-app`:
@@ -85,7 +85,7 @@ class PreferenciasRepo {
 Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
-cd aurora_app && flutter pub add shared_preferences && flutter analyze
+cd aurora_app && flutter analyze
 ```
 
 Encapsular `_kTemaOscuro` dentro de `PreferenciasRepo` hace imposible equivocarse escribiendo el nombre de la clave desde dos pantallas distintas.
@@ -149,7 +149,8 @@ flowchart LR
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-mkdir -p aurora_app/lib/data
+cd aurora_app && flutter pub add sqflite path
+mkdir -p lib/data
 ```
 
 **Paso 2 — Escribe `aurora_app/lib/data/aurora_local_db.dart`** dentro de `~/labs/flutter/aurora-app`:
@@ -194,7 +195,7 @@ class AuroraLocalDb {
 Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
-cd aurora_app && flutter pub add sqflite path && flutter analyze
+cd aurora_app && flutter analyze
 ```
 
 Un usuario nuevo recibe directamente las tablas de versión 2 en `onCreate`, mientras un usuario que venía de versión 1 ejecuta `ALTER TABLE` en `onUpgrade` sin perder ningún dato.
@@ -259,7 +260,8 @@ flowchart LR
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-mkdir -p aurora_app/lib/data
+cd aurora_app && flutter pub add sqflite path
+mkdir -p lib/data
 ```
 
 **Paso 2 — Escribe `aurora_app/lib/data/sincronizador_offline.dart`** dentro de `~/labs/flutter/aurora-app`:
@@ -350,11 +352,11 @@ Reproduce el ejemplo principal de **Persistencia local y arquitectura offline-fi
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Persistencia local y arquitectura offline-first con SQLite** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En bases de datos relacionales, las consultas declarativas filtran primero (`WHERE`) antes de agrupar (`GROUP BY`) o proyectar; los índices B-Tree reducen búsquedas de \(O(n)\) a \(O(\log n)\) y las transacciones ACID garantizan atomicidad y aislamiento ante concurrencia.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Valida el plan de ejecución (`EXPLAIN ANALYZE`), el conteo de filas devueltas y que las restricciones `PK`/`FK` se mantengan íntegras.
+- **Regla aplicada y por qué (teoría):** En persistencia móvil offline-first, SQLite almacena el caché local con migraciones incrementales (`onUpgrade`) y una cola de mutaciones pendientes con `Idempotency-Key`, borrando cada ítem solo tras confirmar `2xx` del servidor.
+- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de `aurora_app`.
+2. Ejecuta `flutter analyze` y valida que termina con código de salida `0`.
+3. Simula un fallo de red en `SincronizadorOffline` y comprueba que la cola conserva el orden sin perder elementos.
+- **Comprobación:** Ejecuta `flutter test` verificando que `SincronizadorOffline` sincroniza en orden ante éxito y detiene el drenaje sin borrar ante error de red.
 
 </details>
 

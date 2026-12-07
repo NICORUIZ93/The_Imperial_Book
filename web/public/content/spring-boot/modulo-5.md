@@ -72,7 +72,7 @@ package com.aurora.api.web;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -159,7 +159,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Añade las dependencias de test** en `build.gradle.kts` (`testImplementation("org.springframework.boot:spring-boot-starter-jdbc-test")`, `testImplementation("org.springframework.boot:spring-boot-testcontainers")`, `testImplementation("org.testcontainers:testcontainers-postgresql")`, `testImplementation("org.testcontainers:testcontainers-junit-jupiter")`) y crea la carpeta:
 
 ```bash
 mkdir -p src/test/java/com/aurora/api/catalogo
@@ -172,8 +172,8 @@ package com.aurora.api.catalogo;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.boot.jdbc.test.autoconfigure.JdbcTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Import;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -235,7 +235,7 @@ ProductoPostgresIT > aplicaFlywayYDescuentaStockConSeguridad() PASSED
 #### Objetivos
 Al terminar este tema sabrás:
 - elegir cuándo usar `@SpringBootTest(webEnvironment = RANDOM_PORT)` frente a slice tests
-- invocar endpoints reales con `TestRestTemplate` o `RestClient` sobre el puerto aleatorio asignado
+- invocar endpoints reales con `RestTestClient` o `RestClient` sobre el puerto aleatorio asignado
 - mantener el contexto de pruebas reutilizable evitando ensuciarlo con `@DirtiesContext` innecesarios
 
 **Problema real:** Un equipo abusa de `@DirtiesContext` en cada prueba, obligando a Spring a reiniciar toda la aplicación 50 veces y multiplicando por 10 el tiempo de CI.
@@ -278,21 +278,22 @@ package com.aurora.api;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.http.HttpStatus;
-import static org.junit.jupiter.api.Assertions.*;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
 class AuroraApiIT {
     @Autowired
-    TestRestTemplate http;
+    RestTestClient http;
 
     @Test
     void healthResponde200EnServidorReal() {
-        var resp = http.getForEntity("/api/health", String.class);
-        assertEquals(HttpStatus.OK, resp.getStatusCode());
-        assertTrue(resp.getBody() != null && resp.getBody().contains("aurora-api"));
+        http.get().uri("/actuator/health")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody().jsonPath("$.status").isEqualTo("UP");
     }
 }
 ```
@@ -303,7 +304,7 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 ./gradlew test --tests com.aurora.api.AuroraApiIT
 ```
 
-`TestRestTemplate` apunta automáticamente al puerto aleatorio donde levantó Tomcat, confirmando que todo el ensamblado real de `aurora-api` responde `200 OK`.
+`RestTestClient` apunta automáticamente al puerto aleatorio donde levantó Tomcat, confirmando que todo el ensamblado real de `aurora-api` responde `200 OK` con `{"status":"UP"}`.
 
 **Salida esperada:**
 ```text

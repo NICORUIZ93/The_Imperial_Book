@@ -60,7 +60,13 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Agrega Jakarta Persistence API en `build.gradle.kts`** dentro de `dependencies {}`:
+
+```kotlin
+implementation("jakarta.persistence:jakarta.persistence-api:3.1.0")
+```
+
+Y crea la carpeta del paquete JPA:
 
 ```bash
 mkdir -p src/main/java/com/aurora/jpa
@@ -163,7 +169,13 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Agrega Jakarta Persistence API en `build.gradle.kts`** dentro de `dependencies {}`:
+
+```kotlin
+implementation("jakarta.persistence:jakarta.persistence-api:3.1.0")
+```
+
+Y crea la carpeta del paquete JPA:
 
 ```bash
 mkdir -p src/main/java/com/aurora/jpa
@@ -269,7 +281,13 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Agrega Jakarta Persistence API en `build.gradle.kts`** dentro de `dependencies {}`:
+
+```kotlin
+implementation("jakarta.persistence:jakarta.persistence-api:3.1.0")
+```
+
+Y crea la carpeta del paquete JPA:
 
 ```bash
 mkdir -p src/main/java/com/aurora/jpa

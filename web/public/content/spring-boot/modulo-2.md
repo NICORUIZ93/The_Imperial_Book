@@ -169,24 +169,14 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Asegúrate de tener `AuroraApiApplication` corriendo** (`./gradlew bootRun`) con el `ProductoController.java` del Tema 1:
 
-```bash
-mkdir -p src/main/java/com/aurora/api/web
-```
-
-**Paso 2 — Escribe `src/main/java/com/aurora/api/web/ProductoController.java`** dentro de `~/labs/spring-boot/aurora-api`:
+**Paso 2 — Envía un JSON inválido** desde otra terminal para comprobar que `@Valid` rechaza campos vacíos y precios negativos:
 
 ```bash
 curl -i -X POST http://localhost:8080/api/productos \
   -H "Content-Type: application/json" \
   -d '{"sku":"","nombre":"Café","precioCentavos":-10}'
-```
-
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"","nombre":"Café","precioCentavos":-10}'
 ```
 
 Spring intercepta la petición antes de entrar a `crear(...)` y responde `400 Bad Request` automáticamente.

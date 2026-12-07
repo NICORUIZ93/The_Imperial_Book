@@ -321,11 +321,11 @@ Reproduce el ejemplo principal de **Spring Security II: OAuth2/OIDC, @PreAuthori
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Kubernetes reconcilia el estado deseado mediante controladores declarativos: los `Deployment` gestionan réplicas, los `Service` desacoplan IPs efímeras vía DNS/selectores, y las sondas `readiness`/`liveness` evitan enviar tráfico a pods no listos.
+- **Regla aplicada y por qué (teoría):** Prevenir BOLA/IDOR exige comprobar propiedad del recurso (`@PreAuthorize` / consulta filtrada por `authentication.name`), validar audiencia (`aud`) en tokens OAuth2/OIDC y no almacenar secretos en código ni en Git.
 - **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Comprueba el estado con `kubectl get/describe`, eventos del pod y respuesta del endpoint a través del `Service`.
+2. Ejecuta `./gradlew compileJava` y valida que termina con código de salida `0`.
+3. Prueba `PedidoAutorizacionService` con un usuario dueño y con otro usuario distinto.
+- **Comprobación:** Verifica en pruebas automatizadas que el dueño recibe `200 OK` y cualquier otro usuario recibe `403 Forbidden`.
 
 </details>
 
@@ -336,11 +336,11 @@ Provoca de forma controlada un caso de error o entrada límite relacionado con *
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Kubernetes reconcilia el estado deseado mediante controladores declarativos: los `Deployment` gestionan réplicas, los `Service` desacoplan IPs efímeras vía DNS/selectores, y las sondas `readiness`/`liveness` evitan enviar tráfico a pods no listos.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Comprueba el estado con `kubectl get/describe`, eventos del pod y respuesta del endpoint a través del `Service`.
+- **Regla aplicada y por qué (teoría):** Un Resource Server OAuth2/OIDC debe validar firma JWKS, emisor (`iss`), expiración (`exp`) y audiencia (`aud`) para rechazar tokens emitidos para otras aplicaciones.
+- **Paso 1 · Desarrollo paso a paso:** 1. Crea un `Jwt` de prueba con audiencia distinta a `"aurora-api"` y pásalo por `ValidadorAudienciaJwt`.
+2. Comprueba que devuelve `OAuth2TokenValidatorResult.failure(...)` con error `invalid_token`.
+3. Re-ejecuta con audiencia `"aurora-api"` para confirmar validación exitosa.
+- **Comprobación:** Verifica que el token rechazado nunca llega al controlador y devuelve `401 Unauthorized`.
 
 </details>
 
@@ -351,11 +351,11 @@ Automatiza la comprobación del ejemplo principal de **Spring Security II: OAuth
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Kubernetes reconcilia el estado deseado mediante controladores declarativos: los `Deployment` gestionan réplicas, los `Service` desacoplan IPs efímeras vía DNS/selectores, y las sondas `readiness`/`liveness` evitan enviar tráfico a pods no listos.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+- **Regla aplicada y por qué (teoría):** Las pruebas de seguridad con `@WithMockUser` o `.with(jwt())` automatizan la detección de regresiones en reglas `@PreAuthorize` y `SecurityFilterChain`.
+- **Paso 1 · Desarrollo paso a paso:** 1. Define un test donde `user-1` intenta consultar un pedido cuyo `duenoId` es `user-2`.
+2. Verifica que se lanza `AccessDeniedException` (o HTTP `403`).
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Comprueba el estado con `kubectl get/describe`, eventos del pod y respuesta del endpoint a través del `Service`.
+- **Comprobación:** Ejecuta `./gradlew test` verificando que las pruebas de autorización pasan de forma determinista.
 
 </details>
 

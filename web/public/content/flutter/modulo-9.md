@@ -286,7 +286,7 @@ class MiniaturaOptimizada extends StatelessWidget {
         height: 64,
         cacheWidth: px,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => const ColoredBox(
+        errorBuilder: (_, _, _) => const ColoredBox(
           color: Color(0xFFE2E8F0),
           child: SizedBox(width: 64, height: 64, child: Icon(Icons.image_not_supported)),
         ),

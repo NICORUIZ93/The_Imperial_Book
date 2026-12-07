@@ -60,7 +60,13 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Agrega el driver H2 en `build.gradle.kts`** dentro de `dependencies {}`:
+
+```kotlin
+implementation("com.h2database:h2:2.3.232")
+```
+
+Y crea la carpeta del paquete JDBC:
 
 ```bash
 mkdir -p src/main/java/com/aurora/jdbc
@@ -100,7 +106,7 @@ public class DemoJdbc {
 Ejecuta en tu terminal dentro de `~/labs/java/tienda-aurora`:
 
 ```bash
-gradle run -q
+gradle run -q -PmainClass=com.aurora.jdbc.DemoJdbc
 ```
 
 El parámetro `ataque` se trata como texto literal `' OR '1'='1`, no coincide con `"CAF-001"`, y `rs.next()` devuelve `false` demostrando la inmunidad ante SQL Injection.
@@ -160,7 +166,13 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Agrega el driver H2 en `build.gradle.kts`** dentro de `dependencies {}`:
+
+```kotlin
+implementation("com.h2database:h2:2.3.232")
+```
+
+Y crea la carpeta del paquete JDBC:
 
 ```bash
 mkdir -p src/main/java/com/aurora/jdbc
@@ -260,7 +272,13 @@ flowchart TD
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Agrega el driver H2 en `build.gradle.kts`** dentro de `dependencies {}`:
+
+```kotlin
+implementation("com.h2database:h2:2.3.232")
+```
+
+Y crea la carpeta del paquete JDBC:
 
 ```bash
 mkdir -p src/main/java/com/aurora/jdbc

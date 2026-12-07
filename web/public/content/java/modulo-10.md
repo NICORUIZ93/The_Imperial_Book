@@ -249,7 +249,7 @@ import java.util.regex.Pattern;
 
 public class ValidadorRegex {
     private static final Pattern SKU_PATTERN =
-        Pattern.compile("^(?<prefijo>[A-Z]{3})-(?<numero>\d{3,5})$");
+        Pattern.compile("^(?<prefijo>[A-Z]{3})-(?<numero>\\d{3,5})$");
 
     static void inspeccionar(String candidato) {
         Matcher m = SKU_PATTERN.matcher(candidato);
@@ -284,7 +284,7 @@ Inválido -> caf-42
 **Trampa común:** Olvidar llamar a `m.matches()` o `m.find()` antes de invocar `m.group(...)`: lanza `IllegalStateException: No match found`.
 
 **Si algo falla:**
-- **`illegal escape character` al escribir `\d`:** Dentro de cadenas Java la barra invertida se escribe doble (`"\\d"`), salvo dentro de una clase compilada correctamente como en nuestro código.
+- **`illegal escape character` al escribir `\d`:** Dentro de cadenas Java la barra invertida se escribe doble (`"\\d"`), tal como en nuestro patrón `SKU_PATTERN`.
 
 #### Ejercicio verificable 3
 ¿Por qué conviene declarar un `Pattern` como `static final` en lugar de llamar a `String.matches(regex)` dentro de un bucle?

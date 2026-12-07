@@ -329,11 +329,11 @@ Reproduce el ejemplo principal de **Programación reactiva con Spring WebFlux, M
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
+- **Regla aplicada y por qué (teoría):** La programación reactiva con WebFlux y Reactor exige encadenar `Mono`/`Flux` de forma no bloqueante, evitando `.block()` y drivers JDBC síncronos dentro del event loop de Netty.
 - **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+2. Ejecuta `./gradlew test --tests com.aurora.api.reactivo.CotizadorReactivoTest` y valida que termina con código de salida `0`.
+3. Modifica el timeout o el valor de respaldo y comprueba cómo cambia el resultado observado.
+- **Comprobación:** Verifica con `StepVerifier` que el `Mono` emite el valor esperado y completa con `.verifyComplete()`.
 
 </details>
 
@@ -344,11 +344,11 @@ Provoca de forma controlada un caso de error o entrada límite relacionado con *
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Regla aplicada y por qué (teoría):** Toda secuencia reactiva debe manejar errores con `.onErrorResume(...)` o `.timeout(...)` antes de que rompan la suscripción aguas arriba.
+- **Paso 1 · Desarrollo paso a paso:** 1. Simula un `Mono.error(...)` o un retraso mayor al timeout configurado.
+2. Verifica que `.onErrorResume(...)` entrega el valor de respaldo sin bloquear hilos.
+3. Re-ejecuta con `StepVerifier.withVirtualTime(...)` para confirmar comportamiento determinista.
+- **Comprobación:** Ejecuta la suite de pruebas reactivas y confirma que termina en milisegundos sin `Thread.sleep`.
 
 </details>
 
@@ -359,11 +359,11 @@ Automatiza la comprobación del ejemplo principal de **Programación reactiva co
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Programación reactiva con Spring WebFlux, Mono, Flux y R2DBC** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
+- **Regla aplicada y por qué (teoría):** Las pruebas reactivas usan `StepVerifier` y terminan siempre con `.verifyComplete()` o `.verifyError(...)` para garantizar la suscripción real.
+- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida (`Flux` o `Mono`) y su secuencia exacta esperada.
+2. Escribe aserciones `expectNext(...)` y `verifyComplete()` en JUnit.
 3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Comprobación:** Ejecuta `./gradlew test` verificando que el test reactivo falle si cambias el valor esperado.
 
 </details>
 

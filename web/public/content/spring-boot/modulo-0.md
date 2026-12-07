@@ -90,12 +90,14 @@ java --version && docker --version
 
 ```bash
 mkdir -p ~/labs/spring-boot/aurora-api && cd ~/labs/spring-boot/aurora-api
-curl -s https://start.spring.io/starter.zip \
-  -d type=gradle-project-kotlin -d language=java -d javaVersion=21 \
+curl -sSf https://start.spring.io/starter.zip \
+  -d type=gradle-project-kotlin -d language=java -d javaVersion=25 \
   -d groupId=com.aurora -d artifactId=aurora-api -d packageName=com.aurora.api \
   -d dependencies=web,validation,actuator -o aurora-api.zip
 unzip -q -o aurora-api.zip && rm aurora-api.zip
 ```
+
+> **Nota sobre versión de Java:** Si instalaste **JDK 27** (por ejemplo `brew install openjdk` en macOS) en lugar de JDK 25, pasa `-d javaVersion=27` en el `curl` anterior (o cambia `JavaLanguageVersion.of(25)` a `27` en `build.gradle.kts`) para que Gradle use tu JDK local sin intentar descargar otro.
 
 **Paso 2 — Escribe `build.gradle.kts`** dentro de `~/labs/spring-boot/aurora-api`:
 
@@ -115,7 +117,7 @@ Con este único paso ya tienes `gradlew` y `build.gradle.kts` creados de verdad 
 
 **Salida esperada:**
 ```text
-Gradle 8.x (JVM: 21...)
+Gradle 9.x (JVM: 25... / 27...)
 ```
 
 > **Trampa común:** Cambiar de carpeta en módulos siguientes olvidando dónde está `gradlew`: quédate siempre dentro de `~/labs/spring-boot/aurora-api`.
@@ -312,7 +314,7 @@ Tu predicción es válida si especifica el estado inicial, la transformación ap
 </details>
 
 #### Detecta el error
-Una entidad JPA carga una relación `@OneToMany` en un bucle fuera de transacción y falla con `LazyInitializationException` o dispara consultas N+1. ¿Cómo lo resuelves con `JOIN FETCH` o DTO?
+Creas `HolaController.java` dentro de `src/main/java/com/controladores/HolaController.java` (fuera de `com.aurora.api`) y al visitar `/api/hola` recibes `404 Not Found`. ¿Por qué ocurre y dónde debe ubicarse el archivo?
 
 #### Procedimiento recomendado antes de programar (Qué es un servidor web y tu primera API con Spring Boot desde cero)
 

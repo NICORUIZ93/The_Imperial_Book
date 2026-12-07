@@ -96,7 +96,7 @@ class TarjetaProducto extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text('$${(precioCentavos / 100).toStringAsFixed(2)}',
+            Text('\$${(precioCentavos / 100).toStringAsFixed(2)}',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
           ],
         ),

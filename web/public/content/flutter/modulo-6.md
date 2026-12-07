@@ -63,8 +63,8 @@ flowchart LR
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-flutter pub add dio
-mkdir -p aurora_app/lib/data
+cd aurora_app && flutter pub add dio
+mkdir -p lib/data
 ```
 
 **Paso 2 — Escribe `aurora_app/lib/data/dio_client.dart`** dentro de `~/labs/flutter/aurora-app`:
@@ -86,7 +86,7 @@ Dio crearDioAurora({String baseUrl = 'http://localhost:8080'}) {
 Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
-cd aurora_app && flutter pub add dio && flutter analyze
+cd aurora_app && flutter analyze
 ```
 
 Centralizar `crearDioAurora` permite inyectarlo mediante un `Provider<Dio>` en Riverpod y sustituirlo por un adaptador simulado en tests.

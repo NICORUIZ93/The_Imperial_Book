@@ -63,7 +63,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Añade Spring Security y Resource Server** en `build.gradle.kts` (`implementation("org.springframework.boot:spring-boot-starter-security")`, `implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")`, `testImplementation("org.springframework.boot:spring-boot-starter-security-test")`) y crea la carpeta:
 
 ```bash
 mkdir -p src/main/java/com/aurora/api/security
@@ -92,7 +92,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable()) // solo válido porque esta API es 100 % stateless con Bearer token
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                .requestMatchers(HttpMethod.GET, "/actuator/health", "/api/hola").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
@@ -113,7 +113,7 @@ Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
 ./gradlew compileJava
 ```
 
-Nota el orden: primero `/api/health` público, luego `/api/admin/**` restringido a `ADMIN`, y finalmente `.anyRequest().authenticated()` cerrando todo lo demás.
+Nota el orden: primero `/actuator/health` y `/api/hola` públicos, luego `/api/admin/**` restringido a `ADMIN`, y finalmente `.anyRequest().authenticated()` cerrando todo lo demás. (Si corres los tests de módulos anteriores ahora, añade `@WithMockUser` en `@WebMvcTest` para autenticar las peticiones de prueba.)
 
 **Salida esperada:**
 ```text
@@ -264,7 +264,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Añade Spring Security y Resource Server** en `build.gradle.kts` (`implementation("org.springframework.boot:spring-boot-starter-security")`, `implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")`, `testImplementation("org.springframework.boot:spring-boot-starter-security-test")`) y crea la carpeta:
 
 ```bash
 mkdir -p src/main/java/com/aurora/api/security

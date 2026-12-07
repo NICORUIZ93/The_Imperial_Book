@@ -208,7 +208,7 @@ void main() {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
+Ejecuta en tu terminal dentro de la raíz de `aurora_app` (si conservas el `test/widget_test.dart` inicial generado por `flutter create` que referencia a `MyApp`, elimínalo o actualízalo a `AuroraApp`):
 
 ```bash
 flutter test test/aurora_app_smoke_test.dart
@@ -346,11 +346,11 @@ Reproduce el ejemplo principal de **Proyecto final integrador: app aurora-app co
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En bases de datos relacionales, las consultas declarativas filtran primero (`WHERE`) antes de agrupar (`GROUP BY`) o proyectar; los índices B-Tree reducen búsquedas de \(O(n)\) a \(O(\log n)\) y las transacciones ACID garantizan atomicidad y aislamiento ante concurrencia.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Valida el plan de ejecución (`EXPLAIN ANALYZE`), el conteo de filas devueltas y que las restricciones `PK`/`FK` se mantengan íntegras.
+- **Regla aplicada y por qué (teoría):** En Flutter, la arquitectura limpia conecta el *Composition Root* (`main.dart`) con `ProviderScope`, tema Material 3, enrutamiento declarativo y repositorios offline-first (SQLite + Dio) sin bloquear el arranque antes de `runApp`.
+- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de `aurora_app`.
+2. Ejecuta `flutter analyze && flutter test` y valida que termina con código de salida `0`.
+3. Modifica el escalado de texto o un estado de red y comprueba cómo responde la UI sin overflows.
+- **Comprobación:** Ejecuta `flutter test` comprobando el arranque de `AuroraApp`, la tolerancia a `TextScaler.linear(1.5)` y cero excepciones en `tester.takeException()`.
 
 </details>
 

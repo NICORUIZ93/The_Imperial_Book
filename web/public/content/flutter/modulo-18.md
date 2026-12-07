@@ -164,7 +164,6 @@ mkdir -p lib/core
 **Paso 2 — Escribe `lib/core/observabilidad_errores.dart`** dentro de `~/labs/flutter/aurora-app`:
 
 ```dart
-import 'dart:ui';
 import 'package:flutter/foundation.dart';
 
 typedef ReportadorError = void Function(Object error, StackTrace stack);

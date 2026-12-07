@@ -338,47 +338,107 @@ Mientras recorres una `List<Pedido>` con `for (Pedido p : pedidos)` llamas `pedi
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
-Reproduce el ejemplo principal de **Programación orientada a objetos: clases, records e interfaces** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso.
+Crea un `record Cliente(String id, String nombre)` con constructor compacto que rechace `id` o `nombre` en blanco (`isBlank()`) y verifica en `main` que dos instancias con los mismos datos son iguales con `.equals()`.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Reproduce el ejemplo principal de **Programación orientada a objetos: clases, records e interfaces** desde tu terminal en la carpeta viva del curso y verifica la salida real paso a paso. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Confirma tu ruta actual con `pwd` dentro de la carpeta viva del curso.
-2. Ejecuta el ejemplo base y valida que termina con código de salida `0`.
-3. Modifica un parámetro de entrada y comprueba cómo cambia el resultado observado.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Mapa de la pregunta:** **TE DAN:** Un DTO inmutable `Cliente(id, nombre)`. **TE PIDEN:** Validar invariantes en el constructor compacto y verificar igualdad por valor.
+- **Regla aplicada y por qué (teoría):** Los `record` generan automáticamente `equals`, `hashCode`, `toString` y getters inmutables; el constructor compacto valida antes de asignar campos.
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+record Cliente(String id, String nombre) {
+    Cliente {
+        if (id == null || id.isBlank()) throw new IllegalArgumentException("id requerido");
+        if (nombre == null || nombre.isBlank()) throw new IllegalArgumentException("nombre requerido");
+    }
+}
+
+public class PruebaCliente {
+    public static void main(String[] args) {
+        Cliente a = new Cliente("C-01", "Ana");
+        Cliente b = new Cliente("C-01", "Ana");
+        System.out.println("Iguales: " + a.equals(b) + " -> " + a);
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac PruebaCliente.java && java PruebaCliente` y confirma `Iguales: true -> Cliente[id=C-01, nombre=Ana]`.
 
 </details>
 
 #### Ejercicio 2 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Programación orientada a objetos: clases, records e interfaces** y corrígelo con una validación explícita.
+Define una clase `CuentaPuntos` con saldo privado (`int puntos`) que solo permita `acumular(int p)` y `canjear(int p)` validando que `p > 0` y que nunca quede saldo negativo.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Programación orientada a objetos: clases, records e interfaces** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
-2. Añade una comprobación clara antes de ejecutar la operación principal.
-3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Mapa de la pregunta:** **TE DAN:** Reglas de negocio para puntos de fidelidad. **TE PIDEN:** Encapsular el estado `puntos` impidiendo mutaciones inválidas desde fuera.
+- **Regla aplicada y por qué (teoría):** La encapsulación protege invariantes ocultando los campos `private` y exponiendo únicamente métodos de dominio con validaciones explícitas.
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+public class CuentaPuntos {
+    private int puntos;
+
+    public void acumular(int p) {
+        if (p <= 0) throw new IllegalArgumentException("Puntos positivos requeridos");
+        puntos += p;
+    }
+
+    public void canjear(int p) {
+        if (p <= 0 || p > puntos) throw new IllegalArgumentException("Saldo insuficiente");
+        puntos -= p;
+    }
+
+    public int saldo() { return puntos; }
+
+    public static void main(String[] args) {
+        CuentaPuntos c = new CuentaPuntos();
+        c.acumular(100);
+        c.canjear(40);
+        System.out.println("Saldo final: " + c.saldo());
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac CuentaPuntos.java && java CuentaPuntos` y verifica `Saldo final: 60`.
 
 </details>
 
 #### Ejercicio 3 (Nivel 3 · Aplicación)
-Automatiza la comprobación del ejemplo principal de **Programación orientada a objetos: clases, records e interfaces** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código.
+Implementa una nueva política `DescuentoTope(int pct, long topeCentavos)` que implemente `PoliticaDescuento` y verifique en `main` que un descuento del 50 % sobre `10000L` con tope `2000L` devuelve `8000L`.
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Automatiza la comprobación del ejemplo principal de **Programación orientada a objetos: clases, records e interfaces** (mediante prueba unitaria, consulta de verificación o script reproducible) para detectar regresiones al modificar el código. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** Git modela el historial como un DAG inmutable de *snapshots*: `merge` preserva la topología real de ramas, `rebase` reescribe commits sobre una nueva base lineal y `reset`/`revert` controlan si se altera historial local o compartido.
-- **Paso 1 · Desarrollo paso a paso:** 1. Define una entrada conocida y su salida exacta esperada.
-2. Escribe una aserción o comando de verificación que falle si el resultado diverge.
-3. Ejecútalo y confirma que pasa en verde tras tu implementación.
-- **Comprobación:** Revisa el grafo resultante con `git log --oneline --graph --decorate` y confirma `git status` limpio.
+- **Mapa de la pregunta:** **TE DAN:** La interfaz `PoliticaDescuento` de `DemoPolimorfismo.java`. **TE PIDEN:** Añadir una nueva implementación polimórfica sin modificar el código cliente.
+- **Regla aplicada y por qué (teoría):** Programar contra interfaces permite extender comportamiento agregando clases nuevas (Principio Abierto/Cerrado).
+- **Paso 1 · Desarrollo paso a paso:**
+```java
+interface PoliticaDescuento {
+    long aplicar(long subtotalCentavos);
+}
+
+class DescuentoConTope implements PoliticaDescuento {
+    private final int pct;
+    private final long topeCentavos;
+    DescuentoConTope(int pct, long topeCentavos) {
+        this.pct = pct;
+        this.topeCentavos = topeCentavos;
+    }
+    @Override
+    public long aplicar(long subtotalCentavos) {
+        long rebaja = Math.min((subtotalCentavos * pct) / 100, topeCentavos);
+        return subtotalCentavos - rebaja;
+    }
+}
+
+public class PruebaDescuentoTope {
+    public static void main(String[] args) {
+        PoliticaDescuento p = new DescuentoConTope(50, 2000L);
+        System.out.println("Total con tope: " + p.aplicar(10000L));
+    }
+}
+```
+- **Comprobación:** Ejecuta `javac PruebaDescuentoTope.java && java PruebaDescuentoTope` y confirma `Total con tope: 8000`.
 
 </details>
 

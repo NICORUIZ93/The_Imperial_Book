@@ -63,8 +63,8 @@ flowchart LR
 **Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
 
 ```bash
-flutter pub add go_router
-mkdir -p aurora_app/lib/router
+cd aurora_app && flutter pub add go_router
+mkdir -p lib/router
 ```
 
 **Paso 2 — Escribe `aurora_app/lib/router/app_router.dart`** dentro de `~/labs/flutter/aurora-app`:
@@ -107,7 +107,7 @@ final appRouter = GoRouter(
 Ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app`:
 
 ```bash
-cd aurora_app && flutter pub add go_router && flutter analyze
+cd aurora_app && flutter analyze
 ```
 
 Al anidar `:sku` como subruta de `/catalogo`, abrir `/catalogo/CAF-001` construye automáticamente el botón de regreso hacia `/catalogo` incluso si el usuario llegó desde un deep link.

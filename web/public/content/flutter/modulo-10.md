@@ -60,7 +60,7 @@ flowchart LR
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/aurora_app`):
 
 ```bash
 flutter pub add dev:mocktail
@@ -285,9 +285,10 @@ flowchart TD
 
 #### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal dentro de `~/labs/flutter/aurora-app/aurora_app`):
 
 ```bash
+flutter pub add dev:integration_test --sdk=flutter
 mkdir -p integration_test
 ```
 

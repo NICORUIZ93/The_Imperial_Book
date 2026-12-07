@@ -309,7 +309,7 @@ Tu predicción es válida si especifica el estado inicial, la transformación ap
 </details>
 
 #### Detecta el error
-Un método `@Transactional` captura la excepción `RuntimeException` con `try/catch` sin relanzarla ni marcar rollback, y los cambios parciales quedan guardados. Explica por qué.
+Un `@Service` declara `private String usuarioActual;` como campo de instancia y lo modifica en cada petición HTTP; bajo concurrencia, un cliente empieza a ver el nombre de otro cliente. ¿Por qué ocurre y cómo se corrige?
 
 #### Procedimiento recomendado antes de programar (Inversión de Control (IoC), beans y configuración con perfiles)
 
