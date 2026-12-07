@@ -263,6 +263,21 @@ Alguien edita manualmente un `Pod` en vivo en lugar de actualizar el manifiesto 
 - **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
 - **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
+#### Exponer Services NodePort y LoadBalancer en Minikube
+
+Con el driver `docker` en macOS/Windows/Linux, la IP interna del nodo (`minikube ip`) no siempre es directamente accesible desde el navegador del host. Minikube resuelve ambos tipos de Service así:
+
+```bash
+# 1. Para Service tipo NodePort: abre o imprime la URL accesible desde tu host
+minikube service aurora-api -n aurora --url
+
+# 2. Para Service tipo LoadBalancer (sin esto EXTERNAL-IP queda en <pending>)
+# Ejecuta en una terminal dedicada (pide sudo para enlazar puertos < 1024):
+minikube tunnel
+```
+
+> **Comprobación rápida:** tras lanzar `minikube tunnel`, ejecuta `kubectl get svc -n aurora` y verifica que `EXTERNAL-IP` cambie de `<pending>` a `127.0.0.1` (o la IP asignada por el túnel).
+
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)

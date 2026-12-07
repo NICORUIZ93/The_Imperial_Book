@@ -315,6 +315,20 @@ Un `Deployment` no define `readinessProbe` y recibe tráfico HTTP antes de que l
 - **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
 - **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
+#### Ciclo de vida y depuración básica en Minikube (de cero a productivo)
+
+Una vez iniciado el clúster con `minikube start --driver=docker`, domina los comandos esenciales de [minikube.sigs.k8s.io/docs](https://minikube.sigs.k8s.io/docs/) para operar y depurar sin perder tu trabajo:
+
+```bash
+minikube status                       # Ver estado de host, kubelet, apiserver y kubeconfig
+minikube kubectl -- get pods -A       # Usar el kubectl integrado si no instalaste uno global
+minikube dashboard                    # Abrir la interfaz web oficial de Kubernetes
+minikube logs --problems              # Ver únicamente errores recientes del clúster
+minikube ssh                          # Entrar por SSH al nodo de Minikube para inspeccionar
+minikube pause && minikube unpause    # Congelar el clúster sin perder Pods (ahorra CPU/RAM)
+minikube stop                         # Apagar conservando estado; `minikube delete` borra todo
+```
+
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)

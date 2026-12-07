@@ -280,6 +280,23 @@ Alguien edita manualmente un `Pod` en vivo en lugar de actualizar el manifiesto 
 - **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
 - **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
+#### Metrics Server y clúster Multi-Nodo en Minikube (HPA + Alta Disponibilidad)
+
+Un `HorizontalPodAutoscaler` (HPA) no puede escalar si no hay métricas de CPU/RAM. En Minikube se habilita con un solo comando, y además puedes simular un clúster **multi-nodo** para probar `PodDisruptionBudget` y tolerancia a fallos reales:
+
+```bash
+# 1. Habilitar métricas para `kubectl top` y HPA
+minikube addons enable metrics-server
+kubectl top nodes && kubectl top pods -A
+
+# 2. Crear un perfil multi-nodo (1 control-plane + 2 workers)
+minikube start --nodes 3 -p aurora-ha --driver=docker --cpus=2 --memory=2048
+kubectl get nodes -o wide
+
+# 3. Simular caída o drenado de un nodo worker y verificar que los Pods migran:
+kubectl drain aurora-ha-m02 --ignore-daemonsets --delete-emptydir-data
+```
+
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)

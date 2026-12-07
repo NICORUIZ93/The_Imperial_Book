@@ -309,6 +309,20 @@ Alguien edita manualmente un `Pod` en vivo en lugar de actualizar el manifiesto 
 - **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
 - **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
+#### StorageClass por defecto y `minikube mount` para persistencia local
+
+Minikube incluye el addon `storage-provisioner` activo por defecto, que provee la `StorageClass` llamada `standard` (`k8s.io/minikube-hostpath`) para aprovisionar dinámicamente cualquier `PersistentVolumeClaim`:
+
+```bash
+kubectl get storageclass                  # Confirma `standard (default)`
+minikube addons list | grep storage       # Verifica `storage-provisioner: enabled`
+
+# Para compartir una carpeta viva de tu host dentro del nodo Minikube:
+minikube mount ./datos-locales:/mnt/aurora-data
+```
+
+> **Trampa común:** si eliminas el clúster con `minikube delete`, los datos en `hostpath` desaparecen; para conservar datos entre recreaciones del clúster usa `minikube mount` o respaldos fuera del nodo.
+
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)

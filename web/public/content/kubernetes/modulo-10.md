@@ -289,6 +289,20 @@ Un contenedor no tiene `resources.limits.memory` y una fuga de memoria termina p
 - **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
 - **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
+#### CNI Calico / Cilium en Minikube para aplicar NetworkPolicies reales
+
+**Detalle crítico de producción local:** el plugin de red por defecto de Minikube (`bridge`) **ignora** los objetos `NetworkPolicy` (aunque `kubectl apply` responda `created`). Para probar políticas *Zero-Trust* reales en Minikube debes iniciar el perfil con un CNI compatible:
+
+```bash
+# Iniciar un perfil dedicado con Calico (o --cni=cilium)
+minikube start -p aurora-sec --driver=docker --cni=calico
+
+# Verificar que los Pods de Calico están sanos en kube-system:
+kubectl get pods -n kube-system -l k8s-app=calico-node
+```
+
+> **Comprobación:** tras aplicar una `NetworkPolicy` `default-deny`, un `curl` desde un Pod sin etiqueta autorizada debe fallar por *timeout* cuando Calico está activo (mientras que con el CNI por defecto seguiría respondiendo `200 OK`).
+
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)

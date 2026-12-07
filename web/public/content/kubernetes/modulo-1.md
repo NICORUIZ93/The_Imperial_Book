@@ -276,6 +276,25 @@ Un contenedor no tiene `resources.limits.memory` y una fuga de memoria termina p
 - **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
 - **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
+#### Imágenes locales en Minikube para Deployments (sin subir a Docker Hub)
+
+Cuando pruebas un `Deployment` propio en Minikube y ves `ErrImagePull` / `ImagePullBackOff`, es porque el demonio Docker dentro de Minikube está aislado del Docker de tu máquina. La documentación oficial ofrece tres formas limpias de resolverlo:
+
+```bash
+# Opción 1 (recomendada): construir directo dentro del nodo Minikube
+minikube image build -t aurora-api:v1 .
+
+# Opción 2: cargar una imagen ya construida localmente
+docker build -t aurora-api:v1 .
+minikube image load aurora-api:v1
+
+# Opción 3: apuntar tu terminal al Docker daemon interno de Minikube
+eval $(minikube docker-env)
+docker build -t aurora-api:v1 .
+```
+
+> **Regla clave en el YAML:** usa `imagePullPolicy: IfNotPresent` (o `Never`) y un tag explícito (`:v1`, nunca `:latest`) para que kubelet use la imagen cargada localmente sin intentar descargarla de Internet.
+
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)

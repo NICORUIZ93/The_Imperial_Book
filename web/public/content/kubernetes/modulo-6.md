@@ -284,6 +284,24 @@ Un `Deployment` no define `readinessProbe` y recibe tráfico HTTP antes de que l
 - **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
 - **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
+#### Habilitar y probar NGINX Ingress Controller en Minikube
+
+Para que tus manifiestos `Ingress` funcionen localmente en Minikube sin instalar Helm manualmente, habilita el addon oficial de NGINX Ingress:
+
+```bash
+minikube addons enable ingress
+kubectl get pods -n ingress-nginx         # Espera a que el controller esté Running (1/1)
+
+# Con driver Docker en macOS/Linux, abre el túnel para llegar por puerto 80/443:
+minikube tunnel
+```
+
+Prueba el enrutamiento por dominio virtual sin editar `/etc/hosts` usando `curl --resolve`:
+
+```bash
+curl -i --resolve tienda.local:80:127.0.0.1 http://tienda.local/
+```
+
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)

@@ -256,6 +256,21 @@ Alguien edita manualmente un `Pod` en vivo en lugar de actualizar el manifiesto 
 - **Paso 2 — Construye e instrumenta en incrementos pequeños:** Implementa una pieza verificable a la vez y valida su salida real (test unitario, consola o petición HTTP) antes de añadir la siguiente.
 - **Paso 3 — Contrasta con la solución paso a paso:** Si tu salida difiere, revisa el caso de prueba mínimo que falla y compara línea a línea con la solución desplegable.
 
+#### Despliegue integrador en Minikube Multi-Nodo con perfiles
+
+Para validar el proyecto completo en tu equipo o en tu placa ARM64 (como la Orange Pi con `minikube`), levanta un perfil aislado que combine **multi-nodo + Calico + Ingress + Metrics Server**:
+
+```bash
+minikube start -p aurora-prod --driver=docker --nodes=2 --cni=calico --cpus=2 --memory=2048
+minikube addons enable ingress -p aurora-prod
+minikube addons enable metrics-server -p aurora-prod
+minikube profile aurora-prod
+
+# Desplegar manifiestos del proyecto y abrir túnel
+kubectl apply -f infra/k8s/
+minikube tunnel -p aurora-prod
+```
+
 ## Ejercicios propuestos (con solución paso a paso)
 
 #### Ejercicio 1 (Nivel 1 · Básico)
