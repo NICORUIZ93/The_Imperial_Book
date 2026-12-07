@@ -9,12 +9,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
+     "title": "Diagnóstico inicial de prerrequisitos (10 preguntas)",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
+      "fragment": "tema-1-diagnostico-inicial-de-prerrequisitos-10-preguntas"
      },
      "sources": [],
      "courseSources": []
@@ -28,12 +28,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Imperfecciones del Op-Amp real: Offset, Bias, GBWP y Slew Rate",
+     "title": "Límites DC (Offset y Bias) y límites AC (GBWP y Slew Rate) · Desarrollo · 45 min",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-imperfecciones-del-op-amp-real-offset-bias-gbwp-y-slew-rate"
+      "fragment": "tema-1-limites-dc-offset-y-bias-y-limites-ac-gbwp-y-slew-rate-desarrollo-45-min"
      },
      "sources": [],
      "courseSources": []
@@ -47,12 +47,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Amplificadores multietapa y espejos de corriente · Aplicación · 2,5 h",
+     "title": "Cascadas, espejos de corriente y par diferencial · Desarrollo · 45 min",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-amplificadores-multietapa-y-espejos-de-corriente-aplicacion-2-5-h"
+      "fragment": "tema-1-cascadas-espejos-de-corriente-y-par-diferencial-desarrollo-45-min"
      },
      "sources": [],
      "courseSources": []
@@ -66,12 +66,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Respuesta en frecuencia de amplificadores BJT y MOSFET · Aplicación · 2,5 h",
+     "title": "Baja frecuencia, efecto Miller y polo dominante de alta frecuencia · Desarrollo · 45 min",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-respuesta-en-frecuencia-de-amplificadores-bjt-y-mosfet-aplicacion-2-5-h"
+      "fragment": "tema-1-baja-frecuencia-efecto-miller-y-polo-dominante-de-alta-frecuencia-desarrollo-45-min"
      },
      "sources": [],
      "courseSources": []
@@ -85,12 +85,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Topologías de realimentación negativa · Integración · 2,5 h",
+     "title": "Ganancia de lazo cerrado, desensibilización e impedancias · Desarrollo · 45 min",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-topologias-de-realimentacion-negativa-integracion-2-5-h"
+      "fragment": "tema-1-ganancia-de-lazo-cerrado-desensibilizacion-e-impedancias-desarrollo-45-min"
      },
      "sources": [],
      "courseSources": []
@@ -104,12 +104,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Estabilidad en amplificadores y compensación dominante",
+     "title": "Margen de fase, carga capacitiva y compensación · Desarrollo · 45 min",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-estabilidad-en-amplificadores-y-compensacion-dominante"
+      "fragment": "tema-1-margen-de-fase-carga-capacitiva-y-compensacion-desarrollo-45-min"
      },
      "sources": [],
      "courseSources": []
@@ -123,12 +123,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Filtros activos de orden superior (Sallen-Key y MFB)",
+     "title": "Sallen-Key, Butterworth y MFB · Desarrollo · 45 min",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-filtros-activos-de-orden-superior-sallen-key-y-mfb"
+      "fragment": "tema-1-sallen-key-butterworth-y-mfb-desarrollo-45-min"
      },
      "sources": [],
      "courseSources": []
@@ -142,12 +142,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Osciladores senoidales y de relajación (Wien, Colpitts, 555)",
+     "title": "Barkhausen, Puente de Wien, Colpitts y 555 astable · Desarrollo · 45 min",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-osciladores-senoidales-y-de-relajacion-wien-colpitts-555"
+      "fragment": "tema-1-barkhausen-puente-de-wien-colpitts-y-555-astable-desarrollo-45-min"
      },
      "sources": [],
      "courseSources": []
@@ -161,12 +161,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Ruido térmico/shot y relación señal-ruido (SNR)",
+     "title": "Ruido térmico, ruido shot, suma RMS y SNR · Desarrollo · 45 min",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-ruido-termico-shot-y-relacion-senal-ruido-snr"
+      "fragment": "tema-1-ruido-termico-ruido-shot-suma-rms-y-snr-desarrollo-45-min"
      },
      "sources": [],
      "courseSources": []
@@ -180,12 +180,12 @@
    "topicCount": 1,
    "topics": [
     {
-     "title": "Reguladores lineales, LDOs y diseño integrador analógico · Experto · 2,5 h",
+     "title": "LDO, disipación térmica y diseño integrador · Desarrollo · 45 min",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-reguladores-lineales-ldos-y-diseno-integrador-analogico-experto-2-5-h"
+      "fragment": "tema-1-ldo-disipacion-termica-y-diseno-integrador-desarrollo-45-min"
      },
      "sources": [],
      "courseSources": []

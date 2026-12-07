@@ -1,66 +1,96 @@
 # Módulo 2: Amplificadores multietapa y espejos de corriente
 
-**Objetivo:** Acoplamiento DC/AC entre etapas CE/CC, par diferencial y fuentes de corriente activas.
+**Objetivo:** Analizar amplificadores en cascada (CE–CC, par diferencial) acoplados en DC/AC y diseñar espejos de corriente BJT/MOSFET para polarización activa.
 
 #### Problema de apertura
-En una aplicación real de **Multietapa**, ¿qué criterio técnico o ecuación física determina que el diseño funcione sin fallos ni sobredimensionamientos?
+Una sola etapa emisor común puede dar \(A_v = -100\), pero su impedancia de salida \(R_o \approx R_C = 5\,\text{k}\Omega\) cae drásticamente si conectas un parlante o carga de \(100\,\Omega\). ¿Cómo conservar la ganancia de voltaje y entregar corriente a cargas bajas sin capacitores gigantes de acoplo?
 
 #### Marco teórico y modelo mental
-En **Amplificadores multietapa y espejos de corriente**, cada parámetro de diseño responde a una restricción física, eléctrica o normativa medible (Acoplamiento DC/AC entre etapas CE/CC, par diferencial y fuentes de corriente activas.). Antes de calcular o cablear, define tus hipótesis de operación, límites térmicos/eléctricos y márgenes de seguridad.
+1. **Amplificadores en cascada:** la carga de la etapa \(k\) es la impedancia de entrada \(Z_{\text{in},k+1}\) de la etapa siguiente. La ganancia total en vacío cargado es:
+   \[A_{v,\text{tot}} = A_{v1} \cdot A_{v2} \cdots A_{vn} \quad \text{con } R_{L,k} = Z_{\text{in},k+1}\]
+   - Combinación clásica **CE + CC (seguidor de emisor):** la 1.ª etapa da alta ganancia de voltaje y la 2.ª da alta \(Z_{\text{in}}\) y baja \(Z_{\text{out}}\) para manejar carga.
+2. **Espejo de corriente básico:** copia una corriente de referencia \(I_{\text{ref}}\) hacia una o varias ramas de salida:
+   - **BJT (con \(\beta\) finito):** \(I_o = \frac{I_{\text{ref}}}{1 + 2/\beta}\) (para \(\beta \gg 2\), \(I_o \approx I_{\text{ref}}\) si ambos transistores son idénticos).
+   - **MOSFET (en saturación):** \(I_o = I_{\text{ref}} \frac{(W/L)_2}{(W/L)_1}\) (con \(I_G = 0\), sin error por \(\beta\)).
+3. **Par diferencial (etapa de entrada de todo Op-Amp):** amplifica la diferencia \(v_d = v_1 - v_2\) con ganancia diferencial \(A_d = g_m R_C\) (o \(\frac{1}{2}g_m R_C\) en salida simple) y rechaza señales en modo común (\(A_{\text{cm}} \approx -\frac{R_C}{2R_{EE}}\)), medido por el rechazo en modo común:
+   \[\text{CMRR}_{\text{dB}} = 20\log_{10}\left|\frac{A_d}{A_{\text{cm}}}\right|\]
 
-**Ficha conceptual (las 5 preguntas clave para Amplificadores multietapa y espejos de corriente):**
+### Tema 1: Cascadas, espejos de corriente y par diferencial · Desarrollo · 45 min
 
-| Pregunta | Respuesta directa |
-|---|---|
-| **Qué es** | Aplicación de etapas amplificadoras reales, realimentación y respuesta en frecuencia centrada en **Amplificadores multietapa y espejos de corriente**. |
-| **Para qué sirve** | Para procesar señales analógicas débiles controlando ganancia, ancho de banda y ruido dentro del flujo de Amplificadores multietapa y espejos de corriente. |
-| **De dónde sale** | Surge de los modelos incrementales de BJT/MOSFET y Op-Amp con GBWP finito. |
-| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Amplificadores multietapa y espejos de corriente** con criterio cuantitativo y sin atajos. |
-| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: comprueba margen de fase, excursión sin recorte y estabilidad. |
-
-
-### Tema 1: Amplificadores multietapa y espejos de corriente · Aplicación · 2,5 h
-
-Acoplamiento DC/AC entre etapas CE/CC, par diferencial y fuentes de corriente activas.
-
-#### Procedimiento y ejemplo resuelto paso a paso
-
-- **Paso 1 — Identifica el régimen de operación y las magnitudes de entrada/salida** propias de **Multietapa**.
-- **Paso 2 — Aplica el modelo o norma correspondiente** verificando unidades del SI, signos y condiciones de frontera.
-- **Paso 3 — Valida el margen de seguridad:** comprueba que el resultado no viola límites de corriente, tensión, estabilidad o tiempo de ciclo.
+#### Ejemplo resuelto 2.1: Cascada CE + Seguidor de emisor (CC)
+Una etapa CE (\(g_{m1} = 40\,\text{mS}, R_{C1} = 4\,\text{k}\Omega\)) ataca un seguidor CC (\(r_{\pi 2} = 1\,\text{k}\Omega, \beta_2 = 100, R_{E2} = 1\,\text{k}\Omega\)) con carga final \(R_L = 1\,\text{k}\Omega\).
+1. **Impedancia de entrada del seguidor (etapa 2):**
+   \[R_{E,\text{tot}} = R_{E2} \parallel R_L = 1\,\text{k} \parallel 1\,\text{k} = 500\,\Omega\]
+   \[Z_{\text{in}2} = r_{\pi 2} + (\beta_2 + 1)R_{E,\text{tot}} = 1\,\text{k}\Omega + 101(500\,\Omega) = \mathbf{51.5\,\text{k}\Omega}\]
+2. **Ganancia de la etapa 1 (cargada por \(Z_{\text{in}2}\)):**
+   \[A_{v1} = -g_{m1}(R_{C1} \parallel Z_{\text{in}2}) = -0.04(4000 \parallel 51500) \approx -0.04(3712) = \mathbf{-148.5}\]
+3. **Ganancia del seguidor (etapa 2):** \(A_{v2} \approx \frac{500}{500 + 1/g_{m2}} \approx \mathbf{0.98} \implies A_{v,\text{tot}} \approx \mathbf{-145.5}\).
 
 #### Práctica guiada (predice antes de desplegar)
-Antes de abrir la solución, predice qué parámetro es el más crítico para validar **Amplificadores multietapa y espejos de corriente** en campo o simulación.
+En un par diferencial, ¿por qué reemplazar la resistencia de cola \(R_{EE}\) por un espejo de corriente aumenta drásticamente el \(\text{CMRR}\)?
 
 <details>
 <summary>Comprobar predicción</summary>
 
-El parámetro crítico depende de la restricción física dominante en **Multietapa** (estabilidad/margen, disipación térmica, relación señal-ruido o tiempo de ciclo determinista).
+Porque un espejo de corriente ideal tiene resistencia de salida \(r_o\) muy alta (decenas o cientos de \(\text{k}\Omega\)), lo que hace tender la ganancia en modo común \(A_{\text{cm}} \propto \frac{1}{2 r_o}\) hacia cero y eleva el \(\text{CMRR}\).
 
 </details>
 
 #### Detecta el error
-Un error frecuente en **Amplificadores multietapa y espejos de corriente** es aplicar una fórmula simplificada o ideal ignorando pérdidas reales, saturación, ruido o el tiempo de muestreo/scan.
+Un estudiante conectó \(R_L = 100\,\Omega\) directamente al colector de una etapa CE (\(R_C = 4\,\text{k}\Omega\)) esperando \(A_v \approx -160\), pero midió solo \(A_v \approx -4\). ¿Qué pasó y cómo se corrige?
 
 ### Ejercicios propuestos (con solución paso a paso)
 
-#### Ejercicio 1 (Nivel 2 · Aplicación)
-Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Amplificadores multietapa y espejos de corriente**.
+#### Ejercicio 1 (Nivel 1 · Básico)
+Un espejo de corriente BJT tiene \(V_{CC} = 12\,\text{V}\), \(V_{BE} = 0.7\,\text{V}\), \(R_{\text{ref}} = 5.65\,\text{k}\Omega\) y \(\beta = 100\). Calcula \(I_{\text{ref}}\) y la corriente de salida \(I_o\).
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Amplificadores multietapa y espejos de corriente**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** El cálculo diferencial e integral modela tasas de cambio instantáneas y acumulación continua. Para resolver límites indeterminados se factoriza o aplica L'Hôpital; en integrales se busca una antiderivada por sustitución o partes; en EDOs se separa o usa ecuación característica.
-- **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Deriva la antiderivada hallada o sustituye la función solución en la EDO original para verificar la identidad.
+- **Regla aplicada:** \(I_{\text{ref}} = \frac{V_{CC} - V_{BE}}{R_{\text{ref}}}\) y \(I_o = \frac{I_{\text{ref}}}{1 + 2/\beta}\).
+- **Cálculo:**
+  \[I_{\text{ref}} = \frac{12 - 0.7}{5.65\,\text{k}\Omega} = \mathbf{2.0\,\text{mA}}\]
+  \[I_o = \frac{2.0\,\text{mA}}{1 + 2/100} = \frac{2.0}{1.02} \approx \mathbf{1.96\,\text{mA}}\]
+- **Comprobación:** El error por corriente de base es \(\approx 2\%\) (\(40\,\mu\text{A}\) divididos en las dos bases).
 
 </details>
 
-### Verificación autónoma y rutas de retorno
-1. **Criterio 1:** ¿Explico el fundamento físico/técnico de **Amplificadores multietapa y espejos de corriente** sin memorizar recetas? — Si fallas, relee *Marco teórico y modelo mental*.
-2. **Criterio 2:** ¿Ejecuté el procedimiento paso a paso verificando unidades y límites? — Si fallas, repite el *Procedimiento*.
-3. **Criterio 3:** ¿Identifiqué el error típico y su prevención? — Si fallas, repasa *Detecta el error*.
+#### Ejercicio 2 (Nivel 2 · Intermedio)
+Un espejo de corriente MOSFET tiene \(I_{\text{ref}} = 250\,\mu\text{A}\) en \(Q_1\) con relación \((W/L)_1 = 10\). Si \(Q_2\) tiene \((W/L)_2 = 40\) y ambos operan en saturación (ignorando modulación de longitud de canal \(\lambda\)), halla \(I_o\).
 
-#### Puente al siguiente módulo
-Con **Amplificadores multietapa y espejos de corriente** consolidado, avanzas al siguiente eslabón de la ruta.
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Regla aplicada:** Como ambos MOSFET comparten el mismo \(V_{GS}\), \(I_o = I_{\text{ref}}\frac{(W/L)_2}{(W/L)_1}\).
+- **Cálculo:**
+  \[I_o = 250\,\mu\text{A} \cdot \frac{40}{10} = \mathbf{1.0\,\text{mA}}\]
+- **Comprobación:** La razón de espejado es \(4:1\) sin pérdida por corriente de compuerta (\(I_G = 0\)).
+
+</details>
+
+#### Ejercicio 3 (Nivel 3 · Examen)
+Un par diferencial BJT está polarizado con corriente de cola \(I_{EE} = 2\,\text{mA}\), \(R_C = 5\,\text{k}\Omega\) y resistencia de cola \(R_{EE} = 25\,\text{k}\Omega\) (\(V_T = 25\,\text{mV}\)). Halla la ganancia diferencial de salida simple \(A_d\), la ganancia en modo común \(A_{\text{cm}}\) y el \(\text{CMRR}\) en \(\text{dB}\).
+
+<details>
+<summary>Ver solución paso a paso</summary>
+
+- **Regla aplicada:** Cada transistor conduce \(I_C = I_{EE}/2 = 1\,\text{mA}\), luego \(g_m = I_C/V_T\). Para salida simple: \(|A_d| = \frac{1}{2}g_m R_C\) y \(|A_{\text{cm}}| \approx \frac{R_C}{2R_{EE}}\).
+- **Cálculo:**
+  \[g_m = \frac{1\,\text{mA}}{25\,\text{mV}} = 40\,\text{mS} \implies |A_d| = \frac{1}{2}(0.04)(5000) = \mathbf{100}\]
+  \[|A_{\text{cm}}| \approx \frac{5000}{2(25000)} = \mathbf{0.1}\]
+  \[\text{CMRR}_{\text{dB}} = 20\log_{10}\left(\frac{100}{0.1}\right) = 20\log_{10}(1000) = \mathbf{60\,\text{dB}}\]
+- **Comprobación:** El rechazo de \(60\,\text{dB}\) significa que una interferencia común de \(1\,\text{V}\) se atenúa \(1000\) veces respecto a una señal diferencial de \(1\,\text{V}\).
+
+</details>
+
+## Resumen de fórmulas
+| Concepto | Fórmula | Uso |
+|---|---|---|
+| Espejo BJT | \(I_o = I_{\text{ref}} / (1 + 2/\beta)\) | Corriente de polarización con error por \(\beta\) |
+| Espejo MOSFET | \(I_o = I_{\text{ref}} \cdot (W/L)_2 / (W/L)_1\) | Escalado geométrico de corriente en CI |
+| Par diferencial (salida simple) | \(A_d = \frac{1}{2}g_m R_C,\; A_{\text{cm}} \approx -\frac{R_C}{2R_{EE}}\) | Ganancia diferencial vs modo común |
+| CMRR | \(\text{CMRR}_{\text{dB}} = 20\log_{10}|A_d/A_{\text{cm}}|\) | Métrica de rechazo a ruido común |
+
+## Bibliografía
+- Sedra, A. & Smith, K. *Circuitos microelectrónicos*, Oxford, Cap. 7–8.
+- Gray, P., Hurst, P., Lewis, S. & Meyer, R. *Analysis and Design of Analog Integrated Circuits*, Wiley, Cap. 3–4.
