@@ -1194,8 +1194,9 @@
 // Figuras técnicas vectoriales (esquemas eléctricos, gráficas matemáticas, parciales)
 .lesson-markdown ::ng-deep img[src*="/content/figures/circuitos/"],
 .lesson-markdown ::ng-deep img[src*="/content/figures/matematicas/"],
-.lesson-markdown ::ng-deep img[src*="/content/figures/senales/"],
-.lesson-markdown ::ng-deep img[src*="/content/figures/parciales/"] {
+.lesson-markdown ::ng-deep img[src*="/content/figures/matematicas-base/"],
+.lesson-markdown ::ng-deep img[src*="/content/figures/calculo/"],
+.lesson-markdown ::ng-deep img[src*="/content/figures/senales/"] {
   display: block;
   width: 100%;
   max-width: 720px;
