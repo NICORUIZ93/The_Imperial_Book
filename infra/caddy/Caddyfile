@@ -1,0 +1,25 @@
+{
+    # Activa métricas Prometheus de Caddy en el puerto interno 2019
+    servers {
+        metrics
+    }
+}
+
+# Sirve por HTTP en LAN (puedes cambiar :80 por tu dominio para TLS automático Let's Encrypt)
+:80 {
+    encode zstd gzip
+
+    log {
+        output stdout
+        format json
+    }
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    reverse_proxy web:8080
+}
