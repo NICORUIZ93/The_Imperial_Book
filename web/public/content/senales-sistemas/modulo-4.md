@@ -51,7 +51,7 @@ Para un sistema \(\tau \dot{y} + y = K\,u(t)\) en reposo inicial, si \(u(t) = \d
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Entrada cero vs estado cero](/content/figures/senales/s03-convolucion.svg)
+![Entrada cero vs estado cero](/content/figures/senales/senales-sistemas-m4-fig2-813.svg)
 
 Para \(\dot{y} + 2y = 6u(t)\) con \(y(0^-) = 4\), halla \(y_{zi}(t)\) y \(y_{zs}(t)\).
 
@@ -66,7 +66,7 @@ Para \(\dot{y} + 2y = 6u(t)\) con \(y(0^-) = 4\), halla \(y_{zi}(t)\) y \(y_{zs}
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Respuesta al impulso de 1.er orden](/content/figures/senales/s03-convolucion.svg)
+![Respuesta al impulso de 1.er orden](/content/figures/senales/senales-sistemas-m4-fig3-813.svg)
 
 Halla \(h(t)\) del sistema \(2\dot{y} + 4y = 8x(t)\).
 
@@ -81,7 +81,7 @@ Halla \(h(t)\) del sistema \(2\dot{y} + 4y = 8x(t)\).
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Respuesta transitoria vs permanente](/content/figures/senales/s03-convolucion.svg)
+![Respuesta transitoria vs permanente](/content/figures/senales/senales-sistemas-m4-fig4-813.svg)
 
 En \(y(t) = 5 + 3e^{-2t} - e^{-5t}\) (\(t\ge 0\)), identifica la parte transitoria y la parte permanente.
 
@@ -96,7 +96,7 @@ En \(y(t) = 5 + 3e^{-2t} - e^{-5t}\) (\(t\ge 0\)), identifica la parte transitor
 
 #### Ejercicio 4 (Nivel 3 · Examen)
 
-![Comprobación por convolución](/content/figures/senales/s03-convolucion.svg)
+![Comprobación por convolución](/content/figures/senales/senales-sistemas-m4-fig5-813.svg)
 
 Calcula la respuesta al escalón \(y(t) = \int_0^t h(\tau)\,d\tau\) para \(h(t) = 4e^{-2t}u(t)\).
 

@@ -108,7 +108,7 @@ Al nodo \(A\) entran \(3\,\text{A}\) y \(I_x\), y salen \(4\,\text{A}\) y \(1.5\
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![LKC + LKV combinadas en dos lazos](/content/figures/circuitos/c04-kirchhoff.svg)
+![LKC + LKV combinadas en dos lazos](/content/figures/circuitos/circuitos-i-m5-fig2-224.svg)
 
 Resuelve el circuito de dos lazos del Tema 3 (\(12\,\text{V}, 2\,\Omega, 4\,\Omega, 2\,\Omega, 4\,\text{V}\)) para hallar \(V_A\), \(I_1, I_2, I_3\).
 
@@ -174,7 +174,7 @@ Si la fuente derecha de la figura se invierte (ahora \(-4\,\text{V}\) respecto a
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Potencias con LKC/LKV](/content/figures/circuitos/c04-kirchhoff.svg)
+![Potencias con LKC/LKV](/content/figures/circuitos/circuitos-i-m5-fig3-224.svg)
 
 Comprueba el balance de potencia para el circuito del ejercicio 4 (\(V_A = 6.4\,\text{V}\)).
 

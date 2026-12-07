@@ -86,7 +86,7 @@ Tomando una resistencia unitaria \(R = 1\,\Omega\), la potencia instantánea es 
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Energía de exponencial causal](/content/figures/senales/s00-continua-discreta.svg)
+![Energía de exponencial causal](/content/figures/senales/senales-sistemas-m0-fig2-68.svg)
 
 Calcula la energía total de \(x(t) = 4 e^{-2t} u(t)\) (donde \(u(t)=1\) para \(t \ge 0\) y \(0\) antes).
 
@@ -101,7 +101,7 @@ Calcula la energía total de \(x(t) = 4 e^{-2t} u(t)\) (donde \(u(t)=1\) para \(
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Potencia media de senoide](/content/figures/senales/s00-continua-discreta.svg)
+![Potencia media de senoide](/content/figures/senales/senales-sistemas-m0-fig3-68.svg)
 
 Calcula la potencia media de \(x(t) = 10\cos(50t + 30^\circ)\).
 
@@ -116,7 +116,7 @@ Calcula la potencia media de \(x(t) = 10\cos(50t + 30^\circ)\).
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Descomposición par/impar](/content/figures/senales/s00-continua-discreta.svg)
+![Descomposición par/impar](/content/figures/senales/senales-sistemas-m0-fig4-68.svg)
 
 Halla la parte par e impar de \(x(t) = e^{-t} u(t)\) para \(t \neq 0\).
 
@@ -131,7 +131,7 @@ Halla la parte par e impar de \(x(t) = e^{-t} u(t)\) para \(t \neq 0\).
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Periodo fundamental de suma de senoides](/content/figures/senales/s00-continua-discreta.svg)
+![Periodo fundamental de suma de senoides](/content/figures/senales/senales-sistemas-m0-fig5-68.svg)
 
 Halla el periodo fundamental de \(x(t) = \cos(2\pi t) + \operatorname{sen}(3\pi t)\).
 
@@ -146,7 +146,7 @@ Halla el periodo fundamental de \(x(t) = \cos(2\pi t) + \operatorname{sen}(3\pi 
 
 #### Ejercicio 5 (Nivel 3 · Examen)
 
-![Energía de señal discreta](/content/figures/senales/s00-continua-discreta.svg)
+![Energía de señal discreta](/content/figures/senales/senales-sistemas-m0-fig6-68.svg)
 
 Calcula la energía de \(x[n] = (0.5)^n u[n]\).
 

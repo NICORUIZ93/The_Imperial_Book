@@ -73,7 +73,7 @@ Calcula \(y(t) = x(t) * h(t)\) donde \(x(t) = u(t) - u(t-2)\) (pulso rectangular
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Convolución con impulso desplazado](/content/figures/senales/s03-convolucion.svg)
+![Convolución con impulso desplazado](/content/figures/senales/senales-sistemas-m3-fig2-813.svg)
 
 Calcula \(x(t) * \delta(t - 3)\) si \(x(t) = e^{-2t}u(t)\).
 
@@ -88,7 +88,7 @@ Calcula \(x(t) * \delta(t - 3)\) si \(x(t) = e^{-2t}u(t)\).
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Estabilidad BIBO desde h(t)](/content/figures/senales/s03-convolucion.svg)
+![Estabilidad BIBO desde h(t)](/content/figures/senales/senales-sistemas-m3-fig3-813.svg)
 
 ¿Es BIBO estable un sistema con \(h(t) = e^{-3t}u(t)\)? ¿Y con \(h(t) = u(t)\)?
 
@@ -104,7 +104,7 @@ Calcula \(x(t) * \delta(t - 3)\) si \(x(t) = e^{-2t}u(t)\).
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Convolución de escalón con exponencial](/content/figures/senales/s03-convolucion.svg)
+![Convolución de escalón con exponencial](/content/figures/senales/senales-sistemas-m3-fig4-813.svg)
 
 Calcula \(y(t) = u(t) * e^{-2t}u(t)\).
 
@@ -119,7 +119,7 @@ Calcula \(y(t) = u(t) * e^{-2t}u(t)\).
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Convolución de pulso rectangular con exponencial](/content/figures/senales/s03-convolucion.svg)
+![Convolución de pulso rectangular con exponencial](/content/figures/senales/senales-sistemas-m3-fig5-813.svg)
 
 Calcula la convolución mostrada en la figura: \(x(t) = u(t) - u(t-1)\) y \(h(t) = e^{-t}u(t)\).
 
@@ -135,7 +135,7 @@ Calcula la convolución mostrada en la figura: \(x(t) = u(t) - u(t-1)\) y \(h(t)
 
 #### Ejercicio 5 (Nivel 3 · Examen)
 
-![Convolución discreta](/content/figures/senales/s03-convolucion.svg)
+![Convolución discreta](/content/figures/senales/senales-sistemas-m3-fig6-813.svg)
 
 Calcula \(y[n] = x[n] * h[n]\) para \(x[n] = \{1, 2, 1\}\) y \(h[n] = \{1, -1\}\) (empezando en \(n=0\)).
 

@@ -51,7 +51,7 @@ Conectando una carga \(R_L\) al equivalente de Thévenin, la potencia en la carg
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Equivalente de Thévenin básico](/content/figures/circuitos/c08-thevenin.svg)
+![Equivalente de Thévenin básico](/content/figures/circuitos/circuitos-i-m9-fig2-705.svg)
 
 Halla \(V_{\text{th}}\) y \(R_{\text{th}}\) entre los terminales \(a\text{–}b\) de la figura (\(15\,\text{V}, 6\,\Omega, 3\,\Omega, 2\,\Omega\)).
 
@@ -70,7 +70,7 @@ Halla \(V_{\text{th}}\) y \(R_{\text{th}}\) entre los terminales \(a\text{–}b\
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Equivalente de Norton](/content/figures/circuitos/c08-thevenin-eq.svg)
+![Equivalente de Norton](/content/figures/circuitos/circuitos-i-m9-fig2-558.svg)
 
 Convierte el Thévenin del ejercicio 1 (\(V_{\text{th}} = 5\,\text{V}, R_{\text{th}} = 4\,\Omega\)) a su equivalente de Norton.
 
@@ -85,7 +85,7 @@ Convierte el Thévenin del ejercicio 1 (\(V_{\text{th}} = 5\,\text{V}, R_{\text{
 
 #### Ejercicio 3 (Nivel 1 · Básico)
 
-![Máxima transferencia de potencia](/content/figures/circuitos/c08-thevenin-eq.svg)
+![Máxima transferencia de potencia](/content/figures/circuitos/circuitos-i-m9-fig3-558.svg)
 
 ¿Qué resistencia de carga \(R_L\) conectada entre \(a\text{–}b\) en el ejercicio 1 extrae la potencia máxima, y cuánto vale esa potencia?
 
@@ -121,7 +121,7 @@ En el circuito de superposición del Módulo 7 (\(12\,\text{V}, 6\,\Omega, 3\,\O
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Thévenin con fuente dependiente (fuente de prueba)](/content/figures/circuitos/c08-thevenin-eq.svg)
+![Thévenin con fuente dependiente (fuente de prueba)](/content/figures/circuitos/circuitos-i-m9-fig4-558.svg)
 
 Un circuito sin fuentes independientes tiene entre \(a\text{–}b\) un resistor de \(4\,\Omega\) en paralelo con una fuente de corriente dependiente \(0.5 V_o\), donde \(V_o\) es el voltaje en terminales \(a\text{–}b\) (la flecha de \(0.5V_o\) baja hacia tierra). Halla \(R_{\text{th}}\).
 
@@ -140,7 +140,7 @@ Un circuito sin fuentes independientes tiene entre \(a\text{–}b\) un resistor 
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-![Corriente de carga usando Thévenin](/content/figures/circuitos/c08-thevenin-eq.svg)
+![Corriente de carga usando Thévenin](/content/figures/circuitos/circuitos-i-m9-fig5-558.svg)
 
 Al equivalente \(V_{\text{th}} = 5\,\text{V}, R_{\text{th}} = 4\,\Omega\) se conecta \(R_L = 6\,\Omega\). Halla \(I_L\) y \(V_L\).
 
@@ -155,7 +155,7 @@ Al equivalente \(V_{\text{th}} = 5\,\text{V}, R_{\text{th}} = 4\,\Omega\) se con
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Thévenin completo con fuente dependiente e independiente](/content/figures/circuitos/c08-thevenin.svg)
+![Thévenin completo con fuente dependiente e independiente](/content/figures/circuitos/circuitos-i-m9-fig3-705.svg)
 
 Fuente de \(12\,\text{V}\) en serie con \(4\,\Omega\), nodo \(a\) (donde baja \(8\,\Omega\) a tierra), y fuente dependiente de corriente \(2 I_x\) entrando a \(a\), donde \(I_x\) baja por \(8\,\Omega\). Halla \(V_{\text{th}}, R_{\text{th}}\).
 
@@ -172,7 +172,7 @@ Fuente de \(12\,\text{V}\) en serie con \(4\,\Omega\), nodo \(a\) (donde baja \(
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Eficiencia en máxima transferencia](/content/figures/circuitos/c08-thevenin-eq.svg)
+![Eficiencia en máxima transferencia](/content/figures/circuitos/circuitos-i-m9-fig6-558.svg)
 
 Cuando \(R_L = R_{\text{th}}\), ¿qué porcentaje de la potencia total entregada por \(V_{\text{th}}\) llega a la carga \(R_L\)?
 

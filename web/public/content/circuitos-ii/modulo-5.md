@@ -53,7 +53,7 @@ En un RLC serie, la reactancia total \(X(\omega) = \omega L - \frac{1}{\omega C}
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Frecuencia de corte de filtro RC](/content/figures/circuitos/c18-bode-rc.svg)
+![Frecuencia de corte de filtro RC](/content/figures/circuitos/circuitos-ii-m5-fig2-206.svg)
 
 Un filtro pasa-bajas RC usa \(R = 10\,\text{k}\Omega\) y \(C = 10\,\text{nF}\). Calcula \(\omega_c\) y \(f_c\) en Hz.
 
@@ -68,7 +68,7 @@ Un filtro pasa-bajas RC usa \(R = 10\,\text{k}\Omega\) y \(C = 10\,\text{nF}\). 
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Atenuación en Bode a 10 ω_c](/content/figures/circuitos/c18-bode-rc.svg)
+![Atenuación en Bode a 10 ω_c](/content/figures/circuitos/circuitos-ii-m5-fig3-206.svg)
 
 Para el filtro pasa-bajas de la figura (\(\omega_c = 1000\,\text{rad/s}\)), estima por asíntota y calcula exactamente \(\lvert H\rvert_{\text{dB}}\) en \(\omega = 10\,000\,\text{rad/s}\).
 
@@ -83,7 +83,7 @@ Para el filtro pasa-bajas de la figura (\(\omega_c = 1000\,\text{rad/s}\)), esti
 
 #### Ejercicio 3 (Nivel 1 · Básico)
 
-![Filtro pasa-altas RC](/content/figures/circuitos/c18-bode-rc.svg)
+![Filtro pasa-altas RC](/content/figures/circuitos/circuitos-ii-m5-fig4-206.svg)
 
 Si intercambiamos \(R\) y \(C\) (salida ahora sobre \(R\)), escribe \(H(j\omega)\) y halla su límite cuando \(\omega \to 0\) y \(\omega \to \infty\).
 
@@ -101,7 +101,7 @@ Si intercambiamos \(R\) y \(C\) (salida ahora sobre \(R\)), escribe \(H(j\omega)
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Resonancia, Q y ancho de banda](/content/figures/circuitos/c18-bode-rc.svg)
+![Resonancia, Q y ancho de banda](/content/figures/circuitos/circuitos-ii-m5-fig5-206.svg)
 
 Un RLC serie tiene \(R = 5\,\Omega, L = 20\,\text{mH}, C = 0.5\,\mu\text{F}\). Halla \(\omega_0, Q\) y el ancho de banda \(B\).
 
@@ -118,7 +118,7 @@ Un RLC serie tiene \(R = 5\,\Omega, L = 20\,\text{mH}, C = 0.5\,\mu\text{F}\). H
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Frecuencias de media potencia](/content/figures/circuitos/c18-bode-rc.svg)
+![Frecuencias de media potencia](/content/figures/circuitos/circuitos-ii-m5-fig6-206.svg)
 
 Para el circuito del ejercicio 4 (\(\omega_0 = 10\,000, B = 250\,\text{rad/s}\)), estima \(\omega_1\) y \(\omega_2\).
 
@@ -133,7 +133,7 @@ Para el circuito del ejercicio 4 (\(\omega_0 = 10\,000, B = 250\,\text{rad/s}\))
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-![Bode con ganancia K](/content/figures/circuitos/c18-bode-rc.svg)
+![Bode con ganancia K](/content/figures/circuitos/circuitos-ii-m5-fig7-206.svg)
 
 Si \(H(j\omega) = \dfrac{10}{1 + j(\omega/100)}\), halla la ganancia en baja frecuencia en dB y la pendiente después de \(\omega = 100\).
 
@@ -148,7 +148,7 @@ Si \(H(j\omega) = \dfrac{10}{1 + j(\omega/100)}\), halla la ganancia en baja fre
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Filtro RL pasa-bajas](/content/figures/circuitos/c18-bode-rc.svg)
+![Filtro RL pasa-bajas](/content/figures/circuitos/circuitos-ii-m5-fig8-206.svg)
 
 Plantea \(H(j\omega) = \mathbf{V}_o / \mathbf{V}_i\) para un inductor \(L\) en serie con una resistencia \(R\) (salida en \(R\)) y halla su \(\omega_c\).
 

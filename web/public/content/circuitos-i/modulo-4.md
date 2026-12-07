@@ -115,7 +115,7 @@ Si \(I_s = 15\,\text{mA}\) se reparte entre \(R_1 = 4\,\text{k}\Omega\) y \(R_2 
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Red mixta escalera](/content/figures/circuitos/c03-red-mixta.svg)
+![Red mixta escalera](/content/figures/circuitos/circuitos-i-m4-fig2-791.svg)
 
 Reduce la red mixta desde la derecha: \(2\,\Omega\) en serie con \(4\,\Omega\), en paralelo con \(12\,\Omega\), y todo en serie con \(4\,\Omega\). Halla \(R_{\text{eq}}\) e \(I_{\text{total}}\).
 
@@ -181,7 +181,7 @@ Suma \(S = 10+15+25 = 50\,\Omega\).
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Corriente en rama profunda de red mixta](/content/figures/circuitos/c03-red-mixta.svg)
+![Corriente en rama profunda de red mixta](/content/figures/circuitos/circuitos-i-m4-fig3-791.svg)
 
 En la red mixta del ejercicio 4 (\(V_s = 18\,\text{V}\)), halla la corriente que circula por el resistor final de \(4\,\Omega\) a la derecha.
 

@@ -58,7 +58,7 @@ Elige el método que produzca **menos ecuaciones** (el número de nodos esencial
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Análisis de dos mallas](/content/figures/circuitos/c06-mallas.svg)
+![Análisis de dos mallas](/content/figures/circuitos/circuitos-i-m7-fig2-691.svg)
 
 En el circuito de dos mallas de la figura (\(20\,\text{V}, 2\,\Omega, 4\,\Omega, 6\,\Omega, 10\,\text{V}\)), halla las corrientes de malla \(I_1, I_2\) en sentido horario.
 
@@ -76,7 +76,7 @@ En el circuito de dos mallas de la figura (\(20\,\text{V}, 2\,\Omega, 4\,\Omega,
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Corriente en la rama central](/content/figures/circuitos/c06-mallas.svg)
+![Corriente en la rama central](/content/figures/circuitos/circuitos-i-m7-fig3-691.svg)
 
 Para el ejercicio 1, halla la corriente real que baja por la resistencia central de \(4\,\Omega\).
 
@@ -106,7 +106,7 @@ La malla 1 tiene \(10\,\text{V}\) y \(2\,\Omega\) más \(4\,\Omega\) compartida 
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Supermalla](/content/figures/circuitos/c06-mallas.svg)
+![Supermalla](/content/figures/circuitos/circuitos-i-m7-fig4-691.svg)
 
 Entre la malla 1 y la malla 2 hay una fuente de corriente de \(4\,\text{A}\) hacia arriba (y ninguna resistencia en esa rama). Malla 1 tiene \(12\,\text{V}\) y \(2\,\Omega\); malla 2 tiene \(4\,\Omega\) y \(6\,\Omega\) a tierra. Halla \(I_1, I_2\).
 
@@ -124,7 +124,7 @@ Entre la malla 1 y la malla 2 hay una fuente de corriente de \(4\,\text{A}\) hac
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Mallas con fuente dependiente](/content/figures/circuitos/c06-mallas.svg)
+![Mallas con fuente dependiente](/content/figures/circuitos/circuitos-i-m7-fig5-691.svg)
 
 En el circuito de la figura, reemplaza la fuente de \(10\,\text{V}\) derecha por una fuente dependiente \(2 I_x\) (con \(+\) arriba) donde \(I_x = I_1 - I_2\) baja por \(4\,\Omega\). Halla \(I_1, I_2\).
 
@@ -157,7 +157,7 @@ Un circuito tiene 2 nodos no de referencia y 4 mallas independientes. ¿Qué mé
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Tres mallas simétricas](/content/figures/circuitos/c06-mallas.svg)
+![Tres mallas simétricas](/content/figures/circuitos/circuitos-i-m7-fig6-691.svg)
 
 Tres mallas en fila tienen \(R = 2\,\Omega\) en sus ramas superiores y \(R = 2\,\Omega\) en las dos ramas compartidas; la malla 1 tiene fuente de \(14\,\text{V}\). Halla \(I_1, I_2, I_3\).
 

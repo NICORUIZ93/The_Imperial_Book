@@ -51,7 +51,7 @@ Si \(x(t)\) es causal y estable, evaluando su Transformada de Laplace \(X(s)\) s
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Fourier de exponencial causal](/content/figures/senales/s03-convolucion.svg)
+![Fourier de exponencial causal](/content/figures/senales/senales-sistemas-m10-fig2-813.svg)
 
 Calcula la Transformada de Fourier de \(x(t) = e^{-3t}u(t)\) y su magnitud en \(\omega = 3\,\text{rad/s}\).
 
@@ -66,7 +66,7 @@ Calcula la Transformada de Fourier de \(x(t) = e^{-3t}u(t)\) y su magnitud en \(
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Fourier del pulso rectangular](/content/figures/senales/s03-convolucion.svg)
+![Fourier del pulso rectangular](/content/figures/senales/senales-sistemas-m10-fig3-813.svg)
 
 Calcula \(X(j\omega)\) para el pulso \(x(t) = 1\) en \([-1, 1]\) y \(0\) fuera.
 
@@ -81,7 +81,7 @@ Calcula \(X(j\omega)\) para el pulso \(x(t) = 1\) en \([-1, 1]\) y \(0\) fuera.
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Teorema de Parseval (energía espectral)](/content/figures/senales/s03-convolucion.svg)
+![Teorema de Parseval (energía espectral)](/content/figures/senales/senales-sistemas-m10-fig4-813.svg)
 
 Calcula la energía de \(x(t) = e^{-2t}u(t)\) en el tiempo y confirma que coincide con \(\frac{1}{2\pi}\int_{-\infty}^\infty \frac{d\omega}{4 + \omega^2}\).
 
@@ -97,7 +97,7 @@ Calcula la energía de \(x(t) = e^{-2t}u(t)\) en el tiempo y confirma que coinci
 
 #### Ejercicio 4 (Nivel 3 · Examen)
 
-![Filtrado ideal en frecuencia](/content/figures/senales/s03-convolucion.svg)
+![Filtrado ideal en frecuencia](/content/figures/senales/senales-sistemas-m10-fig5-813.svg)
 
 Una señal \(x(t) = 4 + 6\cos(10t) + 2\cos(500t)\) pasa por un filtro pasa-bajas ideal de corte \(\omega_c = 100\,\text{rad/s}\) y ganancia 1. Escribe la salida \(y(t)\).
 

@@ -41,7 +41,7 @@ En emisor común (con \(R_E\) puenteada por un capacitor en AC), el voltaje de s
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Parámetros g_m y r_π](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Parámetros g_m y r_π](/content/figures/circuitos/electronica-i-m8-fig2-594.svg)
 
 Un BJT polarizado con \(I_{CQ} = 2.58\,\text{mA}\) y \(\beta = 100\) opera a \(V_T = 25.8\,\text{mV}\). Halla \(g_m\) y \(r_\pi\).
 
@@ -58,7 +58,7 @@ Un BJT polarizado con \(I_{CQ} = 2.58\,\text{mA}\) y \(\beta = 100\) opera a \(V
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Ganancia de emisor común sin carga](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Ganancia de emisor común sin carga](/content/figures/circuitos/electronica-i-m8-fig3-594.svg)
 
 Con \(g_m = 0.1\,\text{S}\) y \(R_C = 3.3\,\text{k}\Omega\) (emisor puenteado en AC), halla \(A_v\).
 
@@ -75,7 +75,7 @@ Con \(g_m = 0.1\,\text{S}\) y \(R_C = 3.3\,\text{k}\Omega\) (emisor puenteado en
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Ganancia con carga R_L](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Ganancia con carga R_L](/content/figures/circuitos/electronica-i-m8-fig4-594.svg)
 
 Si al amplificador anterior se conecta \(R_L = 3.3\,\text{k}\Omega\), ¿a cuánto cae \(A_v\)?
 
@@ -92,7 +92,7 @@ Si al amplificador anterior se conecta \(R_L = 3.3\,\text{k}\Omega\), ¿a cuánt
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Impedancia de entrada Z_in](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Impedancia de entrada Z_in](/content/figures/circuitos/electronica-i-m8-fig5-594.svg)
 
 Con \(R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\text{k}\Omega, r_\pi = 1\,\text{k}\Omega\), halla \(Z_{\text{in}}\).
 
@@ -109,7 +109,7 @@ Con \(R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\text{k}\Omega, r_\pi = 1\,\text{k}\O
 
 #### Ejercicio 5 (Nivel 3 · Examen)
 
-![Emisor común sin capacitor de bypass](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Emisor común sin capacitor de bypass](/content/figures/circuitos/electronica-i-m8-fig6-594.svg)
 
 Si \(R_E = 200\,\Omega\) no está puenteada en AC, estima la ganancia \(A_v \approx -\frac{R_C}{R_E + 1/g_m}\).
 
@@ -125,7 +125,7 @@ Si \(R_E = 200\,\Omega\) no está puenteada en AC, estima la ganancia \(A_v \app
 
 #### Ejercicio 6 (Nivel 3 · Examen)
 
-![Seguidor de emisor (colector común)](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Seguidor de emisor (colector común)](/content/figures/circuitos/electronica-i-m8-fig7-594.svg)
 
 En un seguidor de emisor, ¿cuál es aproximadamente su ganancia de voltaje \(A_v\) y para qué se usa?
 

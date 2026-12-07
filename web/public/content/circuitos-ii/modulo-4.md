@@ -51,7 +51,7 @@ La potencia trifásica total es 3 veces la de una fase (\(P_{3\phi} = 3 V_f I_f\
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Voltaje de línea desde fase](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+![Voltaje de línea desde fase](/content/figures/circuitos/circuitos-ii-m4-fig2-894.svg)
 
 Un sistema en estrella tiene voltaje de fase \(V_f = 120\,\text{V}_{\text{rms}}\). Halla la magnitud de los voltajes de línea y \(\mathbf{V}_{ab}\) si \(\mathbf{V}_{an} = 120\angle 0^\circ\,\text{V}\).
 
@@ -66,7 +66,7 @@ Un sistema en estrella tiene voltaje de fase \(V_f = 120\,\text{V}_{\text{rms}}\
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Corriente de fase en Y-Y](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+![Corriente de fase en Y-Y](/content/figures/circuitos/circuitos-ii-m4-fig3-894.svg)
 
 En el circuito monofásico equivalente de la figura (\(\mathbf{V}_{an} = 120\angle 0^\circ\,\text{V}\), \(Z_L = 10 + j5\,\Omega\)), halla \(\mathbf{I}_a, \mathbf{I}_b, \mathbf{I}_c\).
 
@@ -83,7 +83,7 @@ En el circuito monofásico equivalente de la figura (\(\mathbf{V}_{an} = 120\ang
 
 #### Ejercicio 3 (Nivel 1 · Básico)
 
-![Potencia trifásica total](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+![Potencia trifásica total](/content/figures/circuitos/circuitos-ii-m4-fig4-894.svg)
 
 Una carga trifásica conectada a \(V_L = 480\,\text{V}\) absorbe \(I_L = 20\,\text{A}\) con \(\text{fp} = 0.85\) en atraso. Halla \(P_{3\phi}\) y \(S_{3\phi}\).
 
@@ -98,7 +98,7 @@ Una carga trifásica conectada a \(V_L = 480\,\text{V}\) absorbe \(I_L = 20\,\te
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Conversión Δ → Y de carga](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+![Conversión Δ → Y de carga](/content/figures/circuitos/circuitos-ii-m4-fig5-894.svg)
 
 Una carga en triángulo tiene \(Z_\Delta = 18 - j9\,\Omega\) por fase y se alimenta con \(V_L = 208\,\text{V}\). Halla la impedancia equivalente por fase en estrella \(Z_Y\) y la corriente de línea \(I_L\).
 
@@ -115,7 +115,7 @@ Una carga en triángulo tiene \(Z_\Delta = 18 - j9\,\Omega\) por fase y se alime
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Potencia desde circuito monofásico](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+![Potencia desde circuito monofásico](/content/figures/circuitos/circuitos-ii-m4-fig6-894.svg)
 
 En el ejercicio 2 (\(V_f = 120\,\text{V}, I_a = 10.73\,\text{A}, Z_L = 10+j5\,\Omega\)), calcula la potencia activa total trifásica.
 
@@ -130,7 +130,7 @@ En el ejercicio 2 (\(V_f = 120\,\text{V}, I_a = 10.73\,\text{A}, Z_L = 10+j5\,\O
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-![Impedancia de línea en Y-Y](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+![Impedancia de línea en Y-Y](/content/figures/circuitos/circuitos-ii-m4-fig7-894.svg)
 
 Si la fuente da \(V_f = 120\angle 0^\circ\,\text{V}\), la línea tiene \(Z_{\text{lín}} = 1 + j1\,\Omega\) y la carga es \(Z_Y = 11 + j4\,\Omega\), halla \(\mathbf{I}_a\).
 
@@ -147,7 +147,7 @@ Si la fuente da \(V_f = 120\angle 0^\circ\,\text{V}\), la línea tiene \(Z_{\tex
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Motor trifásico y eficiencia](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+![Motor trifásico y eficiencia](/content/figures/circuitos/circuitos-ii-m4-fig8-894.svg)
 
 Un motor trifásico a \(440\,\text{V}\) entrega \(15\,\text{kW}\) mecánicos con eficiencia \(\eta = 90\%\) y \(\text{fp} = 0.8\). Halla la corriente de línea \(I_L\).
 
@@ -165,7 +165,7 @@ Un motor trifásico a \(440\,\text{V}\) entrega \(15\,\text{kW}\) mecánicos con
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Corrección de fp en sistema trifásico](/content/figures/circuitos/c17-trifasico-monofasico.svg)
+![Corrección de fp en sistema trifásico](/content/figures/circuitos/circuitos-ii-m4-fig9-894.svg)
 
 Para el motor anterior (\(P = 16.67\,\text{kW}, \text{fp}=0.8\)), ¿qué potencia reactiva capacitiva total \(Q_{C,3\phi}\) lo lleva a \(\text{fp} = 0.95\)?
 

@@ -64,7 +64,7 @@ En \(y(t) = x(a t - b)\): si \(b > 0\), \(x(t - b)\) **retrasa** (mueve a la der
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Propiedad de muestreo del impulso](/content/figures/senales/senales-elementales.svg)
+![Propiedad de muestreo del impulso](/content/figures/senales/senales-sistemas-m1-fig2-44.svg)
 
 Evalúa \(\int_{-\infty}^{\infty} (t^2 + 3t + 5)\,\delta(t - 2)\,dt\).
 
@@ -79,7 +79,7 @@ Evalúa \(\int_{-\infty}^{\infty} (t^2 + 3t + 5)\,\delta(t - 2)\,dt\).
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Pulso rectangular con escalones](/content/figures/senales/senales-elementales.svg)
+![Pulso rectangular con escalones](/content/figures/senales/senales-sistemas-m1-fig3-44.svg)
 
 Escribe un pulso de altura \(5\) activo entre \(t = 1\) y \(t = 4\) usando escalones unitarios.
 
@@ -94,7 +94,7 @@ Escribe un pulso de altura \(5\) activo entre \(t = 1\) y \(t = 4\) usando escal
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Orden de desplazamiento e inversión](/content/figures/senales/senales-elementales.svg)
+![Orden de desplazamiento e inversión](/content/figures/senales/senales-sistemas-m1-fig4-44.svg)
 
 Si \(x(t) = u(t) - u(t - 2)\) (activo en \([0, 2]\)), ¿en qué intervalo es distinto de cero \(x(3 - t)\)?
 
@@ -109,7 +109,7 @@ Si \(x(t) = u(t) - u(t - 2)\) (activo en \([0, 2]\)), ¿en qué intervalo es dis
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Derivada de señal por tramos](/content/figures/senales/senales-elementales.svg)
+![Derivada de señal por tramos](/content/figures/senales/senales-sistemas-m1-fig5-44.svg)
 
 Calcula \(\frac{dx}{dt}\) para \(x(t) = 3u(t) - 3u(t - 2)\).
 
@@ -124,7 +124,7 @@ Calcula \(\frac{dx}{dt}\) para \(x(t) = 3u(t) - 3u(t - 2)\).
 
 #### Ejercicio 5 (Nivel 3 · Examen)
 
-![Muestreo con escalamiento en δ(at)](/content/figures/senales/senales-elementales.svg)
+![Muestreo con escalamiento en δ(at)](/content/figures/senales/senales-sistemas-m1-fig6-44.svg)
 
 Usa \(\delta(a t) = \frac{1}{\lvert a\rvert}\delta(t)\) para evaluar \(\int_{-\infty}^\infty \cos(\pi t)\,\delta(2t - 1)\,dt\).
 

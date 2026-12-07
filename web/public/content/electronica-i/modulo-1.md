@@ -81,7 +81,7 @@ Calcula \(I\), \(V_o\), \(I_L\) y \(I_o\) para el amplificador operacional ideal
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Amplificador inversor básico](/content/figures/circuitos/c09-opamp-inversor.svg)
+![Amplificador inversor básico](/content/figures/circuitos/electronica-i-m1-fig2-447.svg)
 
 En el amplificador inversor de la figura, \(R_1 = 2\,\text{k}\Omega\), \(R_f = 10\,\text{k}\Omega\) y \(V_i = 1.5\,\text{V}\). Calcula \(V_o\).
 

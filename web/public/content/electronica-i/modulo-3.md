@@ -95,7 +95,7 @@ w_L(t) = \int_{-\infty}^t \left(L\frac{di_L}{d\tau}\right)i_L\,d\tau = L\int_0^{
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Voltaje inducido en bobina](/content/figures/circuitos/c11-inductor.svg)
+![Voltaje inducido en bobina](/content/figures/circuitos/electronica-i-m3-fig2-959.svg)
 
 Por el inductor de \(L = 20\,\text{mH}\) la corriente crece linealmente de \(0\) a \(3\,\text{A}\) en \(5\,\text{ms}\). Calcula \(v_L\) durante ese intervalo.
 
@@ -112,7 +112,7 @@ Por el inductor de \(L = 20\,\text{mH}\) la corriente crece linealmente de \(0\)
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Energía magnética y comportamiento en DC](/content/figures/circuitos/c11-inductor.svg)
+![Energía magnética y comportamiento en DC](/content/figures/circuitos/electronica-i-m3-fig3-959.svg)
 
 En el circuito de la figura en DC estable (\(12\,\text{V}, 4\,\Omega, 20\,\text{mH}\)), calcula \(i_L\), \(v_L\) y la energía \(w_L\) almacenada en el inductor.
 
@@ -147,7 +147,7 @@ Calcula \(L_{\text{eq}}\) de \(10\,\text{mH}\) en serie con \((20\,\text{mH} \pa
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Ley de Faraday y enlace de flujo](/content/figures/circuitos/c11-inductor.svg)
+![Ley de Faraday y enlace de flujo](/content/figures/circuitos/electronica-i-m3-fig4-959.svg)
 
 Una bobina de \(N = 200\) espiras experimenta un cambio de flujo magnético de \(2\,\text{mWb}\) a \(5\,\text{mWb}\) en \(10\,\text{ms}\). Halla la magnitud del voltaje inducido.
 
@@ -164,7 +164,7 @@ Una bobina de \(N = 200\) espiras experimenta un cambio de flujo magnético de \
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Inductancia de un solenoide](/content/figures/circuitos/c11-inductor.svg)
+![Inductancia de un solenoide](/content/figures/circuitos/electronica-i-m3-fig5-959.svg)
 
 Un solenoide de \(N = 500\) espiras, longitud \(\ell = 0.25\,\text{m}\) y área \(A = 4\times 10^{-4}\,\text{m}^2\) tiene núcleo de aire (\(\mu_0 = 4\pi\times 10^{-7}\,\text{H/m}\)). Calcula su inductancia \(L\).
 

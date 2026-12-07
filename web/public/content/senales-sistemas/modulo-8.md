@@ -49,7 +49,7 @@ Las raíces del numerador son los **ceros**, las del denominador son los **polos
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Función de transferencia RLC](/content/figures/senales/s08-circuito-s.svg)
+![Función de transferencia RLC](/content/figures/senales/senales-sistemas-m8-fig2-719.svg)
 
 En la figura (\(R = 6\,\Omega, L = 1\,\text{H}, C = 0.125\,\text{F}\)), escribe \(G(s) = V_C(s)/V_i(s)\) y halla sus polos.
 
@@ -65,7 +65,7 @@ En la figura (\(R = 6\,\Omega, L = 1\,\text{H}, C = 0.125\,\text{F}\)), escribe 
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Respuesta al escalón por Laplace](/content/figures/senales/s08-circuito-s.svg)
+![Respuesta al escalón por Laplace](/content/figures/senales/senales-sistemas-m8-fig3-719.svg)
 
 Para el RLC anterior con \(V_i(s) = 12/s\) (escalón de \(12\,\text{V}\), reposo inicial), halla \(v_C(t)\) por Laplace y compárala con el Módulo 13 de Circuitos.
 
@@ -81,7 +81,7 @@ Para el RLC anterior con \(V_i(s) = 12/s\) (escalón de \(12\,\text{V}\), reposo
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Condición inicial en Laplace](/content/figures/senales/s08-circuito-s.svg)
+![Condición inicial en Laplace](/content/figures/senales/senales-sistemas-m8-fig4-719.svg)
 
 Un inductor \(L = 0.5\,\text{H}\) con \(i_L(0^-) = 4\,\text{A}\) se conecta en \(t=0\) a \(R = 10\,\Omega\) sin fuente externa. Halla \(I_L(s)\) e \(i_L(t)\) por Laplace.
 
@@ -97,7 +97,7 @@ Un inductor \(L = 0.5\,\text{H}\) con \(i_L(0^-) = 4\,\text{A}\) se conecta en \
 
 #### Ejercicio 4 (Nivel 3 · Examen)
 
-![Estabilidad en el plano s](/content/figures/senales/s08-circuito-s.svg)
+![Estabilidad en el plano s](/content/figures/senales/senales-sistemas-m8-fig5-719.svg)
 
 ¿Qué polos posee \(G(s) = \dfrac{s + 5}{s(s^2 + 4s + 8)}\) y es BIBO estable?
 

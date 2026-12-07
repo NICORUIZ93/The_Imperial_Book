@@ -45,7 +45,7 @@ u(t) = -\left[\frac{R_f}{R_1}\,e(t) + \frac{1}{R_1 C_f}\int_0^t e(\tau)\,d\tau\r
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Integrador ante entrada constante](/content/figures/circuitos/c23-opamp-pi.svg)
+![Integrador ante entrada constante](/content/figures/circuitos/electronica-i-m10-fig2-231.svg)
 
 Un integrador ideal con \(R_1 = 10\,\text{k}\Omega\) y \(C = 10\,\mu\text{F}\) parte de \(v_o(0)=0\) y recibe \(v_i = 2\,\text{V}\) DC. Halla \(v_o(t)\) y su valor en \(t = 0.5\,\text{s}\).
 
@@ -63,7 +63,7 @@ Un integrador ideal con \(R_1 = 10\,\text{k}\Omega\) y \(C = 10\,\mu\text{F}\) p
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Ganancias Kp y Ki del controlador PI](/content/figures/circuitos/c23-opamp-pi.svg)
+![Ganancias Kp y Ki del controlador PI](/content/figures/circuitos/electronica-i-m10-fig3-231.svg)
 
 En la figura, \(R_1 = 10\,\text{k}\Omega, R_f = 50\,\text{k}\Omega, C_f = 20\,\mu\text{F}\). Calcula la ganancia proporcional \(K_p = R_f/R_1\) y la ganancia integral \(K_i = 1/(R_1 C_f)\).
 
@@ -80,7 +80,7 @@ En la figura, \(R_1 = 10\,\text{k}\Omega, R_f = 50\,\text{k}\Omega, C_f = 20\,\m
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Comparador con histéresis (Schmitt Trigger)](/content/figures/circuitos/c23-opamp-pi.svg)
+![Comparador con histéresis (Schmitt Trigger)](/content/figures/circuitos/electronica-i-m10-fig4-231.svg)
 
 Un comparador sin realimentación negativa satura en \(\pm 12\,\text{V}\). Con realimentación positiva por divisor \(R_1 = 10\,\text{k}\Omega, R_2 = 20\,\text{k}\Omega\) a \(v_+\), halla los umbrales de conmutación \(\pm V_{\text{umbral}}\).
 
@@ -97,7 +97,7 @@ Un comparador sin realimentación negativa satura en \(\pm 12\,\text{V}\). Con r
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Filtro activo pasa-bajas](/content/figures/circuitos/c23-opamp-pi.svg)
+![Filtro activo pasa-bajas](/content/figures/circuitos/electronica-i-m10-fig5-231.svg)
 
 Un inversor con \(R_1 = 10\,\text{k}\Omega\) y paralelo \(R_f = 100\,\text{k}\Omega \parallel C_f = 10\,\text{nF}\). Halla la ganancia DC en dB y su frecuencia de corte \(f_c\).
 
@@ -114,7 +114,7 @@ Un inversor con \(R_1 = 10\,\text{k}\Omega\) y paralelo \(R_f = 100\,\text{k}\Om
 
 #### Ejercicio 5 (Nivel 3 · Examen)
 
-![Fuente regulada Zener + Op-Amp + BJT](/content/figures/circuitos/c23-opamp-pi.svg)
+![Fuente regulada Zener + Op-Amp + BJT](/content/figures/circuitos/electronica-i-m10-fig6-231.svg)
 
 Un op-amp no inversor tiene referencia Zener \(V_Z = 5.0\,\text{V}\) en \(v_+\), realimentación desde el emisor de un BJT de paso con \(R_a = 10\,\text{k}\Omega\) (a tierra) y \(R_b = 14\,\text{k}\Omega\) (a salida). Halla \(V_o\).
 
@@ -131,7 +131,7 @@ Un op-amp no inversor tiene referencia Zener \(V_Z = 5.0\,\text{V}\) en \(v_+\),
 
 #### Ejercicio 6 (Nivel 3 · Examen)
 
-![Derivador ideal](/content/figures/circuitos/c23-opamp-pi.svg)
+![Derivador ideal](/content/figures/circuitos/electronica-i-m10-fig7-231.svg)
 
 Si ponemos \(C\) en la entrada y \(R_f\) en la realimentación, deduce la ecuación de salida \(v_o(t)\).
 

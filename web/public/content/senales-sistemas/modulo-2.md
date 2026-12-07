@@ -46,7 +46,7 @@ Un sistema \(T\{\cdot\}\) transforma una entrada \(x(t)\) en una salida \(y(t) =
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Prueba de linealidad](/content/figures/senales/senales-elementales.svg)
+![Prueba de linealidad](/content/figures/senales/senales-sistemas-m2-fig2-44.svg)
 
 Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo.
 
@@ -61,7 +61,7 @@ Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo.
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Sistema cuadrático](/content/figures/senales/senales-elementales.svg)
+![Sistema cuadrático](/content/figures/senales/senales-sistemas-m2-fig3-44.svg)
 
 ¿Es lineal el sistema \(y(t) = x^2(t)\)?
 
@@ -76,7 +76,7 @@ Determina si \(y(t) = t\,x(t)\) es lineal e invariante en el tiempo.
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Causalidad](/content/figures/senales/senales-elementales.svg)
+![Causalidad](/content/figures/senales/senales-sistemas-m2-fig4-44.svg)
 
 Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) son causales.
 
@@ -91,7 +91,7 @@ Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) 
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Estabilidad BIBO del integrador](/content/figures/senales/senales-elementales.svg)
+![Estabilidad BIBO del integrador](/content/figures/senales/senales-sistemas-m2-fig5-44.svg)
 
 ¿Es BIBO estable el integrador ideal \(y(t) = \int_0^t x(\tau)\,d\tau\)?
 
@@ -106,7 +106,7 @@ Determina si \(y(t) = x(t + 1)\) y \(y(t) = \int_{-\infty}^{t} x(\tau)\,d\tau\) 
 
 #### Ejercicio 5 (Nivel 3 · Examen)
 
-![Prueba completa LTI](/content/figures/senales/senales-elementales.svg)
+![Prueba completa LTI](/content/figures/senales/senales-sistemas-m2-fig6-44.svg)
 
 Analiza linealidad, invarianza, causalidad y estabilidad BIBO de \(y(t) = 3x(t - 2) + \int_0^t e^{-\tau} x(t - \tau)\,d\tau\).
 

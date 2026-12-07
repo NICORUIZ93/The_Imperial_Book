@@ -117,7 +117,7 @@ Si \(R = 250\,\Omega\) recibe \(V = 10\,\text{V}\), halla su conductancia \(G\) 
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Fuente dependiente VCVS](/content/figures/circuitos/c01-fuentes.svg)
+![Fuente dependiente VCVS](/content/figures/circuitos/circuitos-i-m2-fig2-139.svg)
 
 En el circuito de la figura, \(V_x\) es el voltaje sobre el resistor de \(8\,\Omega\). Si la fuente controlada vale \(2V_x\) y se mide \(V_x = 12\,\text{V}\), halla la corriente y potencia de la fuente dependiente si por ella bajan \(1.5\,\text{A}\).
 

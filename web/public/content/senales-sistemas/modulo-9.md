@@ -55,7 +55,7 @@ x(t) = a_0 + \sum_{n=1}^{\infty} \bigl(a_n\cos(n\omega_0 t) + b_n\operatorname{s
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Componente DC (a₀)](/content/figures/senales/s09-fourier-cuadrada.svg)
+![Componente DC (a₀)](/content/figures/senales/senales-sistemas-m9-fig2-742.svg)
 
 Calcula \(a_0\) para un tren de pulsos de periodo \(T = 4\,\text{ms}\) que vale \(12\,\text{V}\) durante \(1\,\text{ms}\) y \(0\,\text{V}\) el resto.
 
@@ -70,7 +70,7 @@ Calcula \(a_0\) para un tren de pulsos de periodo \(T = 4\,\text{ms}\) que vale 
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Simetría par e impar](/content/figures/senales/s09-fourier-cuadrada.svg)
+![Simetría par e impar](/content/figures/senales/senales-sistemas-m9-fig3-742.svg)
 
 La onda cuadrada impar de la figura vale \(+1\) en \((0, \pi)\) y \(-1\) en \((-\pi, 0)\). ¿Qué coeficientes valen cero sin integrar?
 
@@ -85,7 +85,7 @@ La onda cuadrada impar de la figura vale \(+1\) en \((0, \pi)\) y \(-1\) en \((-
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Coeficientes b_n de la onda cuadrada](/content/figures/senales/s09-fourier-cuadrada.svg)
+![Coeficientes b_n de la onda cuadrada](/content/figures/senales/senales-sistemas-m9-fig4-742.svg)
 
 Calcula \(b_n = \frac{2}{\pi}\int_0^\pi (1)\operatorname{sen}(nt)\,dt\) para la onda cuadrada impar.
 
@@ -100,7 +100,7 @@ Calcula \(b_n = \frac{2}{\pi}\int_0^\pi (1)\operatorname{sen}(nt)\,dt\) para la 
 
 #### Ejercicio 4 (Nivel 3 · Examen)
 
-![Respuesta de un filtro RC a señal periódica](/content/figures/senales/s09-fourier-cuadrada.svg)
+![Respuesta de un filtro RC a señal periódica](/content/figures/senales/senales-sistemas-m9-fig5-742.svg)
 
 La onda cuadrada anterior (\(\omega_0 = 100\,\text{rad/s}\)) entra a un filtro pasa-bajas RC con \(H(j\omega) = \frac{1}{1 + j\omega/100}\). Halla la amplitud de salida del primer armónico (\(n=1\)).
 

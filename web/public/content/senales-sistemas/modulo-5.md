@@ -63,7 +63,7 @@ Usando las integrales impropias que demostramos en [Cálculo, módulo 9](/curso/
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Linealidad de Laplace](/content/figures/senales/s07-plano-s.svg)
+![Linealidad de Laplace](/content/figures/senales/senales-sistemas-m5-fig2-704.svg)
 
 Calcula \(\mathcal{L}\{3 + 5e^{-4t} - 2\cos(3t)\}\).
 
@@ -78,7 +78,7 @@ Calcula \(\mathcal{L}\{3 + 5e^{-4t} - 2\cos(3t)\}\).
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Transformada de seno y rampa](/content/figures/senales/s07-plano-s.svg)
+![Transformada de seno y rampa](/content/figures/senales/senales-sistemas-m5-fig3-704.svg)
 
 Calcula \(\mathcal{L}\{4t + 6\operatorname{sen}(5t)\}\).
 
@@ -93,7 +93,7 @@ Calcula \(\mathcal{L}\{4t + 6\operatorname{sen}(5t)\}\).
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Deducción directa desde la integral](/content/figures/senales/s07-plano-s.svg)
+![Deducción directa desde la integral](/content/figures/senales/senales-sistemas-m5-fig4-704.svg)
 
 Calcula directamente con la integral impropia \(\mathcal{L}\{e^{2t}\}\) y especifica su ROC.
 
@@ -108,7 +108,7 @@ Calcula directamente con la integral impropia \(\mathcal{L}\{e^{2t}\}\) y especi
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Transformada de pulso rectangular](/content/figures/senales/s07-plano-s.svg)
+![Transformada de pulso rectangular](/content/figures/senales/senales-sistemas-m5-fig5-704.svg)
 
 Calcula \(\mathcal{L}\{u(t) - u(t - 2)\}\) integrando de \(0\) a \(2\).
 
@@ -123,7 +123,7 @@ Calcula \(\mathcal{L}\{u(t) - u(t - 2)\}\) integrando de \(0\) a \(2\).
 
 #### Ejercicio 5 (Nivel 3 · Examen)
 
-![Seno hiperbólico por definición](/content/figures/senales/s07-plano-s.svg)
+![Seno hiperbólico por definición](/content/figures/senales/senales-sistemas-m5-fig6-704.svg)
 
 Deduce \(\mathcal{L}\{\operatorname{senh}(at)\}\) usando \(\operatorname{senh}(at) = \frac{e^{at} - e^{-at}}{2}\).
 

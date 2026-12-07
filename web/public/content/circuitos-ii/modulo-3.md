@@ -79,7 +79,7 @@ P_{10\Omega} = \frac{\lvert V_o\rvert^2}{2 R} = \frac{(40\sqrt{2})^2}{2(10)} = \
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Potencia activa, reactiva y aparente](/content/figures/circuitos/c16-triangulo-potencia.svg)
+![Potencia activa, reactiva y aparente](/content/figures/circuitos/circuitos-ii-m3-fig2-786.svg)
 
 Una carga absorbe \(\mathbf{V}_{\text{rms}} = 120\angle 0^\circ\,\text{V}\) y \(\mathbf{I}_{\text{rms}} = 5\angle -36.87^\circ\,\text{A}\). Halla \(P, Q, \lvert\mathbf{S}\rvert\) y el factor de potencia.
 
@@ -96,7 +96,7 @@ Una carga absorbe \(\mathbf{V}_{\text{rms}} = 120\angle 0^\circ\,\text{V}\) y \(
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Potencia media desde amplitud pico](/content/figures/circuitos/c16-triangulo-potencia.svg)
+![Potencia media desde amplitud pico](/content/figures/circuitos/circuitos-ii-m3-fig3-786.svg)
 
 Calcula la potencia media disipada en \(R = 8\,\Omega\) si por ella circula \(i(t) = 4\cos(100t + 20^\circ)\,\text{A}\).
 
@@ -111,7 +111,7 @@ Calcula la potencia media disipada en \(R = 8\,\Omega\) si por ella circula \(i(
 
 #### Ejercicio 3 (Nivel 1 · Básico)
 
-![Máxima transferencia de potencia AC](/content/figures/circuitos/c16-triangulo-potencia.svg)
+![Máxima transferencia de potencia AC](/content/figures/circuitos/circuitos-ii-m3-fig4-786.svg)
 
 Un circuito tiene \(\mathbf{V}_{\text{th,rms}} = 20\angle 0^\circ\,\text{V}\) y \(Z_{\text{th}} = 4 + j3\,\Omega\). Halla \(Z_L\) óptima y \(P_{\max}\).
 
@@ -128,7 +128,7 @@ Un circuito tiene \(\mathbf{V}_{\text{th,rms}} = 20\angle 0^\circ\,\text{V}\) y 
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Corrección del factor de potencia](/content/figures/circuitos/c16-triangulo-potencia.svg)
+![Corrección del factor de potencia](/content/figures/circuitos/circuitos-ii-m3-fig5-786.svg)
 
 Una carga industrial de \(480\,\text{W}\) a \(120\,\text{V}_{\text{rms}}\), \(60\,\text{Hz}\) opera con \(\text{fp} = 0.6\) en atraso. Calcula \(Q_C\) y \(C\) para subir a \(\text{fp} = 0.95\) en atraso.
 
@@ -146,7 +146,7 @@ Una carga industrial de \(480\,\text{W}\) a \(120\,\text{V}_{\text{rms}}\), \(60
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Suma de potencias de dos cargas](/content/figures/circuitos/c16-triangulo-potencia.svg)
+![Suma de potencias de dos cargas](/content/figures/circuitos/circuitos-ii-m3-fig6-786.svg)
 
 Dos cargas en paralelo consumen: Carga 1 (\(P_1 = 4\,\text{kW}, \text{fp}=0.8\text{ atraso}\)) y Carga 2 (\(P_2 = 2\,\text{kW}, \text{fp}=1\)). Halla \(P_{\text{tot}}, Q_{\text{tot}}\) y \(\text{fp}_{\text{tot}}\).
 
@@ -164,7 +164,7 @@ Dos cargas en paralelo consumen: Carga 1 (\(P_1 = 4\,\text{kW}, \text{fp}=0.8\te
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-![Potencia en carga inductiva Z = 6 + j8 Ω](/content/figures/circuitos/c16-triangulo-potencia.svg)
+![Potencia en carga inductiva Z = 6 + j8 Ω](/content/figures/circuitos/circuitos-ii-m3-fig7-786.svg)
 
 A \(Z = 6 + j8\,\Omega\) se aplica \(V_{\text{rms}} = 100\,\text{V}\). Halla \(P\) y \(Q\).
 
@@ -181,7 +181,7 @@ A \(Z = 6 + j8\,\Omega\) se aplica \(V_{\text{rms}} = 100\,\text{V}\). Halla \(P
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Valor RMS de señal con dos armónicos](/content/figures/circuitos/c16-triangulo-potencia.svg)
+![Valor RMS de señal con dos armónicos](/content/figures/circuitos/circuitos-ii-m3-fig8-786.svg)
 
 Una corriente vale \(i(t) = 3 + 4\cos(100t)\,\text{A}\). Calcula \(I_{\text{rms}}\) y la potencia disipada en \(R = 5\,\Omega\).
 
@@ -197,7 +197,7 @@ Por ortogonalidad de frecuencias distintas: \(I_{\text{rms}} = \sqrt{3^2 + (4/\s
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Corrección unitaria](/content/figures/circuitos/c16-triangulo-potencia.svg)
+![Corrección unitaria](/content/figures/circuitos/circuitos-ii-m3-fig9-786.svg)
 
 ¿Cuántos \(\text{var}\) capacitivos se necesitan para corregir a \(\text{fp} = 1.0\) una carga con \(\mathbf{S} = 10\,\text{kW} + j6\,\text{kvar}\)?
 

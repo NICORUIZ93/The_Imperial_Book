@@ -37,7 +37,7 @@ Todas las leyes de Kirchhoff y teoremas de red que aprendiste en DC (nodos, mall
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Análisis nodal en AC](/content/figures/circuitos/c14-fasor-rlc.svg)
+![Análisis nodal en AC](/content/figures/circuitos/circuitos-ii-m2-fig2-510.svg)
 
 Al nodo \(\mathbf{V}_1\) entra \(2\angle 0^\circ\,\text{A}\) y se conectan a tierra \(R = 4\,\Omega\) y \(Z_C = -j4\,\Omega\). Halla \(\mathbf{V}_1\).
 
@@ -54,7 +54,7 @@ Al nodo \(\mathbf{V}_1\) entra \(2\angle 0^\circ\,\text{A}\) y se conectan a tie
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Malla única AC](/content/figures/circuitos/c14-fasor-rlc.svg)
+![Malla única AC](/content/figures/circuitos/circuitos-ii-m2-fig3-510.svg)
 
 Halla \(\mathbf{I}\) si \(\mathbf{V}_s = 24\angle 30^\circ\,\text{V}\) alimenta \(6\,\Omega\) en serie con \(j8\,\Omega\).
 
@@ -155,7 +155,7 @@ LKC: \(\frac{10 - \mathbf{V}_o}{5} + 0.1\mathbf{V}_o = \frac{\mathbf{V}_o}{5} + 
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Puente de impedancias equilibrado](/content/figures/circuitos/c14-fasor-rlc.svg)
+![Puente de impedancias equilibrado](/content/figures/circuitos/circuitos-ii-m2-fig4-510.svg)
 
 Un puente de Wheatstone AC tiene en sus 4 brazos \(Z_1 = 10\,\Omega\), \(Z_2 = 20\,\Omega\), \(Z_3 = 5 - j5\,\Omega\). ¿Qué \(Z_4\) anula la corriente central (\(Z_1 Z_4 = Z_2 Z_3\))?
 

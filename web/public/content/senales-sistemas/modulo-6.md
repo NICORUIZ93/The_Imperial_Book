@@ -73,7 +73,7 @@ Calcula \(\mathcal{L}\{e^{-3t}\cos(4t)\}\) y \(\mathcal{L}\{t^2 e^{-2t}\}\) usan
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Retardo en el tiempo](/content/figures/senales/s07-plano-s.svg)
+![Retardo en el tiempo](/content/figures/senales/senales-sistemas-m6-fig2-704.svg)
 
 Calcula \(\mathcal{L}\{5(t - 3)u(t - 3)\}\).
 
@@ -88,7 +88,7 @@ Calcula \(\mathcal{L}\{5(t - 3)u(t - 3)\}\).
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Teorema del valor final](/content/figures/senales/s07-plano-s.svg)
+![Teorema del valor final](/content/figures/senales/senales-sistemas-m6-fig3-704.svg)
 
 Halla \(y(\infty)\) y \(y(0^+)\) para \(Y(s) = \dfrac{10(s + 2)}{s(s + 1)(s + 5)}\).
 
@@ -105,7 +105,7 @@ Halla \(y(\infty)\) y \(y(0^+)\) para \(Y(s) = \dfrac{10(s + 2)}{s(s + 1)(s + 5)
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Peligro del teorema del valor final](/content/figures/senales/s07-plano-s.svg)
+![Peligro del teorema del valor final](/content/figures/senales/senales-sistemas-m6-fig4-704.svg)
 
 ¿Por qué NO puedes aplicar el teorema del valor final a \(F(s) = \dfrac{1}{s^2 + 4}\)?
 
@@ -120,7 +120,7 @@ Halla \(y(\infty)\) y \(y(0^+)\) para \(Y(s) = \dfrac{10(s + 2)}{s(s + 1)(s + 5)
 
 #### Ejercicio 5 (Nivel 3 · Examen)
 
-![Derivada de f(t) en s](/content/figures/senales/s07-plano-s.svg)
+![Derivada de f(t) en s](/content/figures/senales/senales-sistemas-m6-fig5-704.svg)
 
 Transforma la EDO \(y'' + 5y' + 6y = 12u(t)\) con \(y(0^-) = 1, y'(0^-) = 2\) al dominio \(s\) y despeja \(Y(s)\).
 

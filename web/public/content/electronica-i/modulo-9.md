@@ -40,7 +40,7 @@ Cuando un MOSFET conmuta una bobina (motor o relé), al apagarse de golpe la bob
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Corriente en saturación MOSFET](/content/figures/circuitos/c22-mosfet-flyback.svg)
+![Corriente en saturación MOSFET](/content/figures/circuitos/electronica-i-m9-fig2-167.svg)
 
 Un NMOS tiene \(V_{th} = 2\,\text{V}\) y \(k_n = 4\,\text{mA/V}^2\). Con \(V_{GS} = 5\,\text{V}\) y \(V_{DS} = 6\,\text{V}\), verifica la región y calcula \(I_D\).
 
@@ -57,7 +57,7 @@ Un NMOS tiene \(V_{th} = 2\,\text{V}\) y \(k_n = 4\,\text{mA/V}^2\). Con \(V_{GS
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![MOSFET como interruptor encendido](/content/figures/circuitos/c22-mosfet-flyback.svg)
+![MOSFET como interruptor encendido](/content/figures/circuitos/electronica-i-m9-fig3-167.svg)
 
 Un MOSFET de potencia tiene \(R_{DS(\text{on})} = 0.05\,\Omega\) y conmuta una carga de \(12\,\text{V}\) que consume \(6\,\text{A}\). Calcula la caída \(V_{DS}\) y el calor disipado.
 
@@ -74,7 +74,7 @@ Un MOSFET de potencia tiene \(R_{DS(\text{on})} = 0.05\,\Omega\) y conmuta una c
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Transconductancia MOSFET](/content/figures/circuitos/c22-mosfet-flyback.svg)
+![Transconductancia MOSFET](/content/figures/circuitos/electronica-i-m9-fig4-167.svg)
 
 Calcula \(g_m = k_n(V_{GS} - V_{th})\) para el MOSFET del ejercicio 1 en \(V_{GS} = 5\,\text{V}\).
 
@@ -91,7 +91,7 @@ Calcula \(g_m = k_n(V_{GS} - V_{th})\) para el MOSFET del ejercicio 1 en \(V_{GS
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Papel del diodo flyback](/content/figures/circuitos/c22-mosfet-flyback.svg)
+![Papel del diodo flyback](/content/figures/circuitos/electronica-i-m9-fig5-167.svg)
 
 En la figura, si la bobina conduce \(1.5\,\text{A}\) y el MOSFET se abre en \(t=0\), ¿qué corriente inicial circula por el diodo flyback y en qué sentido?
 
@@ -108,7 +108,7 @@ En la figura, si la bobina conduce \(1.5\,\text{A}\) y el MOSFET se abre en \(t=
 
 #### Ejercicio 5 (Nivel 3 · Examen)
 
-![Verificación entre triodo y saturación](/content/figures/circuitos/c22-mosfet-flyback.svg)
+![Verificación entre triodo y saturación](/content/figures/circuitos/electronica-i-m9-fig6-167.svg)
 
 Con \(V_{DD} = 10\,\text{V}, R_D = 500\,\Omega, V_{th} = 2\,\text{V}, k_n = 2\,\text{mA/V}^2, V_{GS} = 6\,\text{V}\), comprueba si está en saturación.
 
@@ -124,7 +124,7 @@ Si estuviera en saturación, \(I_D = 0.5(2)(4)^2 = 16\,\text{mA}\), luego \(V_{D
 
 #### Ejercicio 6 (Nivel 3 · Examen)
 
-![Amplificador fuente común](/content/figures/circuitos/c22-mosfet-flyback.svg)
+![Amplificador fuente común](/content/figures/circuitos/electronica-i-m9-fig7-167.svg)
 
 Con \(g_m = 12\,\text{mS}\) y \(R_D \parallel R_L = 2\,\text{k}\Omega\), calcula la ganancia \(A_v = -g_m(R_D \parallel R_L)\).
 

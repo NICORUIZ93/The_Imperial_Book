@@ -51,7 +51,7 @@ Como \(z = e^{(\sigma + j\omega)T} = e^{\sigma T} e^{j\omega T}\), el semiplano 
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Frecuencia mínima de muestreo](/content/figures/senales/plano-s-a-plano-z.svg)
+![Frecuencia mínima de muestreo](/content/figures/senales/senales-sistemas-m11-fig2-187.svg)
 
 Una señal contiene frecuencias hasta \(f_{\max} = 4\,\text{kHz}\). ¿Cuál es su frecuencia mínima de Nyquist?
 
@@ -66,7 +66,7 @@ Una señal contiene frecuencias hasta \(f_{\max} = 4\,\text{kHz}\). ¿Cuál es s
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Transformada Z de exponencial discreta](/content/figures/senales/plano-s-a-plano-z.svg)
+![Transformada Z de exponencial discreta](/content/figures/senales/senales-sistemas-m11-fig3-187.svg)
 
 Calcula \(X(z)\) de \(x[n] = 3(0.5)^n u[n]\) y su polo.
 
@@ -81,7 +81,7 @@ Calcula \(X(z)\) de \(x[n] = 3(0.5)^n u[n]\) y su polo.
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Ecuación en diferencias a H(z)](/content/figures/senales/plano-s-a-plano-z.svg)
+![Ecuación en diferencias a H(z)](/content/figures/senales/senales-sistemas-m11-fig4-187.svg)
 
 Un filtro digital cumple \(y[n] = 0.8 y[n - 1] + 0.2 x[n]\). Halla \(H(z) = Y(z)/X(z)\) y determina si es estable.
 
@@ -96,7 +96,7 @@ Un filtro digital cumple \(y[n] = 0.8 y[n - 1] + 0.2 x[n]\). Halla \(H(z) = Y(z)
 
 #### Ejercicio 4 (Nivel 3 · Examen)
 
-![Mapeo s → z](/content/figures/senales/plano-s-a-plano-z.svg)
+![Mapeo s → z](/content/figures/senales/senales-sistemas-m11-fig5-187.svg)
 
 Un polo continuo está en \(s = -2\) y se muestrea cada \(T = 0.1\,\text{s}\). ¿Dónde cae el polo discreto \(z = e^{sT}\)?
 

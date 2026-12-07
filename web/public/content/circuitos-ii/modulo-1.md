@@ -58,7 +58,7 @@ Aplicando la regla \(\frac{d}{dt} \leftrightarrow j\omega\) a las leyes de cada 
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Impedancia equivalente RLC serie](/content/figures/circuitos/c14-fasor-rlc.svg)
+![Impedancia equivalente RLC serie](/content/figures/circuitos/circuitos-ii-m1-fig2-510.svg)
 
 En el circuito de la figura (\(R=3\,\Omega, Z_L=j4\,\Omega, Z_C=-j2\,\Omega\), \(\mathbf{V}_s = 12\angle 0^\circ\,\text{V}\)), halla \(Z_{\text{eq}}\) y el fasor corriente \(\mathbf{I}\).
 
@@ -75,7 +75,7 @@ En el circuito de la figura (\(R=3\,\Omega, Z_L=j4\,\Omega, Z_C=-j2\,\Omega\), \
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![De dominio temporal a fasor](/content/figures/circuitos/c14-diagrama-z.svg)
+![De dominio temporal a fasor](/content/figures/circuitos/circuitos-ii-m1-fig2-401.svg)
 
 Convierte \(v(t) = 20\operatorname{sen}(100t + 30^\circ)\,\text{V}\) a fasor coseno y calcula \(Z_C\) para \(C = 50\,\mu\text{F}\) a \(\omega = 100\,\text{rad/s}\).
 
@@ -92,7 +92,7 @@ Convierte \(v(t) = 20\operatorname{sen}(100t + 30^\circ)\,\text{V}\) a fasor cos
 
 #### Ejercicio 3 (Nivel 1 · Básico)
 
-![Impedancia inductiva](/content/figures/circuitos/c14-fasor-rlc.svg)
+![Impedancia inductiva](/content/figures/circuitos/circuitos-ii-m1-fig3-510.svg)
 
 Calcula \(Z_L\) de una bobina de \(L = 25\,\text{mH}\) a \(f = 60\,\text{Hz}\).
 
@@ -107,7 +107,7 @@ Calcula \(Z_L\) de una bobina de \(L = 25\,\text{mH}\) a \(f = 60\,\text{Hz}\).
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Paralelo de impedancias](/content/figures/circuitos/c14-diagrama-z.svg)
+![Paralelo de impedancias](/content/figures/circuitos/circuitos-ii-m1-fig3-401.svg)
 
 Calcula la impedancia equivalente de \(R = 4\,\Omega\) en paralelo con \(Z_C = -j4\,\Omega\).
 
@@ -122,7 +122,7 @@ Calcula la impedancia equivalente de \(R = 4\,\Omega\) en paralelo con \(Z_C = -
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Divisor de voltaje en AC](/content/figures/circuitos/c14-fasor-rlc.svg)
+![Divisor de voltaje en AC](/content/figures/circuitos/circuitos-ii-m1-fig4-510.svg)
 
 Si \(\mathbf{V}_s = 10\angle 0^\circ\,\text{V}\) alimenta \(R = 10\,\Omega\) en serie con \(Z_C = -j10\,\Omega\), halla \(\mathbf{V}_C\) y \(v_C(t)\) (a \(\omega = 500\,\text{rad/s}\)).
 
@@ -139,7 +139,7 @@ Si \(\mathbf{V}_s = 10\angle 0^\circ\,\text{V}\) alimenta \(R = 10\,\Omega\) en 
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-![Resonancia serie en fasores](/content/figures/circuitos/c14-fasor-rlc.svg)
+![Resonancia serie en fasores](/content/figures/circuitos/circuitos-ii-m1-fig5-510.svg)
 
 ¿A qué frecuencia \(\omega_0\) se cancelan \(Z_L\) y \(Z_C\) en serie si \(L = 10\,\text{mH}\) y \(C = 10\,\mu\text{F}\)?
 
@@ -154,7 +154,7 @@ Si \(\mathbf{V}_s = 10\angle 0^\circ\,\text{V}\) alimenta \(R = 10\,\Omega\) en 
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Admitancia equivalente](/content/figures/circuitos/c14-diagrama-z.svg)
+![Admitancia equivalente](/content/figures/circuitos/circuitos-ii-m1-fig4-401.svg)
 
 Calcula la admitancia \(Y = 1/Z\) de \(Z = 6 + j8\,\Omega\) y exprésala como conductancia + susceptancia \(G + jB\).
 
@@ -172,7 +172,7 @@ Calcula la admitancia \(Y = 1/Z\) de \(Z = 6 + j8\,\Omega\) y exprésala como co
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Respuesta estacionaria temporal](/content/figures/circuitos/c14-fasor-rlc.svg)
+![Respuesta estacionaria temporal](/content/figures/circuitos/circuitos-ii-m1-fig6-510.svg)
 
 Una fuente \(i_s(t) = 5\cos(200t + 15^\circ)\,\text{A}\) entra a un paralelo de \(R = 10\,\Omega\) y \(Z_L = j10\,\Omega\). Halla \(v(t)\).
 

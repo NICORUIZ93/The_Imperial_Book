@@ -65,7 +65,7 @@ Se plantea exactamente igual, y al final se expresa la variable de control (\(V_
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Análisis nodal con 2 nodos](/content/figures/circuitos/c05-nodal.svg)
+![Análisis nodal con 2 nodos](/content/figures/circuitos/circuitos-i-m6-fig2-405.svg)
 
 En el circuito de la figura (\(I_1 = 3\,\text{A}, I_2 = 2\,\text{A}\)), halla los voltajes nodales \(V_1\) y \(V_2\).
 
@@ -133,7 +133,7 @@ Entre \(V_1\) y \(V_2\) hay una fuente de \(10\,\text{V}\) (con \(+\) en \(V_1\)
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Nodos con fuente dependiente](/content/figures/circuitos/c05-nodal.svg)
+![Nodos con fuente dependiente](/content/figures/circuitos/circuitos-i-m6-fig3-405.svg)
 
 En el nodo 1 entra \(2\,\text{A}\) y hay \(4\,\Omega\) a tierra; entre nodo 1 y 2 hay \(2\,\Omega\); en nodo 2 hay \(2\,\Omega\) a tierra y entra una fuente controlada \(0.5 V_1\). Halla \(V_1, V_2\).
 
@@ -150,7 +150,7 @@ En el nodo 1 entra \(2\,\text{A}\) y hay \(4\,\Omega\) a tierra; entre nodo 1 y 
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-![Corriente por rama entre nodos](/content/figures/circuitos/c05-nodal.svg)
+![Corriente por rama entre nodos](/content/figures/circuitos/circuitos-i-m6-fig4-405.svg)
 
 En el ejercicio 1 (\(V_1 = 12\,\text{V}, V_2 = 12\,\text{V}\)), ¿qué corriente pasa por la resistencia central de \(2\,\Omega\)?
 
@@ -165,7 +165,7 @@ En el ejercicio 1 (\(V_1 = 12\,\text{V}, V_2 = 12\,\text{V}\)), ¿qué corriente
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Tres nodos por inspección](/content/figures/circuitos/c05-nodal.svg)
+![Tres nodos por inspección](/content/figures/circuitos/circuitos-i-m6-fig5-405.svg)
 
 Resuelve: \(V_1\) conectado a tierra por \(2\,\Omega\) y entra \(6\,\text{A}\); \(V_1\text{–}V_2\) por \(2\,\Omega\); \(V_2\) a tierra por \(4\,\Omega\); \(V_2\text{–}V_3\) por \(4\,\Omega\); \(V_3\) a tierra por \(2\,\Omega\).
 

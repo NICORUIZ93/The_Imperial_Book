@@ -56,7 +56,7 @@ Para volver de \(F(s)\) al tiempo \(f(t) = \mathcal{L}^{-1}\{F(s)\}\), descompon
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Polos reales distintos](/content/figures/senales/s07-plano-s.svg)
+![Polos reales distintos](/content/figures/senales/senales-sistemas-m7-fig2-704.svg)
 
 Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{6s + 14}{(s + 1)(s + 3)}\right\}\).
 
@@ -71,7 +71,7 @@ Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{6s + 14}{(s + 1)(s + 3)}\right\}\
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Polos complejos completando cuadrado](/content/figures/senales/s07-plano-s.svg)
+![Polos complejos completando cuadrado](/content/figures/senales/senales-sistemas-m7-fig3-704.svg)
 
 Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{2s + 8}{s^2 + 4s + 13}\right\}\).
 
@@ -88,7 +88,7 @@ Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{2s + 8}{s^2 + 4s + 13}\right\}\).
 
 #### Ejercicio 3 (Nivel 2 · Intermedio)
 
-![Polo repetido](/content/figures/senales/s07-plano-s.svg)
+![Polo repetido](/content/figures/senales/senales-sistemas-m7-fig4-704.svg)
 
 Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{s + 5}{(s + 2)^2}\right\}\).
 
@@ -103,7 +103,7 @@ Halla \(f(t) = \mathcal{L}^{-1}\!\left\{\dfrac{s + 5}{(s + 2)^2}\right\}\).
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Fracción impropia](/content/figures/senales/s07-plano-s.svg)
+![Fracción impropia](/content/figures/senales/senales-sistemas-m7-fig5-704.svg)
 
 Halla \(\mathcal{L}^{-1}\!\left\{\dfrac{s + 3}{s + 1}\right\}\).
 
@@ -118,7 +118,7 @@ Halla \(\mathcal{L}^{-1}\!\left\{\dfrac{s + 3}{s + 1}\right\}\).
 
 #### Ejercicio 5 (Nivel 3 · Examen)
 
-![Tres polos (uno en el origen)](/content/figures/senales/s07-plano-s.svg)
+![Tres polos (uno en el origen)](/content/figures/senales/senales-sistemas-m7-fig6-704.svg)
 
 Halla \(\mathcal{L}^{-1}\!\left\{\dfrac{10}{s(s^2 + 2s + 5)}\right\}\).
 

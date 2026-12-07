@@ -66,7 +66,7 @@ w_C(t) &= \int_{-\infty}^t v(\tau)\,C\frac{dv(\tau)}{d\tau}\,d\tau = C \int_0^{v
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Corriente en un capacitor](/content/figures/circuitos/c10-capacitor.svg)
+![Corriente en un capacitor](/content/figures/circuitos/electronica-i-m2-fig2-727.svg)
 
 El voltaje en un capacitor de \(C = 10\,\mu\text{F}\) sube linealmente de \(0\,\text{V}\) a \(5\,\text{V}\) en \(2\,\text{ms}\). Calcula la corriente \(i_C\).
 
@@ -83,7 +83,7 @@ El voltaje en un capacitor de \(C = 10\,\mu\text{F}\) sube linealmente de \(0\,\
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Energía almacenada](/content/figures/circuitos/c10-capacitor.svg)
+![Energía almacenada](/content/figures/circuitos/electronica-i-m2-fig3-727.svg)
 
 Un capacitor de \(C = 220\,\mu\text{F}\) se carga a \(V = 10\,\text{V}\). Calcula su carga \(q\) y energía almacenada \(w_C\).
 
@@ -118,7 +118,7 @@ Calcula \(C_{\text{eq}}\) de \(6\,\mu\text{F}\) en serie con \((4\,\mu\text{F} \
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Capacitor en DC estable](/content/figures/circuitos/c10-capacitor.svg)
+![Capacitor en DC estable](/content/figures/circuitos/electronica-i-m2-fig4-727.svg)
 
 En el circuito DC de la figura en estado estable, halla \(v_C\) y la corriente \(I\) que entra al capacitor.
 
@@ -152,7 +152,7 @@ Un capacitor de \(C = 2\,\text{mF}\) descargado (\(v(0)=0\)) recibe \(i(t) = 10 
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-![Capacitancia geométrica](/content/figures/circuitos/c10-capacitor.svg)
+![Capacitancia geométrica](/content/figures/circuitos/electronica-i-m2-fig5-727.svg)
 
 Dos placas paralelas de área \(A = 0.02\,\text{m}^2\) separadas \(d = 0.5\,\text{mm}\) en aire (\(\varepsilon_0 = 8.854\times 10^{-12}\,\text{F/m}\)). Calcula \(C\).
 
@@ -185,7 +185,7 @@ En serie comparten la misma carga \(q = C_{\text{eq}} V = (2\,\mu\text{F})(18\,\
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Potencia instantánea en capacitor](/content/figures/circuitos/c10-capacitor.svg)
+![Potencia instantánea en capacitor](/content/figures/circuitos/electronica-i-m2-fig6-727.svg)
 
 Si \(v_C(t) = 10\operatorname{sen}(100t)\,\text{V}\) en \(C = 50\,\mu\text{F}\), halla \(i_C(t)\) y \(p_C(t)\).
 

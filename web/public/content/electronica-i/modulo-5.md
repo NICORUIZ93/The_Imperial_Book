@@ -89,7 +89,7 @@ En un **RLC paralelo** (aplicando LKC en el nodo común y derivando respecto al 
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Cálculo de α y ω₀ en RLC serie](/content/figures/circuitos/c13-rlc-serie.svg)
+![Cálculo de α y ω₀ en RLC serie](/content/figures/circuitos/electronica-i-m5-fig2-72.svg)
 
 Un circuito RLC serie tiene \(R = 10\,\Omega\), \(L = 0.5\,\text{H}\) y \(C = 2\,\text{mF}\). Halla \(\alpha\), \(\omega_0\) y clasifica el amortiguamiento.
 
@@ -106,7 +106,7 @@ Un circuito RLC serie tiene \(R = 10\,\Omega\), \(L = 0.5\,\text{H}\) y \(C = 2\
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![RLC serie críticamente amortiguado](/content/figures/circuitos/c13-rlc-serie.svg)
+![RLC serie críticamente amortiguado](/content/figures/circuitos/electronica-i-m5-fig3-72.svg)
 
 Para \(L = 1\,\text{H}\) y \(C = 0.04\,\text{F}\), ¿qué resistencia \(R\) produce amortiguamiento crítico?
 
@@ -123,7 +123,7 @@ Para \(L = 1\,\text{H}\) y \(C = 0.04\,\text{F}\), ¿qué resistencia \(R\) prod
 
 #### Ejercicio 3 (Nivel 1 · Básico)
 
-![Raíces en RLC paralelo](/content/figures/circuitos/c13-rlc-serie.svg)
+![Raíces en RLC paralelo](/content/figures/circuitos/electronica-i-m5-fig4-72.svg)
 
 Un RLC paralelo tiene \(R = 250\,\Omega\), \(L = 10\,\text{mH}\) y \(C = 10\,\mu\text{F}\). Halla \(\alpha\) y \(\omega_0\).
 
@@ -140,7 +140,7 @@ Un RLC paralelo tiene \(R = 250\,\Omega\), \(L = 10\,\text{mH}\) y \(C = 10\,\mu
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Respuesta natural RLC serie completo](/content/figures/circuitos/c13-rlc-serie.svg)
+![Respuesta natural RLC serie completo](/content/figures/circuitos/electronica-i-m5-fig5-72.svg)
 
 En el RLC serie sin fuente (\(R = 6\,\Omega, L = 1\,\text{H}, C = 0.125\,\text{F}\)), \(v_C(0) = 10\,\text{V}\) e \(i(0) = 0\). Halla \(v_C(t)\) para \(t > 0\).
 
@@ -157,7 +157,7 @@ En el RLC serie sin fuente (\(R = 6\,\Omega, L = 1\,\text{H}, C = 0.125\,\text{F
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Respuesta subamortiguada con Euler](/content/figures/circuitos/c13-rlc-serie.svg)
+![Respuesta subamortiguada con Euler](/content/figures/circuitos/electronica-i-m5-fig6-72.svg)
 
 En un RLC serie (\(R = 2\,\Omega, L = 1\,\text{H}, C = 0.2\,\text{F}\)) con \(v_C(0) = 4\,\text{V}\) e \(i(0) = 0\), halla \(v_C(t)\).
 
@@ -174,7 +174,7 @@ En un RLC serie (\(R = 2\,\Omega, L = 1\,\text{H}, C = 0.2\,\text{F}\)) con \(v_
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-![Respuesta al escalón RLC serie](/content/figures/circuitos/c13-rlc-serie.svg)
+![Respuesta al escalón RLC serie](/content/figures/circuitos/electronica-i-m5-fig7-72.svg)
 
 Al circuito del ejercicio 4 inicialmente en reposo (\(v_C(0)=0, i(0)=0\)) se le aplica un escalón \(V_s = 12\,\text{V}\) en \(t=0\). Halla \(v_C(t)\).
 
@@ -191,7 +191,7 @@ Al circuito del ejercicio 4 inicialmente en reposo (\(v_C(0)=0, i(0)=0\)) se le 
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Hallar dv_C/dt(0+) desde LKC](/content/figures/circuitos/c13-rlc-serie.svg)
+![Hallar dv_C/dt(0+) desde LKC](/content/figures/circuitos/electronica-i-m5-fig8-72.svg)
 
 En un RLC paralelo (\(R = 100\,\Omega, L = 0.25\,\text{H}, C = 100\,\mu\text{F}\)) con \(v(0^+) = 0\) e \(i_L(0^+) = 2\,\text{A}\), halla \(\frac{dv}{dt}(0^+)\).
 
@@ -208,7 +208,7 @@ En un RLC paralelo (\(R = 100\,\Omega, L = 0.25\,\text{H}, C = 100\,\mu\text{F}\
 
 #### Ejercicio 8 (Nivel 3 · Examen)
 
-![Oscilador sin pérdidas (R = 0)](/content/figures/circuitos/c13-rlc-serie.svg)
+![Oscilador sin pérdidas (R = 0)](/content/figures/circuitos/electronica-i-m5-fig9-72.svg)
 
 Si en el ejercicio 1 hacemos \(R \to 0\), ¿cómo queda la respuesta natural?
 

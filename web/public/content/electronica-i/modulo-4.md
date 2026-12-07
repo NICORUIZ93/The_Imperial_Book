@@ -99,7 +99,7 @@ v_o(t) = (45\times 10^{-3})\frac{di_L}{dt} = (45\times 10^{-3})(-10\times 10^{-3
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Constante de tiempo RC](/content/figures/circuitos/c12-rc-escalon.svg)
+![Constante de tiempo RC](/content/figures/circuitos/electronica-i-m4-fig2-700.svg)
 
 El capacitor de \(C = 50\,\mu\text{F}\) parte descargado (\(v_C(0)=0\)) y en \(t=0\) se cierra el interruptor hacia \(12\,\text{V}\) y \(10\,\text{k}\Omega\). Halla \(\tau\) y \(v_C(t)\) para \(t \ge 0\).
 
@@ -135,7 +135,7 @@ Un inductor \(L = 0.2\,\text{H}\) con corriente inicial \(i_L(0) = 5\,\text{A}\)
 
 #### Ejercicio 3 (Nivel 1 · Básico)
 
-![Tiempo para alcanzar 95 % en RC](/content/figures/circuitos/c12-rc-escalon.svg)
+![Tiempo para alcanzar 95 % en RC](/content/figures/circuitos/electronica-i-m4-fig3-700.svg)
 
 En el circuito del ejercicio 1 (\(\tau = 0.5\,\text{s}\)), ¿cuánto tarda \(v_C(t)\) en llegar al \(95\%\) de \(12\,\text{V}\)?
 

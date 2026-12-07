@@ -62,7 +62,7 @@ Una fuente de voltaje \(V_s\) en serie con \(R\) entrega a cualquier carga exter
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Superposición con dos fuentes](/content/figures/circuitos/c07-superposicion.svg)
+![Superposición con dos fuentes](/content/figures/circuitos/circuitos-i-m8-fig2-720.svg)
 
 En el circuito de la figura (\(12\,\text{V}\), \(6\,\Omega\), \(3\,\Omega\), \(2\,\text{A}\)), halla \(V_x\) sumando el aporte de cada fuente independiente por separado.
 
@@ -111,7 +111,7 @@ Convierte la fuente de voltaje \(18\,\text{V}\) en serie con \(6\,\Omega\) en un
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Error clásico: ¡la potencia NO es superponible!](/content/figures/circuitos/c07-superposicion.svg)
+![Error clásico: ¡la potencia NO es superponible!](/content/figures/circuitos/circuitos-i-m8-fig3-720.svg)
 
 En el ejercicio 1, \(V_{x1} = 4\,\text{V}\) y \(V_{x2} = 4\,\text{V}\). Compara la potencia real en \(3\,\Omega\) con la suma \(P_1 + P_2\).
 
@@ -129,7 +129,7 @@ En el ejercicio 1, \(V_{x1} = 4\,\text{V}\) y \(V_{x2} = 4\,\text{V}\). Compara 
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Superposición con fuente dependiente](/content/figures/circuitos/c07-superposicion.svg)
+![Superposición con fuente dependiente](/content/figures/circuitos/circuitos-i-m8-fig4-720.svg)
 
 En un circuito hay \(10\,\text{V}\), \(2\,\text{A}\) y una fuente dependiente \(2I_x\). Al apagar \(2\,\text{A}\) para hallar el primer aporte, ¿qué se hace con la fuente dependiente \(2I_x\)?
 
@@ -144,7 +144,7 @@ En un circuito hay \(10\,\text{V}\), \(2\,\text{A}\) y una fuente dependiente \(
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-![Simplificar circuito por transformación de fuentes](/content/figures/circuitos/c07-superposicion.svg)
+![Simplificar circuito por transformación de fuentes](/content/figures/circuitos/circuitos-i-m8-fig5-720.svg)
 
 Transforma la fuente izquierda \(12\,\text{V}, 6\,\Omega\) a corriente en paralelo, combínala con la fuente de \(2\,\text{A}\) y halla \(V_x\).
 
@@ -162,7 +162,7 @@ Transforma la fuente izquierda \(12\,\text{V}, 6\,\Omega\) a corriente en parale
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Superposición con tres fuentes](/content/figures/circuitos/c07-superposicion.svg)
+![Superposición con tres fuentes](/content/figures/circuitos/circuitos-i-m8-fig6-720.svg)
 
 Una salida lineal cumple \(V_o = 2 V_1 - 3 I_2 + 0.5 V_3\). Si \(V_1 = 4\,\text{V}, I_2 = 2\,\text{A}, V_3 = 10\,\text{V}\), halla \(V_o\).
 

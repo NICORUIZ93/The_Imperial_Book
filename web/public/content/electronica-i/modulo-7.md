@@ -104,7 +104,7 @@ I_{C2} &= 25\,200(4.447\,\mu\text{A}) = \mathbf{112.1\,\text{mA}}
 
 #### Ejercicio 1 (Nivel 1 · Básico)
 
-![Polarización fija](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Polarización fija](/content/figures/circuitos/electronica-i-m7-fig2-594.svg)
 
 Con \(V_{CC} = 12\,\text{V}, R_B = 240\,\text{k}\Omega, R_C = 2.2\,\text{k}\Omega, \beta = 50\), halla \(I_B, I_C\) y \(V_{CEQ}\).
 
@@ -121,7 +121,7 @@ Con \(V_{CC} = 12\,\text{V}, R_B = 240\,\text{k}\Omega, R_C = 2.2\,\text{k}\Omeg
 
 #### Ejercicio 2 (Nivel 1 · Básico)
 
-![Polarización estabilizada por emisor](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Polarización estabilizada por emisor](/content/figures/circuitos/electronica-i-m7-fig3-594.svg)
 
 Con \(V_{CC} = 15\,\text{V}, R_B = 330\,\text{k}\Omega, R_C = 2\,\text{k}\Omega, R_E = 1\,\text{k}\Omega, \beta = 100\), halla \(I_B, I_C\) y \(V_{CEQ}\).
 
@@ -138,7 +138,7 @@ Con \(V_{CC} = 15\,\text{V}, R_B = 330\,\text{k}\Omega, R_C = 2\,\text{k}\Omega,
 
 #### Ejercicio 3 (Nivel 1 · Básico)
 
-![Recta de carga DC](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Recta de carga DC](/content/figures/circuitos/electronica-i-m7-fig4-594.svg)
 
 Para el ejercicio 1 (\(V_{CC} = 12\,\text{V}, R_C = 2.2\,\text{k}\Omega, R_E = 0\)), halla los extremos de la recta de carga.
 
@@ -156,7 +156,7 @@ Para el ejercicio 1 (\(V_{CC} = 12\,\text{V}, R_C = 2.2\,\text{k}\Omega, R_E = 0
 
 #### Ejercicio 4 (Nivel 2 · Intermedio)
 
-![Divisor de voltaje exacto (Thévenin en base)](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Divisor de voltaje exacto (Thévenin en base)](/content/figures/circuitos/electronica-i-m7-fig5-594.svg)
 
 En la figura (\(V_{CC} = 18\,\text{V}, R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\text{k}\Omega, R_C = 3.3\,\text{k}\Omega, R_E = 1\,\text{k}\Omega, \beta = 120\)), halla \(I_{CQ}\) y \(V_{CEQ}\).
 
@@ -174,7 +174,7 @@ En la figura (\(V_{CC} = 18\,\text{V}, R_1 = 39\,\text{k}\Omega, R_2 = 8.2\,\tex
 
 #### Ejercicio 5 (Nivel 2 · Intermedio)
 
-![Verificación de saturación](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Verificación de saturación](/content/figures/circuitos/electronica-i-m7-fig6-594.svg)
 
 Si en polarización fija (\(V_{CC} = 10\,\text{V}, R_C = 2\,\text{k}\Omega, \beta = 100\)) bajamos \(R_B\) a \(47\,\text{k}\Omega\), ¿en qué región opera el BJT?
 
@@ -191,7 +191,7 @@ Si en polarización fija (\(V_{CC} = 10\,\text{V}, R_C = 2\,\text{k}\Omega, \bet
 
 #### Ejercicio 6 (Nivel 2 · Intermedio)
 
-![Realimentación de colector](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Realimentación de colector](/content/figures/circuitos/electronica-i-m7-fig7-594.svg)
 
 Calcula \(I_C\) y \(V_{CE}\) si \(V_{CC} = 12\,\text{V}, R_C = 3\,\text{k}\Omega, R_B = 220\,\text{k}\Omega, \beta = 80\).
 
@@ -208,7 +208,7 @@ Calcula \(I_C\) y \(V_{CE}\) si \(V_{CC} = 12\,\text{V}, R_C = 3\,\text{k}\Omega
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-![Diseño de punto Q centrado](/content/figures/circuitos/c20-bjt-divisor.svg)
+![Diseño de punto Q centrado](/content/figures/circuitos/electronica-i-m7-fig8-594.svg)
 
 En polarización por emisor sin \(R_E\) (polarización fija con \(V_{CC}=16\,\text{V}, \beta=100\)), diseña \(R_C\) y \(R_B\) para obtener \(I_{CQ} = 4\,\text{mA}\) y \(V_{CEQ} = 8\,\text{V}\).
 
