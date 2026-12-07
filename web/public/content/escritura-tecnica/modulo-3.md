@@ -12,11 +12,11 @@ Un informe de seguridad habla a dos lectores: gerencia (riesgo de negocio y prio
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Informes de Pentest y Auditoría de Seguridad** dentro de `escritura-tecnica`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Informes de Pentest y Auditoría de Seguridad** en proyectos de escritura tecnica. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `escritura-tecnica`. |
+| **Por qué se aplica aquí** | Porque dominar **Informes de Pentest y Auditoría de Seguridad** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Informes de Pentest y Auditoría de Seguridad**. |
 
 
 ### Tema 1: Informes de Pentest y Auditoría de Seguridad · Aplicación · 2 h

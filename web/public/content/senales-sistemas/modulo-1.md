@@ -71,6 +71,7 @@ Evalúa \(\int_{-\infty}^{\infty} (t^2 + 3t + 5)\,\delta(t - 2)\,dt\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Evalúa \(\int_{-\infty}^{\infty} (t^2 + 3t + 5)\,\delta(t - 2)\,dt\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** Evaluando en \(t = 2\): \(2^2 + 3(2) + 5 = \mathbf{15}\).
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
@@ -86,6 +87,7 @@ Escribe un pulso de altura \(5\) activo entre \(t = 1\) y \(t = 4\) usando escal
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Escribe un pulso de altura \(5\) activo entre \(t = 1\) y \(t = 4\) usando escalones unitarios. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** \(x(t) = \mathbf{5\bigl[u(t - 1) - u(t - 4)\bigr]}\).
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
@@ -101,6 +103,7 @@ Si \(x(t) = u(t) - u(t - 2)\) (activo en \([0, 2]\)), ¿en qué intervalo es dis
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Si \(x(t) = u(t) - u(t - 2)\) (activo en \([0, 2]\)), **TE PIDEN:** ¿en qué intervalo es distinto de cero \(x(3 - t)\)?
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** Exigimos \(0 \le 3 - t \le 2 \implies -3 \le -t \le -1 \implies \mathbf{1 \le t \le 3}\).
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
@@ -116,6 +119,7 @@ Calcula \(\frac{dx}{dt}\) para \(x(t) = 3u(t) - 3u(t - 2)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\frac{dx}{dt}\) para \(x(t) = 3u(t) - 3u(t - 2)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** \(\frac{dx}{dt} = \mathbf{3\delta(t) - 3\delta(t - 2)}\).
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).

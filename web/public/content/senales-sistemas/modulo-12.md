@@ -100,10 +100,12 @@ Un motor DC tiene \(V_a = I_a R_a + K_e\omega\) y par \(\tau = K_t I_a = J\dot{\
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Mapa de la pregunta — TE DAN:** Un motor DC tiene \(V_a = I_a R_a + K_e\omega\) y par \(\tau = K_t I_a = J\dot{\omega} + b\omega\) (con \(L_a \approx 0\)). Despeja \(\Omega(s)/V_a(s)\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Sustituyendo \(I_a = (V_a - K_e\omega)/R_a\): \((Js + b + \frac{K_t K_e}{R_a})\Omega(s) = \frac{K_t}{R_a}V_a(s) \implies \mathbf{\frac{\Omega(s)}{V_a(s)} = \frac{K_t}{R_a(Js + b) + K_t K_e}}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

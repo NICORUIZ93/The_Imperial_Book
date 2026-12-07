@@ -12,11 +12,11 @@ En **Máquina síncrona (generadores y motores de imán permanente PMSM)**, cada
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de transformadores y motores/generadores DC, inducción y síncronos centrada en **Máquina síncrona (generadores y motores de imán permanente PMSM)**. |
+| **Para qué sirve** | Para convertir energía eléctrica en par mecánico o adaptar niveles de tensión AC dentro del flujo de Máquina síncrona (generadores y motores de imán permanente PMSM). |
+| **De dónde sale** | Surge de la inducción electromagnética de Faraday y fuerza de Lorentz. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Máquina síncrona (generadores y motores de imán permanente PMSM)** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica deslizamiento s, eficiencia y circuito equivalente. |
 
 
 ### Tema 1: Máquina síncrona (generadores y motores de imán permanente PMSM) · Experto · 2 h

@@ -77,6 +77,7 @@ Convierte el Thévenin del ejercicio 1 (\(V_{\text{th}} = 5\,\text{V}, R_{\text{
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Convierte el Thévenin del ejercicio 1 (\(V_{\text{th}} = 5\,\text{V}, R_{\text{th}} = 4\,\Omega\)) a su equivalente de Norton. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[I_N = \frac{V_{\text{th}}}{R_{\text{th}}} = \frac{5}{4} = \mathbf{1.25\,\text{A}} \quad \text{en paralelo con } \mathbf{R_N = 4\,\Omega}\]
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -147,6 +148,7 @@ Al equivalente \(V_{\text{th}} = 5\,\text{V}, R_{\text{th}} = 4\,\Omega\) se con
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Al equivalente \(V_{\text{th}} = 5\,\text{V}, R_{\text{th}} = 4\,\Omega\) se conecta \(R_L = 6\,\Omega\). **TE PIDEN:** Halla \(I_L\) y \(V_L\).
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(I_L = \frac{5}{4+6} = \mathbf{0.5\,\text{A}}\), \(V_L = 0.5(6) = \mathbf{3\,\text{V}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -162,11 +164,13 @@ Fuente de \(12\,\text{V}\) en serie con \(4\,\Omega\), nodo \(a\) (donde baja \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** Todo circuito lineal visto desde dos terminales equivale a una fuente \(V_{\text{th}}\) en serie con \(R_{\text{th}}\) (hallada apagando fuentes independientes: voltaje en corto, corriente abiertas). La máxima transferencia de potencia ocurre cuando \(R_L = R_{\text{th}}\).
 - **Mapa de la pregunta — TE DAN:** Fuente de \(12\,\text{V}\) en serie con \(4\,\Omega\), nodo \(a\) (donde baja \(8\,\Omega\) a tierra), y fuente dependiente de corriente \(2 I_x\) entrando a \(a\), donde \(I_x\) b
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 1. En abierto: \(I_x = V_{\text{th}}/8\). LKC en \(a\): \(\frac{12-V_{\text{th}}}{4} + 2\frac{V_{\text{th}}}{8} = \frac{V_{\text{th}}}{8} \implies 3 - 0.25V_{\text{th}} + 0.25V_{\text{th}} = 0.125V_{\text{th}} \implies \mathbf{V_{\text{th}} = 24\,\text{V}}\).
 2. Apagando \(12\,\text{V}\) y poniendo \(V_t\) en \(a\): \(I_t = \frac{V_t}{4} + \frac{V_t}{8} - 2\frac{V_t}{8} = \frac{V_t}{8} \implies \mathbf{R_{\text{th}} = 8\,\Omega}\).
+- **Comprobación:** Verifica que con la carga reconectada el divisor \(V_{\text{th}} R_L / (R_{\text{th}} + R_L)\) coincida con el análisis directo.
 
 </details>
 

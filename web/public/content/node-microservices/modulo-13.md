@@ -14,11 +14,11 @@ En microservicios con Node.js, la ligereza del proceso facilita escalar horizont
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Rendimiento y escalabilidad: Event Loop, fugas de memoria y caché** dentro de `node-microservices`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Rendimiento y escalabilidad: Event Loop, fugas de memoria y caché** en proyectos de node microservices. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `node-microservices`. |
+| **Por qué se aplica aquí** | Porque dominar **Rendimiento y escalabilidad: Event Loop, fugas de memoria y caché** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Rendimiento y escalabilidad: Event Loop, fugas de memoria y caché**. |
 
 
 ### Tema 1: Medir el Event Loop Delay con perf_hooks antes de optimizar · Avanzado · 45 min

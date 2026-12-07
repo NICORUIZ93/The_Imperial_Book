@@ -14,11 +14,11 @@ Java combina tipado estático fuerte con compilación a bytecode ejecutado sobre
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads** dentro de `java`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads** en proyectos de java. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `java`. |
+| **Por qué se aplica aquí** | Porque dominar **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Concurrencia práctica: ExecutorService, CompletableFuture y Virtual Threads**. |
 
 
 ### Tema 1: ExecutorService y cierre ordenado sin fugas de hilos · Intermedio · 50 min

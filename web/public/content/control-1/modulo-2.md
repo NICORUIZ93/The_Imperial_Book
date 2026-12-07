@@ -139,6 +139,7 @@ Reduce \(G_1=\frac{1}{s+1}\) en serie con \(G_2=\frac{2}{s+2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Reduce \(G_1=\frac{1}{s+1}\) en serie con \(G_2=\frac{2}{s+2}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
@@ -156,6 +157,7 @@ Para \(G=\frac{10}{s+1}\), \(C=2\), \(H=1\), calcula \(T(s)\) y la ganancia de c
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Para \(G=\frac{10}{s+1}\), \(C=2\), \(H=1\), **TE PIDEN:** calcula \(T(s)\) y la ganancia de continua.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
@@ -191,6 +193,7 @@ Un lazo tiene \(G=\frac{K}{s(s+2)}\), \(H=1\). Halla \(K\) para que \(\zeta=0.5\
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** Un lazo tiene \(G=\frac{K}{s(s+2)}\), \(H=1\). Halla \(K\) para que \(\zeta=0.5\) y explica qué pasa si \(K\) crece demasiado.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
@@ -203,6 +206,7 @@ T(s) &= \frac{K}{s^2+2s+K} \\
 \]
 
 Con \(K=4\), polos en \(-1\pm j1.732\). Al crecer \(K\), \(\zeta=1/\sqrt K\) baja y el sobrepico aumenta; la parte real sigue en \(-1\), así que el sistema no se vuelve inestable para ningún \(K\) finito. El límite \(K\to\infty\) es una oscilación ideal de frecuencia infinita, no un caso físico.
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

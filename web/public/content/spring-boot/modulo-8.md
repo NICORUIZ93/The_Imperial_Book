@@ -14,11 +14,11 @@ Spring Boot construye un **Contenedor de Inversión de Control (IoC)** que insta
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **AOP, proxies en acción, eventos locales y tareas programadas** dentro de `spring-boot`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **AOP, proxies en acción, eventos locales y tareas programadas** en proyectos de spring boot. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `spring-boot`. |
+| **Por qué se aplica aquí** | Porque dominar **AOP, proxies en acción, eventos locales y tareas programadas** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **AOP, proxies en acción, eventos locales y tareas programadas**. |
 
 
 ### Tema 1: AOP y proxies: cómo interceptar métodos con @Aspect y @Around · Intermedio · 45 min

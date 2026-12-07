@@ -19,11 +19,11 @@ Flutter dibuja cada píxel directamente sobre el motor gráfico (Impeller/Skia) 
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Tus primeros pasos en Dart: hablar con la computadora desde cero** dentro de `flutter`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Tus primeros pasos en Dart: hablar con la computadora desde cero** en proyectos de flutter. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `flutter`. |
+| **Por qué se aplica aquí** | Porque dominar **Tus primeros pasos en Dart: hablar con la computadora desde cero** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Tus primeros pasos en Dart: hablar con la computadora desde cero**. |
 
 
 ### Tema 1: Tu primer programa en Dart en 3 líneas (sin pantallas todavía) · Básico · 35 min
@@ -348,11 +348,11 @@ Provoca de forma controlada un caso de error o entrada límite relacionado con *
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Provoca de forma controlada un caso de error o entrada límite relacionado con **Tus primeros pasos en Dart: hablar con la computadora desde cero** y corrígelo con una validación explícita. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En mensajería asíncrona, la entrega *at-least-once* puede producir duplicados; por ello los consumidores deben ser **idempotentes** (clave de deduplicación), las fallas persistentes se aíslan en *Dead Letter Queues* (DLQ) y el patrón *Outbox* garantiza atomicidad entre DB y broker.
+- **Regla aplicada y por qué (teoría):** En Flutter, el árbol de Widgets es inmutable y declarativo: `StatelessWidget` depende solo de sus parámetros y `StatefulWidget` / Riverpod / Bloc reconstruye únicamente el subárbol afectado mediante `setState` o streams.
 - **Paso 1 · Desarrollo paso a paso:** 1. Introduce un dato inválido (vacío, fuera de rango o mal formateado) y lee el mensaje exacto del error.
 2. Añade una comprobación clara antes de ejecutar la operación principal.
 3. Re-ejecuta con el caso válido y el caso límite para confirmar comportamiento predecible.
-- **Comprobación:** Comprueba que reprocesar el mismo evento no duplique efectos y que los mensajes inválidos terminen en la DLQ.
+- **Comprobación:** Ejecuta `flutter test` (`testWidgets`) comprobando el árbol renderizado, interacciones (`tester.tap`) y estados de carga/error.
 
 </details>
 

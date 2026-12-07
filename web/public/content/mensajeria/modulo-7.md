@@ -14,11 +14,11 @@ Los sistemas de mensajería asíncrona desacoplan productores y consumidores en 
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem** dentro de `mensajeria`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem** en proyectos de mensajeria. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `mensajeria`. |
+| **Por qué se aplica aquí** | Porque dominar **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Patrón Transactional Outbox y CDC (Debezium): adiós al Dual-Write Problem**. |
 
 
 ### Tema 1: El problema del Dual-Write: por qué «guardar en BD y luego publicar» falla · Intermedio · 40 min

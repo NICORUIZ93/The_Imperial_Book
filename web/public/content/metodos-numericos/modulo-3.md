@@ -12,11 +12,11 @@ Cuando solo tienes muestras discretas de un sensor o una integral sin primitiva 
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de algoritmos iterativos y discretos de aproximación matemática centrada en **Integración numérica: Trapecios y Regla de Simpson**. |
+| **Para qué sirve** | Para resolver ecuaciones, integrales y EDOs sin solución analítica cerrada dentro del flujo de Integración numérica: Trapecios y Regla de Simpson. |
+| **De dónde sale** | Surge del desarrollo de Taylor y discretización en diferencias finitas. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Integración numérica: Trapecios y Regla de Simpson** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: evalúa residuo |f(x)| y convergencia al refinar el paso h. |
 
 
 ### Tema 1: Integración numérica: Trapecios y Regla de Simpson · Aplicación · 2 h
@@ -49,9 +49,9 @@ Resuelve el caso de *Práctica guiada* sobre **Integración numérica: Trapecios
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Integración numérica: Trapecios y Regla de Simpson** justificando cada paso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Regla aplicada y por qué (teoría):** La conversión electromecánica enlaza el circuito eléctrico del estator/rotor con el flujo magnético (Ley de Faraday) y el par mecánico. En máquinas de inducción, el deslizamiento \(s = (n_s - n)/n_s\) gobierna la frecuencia rotórica y el par desarrollado.
 - **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Error de orden \(O(h^4)\) en vez de \(O(h^2)\): es exacto para polinomios hasta grado 3.
-- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
+- **Comprobación:** Comprueba que el deslizamiento esté en \(s \in (0, 1)\) como motor, la relación de transformación y eficiencia \(\eta \le 100\%\).
 
 </details>
 

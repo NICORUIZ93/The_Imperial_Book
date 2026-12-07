@@ -58,6 +58,7 @@ El factor 10 sale de evaluar el polo adicional en \(s=0\): \((0+10)=10\). La gan
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** ¿Se puede aproximar \(G(s)=\dfrac{20}{(s+2)(s^2+4s+20)}\) por su segundo orden? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** Los polos del segundo orden tienen parte real \(-2\), igual que el polo adicional. La relación es 1: el polo adicional no es despreciable. La aproximación fallaría.
 - **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
@@ -158,10 +159,12 @@ Un sistema tiene \(G(s)=\dfrac{10(s+5)}{(s+1)(s+10)}\). Identifica polos, ceros 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** Un sistema tiene \(G(s)=\dfrac{10(s+5)}{(s+1)(s+10)}\). Identifica polos, ceros y decide si el polo de \(-10\) es dominante.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Polos en \(-1\) y \(-10\); cero en \(-5\). El polo dominante es \(-1\). El polo de \(-10\) está 10 veces más a la izquierda: es no dominante para la dinámica lenta, pero el cero de \(-5\) está entre ambos y sí modifica la respuesta. La aproximación por primer orden con el polo \(-1\) es válida solo en régimen muy lento.
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

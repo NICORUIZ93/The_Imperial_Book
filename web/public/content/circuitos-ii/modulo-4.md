@@ -58,6 +58,7 @@ Un sistema en estrella tiene voltaje de fase \(V_f = 120\,\text{V}_{\text{rms}}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Un sistema en estrella tiene voltaje de fase \(V_f = 120\,\text{V}_{\text{rms}}\). **TE PIDEN:** Halla la magnitud de los voltajes de línea y \(\mathbf{V}_{ab}\) si \(\mathbf{V}_{an} = 120\angle 0^\circ\,\text{V}\).
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(V_L = \sqrt{3}(120) \approx \mathbf{207.85\,\text{V}}\), \(\mathbf{V}_{ab} = \mathbf{207.85\angle 30^\circ\,\text{V}}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -90,6 +91,7 @@ Una carga trifásica conectada a \(V_L = 480\,\text{V}\) absorbe \(I_L = 20\,\te
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Una carga trifásica conectada a \(V_L = 480\,\text{V}\) absorbe \(I_L = 20\,\text{A}\) con \(\text{fp} = 0.85\) en atraso. **TE PIDEN:** Halla \(P_{3\phi}\) y \(S_{3\phi}\).
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(S_{3\phi} = \sqrt{3}(480)(20) \approx \mathbf{16.63\,\text{kVA}}\), \(P_{3\phi} = 16.63(0.85) \approx \mathbf{14.13\,\text{kW}}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -122,6 +124,7 @@ En el ejercicio 2 (\(V_f = 120\,\text{V}, I_a = 10.73\,\text{A}, Z_L = 10+j5\,\O
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** En el ejercicio 2 (\(V_f = 120\,\text{V}, I_a = 10.73\,\text{A}, Z_L = 10+j5\,\Omega\)), **TE PIDEN:** calcula la potencia activa total trifásica.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(P_{3\phi} = 3 I_a^2 R = 3(10.733^2)(10) \approx \mathbf{3456\,\text{W}}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).

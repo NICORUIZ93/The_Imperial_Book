@@ -205,10 +205,12 @@ Un conductor forma un arco de \(90^\circ\) (un cuarto de circunferencia) de radi
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Mapa de la pregunta — TE DAN:** Un conductor forma un arco de \(90^\circ\) (un cuarto de circunferencia) de radio \(r = 5\,\text{cm}\) con corriente \(i = 8\,\text{A}\). Halla \(B\) en el centro de curvatura.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Una espira completa da \(\frac{\mu_0 i}{2r}\); un cuarto da la cuarta parte: \(B = \frac{\mu_0 i}{8r} = \frac{4\pi\times 10^{-7}(8)}{8(0.05)} = 8\pi\times 10^{-6} \approx \mathbf{25.13\,\mu\text{T}}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 
@@ -221,11 +223,13 @@ Un relé de \(L = 0.5\,\text{H}\) conduce \(2\,\text{A}\) y se abre abruptamente
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** Por el modelo de caída constante de la unión PN, si la fuente supera la barrera \(V_\gamma\) (\(\approx 0.7\,\text{V}\) en Si, \(1.8\text{–}3.3\,\text{V}\) en LED), el diodo conduce fijando \(V_D = V_\gamma\) y la malla (LKV) determina la corriente \(I_D = (V_i - V_\gamma)/R\).
 - **Mapa de la pregunta — TE DAN:** Un relé de \(L = 0.5\,\text{H}\) conduce \(2\,\text{A}\) y se abre abruptamente en \(0.1\,\text{ms}\). Estima el pico de voltaje inducido \(v_L\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \[\lvert v_L\rvert \approx L\frac{\Delta i}{\Delta t} = 0.5\frac{2}{0.1\times 10^{-3}} = \mathbf{10\,000\,\text{V}}\]
 (Por eso todo transistor que conmuta bobinas lleva un diodo flyback en paralelo.)
+- **Comprobación:** Confirma que \(I_D > 0\) (sentido ánodo a cátodo) y que la suma de caídas \(I_D R + V_D\) iguala la fuente.
 
 </details>
 

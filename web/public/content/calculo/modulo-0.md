@@ -97,6 +97,7 @@ Calcula \(\lim_{x \to 3} (2x^2 - 4x + 5)\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{x \to 3} (2x^2 - 4x + 5)\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Es un polinomio continuo: sustituimos directamente \(2(9) - 4(3) + 5 = \mathbf{11}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -110,6 +111,7 @@ Calcula \(\lim_{x \to -2} \dfrac{x^2 - 4}{x^2 + 5x + 6}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{x \to -2} \dfrac{x^2 - 4}{x^2 + 5x + 6}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[\lim_{x \to -2} \frac{(x-2)(x+2)}{(x+2)(x+3)} = \lim_{x \to -2} \frac{x-2}{x+3} = \frac{-4}{1} = \mathbf{-4}\]
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -137,6 +139,7 @@ Calcula \(\lim_{h \to 0} \dfrac{\sqrt{9 + h} - 3}{h}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{h \to 0} \dfrac{\sqrt{9 + h} - 3}{h}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Multiplicamos por \(\sqrt{9+h} + 3\):
 \[\lim_{h \to 0} \frac{(9 + h) - 9}{h(\sqrt{9+h} + 3)} = \lim_{h \to 0} \frac{1}{\sqrt{9+h} + 3} = \mathbf{\frac{1}{6}}\]
@@ -151,6 +154,7 @@ Calcula \(\lim_{t \to \infty} \dfrac{5t^3 + 2t}{4t^3 - t^2 + 9}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{t \to \infty} \dfrac{5t^3 + 2t}{4t^3 - t^2 + 9}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Dividiendo entre \(t^3\): \(\frac{5 + 0}{4 - 0 + 0} = \mathbf{\frac{5}{4}}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -164,6 +168,7 @@ Calcula \(\lim_{x \to 2} \dfrac{\frac{1}{x} - \frac{1}{2}}{x - 2}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\lim_{x \to 2} \dfrac{\frac{1}{x} - \frac{1}{2}}{x - 2}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[\lim_{x \to 2} \frac{\frac{2 - x}{2x}}{x - 2} = \lim_{x \to 2} \frac{-(x-2)}{2x(x-2)} = \lim_{x \to 2} \frac{-1}{2x} = \mathbf{-\frac{1}{4}}\]
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -172,12 +177,12 @@ Calcula \(\lim_{x \to 2} \dfrac{\frac{1}{x} - \frac{1}{2}}{x - 2}\).
 
 #### Ejercicio 7 (Nivel 3 · Examen)
 
-Calcula \(\lim_{x \to \infty} \dfrac{4x - 1}{\sqrt{9x^2 + 5}}\.
+Calcula \(\lim_{x \to \infty} \dfrac{4x - 1}{\sqrt{9x^2 + 5}}\)
 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta — TE DAN:** Calcula \(\lim_{x \to \infty} \dfrac{4x - 1}{\sqrt{9x^2 + 5}}\.
+- **Mapa de la pregunta — TE DAN:** Calcula \(\lim_{x \to \infty} \dfrac{4x - 1}{\sqrt{9x^2 + 5}}\)
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.

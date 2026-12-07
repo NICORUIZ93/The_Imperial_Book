@@ -102,6 +102,7 @@ Clasifica el tipo de \(G(s)=\dfrac{10}{s^2(s+1)}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Clasifica el tipo de \(G(s)=\dfrac{10}{s^2(s+1)}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** Tipo 2: hay dos polos en \(s=0\). Tendrá error cero ante escalón y rampa, y error finito ante parábola.
 - **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
@@ -115,6 +116,7 @@ Para \(G(s)=\dfrac{100}{(s+2)(s+5)}\), calcula el error ante escalón unitario.
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Para \(G(s)=\dfrac{100}{(s+2)(s+5)}\), **TE PIDEN:** calcula el error ante escalón unitario.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
@@ -132,6 +134,7 @@ Para \(G(s)=\dfrac{8}{s(s+2)}\), calcula el error ante rampa unitaria.
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Para \(G(s)=\dfrac{8}{s(s+2)}\), **TE PIDEN:** calcula el error ante rampa unitaria.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
@@ -149,6 +152,7 @@ K_v &= \lim_{s\to0}\frac{8}{s+2}=4, \qquad e_{ss}=\frac{1}{4}=0.25
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** ¿Qué error tiene \(G(s)=\dfrac{10}{s^2+3s+2}\) ante una rampa? ¿Y ante un escalón? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** Tipo 0: ante rampa, error infinito. Ante escalón:
 
@@ -168,6 +172,7 @@ Un lazo tiene \(G(s)=\dfrac{K}{s(s+2)(s+5)}\). Halla \(K\) para error \(2\%\) an
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** Un lazo tiene \(G(s)=\dfrac{K}{s(s+2)(s+5)}\). Halla \(K\) para error \(2\%\) ante rampa y verifica que el lazo sea estable.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
@@ -190,6 +195,7 @@ s^0 &: 500
 \]
 
 Hay un cambio de signo: **inestable**. El error del \(2\%\) no se puede lograr con esa estructura sin compensar.
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

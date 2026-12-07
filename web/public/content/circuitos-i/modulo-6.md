@@ -89,6 +89,7 @@ Halla \(V_1\) en el nodo central si entran \(5\,\text{A}\) y salen corrientes po
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Halla \(V_1\) en el nodo central si entran \(5\,\text{A}\) y salen corrientes por \(4\,\Omega\), \(4\,\Omega\) y \(2\,\Omega\) a tierra. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(5 = V_1(\frac{1}{4} + \frac{1}{4} + \frac{1}{2}) = 1\cdot V_1 \implies \mathbf{V_1 = 5\,\text{V}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -157,6 +158,7 @@ En el ejercicio 1 (\(V_1 = 12\,\text{V}, V_2 = 12\,\text{V}\)), ¿qué corriente
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** En el ejercicio 1 (\(V_1 = 12\,\text{V}, V_2 = 12\,\text{V}\)), **TE PIDEN:** ¿qué corriente pasa por la resistencia central de \(2\,\Omega\)?
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(I_{2\Omega} = \frac{V_1 - V_2}{2} = \frac{12 - 12}{2} = \mathbf{0\,\text{A}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -172,10 +174,12 @@ Resuelve: \(V_1\) conectado a tierra por \(2\,\Omega\) y entra \(6\,\text{A}\); 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta — TE DAN:** Resuelve: \(V_1\) conectado a tierra por \(2\,\Omega\) y entra \(6\,\text{A}\); \(V_1\text{–}V_2\) por \(2\,\Omega\); \(V_2\) a tierra por \(4\,\Omega\); \(V_2\text{–}V_3\) por \(4
+- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
+- **Mapa de la pregunta — TE DAN:** Resuelve: \(V_1\) conectado a tierra por \(2\,\Omega\) y entra \(6\,\text{A}\); \(V_1\text{–}V_2\) por \(2\,\Omega\); \(V_2\) a tierra por \(4\,\Omega\); \(V_2\text{–}V_3\) por \(4\,\Omega\); \(V_3\) a tierra por \(2\,\Omega\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Sistema simétrico: \(V_1 - 0.5V_2 = 6\), \(-0.5V_1 + V_2 - 0.25V_3 = 0\), \(-0.25V_2 + 0.75V_3 = 0 \implies V_2 = 3V_3\).\nResolviendo: \(V_3 = 48/31\), \(\mathbf{V_2 = 144/31 \approx 4.65\,\text{V}}\), \(\mathbf{V_1 = 258/31 \approx 8.32\,\text{V}}\).
+- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
 
 </details>
 
@@ -188,10 +192,12 @@ Entre \(V_1\) y \(V_2\) hay \(2 I_x\) (\(+\) en \(V_1\)), donde \(I_x = V_2/4\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta — TE DAN:** Entre \(V_1\) y \(V_2\) hay \(2 I_x\) (\(+\) en \(V_1\)), donde \(I_x = V_2/4\) baja por la resistencia de \(4\,\Omega\) del nodo 2. Al nodo 1 entra \(3\,\text{A}\) y tiene \(2\,\O
+- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
+- **Mapa de la pregunta — TE DAN:** Entre \(V_1\) y \(V_2\) hay \(2 I_x\) (\(+\) en \(V_1\)), donde \(I_x = V_2/4\) baja por la resistencia de \(4\,\Omega\) del nodo 2. Al nodo 1 entra \(3\,\text{A}\) y tiene \(2\,\Omega\) a tierra. Halla \(V_1, V_2\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(V_1 - V_2 = 2(V_2/4) = 0.5 V_2 \implies V_1 = 1.5 V_2\).\nSupernodo: \(3 = \frac{V_1}{2} + \frac{V_2}{4} = \frac{1.5V_2}{2} + 0.25 V_2 = V_2 \implies \mathbf{V_2 = 3\,\text{V},\; V_1 = 4.5\,\text{V}}\).
+- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 

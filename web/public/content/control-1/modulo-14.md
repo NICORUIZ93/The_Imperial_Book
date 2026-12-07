@@ -90,6 +90,7 @@ Con \(K_p=9\), \(e_{ss}=1/19=0.0526\); con \(K_p=49\), \(0.0101\). Se reduce, no
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** ¿Qué acción elimina el error ante escalón? ¿Por qué? **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** La integral. Agrega un polo en el origen (tipo 1) y acumula el error mientras sea distinto de cero. En régimen, el sistema solo se equilibra con \(e=0\).
 - **Comprobación:** Verifica polos en semiplano izquierdo, margen de fase positivo y sentido físico de la ganancia.
@@ -156,6 +157,7 @@ Con \(K_u=10\), \(T_u=4\,\text{s}\), calcula los parámetros PID de Ziegler-Nich
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Con \(K_u=10\), \(T_u=4\,\text{s}\), **TE PIDEN:** calcula los parámetros PID de Ziegler-Nichols.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
@@ -215,6 +217,7 @@ Diseña un PI para \(G(s)=\dfrac{1}{s+1}\) que elimine el error ante escalón y 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** Diseña un PI para \(G(s)=\dfrac{1}{s+1}\) que elimine el error ante escalón y mantenga \(\zeta\ge0.7\). Usa \(T_i=0.5\,\text{s}\) y calcula el \(K_p\) máximo aproximado.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
@@ -236,6 +239,7 @@ K_p^2-1.92K_p+1 &\ge0
 \]
 
 El discriminante es negativo: la desigualdad se cumple para todo \(K_p>0\). Cualquier ganancia positiva mantiene \(\zeta>0.7\). \(\checkmark\)
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

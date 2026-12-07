@@ -12,11 +12,11 @@ En **Reguladores lineales, LDOs y diseño integrador analógico**, cada parámet
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de etapas amplificadoras reales, realimentación y respuesta en frecuencia centrada en **Reguladores lineales, LDOs y diseño integrador analógico**. |
+| **Para qué sirve** | Para procesar señales analógicas débiles controlando ganancia, ancho de banda y ruido dentro del flujo de Reguladores lineales, LDOs y diseño integrador analógico. |
+| **De dónde sale** | Surge de los modelos incrementales de BJT/MOSFET y Op-Amp con GBWP finito. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Reguladores lineales, LDOs y diseño integrador analógico** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: comprueba margen de fase, excursión sin recorte y estabilidad. |
 
 
 ### Tema 1: Reguladores lineales, LDOs y diseño integrador analógico · Experto · 2,5 h
@@ -51,9 +51,9 @@ Plantea y resuelve un caso práctico verificable aplicando el procedimiento comp
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Plantea y resuelve un caso práctico verificable aplicando el procedimiento completo de **Reguladores lineales, LDOs y diseño integrador analógico**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** Un diodo Zener en ruptura inversa fija \(V_o \approx V_Z\) solo si el circuito sin él entrega \(V_{\text{th}} > V_Z\). Por LKC en el nodo de salida, la corriente de entrada \(I_s = (V_i - V_Z)/R_s\) se reparte entre la carga y el Zener (\(I_Z = I_s - I_L\)); en el límite de regulación \(I_Z = 0\) y el divisor \(R_s\text{–}R_L\) entrega exactamente \(V_Z\).
+- **Regla aplicada y por qué (teoría):** En un regulador lineal (LDO o serie con transistor de paso y referencia interna), el elemento de paso absorbe la caída \(V_{\text{in}} - V_{\text{out}}\) disipando potencia térmica \(P_D = (V_{\text{in}} - V_{\text{out}}) I_L\), por lo que requiere respetar el voltaje mínimo de *dropout* y los límites térmicos de unión.
 - **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Define datos nominales y condiciones límite. **Paso 2:** Ejecuta el cálculo o diagrama siguiendo el procedimiento del módulo. **Paso 3:** Verifica dimensionalmente y comprueba márgenes de operación segura.
-- **Comprobación:** Comprueba que \(I_Z \ge 0\) (si es negativa deja de regular) y que \(I_s = I_Z + I_L\) en el nodo de salida.
+- **Comprobación:** Verifica que \(V_{\text{in}} - V_{\text{out}} \ge V_{\text{dropout}}\) y que la disipación térmica \(P_D\) no supere el límite del encapsulado.
 
 </details>
 

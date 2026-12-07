@@ -92,6 +92,7 @@ Calcula \(R_{\text{eq}}\) de \(10\,\Omega \parallel 20\,\Omega \parallel 20\,\Om
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(R_{\text{eq}}\) de \(10\,\Omega \parallel 20\,\Omega \parallel 20\,\Omega\) alimentadas con \(I_s = 10\,\text{A}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(20\parallel 20 = 10\,\Omega\); luego \(10\parallel 10 = \mathbf{5\,\Omega}\). Voltaje común \(V = 10\cdot 5 = \mathbf{50\,\text{V}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -107,6 +108,7 @@ Si \(I_s = 15\,\text{mA}\) se reparte entre \(R_1 = 4\,\text{k}\Omega\) y \(R_2 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Si \(I_s = 15\,\text{mA}\) se reparte entre \(R_1 = 4\,\text{k}\Omega\) y \(R_2 = 6\,\text{k}\Omega\), **TE PIDEN:** halla \(I_1\) e \(I_2\).
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[I_1 = 15\cdot\frac{6}{10} = \mathbf{9\,\text{mA}}, \qquad I_2 = 15\cdot\frac{4}{10} = \mathbf{6\,\text{mA}}\]
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -141,6 +143,7 @@ Halla \(R_{\text{eq}}\) visto por la fuente de \(24\,\text{V}\) si \(R_1 = 4\,\O
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Halla \(R_{\text{eq}}\) visto por la fuente de \(24\,\text{V}\) si \(R_1 = 4\,\Omega\) está en serie con \((6\,\Omega \parallel 3\,\Omega)\) y \(2\,\Omega\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(6\parallel 3 = 2\,\Omega\); en serie con \(4\,\Omega\) y \(2\,\Omega\): \(R_{\text{eq}} = 4 + 2 + 2 = \mathbf{8\,\Omega}\), \(I = \mathbf{3\,\text{A}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -156,6 +159,7 @@ Un triángulo (\(\Delta\)) equilibrado tiene tres resistencias iguales \(R_\Delt
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Un triángulo (\(\Delta\)) equilibrado tiene tres resistencias iguales \(R_\Delta = 12\,\Omega\). **TE PIDEN:** Halla las tres resistencias equivalentes en estrella (Y).
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** Por la fórmula \(R_Y = R_\Delta / 3\): cada rama de la estrella vale \(12 / 3 = \mathbf{4\,\Omega}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -171,11 +175,13 @@ Un triángulo tiene lados \(R_a = 10\,\Omega, R_b = 15\,\Omega, R_c = 25\,\Omega
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** Un triángulo tiene lados \(R_a = 10\,\Omega, R_b = 15\,\Omega, R_c = 25\,\Omega\). Calcula las resistencias de la estrella equivalente \(R_1, R_2, R_3\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Suma \(S = 10+15+25 = 50\,\Omega\).
 \(R_1 = \frac{15\cdot 25}{50} = \mathbf{7.5\,\Omega}\), \(R_2 = \frac{10\cdot 25}{50} = \mathbf{5\,\Omega}\), \(R_3 = \frac{10\cdot 15}{50} = \mathbf{3\,\Omega}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -188,10 +194,12 @@ En la red mixta del ejercicio 4 (\(V_s = 18\,\text{V}\)), halla la corriente que
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** En la red mixta del ejercicio 4 (\(V_s = 18\,\text{V}\)), halla la corriente que circula por el resistor final de \(4\,\Omega\) a la derecha.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 La corriente total es \(2.25\,\text{A}\). Al llegar al paralelo \(12\,\Omega \parallel 6\,\Omega\), la corriente por la rama derecha (\(6\,\Omega\)) vale \(2.25\cdot\frac{12}{12+6} = \mathbf{1.5\,\text{A}}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

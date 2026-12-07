@@ -12,11 +12,11 @@ En **Imperfecciones del Op-Amp real: Offset, Bias, GBWP y Slew Rate**, cada par�
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de etapas amplificadoras reales, realimentación y respuesta en frecuencia centrada en **Imperfecciones del Op-Amp real: Offset, Bias, GBWP y Slew Rate**. |
+| **Para qué sirve** | Para procesar señales analógicas débiles controlando ganancia, ancho de banda y ruido dentro del flujo de Imperfecciones del Op-Amp real: Offset, Bias, GBWP y Slew Rate. |
+| **De dónde sale** | Surge de los modelos incrementales de BJT/MOSFET y Op-Amp con GBWP finito. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Imperfecciones del Op-Amp real: Offset, Bias, GBWP y Slew Rate** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: comprueba margen de fase, excursión sin recorte y estabilidad. |
 
 
 ### Tema 1: Imperfecciones del Op-Amp real: Offset, Bias, GBWP y Slew Rate · Fundamentos · 2 h

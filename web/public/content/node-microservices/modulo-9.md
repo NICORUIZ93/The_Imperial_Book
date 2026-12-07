@@ -14,11 +14,11 @@ En microservicios con Node.js, la ligereza del proceso facilita escalar horizont
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Observabilidad en Node.js: logs JSON, OpenTelemetry y Prometheus** dentro de `node-microservices`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Observabilidad en Node.js: logs JSON, OpenTelemetry y Prometheus** en proyectos de node microservices. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `node-microservices`. |
+| **Por qué se aplica aquí** | Porque dominar **Observabilidad en Node.js: logs JSON, OpenTelemetry y Prometheus** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Observabilidad en Node.js: logs JSON, OpenTelemetry y Prometheus**. |
 
 
 ### Tema 1: Logs estructurados JSON con correlación (estilo Pino) · Intermedio · 45 min

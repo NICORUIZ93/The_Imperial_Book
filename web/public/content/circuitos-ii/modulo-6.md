@@ -49,6 +49,7 @@ Calcula \(Q_C\) para llevar una carga de \(5\,\text{kW}\) desde \(\text{FP}=0.7\
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(Q_C\) para llevar una carga de \(5\,\text{kW}\) desde \(\text{FP}=0.7\) a \(\text{FP}=0.95\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(Q_1 = 5\tan(\arccos 0.7) \approx 5.10\,\text{kVAR}\), \(Q_2 = 5\tan(\arccos 0.95) \approx 1.64\,\text{kVAR}\). **Resultado:** \(Q_C = 3.46\,\text{kVAR}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).

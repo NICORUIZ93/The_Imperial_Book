@@ -87,6 +87,7 @@ Calcula la corriente \(I\) y la potencia \(P\) absorbida por el resistor de \(2\
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula la corriente \(I\) y la potencia \(P\) absorbida por el resistor de \(2\,\text{k}\Omega\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[I = \frac{V}{R} = \frac{12\,\text{V}}{2\times 10^3\,\Omega} = \mathbf{6\,\text{mA}}, \qquad P = V I = 12(6\times 10^{-3}) = \mathbf{72\,\text{mW}}\]
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -102,6 +103,7 @@ Por el circuito circula \(I = 2.5\,\text{A}\) constante durante \(4\,\text{min}\
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Por el circuito circula \(I = 2.5\,\text{A}\) constante durante \(4\,\text{min}\). **TE PIDEN:** ¿Cuánta carga total \(\Delta q\) atraviesa la sección del conductor?
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** Convertimos a segundos: \(\Delta t = 4 \times 60 = 240\,\text{s}\).
 \[\Delta q = I \Delta t = 2.5 \times 240 = \mathbf{600\,\text{C}}\]
@@ -118,6 +120,7 @@ El elemento recibe \(I = -3\,\text{A}\) entrando por el terminal positivo con \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** El elemento recibe \(I = -3\,\text{A}\) entrando por el terminal positivo con \(V = 8\,\text{V}\). **TE PIDEN:** Calcula \(p\) e indica si absorbe o entrega potencia.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[p = V I = (8)(-3) = \mathbf{-24\,\text{W}}\]\nAl ser negativa en convención pasiva, el elemento **entrega \(24\,\text{W}\)** al circuito.
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -133,6 +136,7 @@ La carga que entra por la terminal positiva es \(q(t) = 4t^2 + 2t\,\text{mC}\). 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** La carga que entra por la terminal positiva es \(q(t) = 4t^2 + 2t\,\text{mC}\). **TE PIDEN:** Calcula la corriente \(i(t)\) en \(t = 1.5\,\text{s}\).
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** Por definición \(i(t) = \frac{dq}{dt} = 8t + 2\,\text{mA}\). En \(t = 1.5\,\text{s}\): \(i(1.5) = 8(1.5) + 2 = \mathbf{14\,\text{mA}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -165,6 +169,7 @@ Si \(i(t) = 5\operatorname{sen}(10t)\,\text{A}\), calcula la carga transferida e
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Si \(i(t) = 5\operatorname{sen}(10t)\,\text{A}\), **TE PIDEN:** calcula la carga transferida entre \(t = 0\) y \(t = \pi/10\,\text{s}\).
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[q = \int_0^{\pi/10} 5\operatorname{sen}(10t)\,dt = \left[-\frac{5}{10}\cos(10t)\right]_0^{\pi/10} = -0.5(-1 - 1) = \mathbf{1\,\text{C}}\]
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -180,10 +185,12 @@ En el lazo, la fuente entrega \(15\,\text{V}\) a un resistor de \(5\,\Omega\) en
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
 - **Mapa de la pregunta — TE DAN:** En el lazo, la fuente entrega \(15\,\text{V}\) a un resistor de \(5\,\Omega\) en serie con un motor de \(10\,\text{V}\) que absorbe corriente. Verifica el balance de potencia.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(I = (15 - 10)/5 = 1\,\text{A}\). Fuente de \(15\,\text{V}\): \(p = -15(1) = -15\,\text{W}\) (entrega). Resistor: \(5(1)^2 = +5\,\text{W}\). Motor: \(+10(1) = +10\,\text{W}\). Suma: \(-15 + 5 + 10 = \mathbf{0\,\text{W}}\).
+- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
 
 </details>
 

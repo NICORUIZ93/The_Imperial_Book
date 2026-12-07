@@ -101,6 +101,7 @@ Calcula \(\int \dfrac{1}{x^2 - 9}\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int \dfrac{1}{x^2 - 9}\,dx\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Factorizamos \((x-3)(x+3)\). Por cubrimiento: \(A = 1/6\), \(B = -1/6\).
 **Respuesta:** \(\mathbf{\frac{1}{6}\ln\left\lvert\frac{x - 3}{x + 3}\right\rvert + C}\).
@@ -158,6 +159,7 @@ Calcula \(\int \dfrac{x^2}{x - 1}\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int \dfrac{x^2}{x - 1}\,dx\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** División polinómica: \(\frac{x^2}{x-1} = x + 1 + \frac{1}{x-1}\). Integrando: \(\mathbf{\frac{x^2}{2} + x + \ln\lvert x - 1\rvert + C}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -171,10 +173,12 @@ Calcula \(\int \dfrac{2s + 3}{s(s^2 + 4)}\,ds\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** Calcula \(\int \dfrac{2s + 3}{s(s^2 + 4)}\,ds\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(\frac{2s+3}{s(s^2+4)} = \frac{A}{s} + \frac{Bs + C}{s^2+4}\). En \(s=0\): \(A = 3/4\). Igualando coeficientes: \(A + B = 0 \implies B = -3/4\), \(C = 2\).\nIntegrando: \(\mathbf{\frac{3}{4}\ln\lvert s\rvert - \frac{3}{8}\ln(s^2+4) + \arctan\!\left(\frac{s}{2}\right) + K}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

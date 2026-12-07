@@ -86,6 +86,7 @@ Resuelve \(\dfrac{dy}{dt} = -4y\) con \(y(0) = 10\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Resuelve \(\dfrac{dy}{dt} = -4y\) con \(y(0) = 10\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Separando: \(\frac{dy}{y} = -4\,dt \implies \ln\lvert y\rvert = -4t + C_0 \implies y(t) = C e^{-4t}\). Con \(y(0)=10\): \(\mathbf{y(t) = 10 e^{-4t}}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -99,6 +100,7 @@ Resuelve \(\dfrac{dy}{dx} = 2x y^2\) con \(y(0) = 1\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Resuelve \(\dfrac{dy}{dx} = 2x y^2\) con \(y(0) = 1\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \(y^{-2}dy = 2x\,dx \implies -y^{-1} = x^2 + C\). Con \(y(0)=1\), \(C = -1\): \(\mathbf{y(x) = \frac{1}{1 - x^2}}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -112,6 +114,7 @@ Resuelve \(y' + 3y = 12\) con \(y(0) = 1\) usando el factor integrante.
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Resuelve \(y' + 3y = 12\) con \(y(0) = 1\) usando el factor integrante. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \(\mu = e^{3t}\): \((e^{3t}y)' = 12e^{3t} \implies e^{3t}y = 4e^{3t} + C\). Con \(y(0)=1\), \(C = -3\): \(\mathbf{y(t) = 4 - 3e^{-3t}}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -154,6 +157,7 @@ El voltaje de un capacitor cumple \(0.05 \frac{dv}{dt} + v = 12\) con \(v(0) = 2
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** El voltaje de un capacitor cumple \(0.05 \frac{dv}{dt} + v = 12\) con \(v(0) = 2\,\text{V}\). **TE PIDEN:** Halla \(v(t)\).
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \(\tau = 0.05\,\text{s}\), \(v(\infty) = 12\). Luego \(\mathbf{v(t) = 12 - 10 e^{-20t}\,\text{V}}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -167,10 +171,12 @@ Resuelve \(y' + y = \cos t\) con \(y(0) = 0\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** Resuelve \(y' + y = \cos t\) con \(y(0) = 0\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(\mu = e^t\): \((e^t y)' = e^t\cos t\). Por la integral cíclica del Módulo 7: \(e^t y = \frac{e^t(\cos t + \operatorname{sen} t)}{2} + C\). Con \(y(0)=0\), \(C = -1/2\). **Respuesta:** \(\mathbf{y(t) = \frac{\cos t + \operatorname{sen} t}{2} - \frac{1}{2}e^{-t}}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -181,10 +187,12 @@ Un tanque de \(100\,\text{L}\) con \(10\,\text{kg}\) de sal recibe salmuera a \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Mapa de la pregunta — TE DAN:** Un tanque de \(100\,\text{L}\) con \(10\,\text{kg}\) de sal recibe salmuera a \(5\,\text{L/min}\) con \(0.2\,\text{kg/L}\) y sale mezcla bien agitada a \(5\,\text{L/min}\). Plantea
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(\frac{dm}{dt} = \text{entra} - \text{sale} = 5(0.2) - 5\left(\frac{m}{100}\right) = 1 - 0.05 m \implies 20 m' + m = 20\).\nCon \(m(0) = 10\), \(m(\infty) = 20\), \(\tau = 20\): \(\mathbf{m(t) = 20 - 10e^{-t/20}\,\text{kg}}\).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

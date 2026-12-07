@@ -89,6 +89,7 @@ Usa la definición de límite para hallar \(f'(x)\) si \(f(x) = 5x - 3\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Usa la definición de límite para hallar \(f'(x)\) si \(f(x) = 5x - 3\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[f'(x) = \lim_{h\to 0} \frac{5(x+h)-3 - (5x-3)}{h} = \lim_{h\to 0} \frac{5h}{h} = \mathbf{5}\]
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -102,6 +103,7 @@ Calcula \(f'(x)\) por definición para \(f(x) = 2x^2 + 3x\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(f'(x)\) por definición para \(f(x) = 2x^2 + 3x\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[f'(x) = \lim_{h\to 0} \frac{2(x^2+2xh+h^2)+3x+3h - 2x^2 - 3x}{h} = \lim_{h\to 0} (4x + 2h + 3) = \mathbf{4x + 3}\]
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -115,6 +117,7 @@ Halla la ecuación de la recta tangente a \(f(x) = x^2\) en \(x = 3\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Halla la ecuación de la recta tangente a \(f(x) = x^2\) en \(x = 3\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Pendiente: \(f'(3) = 2(3) = 6\), punto \((3, 9)\). Recta: \(y - 9 = 6(x - 3) \implies \mathbf{y = 6x - 9}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -128,6 +131,7 @@ Deduce por definición la derivada de \(f(x) = \dfrac{1}{x}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Deduce por definición la derivada de \(f(x) = \dfrac{1}{x}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[f'(x) = \lim_{h\to 0} \frac{\frac{1}{x+h} - \frac{1}{x}}{h} = \lim_{h\to 0} \frac{-h}{hx(x+h)} = \mathbf{-\frac{1}{x^2}}\]
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -141,6 +145,7 @@ La carga que entra a un elemento es \(q(t) = 3t^2 + 2t\,\text{C}\). Calcula la c
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** La carga que entra a un elemento es \(q(t) = 3t^2 + 2t\,\text{C}\). **TE PIDEN:** Calcula la corriente en \(t = 2\,\text{s}\).
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[i(t) = \frac{dq}{dt} = 6t + 2 \implies i(2) = 6(2) + 2 = \mathbf{14\,\text{A}}\]
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -154,6 +159,7 @@ La carga que entra a un elemento es \(q(t) = 3t^2 + 2t\,\text{C}\). Calcula la c
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** ¿Es derivable \(f(x) = \lvert x \rvert\) en \(x = 0\)? Justifica con límites laterales. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Es continua en 0, pero el cociente incremental vale \(-1\) por la izquierda y \(+1\) por la derecha. Como no coinciden, **no es derivable en \(x = 0\)** (esquina).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -167,10 +173,12 @@ Halla la recta normal (perpendicular a la tangente) a \(y = \sqrt{x}\) en \(x = 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** Halla la recta normal (perpendicular a la tangente) a \(y = \sqrt{x}\) en \(x = 4\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 En \((4, 2)\), \(m_{\text{tan}} = \frac{1}{2\sqrt{4}} = \frac{1}{4}\). La normal tiene \(m_{\text{norm}} = -4\): \(y - 2 = -4(x - 4) \implies \mathbf{y = -4x + 18}\).
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

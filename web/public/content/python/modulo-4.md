@@ -12,11 +12,11 @@ El bloque `with open(..., encoding='utf-8') as f:` garantiza que el archivo se c
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Archivos, JSON, Regex y scripting CLI** dentro de `python`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Archivos, JSON, Regex y scripting CLI** en proyectos de python. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `python`. |
+| **Por qué se aplica aquí** | Porque dominar **Archivos, JSON, Regex y scripting CLI** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Archivos, JSON, Regex y scripting CLI**. |
 
 
 ### Tema 1: Archivos, JSON, Regex y scripting CLI · Aplicación · 2 h

@@ -12,11 +12,11 @@ En **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN**, cad
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de convertidores conmutados (rectificadores, DC-DC, inversores PWM) centrada en **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN**. |
+| **Para qué sirve** | Para transformar energía eléctrica con alta eficiencia hacia cargas y motores dentro del flujo de Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN. |
+| **De dónde sale** | Surge del balance volt-segundo en inductores y carga en capacitores. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica ciclo útil D en (0,1), rizado y pérdidas térmicas. |
 
 
 ### Tema 1: Semiconductores de potencia: Diodos rápidos, MOSFET, IGBT y SiC/GaN · Fundamentos · 2 h

@@ -14,11 +14,11 @@ Flutter dibuja cada píxel directamente sobre el motor gráfico (Impeller/Skia) 
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Persistencia local y arquitectura offline-first con SQLite** dentro de `flutter`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Persistencia local y arquitectura offline-first con SQLite** en proyectos de flutter. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `flutter`. |
+| **Por qué se aplica aquí** | Porque dominar **Persistencia local y arquitectura offline-first con SQLite** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Persistencia local y arquitectura offline-first con SQLite**. |
 
 
 ### Tema 1: Elegir almacenamiento correcto: shared_preferences vs SecureStorage vs SQLite · Básico · 45 min

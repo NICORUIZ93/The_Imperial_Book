@@ -88,6 +88,7 @@ Si en una red lineal puramente resistiva una fuente de \(5\,\text{V}\) produce \
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Si en una red lineal puramente resistiva una fuente de \(5\,\text{V}\) produce \(I_o = 2\,\text{mA}\), **TE PIDEN:** ¿qué fuente hace falta para obtener \(I_o = 14\,\text{mA}\)?
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** Por proporcionalidad lineal: \(V_s = 5 \cdot \frac{14}{2} = \mathbf{35\,\text{V}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -103,6 +104,7 @@ Convierte la fuente de voltaje \(18\,\text{V}\) en serie con \(6\,\Omega\) en un
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Convierte la fuente de voltaje \(18\,\text{V}\) en serie con \(6\,\Omega\) en una fuente de corriente en paralelo. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[I_s = \frac{18}{6} = \mathbf{3\,\text{A}} \quad \text{en paralelo con } \mathbf{6\,\Omega}\]
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -136,6 +138,7 @@ En un circuito hay \(10\,\text{V}\), \(2\,\text{A}\) y una fuente dependiente \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** En un circuito hay \(10\,\text{V}\), \(2\,\text{A}\) y una fuente dependiente \(2I_x\). Al apagar \(2\,\text{A}\) para hallar el primer aporte, **TE PIDEN:** ¿qué se hace con la fuente dependiente \(2I_x\)?
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** **Nunca se apaga una fuente dependiente** durante la superposición; permanece activa en todos los subcircuitos.
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -187,12 +190,14 @@ Convierte \(I_s = 5\,\text{A} \parallel 4\,\Omega\) a voltaje, ponlo en serie co
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
 - **Mapa de la pregunta — TE DAN:** Convierte \(I_s = 5\,\text{A} \parallel 4\,\Omega\) a voltaje, ponlo en serie con \(6\,\Omega\) y reconviértelo a corriente en paralelo.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 1. \(5\cdot 4 = 20\,\text{V}\) en serie con \(4\,\Omega\).
 2. Serie con \(6\,\Omega \to 20\,\text{V}\) en serie con \(10\,\Omega\).
 3. Reconvertido: \(20/10 = \mathbf{2\,\text{A} \parallel 10\,\Omega}\).
+- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
 
 </details>
 

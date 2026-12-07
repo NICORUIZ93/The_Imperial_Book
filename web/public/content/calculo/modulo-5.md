@@ -92,6 +92,7 @@ Calcula \(\int (6x^2 - 4x + 7)\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int (6x^2 - 4x + 7)\,dx\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \(\mathbf{2x^3 - 2x^2 + 7x + C}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -105,6 +106,7 @@ Calcula \(\int \left(\frac{3}{x^2} + 4\sqrt{x}\right)\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int \left(\frac{3}{x^2} + 4\sqrt{x}\right)\,dx\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[\int (3x^{-2} + 4x^{1/2})\,dx = \mathbf{-\frac{3}{x} + \frac{8}{3}x^{3/2} + C}\]
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -118,6 +120,7 @@ Calcula \(\int (5e^{-2t} + 3\cos(4t))\,dt\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int (5e^{-2t} + 3\cos(4t))\,dt\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[\mathbf{-\frac{5}{2}e^{-2t} + \frac{3}{4}\operatorname{sen}(4t) + C}\]
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -131,6 +134,7 @@ Calcula \(\int \dfrac{x^3 - 2x + 5}{x}\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int \dfrac{x^3 - 2x + 5}{x}\,dx\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Separamos término a término: \(\int (x^2 - 2 + \frac{5}{x})\,dx = \mathbf{\frac{x^3}{3} - 2x + 5\ln\lvert x\rvert + C}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -144,6 +148,7 @@ Una partícula tiene aceleración \(a(t) = 6t - 2\,\text{m/s}^2\), con \(v(0) = 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Una partícula tiene aceleración \(a(t) = 6t - 2\,\text{m/s}^2\), con \(v(0) = 4\,\text{m/s}\) y \(s(0) = 1\,\text{m}\). **TE PIDEN:** Halla \(s(t)\).
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \[v(t) = 3t^2 - 2t + 4, \qquad s(t) = \mathbf{t^3 - t^2 + 4t + 1}\]
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -157,6 +162,7 @@ Calcula \(\int (2x + 1)(x - 3)\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int (2x + 1)(x - 3)\,dx\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Expandimos: \(\int (2x^2 - 5x - 3)\,dx = \mathbf{\frac{2}{3}x^3 - \frac{5}{2}x^2 - 3x + C}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).

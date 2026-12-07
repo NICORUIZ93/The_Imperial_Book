@@ -12,11 +12,11 @@ La base son pruebas unitarias rápidas en memoria (reglas de negocio puras); la 
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Pirámide de pruebas: Unitarias, Integración y E2E** dentro de `testing`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Pirámide de pruebas: Unitarias, Integración y E2E** en proyectos de testing. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `testing`. |
+| **Por qué se aplica aquí** | Porque dominar **Pirámide de pruebas: Unitarias, Integración y E2E** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Pirámide de pruebas: Unitarias, Integración y E2E**. |
 
 
 ### Tema 1: Pirámide de pruebas: Unitarias, Integración y E2E · Aplicación · 1,5 h

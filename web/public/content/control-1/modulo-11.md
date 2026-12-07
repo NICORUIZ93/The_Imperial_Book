@@ -91,6 +91,7 @@ Aplica Routh a \(s^3+3s^2+2s+1\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Aplica Routh a \(s^3+3s^2+2s+1\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
@@ -188,6 +189,7 @@ Halla el rango de \(K\) para \(s^3+2s^2+4s+K\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Halla el rango de \(K\) para \(s^3+2s^2+4s+K\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
@@ -210,6 +212,7 @@ Un lazo tiene \(G(s)=\dfrac{K(s+1)}{s(s+2)(s+3)}\). Halla el rango de \(K\) para
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** Un lazo tiene \(G(s)=\dfrac{K(s+1)}{s(s+2)(s+3)}\). Halla el rango de \(K\) para estabilidad.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
@@ -232,6 +235,7 @@ s^0 &: K
 \]
 
 Condiciones: \(K>0\) y \(30+4K>0\). El segundo se cumple para todo \(K>0\). Rango: \(K>0\). El cero en \(-1\) estabiliza el lazo para cualquier ganancia positiva.
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 
@@ -242,6 +246,7 @@ Condiciones: \(K>0\) y \(30+4K>0\). El segundo se cumple para todo \(K>0\). Rang
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** En régimen sinusoidal permanente, las derivadas temporales se convierten en productos por \(j\omega\): \(Z_R = R\), \(Z_L = j\omega L\), \(Z_C = 1/(j\omega C)\). Esto permite aplicar Ohm, LKC y LKV con números complejos y calcular potencia compleja \(S = P + jQ\).
 - **Mapa de la pregunta — TE DAN:** ¿Puede ser estable \(s^4+2s^3+3s^2+4s+5\)? Usa Routh.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
@@ -256,6 +261,7 @@ s^0 &: 5
 \]
 
 La primera columna cambia de signo dos veces (\(1,2,1,-6,5\)): dos raíces en el semiplano derecho. **Inestable.**
+- **Comprobación:** Verifica coherencia de unidades (\(\Omega\), W, var, VA), ángulos en grados y el triángulo \(S^2 = P^2 + Q^2\).
 
 </details>
 

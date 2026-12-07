@@ -14,11 +14,11 @@ En sistemas tipo UNIX/Linux, «todo se comporta como un archivo» o flujo de byt
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Tuberías (pipes), redirecciones y la filosofía Unix** dentro de `linux`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Tuberías (pipes), redirecciones y la filosofía Unix** en proyectos de linux. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `linux`. |
+| **Por qué se aplica aquí** | Porque dominar **Tuberías (pipes), redirecciones y la filosofía Unix** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Tuberías (pipes), redirecciones y la filosofía Unix**. |
 
 
 ### Tema 1: stdin (0), stdout (1) y stderr (2): redirigir salidas y errores · Básico · 40 min

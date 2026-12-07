@@ -14,11 +14,11 @@ Pasar de un monolito a microservicios intercambia llamadas en memoria por **llam
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Testing de microservicios: MockMvc, Testcontainers y Pact** dentro de `spring-microservices`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Testing de microservicios: MockMvc, Testcontainers y Pact** en proyectos de spring microservices. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `spring-microservices`. |
+| **Por qué se aplica aquí** | Porque dominar **Testing de microservicios: MockMvc, Testcontainers y Pact** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Testing de microservicios: MockMvc, Testcontainers y Pact**. |
 
 
 ### Tema 1: Por qué los entornos E2E compartidos fallan y cómo diseñar la pirámide distribuida · Intermedio · 45 min

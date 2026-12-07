@@ -14,11 +14,11 @@ Kubernetes funciona bajo un **bucle de reconciliación declarativo**: tú define
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** dentro de `kubernetes`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** en proyectos de kubernetes. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `kubernetes`. |
+| **Por qué se aplica aquí** | Porque dominar **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Autoescalado (HPA), PodDisruptionBudget y alta disponibilidad multi-zona**. |
 
 
 ### Tema 1: HorizontalPodAutoscaler (HPA): escalar automáticamente con carga real · Intermedio · 40 min

@@ -20,11 +20,11 @@ Probar software a mano en la interfaz cada vez que cambias una línea no escala.
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Orientación y Puerta de Entrada** dentro de `testing`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Orientación y Puerta de Entrada** en proyectos de testing. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `testing`. |
+| **Por qué se aplica aquí** | Porque dominar **Orientación y Puerta de Entrada** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Orientación y Puerta de Entrada**. |
 
 
 ### Tema 1: Orientación y Puerta de Entrada · Fundamentos · 0,5 h

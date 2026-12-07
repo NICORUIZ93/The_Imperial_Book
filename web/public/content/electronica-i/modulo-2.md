@@ -176,10 +176,12 @@ Dos capacitores descargados \(C_1 = 3\,\mu\text{F}\) y \(C_2 = 6\,\mu\text{F}\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Mapa de la pregunta — TE DAN:** Dos capacitores descargados \(C_1 = 3\,\mu\text{F}\) y \(C_2 = 6\,\mu\text{F}\) en serie se conectan a \(18\,\text{V}\). Halla el voltaje final en cada uno.
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 En serie comparten la misma carga \(q = C_{\text{eq}} V = (2\,\mu\text{F})(18\,\text{V}) = 36\,\mu\text{C}\).\nLuego \(V_1 = 36/3 = \mathbf{12\,\text{V}}\) y \(V_2 = 36/6 = \mathbf{6\,\text{V}}\).
+- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -192,11 +194,13 @@ Si \(v_C(t) = 10\operatorname{sen}(100t)\,\text{V}\) en \(C = 50\,\mu\text{F}\),
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** La energía almacenada impide saltos instantáneos en el voltaje del capacitor (\(i_C = C\,dv_C/dt\)) y la corriente del inductor (\(v_L = L\,di_L/dt\)). La respuesta de primer orden evoluciona exponencialmente con constante de tiempo \(\tau\) (\(RC\) o \(L/R\)) entre el estado inicial \(t=0^+\) y el estado estable \(t \to \infty\).
 - **Mapa de la pregunta — TE DAN:** Si \(v_C(t) = 10\operatorname{sen}(100t)\,\text{V}\) en \(C = 50\,\mu\text{F}\), halla \(i_C(t)\) y \(p_C(t)\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(i_C(t) = C v_C'(t) = 50\times 10^{-6} \cdot 1000\cos(100t) = \mathbf{50\cos(100t)\,\text{mA}}\).
 \(p_C(t) = 0.5\operatorname{sen}(100t)\cos(100t) = \mathbf{0.25\operatorname{sen}(200t)\,\text{W}}\) (potencia media cero).
+- **Comprobación:** Evalúa la solución en \(t = 0^+\) (continuidad de \(v_C\) o \(i_L\)) y en \(t \to \infty\) (C abierto, L corto en DC).
 
 </details>
 

@@ -61,6 +61,7 @@ Halla \(\mathbf{I}\) si \(\mathbf{V}_s = 24\angle 30^\circ\,\text{V}\) alimenta 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Halla \(\mathbf{I}\) si \(\mathbf{V}_s = 24\angle 30^\circ\,\text{V}\) alimenta \(6\,\Omega\) en serie con \(j8\,\Omega\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(Z = 6+j8 = 10\angle 53.13^\circ\,\Omega \implies \mathbf{I} = 2.4\angle -23.13^\circ\,\text{A}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -76,6 +77,7 @@ Una fuente \(10\angle 0^\circ\,\text{V}\) en serie con \(j5\,\Omega\) y \(5\,\Om
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Una fuente \(10\angle 0^\circ\,\text{V}\) en serie con \(j5\,\Omega\) y \(5\,\Omega\) a tierra (salida en el paralelo sobre \(5\,\Omega\)). **TE PIDEN:** Halla \(\mathbf{V}_{\text{th}}\) y \(Z_{\text{th}}\).
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).
 - **Desarrollo paso a paso:** \(\mathbf{V}_{\text{th}} = 10\frac{5}{5+j5} = \mathbf{7.071\angle -45^\circ\,\text{V}}\), \(Z_{\text{th}} = 5\parallel j5 = \mathbf{2.5 + j2.5\,\Omega}\).
 - **Comprobación:** Comprueba magnitud y fase en grados/radianes y el triángulo de potencias \(S^2 = P^2 + Q^2\).
@@ -146,10 +148,12 @@ Un circuito tiene nodo \(\mathbf{V}_o\) con \(5\,\Omega\) y \(-j5\,\Omega\) a ti
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** Las leyes de conservación dictan que la suma algebraica de corrientes en todo nodo es cero (LKC) y la suma de voltajes en toda malla cerrada es cero (LKV). Combinadas con la Ley de Ohm (\(v = R\,i\)) reducen cualquier red resistiva a un sistema lineal.
 - **Mapa de la pregunta — TE DAN:** Un circuito tiene nodo \(\mathbf{V}_o\) con \(5\,\Omega\) y \(-j5\,\Omega\) a tierra, alimentado por \(10\angle 0^\circ\,\text{V}\) vía \(5\,\Omega\) y una fuente de corriente depe
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 LKC: \(\frac{10 - \mathbf{V}_o}{5} + 0.1\mathbf{V}_o = \frac{\mathbf{V}_o}{5} + \frac{\mathbf{V}_o}{-j5} \implies 2 = \mathbf{V}_o(0.4 - 0.1 + j0.2) = \mathbf{V}_o(0.3 + j0.2) \implies \mathbf{V}_o = \frac{2}{0.3+j0.2} = \mathbf{5.547\angle -33.69^\circ\,\text{V}}\).
+- **Comprobación:** Comprueba el balance de potencia en la red (\(\sum P_{\text{entregada}} = \sum P_{\text{absorbida}}\)) y la LKC en cada nodo.
 
 </details>
 
@@ -162,7 +166,7 @@ Un puente de Wheatstone AC tiene en sus 4 brazos \(Z_1 = 10\,\Omega\), \(Z_2 = 2
 <details>
 <summary>Ver solución paso a paso</summary>
 
-- **Mapa de la pregunta — TE DAN:** Un puente de Wheatstone AC tiene en sus 4 brazos \(Z_1 = 10\,\Omega\), \(Z_2 = 20\,\Omega\), \(Z_3 = 5 - j5\,\Omega\). ¿Qué \(Z_4\) anula la corriente central (\(Z_1 Z_4 = Z_2 Z_3\
+- **Mapa de la pregunta — TE DAN:** Un puente de Wheatstone AC tiene en sus 4 brazos \(Z_1 = 10\,\Omega\), \(Z_2 = 20\,\Omega\), \(Z_3 = 5 - j5\,\Omega\). ¿Qué \(Z_4\) anula la corriente central (\(Z_1 Z_4 = Z_2 Z_3\))?
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 - **Regla aplicada y por qué:** Álgebra fasorial compleja y relación de impedancias \(Z = R + jX\).

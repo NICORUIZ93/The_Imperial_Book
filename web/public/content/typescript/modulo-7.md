@@ -14,11 +14,11 @@ TypeScript añade un sistema de **tipos estructurales en tiempo de compilación*
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw** dentro de `typescript`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw** en proyectos de typescript. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `typescript`. |
+| **Por qué se aplica aquí** | Porque dominar **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw**. |
 
 
 ### Tema 1: Patrón Result<T, E> tipado para flujos sin excepciones ocultas · Avanzado · 45 min
@@ -306,11 +306,11 @@ Introduce una validación de borde (entrada vacía, valor `0` o estado inválido
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Asincronía tipada (Promise<T>), concurrencia y patrón Result sin throw** para evitar fallos silenciosos. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En mensajería asíncrona, la entrega *at-least-once* puede producir duplicados; por ello los consumidores deben ser **idempotentes** (clave de deduplicación), las fallas persistentes se aíslan en *Dead Letter Queues* (DLQ) y el patrón *Outbox* garantiza atomicidad entre DB y broker.
+- **Regla aplicada y por qué (teoría):** En interfaces reactivas modernas, el flujo de datos unidireccional actualiza el DOM solo cuando cambia el estado (signals/hooks/observables), evitando mutaciones directas y fugas de memoria al cancelar suscripciones en el desmontaje.
 - **Paso 1 · Desarrollo paso a paso:** 1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
 2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
 3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
-- **Comprobación:** Comprueba que reprocesar el mismo evento no duplique efectos y que los mensajes inválidos terminen en la DLQ.
+- **Comprobación:** Comprueba en el navegador o test de componente que el estado inicial, las transiciones y la limpieza de efectos funcionen sin errores.
 
 </details>
 

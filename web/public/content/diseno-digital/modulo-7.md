@@ -12,11 +12,11 @@ En Verilog describimos **hardware concurrente**: todas las sentencias `assign` o
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de lógica combinacional, secuencial y descripción de hardware (HDL/FPGA) centrada en **Verilog HDL: Modelado Combinacional**. |
+| **Para qué sirve** | Para construir circuitos digitales síncronos verificables en silicio/FPGA dentro del flujo de Verilog HDL: Modelado Combinacional. |
+| **De dónde sale** | Surge del álgebra de Boole y máquinas de estados finitos (FSM). |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Verilog HDL: Modelado Combinacional** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: valida tabla de verdad, simulación y tiempos setup/hold. |
 
 
 ### Tema 1: Verilog HDL: Modelado Combinacional · Integración · 2,5 h
@@ -52,6 +52,7 @@ Resuelve el caso planteado en *Práctica guiada* para **Verilog HDL: Modelado Co
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Verilog HDL: Modelado Combinacional**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Principio físico o teorema del módulo respetando unidades del SI.
 - **Desarrollo paso a paso:** La herramienta sintetiza un latch para recordar el valor previo.
 - **Comprobación:** Comprueba signos, unidades y orden de magnitud del resultado.

@@ -14,11 +14,11 @@ Kotlin distingue en el propio sistema de tipos entre referencias anulables (`T?`
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Programación reactiva con Flow, StateFlow, SharedFlow y operadores** dentro de `kotlin`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Programación reactiva con Flow, StateFlow, SharedFlow y operadores** en proyectos de kotlin. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `kotlin`. |
+| **Por qué se aplica aquí** | Porque dominar **Programación reactiva con Flow, StateFlow, SharedFlow y operadores** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Programación reactiva con Flow, StateFlow, SharedFlow y operadores**. |
 
 
 ### Tema 1: Flow frío vs StateFlow caliente: el modelo mental exacto · Avanzado · 45 min

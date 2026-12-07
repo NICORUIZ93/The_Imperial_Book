@@ -12,11 +12,11 @@ En **Medición de presión, nivel y caudal (DP, Coriolis, ultrasónico)**, cada 
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de sensores de campo, transmisores 4–20 mA y lazos P&ID ISA-5.1 centrada en **Medición de presión, nivel y caudal (DP, Coriolis, ultrasónico)**. |
+| **Para qué sirve** | Para medir variables de proceso (presión, nivel, flujo, temperatura) con inmunidad al ruido dentro del flujo de Medición de presión, nivel y caudal (DP, Coriolis, ultrasónico). |
+| **De dónde sale** | Surge de la física transductora y estándares industriales de calibración. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Medición de presión, nivel y caudal (DP, Coriolis, ultrasónico)** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica corriente viva >= 4 mA y error de cero/span. |
 
 
 ### Tema 1: Medición de presión, nivel y caudal (DP, Coriolis, ultrasónico) · Aplicación · 2 h

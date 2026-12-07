@@ -12,11 +12,11 @@ En **Motores paso a paso (Stepper): micropasos y resonancia**, cada parámetro d
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de control de velocidad y par de motores mediante VFD, servo y FOC centrada en **Motores paso a paso (Stepper): micropasos y resonancia**. |
+| **Para qué sirve** | Para posicionar y regular cargas mecánicas industriales con respuesta dinámica precisa dentro del flujo de Motores paso a paso (Stepper): micropasos y resonancia. |
+| **De dónde sale** | Surge de las transformadas Clarke/Park y la electrónica de potencia aplicada. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Motores paso a paso (Stepper): micropasos y resonancia** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: comprueba límites de corriente, rampa de par y lazo de velocidad. |
 
 
 ### Tema 1: Motores paso a paso (Stepper): micropasos y resonancia · Aplicación · 2 h

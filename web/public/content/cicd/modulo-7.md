@@ -14,11 +14,11 @@ Integración Continua (CI) y Entrega/Despliegue Continuo (CD) automatizan compil
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Workflows reutilizables, runners seguros y CI en monorepos** dentro de `cicd`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Workflows reutilizables, runners seguros y CI en monorepos** en proyectos de cicd. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `cicd`. |
+| **Por qué se aplica aquí** | Porque dominar **Workflows reutilizables, runners seguros y CI en monorepos** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Workflows reutilizables, runners seguros y CI en monorepos**. |
 
 
 ### Tema 1: Workflows reutilizables (workflow_call) y Composite Actions · Intermedio · 40 min

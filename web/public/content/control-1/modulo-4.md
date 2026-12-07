@@ -90,6 +90,7 @@ Para \(R=1\,\text{k}\Omega\) y \(C=1\,\mu\text{F}\), halla el polo del RC pasa-b
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Para \(R=1\,\text{k}\Omega\) y \(C=1\,\mu\text{F}\), **TE PIDEN:** halla el polo del RC pasa-bajos y su constante de tiempo.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
@@ -188,6 +189,7 @@ Halla \(G(s)\) del inversor con \(Z_1=2\,\text{k}\Omega\) y \(Z_2=20\,\text{k}\O
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Halla \(G(s)\) del inversor con \(Z_1=2\,\text{k}\Omega\) y \(Z_2=20\,\text{k}\Omega\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Forma estándar del sistema en \(s\), polos dominantes y criterios de estabilidad clásica.
 - **Desarrollo paso a paso:** \[
 \begin{aligned}
@@ -239,6 +241,7 @@ Dos etapas inversoras en cascada: \(A_1=-10\) y \(A_2=-5\). ¿Cuál es la gananc
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
 - **Mapa de la pregunta — TE DAN:** Dos etapas inversoras en cascada: \(A_1=-10\) y \(A_2=-5\). ¿Cuál es la ganancia total y el signo? ¿Por qué no se cancela la tierra virtual?
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
@@ -249,6 +252,7 @@ A_{tot} &= (-10)(-5) = +50
 \]
 
 Cada etapa tiene su propia tierra virtual en su nodo de entrada. La segunda etapa recibe la salida de la primera y la invierte otra vez; el signo total es positivo y la ganancia se multiplica.
+- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
 
 </details>
 

@@ -14,11 +14,11 @@ Git no guarda diferencias entre archivos como parches sueltos: guarda **instant�
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Etiquetas (tags), Versionado Semántico (SemVer) y Releases reproducibles** dentro de `git`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Etiquetas (tags), Versionado Semántico (SemVer) y Releases reproducibles** en proyectos de git. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `git`. |
+| **Por qué se aplica aquí** | Porque dominar **Etiquetas (tags), Versionado Semántico (SemVer) y Releases reproducibles** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Etiquetas (tags), Versionado Semántico (SemVer) y Releases reproducibles**. |
 
 
 ### Tema 1: Tags anotados (-a) vs ligeros y subida explícita al remoto · Intermedio · 35 min

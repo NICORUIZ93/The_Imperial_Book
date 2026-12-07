@@ -12,11 +12,11 @@ TLS autentica al servidor con su certificado firmado por una CA, negocia una cla
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **HTTP/1.1, HTTP/2 y el Handshake TLS (HTTPS)** dentro de `redes`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **HTTP/1.1, HTTP/2 y el Handshake TLS (HTTPS)** en proyectos de redes. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `redes`. |
+| **Por qué se aplica aquí** | Porque dominar **HTTP/1.1, HTTP/2 y el Handshake TLS (HTTPS)** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **HTTP/1.1, HTTP/2 y el Handshake TLS (HTTPS)**. |
 
 
 ### Tema 1: HTTP/1.1, HTTP/2 y el Handshake TLS (HTTPS) · Integración · 2 h

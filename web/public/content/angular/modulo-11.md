@@ -16,11 +16,11 @@ Angular organiza la aplicación mediante un árbol de componentes *standalone*, 
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Performance, SSR y zoneless** dentro de `angular`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Performance, SSR y zoneless** en proyectos de angular. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `angular`. |
+| **Por qué se aplica aquí** | Porque dominar **Performance, SSR y zoneless** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Performance, SSR y zoneless**. |
 
 
 ### Tema 1: Server-Side Rendering · Avanzado · 40 min
@@ -794,11 +794,11 @@ Introduce una validación de borde (entrada vacía, valor `0` o estado inválido
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Introduce una validación de borde (entrada vacía, valor `0` o estado inválido) sobre el ejercicio principal de **Performance, SSR y zoneless** para evitar fallos silenciosos. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En mensajería asíncrona, la entrega *at-least-once* puede producir duplicados; por ello los consumidores deben ser **idempotentes** (clave de deduplicación), las fallas persistentes se aíslan en *Dead Letter Queues* (DLQ) y el patrón *Outbox* garantiza atomicidad entre DB y broker.
+- **Regla aplicada y por qué (teoría):** En Angular moderno, los componentes *standalone* usan Signals (`signal`, `computed`, `effect`) o RxJS con flujo unidireccional, inyección de dependencias mediante `inject()` y detección de cambios granular sin mutaciones ocultas.
 - **Paso 1 · Desarrollo paso a paso:** 1. Identifica qué entrada puede romper el comportamiento normal (cadena vacía, `null`, `undefined` o número negativo).
 2. Agrega una guarda explícita al inicio de la función o componente que devuelva un mensaje o estado seguro.
 3. Prueba tanto el caso válido como el caso inválido y confirma que ninguno lanza una excepción sin controlar.
-- **Comprobación:** Comprueba que reprocesar el mismo evento no duplique efectos y que los mensajes inválidos terminen en la DLQ.
+- **Comprobación:** Ejecuta `ng test` / prueba unitaria verificando que las señales actualicen la vista y no queden suscripciones abiertas.
 
 </details>
 

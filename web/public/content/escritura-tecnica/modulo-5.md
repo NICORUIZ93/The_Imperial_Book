@@ -12,11 +12,11 @@ La pirámide invertida coloca la conclusión y el impacto en las primeras 3 lín
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Especificaciones técnicas (RFC internos) y síntesis ejecutiva** dentro de `escritura-tecnica`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Especificaciones técnicas (RFC internos) y síntesis ejecutiva** en proyectos de escritura tecnica. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `escritura-tecnica`. |
+| **Por qué se aplica aquí** | Porque dominar **Especificaciones técnicas (RFC internos) y síntesis ejecutiva** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Especificaciones técnicas (RFC internos) y síntesis ejecutiva**. |
 
 
 ### Tema 1: Especificaciones técnicas (RFC internos) y síntesis ejecutiva · Integración · 1,5 h

@@ -14,11 +14,11 @@ La arquitectura en la nube se apoya en el modelo de **responsabilidad compartida
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager** dentro de `cloud`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager** en proyectos de cloud. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `cloud`. |
+| **Por qué se aplica aquí** | Porque dominar **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager**. |
 
 
 ### Tema 1: Secrets Manager y por qué no usar variables de entorno hardcodeadas · Básico · 40 min

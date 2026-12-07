@@ -48,6 +48,7 @@ Resuelve el caso planteado en *Práctica guiada* para **Método algebraico y asi
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Método algebraico y asignación polinomial (Ecuación Diofántica)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
 - **Desarrollo paso a paso:** El modo inestable queda oculto internamente (sistema internamente inestable) y diverge ante cualquier perturbación.
 - **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.

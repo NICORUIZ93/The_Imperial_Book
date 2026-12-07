@@ -16,11 +16,11 @@ Una aplicación Android responde a eventos del sistema con un **ciclo de vida es
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Jetpack Compose: UI declarativa** dentro de `android`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Jetpack Compose: UI declarativa** en proyectos de android. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `android`. |
+| **Por qué se aplica aquí** | Porque dominar **Jetpack Compose: UI declarativa** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Jetpack Compose: UI declarativa**. |
 
 
 ### Tema 1: Composables y recomposición · Básico · 45 min

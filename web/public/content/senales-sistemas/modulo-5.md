@@ -70,6 +70,7 @@ Calcula \(\mathcal{L}\{3 + 5e^{-4t} - 2\cos(3t)\}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\mathcal{L}\{3 + 5e^{-4t} - 2\cos(3t)\}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** \[\mathbf{\frac{3}{s} + \frac{5}{s + 4} - \frac{2s}{s^2 + 9}}\]
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
@@ -85,6 +86,7 @@ Calcula \(\mathcal{L}\{4t + 6\operatorname{sen}(5t)\}\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\mathcal{L}\{4t + 6\operatorname{sen}(5t)\}\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** \[\mathbf{\frac{4}{s^2} + \frac{30}{s^2 + 25}}\]
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
@@ -100,6 +102,7 @@ Calcula directamente con la integral impropia \(\mathcal{L}\{e^{2t}\}\) y especi
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula directamente con la integral impropia \(\mathcal{L}\{e^{2t}\}\) y especifica su ROC. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** \(\int_0^\infty e^{-(s-2)t}dt = \mathbf{\frac{1}{s - 2}}\) válida para \(\mathbf{\operatorname{Re}(s) > 2}\).
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).
@@ -115,6 +118,7 @@ Calcula \(\mathcal{L}\{u(t) - u(t - 2)\}\) integrando de \(0\) a \(2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\mathcal{L}\{u(t) - u(t - 2)\}\) integrando de \(0\) a \(2\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Linealidad, invariancia en el tiempo y transformadas con su Región de Convergencia (ROC).
 - **Desarrollo paso a paso:** \[\int_0^2 e^{-st}\,dt = \left[-\frac{1}{s}e^{-st}\right]_0^2 = \mathbf{\frac{1 - e^{-2s}}{s}}\]
 - **Comprobación:** Verifica polos en \(\operatorname{Re}(s)<0\) para causalidad/estabilidad y valores en \(t=0, \infty\).

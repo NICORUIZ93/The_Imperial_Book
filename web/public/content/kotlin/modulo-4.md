@@ -14,11 +14,11 @@ Kotlin distingue en el propio sistema de tipos entre referencias anulables (`T?`
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Colecciones funcionales, lambdas y rendimiento con Sequence** dentro de `kotlin`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Colecciones funcionales, lambdas y rendimiento con Sequence** en proyectos de kotlin. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `kotlin`. |
+| **Por qué se aplica aquí** | Porque dominar **Colecciones funcionales, lambdas y rendimiento con Sequence** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Colecciones funcionales, lambdas y rendimiento con Sequence**. |
 
 
 ### Tema 1: Lambdas, trailing lambda y transformaciones con filter y map · Intermedio · 40 min

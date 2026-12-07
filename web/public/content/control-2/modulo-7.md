@@ -48,6 +48,7 @@ Resuelve el caso planteado en *Práctica guiada* para **Observadores de estado y
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Observadores de estado y Principio de Separación**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
 - **Desarrollo paso a paso:** **No.** En sistemas lineales, controlador y observador se diseñan por separado.
 - **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.

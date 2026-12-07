@@ -78,6 +78,7 @@ Calcula \(\int_1^3 (3x^2 - 2x + 1)\,dx\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int_1^3 (3x^2 - 2x + 1)\,dx\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \(\bigl[x^3 - x^2 + x\bigr]_1^3 = (27 - 9 + 3) - (1 - 1 + 1) = 21 - 1 = \mathbf{20}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -91,6 +92,7 @@ Calcula \(\int_0^2 4e^{-0.5 t}\,dt\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\int_0^2 4e^{-0.5 t}\,dt\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \(\bigl[-8e^{-0.5t}\bigr]_0^2 = -8e^{-1} - (-8) = \mathbf{8(1 - e^{-1}) \approx 5.057}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -104,6 +106,7 @@ Halla el valor medio de \(f(x) = x^2\) en \([0, 3]\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Halla el valor medio de \(f(x) = x^2\) en \([0, 3]\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \(f_{\text{med}} = \frac{1}{3-0}\int_0^3 x^2\,dx = \frac{1}{3}\bigl[\frac{x^3}{3}\bigr]_0^3 = \mathbf{3}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -117,6 +120,7 @@ Calcula el área encerrada entre \(y = x\) e \(y = x^2\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula el área encerrada entre \(y = x\) e \(y = x^2\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Cortes en \(x=0\) y \(x=1\). \(A = \int_0^1 (x - x^2)\,dx = \bigl[\frac{x^2}{2} - \frac{x^3}{3}\bigr]_0^1 = \mathbf{\frac{1}{6}}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -130,6 +134,7 @@ Si la potencia instantánea es \(p(t) = 10\operatorname{sen}(\pi t)\,\text{W}\) 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Si la potencia instantánea es \(p(t) = 10\operatorname{sen}(\pi t)\,\text{W}\) para \(t \in [0, 1]\,\text{s}\), **TE PIDEN:** calcula la energía total \(E = \int_0^1 p(t)\,dt\).
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** \(E = \bigl[-\frac{10}{\pi}\cos(\pi t)\bigr]_0^1 = -\frac{10}{\pi}(-1 - 1) = \mathbf{\frac{20}{\pi} \approx 6.366\,\text{J}}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -143,6 +148,7 @@ Calcula \(\dfrac{d}{dx}\int_2^x \sqrt{t^3 + 1}\,dt\).
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Calcula \(\dfrac{d}{dx}\int_2^x \sqrt{t^3 + 1}\,dt\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Definición de límite/derivada/integral o ecuación diferencial lineal verificando sus hipótesis.
 - **Desarrollo paso a paso:** Por el Teorema Fundamental del Cálculo parte 1: \(\mathbf{\sqrt{x^3 + 1}}\).
 - **Comprobación:** Comprueba derivando el resultado (en integrales) o sustituyendo en la ecuación original (en EDOs).
@@ -172,10 +178,12 @@ Calcula el área total (no el valor neto) limitada por \(y = \operatorname{sen} 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
 - **Mapa de la pregunta — TE DAN:** Calcula el área total (no el valor neto) limitada por \(y = \operatorname{sen} x\) y el eje \(x\) en \([0, 2\pi]\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 Como en \([\pi, 2\pi]\) es negativa, \(A = \int_0^\pi \operatorname{sen} x\,dx + \left\lvert\int_\pi^{2\pi} \operatorname{sen} x\,dx\right\rvert = 2 + 2 = \mathbf{4}\).
+- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
 
 </details>
 

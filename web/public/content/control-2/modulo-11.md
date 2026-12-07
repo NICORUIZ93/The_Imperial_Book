@@ -48,6 +48,7 @@ Resuelve el caso planteado en *Práctica guiada* para **Proyecto integrador de C
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Proyecto integrador de Control Digital y Moderno**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
 - **Desarrollo paso a paso:** Para comprobar que la ganancia del observador y del controlador no saturan ni amplifican ruido excesivo.
 - **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.

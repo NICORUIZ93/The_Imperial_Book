@@ -86,6 +86,7 @@ Halla \(R_{\text{eq}}\) y el voltaje sobre la resistencia de \(5\,\Omega\) si \(
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Halla \(R_{\text{eq}}\) y el voltaje sobre la resistencia de \(5\,\Omega\) si \(V_s = 24\,\text{V}\), \(R_1 = 3\,\Omega\), \(R_2 = 5\,\Omega\), \(R_3 = 4\,\Omega\). **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(R_{\text{eq}} = 3+5+4 = \mathbf{12\,\Omega}\). \(V_{R2} = 24\cdot\frac{5}{12} = \mathbf{10\,\text{V}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -101,6 +102,7 @@ Con \(V_i = 12\,\text{V}\) y \(R_2 = 3.3\,\text{k}\Omega\), ¿qué valor debe te
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Con \(V_i = 12\,\text{V}\) y \(R_2 = 3.3\,\text{k}\Omega\), **TE PIDEN:** ¿qué valor debe tener \(R_1\) para obtener \(V_o = 3.3\,\text{V}\)?
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \[3.3 = 12\cdot\frac{3.3\,\text{k}}{R_1 + 3.3\,\text{k}} \implies R_1 + 3.3\,\text{k} = 12\,\text{k} \implies \mathbf{R_1 = 8.7\,\text{k}\Omega}\]
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -116,6 +118,7 @@ En el divisor \(V_i = 15\,\text{V}\), \(R_1 = 2\,\Omega\), \(R_2 = 3\,\Omega\), 
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** En el divisor \(V_i = 15\,\text{V}\), \(R_1 = 2\,\Omega\), \(R_2 = 3\,\Omega\), **TE PIDEN:** halla la potencia disipada en cada resistor y comprueba el total.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(I = 15/5 = 3\,\text{A}\). \(P_1 = 3^2(2) = \mathbf{18\,\text{W}}\), \(P_2 = 3^2(3) = \mathbf{27\,\text{W}}\). Total \(45\,\text{W} = 15(3)\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -131,6 +134,7 @@ Un potenciómetro total de \(10\,\text{k}\Omega\) se alimenta con \(10\,\text{V}
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Un potenciómetro total de \(10\,\text{k}\Omega\) se alimenta con \(10\,\text{V}\) y su cursor está al \(30\%\) desde tierra. **TE PIDEN:** ¿Cuál es \(V_o\)?
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(R_2 = 3\,\text{k}\Omega\), \(R_1 = 7\,\text{k}\Omega \implies V_o = 10\cdot\frac{3}{10} = \mathbf{3\,\text{V}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -146,6 +150,7 @@ La fuente inferior vale \(-5\,\text{V}\) respecto a la superior de \(+5\,\text{V
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** La fuente inferior vale \(-5\,\text{V}\) respecto a la superior de \(+5\,\text{V}\) (total \(10\,\text{V}\) sobre \(2\,\text{k}\Omega + 8\,\text{k}\Omega\)). **TE PIDEN:** Halla el voltaje del nodo medio \(V_o\).
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** \(I = \frac{5 - (-5)}{10\,\text{k}} = 1\,\text{mA}\). \(V_o = 5 - 1\,\text{mA}(2\,\text{k}\Omega) = \mathbf{+3\,\text{V}}\).
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.
@@ -179,10 +184,12 @@ Diseña \(R_1, R_2, R_3\) en serie con \(V_i = 12\,\text{V}\) para que la corrie
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Regla aplicada y por qué (teoría):** El controlador modifica los polos y ceros de lazo abierto para cumplir especificaciones de estado transitorio (\(M_p, t_s\)) y error en estado estacionario (determinado por el tipo de sistema y la constante de error \(K_p, K_v, K_a\) vía Teorema del Valor Final).
 - **Mapa de la pregunta — TE DAN:** Diseña \(R_1, R_2, R_3\) en serie con \(V_i = 12\,\text{V}\) para que la corriente sea \(1\,\text{mA}\) y los nodos intermedios entreguen \(9\,\text{V}\) y \(3\,\text{V}\).
 - **Mapa de la pregunta — TE PIDEN:** Calcular y justificar paso a paso la magnitud/respuesta solicitada con unidades y verificación.
 - **¿Por qué este procedimiento?** Permite descomponer el problema de examen en pasos verificables sin adivinar fórmulas.
 \(R_{\text{tot}} = 12\,\text{V}/1\,\text{mA} = 12\,\text{k}\Omega\). Caídas: \(3\,\text{V}\) en \(R_1\), \(6\,\text{V}\) en \(R_2\), \(3\,\text{V}\) en \(R_3\) \(\implies \mathbf{R_1 = 3\,\text{k}\Omega,\; R_2 = 6\,\text{k}\Omega,\; R_3 = 3\,\text{k}\Omega}\).
+- **Comprobación:** Verifica que la ganancia o polos añadidos mantengan la estabilidad en lazo cerrado y reduzcan el error al valor pedido.
 
 </details>
 

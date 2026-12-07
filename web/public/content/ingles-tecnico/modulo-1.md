@@ -12,11 +12,11 @@ En un stack trace o log de error, el orden varía según el lenguaje: Java/JS mu
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Anatomía de un Stack Trace y mensajes de error** dentro de `ingles-tecnico`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Anatomía de un Stack Trace y mensajes de error** en proyectos de ingles tecnico. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `ingles-tecnico`. |
+| **Por qué se aplica aquí** | Porque dominar **Anatomía de un Stack Trace y mensajes de error** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Anatomía de un Stack Trace y mensajes de error**. |
 
 
 ### Tema 1: Anatomía de un Stack Trace y mensajes de error · Fundamentos · 1,5 h
@@ -64,9 +64,9 @@ Identifica la falla lógica o técnica y corrígela: Un alumno intenta arreglar 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Identifica la falla lógica o técnica y corrígela: Un alumno intenta arreglar un error leyendo solo la línea del framework interno en vez de buscar su archivo en la traza. **TE PIDEN:** Entregar la implementación, comando o análisis verificado.
-- **Regla aplicada y por qué (teoría):** En mensajería asíncrona, la entrega *at-least-once* puede producir duplicados; por ello los consumidores deben ser **idempotentes** (clave de deduplicación), las fallas persistentes se aíslan en *Dead Letter Queues* (DLQ) y el patrón *Outbox* garantiza atomicidad entre DB y broker.
+- **Regla aplicada y por qué (teoría):** En inglés técnico para ingeniería, se prioriza precisión terminológica (*latency vs throughput*, *idempotent*, *deprecated*), verbos imperativos claros en documentación/PRs y lectura estructurada de RFCs y errores.
 - **Paso 1 · Desarrollo paso a paso:** **Diagnóstico:** Se violó una hipótesis o invariante del tema. **Corrección:** Verifica las condiciones de **Anatomía de un Stack Trace y mensajes de error** y aplica la regla correcta.
-- **Comprobación:** Comprueba que reprocesar el mismo evento no duplique efectos y que los mensajes inválidos terminen en la DLQ.
+- **Comprobación:** Verifica que el término elegido coincida exactamente con el contexto técnico (arquitectura, código, log o ticket).
 
 </details>
 

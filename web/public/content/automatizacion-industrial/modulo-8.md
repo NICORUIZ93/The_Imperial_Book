@@ -12,11 +12,11 @@ En **Seguridad funcional básica: relés de seguridad, paros y enclavamientos**,
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de autómatas programables (PLC), lenguajes IEC 61131-3 y seguridad centrada en **Seguridad funcional básica: relés de seguridad, paros y enclavamientos**. |
+| **Para qué sirve** | Para secuenciar y controlar procesos industriales en tiempo real determinista dentro del flujo de Seguridad funcional básica: relés de seguridad, paros y enclavamientos. |
+| **De dónde sale** | Surge del ciclo de scan determinista, GRAFCET y enclavamientos fail-safe. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Seguridad funcional básica: relés de seguridad, paros y enclavamientos** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: comprueba parada de emergencia NC y transición entre estados. |
 
 
 ### Tema 1: Seguridad funcional básica: relés de seguridad, paros y enclavamientos · Experto · 2 h

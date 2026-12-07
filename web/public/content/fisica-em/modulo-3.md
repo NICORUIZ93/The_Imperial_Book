@@ -12,11 +12,11 @@ Toda carga en movimiento (corriente eléctrica) genera un campo magnético circu
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de campos eléctricos/magnéticos y leyes de Maxwell en forma integral centrada en **Corriente, densidad de corriente y campo magnético (Biot-Savart)**. |
+| **Para qué sirve** | Para entender capacitancia, inductancia, blindaje y máquinas eléctricas dentro del flujo de Corriente, densidad de corriente y campo magnético (Biot-Savart). |
+| **De dónde sale** | Surge de las leyes experimentales de Coulomb, Gauss, Ampère y Faraday-Lenz. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Corriente, densidad de corriente y campo magnético (Biot-Savart)** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica unidades del SI y dirección por regla de la mano derecha. |
 
 
 ### Tema 1: Corriente, densidad de corriente y campo magnético (Biot-Savart) · Aplicación · 2 h
@@ -49,9 +49,9 @@ Resuelve el caso de *Práctica guiada* sobre **Corriente, densidad de corriente 
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Corriente, densidad de corriente y campo magnético (Biot-Savart)** justificando cada paso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Regla aplicada y por qué (teoría):** Las leyes del electromagnetismo relacionan fuentes (cargas y corrientes) con campos \(\vec{E}\) y \(\vec{B}\) mediante integrales de superficie (Gauss) y línea (Ampère), y la inducción electromagnética establece \(\mathcal{E} = -d\Phi_B/dt\) (Faraday-Lenz).
 - **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** No, porque \(\mathbf{v}=0 \implies q(\mathbf{v}\times\mathbf{B}) = 0\).
-- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
+- **Comprobación:** Verifica las unidades del SI (N/C, V/m, T, Wb) y el signo/dirección física por regla de la mano derecha o Ley de Lenz.
 
 </details>
 

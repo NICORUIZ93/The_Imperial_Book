@@ -12,11 +12,11 @@ En **Pirámide de automatización y determinismo en tiempo real**, cada parámet
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de buses de campo deterministas (Modbus, Profinet, EtherCAT, CAN, OPC-UA) centrada en **Pirámide de automatización y determinismo en tiempo real**. |
+| **Para qué sirve** | Para interconectar PLCs, sensores y accionamientos con latencia acotada dentro del flujo de Pirámide de automatización y determinismo en tiempo real. |
+| **De dónde sale** | Surge del modelo OSI adaptado a entornos industriales con ruido eléctrico. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Pirámide de automatización y determinismo en tiempo real** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica tramas CRC, direccionamiento y tiempos de ciclo. |
 
 
 ### Tema 1: Pirámide de automatización y determinismo en tiempo real · Fundamentos · 1,5 h

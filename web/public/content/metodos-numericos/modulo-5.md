@@ -12,11 +12,11 @@ Ajustar una recta por mínimos cuadrados minimiza la suma de errores cuadrático
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de algoritmos iterativos y discretos de aproximación matemática centrada en **Ajuste de curvas e interpolación por mínimos cuadrados**. |
+| **Para qué sirve** | Para resolver ecuaciones, integrales y EDOs sin solución analítica cerrada dentro del flujo de Ajuste de curvas e interpolación por mínimos cuadrados. |
+| **De dónde sale** | Surge del desarrollo de Taylor y discretización en diferencias finitas. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Ajuste de curvas e interpolación por mínimos cuadrados** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: evalúa residuo |f(x)| y convergencia al refinar el paso h. |
 
 
 ### Tema 1: Ajuste de curvas e interpolación por mínimos cuadrados · Integración · 1,5 h
@@ -49,9 +49,9 @@ Resuelve el caso de *Práctica guiada* sobre **Ajuste de curvas e interpolación
 <summary>Ver solución paso a paso</summary>
 
 - **Mapa de la pregunta:** **TE DAN:** Resuelve el caso de *Práctica guiada* sobre **Ajuste de curvas e interpolación por mínimos cuadrados** justificando cada paso. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
-- **Regla aplicada y por qué (teoría):** En un BJT en región activa, la unión base-emisor está en directa (\(V_{BE} \approx 0.7\,\text{V}\)) y la corriente de colector es controlada por la base: \(I_C = \beta I_B\), con \(I_E = I_C + I_B\). Si al resolver resulta \(V_{CE} < V_{CE,\text{sat}} \approx 0.2\,\text{V}\), el transistor entra en saturación.
+- **Regla aplicada y por qué (teoría):** Los métodos numéricos aproximan soluciones continuas mediante discretización finita o iteraciones sucesivas. La precisión mejora al reducir el paso \(h\) o aumentar el orden del método (por ejemplo \(O(h^4)\) en RK4 frente a \(O(h)\) en Euler).
 - **Paso 1 · Planteamiento y cálculo:** **Paso 1:** Identifica datos y regla/principio del módulo. **Paso 2:** Aplica el procedimiento sin omitir pasos. **Resultado:** Diferencia entre el valor medido real y el valor predicho por el modelo.
-- **Comprobación:** Comprueba que \(I_B > 0\) y que \(V_{CE} > 0.2\,\text{V}\) (activa) o \(I_C < \beta I_B\) (saturación).
+- **Comprobación:** Evalúa el residuo \(|f(x_k)|\) o compara el resultado con una iteración adicional / paso más fino.
 
 </details>
 

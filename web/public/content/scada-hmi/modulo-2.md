@@ -12,11 +12,11 @@ En **Diseño HMI de alto rendimiento (Norma ISA-101)**, cada parámetro de dise�
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Principio técnico y modelo cuantitativo del módulo aplicado a sistemas físicos o industriales. |
-| **Para qué sirve** | Resolver problemas de dimensionamiento, análisis y diagnóstico con criterios verificables. |
-| **De dónde sale** | De leyes físicas de conservación, normas técnicas (ISA/IEC) y modelos matemáticos validados. |
-| **Por qué se aplica aquí** | Porque garantiza que el diseño opere dentro de márgenes seguros sin depender de prueba y error. |
-| **Cómo se comprueba** | Contrastando unidades del SI, casos extremos y límites nominales de operación. |
+| **Qué es** | Aplicación de supervisión centralizada, historiadores, alarmas ISA-18.2 y KPIs (OEE) centrada en **Diseño HMI de alto rendimiento (Norma ISA-101)**. |
+| **Para qué sirve** | Para dar visibilidad operativa segura y trazabilidad de planta en tiempo real dentro del flujo de Diseño HMI de alto rendimiento (Norma ISA-101). |
+| **De dónde sale** | Surge de la ergonomía operativa ISA-101 y adquisición vía OPC-UA/Modbus. |
+| **Por qué se aplica aquí** | Porque permite diseñar, analizar y depurar **Diseño HMI de alto rendimiento (Norma ISA-101)** con criterio cuantitativo y sin atajos. |
+| **Cómo se comprueba** | Se comprueba verificando casos límite y aplicando el criterio clave: verifica gestión de alarmas sin inundación y cálculo exacto de OEE. |
 
 
 ### Tema 1: Diseño HMI de alto rendimiento (Norma ISA-101) · Aplicación · 2 h

@@ -58,6 +58,7 @@ Completa y registra tus respuestas del diagnóstico inicial en tu bitácora.
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Completa y registra tus respuestas del diagnóstico inicial en tu bitácora. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** LKC/LKV, Ley de Ohm o divisor/Thévenin según la topología DC.
 - **Desarrollo paso a paso:** 1) `10^-3 A`, 2) `4700 Ω`, 3) `3 A`, 4) `x=2, y=1`, 5) `2 Ω`, 6) `20 W`, 7) Culombio (C), 8) suma de caídas = suma de subidas, 9) Mega (M), 10) sin solución única.
 - **Comprobación:** Verifica unidades (V, A, Ω, W) y que la suma de potencias en la red sea cero.

@@ -14,11 +14,11 @@ La arquitectura de software trata sobre las **decisiones difíciles de cambiar**
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Atributos de calidad, ADRs, Diagramas C4 y Fitness Functions automatizadas** dentro de `arquitectura`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Atributos de calidad, ADRs, Diagramas C4 y Fitness Functions automatizadas** en proyectos de arquitectura. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `arquitectura`. |
+| **Por qué se aplica aquí** | Porque dominar **Atributos de calidad, ADRs, Diagramas C4 y Fitness Functions automatizadas** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Atributos de calidad, ADRs, Diagramas C4 y Fitness Functions automatizadas**. |
 
 
 ### Tema 1: ADRs (Architecture Decision Records): la memoria histórica de tu sistema · Avanzado · 40 min

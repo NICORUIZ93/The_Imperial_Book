@@ -14,11 +14,11 @@ Kotlin Multiplatform (KMP) comparte lógica de negocio, dominio, red y persisten
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **CI/CD para KMP** dentro de `kotlin-multiplatform`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **CI/CD para KMP** en proyectos de kotlin multiplatform. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `kotlin-multiplatform`. |
+| **Por qué se aplica aquí** | Porque dominar **CI/CD para KMP** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **CI/CD para KMP**. |
 
 
 ### Tema 1: Pipeline Gradle multiplataforma en CI · Avanzado · 45 min

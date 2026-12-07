@@ -14,11 +14,11 @@ Pasar de un monolito a microservicios intercambia llamadas en memoria por **llam
 
 | Pregunta | Respuesta directa |
 |---|---|
-| **Qué es** | Mecanismo técnico y modelo de ejecución que gobierna el componente o herramienta del módulo. |
-| **Para qué sirve** | Construir software o infraestructura mantenible, predecible y verificable ante fallos. |
-| **De dónde sale** | De la arquitectura subyacente del lenguaje, protocolo, sistema operativo o plataforma. |
-| **Por qué se aplica aquí** | Porque conocer cómo funciona por dentro evita bugs silenciosos y facilita depurar rápido. |
-| **Cómo se comprueba** | Ejecutando pruebas reproducibles, inspeccionando salidas reales y validando casos borde. |
+| **Qué es** | Modelo técnico y conjunto de mecanismos de **Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker** dentro de `spring-microservices`. |
+| **Para qué sirve** | Para diseñar, implementar y depurar soluciones reales de **Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker** en proyectos de spring microservices. |
+| **De dónde sale** | De la arquitectura, especificaciones oficiales y mejores prácticas de `spring-microservices`. |
+| **Por qué se aplica aquí** | Porque dominar **Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker** evita fallos silenciosos, deuda técnica y cuellos de botella en producción. |
+| **Cómo se comprueba** | Ejecutando pruebas reproducibles, validando casos borde e inspeccionando la salida o métricas reales de **Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker**. |
 
 
 ### Tema 1: Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN · Intermedio · 50 min

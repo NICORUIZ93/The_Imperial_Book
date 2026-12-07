@@ -48,6 +48,7 @@ Resuelve el caso planteado en *Práctica guiada* para **Control Óptimo Cuadrát
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Control Óptimo Cuadrático (LQR)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
 - **Desarrollo paso a paso:** Margen de fase de al menos \(60^\circ\) y margen de ganancia infinito hacia arriba.
 - **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.

@@ -53,6 +53,7 @@ Resuelve el caso planteado en *Práctica guiada* para **Orientación y Puerta de
 <details>
 <summary>Ver solución paso a paso</summary>
 
+- **Mapa de la pregunta:** **TE DAN:** Resuelve el caso planteado en *Práctica guiada* para **Orientación y Puerta de Entrada (Control Digital y Moderno)**. **TE PIDEN:** Obtener la magnitud o expresión solicitada paso a paso con sus unidades.
 - **Regla aplicada y por qué:** Mapeo al círculo unitario \(|z|<1\), ecuaciones en diferencias o matrices de estado \((A,B,C,D)\).
 - **Desarrollo paso a paso:** En el plano \(s\), \(\operatorname{Re}(s) < 0\); en el plano \(z\), los polos deben quedar **dentro del círculo unitario** \(|z| < 1\).
 - **Comprobación:** Verifica autovalores estables y dimensiones consistentes de matrices.
