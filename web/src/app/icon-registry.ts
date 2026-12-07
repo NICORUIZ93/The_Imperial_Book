@@ -52,7 +52,6 @@ export const TRACK_MARKS: Record<string, string> = {
   'automatizacion-industrial': 'PLC',
   'redes-industriales': 'BUS',
   'scada-hmi': 'HMI',
-  'trigonometria': 'sin',
   'fisica-em': 'ΦB',
   'metodos-numericos': 'RK4',
   'redes': 'TCP',

@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1853,
+  "currentTopics": 1854,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1853,
+  "provisionalTopics": 1854,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -3130,12 +3130,12 @@
    "id": "matematicas-base",
    "asset": "content/curriculum-stacks/matematicas-base.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 27,
+   "currentTopicCount": 34,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 27,
-   "moduleCount": 8,
+   "topicCount": 34,
+   "moduleCount": 10,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -3187,6 +3187,18 @@
      "kind": "current",
      "title": null,
      "topicCount": 4
+    },
+    {
+     "id": "8",
+     "kind": "current",
+     "title": null,
+     "topicCount": 4
+    },
+    {
+     "id": "9",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
     }
    ]
   },
@@ -4453,58 +4465,6 @@
      "kind": "current",
      "title": null,
      "topicCount": 3
-    }
-   ]
-  },
-  {
-   "id": "trigonometria",
-   "asset": "content/curriculum-stacks/trigonometria.json",
-   "hasCurrentTrack": true,
-   "currentTopicCount": 6,
-   "exactBookEvidenceTopicCount": 0,
-   "bookCandidateCount": 0,
-   "courseCandidateCount": 0,
-   "topicCount": 6,
-   "moduleCount": 6,
-   "bookCount": 0,
-   "courseCount": 0,
-   "booksRequiringOcr": 0,
-   "modules": [
-    {
-     "id": "0",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "1",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "2",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "3",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "4",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
-    },
-    {
-     "id": "5",
-     "kind": "current",
-     "title": null,
-     "topicCount": 1
     }
    ]
   },

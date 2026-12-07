@@ -1,7 +1,7 @@
 # Módulo 6: La integral definida y el Teorema Fundamental del Cálculo
 
 **Vienes de:** [Cálculo, módulo 5](/curso/calculo/5) — ya calculas antiderivadas.
-**Necesitas:** Antiderivadas ([Módulo 5](/curso/calculo/5)) e identidad \(\operatorname{sen}^2\theta = \frac{1-\cos 2\theta}{2}\) ([Trigonometría, módulo 3](/curso/trigonometria/3)).
+**Necesitas:** Antiderivadas ([Módulo 5](/curso/calculo/5)) e identidad \(\operatorname{sen}^2\theta = \frac{1-\cos 2\theta}{2}\) ([Matemáticas Base, capítulo 8](/curso/matematicas-base/8)).
 **Al terminar podrás:**
 - Interpretar la integral definida \(\int_a^b f(x)\,dx\) como límite de sumas de Riemann.
 - Justificar y aplicar el Teorema Fundamental del Cálculo.

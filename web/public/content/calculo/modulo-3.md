@@ -60,7 +60,7 @@ e^y \frac{dy}{dx} = 1 \implies \frac{dy}{dx} = \frac{1}{e^y} = \boxed{\,\frac{1}
 
 ### Tema 4: Derivadas de seno y coseno deducidas · Intermedio · 30 min
 
-Usando \(\operatorname{sen}(x+h) = \operatorname{sen} x \cos h + \cos x \operatorname{sen} h\) ([Trigonometría, módulo 3](/curso/trigonometria/3)) y los límites notables del [Módulo 1](/curso/calculo/1):
+Usando \(\operatorname{sen}(x+h) = \operatorname{sen} x \cos h + \cos x \operatorname{sen} h\) ([Matemáticas Base, capítulo 8](/curso/matematicas-base/8)) y los límites notables del [Módulo 1](/curso/calculo/1):
 
 \[
 \begin{aligned}

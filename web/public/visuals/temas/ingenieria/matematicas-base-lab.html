@@ -55,6 +55,8 @@ svg text { fill: var(--muted); font: 11px ui-monospace, monospace; }
   <button data-tab="raices">6. Raíces RLC</button>
   <button data-tab="exponencial">7. Exponencial y dB</button>
   <button data-tab="fasor">8. Fasor</button>
+  <button data-tab="identidades">9. Identidades</button>
+  <button data-tab="conicas">10. Cónicas</button>
 </div>
 
 <section class="view" id="v-signos">
@@ -137,6 +139,28 @@ svg text { fill: var(--muted); font: 11px ui-monospace, monospace; }
     <button id="z-play" style="margin-top:8px">Pausar giro</button>
   </div>
   <svg id="g-fasor" viewBox="0 0 420 210" aria-label="Fasores girando y sus senoides"></svg>
+</section>
+
+<section class="view" id="v-identidades">
+  <div class="card">
+    <div class="ctrl"><label>A (coeficiente de sen ωt) <b id="ia-v"></b></label><input id="ia" type="range" min="-6" max="6" step="0.5" value="3"></div>
+    <div class="ctrl"><label>B (coeficiente de cos ωt) <b id="ib-v"></b></label><input id="ib" type="range" min="-6" max="6" step="0.5" value="4"></div>
+    <div class="ctrl"><label>Desfase θ de la corriente (potencia) <b id="it-v"></b></label><input id="it" type="range" min="0" max="90" step="1" value="53"></div>
+    <div class="kpi"><div><small>R sen(ωt + φ)</small><strong id="i-r"></strong></div><div><small>Potencia media / máx.</small><strong id="i-p"></strong></div></div>
+    <div class="note">Arriba: A·sen + B·cos (gris) y su suma (azul). Abajo: p(t) = sen ωt · sen(ωt − θ); la línea punteada es su promedio, cos θ / 2.</div>
+  </div>
+  <svg id="g-identidades" viewBox="0 0 420 230" aria-label="Suma de senoides y potencia instantánea"></svg>
+</section>
+
+<section class="view" id="v-conicas">
+  <div class="card">
+    <div class="ctrl"><label>Coeficiente de x² <b id="ca-v"></b></label><input id="ca" type="range" min="-3" max="3" step="0.25" value="1"></div>
+    <div class="ctrl"><label>Coeficiente de y² <b id="cb-v"></b></label><input id="cb" type="range" min="-3" max="3" step="0.25" value="2.25"></div>
+    <div class="ctrl"><label>Lado derecho k <b id="ck-v"></b></label><input id="ck" type="range" min="1" max="16" step="1" value="9"></div>
+    <div class="kpi"><div><small>Ecuación</small><strong id="c-eq"></strong></div><div><small>Figura</small><strong id="c-tipo"></strong></div></div>
+    <div class="note">Iguales y mismo signo: circunferencia. Distintos, mismo signo: elipse. Signos contrarios: hipérbola. Si un coeficiente es 0, la ecuación pasa a ser ax² = ky: parábola (y = x² / 4p).</div>
+  </div>
+  <svg id="g-conicas" viewBox="0 0 420 240" aria-label="Cónica según sus coeficientes"></svg>
 </section>
 
 <script>
@@ -308,7 +332,53 @@ svg text { fill: var(--muted); font: 11px ui-monospace, monospace; }
   function loop(now) { const dt = (now - last) / 1000; last = now; if (playing && document.getElementById('v-fasor').classList.contains('active')) { phase += dt * 1.2; fasorDraw(); } requestAnimationFrame(loop); }
   $('z-play').addEventListener('click', () => { playing = !playing; $('z-play').textContent = playing ? 'Pausar giro' : 'Reanudar giro'; });
 
-  const views = { signos, prefijos, factorizar, despeje, sistemas, raices, exponencial, fasor: fasorDraw };
+  // ---------- 9. Identidades ----------
+  function identidades() {
+    const A = +$('ia').value, B = +$('ib').value, th = +$('it').value * Math.PI / 180, g = $('g-identidades'); clear(g);
+    $('ia-v').textContent = num(A, 1); $('ib-v').textContent = num(B, 1); $('it-v').textContent = $('it').value + '°';
+    const R = Math.hypot(A, B), phi = Math.atan2(B, A) * 180 / Math.PI;
+    $('i-r').textContent = `${num(R, 2)} sen(ωt ${phi >= 0 ? '+' : '−'} ${num(Math.abs(phi), 1)}°)`;
+    $('i-p').textContent = `${num(Math.cos(th) / 2, 3)} / ${num((Math.cos(th) + 1) / 2, 3)}`;
+    const X = k => 20 + k * 380, Y1 = v => 60 - v * 6.5, Y2 = v => 175 - v * 45;
+    line(g, 20, Y1(0), 400, Y1(0), css('--muted'), 1); line(g, 20, Y2(0), 400, Y2(0), css('--muted'), 1);
+    const pa = [], pb = [], ps = [], pp = [];
+    for (let k = 0; k <= 1; k += 0.004) { const w = k * 4 * Math.PI; pa.push([X(k), Y1(A * Math.sin(w))]); pb.push([X(k), Y1(B * Math.cos(w))]); ps.push([X(k), Y1(A * Math.sin(w) + B * Math.cos(w))]); pp.push([X(k), Y2(Math.sin(w) * Math.sin(w - th))]); }
+    path(g, pa, css('--muted'), 1.2); path(g, pb, css('--muted'), 1.2); path(g, ps, css('--accent'), 2.5); path(g, pp, css('--ok'), 2.2);
+    line(g, 20, Y2(Math.cos(th) / 2), 400, Y2(Math.cos(th) / 2), css('--warn'), 1.5, '5 4');
+    el(g, 'text', { x: 24, y: 14 }, 'Suma de senoides'); el(g, 'text', { x: 24, y: 120 }, 'Potencia instantánea p(t)');
+  }
+
+  // ---------- 10. Cónicas ----------
+  function conicas() {
+    const a = +$('ca').value, b = +$('cb').value, k = +$('ck').value, g = $('g-conicas'); clear(g);
+    $('ca-v').textContent = num(a, 2); $('cb-v').textContent = num(b, 2); $('ck-v').textContent = k;
+    const sx = (c, v) => (c === 0 ? '' : `${num(c, 2)}${v}²`);
+    let tipo;
+    if (a === 0 && b === 0) tipo = 'ninguna';
+    else if (a === 0 || b === 0) tipo = 'parábola';
+    else if (a * b < 0) tipo = 'hipérbola';
+    else if (a < 0 && b < 0) tipo = 'ningún punto real';
+    else tipo = a === b ? 'circunferencia' : 'elipse';
+    $('c-tipo').textContent = tipo;
+    $('c-eq').textContent = tipo === 'parábola' ? (a === 0 ? `${num(b, 2)}y² = ${k}x` : `${num(a, 2)}x² = ${k}y`) : `${sx(a, 'x')} ${b >= 0 ? '+' : '−'} ${sx(Math.abs(b), 'y')} = ${k}`;
+    const S = 22, X = x => 210 + x * S, Y = y => 120 - y * S;
+    line(g, 0, Y(0), 420, Y(0), css('--muted'), 1); line(g, X(0), 0, X(0), 240, css('--muted'), 1);
+    for (let t = -8; t <= 8; t++) if (t && t % 2 === 0) { el(g, 'text', { x: X(t) - 4, y: Y(0) + 13 }, t); el(g, 'text', { x: X(0) + 4, y: Y(t) + 4 }, t); }
+    const c = css('--accent');
+    if (tipo === 'parábola') {
+      const pts = []; for (let x = -9; x <= 9; x += 0.05) { if (a !== 0) { const y = a * x * x / k; if (Math.abs(y) < 7) pts.push([X(x), Y(y)]); } else { const y = x, xx = b * y * y / k; if (Math.abs(xx) < 10) pts.push([X(xx), Y(y)]); } }
+      path(g, pts, c, 2.5);
+      if (a !== 0) { const p = k / (4 * a); el(g, 'circle', { cx: X(0), cy: Y(p), r: 5, fill: css('--warn') }); el(g, 'text', { x: X(0) + 8, y: Y(p) - 4 }, 'foco'); }
+    } else if (tipo === 'elipse' || tipo === 'circunferencia') {
+      const rx = Math.sqrt(k / a), ry = Math.sqrt(k / b); el(g, 'ellipse', { cx: X(0), cy: Y(0), rx: rx * S, ry: ry * S, fill: 'none', stroke: c, 'stroke-width': 2.5 });
+      if (tipo === 'elipse') { const cf = Math.sqrt(Math.abs(rx * rx - ry * ry)); const fx = rx > ry ? [[cf, 0], [-cf, 0]] : [[0, cf], [0, -cf]]; fx.forEach(([x, y]) => el(g, 'circle', { cx: X(x), cy: Y(y), r: 4, fill: css('--warn') })); }
+    } else if (tipo === 'hipérbola') {
+      const pos = a > 0 ? 'x' : 'y', A2 = Math.abs(k / (a > 0 ? a : b)), B2 = Math.abs(k / (a > 0 ? b : a));
+      for (const sg of [1, -1]) { const pts = []; for (let t = -2.5; t <= 2.5; t += 0.02) { const u = sg * Math.sqrt(A2) * Math.cosh(t), v = Math.sqrt(B2) * Math.sinh(t); const [x, y] = pos === 'x' ? [u, v] : [v, u]; if (Math.abs(x) < 10 && Math.abs(y) < 6) pts.push([X(x), Y(y)]); } path(g, pts, c, 2.5); }
+    }
+  }
+
+  const views = { signos, prefijos, factorizar, despeje, sistemas, raices, exponencial, fasor: fasorDraw, identidades, conicas };
   function show(name) {
     if (!views[name]) name = 'signos';
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));

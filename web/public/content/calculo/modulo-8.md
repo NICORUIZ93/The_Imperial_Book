@@ -1,7 +1,7 @@
 # Módulo 8: Técnicas de integración II: trigonométricas y fracciones parciales
 
 **Vienes de:** [Cálculo, módulo 7](/curso/calculo/7) — ya dominas sustitución e integración por partes.
-**Necesitas:** Factorización ([Matemáticas Base, capítulo 2](/curso/matematicas-base/2)) e identidades trigonométricas ([Trigonometría, módulo 3](/curso/trigonometria/3)).
+**Necesitas:** Factorización ([Matemáticas Base, capítulo 2](/curso/matematicas-base/2)) e identidades trigonométricas ([Matemáticas Base, capítulo 8](/curso/matematicas-base/8)).
 **Al terminar podrás:**
 - Integrar potencias de seno y coseno mediante identidades pitagóricas y de ángulo doble.
 - Resolver integrales con radicales \(\sqrt{a^2 - x^2}\) mediante sustitución trigonométrica.

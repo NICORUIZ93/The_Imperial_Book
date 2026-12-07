@@ -1,6 +1,6 @@
 # Módulo 7: Trigonometría, senoides y complejos en forma polar
 
-La corriente de tu casa es una senoide: sube y baja 60 veces por segundo. Para describirla necesitas ángulos en radianes, seno y coseno; para **calcular** con ella, los números complejos en forma polar y la fórmula de Euler, que unen todo lo del curso. Es el capítulo que cierra Matemáticas Base y te deja listo para Circuitos II (corriente alterna) y para Control. Cierra con el **Taller 7**: analizar la red de 120 V / 60 Hz como fasor y calcular la potencia real de una carga.
+La corriente de tu casa es una senoide: sube y baja 60 veces por segundo. Para describirla necesitas ángulos en radianes, seno y coseno; para **calcular** con ella, los números complejos en forma polar y la fórmula de Euler, que unen todo lo del curso. Junto con los dos capítulos siguientes (identidades y geometría analítica) te deja listo para Circuitos II (corriente alterna) y para Control. Cierra con el **Taller 7**: analizar la red de 120 V / 60 Hz como fasor y calcular la potencia real de una carga.
 
 ## Aprende construyendo
 

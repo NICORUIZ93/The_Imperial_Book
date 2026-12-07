@@ -45,7 +45,6 @@ import { NODE_MICROSERVICES_MODULES } from './tracks/node-microservices.track';
 import { CLOUD_MODULES } from './tracks/cloud.track';
 import { ALGEBRA_LINEAL_MODULES } from './tracks/algebra-lineal.track';
 import { PYTHON_MODULES } from './tracks/python.track';
-import { TRIGONOMETRIA_MODULES } from './tracks/trigonometria.track';
 import { FISICA_EM_MODULES } from './tracks/fisica-em.track';
 import { METODOS_NUMERICOS_MODULES } from './tracks/metodos-numericos.track';
 import { REDES_MODULES } from './tracks/redes.track';
@@ -178,12 +177,11 @@ export const TRACKS: Track[] = [
   { id: 'seguridad', name: 'Seguridad de aplicaciones (AppSec)', shortName: 'AppSec', tagline: 'Modelado de amenazas, OWASP, identidad, secretos y DevSecOps para desarrolladores.', color: '#b91c1c', icon: 'shield-check', modules: SEGURIDAD_MODULES },
   { id: 'ciberseguridad', name: 'Ciberseguridad — Red Team y Blue Team desde cero', shortName: 'Ciberseguridad', tagline: 'Redes, laboratorio aislado, pentesting ético, Nmap, logs SOC, SIEM, MITRE ATT&CK, hardening y forense.', color: '#0f766e', icon: 'shield', modules: CIBERSEGURIDAD_MODULES },
   // 07 · Ingeniería: De cero a Ogata
-  { id: 'matematicas-base', name: 'Matemáticas Base para Ingeniería', shortName: 'Matemáticas Base', tagline: 'Desde aritmética de signos, fracciones y despejes hasta complejos, matrices, autovalores y residuos.', color: '#0284c7', icon: 'activity', modules: MATEMATICAS_BASE_MODULES },
+  { id: 'matematicas-base', name: 'Matemáticas Base para Ingeniería', shortName: 'Matemáticas Base', tagline: 'De signos y fracciones a complejos, exponenciales, fasores, identidades y cónicas, aplicados a circuitos y control.', color: '#0284c7', icon: 'activity', modules: MATEMATICAS_BASE_MODULES },
   { id: 'algebra-lineal', name: 'Álgebra Lineal para Ingeniería y Software', shortName: 'Álgebra Lineal', tagline: 'Vectores, matrices, sistemas, rango, determinantes, autovalores y diagonalización sin saltos.', color: '#0284c7', icon: 'activity', modules: ALGEBRA_LINEAL_MODULES },
   { id: 'calculo', name: 'Cálculo — de cero a experto', shortName: 'Cálculo', tagline: 'Límites, derivadas, técnicas completas de integración, EDOs de 1.º/2.º orden, multivariable y Fourier.', color: '#2563eb', icon: 'activity', modules: CALCULO_MODULES },
   { id: 'senales-sistemas', name: 'Señales, Sistemas y Automatización', shortName: 'Señales y PLC', tagline: 'Sistemas LTI, Laplace, Fourier, muestreo, Transformada Z, modelado físico, GRAFCET, PLC y SCADA/DCS.', color: '#4f46e5', icon: 'workflow', modules: SENALES_SISTEMAS_MODULES },
   { id: 'control-1', name: 'Control 1 — Sistemas de control desde cero', shortName: 'Control 1', tagline: 'Laplace, funciones de transferencia, respuesta temporal, estabilidad, PID y diseño, con cada fórmula demostrada.', color: '#1d4ed8', icon: 'activity', modules: CONTROL_1_MODULES },
-  { id: 'trigonometria', name: 'Trigonometría y Geometría Analítica', shortName: 'Trigonometría', tagline: 'Círculo unitario, radianes, funciones senoidales, identidades, cónicas y geometría analítica para AC y Señales.', color: '#0284c7', icon: 'activity', modules: TRIGONOMETRIA_MODULES },
   { id: 'fisica-em', name: 'Física: Electricidad y Magnetismo para Circuitos', shortName: 'Física E&M', tagline: 'Ley de Coulomb, campo eléctrico, potencial, capacitancia, campo magnético, Biot-Savart y Ley de Faraday.', color: '#0f766e', icon: 'gauge', modules: FISICA_EM_MODULES },
   { id: 'metodos-numericos', name: 'Métodos Numéricos y Simulación para Ingeniería', shortName: 'Métodos Numéricos', tagline: 'Error de redondeo, bisección, Newton-Raphson, integración numérica (Simpson) y EDOs (Euler y RK4).', color: '#2563eb', icon: 'activity', modules: METODOS_NUMERICOS_MODULES },
   { id: 'redes', name: 'Redes de Computadores y Protocolos desde Cero', shortName: 'Redes', tagline: 'TCP/IP, subredes, DNS, HTTP/HTTPS, TLS, puertos, firewalls y diagnóstico con herramientas reales.', color: '#0e7490', icon: 'network', modules: REDES_MODULES },

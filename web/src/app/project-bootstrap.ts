@@ -117,15 +117,6 @@ const BOOTSTRAPS: Record<string, ProjectBootstrap> = {
     expected: 'Resultados teóricos y simulados verificados para SCADA / HMI.',
     recovery: ['Revisa primero el Módulo 0 (Puerta de Entrada).', 'Comprueba unidades del SI y signos.'],
   },
-  'trigonometria': {
-    workspace: 'academia-labs/trigonometria',
-    prerequisites: ['Terminal', 'Git', 'Editor o cuaderno técnico'],
-    createCommands: ['mkdir -p academia-labs/trigonometria/{ejercicios,evidence}', 'cd academia-labs/trigonometria', 'git init'],
-    structure: ['README.md', 'ejercicios/', 'ejercicios/practica.md', 'evidence/'],
-    runCommand: 'ls -la ejercicios evidence',
-    expected: 'Estructura inicial lista para registrar los entregables verificables del curso Trigonometría.',
-    recovery: ['Verifica que creaste la carpeta con pwd.', 'Completa primero el diagnóstico del Módulo 0.'],
-  },
   'fisica-em': {
     workspace: 'academia-labs/fisica-em',
     prerequisites: ['Terminal', 'Git', 'Editor o cuaderno técnico'],

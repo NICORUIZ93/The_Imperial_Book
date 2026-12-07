@@ -6205,6 +6205,38 @@
         "title": "Complejos en forma polar y la fórmula de Euler",
         "fragment": "tema-4-complejos-en-forma-polar-y-la-formula-de-euler"
       }
+    ],
+    "8": [
+      {
+        "title": "La identidad pitagórica y sus variantes",
+        "fragment": "tema-1-la-identidad-pitagorica-y-sus-variantes"
+      },
+      {
+        "title": "Seno y coseno de una suma, deducidos con Euler",
+        "fragment": "tema-2-seno-y-coseno-de-una-suma-deducidos-con-euler"
+      },
+      {
+        "title": "Ángulo doble y reducción de potencias",
+        "fragment": "tema-3-angulo-doble-y-reduccion-de-potencias"
+      },
+      {
+        "title": "Suma de senoides de la misma frecuencia",
+        "fragment": "tema-4-suma-de-senoides-de-la-misma-frecuencia"
+      }
+    ],
+    "9": [
+      {
+        "title": "Distancia, punto medio y rectas paralelas y perpendiculares",
+        "fragment": "tema-1-distancia-punto-medio-y-rectas-paralelas-y-perpendiculares"
+      },
+      {
+        "title": "La circunferencia",
+        "fragment": "tema-2-la-circunferencia"
+      },
+      {
+        "title": "Parábola, elipse e hipérbola",
+        "fragment": "tema-3-parabola-elipse-e-hiperbola"
+      }
     ]
   },
   "mensajeria": {
@@ -8532,44 +8564,6 @@
       {
         "title": "Auditoría final de rendimiento, integridad y cierre del proyecto SQL",
         "fragment": "tema-3-auditoria-final-de-rendimiento-integridad-y-cierre-del-proyecto-sql"
-      }
-    ]
-  },
-  "trigonometria": {
-    "0": [
-      {
-        "title": "Orientación y Puerta de Entrada · Fundamentos · 0,5 h",
-        "fragment": "tema-1-orientacion-y-puerta-de-entrada-fundamentos-0-5-h"
-      }
-    ],
-    "1": [
-      {
-        "title": "Radianes y el Círculo Unitario",
-        "fragment": "tema-1-radianes-y-el-circulo-unitario"
-      }
-    ],
-    "2": [
-      {
-        "title": "Ondas senoidales: amplitud, frecuencia y desfase",
-        "fragment": "tema-1-ondas-senoidales-amplitud-frecuencia-y-desfase"
-      }
-    ],
-    "3": [
-      {
-        "title": "Identidades trigonométricas fundamentales",
-        "fragment": "tema-1-identidades-trigonometricas-fundamentales"
-      }
-    ],
-    "4": [
-      {
-        "title": "Rectas, pendientes y distancia en geometría analítica · Aplicación · 1,5 h",
-        "fragment": "tema-1-rectas-pendientes-y-distancia-en-geometria-analitica-aplicacion-1-5-h"
-      }
-    ],
-    "5": [
-      {
-        "title": "Cónicas: circunferencia, elipse, parábola e hipérbola",
-        "fragment": "tema-1-conicas-circunferencia-elipse-parabola-e-hiperbola"
       }
     ]
   },

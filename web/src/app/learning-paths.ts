@@ -13,8 +13,8 @@ export interface AcademyStage {
 export const ACADEMY_STAGES: AcademyStage[] = [
   {
     id: 'math', number: '01', title: 'Capa 1 · Matemáticas y Fundamentos Cuantitativos',
-    description: 'Base deductiva lineal: aritmética/álgebra, álgebra lineal (matrices y autovalores), trigonometría, cálculo diferencial/integral/EDOs y física E&M.',
-    trackIds: ['matematicas-base', 'trigonometria', 'algebra-lineal', 'calculo', 'fisica-em'],
+    description: 'Base deductiva lineal: aritmética/álgebra, trigonometría y geometría analítica, álgebra lineal (matrices y autovalores), cálculo diferencial/integral/EDOs y física E&M.',
+    trackIds: ['matematicas-base', 'algebra-lineal', 'calculo', 'fisica-em'],
   },
   {
     id: 'start', number: '02', title: 'Capa 2 · Herramientas, Python, Terminal y Datos',
@@ -75,7 +75,7 @@ export const ACADEMY_STAGES: AcademyStage[] = [
 
 export const TRACK_PREREQUISITES: Record<string, string[]> = {
   'circuitos-i': ['matematicas-base'],
-  'circuitos-ii': ['circuitos-i', 'trigonometria', 'matematicas-base'],
+  'circuitos-ii': ['circuitos-i', 'matematicas-base'],
   'electronica-i': ['circuitos-i', 'fisica-em', 'calculo'],
   'electronica-analogica': ['electronica-i', 'circuitos-ii'],
   'electronica-potencia': ['electronica-analogica', 'circuitos-ii'],
@@ -88,8 +88,7 @@ export const TRACK_PREREQUISITES: Record<string, string[]> = {
   'automatizacion-industrial': ['instrumentacion-industrial', 'diseno-digital'],
   'redes-industriales': ['redes', 'automatizacion-industrial'],
   'scada-hmi': ['automatizacion-industrial', 'redes-industriales'],
-  trigonometria: ['matematicas-base'],
-  'fisica-em': ['calculo', 'trigonometria'],
+  'fisica-em': ['calculo', 'matematicas-base'],
   'metodos-numericos': ['calculo', 'algebra-lineal', 'python'],
   redes: ['linux'],
   'estructuras-datos': ['foundations'],
@@ -145,7 +144,7 @@ export const LEARNING_ROUTES: LearningRoute[] = [
   { id: 'movil', title: 'Desarrollo Móvil', description: 'Elige ruta nativa (Kotlin/Android o Swift/iOS) o multiplataforma (KMP o Flutter).', trackIds: ['foundations', 'git', 'kotlin', 'android', 'kotlin-multiplatform', 'flutter', 'ios'] },
   { id: 'devops', title: 'DevOps, Plataforma y Cloud', description: 'De la terminal a servicios desplegados, observados y recuperables con Cloud Local.', trackIds: ['foundations', 'linux', 'git', 'docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'cloud'] },
   { id: 'seguridad-ruta', title: 'Seguridad y Ciberseguridad', description: 'De fundamentos, Linux y Python a AppSec (OWASP), Red Team, Blue Team (SOC) y respuesta a incidentes.', trackIds: ['foundations', 'linux', 'python', 'git', 'seguridad', 'ciberseguridad', 'docker', 'observabilidad'] },
-    { id: 'control', title: 'Ingeniería: Electrónica, Automatización y Control', description: 'Secuencia lineal completa: matemáticas, física E&M, circuitos DC/AC, electrónica, máquinas, PLC/SCADA, señales y Control 1–2.', trackIds: ['matematicas-base', 'trigonometria', 'algebra-lineal', 'calculo', 'fisica-em', 'circuitos-i', 'circuitos-ii', 'electronica-i', 'electronica-analogica', 'maquinas-electricas', 'senales-sistemas', 'control-1', 'control-2', 'instrumentacion-industrial', 'automatizacion-industrial', 'redes-industriales', 'scada-hmi'] },
+    { id: 'control', title: 'Ingeniería: Electrónica, Automatización y Control', description: 'Secuencia lineal completa: matemáticas, física E&M, circuitos DC/AC, electrónica, máquinas, PLC/SCADA, señales y Control 1–2.', trackIds: ['matematicas-base', 'algebra-lineal', 'calculo', 'fisica-em', 'circuitos-i', 'circuitos-ii', 'electronica-i', 'electronica-analogica', 'maquinas-electricas', 'senales-sistemas', 'control-1', 'control-2', 'instrumentacion-industrial', 'automatizacion-industrial', 'redes-industriales', 'scada-hmi'] },
 ];
 
 const ORDER = ACADEMY_STAGES.flatMap(stage => stage.trackIds);

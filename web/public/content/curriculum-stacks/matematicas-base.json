@@ -362,6 +362,99 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 4,
+   "topics": [
+    {
+     "title": "La identidad pitagórica y sus variantes",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-la-identidad-pitagorica-y-sus-variantes"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Seno y coseno de una suma, deducidos con Euler",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-seno-y-coseno-de-una-suma-deducidos-con-euler"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ángulo doble y reducción de potencias",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 3,
+      "fragment": "tema-3-angulo-doble-y-reduccion-de-potencias"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Suma de senoides de la misma frecuencia",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 4,
+      "fragment": "tema-4-suma-de-senoides-de-la-misma-frecuencia"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Distancia, punto medio y rectas paralelas y perpendiculares",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-distancia-punto-medio-y-rectas-paralelas-y-perpendiculares"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La circunferencia",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-la-circunferencia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Parábola, elipse e hipérbola",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-parabola-elipse-e-hiperbola"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

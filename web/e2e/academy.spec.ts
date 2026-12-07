@@ -344,7 +344,9 @@ test('ruta antigua de laboratorio vuelve al inicio nuevo', async ({ page }) => {
 test('búsqueda: encuentra un tema real y navega a su fragmento', async ({ page }) => {
   await page.goto('/curso/angular/0');
   await page.getByRole('button', { name: 'Buscar cursos, módulos y temas' }).click();
-  await page.getByRole('textbox', { name: 'Buscar cursos, módulos y temas' }).fill('TypeScript');
+  // Un texto que solo existe como tema (no como nombre de curso): así el primer
+  // resultado es siempre un tema, aunque el índice de temas cargue tarde.
+  await page.getByRole('textbox', { name: 'Buscar cursos, módulos y temas' }).fill('Decisiones claras con if');
   const result = page.locator('.palette-result').first();
   await expect(result).toBeVisible();
   await result.click();
