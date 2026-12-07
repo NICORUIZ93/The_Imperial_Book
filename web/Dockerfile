@@ -1,5 +1,8 @@
-# Stage 1: Build Angular 21 production bundle (compatible linux/arm64 y linux/amd64)
-FROM node:22-alpine AS builder
+# Imagen de The Imperial Book (linux/arm64 para la Orange Pi y linux/amd64).
+#
+# Etapa 1: compila Angular. Se fija a la plataforma de quien construye ($BUILDPLATFORM) porque el
+# resultado (HTML/JS/CSS) no depende del procesador: así GitHub compila rápido sin emular ARM.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -8,14 +11,17 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-# Stage 2: Serve static SPA with Nginx unprivileged-ready config
+# Etapa 2: sirve la SPA con Nginx sin privilegios (puerto 8080, usuario nginx).
 FROM nginx:1.27-alpine AS runtime
 
-RUN rm -f /etc/nginx/conf.d/default.conf
+# La configuración viaja DENTRO de la imagen: así funciona igual en Docker Compose y en Kubernetes.
+RUN rm -f /etc/nginx/conf.d/default.conf && mkdir -p /etc/nginx/snippets
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY nginx/cabeceras-seguridad.conf /etc/nginx/snippets/cabeceras-seguridad.conf
 COPY --from=builder /app/dist/the-imperial-book/browser /usr/share/nginx/html
 
-# Non-root user permissions for Nginx
-RUN chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/log/nginx /etc/nginx/conf.d \
+# Permisos para ejecutar Nginx como usuario no root
+RUN chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/log/nginx \
     && touch /var/run/nginx.pid \
     && chown nginx:nginx /var/run/nginx.pid
 

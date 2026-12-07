@@ -1,12 +1,16 @@
+# Pila de The Imperial Book en la Orange Pi (ARM64).
+# La imagen de la página la compila GitHub Actions y la publica en GHCR; la placa solo la descarga.
+# Para compilar en la propia placa (sin GitHub): docker compose ... up -d --build
+# Proyecto de Compose: «infra» (nombre de la carpeta); se conserva para no perder los volúmenes ya creados.
+
 services:
   web:
+    image: ${WEB_IMAGE:-ghcr.io/nicoruiz93/the-imperial-book-web:latest}
     build:
       context: ../web
       dockerfile: Dockerfile
     container_name: imperial-web
     restart: unless-stopped
-    volumes:
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
       - imperial-net
     healthcheck:
@@ -40,22 +44,24 @@ services:
         limits:
           memory: 128M
 
+  # node-exporter usa la red del host para medir las interfaces reales de la placa (eth0, wlan0).
+  # Escucha en el 9100; el firewall solo lo deja abierto para la red interna de Docker.
   node-exporter:
     image: prom/node-exporter:v1.8.2
     container_name: imperial-node-exporter
     restart: unless-stopped
+    network_mode: host
     pid: host
     command:
       - "--path.procfs=/host/proc"
       - "--path.sysfs=/host/sys"
       - "--path.rootfs=/rootfs"
+      - "--web.listen-address=:9100"
       - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
-      - /:/rootfs:ro
-    networks:
-      - imperial-net
+      - /:/rootfs:ro,rslave
     deploy:
       resources:
         limits:
@@ -66,6 +72,8 @@ services:
     container_name: imperial-cadvisor
     restart: unless-stopped
     privileged: true
+    devices:
+      - /dev/kmsg
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -87,9 +95,14 @@ services:
       - "--storage.tsdb.retention.time=7d"
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/reglas.yml:/etc/prometheus/reglas.yml:ro
       - prometheus_data:/prometheus
+    # Solo accesible desde la propia placa (no tiene contraseña). Para verlo desde el Mac:
+    #   ssh -L 9090:127.0.0.1:9090 deploy@<ip-orange-pi>  y abre http://localhost:9090
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - imperial-net
     deploy:
@@ -103,11 +116,14 @@ services:
     restart: unless-stopped
     environment:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-imperial-changeme}
+      # Sin valor por defecto: si falta en .env, la pila no arranca (nunca una clave conocida).
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Define GRAFANA_ADMIN_PASSWORD en el archivo .env}
       - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_AUTH_ANONYMOUS_ENABLED=false
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
       - "3001:3000"
     depends_on:

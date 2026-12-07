@@ -1,4 +1,8 @@
-name: CD Orange Pi (Self-Hosted)
+name: CD Orange Pi
+
+# 1) GitHub compila y prueba la imagen de la página (arm64 + amd64) y la publica en GHCR.
+# 2) La Orange Pi (ejecutor propio) solo descarga la imagen y reinicia la pila: no compila nada,
+#    así no se calienta (la placa no tiene ventilador).
 
 on:
   push:
@@ -13,53 +17,119 @@ concurrency:
   group: orangepi-deploy
   cancel-in-progress: false
 
+env:
+  IMAGEN: ghcr.io/${{ github.repository_owner }}/the-imperial-book-web
+
 jobs:
-  deploy-orangepi:
-    runs-on: [self-hosted, linux, arm64, orangepi]
+  imagen:
+    name: Compilar, probar y publicar la imagen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      imagen: ${{ steps.nombre.outputs.imagen }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Check Node & Docker availability
+      - name: Nombre de la imagen en minúsculas (GHCR lo exige)
+        id: nombre
         run: |
-          uname -a
-          docker --version
-          docker compose version
+          base=$(echo "$IMAGEN" | tr '[:upper:]' '[:lower:]')
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "imagen=$base:${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
 
-      - name: Validate content and run unit tests (if Node 22+ is installed on host)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Validar contenido y pruebas unitarias
         working-directory: web
         run: |
-          if command -v node >/dev/null 2>&1; then
-            npm ci --no-audit --no-fund
-            npm run validate:content
-            npm test -- --watch=false
-          else
-            echo "Node no instalado en host; se compilará dentro del Dockerfile multi-stage."
-          fi
+          npm ci --no-audit --no-fund
+          npm run validate:content
+          npm test -- --watch=false
 
-      - name: Ensure env file exists
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compilar y publicar (linux/arm64 y linux/amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: web
+          platforms: linux/arm64,linux/amd64
+          push: true
+          tags: |
+            ${{ steps.nombre.outputs.imagen }}
+            ${{ steps.nombre.outputs.base }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  desplegar:
+    name: Desplegar en la Orange Pi
+    needs: imagen
+    runs-on: [self-hosted, linux, arm64, orangepi]
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Archivo .env fuera del repositorio (se crea una vez con clave aleatoria)
         run: |
-          if [ ! -f infra/.env ]; then
-            cp infra/.env.example infra/.env
+          ENV_FILE="$HOME/.config/imperial-book/.env"
+          mkdir -p "$(dirname "$ENV_FILE")"
+          if [ ! -f "$ENV_FILE" ]; then
+            umask 077
+            {
+              echo "GRAFANA_ADMIN_USER=admin"
+              echo "GRAFANA_ADMIN_PASSWORD=$(openssl rand -base64 24 | tr -d '/+=')"
+            } > "$ENV_FILE"
+            echo "Se creó $ENV_FILE con una contraseña aleatoria para Grafana (léela con: cat $ENV_FILE)."
           fi
+          chmod 600 "$ENV_FILE"
+          echo "ENV_FILE=$ENV_FILE" >> "$GITHUB_ENV"
 
-      - name: Build and deploy stack on Orange Pi
+      - name: Iniciar sesión en GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Descargar la imagen y reiniciar la pila
+        env:
+          WEB_IMAGE: ${{ needs.imagen.outputs.imagen }}
         run: |
-          docker compose --env-file infra/.env -f infra/docker-compose.yml up -d --build --remove-orphans
+          docker compose --env-file "$ENV_FILE" -f infra/docker-compose.yml pull
+          docker compose --env-file "$ENV_FILE" -f infra/docker-compose.yml up -d --no-build --remove-orphans
 
-      - name: Post-deploy smoke test (HTTP via Caddy -> Nginx)
+      - name: Aplicar la contraseña de Grafana del .env (Grafana solo la lee la primera vez)
+        run: |
+          set -a; . "$ENV_FILE"; set +a
+          for i in $(seq 1 20); do
+            if docker exec imperial-grafana grafana cli admin reset-admin-password "$GRAFANA_ADMIN_PASSWORD" >/dev/null 2>&1; then
+              echo "Contraseña de Grafana sincronizada."; exit 0
+            fi
+            sleep 3
+          done
+          echo "No se pudo sincronizar la contraseña de Grafana"; exit 1
+
+      - name: Prueba de humo (Caddy → Nginx)
         run: |
           for i in $(seq 1 15); do
             if curl -fsS http://127.0.0.1:8888/healthz | grep -q "ok"; then
-              echo "Healthcheck OK en intento $i"
-              exit 0
+              echo "Healthcheck OK en intento $i"; exit 0
             fi
-            echo "Esperando servicio ($i/15)..."
-            sleep 3
+            echo "Esperando servicio ($i/15)..."; sleep 3
           done
-          docker compose -f infra/docker-compose.yml logs --tail=50
+          docker compose --env-file "$ENV_FILE" -f infra/docker-compose.yml logs --tail=50
           exit 1
 
-      - name: Cleanup dangling images
+      - name: Limpiar imágenes viejas
         if: always()
         run: docker image prune -f

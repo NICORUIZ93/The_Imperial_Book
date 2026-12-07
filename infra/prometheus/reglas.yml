@@ -1,0 +1,46 @@
+# Alertas de la Orange Pi. Se ven en Prometheus (Alerts) y en Grafana.
+# La placa no tiene ventilador: la temperatura es la alerta más importante.
+groups:
+  - name: orangepi
+    rules:
+      - alert: ObjetivoCaido
+        expr: up == 0
+        for: 2m
+        labels: { severidad: critica }
+        annotations:
+          resumen: "{{ $labels.job }} no responde desde hace 2 minutos"
+
+      - alert: TemperaturaAlta
+        expr: max(node_thermal_zone_temp) > 80
+        for: 5m
+        labels: { severidad: alta }
+        annotations:
+          resumen: "La placa pasa de 80 °C ({{ $value | printf \"%.1f\" }} °C)"
+
+      - alert: TemperaturaCritica
+        expr: max(node_thermal_zone_temp) > 90
+        for: 1m
+        labels: { severidad: critica }
+        annotations:
+          resumen: "La placa pasa de 90 °C: el procesador ya está bajando su velocidad"
+
+      - alert: DiscoCasiLleno
+        expr: (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) > 0.85
+        for: 10m
+        labels: { severidad: alta }
+        annotations:
+          resumen: "{{ $labels.mountpoint }} está por encima del 85 %"
+
+      - alert: MemoriaBaja
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 10m
+        labels: { severidad: alta }
+        annotations:
+          resumen: "Queda menos del 10 % de memoria libre"
+
+      - alert: PaginaConErrores
+        expr: sum(rate(caddy_http_requests_total{code=~"5.."}[5m])) / clamp_min(sum(rate(caddy_http_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: { severidad: alta }
+        annotations:
+          resumen: "Más del 5 % de las peticiones a la página terminan en error 5xx"

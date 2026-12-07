@@ -1,25 +1,32 @@
 {
-    # Activa métricas Prometheus de Caddy en el puerto interno 2019
-    servers {
-        metrics
-    }
+	# Métricas por servidor (peticiones, latencias, códigos HTTP)
+	servers {
+		metrics
+	}
 }
 
-# Sirve por HTTP en LAN (puedes cambiar :80 por tu dominio para TLS automático Let's Encrypt)
+# Sitio público en la LAN (cambia :80 por tu dominio para TLS automático con Let's Encrypt)
 :80 {
-    encode zstd gzip
+	encode zstd gzip
 
-    log {
-        output stdout
-        format json
-    }
+	log {
+		output stdout
+		format json
+	}
 
-    header {
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "SAMEORIGIN"
-        Referrer-Policy "strict-origin-when-cross-origin"
-        -Server
-    }
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
 
-    reverse_proxy web:8080
+	reverse_proxy web:8080
+}
+
+# Métricas para Prometheus en un puerto interno (2020) que NO se publica fuera de Docker.
+# El API de administración de Caddy (2019) sigue escuchando solo en localhost del contenedor,
+# así nadie de la red puede cambiar su configuración.
+:2020 {
+	metrics /metrics
 }
