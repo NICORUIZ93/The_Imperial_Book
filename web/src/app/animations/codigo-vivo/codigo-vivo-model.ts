@@ -55,6 +55,8 @@ export interface LiveStep {
   previewError?: string;
   edit?: LiveEdit;
   controls?: LiveControl[];
+  /** Ruta que muestra la barra del navegador según el contador (para el capítulo de rutas). */
+  urls?: string[];
   /** Valor inicial del contador %n% (0 si no se da). */
   start?: number;
 }

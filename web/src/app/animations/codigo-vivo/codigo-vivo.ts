@@ -37,6 +37,7 @@ export class CodigoVivoComponent {
     const [before, after = ''] = fillPreview(html, this.value(), this.count()).split('%controles%');
     return { before, after };
   });
+  readonly url = computed(() => `localhost:4200${this.step().urls?.[this.count()] ?? ''}`);
   readonly isTerminal = computed(() => isConsoleLike(this.step().active));
 
   constructor() {

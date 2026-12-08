@@ -11,6 +11,7 @@ import { NG_FOR, NG_IF, NG_SIN_TRACK, NG_SWITCH } from './codigo-vivo/angular-ca
 import { NG_INPUT, NG_INPUT_FALTA, NG_OUTPUT, NG_SIN_EVENT } from './codigo-vivo/angular-cap4';
 import { NG_EMAIL, NG_ENVIAR, NG_FORM, NG_REQUIRED, NG_SIN_FORMFIELD } from './codigo-vivo/angular-cap5';
 import { NG_INJECT_MAL, NG_SERVICIO, NG_SERVICIO_MAS, NG_SERVICIO_METODO } from './codigo-vivo/angular-cap6';
+import { NG_PARAMETRO, NG_RUTAS, NG_RUTA_404 } from './codigo-vivo/angular-cap7';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -53,4 +54,7 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-servicio-metodo': { title: ANIMATION_TITLES['ng-servicio-metodo'], component: CodigoVivoComponent, inputs: { config: NG_SERVICIO_METODO } },
   'ng-servicio-mas': { title: ANIMATION_TITLES['ng-servicio-mas'], component: CodigoVivoComponent, inputs: { config: NG_SERVICIO_MAS } },
   'ng-inject-mal': { title: ANIMATION_TITLES['ng-inject-mal'], component: CodigoVivoComponent, inputs: { config: NG_INJECT_MAL } },
+  'ng-rutas': { title: ANIMATION_TITLES['ng-rutas'], component: CodigoVivoComponent, inputs: { config: NG_RUTAS } },
+  'ng-parametro': { title: ANIMATION_TITLES['ng-parametro'], component: CodigoVivoComponent, inputs: { config: NG_PARAMETRO } },
+  'ng-ruta-404': { title: ANIMATION_TITLES['ng-ruta-404'], component: CodigoVivoComponent, inputs: { config: NG_RUTA_404 } },
 };

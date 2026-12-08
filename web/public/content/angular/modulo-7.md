@@ -1,233 +1,187 @@
-# Módulo 7: HttpClient e interceptores
+# Módulo 7: Rutas
 
-Aprende a consumir APIs REST en Angular con tipado seguro, integrar respuestas con signals sin suscripciones colgadas, centralizar autenticación y manejo de errores mediante interceptores funcionales y probar todo sin red usando `HttpTestingController`.
+**Objetivo:** que la aplicación tenga varias páginas, cada una con su dirección, y pasar de una a otra sin recargar.
+
+**Fuente:** documentación oficial de Angular 22 ([Definir rutas](https://angular.dev/guide/routing/define-routes)). Probado con Angular CLI 22.3.
 
 ## Aprende construyendo
 
-### Tema 1: HttpClient y peticiones tipadas con signals · Intermedio · 40 min
+### Tema 1: Antes necesitas · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+El [capítulo 0](/curso/angular/0) (`ng g c` y la línea `<router-outlet />` que trae `app.html`) y el [capítulo 4](/curso/angular/4) (`input()`).
 
-#### Objetivos
-Al terminar este tema podrás:
-- configurar `provideHttpClient()` usando el transporte `fetch` moderno por defecto;
-- tipar respuestas HTTP con interfaces TypeScript e integrarlas con `toSignal()`;
-- verificar peticiones salientes en memoria usando `HttpTestingController` sin levantar servidor real.
-
-**Conceptos clave:** `HttpClient`, `provideHttpClient`, `FetchBackend`, `HttpTestingController`
-
-**Problema real:** Un servicio hace llamadas `fetch` dispersas sin tipado ni cancelación automática, y cada componente repite flags `cargando` y `error`. Al cambiar el nombre de un campo JSON, fallan pantallas en producción sin aviso previo.
-
-**Modelo mental:** `HttpClient` es un servicio de mensajería tipado: declaras en `app.config.ts` la oficina central (`provideHttpClient()`) y cada método pide un sobre concreto (`get<Usuario[]>`) que luego puedes transformar directamente en un `signal` reactivo.
-
-#### Conceptos clave
-- **HttpTestingController:** Utilidad oficial de `@angular/common/http/testing` que intercepta peticiones reales de `HttpClient` en pruebas unitarias sin abrir sockets de red.
-
-#### CÓMO FUNCIONA
-
-En Angular moderno, `provideHttpClient()` registra `FetchBackend` por defecto sin requerir configuración extra para SSR. Cada llamada como `this.http.get<Usuario[]>('/api/usuarios')` devuelve un `Observable` frío que dispara la petición solo al suscribirse (o al enlazarlo con `toSignal()`).
-
-```mermaid
-flowchart LR
-  S["UsuariosService (inject HttpClient)"] -->|"get&lt;Usuario[]&gt;"| T["HttpTestingController / FetchBackend"]
-  T -->|"flush(datos) / Respuesta HTTP"| R["Signal / Observable tipado"]
+```practica
+id: ng7-pre1
+tipo: gancho
+nivel: 1
+pregunta: ¿Con qué comando creas un componente llamado `inicio`?
+texto: ng g c inicio
+texto: ng generate component inicio
+pista: Capítulo 0.
+paso: `ng generate component` o, corto, `ng g c`.
+paso: Respuesta: `ng g c inicio`.
 ```
 
-```ts
-// app.config.ts
-export const appConfig: ApplicationConfig = {
-  providers: [provideHttpClient()],
-};
+### Tema 2: Explicación · Básico · 15 min
 
-// usuarios.service.ts
-export interface Usuario { id: number; nombre: string; }
-
-@Injectable({ providedIn: 'root' })
-export class UsuariosService {
-  private readonly http = inject(HttpClient);
-  readonly usuarios = toSignal(this.http.get<Usuario[]>('/api/usuarios'), { initialValue: [] });
-}
+```video
+id: pendiente
 ```
 
-> **Trampa común:** Tipar `http.get<Usuario[]>()` no valida datos en tiempo de ejecución porque TypeScript desaparece al compilar. Para respuestas críticas externas, valida campos obligatorios antes de operar.
+Una aplicación Angular es una sola página que cambia lo que muestra según la dirección. Las **rutas** dicen qué componente va con cada dirección ([Definir rutas](https://angular.dev/guide/routing/define-routes)).
 
-#### Checkpoint 1.1
-¿Qué función registras en `app.config.ts` para habilitar `HttpClient` con transporte `fetch` moderno?
-
-Respuesta: `provideHttpClient()` dentro del arreglo `providers` de `ApplicationConfig`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Prueba el servicio sin red
-Configura `provideHttpClient()` junto con `provideHttpClientTesting()` en tu prueba unitaria, dispara la lectura del servicio y usa `httpTesting.expectOne('/api/usuarios').flush([...])` seguido de `httpTesting.verify()`.
-
-#### Ejercicio verificable 1
-Intermedio. ¿Qué controlador de `@angular/common/http/testing` intercepta peticiones de `HttpClient` en pruebas unitarias sin realizar tráfico real?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`HttpTestingController` permite inspeccionar qué peticiones se emitieron (`expectOne`, `match`), simular respuestas (`flush`) o errores de red (`error`), y asegurar con `verify()` que no quedaron peticiones inesperadas.
-
-</details>
-
-**Respuesta esperada:** HttpTestingController
-
-</details>
-
-### Tema 2: Interceptores funcionales · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- escribir un interceptor funcional con firma `HttpInterceptorFn` sin clases boilerplate;
-- clonar peticiones HTTP inmutables (`req.clone()`) para añadir el encabezado `Authorization`;
-- probar con `HttpTestingController` que la cabecera viaja únicamente en rutas autorizadas.
-
-**Conceptos clave:** `HttpInterceptorFn`, `req.clone()`, `Authorization`, `inmutabilidad`
-
-**Problema real:** Veinte servicios distintos copian `headers: { Authorization: ... }` a mano en cada petición. Cuando cambia el esquema de token o hace falta refrescar sesión ante un `401`, hay que editar cuarenta archivos.
-
-**Modelo mental:** Un interceptor es una garita de control en la salida de la autopista: cada petición (`HttpRequest`) es un sobre sellado que no se puede tachar a mano, así que la garita hace una copia (`req.clone()`) con el sello `Authorization` y la deja continuar (`next(authReq)`).
-
-#### Conceptos clave
-- **HttpInterceptorFn:** Función tipada `(req, next) => Observable<HttpEvent<unknown>>` que intercepta peticiones salientes y respuestas entrantes de `HttpClient`.
-
-#### CÓMO FUNCIONA
-
-```mermaid
-flowchart LR
-  C["Servicio llama http.get('/api/perfil')"] --> I["authInterceptor(req, next)"]
-  I -->|"req.clone({ setHeaders })"| N["next(authReq)"]
-  N --> S["Backend recibe Authorization"]
+```animacion
+ng-rutas
 ```
 
-```ts
-import { HttpInterceptorFn } from '@angular/common/http';
-import { inject } from '@angular/core';
+### Tema 3: Subir de nivel · Intermedio · 30 min
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!req.url.startsWith('/api/')) return next(req);
-  const token = inject(AuthTokenStore).token();
-  if (!token) return next(req);
-  return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
-};
+**Nivel 1 · Un dato en la dirección.**
+
+```animacion
+ng-parametro
 ```
 
-> **Trampa común:** Nunca envíes el encabezado `Authorization` a URLs externas arbitrarias; restringe el interceptor a los prefijos propios de tu API (`/api/` o tu dominio).
+**Nivel 2 · El error más común.** Ir a una dirección que no está en las rutas.
 
-#### Checkpoint 2.1
-¿Por qué dentro de un `HttpInterceptorFn` debemos llamar a `req.clone(...)` en vez de modificar `req.headers` directamente?
-
-Respuesta: Porque `HttpRequest` es inmutable; `req.clone()` crea una nueva instancia segura para el pipeline y evita mutaciones compartidas ante reintentos.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Verifica la cabecera con HttpTestingController
-Registra `provideHttpClient(withInterceptors([authInterceptor]))` en tu test, llama `/api/perfil` y verifica `expect(testReq.request.headers.get('Authorization')).toBe('Bearer ...')`.
-
-#### Ejercicio verificable 2
-Intermedio. ¿Qué método de `HttpRequest` crea una copia modificada con nuevos encabezados en un interceptor funcional?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`req.clone(...)` genera un nuevo `HttpRequest` con las propiedades sobrescritas (`setHeaders`, `setParams`, `url`) respetando la inmutabilidad del flujo HTTP.
-
-</details>
-
-**Respuesta esperada:** req.clone()
-
-</details>
-
-### Tema 3: Orden de interceptores y manejo centralizado de errores · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- registrar múltiples interceptores en orden determinista mediante `withInterceptors([a, b])`;
-- entender la ordenación bidireccional (petición en orden directo, respuesta/error en orden inverso);
-- centralizar la captura de fallos `401`/`503` con `catchError` y re-lanzar errores tipados hacia la UI.
-
-**Conceptos clave:** `withInterceptors`, `catchError`, `HttpErrorResponse`, `pipeline`
-
-**Problema real:** Un equipo registra el interceptor de logging antes que el de autenticación y descubre que en los logs aparece el error sin saber qué usuario lanzó la petición ni en qué orden se ejecutaron las transformaciones de respuesta.
-
-**Modelo mental:** `withInterceptors([A, B])` es una cebolla de dos capas: al salir hacia la red entras primero por A y luego por B; al volver con la respuesta o el error sales primero por B y luego por A.
-
-#### Conceptos clave
-- **withInterceptors:** Función de configuración para `provideHttpClient()` que encadena un arreglo ordenado de `HttpInterceptorFn` sobre todas las peticiones de `HttpClient`.
-
-#### CÓMO FUNCIONA
-
-```mermaid
-flowchart LR
-  A["1. authInterceptor (req)"] --> B["2. errorInterceptor (req)"]
-  B --> S["Red / Servidor"]
-  S --> B2["3. errorInterceptor (res / catchError)"]
-  B2 --> A2["4. authInterceptor (res)"]
+```animacion
+ng-ruta-404
 ```
 
-```ts
-export const errorInterceptor: HttpInterceptorFn = (req, next) =>
-  next(req).pipe(
-    catchError((err: HttpErrorResponse) => {
-      const mensaje = err.status === 0
-        ? 'Sin conexión con el servidor'
-        : `Error HTTP ${err.status}`;
-      return throwError(() => new Error(mensaje));
-    }),
-  );
+**Nivel 3 · El orden importa.** Angular revisa las rutas de arriba hacia abajo y se queda con la primera que coincide.
+
+```pasos
+titulo: Por qué '**' va al final
+paso: **Las rutas** son `''`, `'productos'`, `'productos/:id'` y `'**'`, en ese orden.
+paso: **Para /productos/7** revisa `''` (no), `'productos'` (no: sobra el 7) y `'productos/:id'` (sí). Muestra Detalle.
+paso: **Si `'**'` estuviera primero,** coincidiría con todo y ninguna otra página se vería nunca.
+paso: **La regla.** Primero las rutas exactas, después las que tienen `:dato` y al final `'**'`.
 ```
 
-**Trampa común:** No uses interceptores para mostrar `alert()` directamente desde lógica de red; transforma el error en un contrato claro y deja que la capa de UI decida cómo presentarlo.
+**Nivel 4 · En tu computador.** `ng new` ya deja listo `app.routes.ts` (vacío), `provideRouter(routes)` en `app.config.ts` y `<router-outlet />` en `app.html`. Solo agregas las rutas, `withComponentInputBinding()` si vas a leer `:id` con `input()`, y `RouterLink` en los `imports` de cada componente que tenga enlaces.
 
-#### Checkpoint 3.1
-Con `withInterceptors([primero, segundo])`, ¿qué interceptor procesa primero la **respuesta** cuando vuelve del servidor?
+```pasos
+titulo: Agregar las rutas en tu aplicación
+paso: **Crear las páginas.** `ng g c inicio` y `ng g c productos`.
+paso: **Escribir las rutas** en `app.routes.ts`: `{ path: '', component: Inicio }` y `{ path: 'productos', component: Productos }`, con sus `import`.
+paso: **Agregar los enlaces** en `app.html`: `<a routerLink="/productos">Productos</a>`, y `RouterLink` en `imports` de `app.ts`.
+paso: **Probar.** Con `npm start`, toca el enlace: la dirección cambia a `/productos` y el componente también.
+```
 
-Respuesta: `segundo` procesa la respuesta antes que `primero` (orden LIFO en el retorno).
+### Tema 4: Tu práctica · Intermedio · 20 min
 
-</details>
+Escribe el código tal cual; no importan los espacios ni las mayúsculas.
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+```practica
+id: ng7-e1
+tipo: escalon
+nivel: 1
+pregunta: Escribe la ruta que muestra el componente `Contacto` en la dirección `/contacto`.
+texto: { path: 'contacto', component: Contacto },
+texto: { path: 'contacto', component: Contacto }
+texto: { path: "contacto", component: Contacto },
+pista: Como la ruta de productos.
+paso: Cada ruta tiene `path` (sin la barra inicial) y `component`.
+paso: Respuesta: `{ path: 'contacto', component: Contacto },`.
+```
 
-#### Paso 1 · Registra la cadena completa en `app.config.ts`
-Configura `provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))` y verifica con dos interceptores espía en test unitario el orden `[ 'auth-req', 'err-req', 'err-res', 'auth-res' ]`.
+```practica
+id: ng7-e2
+tipo: escalon
+nivel: 2
+pregunta: Escribe el enlace que lleva a `/contacto` con el texto «Escríbenos».
+texto: <a routerLink="/contacto">Escríbenos</a>
+pista: Como los enlaces del `<nav>`.
+paso: Se usa `routerLink` con la dirección completa.
+paso: Respuesta: `<a routerLink="/contacto">Escríbenos</a>`.
+```
 
-#### Resumen
-- `provideHttpClient()` usa `fetch` por defecto en Angular moderno.
-- `HttpInterceptorFn` + `req.clone()` centraliza cabeceras sin duplicar código.
-- `withInterceptors([...])` garantiza orden predecible en peticiones, respuestas y errores.
+```practica
+id: ng7-e3
+tipo: escalon
+nivel: 3
+pregunta: Escribe la ruta para `/usuarios/` seguido de un `id`, que muestra el componente `Perfil`.
+texto: { path: 'usuarios/:id', component: Perfil },
+texto: { path: 'usuarios/:id', component: Perfil }
+pista: Nivel 1: `:id`.
+paso: El hueco de la dirección se escribe `:id`.
+paso: Respuesta: `{ path: 'usuarios/:id', component: Perfil },`.
+```
 
-#### Ejercicio verificable 3
-Intermedio. ¿Qué función pasas dentro de `provideHttpClient(...)` para registrar interceptores funcionales en un orden específico?
+```practica
+id: ng7-e4
+tipo: escalon
+nivel: 4
+pregunta: En `Perfil`, escribe el campo que recibe ese `id`.
+texto: id = input('');
+texto: id = input("");
+texto: id = input.required<string>();
+pista: Nivel 1: llega como un input con el mismo nombre.
+paso: Con `withComponentInputBinding()`, `:id` llega a un input llamado `id`.
+paso: Respuesta: `id = input('');`.
+```
 
-<details>
-<summary>Ver solución comentada</summary>
+```practica
+id: ng7-e5
+tipo: escalon
+nivel: 5
+pregunta: En la consola sale `NG04002: Cannot match any routes. URL Segment: 'ayuda'`. ¿Qué falta?
+opciones:
+- Importar `RouterLink`
+- [x] Una ruta para `ayuda`, o una ruta `'**'` al final
+- Reiniciar `npm start`
+pista: Nivel 2.
+paso: Ninguna ruta coincide con `ayuda`.
+paso: Se agrega `{ path: 'ayuda', … }` o, para cualquier dirección desconocida, `{ path: '**', … }` al final.
+```
 
-`withInterceptors([interceptorA, interceptorB])` configura la cadena funcional de interceptores dentro de `provideHttpClient(...)`.
+### Tema 5: ¿Qué método es? · Intermedio · 5 min
 
-</details>
+```practica
+id: ng7-mix1
+tipo: mezcla
+nivel: 2
+pregunta: Cada producto necesita su propia dirección que se pueda compartir. ¿Qué usas?
+opciones:
+- Un `@if` por producto
+- [x] Una ruta `productos/:id`
+- Un `output`
+pista: Una dirección distinta por producto.
+paso: Una dirección que se puede compartir es una ruta.
+paso: Con `:id` una sola ruta sirve para todos los productos.
+```
 
-**Respuesta esperada:** withInterceptors
+```practica
+id: ng7-mix2
+tipo: mezcla
+nivel: 3
+pregunta: Un panel que se abre y se cierra dentro de la misma página. ¿Qué usas?
+opciones:
+- Una ruta nueva
+- [x] Un `@if` con un signal
+- `path: '**'`
+pista: ¿Cambia la dirección?
+paso: Si no hace falta una dirección propia, no es una ruta.
+paso: Mostrar u ocultar dentro de la página es `@if` (capítulo 3).
+```
 
-#### En el trabajo
-Centralizar autenticación, encabezados de correlación (`X-Request-Id`) y traducción de `HttpErrorResponse` en interceptores probados con `HttpTestingController` elimina código repetido y evita regresiones silenciosas en cada pantalla.
+```practica
+id: ng7-mix3
+tipo: mezcla
+nivel: 3
+pregunta: El enlace `<a routerLink="/productos">` no hace nada y no sale ningún error. ¿Qué revisas primero?
+opciones:
+- [x] Que `RouterLink` esté en `imports` del componente
+- Que exista `path: '**'`
+- Que el servicio tenga `@Service()`
+pista: Sin importar, `routerLink` es un atributo común.
+paso: Sin `RouterLink` en `imports`, Angular no sabe que `routerLink` es suyo.
+paso: Queda como un atributo común y el enlace no navega.
+```
 
-</details>
+### Tema 6: De la documentación · Intermedio · 10 min
 
-#### Detecta el error
-Un componente se suscribe manualmente a un `Observable` HTTP/intervalo sin `takeUntilDestroyed()` y al navegar fuera sigue ejecutándose en segundo plano. ¿Qué fuga produce y cómo la evitas?
+En [Definir rutas](https://angular.dev/guide/routing/define-routes) (en inglés) vas a reconocer:
 
+- `{path: 'user/:id', component: UserProfile}`: una ruta con dato, como el nivel 1.
+- `{path: '**', component: NotFound},` con el comentario «Wildcard - always last» («comodín: siempre al final»): el nivel 2 y el nivel 3.

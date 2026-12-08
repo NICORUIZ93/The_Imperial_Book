@@ -33,4 +33,7 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-servicio-metodo': 'Angular: por qué la lógica va en el servicio',
   'ng-servicio-mas': 'Angular: un servicio con computed y otro método',
   'ng-inject-mal': 'Angular: el error de llamar inject() dentro de un método',
+  'ng-rutas': 'Angular: rutas, una página distinta para cada dirección',
+  'ng-parametro': 'Angular: una ruta con un dato, productos/:id',
+  'ng-ruta-404': 'Angular: el error de una ruta que no existe',
 };

@@ -10,7 +10,7 @@
     </div>
 
     <div class="cv-browser" aria-label="Lo que se ve en el navegador">
-      <div class="cv-bar" aria-hidden="true"><span class="cv-dots"><i></i><i></i><i></i></span><span class="cv-url">localhost:4200</span></div>
+      <div class="cv-bar" aria-hidden="true"><span class="cv-dots"><i></i><i></i><i></i></span><span class="cv-url">{{ url() }}</span></div>
       @if (step().previewError; as error) {
         <div class="cv-error" role="status"><strong>No se pudo construir la página</strong><span class="cv-err-text">{{ error }}</span></div>
       } @else if (preview(); as html) {
