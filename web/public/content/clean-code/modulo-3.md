@@ -4,7 +4,7 @@
 
 **Fuente:** ideas de Robert C. Martin («Clean Code», capítulos 4 y 5), la herramienta `javadoc` del JDK 25 y la documentación de Spotless y google-java-format. Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5), Gradle 9.2.1 y Spotless 8.12.0 (google-java-format 2.0.0): cada programa se ejecutó con `java Reparto.java`, la documentación se generó con `javadoc` y el formato se revisó con `./gradlew spotlessCheck`; las salidas son las reales.
 
-**Para practicar:** los temas 1 a 7 usan `Reparto.java` (o `Tarifas.java`) en tu carpeta `reparto`, con `java Reparto.java`. El tema 8 usa un proyecto Gradle: el capítulo 6 explica cómo crearlo paso a paso.
+**Para practicar:** los temas 1 a 7 usan `Reparto.java` (o `Tarifas.java`) en tu carpeta `reparto`: copia el código completo de cada ejemplo y ejecuta el comando que aparece en su bloque de salida. El tema 8 usa un proyecto Gradle pequeño con los archivos completos que muestra el ejemplo; el capítulo 6 explica Gradle desde cero.
 
 ## Aprende construyendo
 
@@ -12,7 +12,11 @@
 
 #### Explicación
 
-Un **comentario** es texto que el compilador ignora. Sobra cuando repite lo que el código ya dice (`// calcula la tarifa` encima de `calcularTarifa`) o cuando tapa un mal nombre. Además, el código cambia y el comentario no se actualiza solo: con el tiempo, un comentario puede **mentir**. Antes de escribir uno, intenta decir lo mismo con un nombre.
+Un letrero que dice «Puerta» pegado en una puerta no ayuda a nadie. Un **comentario** es texto que el compilador ignora, escrito para quien lee. Sobra cuando repite lo que el código ya dice o cuando tapa un mal nombre.
+
+En Reparto, el código cambia y los comentarios no se actualizan solos. Si alguien sube el precio por kilo y no toca el comentario que dice «1200 por kilo», el comentario **miente** y quien lo lee cobra mal.
+
+Antes de escribir un comentario, intenta decir lo mismo con un nombre: una variable, una constante o un método. Si el nombre lo dice, el comentario se borra.
 
 #### Ejemplos
 
@@ -22,19 +26,67 @@ cc03-sobra
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Cambiar un comentario por un nombre
-paso: Lee `// tarifa base` encima de `static final long TB = 5000;`.
-paso: Renombra `TB` a `TARIFA_BASE` con F2 (o Shift+F6 en IntelliJ IDEA).
-paso: Borra el comentario: el nombre ya dice lo mismo.
-paso: Ejecuta `java Reparto.java`: la salida no cambia.
+**Ejemplo 1 · Antes: comentarios que repiten el código**
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    // calcula la tarifa
+    static long calc(long k) {
+        // 5000 de base más 1200 por kilo
+        return 5000 + k * 1200;
+    }
+
+    public static void main(String[] args) {
+        // imprime la tarifa de 3 kilos
+        System.out.println(calc(3));
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+8600
+```
+
+Cada comentario está tapando un mal nombre (`calc`, `k`) o un número sin nombre.
+
+**Ejemplo 2 · Después: los nombres dicen lo mismo**
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1200;
+
+    static long calcularTarifa(long kilos) {
+        return TARIFA_BASE + kilos * PRECIO_POR_KILO;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifa(3));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+8600
+```
+
+Misma salida, sin un solo comentario. Si mañana cambia `PRECIO_POR_KILO`, no queda ningún comentario que pueda mentir.
 
 ### Tema 2: Comentarios que explican el porqué · Básico · 10 min
 
 #### Explicación
 
-El código dice **qué** se hace y **cómo**; lo que no puede decir es **por qué** se tomó una decisión. Un comentario que explica el porqué (una regla del negocio, una ley, un acuerdo con un cliente) sí vale: evita que alguien borre algo importante creyendo que sobra.
+Una receta dice «deja reposar la masa una hora», y una nota al margen dice «si no, el pan sale duro». La receta dice qué hacer; la nota, por qué. El código dice **qué** se hace y **cómo**, pero no puede decir **por qué** se tomó una decisión. Un **comentario del porqué** explica esa razón.
+
+En Reparto se redondea cada tarifa a la centena. Sin la razón escrita, alguien puede borrar el redondeo creyendo que sobra, y los conductores reciben cobros que no pueden dar de vuelto.
+
+Primero se deja el cómo en un método con nombre (`redondearALaCentena`). Después se escribe encima, en una o dos líneas, la razón del negocio.
 
 #### Ejemplos
 
@@ -44,18 +96,70 @@ cc03-porque
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El redondeo con 5 kilos
-paso: En la última versión, cambia el llamado por `calcularTarifa(5)`.
-paso: La cuenta sin redondear es 5000 + 5 × 1150 = 10750.
-paso: Ejecuta `java Reparto.java`. Sale `10800`: se redondeó a la centena, y el comentario dice por qué.
+**Ejemplo 1 · Antes: un redondeo sin explicación**
+
+Con 1150 pesos por kilo, 3 kilos dan 8450, y el programa cobra 8500.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long calcularTarifa(long kilos) {
+        long tarifa = 5000 + kilos * 1150;
+        return Math.round(tarifa / 100.0) * 100;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifa(3));
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+8500
+```
+
+¿Por qué se redondea? El código no lo dice, y alguien lo podría borrar.
+
+**Ejemplo 2 · Después: el cómo con nombre y el porqué en un comentario**
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long calcularTarifa(long kilos) {
+        long tarifa = 5000 + kilos * 1150;
+        return redondearALaCentena(tarifa);
+    }
+
+    // Los conductores cobran en efectivo y no llevan monedas de menos de 100 pesos.
+    static long redondearALaCentena(long pesos) {
+        return Math.round(pesos / 100.0) * 100;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifa(3));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+8500
+```
+
+Misma salida. El nombre dice el cómo; el comentario dice algo que el código nunca podría decir: la razón del negocio.
 
 ### Tema 3: Comentarios de advertencia y TODO · Básico · 10 min
 
 #### Explicación
 
-Una **advertencia** avisa una consecuencia que no se ve a simple vista: «no cambies este orden», «esto tarda mucho». Un comentario **TODO** (por hacer) marca un trabajo pendiente conocido; VS Code e IntelliJ IDEA los listan para que no se pierdan. Úsalos poco y bórralos cuando el trabajo se haga.
+Un letrero de «Cuidado: piso mojado» avisa algo que no se ve a simple vista. Una **advertencia** en el código avisa una consecuencia que no es obvia: «no cambies este orden». Un comentario **TODO** (por hacer) marca un trabajo pendiente conocido, y VS Code e IntelliJ IDEA los listan para que no se pierdan.
+
+En Reparto, la tarifa nocturna primero redondea y después suma el 10 %. Si alguien «simplifica» y cambia el orden, el programa compila pero cobra 50 pesos de menos en cada envío.
+
+Se escribe la advertencia justo encima de la línea delicada, diciendo qué no tocar y por qué. El TODO se escribe donde falta el trabajo y se borra cuando se hace.
 
 #### Ejemplos
 
@@ -65,19 +169,70 @@ cc03-advertencia
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Comprobar que el orden importa
-paso: En la versión con la advertencia, cambia el llamado por `tarifaNocturna(12340)`.
-paso: Ejecuta `java Reparto.java`. Sale `13530`: 12300 redondeado, más 1230.
-paso: En la versión «simplificada» (orden al revés), usa el mismo llamado.
-paso: Ejecuta otra vez. Sale `13600`: otro valor. La advertencia protegía esa diferencia.
+**Ejemplo 1 · Antes: un orden que nadie sabe que importa**
+
+La tarifa nocturna redondea 8450 a 8500 y después suma el 10 %: 9350.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long calcularTarifaNocturna(long kilos) {
+        long tarifa = 5000 + kilos * 1150;
+        tarifa = Math.round(tarifa / 100.0) * 100;
+        return tarifa + tarifa / 10;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifaNocturna(3));
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+9350
+```
+
+Si alguien sumara el 10 % antes de redondear, daría 9300: 50 pesos menos en cada envío nocturno.
+
+**Ejemplo 2 · Después: una advertencia y un TODO**
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long calcularTarifaNocturna(long kilos) {
+        long tarifa = 5000 + kilos * 1150;
+        // Cuidado: redondear ANTES de sumar el recargo nocturno.
+        // Al revés se cobran hasta 50 pesos de menos por envío.
+        tarifa = Math.round(tarifa / 100.0) * 100;
+        // TODO: leer el 10 % nocturno de la configuración en vez de dejarlo fijo.
+        return tarifa + tarifa / 10;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifaNocturna(3));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+9350
+```
+
+Misma salida. La advertencia dice qué no tocar y por qué; el TODO deja anotado un trabajo pendiente.
 
 ### Tema 4: Javadoc para la API pública · Intermedio · 15 min
 
 #### Explicación
 
-**Javadoc** es el comentario que empieza con `/**`. La herramienta `javadoc` del JDK lo convierte en páginas HTML de documentación. Se escribe en la **API pública**: las clases y métodos `public` que otros equipos van a usar sin leer su código. Las etiquetas más comunes: `@param` (qué es un parámetro), `@return` (qué devuelve) y `@throws` (qué excepción puede lanzar y cuándo).
+El manual de un electrodoméstico te dice cómo usarlo sin abrirlo. **Javadoc** es ese manual para el código: un comentario que empieza con `/**`, que la herramienta `javadoc` del JDK convierte en páginas HTML. Sus **etiquetas** más usadas son `@param` (qué es un parámetro), `@return` (qué devuelve) y `@throws` (qué excepción lanza y cuándo).
+
+En Reparto, otros equipos usan la clase pública `Tarifas` sin leer su código. Sin documentación no saben que el peso debe ser mayor que cero ni en qué moneda sale la tarifa.
+
+Se escribe un `/** */` encima de la clase y de cada método público, con sus etiquetas, y se revisa con `javadoc -Xdoclint:all`, que avisa lo que falta.
 
 #### Ejemplos
 
@@ -87,18 +242,79 @@ cc03-javadoc
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Documentar una excepción
-paso: Agrega al Javadoc de `calcular` la línea `@throws IllegalArgumentException si kilos es menor o igual a cero`.
-paso: Ejecuta `javadoc -quiet -Xdoclint:all -d docs Tarifas.java`.
-paso: Abre `docs/Tarifas.html` en el navegador: el método muestra su descripción, el parámetro, lo que devuelve y la excepción.
+**Ejemplo 1 · Una clase pública sin documentar**
+
+`Tarifas.java`
+
+```java
+public class Tarifas {
+    private Tarifas() {
+    }
+
+    public static long calcular(long kilos) {
+        return 5000 + kilos * 1200;
+    }
+}
 ```
+
+```salida
+$ javadoc -quiet -Xdoclint:all -d docs Tarifas.java
+Tarifas.java:1: warning: no comment
+public class Tarifas {
+       ^
+Tarifas.java:5: warning: no comment
+    public static long calcular(long kilos) {
+                       ^
+2 warnings
+```
+
+`-Xdoclint:all` revisa la documentación y avisa cada cosa pública sin comentario (`no comment`). `-d docs` dice en qué carpeta se guardan las páginas.
+
+**Ejemplo 2 · Documentada con @param, @return y @throws**
+
+`Tarifas.java`
+
+```java
+/**
+ * Tarifas de envío de Reparto.
+ */
+public class Tarifas {
+    private Tarifas() {
+    }
+
+    /**
+     * Calcula la tarifa de un envío normal.
+     *
+     * @param kilos peso del paquete en kilos; debe ser mayor que cero
+     * @return la tarifa en pesos colombianos
+     * @throws IllegalArgumentException si kilos es menor o igual a cero
+     */
+    public static long calcular(long kilos) {
+        if (kilos <= 0) {
+            throw new IllegalArgumentException("El peso debe ser mayor que cero");
+        }
+        return 5000 + kilos * 1200;
+    }
+}
+```
+
+```salida
+$ javadoc -quiet -Xdoclint:all -d docs Tarifas.java
+$ ls docs/Tarifas.html
+docs/Tarifas.html
+```
+
+No sale ningún aviso, y la página `docs/Tarifas.html` existe: ábrela en el navegador para ver la descripción, el parámetro, lo que devuelve y la excepción.
 
 ### Tema 5: Código comentado: se borra · Básico · 10 min
 
 #### Explicación
 
-El **código comentado** son líneas viejas que alguien desactivó con `//` en vez de borrarlas. Nadie sabe si son importantes, así que nadie las borra, y se acumulan. Se borran sin miedo: **git** (el sistema de control de versiones) guarda cada versión del archivo, y desde ahí se puede recuperar cualquier línea.
+Guardar ropa vieja «por si acaso» llena el clóset hasta que no se encuentra nada. El **código comentado** son líneas viejas que alguien desactivó con `//` en vez de borrarlas: nadie sabe si son importantes, así que nadie las borra.
+
+En Reparto, unas líneas comentadas con una fórmula vieja de tarifa confunden a quien llega: ¿es la buena? ¿hay que volver a ella? No hacen nada, pero se leen.
+
+Se borran sin miedo y se comprueba que la salida no cambia. **git** (el programa que guarda cada versión de tus archivos) permite recuperar cualquier línea borrada con `git show`.
 
 #### Ejemplos
 
@@ -108,18 +324,91 @@ cc03-codigo-comentado
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Recuperar el archivo viejo con git
-paso: Ejecuta `git log --format=%s` para ver la lista de cambios guardados.
-paso: Ejecuta `git show HEAD~1:Reparto.java`. `HEAD~1` es la versión anterior a la última.
-paso: La terminal muestra el archivo completo como estaba, con el código comentado incluido.
+**Ejemplo 1 · Antes: una fórmula vieja comentada**
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long calcularTarifa(long kilos) {
+        // long tarifa = 4500 + kilos * 1000;
+        // if (kilos > 20) {
+        //     tarifa = tarifa * 2;
+        // }
+        long tarifa = 5000 + kilos * 1200;
+        return tarifa;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifa(3));
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+8600
+```
+
+**Ejemplo 2 · Después: se borra**
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long calcularTarifa(long kilos) {
+        return 5000 + kilos * 1200;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifa(3));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+8600
+```
+
+Misma salida: esas líneas comentadas no hacían nada.
+
+**Ejemplo 3 · Recuperar lo borrado con git**
+
+Si las dos versiones anteriores se guardaron en git (una en cada `git commit`), la vieja sigue ahí. `git log` lista los cambios guardados y `git show HEAD~1:Reparto.java` muestra el archivo como estaba un cambio antes del último.
+
+```salida
+$ git log --format=%s
+Borra el código comentado
+Tarifa con código comentado
+$ git show HEAD~1:Reparto.java
+public class Reparto {
+    static long calcularTarifa(long kilos) {
+        // long tarifa = 4500 + kilos * 1000;
+        // if (kilos > 20) {
+        //     tarifa = tarifa * 2;
+        // }
+        long tarifa = 5000 + kilos * 1200;
+        return tarifa;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifa(3));
+    }
+}
+```
+
+Ahí está la fórmula vieja completa. Por eso el código comentado no hace falta: git lo guarda por ti.
 
 ### Tema 6: Formato vertical · Básico · 10 min
 
 #### Explicación
 
-El **formato vertical** es el orden de arriba hacia abajo. Las líneas en blanco separan ideas, como párrafos de un texto. Lo que va junto se pone cerca: las constantes al principio de la clase, y cada método justo debajo del que lo llama. Así el archivo se lee de arriba abajo, del concepto general al detalle.
+Un periódico tiene el titular arriba, los párrafos separados y los detalles al final. El **formato vertical** es ese orden de arriba hacia abajo en un archivo: las líneas en blanco separan ideas como párrafos, y lo que va junto se pone cerca.
+
+En Reparto, una clase con las constantes al final y los métodos en desorden obliga a saltar de arriba abajo para seguir un cálculo.
+
+Las constantes van al principio de la clase, se deja una línea en blanco entre métodos y cada método de ayuda va justo debajo del que lo usa. Después se ejecuta para comprobar que la salida no cambió.
 
 #### Ejemplos
 
@@ -129,19 +418,76 @@ cc03-vertical
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Ordenar una clase
-paso: Lleva las constantes (`static final`) al principio de la clase.
-paso: Deja una línea en blanco entre cada método.
-paso: Pon cada método de ayuda justo debajo del primero que lo usa.
-paso: Ejecuta `java Reparto.java`. Sale `8500`: el orden no cambia lo que hace el programa.
+**Ejemplo 1 · Antes: todo pegado y en desorden**
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long calcularTarifa(long kilos) {
+        long tarifa = TARIFA_BASE + kilos * PRECIO_POR_KILO;
+        return redondear(tarifa);
+    }
+    public static void main(String[] args) {
+        System.out.println(calcularTarifa(3));
+    }
+    static long redondear(long pesos) {
+        return Math.round(pesos / 100.0) * 100;
+    }
+    static final long PRECIO_POR_KILO = 1150;
+    static final long TARIFA_BASE = 5000;
+}
 ```
+
+```salida
+$ java Reparto.java
+8500
+```
+
+Las constantes están al final y `redondear` queda lejos de `calcularTarifa`, que es quien la usa.
+
+**Ejemplo 2 · Después: de lo general al detalle**
+
+Las constantes suben, una línea en blanco separa cada método y `redondear` queda justo debajo de `calcularTarifa`.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1150;
+
+    static long calcularTarifa(long kilos) {
+        long tarifa = TARIFA_BASE + kilos * PRECIO_POR_KILO;
+        return redondear(tarifa);
+    }
+
+    static long redondear(long pesos) {
+        return Math.round(pesos / 100.0) * 100;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifa(3));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+8500
+```
+
+Misma salida: el orden de los métodos no cambia lo que hace el programa, solo lo fácil que es leerlo.
 
 ### Tema 7: Formato horizontal · Básico · 10 min
 
 #### Explicación
 
-El **formato horizontal** es lo que pasa dentro de cada línea. La **sangría** (indentación) de 4 espacios por nivel muestra qué está dentro de qué. Los espacios alrededor de los operadores (`5000 + kilos * 1200`) y después de cada coma separan las piezas. Las líneas muy largas se parten antes de un operador, con la continuación más adentro.
+Un texto sin espacios entre palabras se puede leer, peroescansadoleerlo. El **formato horizontal** es lo que pasa dentro de cada línea: la **sangría** (4 espacios por nivel) muestra qué está dentro de qué, y los espacios alrededor de los operadores y después de las comas separan las piezas.
+
+En Reparto, un método escrito en una sola línea funciona, pero cuesta ver dónde termina el `if` y qué se suma con qué.
+
+Se pone una instrucción por línea con su sangría, luego espacios alrededor de `=`, `+` y `*` y después de cada coma, y llaves también en los `if` de una línea. Una línea muy larga se parte antes de un operador.
 
 #### Ejemplos
 
@@ -151,18 +497,60 @@ cc03-horizontal
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Revisar una línea
-paso: Mira `long tarifa=5000+kilos*1200;`: todo pegado.
-paso: Agrega un espacio a cada lado de `=`, `+` y `*`: `long tarifa = 5000 + kilos * 1200;`.
-paso: Mira `calcularTarifa(3,true)` y agrega un espacio después de la coma: `calcularTarifa(3, true)`.
+**Ejemplo 1 · Antes: un método en una sola línea**
+
+`Reparto.java`
+
+```java
+public class Reparto{
+static long calcularTarifa(long kilos,boolean esExpress){long tarifa=5000+kilos*1200;if(esExpress)tarifa+=4000;return tarifa;}
+public static void main(String[] args){System.out.println("Ana Torres, express: "+calcularTarifa(3,true)+" pesos");}
+}
 ```
+
+```salida
+$ java Reparto.java
+Ana Torres, express: 12600 pesos
+```
+
+Java lo acepta, pero hay que leer con lupa para ver dónde termina el `if`.
+
+**Ejemplo 2 · Después: sangría, espacios y llaves**
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long calcularTarifa(long kilos, boolean esExpress) {
+        long tarifa = 5000 + kilos * 1200;
+        if (esExpress) {
+            tarifa += 4000;
+        }
+        return tarifa;
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Ana Torres, express: " + calcularTarifa(3, true) + " pesos");
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Ana Torres, express: 12600 pesos
+```
+
+Misma salida. La sangría muestra que `tarifa += 4000;` está dentro del `if`, y los espacios separan cada pieza de la cuenta.
 
 ### Tema 8: Formateador automático · Intermedio · 15 min
 
 #### Explicación
 
-Un **formateador** acomoda sangría, espacios y saltos de línea por ti, siempre igual. En el editor: Shift+Alt+F en VS Code (Shift+Option+F en Mac) y Ctrl+Alt+L en IntelliJ IDEA (Cmd+Option+L en Mac). En el proyecto, el plugin **Spotless** de Gradle aplica **google-java-format** y hace fallar el build si un archivo no cumple el formato.
+Un corrector de ortografía arregla las tildes siempre igual, sin discutir. Un **formateador** hace lo mismo con la sangría, los espacios y los saltos de línea. En el editor: Shift+Alt+F en VS Code y Ctrl+Alt+L en IntelliJ IDEA. En un proyecto Gradle, el plugin **Spotless** aplica **google-java-format** a todos los archivos.
+
+En Reparto trabajan varias personas, y sin un formato automático cada revisión de código se llena de comentarios sobre espacios.
+
+Se agrega Spotless a `build.gradle`. `./gradlew spotlessCheck` revisa y falla si un archivo no cumple; `./gradlew spotlessApply` lo reescribe con el formato correcto.
 
 #### Ejemplos
 
@@ -172,18 +560,98 @@ cc03-formateador
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Formatear en el editor
-paso: Abre `Reparto.java` con todo el código en una línea por método.
-paso: Presiona Shift+Alt+F en VS Code (Ctrl+Alt+L en IntelliJ IDEA).
-paso: El editor reparte el código en líneas, con sangría y espacios.
-paso: Revisa los `if` de una línea: el formateador no les agrega llaves. Agrégalas tú.
+**Ejemplo 1 · Spotless encuentra el formato equivocado**
+
+Un proyecto Gradle mínimo con tres archivos. `build.gradle` agrega el plugin Spotless y le dice que use google-java-format con estilo AOSP (sangría de 4 espacios). `Tarifas.java` está todo pegado.
+
+`settings.gradle`
+
+```groovy
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'reparto-formato'
 ```
 
-```pasos
-titulo: Ejemplo 2 · Revisar todo el proyecto con Spotless
-paso: En `build.gradle`, dentro de `plugins { }`, agrega `id 'com.diffplug.spotless' version '8.12.0'`.
-paso: Agrega el bloque `spotless { java { googleJavaFormat().aosp() } }` al final del archivo.
-paso: Ejecuta `./gradlew spotlessCheck`: muestra cada archivo con formato distinto y no cambia nada.
-paso: Ejecuta `./gradlew spotlessApply`: reescribe esos archivos con el formato correcto.
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+    id 'com.diffplug.spotless' version '8.12.0'
+}
+
+repositories {
+    mavenCentral()
+}
+
+spotless {
+    java {
+        googleJavaFormat().aosp()
+    }
+}
 ```
+
+`src/main/java/co/reparto/Tarifas.java`
+
+```java
+package co.reparto;
+
+public class Tarifas{
+static long calcular(long kilos,boolean esExpress){long tarifa=5000+kilos*1200;if(esExpress)tarifa+=4000;return tarifa;}
+}
+```
+
+```salida
+$ ./gradlew spotlessCheck
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':spotlessJavaCheck'.
+> The following files had format violations:
+      src/main/java/co/reparto/Tarifas.java
+          @@ -1,5 +1,9 @@
+           package·co.reparto;
+           
+          -public·class·Tarifas{
+          -static·long·calcular(long·kilos,boolean·esExpress){long·tarifa=5000+kilos*1200;if(esExpress)tarifa+=4000;return·tarifa;}
+          +public·class·Tarifas·{
+          +····static·long·calcular(long·kilos,·boolean·esExpress)·{
+          +········long·tarifa·=·5000·+·kilos·*·1200;
+          +········if·(esExpress)·tarifa·+=·4000;
+          +········return·tarifa;
+          +····}
+           }
+  Run './gradlew spotlessApply' to fix all violations.
+
+BUILD FAILED in 2s
+```
+
+`spotlessCheck` no cambia nada: muestra con `-` las líneas actuales y con `+` cómo deberían quedar. Los `·` son espacios.
+
+**Ejemplo 2 · Spotless lo arregla**
+
+Los mismos tres archivos. `spotlessApply` reescribe `Tarifas.java`; `cat` muestra cómo quedó y `spotlessCheck` ya pasa.
+
+```salida
+$ ./gradlew spotlessApply
+BUILD SUCCESSFUL in 2s
+$ cat src/main/java/co/reparto/Tarifas.java
+package co.reparto;
+
+public class Tarifas {
+    static long calcular(long kilos, boolean esExpress) {
+        long tarifa = 5000 + kilos * 1200;
+        if (esExpress) tarifa += 4000;
+        return tarifa;
+    }
+}
+$ ./gradlew spotlessCheck
+BUILD SUCCESSFUL in 1s
+```
+
+El formateador no le agrega llaves al `if` de una línea: esa decisión es tuya.

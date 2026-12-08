@@ -2,9 +2,9 @@
 
 **Objetivo:** entender cómo decide Angular cuándo actualizar la página, reconocer OnPush (el modo por defecto en Angular 22) y Eager, saber por qué ya no se usa zone.js y arreglar una página que no se actualiza.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: componentes sin `changeDetection`, con `OnPush`, con `Eager` y con `Default`; un dato normal cambiado en `setTimeout`; los arreglos con `signal` y `markForCheck()`; `provideZonelessChangeDetection()`; y `provideZoneChangeDetection()` sin zone.js (error NG0908).
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3, en un proyecto creado con `ng new` (sin zone.js): componentes sin `changeDetection`, con `OnPush`, con `Eager` y con `Default`; un dato normal cambiado en `setTimeout`; los arreglos con `signal` y `markForCheck()`; `provideZonelessChangeDetection()`; y `provideZoneChangeDetection()` sin zone.js (error NG0908). Cada resultado es lo que se vio en el navegador.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
 
@@ -22,12 +22,87 @@ a13-deteccion
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un segundo botón
-paso: En `Contador`, agrega un método: `restar() { this.clics--; }`.
-paso: En la plantilla, debajo de Sumar: `<button (click)="restar()">Restar</button>`.
-paso: Cada clic en cualquiera de los dos botones hace que Angular revise el componente: el número sube o baja al instante.
+**Ejemplo 1 · Un contador con un dato normal**
+
+`clics` es un número normal, no un signal. Cada clic le suma 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  clics = 0;
+
+  sumar() {
+    this.clics++;
+  }
+}
 ```
+
+`src/app/app.html`
+
+```html
+<button (click)="sumar()">Sumar</button>
+<p>Clics: {{ clics }}</p>
+```
+
+Después de tocar «Sumar» tres veces:
+
+```resultado
+<button>Sumar</button>
+<p>Clics: 3</p>
+```
+
+El clic ocurrió en la plantilla de este componente, así que Angular lo revisó, vio que `{{ clics }}` cambió y escribió el número nuevo.
+
+**Ejemplo 2 · Un segundo botón**
+
+Un método más que resta.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  clics = 0;
+
+  sumar() {
+    this.clics++;
+  }
+
+  restar() {
+    this.clics--;
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="sumar()">Sumar</button>
+<button (click)="restar()">Restar</button>
+<p>Clics: {{ clics }}</p>
+```
+
+Después de tocar «Sumar» dos veces y «Restar» una:
+
+```resultado
+<button>Sumar</button>
+<button>Restar</button>
+<p>Clics: 1</p>
+```
+
+Cualquier evento de la plantilla hace revisar el componente: el número sube o baja al instante.
 
 ### Tema 2: ChangeDetectionStrategy.OnPush · Intermedio · 20 min
 
@@ -43,20 +118,90 @@ a13-onpush
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Escribirlo explícito
-paso: En `aviso.ts`, agrega `ChangeDetectionStrategy` al `import` de `@angular/core`.
-paso: En `@Component`, debajo del `selector`: `changeDetection: ChangeDetectionStrategy.OnPush,`.
-paso: Guarda y espera 2 segundos: igual que antes, sigue en «Cargando…» hasta que toques Sumar. Escribirlo o no da lo mismo en Angular 22.
+**Ejemplo 1 · Un dato que cambia con setTimeout**
+
+`setTimeout` cambia el mensaje a «Listo» después de 1000 milisegundos (1 segundo). No escribimos `changeDetection`.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  mensaje = 'Cargando…';
+  clics = 0;
+
+  constructor() {
+    setTimeout(() => this.mensaje = 'Listo', 1000);
+  }
+
+  sumar() {
+    this.clics++;
+  }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un input también hace revisar
-paso: Crea un componente `Precio` con `precio = input(0);` y la plantilla `<p>Precio: {{ precio() }}</p>`.
-paso: En el padre: `p = signal(0);` y `<app-precio [precio]="p()" />`.
-paso: En el padre, un botón: `<button (click)="p.set(p() + 2500)">Pan de bono</button>`.
-paso: Al tocarlo, el hijo muestra «Precio: 2500»: cambió su input, así que Angular lo revisó.
+`src/app/app.html`
+
+```html
+<p>Pedido: {{ mensaje }}</p>
+<button (click)="sumar()">Sumar</button>
+<p>Clics: {{ clics }}</p>
 ```
+
+A los 2 segundos sigue diciendo «Pedido: Cargando…». Después de tocar «Sumar»:
+
+```resultado
+<p>Pedido: Listo</p>
+<button>Sumar</button>
+<p>Clics: 1</p>
+```
+
+Un `setTimeout` no le pide a Angular que revise nada. El clic en la plantilla sí: Angular revisó el componente y apareció el «Listo» que ya estaba guardado.
+
+**Ejemplo 2 · Escribir OnPush explícito**
+
+El mismo componente, con la estrategia escrita.
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  mensaje = 'Cargando…';
+  clics = 0;
+
+  constructor() {
+    setTimeout(() => this.mensaje = 'Listo', 1000);
+  }
+
+  sumar() {
+    this.clics++;
+  }
+}
+```
+
+Igual que antes: a los 2 segundos, «Cargando…»; después de tocar «Sumar»:
+
+```resultado
+<p>Pedido: Listo</p>
+<button>Sumar</button>
+<p>Clics: 1</p>
+```
+
+Escribirlo o no da lo mismo en Angular 22.
 
 ### Tema 3: ChangeDetectionStrategy.Eager · Intermedio · 15 min
 
@@ -72,19 +217,98 @@ a13-eager
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Lo que agrega ng update
-paso: Al actualizar un proyecto de Angular 21 a 22, `ng update` agrega `changeDetection: ChangeDetectionStrategy.Eager` a cada componente.
-paso: Lo hace para que el proyecto se siga comportando como antes y nada deje de actualizarse.
-paso: Si ves esa línea en todos los componentes de un proyecto, viene de esa migración. Puedes quitarla de un componente cuando su plantilla use solo signals.
+**Ejemplo 1 · Un hijo OnPush y un botón del padre**
+
+El aviso ahora es un componente aparte; el botón está en `App`.
+
+`src/app/aviso.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-aviso',
+  template: `<p>Pedido: {{ mensaje }}</p>`,
+})
+export class Aviso {
+  mensaje = 'Cargando…';
+
+  constructor() {
+    setTimeout(() => this.mensaje = 'Listo', 1000);
+  }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El nombre viejo: Default
-paso: En código anterior verás `changeDetection: ChangeDetectionStrategy.Default`.
-paso: En Angular 22 `Default` vale lo mismo que `Eager` y está marcado como obsoleto (deprecated): se quitará en una versión futura.
-paso: Compila y se comporta igual que `Eager`; en código nuevo escribe `Eager`.
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Aviso } from './aviso';
+
+@Component({
+  imports: [Aviso],
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  n = signal(0);
+}
 ```
+
+`src/app/app.html`
+
+```html
+<app-aviso />
+<button (click)="n.set(n() + 1)">Otro botón</button>
+<p>Otro: {{ n() }}</p>
+```
+
+Después de esperar 2 segundos y tocar «Otro botón»:
+
+```resultado
+<p>Pedido: Cargando…</p>
+<button>Otro botón</button>
+<p>Otro: 1</p>
+```
+
+El clic hizo revisar `App`, pero `Aviso` es OnPush y no cambió nada suyo: Angular se lo saltó y sigue en «Cargando…».
+
+**Ejemplo 2 · El mismo hijo con Eager**
+
+Solo cambia `aviso.ts`: se agrega `changeDetection: ChangeDetectionStrategy.Eager`.
+
+`src/app/app.ts` y `src/app/app.html` quedan igual que en el ejemplo 1.
+
+`src/app/aviso.ts`
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+
+@Component({
+  selector: 'app-aviso',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: `<p>Pedido: {{ mensaje }}</p>`,
+})
+export class Aviso {
+  mensaje = 'Cargando…';
+
+  constructor() {
+    setTimeout(() => this.mensaje = 'Listo', 1000);
+  }
+}
+```
+
+A los 2 segundos todavía dice «Cargando…». Después de tocar «Otro botón»:
+
+```resultado
+<p>Pedido: Listo</p>
+<button>Otro botón</button>
+<p>Otro: 1</p>
+```
+
+Un componente Eager se revisa cada vez que Angular revisa la página, aunque nada suyo haya cambiado.
+
+Si ves `changeDetection: ChangeDetectionStrategy.Eager` en todos los componentes de un proyecto, viene de `ng update`: al pasar de Angular 21 a 22 la agrega para que nada deje de actualizarse. En código más viejo verás `ChangeDetectionStrategy.Default`: en Angular 22 vale lo mismo que `Eager` y está marcado como obsoleto (deprecated). En código nuevo, ninguno de los dos: deja el modo por defecto y usa signals.
 
 ### Tema 4: Zoneless: provideZonelessChangeDetection() · Básico · 10 min
 
@@ -100,12 +324,59 @@ a13-zoneless
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Agregarlo no cambia nada
-paso: En `app.config.ts`, agrega `provideZonelessChangeDetection` al `import` de `@angular/core`.
-paso: En `providers`, una línea más: `provideZonelessChangeDetection(),`.
-paso: `ng build` compila sin errores y la página se comporta exactamente igual: ya era zoneless.
+**Ejemplo 1 · Agregar provideZonelessChangeDetection()**
+
+El contador del tema 1, con una línea más en `app.config.ts`.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideZonelessChangeDetection(),
+    provideRouter(routes)
+  ]
+};
 ```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  clics = 0;
+
+  sumar() {
+    this.clics++;
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="sumar()">Sumar</button>
+<p>Clics: {{ clics }}</p>
+```
+
+Después de tocar «Sumar» tres veces:
+
+```resultado
+<button>Sumar</button>
+<p>Clics: 3</p>
+```
+
+Compila sin errores y se comporta exactamente igual que sin la línea: el proyecto ya era zoneless.
 
 ### Tema 5: Por qué zone.js ya no hace falta · Básico · 10 min
 
@@ -121,12 +392,105 @@ a13-zonejs
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Volver a la normalidad
-paso: Si pusiste `provideZoneChangeDetection()` en `app.config.ts`, la página queda en blanco con `RuntimeError: NG0908: In this configuration Angular requires Zone.js` en la consola.
-paso: Borra esa línea de `providers`.
-paso: Quita también `provideZoneChangeDetection` del `import`. La página vuelve a aparecer.
+**Ejemplo 1 · Pedir zone.js sin tenerlo**
+
+En `app.config.ts`, `provideZoneChangeDetection()` pide el modo viejo, con zone.js.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideZoneChangeDetection(),
+    provideRouter(routes)
+  ]
+};
 ```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  clics = 0;
+
+  sumar() {
+    this.clics++;
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="sumar()">Sumar</button>
+<p>Clics: {{ clics }}</p>
+```
+
+`ng build` compila sin quejarse, pero la página queda en blanco y la consola (F12) muestra `RuntimeError: NG0908: In this configuration Angular requires Zone.js`. El proyecto no tiene zone.js instalado.
+
+**Ejemplo 2 · Volver a la normalidad**
+
+Se borra la línea de `providers` y su `import`: `app.config.ts` queda como lo creó `ng new`.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes)
+  ]
+};
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  clics = 0;
+
+  sumar() {
+    this.clics++;
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="sumar()">Sumar</button>
+<p>Clics: {{ clics }}</p>
+```
+
+La página vuelve a aparecer. Después de tocar «Sumar»:
+
+```resultado
+<button>Sumar</button>
+<p>Clics: 1</p>
+```
+
+Sin zone.js, Angular sabe qué revisar por los eventos de la plantilla, los signals y `markForCheck()`.
 
 ### Tema 6: El error más común: la página no se actualiza · Intermedio · 15 min
 
@@ -142,17 +506,113 @@ a13-no-actualiza
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El arreglo con markForCheck()
-paso: Agrega `ChangeDetectorRef` e `inject` al `import` de `@angular/core`.
-paso: En la clase: `private cdr = inject(ChangeDetectorRef);`.
-paso: Dentro del `setTimeout`, después de `this.mensaje = 'Listo';`, escribe `this.cdr.markForCheck();`.
-paso: Al segundo, la página muestra «Pedido: Listo».
+**Ejemplo 1 · El error: un dato normal en setTimeout**
+
+El mensaje cambia dentro de un `setTimeout`, y se escribe en la consola para comprobarlo.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  mensaje = 'Cargando…';
+
+  constructor() {
+    setTimeout(() => {
+      this.mensaje = 'Listo';
+      console.log('mensaje vale', this.mensaje);
+    }, 1000);
+  }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cómo reconocer el error
-paso: La página no cambia, pero en la consola (F12) no hay nada rojo.
-paso: Pon `console.log(this.mensaje)` dentro del `setTimeout`, justo después de cambiarlo: la consola sí muestra «Listo».
-paso: Si el dato cambió y la página no, es este error: vuelve el dato un signal.
+`src/app/app.html`
+
+```html
+<p>Pedido: {{ mensaje }}</p>
 ```
+
+A los 2,5 segundos (y para siempre):
+
+```resultado
+<p>Pedido: Cargando…</p>
+```
+
+La consola dice `mensaje vale Listo`: el dato cambió, pero la página no. No hay nada rojo. Si te pasa esto, es este error.
+
+**Ejemplo 2 · Arreglo 1 (el recomendado): un signal**
+
+El mensaje pasa a ser un signal; en el HTML se lee con paréntesis.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  mensaje = signal('Cargando…');
+
+  constructor() {
+    setTimeout(() => this.mensaje.set('Listo'), 1000);
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<p>Pedido: {{ mensaje() }}</p>
+```
+
+A los 2,5 segundos:
+
+```resultado
+<p>Pedido: Listo</p>
+```
+
+Al hacer `set()`, el signal le avisa a Angular que revise este componente.
+
+**Ejemplo 3 · Arreglo 2 (código viejo): markForCheck()**
+
+El dato sigue siendo normal, pero se le avisa a Angular a mano.
+
+`src/app/app.html` es el mismo del ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private cdr = inject(ChangeDetectorRef);
+  mensaje = 'Cargando…';
+
+  constructor() {
+    setTimeout(() => {
+      this.mensaje = 'Listo';
+      this.cdr.markForCheck();
+    }, 1000);
+  }
+}
+```
+
+A los 2,5 segundos:
+
+```resultado
+<p>Pedido: Listo</p>
+```
+
+`markForCheck()` marca el componente para revisarlo. Funciona, pero hay que acordarse cada vez; con un signal no.

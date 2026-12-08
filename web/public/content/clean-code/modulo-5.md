@@ -4,7 +4,7 @@
 
 **Fuente:** ideas de Robert C. Martin («Clean Code», capítulo 10, y «Clean Architecture», parte III, sobre los principios SOLID) y la documentación oficial de Java 25 (records e interfaces). Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5): cada versión se ejecutó con `java Reparto.java`; las salidas, el error de compilación y las excepciones son los reales.
 
-**Para practicar:** en tu carpeta `reparto`, escribe cada versión en `Reparto.java` (todas las clases del ejemplo en el mismo archivo) y ejecuta `java Reparto.java`.
+**Para practicar:** en tu carpeta `reparto`, copia el código completo de cada ejemplo en `Reparto.java` (todas las clases del ejemplo van en ese mismo archivo) y ejecuta `java Reparto.java`. Debe salir lo mismo que en el bloque de salida. En los ejemplos de «antes» y «después», la salida es la misma: se reorganizó el código, no lo que hace.
 
 ## Aprende construyendo
 
@@ -12,7 +12,11 @@
 
 #### Explicación
 
-Una clase es **pequeña** cuando tiene pocas responsabilidades, no cuando tiene pocas líneas. Es **cohesiva** cuando sus métodos usan casi todos sus campos: todo en ella trata de lo mismo. Si un grupo de métodos usa unos campos y otro grupo usa otros, adentro hay dos clases esperando separarse.
+En una caja de herramientas bien armada, cada compartimiento tiene cosas del mismo tipo: tornillos con tornillos, brocas con brocas. Una clase es **cohesiva** cuando sus métodos usan casi todos sus campos: todo en ella trata de lo mismo. Es **pequeña** cuando tiene pocas responsabilidades, no cuando tiene pocas líneas.
+
+En Reparto, una clase `Pedido` que guarda los kilos del paquete y también la placa del conductor mezcla dos cosas: los métodos del pedido no tocan la placa, y los del conductor no tocan los kilos.
+
+Se mira qué campos usa cada método. Los que andan juntos se van a su propia clase (`Conductor`), y la clase original se queda con lo suyo.
 
 #### Ejemplos
 
@@ -22,18 +26,113 @@ cc05-cohesion
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Medir la cohesión a ojo
-paso: En la primera versión, mira qué campos usa `calcularTarifa`: `kilos` y `esExpress`.
-paso: Mira qué campos usa `describirConductor`: `nombreConductor` y `placaVehiculo`.
-paso: No comparten ninguno: son dos grupos, y cada grupo es una clase (`Pedido` y `Conductor`).
+**Ejemplo 1 · Antes: una clase con dos temas**
+
+`Pedido` guarda datos del paquete y del conductor. `describir` usa solo los del paquete; `describirConductor`, solo los del conductor.
+
+`Reparto.java`
+
+```java
+class Pedido {
+    String codigo;
+    long kilos;
+    String nombreDelConductor;
+    String placa;
+
+    Pedido(String codigo, long kilos, String nombreDelConductor, String placa) {
+        this.codigo = codigo;
+        this.kilos = kilos;
+        this.nombreDelConductor = nombreDelConductor;
+        this.placa = placa;
+    }
+
+    String describir() {
+        return codigo + ": " + (5000 + kilos * 1200);
+    }
+
+    String describirConductor() {
+        return "Lo lleva " + nombreDelConductor + " (" + placa + ")";
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        Pedido pedido = new Pedido("P-104", 3, "Carlos Rojas", "KLM-123");
+        System.out.println(pedido.describir());
+        System.out.println(pedido.describirConductor());
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+P-104: 8600
+Lo lleva Carlos Rojas (KLM-123)
+```
+
+**Ejemplo 2 · Después: cada clase con lo suyo**
+
+Los datos del conductor y su método se van a `Conductor`. `Pedido` tiene un conductor.
+
+`Reparto.java`
+
+```java
+class Conductor {
+    String nombre;
+    String placa;
+
+    Conductor(String nombre, String placa) {
+        this.nombre = nombre;
+        this.placa = placa;
+    }
+
+    String describir() {
+        return "Lo lleva " + nombre + " (" + placa + ")";
+    }
+}
+
+class Pedido {
+    String codigo;
+    long kilos;
+    Conductor conductor;
+
+    Pedido(String codigo, long kilos, Conductor conductor) {
+        this.codigo = codigo;
+        this.kilos = kilos;
+        this.conductor = conductor;
+    }
+
+    String describir() {
+        return codigo + ": " + (5000 + kilos * 1200);
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        Pedido pedido = new Pedido("P-104", 3, new Conductor("Carlos Rojas", "KLM-123"));
+        System.out.println(pedido.describir());
+        System.out.println(pedido.conductor.describir());
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+P-104: 8600
+Lo lleva Carlos Rojas (KLM-123)
+```
+
+Misma salida. Ahora cada método de cada clase usa todos los campos de su clase.
 
 ### Tema 2: Records y objetos de valor inmutables · Intermedio · 20 min
 
 #### Explicación
 
-Un **objeto de valor** (value object) representa un valor del negocio, como una cantidad de dinero o un peso: dos con los mismos datos son iguales y no cambian. Se modela con un **record**, que es **inmutable** (sus campos son `private final`) y trae `equals` por valor. Para «cambiar» un valor se crea otro: `sumar` devuelve un `Dinero` nuevo. El constructor compacto impide que nazca un valor inválido.
+Un billete de 5000 pesos no se convierte en uno de 9000 si le sumas otro: tienes dos billetes y una cantidad nueva. Un **objeto de valor** (value object) representa un valor del negocio, como una cantidad de dinero: dos con los mismos datos son iguales y no cambian nunca. En Java se modela con un **record**, que es **inmutable** (sus campos no se pueden cambiar) y compara por valor con `equals`.
+
+En Reparto, si `Dinero` fuera una clase con un campo que se puede cambiar, sumar el recargo express a una tarifa podría cambiar sin querer la tarifa base.
+
+Se escribe `Dinero` como record, `sumar` devuelve un `Dinero` nuevo, y el constructor compacto impide que nazca un valor negativo.
 
 #### Ejemplos
 
@@ -43,25 +142,123 @@ cc05-records
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Sumar sin cambiar nada
-paso: Escribe `Dinero total = new Dinero(5000).sumar(new Dinero(3600)).sumar(new Dinero(4000));`.
-paso: Escribe `System.out.println(total);`.
-paso: Ejecuta `java Reparto.java`. Sale `Dinero[pesos=12600]`: el `toString` que el record trae hecho.
+**Ejemplo 1 · El problema: un valor que cambia**
+
+`Dinero` es una clase con un campo que se puede cambiar. `conExpress` y `base` apuntan al mismo objeto.
+
+`Reparto.java`
+
+```java
+class Dinero {
+    long pesos;
+
+    Dinero(long pesos) {
+        this.pesos = pesos;
+    }
+
+    Dinero sumar(long otros) {
+        pesos += otros;
+        return this;
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        Dinero base = new Dinero(5000);
+        Dinero conExpress = base.sumar(4000);
+        System.out.println("Base: " + base.pesos);
+        System.out.println("Con express: " + conExpress.pesos);
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Ni desde adentro se cambia
-paso: Dentro del record `Dinero`, agrega el método `void cambiar() { pesos = 1; }`.
-paso: Ejecuta `java Reparto.java`.
-paso: Sale `error: cannot assign a value to final variable pesos`: el campo es `final` también para el propio record.
+```salida
+$ java Reparto.java
+Base: 9000
+Con express: 9000
 ```
+
+La base debía seguir en 5000, pero sumarle al express también la cambió.
+
+**Ejemplo 2 · Un record inmutable**
+
+`Dinero` pasa a record. `sumar` devuelve un `Dinero` nuevo y no toca el original.
+
+`Reparto.java`
+
+```java
+record Dinero(long pesos) {
+    Dinero sumar(Dinero otro) {
+        return new Dinero(pesos + otro.pesos);
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        Dinero base = new Dinero(5000);
+        Dinero conExpress = base.sumar(new Dinero(4000));
+        System.out.println("Base: " + base.pesos());
+        System.out.println("Con express: " + conExpress.pesos());
+        System.out.println(conExpress.equals(new Dinero(9000)));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Base: 5000
+Con express: 9000
+true
+```
+
+La base sigue en 5000. La última línea da `true`: dos `Dinero` con los mismos pesos son iguales, porque el record compara por valor.
+
+**Ejemplo 3 · Un valor inválido no puede nacer**
+
+Se agrega un constructor compacto que rechaza los pesos negativos.
+
+`Reparto.java`
+
+```java
+record Dinero(long pesos) {
+    Dinero {
+        if (pesos < 0) {
+            throw new IllegalArgumentException("El dinero no puede ser negativo: " + pesos);
+        }
+    }
+
+    Dinero sumar(Dinero otro) {
+        return new Dinero(pesos + otro.pesos);
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        System.out.println(new Dinero(5000));
+        System.out.println(new Dinero(-400));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Dinero[pesos=5000]
+Exception in thread "main" java.lang.IllegalArgumentException: El dinero no puede ser negativo: -400
+    at Dinero.<init>(Reparto.java:4)
+    at Reparto.main(Reparto.java:16)
+```
+
+El primero se crea y se imprime con el `toString` que Java le hace al record. El segundo ni siquiera llega a existir.
 
 ### Tema 3: Principio de responsabilidad única (SRP) · Intermedio · 20 min
 
 #### Explicación
 
-El **principio de responsabilidad única** (SRP, Single Responsibility Principle) dice que una clase debe tener un solo motivo para cambiar, o sea, responder a un solo grupo de personas del negocio. Si la tarifa la decide el área comercial, la guía la diseña operaciones y la base de datos es de sistemas, juntarlas en una clase hace que el cambio de uno pueda dañar lo de otro.
+En un restaurante, el cocinero responde por la comida y el cajero por la cuenta. Si el chef cambia la receta, la caja no debería dañarse. El **principio de responsabilidad única** (SRP, Single Responsibility Principle) dice que una clase debe tener **un solo motivo para cambiar**: responder a un solo grupo de personas del negocio.
+
+En Reparto, la tarifa la decide el área comercial, la guía la diseña operaciones y el guardado es de sistemas. Si las tres cosas viven en la clase `Envio`, un cambio de comercial puede dañar la guía.
+
+Se separa cada responsabilidad en su clase (`CalculadoraDeTarifa`, `ImpresoraDeGuias`, `RepositorioDeEnvios`) y `Envio` queda como un record con sus datos.
 
 #### Ejemplos
 
@@ -71,18 +268,104 @@ cc05-srp
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Preguntar quién pide el cambio
-paso: Lee cada método de la primera versión de `Envio` y pregunta: ¿quién pediría cambiarlo?
-paso: `calcularTarifa`: el área comercial. `generarGuia`: operaciones. `guardar`: sistemas.
-paso: Tres respuestas distintas son tres responsabilidades: van a tres clases.
+**Ejemplo 1 · Antes: una clase con tres jefes**
+
+`Envio` calcula la tarifa (comercial), arma la guía (operaciones) y prepara el guardado (sistemas).
+
+`Reparto.java`
+
+```java
+class Envio {
+    String codigo;
+    long kilos;
+
+    Envio(String codigo, long kilos) {
+        this.codigo = codigo;
+        this.kilos = kilos;
+    }
+
+    long calcularTarifa() {
+        return 5000 + kilos * 1200;
+    }
+
+    String armarGuia() {
+        return "GUÍA " + codigo + " | " + kilos + " kg | $" + calcularTarifa();
+    }
+
+    String armarSqlDeGuardado() {
+        return "INSERT INTO envios VALUES ('" + codigo + "', " + kilos + ")";
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        Envio envio = new Envio("P-104", 3);
+        System.out.println(envio.armarGuia());
+        System.out.println(envio.armarSqlDeGuardado());
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+GUÍA P-104 | 3 kg | $8600
+INSERT INTO envios VALUES ('P-104', 3)
+```
+
+**Ejemplo 2 · Después: una clase por responsabilidad**
+
+`Envio` queda como record con sus datos, y cada responsabilidad va a su clase.
+
+`Reparto.java`
+
+```java
+record Envio(String codigo, long kilos) {}
+
+class CalculadoraDeTarifa {
+    long calcular(Envio envio) {
+        return 5000 + envio.kilos() * 1200;
+    }
+}
+
+class ImpresoraDeGuias {
+    String armar(Envio envio, long tarifa) {
+        return "GUÍA " + envio.codigo() + " | " + envio.kilos() + " kg | $" + tarifa;
+    }
+}
+
+class RepositorioDeEnvios {
+    String armarSqlDeGuardado(Envio envio) {
+        return "INSERT INTO envios VALUES ('" + envio.codigo() + "', " + envio.kilos() + ")";
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        Envio envio = new Envio("P-104", 3);
+        long tarifa = new CalculadoraDeTarifa().calcular(envio);
+        System.out.println(new ImpresoraDeGuias().armar(envio, tarifa));
+        System.out.println(new RepositorioDeEnvios().armarSqlDeGuardado(envio));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+GUÍA P-104 | 3 kg | $8600
+INSERT INTO envios VALUES ('P-104', 3)
+```
+
+Misma salida. Si comercial sube el kilo, solo se toca `CalculadoraDeTarifa`; la guía y el guardado no se abren.
 
 ### Tema 4: Principio abierto/cerrado (OCP) · Intermedio · 20 min
 
 #### Explicación
 
-El **principio abierto/cerrado** (OCP, Open/Closed Principle) dice que el código debe estar abierto a extenderse y cerrado a modificarse: agregar un comportamiento nuevo no debería obligar a editar código que ya funciona. Se logra con una **interfaz**: cada caso nuevo es una clase que la implementa, y quien usa la interfaz no cambia.
+Un multitoma tiene espacios para conectar aparatos nuevos sin abrir la pared ni tocar los cables. El **principio abierto/cerrado** (OCP, Open/Closed Principle) dice que el código debe estar **abierto a extenderse y cerrado a modificarse**: agregar un comportamiento nuevo no debería obligar a editar código que ya funciona.
+
+En Reparto, si cada modalidad de envío (normal, express) es un caso de un `switch`, agregar «mismo día» obliga a abrir y editar ese método, con el riesgo de dañar las modalidades que ya funcionaban.
+
+Se crea una **interfaz** `Modalidad`, cada modalidad es una clase que la implementa y sabe su recargo, y `calcularTarifa` solo le pregunta. Una modalidad nueva es una clase nueva.
 
 #### Ejemplos
 
@@ -92,18 +375,141 @@ cc05-ocp
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Una modalidad nocturna
-paso: Escribe `record Nocturno() implements Modalidad { public long recargo() { return 2500; } }`.
-paso: En `main`, escribe `System.out.println(calcularTarifa(new Nocturno(), 3));`.
-paso: Ejecuta `java Reparto.java`. Sale `11100` (8600 + 2500), y `calcularTarifa` no se tocó.
+**Ejemplo 1 · Antes: un switch que hay que abrir**
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long calcularTarifa(long kilos, String modalidad) {
+        long recargo = switch (modalidad) {
+            case "NORMAL" -> 0;
+            case "EXPRESS" -> 4000;
+            default -> throw new IllegalArgumentException("Modalidad desconocida: " + modalidad);
+        };
+        return 5000 + kilos * 1200 + recargo;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifa(3, "NORMAL"));
+        System.out.println(calcularTarifa(3, "EXPRESS"));
+        System.out.println(calcularTarifa(3, "MISMO_DIA"));
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+8600
+12600
+Exception in thread "main" java.lang.IllegalArgumentException: Modalidad desconocida: MISMO_DIA
+    at Reparto.calcularTarifa(Reparto.java:6)
+    at Reparto.main(Reparto.java:14)
+```
+
+Para que `MISMO_DIA` funcione habría que editar `calcularTarifa`, que ya funcionaba.
+
+**Ejemplo 2 · Una interfaz y una clase por modalidad**
+
+`calcularTarifa` ya no tiene `switch`: le pregunta el recargo a la modalidad.
+
+`Reparto.java`
+
+```java
+interface Modalidad {
+    long recargo();
+}
+
+class Normal implements Modalidad {
+    public long recargo() {
+        return 0;
+    }
+}
+
+class Express implements Modalidad {
+    public long recargo() {
+        return 4000;
+    }
+}
+
+public class Reparto {
+    static long calcularTarifa(long kilos, Modalidad modalidad) {
+        return 5000 + kilos * 1200 + modalidad.recargo();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifa(3, new Normal()));
+        System.out.println(calcularTarifa(3, new Express()));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+8600
+12600
+```
+
+**Ejemplo 3 · Extender sin modificar**
+
+Se agrega la clase `MismoDia` (líneas 17 a 21) y una línea en `main`. `calcularTarifa` no se toca.
+
+`Reparto.java`
+
+```java
+interface Modalidad {
+    long recargo();
+}
+
+class Normal implements Modalidad {
+    public long recargo() {
+        return 0;
+    }
+}
+
+class Express implements Modalidad {
+    public long recargo() {
+        return 4000;
+    }
+}
+
+class MismoDia implements Modalidad {
+    public long recargo() {
+        return 9000;
+    }
+}
+
+public class Reparto {
+    static long calcularTarifa(long kilos, Modalidad modalidad) {
+        return 5000 + kilos * 1200 + modalidad.recargo();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(calcularTarifa(3, new Normal()));
+        System.out.println(calcularTarifa(3, new Express()));
+        System.out.println(calcularTarifa(3, new MismoDia()));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+8600
+12600
+17600
+```
+
+Las dos primeras líneas no cambiaron; la nueva modalidad da 8600 + 9000 = 17600.
 
 ### Tema 5: Principio de sustitución de Liskov (LSP) · Avanzado · 20 min
 
 #### Explicación
 
-El **principio de sustitución de Liskov** (LSP, Liskov Substitution Principle) dice que una subclase debe poder usarse en cualquier lugar donde se usa su clase padre sin romper nada. Si `Bicicleta` hereda de `Vehiculo` pero lanza una excepción donde `Vehiculo` funcionaba, el código que confiaba en `Vehiculo` se rompe. La señal típica: una subclase que lanza `UnsupportedOperationException`.
+Si contratas a un conductor reemplazo, esperas que maneje como el titular; si al subirse dice «yo no manejo carros», el reemplazo no sirvió. El **principio de sustitución de Liskov** (LSP, Liskov Substitution Principle) dice que una subclase debe poder usarse donde se usa su clase padre sin romper nada.
+
+En Reparto, si `Bicicleta` hereda de `Vehiculo` pero lanza una excepción al cargar 40 kilos, el método `despachar`, que funcionaba con cualquier `Vehiculo`, se rompe. La señal típica es una subclase que lanza `UnsupportedOperationException`.
+
+Se hace explícito el contrato del padre (todo vehículo dice su capacidad) y quien lo usa pregunta antes, de modo que cualquier vehículo reemplace a otro sin sorpresas.
 
 #### Ejemplos
 
@@ -113,18 +519,120 @@ cc05-lsp
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Buscar la señal
-paso: En la primera versión, busca `UnsupportedOperationException` en las subclases.
-paso: La encuentras en `Bicicleta.cargar`: la hija rechaza algo que el padre acepta.
-paso: El arreglo no es atrapar la excepción: es que el contrato (la capacidad) sea parte de todos los vehículos.
+**Ejemplo 1 · El error: una subclase que no cumple**
+
+`despachar` funciona con cualquier `Vehiculo`… hasta que le pasan una `Bicicleta`.
+
+`Reparto.java`
+
+```java
+class Vehiculo {
+    void cargar(long kilos) {
+        System.out.println("Cargados " + kilos + " kg");
+    }
+}
+
+class Bicicleta extends Vehiculo {
+    @Override
+    void cargar(long kilos) {
+        if (kilos > 15) {
+            throw new UnsupportedOperationException("Una bicicleta no carga " + kilos + " kg");
+        }
+        System.out.println("Cargados " + kilos + " kg en bicicleta");
+    }
+}
+
+public class Reparto {
+    static void despachar(Vehiculo vehiculo) {
+        vehiculo.cargar(40);
+    }
+
+    public static void main(String[] args) {
+        despachar(new Vehiculo());
+        despachar(new Bicicleta());
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Cargados 40 kg
+Exception in thread "main" java.lang.UnsupportedOperationException: Una bicicleta no carga 40 kg
+    at Bicicleta.cargar(Reparto.java:11)
+    at Reparto.despachar(Reparto.java:19)
+    at Reparto.main(Reparto.java:24)
+```
+
+`Bicicleta` no se puede usar donde se usa `Vehiculo`: rompe lo que el padre prometía.
+
+**Ejemplo 2 · El arreglo: un contrato explícito**
+
+Todo vehículo dice su capacidad, y `despachar` pregunta antes de cargar. Ningún vehículo lanza excepciones por sorpresa.
+
+`Reparto.java`
+
+```java
+interface Vehiculo {
+    String nombre();
+
+    long capacidadEnKilos();
+}
+
+record Camioneta() implements Vehiculo {
+    public String nombre() {
+        return "Camioneta";
+    }
+
+    public long capacidadEnKilos() {
+        return 800;
+    }
+}
+
+record Bicicleta() implements Vehiculo {
+    public String nombre() {
+        return "Bicicleta";
+    }
+
+    public long capacidadEnKilos() {
+        return 15;
+    }
+}
+
+public class Reparto {
+    static void despachar(Vehiculo vehiculo, long kilos) {
+        if (kilos > vehiculo.capacidadEnKilos()) {
+            System.out.println(vehiculo.nombre() + " no puede: su máximo es " + vehiculo.capacidadEnKilos() + " kg");
+            return;
+        }
+        System.out.println(vehiculo.nombre() + " lleva " + kilos + " kg");
+    }
+
+    public static void main(String[] args) {
+        despachar(new Camioneta(), 40);
+        despachar(new Bicicleta(), 40);
+        despachar(new Bicicleta(), 5);
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Camioneta lleva 40 kg
+Bicicleta no puede: su máximo es 15 kg
+Bicicleta lleva 5 kg
+```
+
+Cualquier `Vehiculo` funciona en `despachar` y el programa termina sin excepciones.
 
 ### Tema 6: Principio de segregación de interfaces (ISP) · Intermedio · 15 min
 
 #### Explicación
 
-El **principio de segregación de interfaces** (ISP, Interface Segregation Principle) dice que ninguna clase debe verse obligada a implementar métodos que no usa. Una interfaz grande que lo pide todo obliga a implementaciones falsas que lanzan excepciones. Se arregla partiéndola en interfaces pequeñas; una clase puede implementar varias.
+Un formulario que le pide a todo el mundo «número de licencia de conducción», aunque solo vengas a recoger un paquete, te obliga a inventar algo. El **principio de segregación de interfaces** (ISP, Interface Segregation Principle) dice que ninguna clase debe verse obligada a implementar métodos que no usa.
+
+En Reparto, una interfaz `Transporte` con `cargar` y `tanquear` obliga a `Bicicleta` a implementar `tanquear`, y lo hace lanzando una excepción. Quien recorre todos los transportes para tanquearlos se estrella.
+
+Se parte la interfaz grande en dos pequeñas (`Transporte` y `Motorizado`). Cada clase implementa solo las que de verdad cumple; una clase puede implementar varias.
 
 #### Ejemplos
 
@@ -134,18 +642,127 @@ cc05-isp
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Implementar dos interfaces
-paso: Lee `class Moto implements Transporte, Motorizado`: las interfaces se separan con coma.
-paso: `Moto` escribe los métodos de las dos: `cargar` y `tanquear`.
-paso: `Bicicleta implements Transporte` escribe solo `cargar`. Ya no existe un `tanquear` falso.
+**Ejemplo 1 · El error: una interfaz que pide de más**
+
+`Transporte` obliga a todos a tanquear. `Bicicleta` lo «implementa» lanzando una excepción.
+
+`Reparto.java`
+
+```java
+import java.util.List;
+
+interface Transporte {
+    void cargar(String pedido);
+
+    void tanquear();
+}
+
+class Moto implements Transporte {
+    public void cargar(String pedido) {
+        System.out.println("Moto lleva " + pedido);
+    }
+
+    public void tanquear() {
+        System.out.println("Moto tanqueada");
+    }
+}
+
+class Bicicleta implements Transporte {
+    public void cargar(String pedido) {
+        System.out.println("Bicicleta lleva " + pedido);
+    }
+
+    public void tanquear() {
+        throw new UnsupportedOperationException("Una bicicleta no se tanquea");
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        for (Transporte transporte : List.of(new Moto(), new Bicicleta())) {
+            transporte.cargar("P-104");
+            transporte.tanquear();
+        }
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Moto lleva P-104
+Moto tanqueada
+Bicicleta lleva P-104
+Exception in thread "main" java.lang.UnsupportedOperationException: Una bicicleta no se tanquea
+    at Bicicleta.tanquear(Reparto.java:25)
+    at Reparto.main(Reparto.java:33)
+```
+
+**Ejemplo 2 · El arreglo: dos interfaces pequeñas**
+
+`Motorizado` tiene solo `tanquear`. `Moto` implementa las dos; `Bicicleta`, solo `Transporte`.
+
+`Reparto.java`
+
+```java
+import java.util.List;
+
+interface Transporte {
+    void cargar(String pedido);
+}
+
+interface Motorizado {
+    void tanquear();
+}
+
+class Moto implements Transporte, Motorizado {
+    public void cargar(String pedido) {
+        System.out.println("Moto lleva " + pedido);
+    }
+
+    public void tanquear() {
+        System.out.println("Moto tanqueada");
+    }
+}
+
+class Bicicleta implements Transporte {
+    public void cargar(String pedido) {
+        System.out.println("Bicicleta lleva " + pedido);
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        Moto moto = new Moto();
+        List<Transporte> transportes = List.of(moto, new Bicicleta());
+        List<Motorizado> motorizados = List.of(moto);
+        for (Transporte transporte : transportes) {
+            transporte.cargar("P-104");
+        }
+        for (Motorizado motorizado : motorizados) {
+            motorizado.tanquear();
+        }
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Moto lleva P-104
+Bicicleta lleva P-104
+Moto tanqueada
+```
+
+Ya no hay métodos falsos: solo se tanquea lo que sí es motorizado.
 
 ### Tema 7: Principio de inversión de dependencias (DIP) · Avanzado · 20 min
 
 #### Explicación
 
-El **principio de inversión de dependencias** (DIP, Dependency Inversion Principle) dice que las reglas del negocio no deben depender de detalles técnicos (SMS, base de datos), sino de interfaces. El servicio recibe la interfaz por su constructor y alguien de afuera le pasa la implementación; eso se llama **inyección de dependencias**. Spring hace ese trabajo por ti, como verás en los capítulos de Spring.
+Una lámpara no viene soldada a la pared: tiene un enchufe y la conectas a cualquier toma. El **principio de inversión de dependencias** (DIP, Dependency Inversion Principle) dice que las reglas del negocio no deben depender de detalles técnicos (SMS, base de datos), sino de **interfaces**. Pasarle la implementación desde afuera, por el constructor, se llama **inyección de dependencias**.
+
+En Reparto, si `ServicioDeEntregas` crea por dentro un `NotificadorSms`, cambiar a WhatsApp obliga a editar la regla del negocio, y probarla manda SMS reales.
+
+Se crea la interfaz `Notificador`, el servicio la recibe por su constructor y `main` le pasa la implementación. Para probar, se pasa una falsa.
 
 #### Ejemplos
 
@@ -155,18 +772,149 @@ cc05-dip
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Encontrar la dependencia escondida
-paso: En la primera versión, busca la palabra `new` dentro de `ServicioDeEntregas`.
-paso: `new NotificadorSms()` ata el servicio al SMS para siempre.
-paso: Cámbialo por un parámetro del constructor de tipo `Notificador`: quien crea el servicio decide cuál usar.
+**Ejemplo 1 · Antes: la regla crea su detalle técnico**
+
+`ServicioDeEntregas` crea por dentro un `NotificadorSms`.
+
+`Reparto.java`
+
+```java
+class NotificadorSms {
+    void enviar(String mensaje) {
+        System.out.println("SMS: " + mensaje);
+    }
+}
+
+class ServicioDeEntregas {
+    private final NotificadorSms notificador = new NotificadorSms();
+
+    void entregar(String pedido) {
+        notificador.enviar("Tu pedido " + pedido + " fue entregado");
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        new ServicioDeEntregas().entregar("P-104");
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+SMS: Tu pedido P-104 fue entregado
+```
+
+**Ejemplo 2 · Después: depender de una interfaz**
+
+`Notificador` es una interfaz. El servicio la recibe por el constructor y `main` decide cuál usar.
+
+`Reparto.java`
+
+```java
+interface Notificador {
+    void enviar(String mensaje);
+}
+
+class NotificadorSms implements Notificador {
+    public void enviar(String mensaje) {
+        System.out.println("SMS: " + mensaje);
+    }
+}
+
+class NotificadorWhatsApp implements Notificador {
+    public void enviar(String mensaje) {
+        System.out.println("WhatsApp: " + mensaje);
+    }
+}
+
+class ServicioDeEntregas {
+    private final Notificador notificador;
+
+    ServicioDeEntregas(Notificador notificador) {
+        this.notificador = notificador;
+    }
+
+    void entregar(String pedido) {
+        notificador.enviar("Tu pedido " + pedido + " fue entregado");
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        new ServicioDeEntregas(new NotificadorSms()).entregar("P-104");
+        new ServicioDeEntregas(new NotificadorWhatsApp()).entregar("P-105");
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+SMS: Tu pedido P-104 fue entregado
+WhatsApp: Tu pedido P-105 fue entregado
+```
+
+Pasar a WhatsApp fue escribir otra clase; `ServicioDeEntregas` no cambió ni una línea.
+
+**Ejemplo 3 · Un notificador falso para probar**
+
+Para revisar la regla sin mandar mensajes reales, se pasa un notificador que solo guarda los mensajes en una lista. `ServicioDeEntregas` es el mismo del ejemplo 2.
+
+`Reparto.java`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+interface Notificador {
+    void enviar(String mensaje);
+}
+
+class NotificadorFalso implements Notificador {
+    final List<String> mensajes = new ArrayList<>();
+
+    public void enviar(String mensaje) {
+        mensajes.add(mensaje);
+    }
+}
+
+class ServicioDeEntregas {
+    private final Notificador notificador;
+
+    ServicioDeEntregas(Notificador notificador) {
+        this.notificador = notificador;
+    }
+
+    void entregar(String pedido) {
+        notificador.enviar("Tu pedido " + pedido + " fue entregado");
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        NotificadorFalso falso = new NotificadorFalso();
+        new ServicioDeEntregas(falso).entregar("P-104");
+        System.out.println("Mensajes guardados: " + falso.mensajes);
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Mensajes guardados: [Tu pedido P-104 fue entregado]
+```
+
+No salió ningún «SMS:»; el mensaje quedó guardado para revisarlo. Así se prueban los servicios en el capítulo 6.
 
 ### Tema 8: Composición sobre herencia · Intermedio · 20 min
 
 #### Explicación
 
-**Herencia** (`extends`) dice «es un»: un `EnvioExpress` es un `Envio`. **Composición** dice «tiene un»: un envío tiene recargos. La herencia crece mal cuando las variantes se combinan: cada combinación pide una subclase nueva. Con composición se arma cualquier combinación juntando piezas, sin clases nuevas. Prefiere composición y deja la herencia para un «es un» que no cambia.
+Un computador de escritorio se arma con piezas: si quieres más memoria, agregas una tarjeta, no compras otro computador. **Herencia** (`extends`) dice «es un»: un `EnvioExpress` es un `Envio`. **Composición** dice «tiene un»: un envío tiene una lista de recargos. **Composición sobre herencia** significa preferir armar con piezas.
+
+En Reparto, con herencia, «express y refrigerado a la vez» pide otra subclase, con los montos repetidos. Cada combinación nueva es otra clase.
+
+Se cambia cada subclase por una pieza (un `Recargo`), y el envío recibe la lista de recargos que necesite. Cualquier combinación se arma sin clases nuevas.
 
 #### Ejemplos
 
@@ -176,9 +924,111 @@ cc05-composicion
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Contar las clases
-paso: Con herencia y dos recargos (express y refrigerado) necesitas 4 clases: sin recargo, cada uno solo y los dos juntos.
-paso: Con tres recargos son 8 combinaciones; con cuatro, 16.
-paso: Con composición, cada recargo nuevo es una constante más: `static final Recargo FRAGIL = new Recargo("Frágil", 3000);`.
+**Ejemplo 1 · Antes: una subclase por combinación**
+
+`EnvioExpressRefrigerado` repite los 4000 del express y los 6000 del refrigerado.
+
+`Reparto.java`
+
+```java
+class Envio {
+    long kilos;
+
+    Envio(long kilos) {
+        this.kilos = kilos;
+    }
+
+    long tarifa() {
+        return 5000 + kilos * 1200;
+    }
+}
+
+class EnvioExpress extends Envio {
+    EnvioExpress(long kilos) {
+        super(kilos);
+    }
+
+    long tarifa() {
+        return super.tarifa() + 4000;
+    }
+}
+
+class EnvioRefrigerado extends Envio {
+    EnvioRefrigerado(long kilos) {
+        super(kilos);
+    }
+
+    long tarifa() {
+        return super.tarifa() + 6000;
+    }
+}
+
+class EnvioExpressRefrigerado extends Envio {
+    EnvioExpressRefrigerado(long kilos) {
+        super(kilos);
+    }
+
+    long tarifa() {
+        return super.tarifa() + 4000 + 6000;
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        System.out.println(new EnvioExpress(3).tarifa());
+        System.out.println(new EnvioRefrigerado(3).tarifa());
+        System.out.println(new EnvioExpressRefrigerado(3).tarifa());
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+12600
+14600
+18600
+```
+
+Con un tercer recargo harían falta siete subclases.
+
+**Ejemplo 2 · Después: un envío tiene recargos**
+
+Cada recargo es un record con nombre y pesos. El envío recibe la lista que necesite.
+
+`Reparto.java`
+
+```java
+import java.util.List;
+
+record Recargo(String nombre, long pesos) {}
+
+record Envio(long kilos, List<Recargo> recargos) {
+    long tarifa() {
+        long total = 5000 + kilos * 1200;
+        for (Recargo recargo : recargos) {
+            total += recargo.pesos();
+        }
+        return total;
+    }
+}
+
+public class Reparto {
+    static final Recargo EXPRESS = new Recargo("Express", 4000);
+    static final Recargo REFRIGERADO = new Recargo("Refrigerado", 6000);
+
+    public static void main(String[] args) {
+        System.out.println(new Envio(3, List.of(EXPRESS)).tarifa());
+        System.out.println(new Envio(3, List.of(REFRIGERADO)).tarifa());
+        System.out.println(new Envio(3, List.of(EXPRESS, REFRIGERADO)).tarifa());
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+12600
+14600
+18600
+```
+
+Misma salida, con dos clases en vez de cuatro. Un recargo nuevo es una constante más, no una familia de subclases.

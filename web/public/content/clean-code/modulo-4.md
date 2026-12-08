@@ -4,7 +4,7 @@
 
 **Fuente:** ideas de Robert C. Martin («Clean Code», capítulo 7) y la documentación oficial de Java 25 (`Optional`, `Objects`, `AutoCloseable`). Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5): cada versión se ejecutó con `java Reparto.java`; las excepciones y sus trazas son las reales (se quitaron de las trazas solo las líneas internas del lanzador de Java).
 
-**Para practicar:** en tu carpeta `reparto`, escribe cada versión en `Reparto.java` y ejecuta `java Reparto.java`. Cuando un ejemplo tenga dos archivos (como `RegistroDeRuta.java`), ponlos en la misma carpeta: desde Java 22, `java Reparto.java` encuentra solo las otras clases.
+**Para practicar:** en tu carpeta `reparto`, copia el código completo de cada ejemplo en `Reparto.java` y ejecuta `java Reparto.java`. Debe salir lo mismo que en el bloque de salida, también cuando la salida es una excepción. Las líneas `at ...` de una traza dicen en qué método y en qué línea ocurrió el error.
 
 ## Aprende construyendo
 
@@ -12,7 +12,11 @@
 
 #### Explicación
 
-Un **código de error** es un valor especial (como `-1`) que un método devuelve cuando falla. Quien llama tiene que revisarlo siempre, y si lo olvida el error pasa en silencio. Una **excepción** es un objeto que Java lanza con `throw` y que detiene el flujo normal hasta que alguien la atrapa con `try`/`catch`: no se puede ignorar sin querer.
+Cuando un cajero automático no puede entregarte la plata, no te da un papelito con «-1»: se detiene y te muestra un aviso que no puedes pasar por alto. Un **código de error** es un valor especial (como `-1`) que un método devuelve cuando falla. Una **excepción** es un objeto que Java lanza con `throw` y que detiene el programa hasta que alguien la atrapa con `try`/`catch`.
+
+En Reparto, si `registrarEnvio` devuelve `-1` y quien lo llama no lo revisa, la factura sale aunque el envío nunca se registró.
+
+Primero ves el código de error ignorado. Después el método lanza una excepción, y por último quien sabe qué hacer la atrapa con `try`/`catch`.
 
 #### Ejemplos
 
@@ -22,18 +26,109 @@ cc04-excepciones
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El camino feliz
-paso: En la última versión, cambia el llamado por `registrarEnvio(3)`.
-paso: Ejecuta `java Reparto.java`.
-paso: Sale `Envío registrado: 3 kg` y luego `Factura enviada al cliente`: sin error, el `catch` no se ejecuta.
+**Ejemplo 1 · El código de error que nadie revisa**
+
+`registrarEnvio` devuelve `-1` si el peso no es válido. `main` no lo revisa.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static int registrarEnvio(long kilos) {
+        if (kilos <= 0) {
+            return -1;
+        }
+        System.out.println("Envío registrado: " + kilos + " kg");
+        return 0;
+    }
+
+    public static void main(String[] args) {
+        registrarEnvio(-3);
+        System.out.println("Factura enviada al cliente");
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Factura enviada al cliente
+```
+
+El envío no se registró, pero la factura salió igual. El error pasó en silencio.
+
+**Ejemplo 2 · Lanzar una excepción**
+
+Ahora el método lanza `IllegalArgumentException` (la excepción de Java para «argumento inválido») y es `void`.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static void registrarEnvio(long kilos) {
+        if (kilos <= 0) {
+            throw new IllegalArgumentException("El peso debe ser mayor que cero: " + kilos + " kg");
+        }
+        System.out.println("Envío registrado: " + kilos + " kg");
+    }
+
+    public static void main(String[] args) {
+        registrarEnvio(-3);
+        System.out.println("Factura enviada al cliente");
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Exception in thread "main" java.lang.IllegalArgumentException: El peso debe ser mayor que cero: -3 kg
+    at Reparto.registrarEnvio(Reparto.java:4)
+    at Reparto.main(Reparto.java:10)
+```
+
+El programa se detuvo y la factura no salió. La traza dice dónde: `registrarEnvio` en la línea 4, llamado desde `main` en la línea 10.
+
+**Ejemplo 3 · Atrapar la excepción con try/catch**
+
+`main` sabe qué hacer con el error: avisar y no facturar.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static void registrarEnvio(long kilos) {
+        if (kilos <= 0) {
+            throw new IllegalArgumentException("El peso debe ser mayor que cero: " + kilos + " kg");
+        }
+        System.out.println("Envío registrado: " + kilos + " kg");
+    }
+
+    public static void main(String[] args) {
+        try {
+            registrarEnvio(-3);
+            System.out.println("Factura enviada al cliente");
+        } catch (IllegalArgumentException e) {
+            System.out.println("No se registró: " + e.getMessage());
+        }
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+No se registró: El peso debe ser mayor que cero: -3 kg
+```
+
+Si la línea 11 lanza la excepción, la 12 nunca se ejecuta y el programa salta al `catch`. Con `registrarEnvio(3)` saldría el registro y la factura.
 
 ### Tema 2: Excepciones propias del dominio · Intermedio · 15 min
 
 #### Explicación
 
-Una **excepción propia del dominio** es una clase que extiende `RuntimeException` y nombra un problema del negocio: `PesoExcedidoException`, `ConductorNoDisponibleException`. Su nombre dice qué pasó y su constructor arma un mensaje con los datos. Quien llama puede atrapar justo ese problema. Se extiende `RuntimeException` (excepción no comprobada) para no obligar a declarar `throws` en cada método, como hace Spring.
+En un taller, «está dañado» no sirve; «el freno delantero está gastado» sí. Una **excepción propia del dominio** es una clase que extiende `RuntimeException` y nombra un problema del negocio, como `PesoExcedidoException`. Su constructor arma el mensaje con los datos.
+
+En Reparto, un `RuntimeException("Error")` no dice qué pedido falló ni por qué. Y quien llama no puede distinguir un peso excedido de cualquier otro error para, por ejemplo, mandar ese pedido en camión.
+
+Se crea la clase de la excepción con un constructor que recibe los datos, se lanza donde ocurre el problema y quien llama atrapa justo ese tipo. Se extiende `RuntimeException` para no tener que declarar `throws` en cada método.
 
 #### Ejemplos
 
@@ -43,19 +138,99 @@ cc04-propias
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Crear la excepción
-paso: Escribe `class PesoExcedidoException extends RuntimeException { }`.
-paso: Dentro, agrega un constructor que reciba `String pedido, long kilos, long maximo`.
-paso: En el constructor llama a `super(...)` con el mensaje armado: `"El pedido " + pedido + " pesa " + kilos + " kg y el máximo es " + maximo + " kg"`.
-paso: Lánzala con `throw new PesoExcedidoException(pedido, kilos, PESO_MAXIMO);`.
+**Ejemplo 1 · La excepción propia**
+
+`PesoExcedidoException` nombra el problema y arma el mensaje con el pedido, el peso y el máximo.
+
+`Reparto.java`
+
+```java
+class PesoExcedidoException extends RuntimeException {
+    PesoExcedidoException(String pedido, long kilos, long maximo) {
+        super("El pedido " + pedido + " pesa " + kilos + " kg y el máximo es " + maximo + " kg");
+    }
+}
+
+public class Reparto {
+    static final long PESO_MAXIMO_EN_MOTO = 50;
+
+    static void despacharEnMoto(String pedido, long kilos) {
+        if (kilos > PESO_MAXIMO_EN_MOTO) {
+            throw new PesoExcedidoException(pedido, kilos, PESO_MAXIMO_EN_MOTO);
+        }
+        System.out.println(pedido + " despachado en moto");
+    }
+
+    public static void main(String[] args) {
+        despacharEnMoto("P-104", 3);
+        despacharEnMoto("P-105", 80);
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+P-104 despachado en moto
+Exception in thread "main" PesoExcedidoException: El pedido P-105 pesa 80 kg y el máximo es 50 kg
+    at Reparto.despacharEnMoto(Reparto.java:12)
+    at Reparto.main(Reparto.java:19)
+```
+
+La primera línea de la traza ya dice todo: qué excepción, qué pedido, cuánto pesa y cuál es el máximo.
+
+**Ejemplo 2 · Atrapar justo ese problema**
+
+`main` atrapa solo `PesoExcedidoException` y manda el pedido en camión. Las clases quedan igual que en el ejemplo 1; cambia `main`.
+
+`Reparto.java`
+
+```java
+class PesoExcedidoException extends RuntimeException {
+    PesoExcedidoException(String pedido, long kilos, long maximo) {
+        super("El pedido " + pedido + " pesa " + kilos + " kg y el máximo es " + maximo + " kg");
+    }
+}
+
+public class Reparto {
+    static final long PESO_MAXIMO_EN_MOTO = 50;
+
+    static void despacharEnMoto(String pedido, long kilos) {
+        if (kilos > PESO_MAXIMO_EN_MOTO) {
+            throw new PesoExcedidoException(pedido, kilos, PESO_MAXIMO_EN_MOTO);
+        }
+        System.out.println(pedido + " despachado en moto");
+    }
+
+    public static void main(String[] args) {
+        for (String pedido : new String[] {"P-104", "P-105"}) {
+            long kilos = pedido.equals("P-104") ? 3 : 80;
+            try {
+                despacharEnMoto(pedido, kilos);
+            } catch (PesoExcedidoException e) {
+                System.out.println(e.getMessage() + ". Va en camión.");
+            }
+        }
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+P-104 despachado en moto
+El pedido P-105 pesa 80 kg y el máximo es 50 kg. Va en camión.
+```
+
+Otros errores (un `NullPointerException`, por ejemplo) no entran en ese `catch`: siguen subiendo.
 
 ### Tema 3: No devolver null: Optional · Intermedio · 20 min
 
 #### Explicación
 
-Devolver `null` cuando algo no existe deja una trampa: quien llama usa el resultado y recibe un **NullPointerException** (el error de usar algo que no existe). **Optional** es una caja que puede tener un valor o estar vacía, y el tipo `Optional<Conductor>` avisa que puede no haber conductor. Sus métodos: `map` (transformar si hay valor), `orElse` (valor por defecto) y `orElseThrow` (lanzar una excepción si está vacía).
+Pides un paquete en la portería y te entregan una caja: puede traer el paquete o venir vacía, pero la caja te avisa que hay que mirar. **Optional** es esa caja en Java: un objeto que tiene un valor o está vacío. Devolver `null` (nada) en cambio no avisa, y usar ese `null` produce un **NullPointerException**.
+
+En Reparto, `buscarConductor` devuelve `null` cuando el código no existe, y el programa estalla en la línea que usa el nombre del conductor.
+
+El método devuelve `Optional<Conductor>`. Quien lo llama usa `map` para transformar el valor si existe, `orElse` para dar uno por defecto y `orElseThrow` para lanzar una excepción si está vacío.
 
 #### Ejemplos
 
@@ -65,18 +240,120 @@ cc04-optional
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · ifPresent e isPresent
-paso: Escribe `buscarConductor("C-7").ifPresent(c -> System.out.println("Asignado a " + c.nombre()));`.
-paso: Escribe `System.out.println(buscarConductor("C-9").isPresent());`.
-paso: Ejecuta `java Reparto.java`. Sale `Asignado a Carlos Rojas` y `false`.
+**Ejemplo 1 · El null que estalla**
+
+`buscarConductor` devuelve `null` si el código no existe.
+
+`Reparto.java`
+
+```java
+import java.util.Map;
+
+record Conductor(String codigo, String nombre) {}
+
+public class Reparto {
+    static Map<String, Conductor> conductores = Map.of("C-7", new Conductor("C-7", "Carlos Rojas"));
+
+    static Conductor buscarConductor(String codigo) {
+        return conductores.get(codigo);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(buscarConductor("C-7").nombre());
+        System.out.println(buscarConductor("C-9").nombre());
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Carlos Rojas
+Exception in thread "main" java.lang.NullPointerException: Cannot invoke "Conductor.nombre()" because the return value of "Reparto.buscarConductor(String)" is null
+    at Reparto.main(Reparto.java:14)
+```
+
+`Map.get` devolvió `null` para `C-9`, y la línea 14 intentó pedirle el nombre a nada.
+
+**Ejemplo 2 · Optional con map y orElse**
+
+Ahora el método devuelve `Optional<Conductor>`. `Optional.ofNullable` mete el resultado en la caja (vacía si era `null`).
+
+`Reparto.java`
+
+```java
+import java.util.Map;
+import java.util.Optional;
+
+record Conductor(String codigo, String nombre) {}
+
+public class Reparto {
+    static Map<String, Conductor> conductores = Map.of("C-7", new Conductor("C-7", "Carlos Rojas"));
+
+    static Optional<Conductor> buscarConductor(String codigo) {
+        return Optional.ofNullable(conductores.get(codigo));
+    }
+
+    public static void main(String[] args) {
+        System.out.println(buscarConductor("C-7").map(Conductor::nombre).orElse("Sin conductor"));
+        System.out.println(buscarConductor("C-9").map(Conductor::nombre).orElse("Sin conductor"));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Carlos Rojas
+Sin conductor
+```
+
+`map(Conductor::nombre)` saca el nombre si hay conductor; `orElse` da el texto por defecto si la caja está vacía. Ya no hay `NullPointerException`.
+
+**Ejemplo 3 · orElseThrow cuando faltar es un error**
+
+Para asignar un pedido, no tener conductor sí es un error. Cambia solo `main`.
+
+`Reparto.java`
+
+```java
+import java.util.Map;
+import java.util.Optional;
+
+record Conductor(String codigo, String nombre) {}
+
+public class Reparto {
+    static Map<String, Conductor> conductores = Map.of("C-7", new Conductor("C-7", "Carlos Rojas"));
+
+    static Optional<Conductor> buscarConductor(String codigo) {
+        return Optional.ofNullable(conductores.get(codigo));
+    }
+
+    public static void main(String[] args) {
+        Conductor conductor = buscarConductor("C-9")
+                .orElseThrow(() -> new IllegalArgumentException("No existe el conductor C-9"));
+        System.out.println("P-104 asignado a " + conductor.nombre());
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Exception in thread "main" java.lang.IllegalArgumentException: No existe el conductor C-9
+    at Reparto.lambda$main$0(Reparto.java:15)
+    at java.base/java.util.Optional.orElseThrow(Optional.java:403)
+    at Reparto.main(Reparto.java:15)
+```
+
+El error sale con un mensaje que dice qué faltó, en vez de un `NullPointerException` sin contexto.
 
 ### Tema 4: No pasar null: Objects.requireNonNull · Intermedio · 15 min
 
 #### Explicación
 
-Pasar `null` a un método o constructor crea un objeto incompleto que falla después, lejos de donde nació el problema. `Objects.requireNonNull(valor, "mensaje")` lanza el error en el mismo momento, con tu mensaje. En un record se pone en el **constructor compacto**: el bloque `Entrega { ... }` que se ejecuta antes de guardar los campos.
+En una notaría no te reciben un formulario con casillas obligatorias en blanco: te lo devuelven en la ventanilla, no un mes después. `Objects.requireNonNull(valor, "mensaje")` hace eso en Java: si el valor es `null`, lanza el error en ese mismo momento con tu mensaje. En un record se pone en el **constructor compacto**, el bloque `Entrega { ... }` que se ejecuta antes de guardar los campos.
+
+En Reparto, una entrega creada sin dirección no falla al crearse, sino después, al imprimir la guía, lejos del origen del problema.
+
+Se agrega `Objects.requireNonNull` al constructor compacto del record, para cada campo obligatorio.
 
 #### Ejemplos
 
@@ -86,18 +363,110 @@ cc04-no-pasar-null
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El otro campo
-paso: Crea la entrega con `new Entrega(null, "Calle 26 # 68-35")`.
-paso: Ejecuta `java Reparto.java`.
-paso: Sale `java.lang.NullPointerException: El pedido es obligatorio`, en la línea de `new Entrega`.
+**Ejemplo 1 · El null que falla lejos**
+
+Se crea una entrega sin dirección. Crearla funciona; el error aparece después, al usar la dirección.
+
+`Reparto.java`
+
+```java
+record Entrega(String pedido, String direccion) {}
+
+public class Reparto {
+    public static void main(String[] args) {
+        Entrega entrega = new Entrega("P-104", null);
+        System.out.println("Creada: " + entrega);
+        System.out.println(entrega.direccion().toUpperCase());
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Creada: Entrega[pedido=P-104, direccion=null]
+Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String.toUpperCase()" because the return value of "Entrega.direccion()" is null
+    at Reparto.main(Reparto.java:7)
+```
+
+La traza señala la línea 7, pero el problema nació en la línea 5.
+
+**Ejemplo 2 · Fallar al crear, con requireNonNull**
+
+El constructor compacto del record revisa cada campo antes de guardarlo.
+
+`Reparto.java`
+
+```java
+import java.util.Objects;
+
+record Entrega(String pedido, String direccion) {
+    Entrega {
+        Objects.requireNonNull(pedido, "El pedido es obligatorio");
+        Objects.requireNonNull(direccion, "La dirección es obligatoria");
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        Entrega entrega = new Entrega("P-104", null);
+        System.out.println("Creada: " + entrega);
+        System.out.println(entrega.direccion().toUpperCase());
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Exception in thread "main" java.lang.NullPointerException: La dirección es obligatoria
+    at java.base/java.util.Objects.requireNonNull(Objects.java:246)
+    at Entrega.<init>(Reparto.java:6)
+    at Reparto.main(Reparto.java:12)
+```
+
+Ahora la traza apunta al constructor (línea 6) y a la línea 12, donde se intentó crear la entrega. Y el mensaje es el tuyo.
+
+**Ejemplo 3 · Con datos completos**
+
+El mismo record; en `main` la entrega lleva dirección.
+
+`Reparto.java`
+
+```java
+import java.util.Objects;
+
+record Entrega(String pedido, String direccion) {
+    Entrega {
+        Objects.requireNonNull(pedido, "El pedido es obligatorio");
+        Objects.requireNonNull(direccion, "La dirección es obligatoria");
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        Entrega entrega = new Entrega("P-104", "Calle 26 # 68-35");
+        System.out.println("Creada: " + entrega);
+        System.out.println(entrega.direccion().toUpperCase());
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Creada: Entrega[pedido=P-104, direccion=Calle 26 # 68-35]
+CALLE 26 # 68-35
+```
+
+Una entrega que existe siempre está completa.
 
 ### Tema 5: try-with-resources · Intermedio · 15 min
 
 #### Explicación
 
-Un **recurso** es algo que se abre y se debe cerrar: un archivo, una conexión a la base de datos. Si ocurre un error antes de `close()`, queda abierto. **try-with-resources** (`try (Recurso r = ...) { }`) cierra solo, al salir del bloque, haya error o no. Sirve con cualquier clase que implemente la interfaz `AutoCloseable`.
+Algunas puertas se cierran solas al pasar: no importa si sales con prisa o tropiezas, quedan cerradas. Un **recurso** es algo que se abre y se debe cerrar, como un archivo o una conexión a la base de datos. **try-with-resources** (`try (Recurso r = ...) { }`) lo cierra solo al salir del bloque, haya error o no. Sirve con cualquier clase que implemente `AutoCloseable`.
+
+En Reparto, si el registro de una ruta se abre y falla una anotación antes de `close()`, el registro queda abierto y lo que se escribió puede perderse.
+
+Primero ves el recurso que queda abierto. Después lo abres dentro de los paréntesis del `try` y compruebas que se cierra aunque haya error.
 
 #### Ejemplos
 
@@ -107,21 +476,108 @@ cc04-try-with-resources
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Escribir un archivo de verdad
-paso: Importa `java.io.BufferedWriter`, `java.io.IOException`, `java.nio.file.Files` y `java.nio.file.Path`.
-paso: Agrega `throws IOException` a `main`.
-paso: Escribe `Path archivo = Path.of("entregas.txt");`.
-paso: Abre el escritor en el try: `try (BufferedWriter escritor = Files.newBufferedWriter(archivo)) { escritor.write("P-104 entregado"); }`.
-paso: Después del bloque, escribe `System.out.println(Files.readString(archivo));`.
-paso: Ejecuta `java Reparto.java`. Sale `P-104 entregado`, y el archivo `entregas.txt` quedó cerrado y guardado.
+**Ejemplo 1 · El recurso que queda abierto**
+
+`RegistroDeRuta` imprime cuándo se abre y cuándo se cierra. La segunda anotación está vacía y lanza una excepción antes de `close()`.
+
+`Reparto.java`
+
+```java
+class RegistroDeRuta implements AutoCloseable {
+    RegistroDeRuta() {
+        System.out.println("Registro abierto");
+    }
+
+    void anotar(String texto) {
+        if (texto.isBlank()) {
+            throw new IllegalArgumentException("Anotación vacía");
+        }
+        System.out.println("Anotado: " + texto);
+    }
+
+    @Override
+    public void close() {
+        System.out.println("Registro cerrado");
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        RegistroDeRuta registro = new RegistroDeRuta();
+        registro.anotar("Salida de bodega");
+        registro.anotar("");
+        registro.close();
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Registro abierto
+Anotado: Salida de bodega
+Exception in thread "main" java.lang.IllegalArgumentException: Anotación vacía
+    at RegistroDeRuta.anotar(Reparto.java:8)
+    at Reparto.main(Reparto.java:23)
+```
+
+Nunca salió «Registro cerrado»: la excepción saltó la línea 24.
+
+**Ejemplo 2 · try-with-resources**
+
+La clase `RegistroDeRuta` queda igual. En `main`, el registro se abre dentro de los paréntesis del `try`.
+
+`Reparto.java`
+
+```java
+class RegistroDeRuta implements AutoCloseable {
+    RegistroDeRuta() {
+        System.out.println("Registro abierto");
+    }
+
+    void anotar(String texto) {
+        if (texto.isBlank()) {
+            throw new IllegalArgumentException("Anotación vacía");
+        }
+        System.out.println("Anotado: " + texto);
+    }
+
+    @Override
+    public void close() {
+        System.out.println("Registro cerrado");
+    }
+}
+
+public class Reparto {
+    public static void main(String[] args) {
+        try (RegistroDeRuta registro = new RegistroDeRuta()) {
+            registro.anotar("Salida de bodega");
+            registro.anotar("");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Registro abierto
+Anotado: Salida de bodega
+Registro cerrado
+Error: Anotación vacía
+```
+
+Fíjate en el orden: primero «Registro cerrado» y después «Error». Java cierra el recurso antes de entrar al `catch`.
 
 ### Tema 6: Mensajes de error útiles · Básico · 10 min
 
 #### Explicación
 
-Un **mensaje de error útil** responde tres cosas: qué se intentó, con qué datos y por qué no se pudo. «Error» no responde ninguna. Cuando atrapas un error técnico (como `NumberFormatException`) para lanzar uno con contexto, pasa el original como **causa** (el último argumento del constructor): la traza muestra los dos, unidos por `Caused by`.
+«Su trámite no se pudo hacer» no ayuda; «falta la firma en la página 2 del formulario 104» sí. Un **mensaje de error útil** responde tres cosas: qué se intentó, con qué datos y por qué no se pudo. Cuando atrapas un error técnico para lanzar uno con contexto, pasas el original como **causa** (el último argumento del constructor).
+
+En Reparto, `IllegalStateException: Error` obliga a abrir el código y buscar qué pedido y qué conductor fallaron.
+
+Se arma el mensaje con `formatted` y los datos del caso. Si envuelves otra excepción, la pasas como causa y la traza muestra las dos, unidas por `Caused by`.
 
 #### Ejemplos
 
@@ -131,18 +587,113 @@ cc04-mensajes
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Revisar un mensaje
-paso: Lee el mensaje `No se puede asignar P-104 a C-7: ya tiene 12 entregas (máximo 12)`.
-paso: Qué se intentó: asignar. Con qué datos: P-104 y C-7.
-paso: Por qué no se pudo: ya tiene 12 entregas y el máximo es 12. Quien lo lee no necesita abrir el código.
+**Ejemplo 1 · Antes: «Error»**
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static final int MAXIMO_DE_ENTREGAS = 12;
+
+    static void asignar(String pedido, String conductor, int entregasDelConductor) {
+        if (entregasDelConductor >= MAXIMO_DE_ENTREGAS) {
+            throw new IllegalStateException("Error");
+        }
+        System.out.println(pedido + " asignado a " + conductor);
+    }
+
+    public static void main(String[] args) {
+        asignar("P-104", "C-7", 12);
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Exception in thread "main" java.lang.IllegalStateException: Error
+    at Reparto.asignar(Reparto.java:6)
+    at Reparto.main(Reparto.java:12)
+```
+
+¿Qué pedido? ¿Qué conductor? ¿Por qué? Hay que abrir el código.
+
+**Ejemplo 2 · Después: qué, con qué datos y por qué**
+
+Solo cambia la línea 6: el mensaje se arma con `formatted`, que reemplaza cada `%s` y `%d` por los datos, en orden.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static final int MAXIMO_DE_ENTREGAS = 12;
+
+    static void asignar(String pedido, String conductor, int entregasDelConductor) {
+        if (entregasDelConductor >= MAXIMO_DE_ENTREGAS) {
+            throw new IllegalStateException("No se puede asignar %s a %s: ya tiene %d entregas (máximo %d)"
+                    .formatted(pedido, conductor, entregasDelConductor, MAXIMO_DE_ENTREGAS));
+        }
+        System.out.println(pedido + " asignado a " + conductor);
+    }
+
+    public static void main(String[] args) {
+        asignar("P-104", "C-7", 12);
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Exception in thread "main" java.lang.IllegalStateException: No se puede asignar P-104 a C-7: ya tiene 12 entregas (máximo 12)
+    at Reparto.asignar(Reparto.java:7)
+    at Reparto.main(Reparto.java:13)
+```
+
+**Ejemplo 3 · Envolver un error técnico con su causa**
+
+`Long.parseLong("tres")` lanza `NumberFormatException`, que no dice de qué pedido viene. Se atrapa y se lanza otra con contexto, pasando `e` como causa.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long leerKilos(String pedido, String texto) {
+        try {
+            return Long.parseLong(texto);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("El peso del pedido " + pedido + " no es un número: " + texto, e);
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(leerKilos("P-104", "tres"));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Exception in thread "main" java.lang.IllegalArgumentException: El peso del pedido P-104 no es un número: tres
+    at Reparto.leerKilos(Reparto.java:6)
+    at Reparto.main(Reparto.java:11)
+Caused by: java.lang.NumberFormatException: For input string: "tres"
+    at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+    at java.base/java.lang.Long.parseLong(Long.java:594)
+    at java.base/java.lang.Long.parseLong(Long.java:698)
+    at Reparto.leerKilos(Reparto.java:4)
+    at Reparto.main(Reparto.java:11)
+```
+
+La traza muestra primero tu mensaje y, después de `Caused by`, el error original de Java.
 
 ### Tema 7: El error más común: el catch vacío · Básico · 10 min
 
 #### Explicación
 
-Un **catch vacío** atrapa la excepción y no hace nada: el error desaparece y el programa sigue con datos equivocados. `e.printStackTrace()` solo muestra el error, pero tampoco lo maneja. Atrapa una excepción solo si sabes qué hacer con ella; si no, déjala subir o vuelve a lanzarla con contexto.
+Es como tapar con cinta el bombillo del tablero que dice «poco aceite»: la alarma desaparece, el problema sigue. Un **catch vacío** atrapa la excepción y no hace nada: el error desaparece y el programa sigue con datos equivocados.
+
+En Reparto, si leer el peso «3,5» falla y el `catch` vacío devuelve 0, el envío se cobra como si no pesara nada y nadie se entera.
+
+Primero ves el cobro equivocado. Después el arreglo: atrapar solo si sabes qué hacer; si no, lanzar una excepción con contexto que detenga el cobro.
 
 #### Ejemplos
 
@@ -152,9 +703,70 @@ cc04-catch-vacio
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Buscar catch vacíos
-paso: En tu editor, busca en toda la carpeta (Ctrl+Shift+F) el texto `catch (`.
-paso: Abre cada resultado y mira si el bloque está vacío o solo tiene `printStackTrace`.
-paso: Decide en cada uno: manejar el error de verdad, o lanzar una excepción con contexto.
+**Ejemplo 1 · El error: un catch vacío**
+
+`leerKilos` recibe «3,5» (con coma), que no es un número entero. El `catch` no hace nada y el método devuelve 0.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long leerKilos(String texto) {
+        try {
+            return Long.parseLong(texto);
+        } catch (NumberFormatException e) {
+        }
+        return 0;
+    }
+
+    public static void main(String[] args) {
+        long kilos = leerKilos("3,5");
+        System.out.println("Tarifa: " + (5000 + kilos * 1200));
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Tarifa: 5000
+```
+
+Se cobraron 5000 pesos, como si el paquete no pesara nada, y no apareció ningún error.
+
+**Ejemplo 2 · El arreglo: lanzar con contexto**
+
+El `catch` lanza una excepción con un mensaje claro y la causa. El cobro equivocado nunca ocurre.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long leerKilos(String texto) {
+        try {
+            return Long.parseLong(texto);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("El peso «" + texto + "» no es un número entero de kilos", e);
+        }
+    }
+
+    public static void main(String[] args) {
+        long kilos = leerKilos("3,5");
+        System.out.println("Tarifa: " + (5000 + kilos * 1200));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Exception in thread "main" java.lang.IllegalArgumentException: El peso «3,5» no es un número entero de kilos
+    at Reparto.leerKilos(Reparto.java:6)
+    at Reparto.main(Reparto.java:11)
+Caused by: java.lang.NumberFormatException: For input string: "3,5"
+    at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+    at java.base/java.lang.Long.parseLong(Long.java:594)
+    at java.base/java.lang.Long.parseLong(Long.java:698)
+    at Reparto.leerKilos(Reparto.java:4)
+    at Reparto.main(Reparto.java:11)
+```
+
+La línea «Tarifa» ya no sale. Para encontrar `catch` vacíos en tu proyecto, busca `catch (` en toda la carpeta (Ctrl+Shift+F) y revisa cada uno.

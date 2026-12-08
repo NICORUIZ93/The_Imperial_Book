@@ -30,7 +30,7 @@ import { A27_CARPETAS, A27_CIRCULAR, A27_LOAD_CHILDREN, A27_PATHS, A27_QUE_VA, A
 import { A26_ACCIONES, A26_CUANDO_NGRX, A26_EFFECTS, A26_MUTAR, A26_PROBLEMA, A26_REDUCER, A26_SERVICIO, A26_SIGNAL_STORE, A26_STORE } from './codigo-vivo/angular-a26';
 import { A25_BUDGETS, A25_BUDGET_ERROR, A25_ENVIRONMENTS, A25_GITHUB_ACTIONS, A25_INITIAL_LAZY, A25_NG_BUILD } from './codigo-vivo/angular-a25';
 import { A24_CERRAR_401, A24_GUARD, A24_INTERCEPTOR, A24_JWT, A24_LOGIN, A24_SESION, A24_SIN_INTERCEPTOR } from './codigo-vivo/angular-a24';
-import { A23_E2E, A23_ESPERAR, A23_GETBYROLE, A23_PLAYWRIGHT, A23_SELECTOR_FRAGIL } from './codigo-vivo/angular-a23';
+import { A23_E2E, A23_ESPERAR, A23_GETBYROLE, A23_PLAYWRIGHT, A23_SELECTOR_FRAGIL, A23_CYPRESS } from './codigo-vivo/angular-a23';
 import { A22_DESCRIBE, A22_FIXTURE, A22_HTTP, A22_HTTP_RESOURCE, A22_SIGNALS, A22_SIN_WHENSTABLE, A22_TESTBED, A22_TESTING_LIBRARY, A22_VITEST } from './codigo-vivo/angular-a22';
 import { A21_ENVIAR, A21_ESTADO, A21_FORM, A21_FORMFIELD, A21_REGLAS, A21_SCHEMA, A21_SIN_FORMFIELD, A21_VALIDATE, A21_VALIDATE_ASYNC } from './codigo-vivo/angular-a21';
 import { A20_ERRORES, A20_FORMARRAY, A20_FORMBUILDER, A20_FORMCONTROL, A20_FORMGROUP, A20_SIN_REACTIVE, A20_VALIDADOR_PROPIO, A20_VALIDATORS } from './codigo-vivo/angular-a20';
@@ -46,8 +46,8 @@ import { A11_AFTER_RENDER_EFFECT, A11_AS_READONLY, A11_LINKED, A11_RESOURCE, A11
 import { A10_COMPUTED, A10_EFFECT, A10_EFFECT_MAL, A10_LEER, A10_MUTAR, A10_SET, A10_SIGNAL, A10_UPDATE } from './codigo-vivo/angular-a10';
 import { A09_AFTER_RENDER, A09_DEFER, A09_DEFER_DISPARADORES, A09_DEFER_LOADING, A09_DEFER_SIN_PLACEHOLDER, A09_DESTROYREF, A09_NGONDESTROY, A09_NGONINIT } from './codigo-vivo/angular-a09';
 import { A08_INPUT, A08_INPUT_FALTA, A08_INPUT_REQUIRED, A08_MODEL, A08_NG_CONTENT, A08_NG_CONTENT_SELECT, A08_OUTPUT, A08_VIEWCHILD } from './codigo-vivo/angular-a08';
-import { A07_ELSE_IF, A07_EMPTY, A07_FOR, A07_INDEX } from './codigo-vivo/angular-a07';
-import { A06_ATRIBUTO, A06_INTERPOLACION, A06_LET, A06_PIPES, A06_TWO_WAY } from './codigo-vivo/angular-a06';
+import { A07_ELSE_IF, A07_EMPTY, A07_FOR, A07_INDEX, A07_IF, A07_SWITCH, A07_SIN_TRACK } from './codigo-vivo/angular-a07';
+import { A06_ATRIBUTO, A06_INTERPOLACION, A06_LET, A06_PIPES, A06_TWO_WAY, A06_EVENTO, A06_PROPIEDAD, A06_CLASE, A06_ESTILO, A06_CAMPO, A06_PROPIEDAD_MAL } from './codigo-vivo/angular-a06';
 import { A05_FLEXBOX, A05_FLEX_ALINEAR, A05_GRID, A05_HOST_INLINE, A05_MEDIA, A05_MODELO_CAJA, A05_UNIDADES, A05_VARIABLES } from './codigo-vivo/angular-a05';
 import { A04_COMPONENT, A04_ENCAPSULACION, A04_HOST, A04_IMPORTS, A04_NG8001, A04_SELECTOR, A04_STYLES, A04_TEMPLATE } from './codigo-vivo/angular-a04';
 import { NG_ARRANQUE, NG_ESTRUCTURA, NG_GENERATE, NG_NEW_PREGUNTAS, NG_NODE, NG_STANDALONE } from './codigo-vivo/angular-fundamentos';
@@ -181,10 +181,19 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'a06-two-way': { title: ANIMATION_TITLES['a06-two-way'], component: CodigoVivoComponent, inputs: { config: A06_TWO_WAY } },
   'a06-pipes': { title: ANIMATION_TITLES['a06-pipes'], component: CodigoVivoComponent, inputs: { config: A06_PIPES } },
   'a06-let': { title: ANIMATION_TITLES['a06-let'], component: CodigoVivoComponent, inputs: { config: A06_LET } },
+  'a06-evento': { title: ANIMATION_TITLES['a06-evento'], component: CodigoVivoComponent, inputs: { config: A06_EVENTO } },
+  'a06-propiedad': { title: ANIMATION_TITLES['a06-propiedad'], component: CodigoVivoComponent, inputs: { config: A06_PROPIEDAD } },
+  'a06-clase': { title: ANIMATION_TITLES['a06-clase'], component: CodigoVivoComponent, inputs: { config: A06_CLASE } },
+  'a06-estilo': { title: ANIMATION_TITLES['a06-estilo'], component: CodigoVivoComponent, inputs: { config: A06_ESTILO } },
+  'a06-campo': { title: ANIMATION_TITLES['a06-campo'], component: CodigoVivoComponent, inputs: { config: A06_CAMPO } },
+  'a06-propiedad-mal': { title: ANIMATION_TITLES['a06-propiedad-mal'], component: CodigoVivoComponent, inputs: { config: A06_PROPIEDAD_MAL } },
   'a07-else-if': { title: ANIMATION_TITLES['a07-else-if'], component: CodigoVivoComponent, inputs: { config: A07_ELSE_IF } },
   'a07-for': { title: ANIMATION_TITLES['a07-for'], component: CodigoVivoComponent, inputs: { config: A07_FOR } },
   'a07-index': { title: ANIMATION_TITLES['a07-index'], component: CodigoVivoComponent, inputs: { config: A07_INDEX } },
   'a07-empty': { title: ANIMATION_TITLES['a07-empty'], component: CodigoVivoComponent, inputs: { config: A07_EMPTY } },
+  'a07-if': { title: ANIMATION_TITLES['a07-if'], component: CodigoVivoComponent, inputs: { config: A07_IF } },
+  'a07-switch': { title: ANIMATION_TITLES['a07-switch'], component: CodigoVivoComponent, inputs: { config: A07_SWITCH } },
+  'a07-sin-track': { title: ANIMATION_TITLES['a07-sin-track'], component: CodigoVivoComponent, inputs: { config: A07_SIN_TRACK } },
   'a08-input': { title: ANIMATION_TITLES['a08-input'], component: CodigoVivoComponent, inputs: { config: A08_INPUT } },
   'a08-input-required': { title: ANIMATION_TITLES['a08-input-required'], component: CodigoVivoComponent, inputs: { config: A08_INPUT_REQUIRED } },
   'a08-output': { title: ANIMATION_TITLES['a08-output'], component: CodigoVivoComponent, inputs: { config: A08_OUTPUT } },
@@ -310,6 +319,7 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'a23-getbyrole': { title: ANIMATION_TITLES['a23-getbyrole'], component: CodigoVivoComponent, inputs: { config: A23_GETBYROLE } },
   'a23-esperar': { title: ANIMATION_TITLES['a23-esperar'], component: CodigoVivoComponent, inputs: { config: A23_ESPERAR } },
   'a23-selector-fragil': { title: ANIMATION_TITLES['a23-selector-fragil'], component: CodigoVivoComponent, inputs: { config: A23_SELECTOR_FRAGIL } },
+  'a23-cypress': { title: ANIMATION_TITLES['a23-cypress'], component: CodigoVivoComponent, inputs: { config: A23_CYPRESS } },
   'a24-jwt': { title: ANIMATION_TITLES['a24-jwt'], component: CodigoVivoComponent, inputs: { config: A24_JWT } },
   'a24-login': { title: ANIMATION_TITLES['a24-login'], component: CodigoVivoComponent, inputs: { config: A24_LOGIN } },
   'a24-sesion': { title: ANIMATION_TITLES['a24-sesion'], component: CodigoVivoComponent, inputs: { config: A24_SESION } },

@@ -4,7 +4,10 @@ import { CONSOLA, LiveCodeConfig, LiveFile, TERMINAL } from './codigo-vivo-model
 // {{ }} con cuentas y ternario, [attr.colspan] (y el error NG8002 con [colspan]),
 // [(ngModel)] con un signal y FormsModule (y NG5002 con nombre()), los pipes uppercase y
 // currency con y sin es-CO (US$/COP2,500.00 → $ 2.500,00 → $ 2.500), el error NG0701 al
-// olvidar registerLocaleData, y @let.
+// olvidar registerLocaleData, y @let. Revisado el 8 dic 2026 (ejemplos más claros): (click) con
+// update, [disabled] que sigue al stock, [class.agotado], [style.color] y [style.font-size.px],
+// #campo con (input) y el error NG8002 con [disable] (reemplazan a ng-evento, ng-propiedad,
+// ng-clase, ng-estilo, ng-campo y ng-propiedad-mal en el capítulo 6).
 
 const f = (name: string, ...lines: string[]): LiveFile => ({ name, code: lines.join('\n') });
 
@@ -66,46 +69,54 @@ export const A06_INTERPOLACION: LiveCodeConfig = {
 };
 
 // ---------- Attribute binding ----------
-const TABLA = (enlace: string) => html(
-  '<table>',
+const TABLA = (celda: string) => html(
+  '<table border="1">',
   '  <tr><td>Pan de bono</td><td>2500</td></tr>',
-  `  <tr><td ${enlace}="columnas()">Total: 2500</td></tr>`,
+  `  <tr>${celda}Total: 2500</td></tr>`,
   '</table>',
 );
 const COLUMNAS = app({ core: ['signal'], body: ['  columnas = signal(2);'] });
+const SIN_DATO = app({ body: [] });
 const NG8002 = "NG8002: Can't bind to 'colspan' since it isn't a known property of 'td'";
-const tabla = (colspan: string) => `<table class="cv-tabla"><tr><td>Pan de bono</td><td>2500</td></tr><tr><td colspan="${colspan}">Total: 2500</td></tr></table>`;
+const tabla = (colspan: string) => `<table class="cv-tabla" border="1"><tr><td>Pan de bono</td><td>2500</td></tr><tr><td colspan="${colspan}">Total: 2500</td></tr></table>`;
 
 export const A06_ATRIBUTO: LiveCodeConfig = {
   title: 'Attribute binding: [attr.nombre] para lo que no es propiedad',
   steps: [
     {
-      caption: 'La celda del total debe ocupar dos columnas. Con [colspan] la página no se construye.',
-      files: [COLUMNAS, TABLA('[colspan]')],
-      active: 'app.html',
-      highlight: [2],
-      previewError: NG8002,
-    },
-    {
-      caption: 'El elemento td no tiene una propiedad colspan (en JavaScript se llama colSpan); colspan es un atributo del HTML.',
-      files: [f(TERMINAL,
-        "✘ [ERROR] NG8002: Can't bind to 'colspan' since it isn't a known property of 'td'. Find more at https://next.angular.dev/errors/NG8002",
-        '      3 │   <tr><td [colspan]="columnas()">Total: 2500</td></tr>',
-      ), COLUMNAS, TABLA('[colspan]')],
-      active: TERMINAL,
-      highlight: [0],
-      previewError: NG8002,
-    },
-    {
-      caption: 'Con [attr.colspan] Angular escribe el atributo colspan="2" en el HTML. Ahora sí.',
-      files: [COLUMNAS, TABLA('[attr.colspan]')],
+      caption: 'Una tabla con colspan="2" escrito a mano: la celda del total ocupa las dos columnas.',
+      files: [SIN_DATO, TABLA('<td colspan="2">')],
       active: 'app.html',
       highlight: [2],
       preview: tabla('2'),
     },
     {
-      caption: 'Tu turno: cambia columnas a 1 y luego a 2.',
-      files: [COLUMNAS, TABLA('[attr.colspan]')],
+      caption: 'Ahora el 2 sale de un signal, columnas, con [colspan]="columnas()". La página ya no se construye.',
+      files: [COLUMNAS, TABLA('<td [colspan]="columnas()">')],
+      active: 'app.html',
+      highlight: [2],
+      previewError: NG8002,
+    },
+    {
+      caption: 'La terminal explica: td no tiene una propiedad colspan (en JavaScript se llama colSpan). colspan es un atributo del HTML.',
+      files: [f(TERMINAL,
+        "✘ [ERROR] NG8002: Can't bind to 'colspan' since it isn't a known property of 'td'. Find more at https://next.angular.dev/errors/NG8002",
+        '      3 │   <tr><td [colspan]="columnas()">Total: 2500</td></tr>',
+      ), COLUMNAS, TABLA('<td [colspan]="columnas()">')],
+      active: TERMINAL,
+      highlight: [0],
+      previewError: NG8002,
+    },
+    {
+      caption: 'Línea 3: [attr.colspan]. Angular escribe el atributo colspan="2" y la tabla vuelve.',
+      files: [COLUMNAS, TABLA('<td [attr.colspan]="columnas()">')],
+      active: 'app.html',
+      highlight: [2],
+      preview: tabla('2'),
+    },
+    {
+      caption: 'Tu turno: cambia columnas a 1. La celda del total ocupa una sola columna.',
+      files: [COLUMNAS, TABLA('<td [attr.colspan]="columnas()">')],
       active: 'app.ts',
       highlight: [9],
       preview: tabla('%valor%'),
@@ -266,6 +277,220 @@ export const A06_LET: LiveCodeConfig = {
       preview: LET_PREVIEW + '%controles%',
       start: 1,
       controls: [{ kind: 'boton', text: 'Agregar', op: 'sumar', max: 9 }],
+    },
+  ],
+};
+
+// ---------- Event binding ----------
+const CANTIDAD = app({ core: ['signal'], body: ['  cantidad = signal(0);'] });
+const CANTIDAD_METODO = app({ core: ['signal'], body: ['  cantidad = signal(0);', '', '  agregar() {', '    this.cantidad.update(n => n + 1);', '  }'] });
+const PANES = '<p>Panes: {{ cantidad() }}</p>';
+const AGREGAR = [{ kind: 'boton' as const, text: 'Agregar pan', op: 'sumar' as const }];
+
+export const A06_EVENTO: LiveCodeConfig = {
+  title: 'Event binding: (click) ejecuta código al tocar',
+  steps: [
+    {
+      caption: 'Un signal guarda la cantidad: signal(0). En el HTML se lee con paréntesis y la página dice «Panes: 0».',
+      files: [CANTIDAD, html(PANES)],
+      active: 'app.ts',
+      highlight: [9],
+      preview: '<p>Panes: 0</p>',
+    },
+    {
+      caption: 'Línea 2: un botón con (click). Lo de las comillas se ejecuta en cada toque: update suma 1 al valor actual.',
+      files: [CANTIDAD, html(PANES, '<button (click)="cantidad.update(n => n + 1)">Agregar pan</button>')],
+      active: 'app.html',
+      preview: '<p>Panes: 0</p><span class="cv-btn-falso">Agregar pan</span>',
+    },
+    {
+      caption: 'Tu turno: toca «Agregar pan». Cada toque suma 1 y el párrafo cambia solo.',
+      files: [CANTIDAD, html(PANES, '<button (click)="cantidad.update(n => n + 1)">Agregar pan</button>')],
+      active: 'app.html',
+      highlight: [1],
+      preview: '<p>Panes: %n%</p>%controles%',
+      controls: AGREGAR,
+    },
+    {
+      caption: 'Líneas 12 a 14: el código del clic pasa a un método, agregar(). El botón ahora dice (click)="agregar()" y hace lo mismo.',
+      files: [CANTIDAD_METODO, html(PANES, '<button (click)="agregar()">Agregar pan</button>')],
+      active: 'app.ts',
+      highlight: [11, 12, 13],
+      preview: '<p>Panes: %n%</p>%controles%',
+      controls: AGREGAR,
+    },
+  ],
+};
+
+// ---------- Property binding ----------
+const STOCK3 = app({ core: ['signal'], body: ['  stock = signal(3);'] });
+const QUEDAN = '<p>Quedan: {{ stock() }}</p>';
+
+export const A06_PROPIEDAD: LiveCodeConfig = {
+  title: 'Property binding: [disabled] sigue a un dato',
+  steps: [
+    {
+      caption: 'Quedan 3 panes y cada toque de «Comprar» resta 1. Tu turno: tócalo cuatro veces. Pasa de 0 a -1: vendiste un pan que no existe.',
+      files: [STOCK3, html(QUEDAN, '<button (click)="stock.update(n => n - 1)">Comprar</button>')],
+      active: 'app.html',
+      highlight: [1],
+      preview: '<p>Quedan: %n%</p>%controles%',
+      start: 3,
+      controls: [{ kind: 'boton', text: 'Comprar', op: 'restar', min: -9 }],
+    },
+    {
+      caption: 'Línea 2: se agrega [disabled]="stock() === 0". Tu turno: compra hasta 0. Ahí el botón se apaga solo.',
+      files: [STOCK3, html(QUEDAN, '<button [disabled]="stock() === 0" (click)="stock.update(n => n - 1)">Comprar</button>')],
+      active: 'app.html',
+      preview: '<p>Quedan: %n%</p>%controles%',
+      start: 3,
+      controls: [{ kind: 'boton', text: 'Comprar', op: 'restar', desactivarEnCero: true }],
+    },
+    {
+      caption: 'Línea 3: «Llegó el pan» pone el stock en 10. Tu turno: vende todo y luego toca «Llegó el pan»: «Comprar» se enciende otra vez.',
+      files: [STOCK3, html(QUEDAN, '<button [disabled]="stock() === 0" (click)="stock.update(n => n - 1)">Comprar</button>', '<button (click)="stock.set(10)">Llegó el pan</button>')],
+      active: 'app.html',
+      preview: '<p>Quedan: %n%</p>%controles%',
+      start: 3,
+      controls: [{ kind: 'boton', text: 'Comprar', op: 'restar', desactivarEnCero: true }, { kind: 'boton', text: 'Llegó el pan', op: 'poner', valor: 10 }],
+    },
+  ],
+};
+
+// ---------- Class binding ----------
+const STOCK0 = app({ core: ['signal'], body: ['  stock = signal(0);'] });
+const CSS_AGOTADO = f('app.css', '.agotado {', '  color: gray;', '}');
+const P_CLASE = '<p [class.agotado]="stock() === 0">Pan de bono</p>';
+const LLEGO_VENDER = [{ kind: 'boton' as const, text: 'Llegó el pan', op: 'poner' as const, valor: 10 }, { kind: 'boton' as const, text: 'Vender todo', op: 'poner' as const, valor: 0 }];
+
+export const A06_CLASE: LiveCodeConfig = {
+  title: 'Class binding: [class.nombre] pone o quita una clase',
+  steps: [
+    {
+      caption: 'En app.css, una clase agotado que pone el texto gris. El párrafo todavía no la usa: se ve normal.',
+      files: [STOCK0, html('<p>Pan de bono</p>'), CSS_AGOTADO],
+      active: 'app.css',
+      highlight: [0, 1, 2],
+      preview: '<p>Pan de bono</p>',
+    },
+    {
+      caption: 'Línea 1: [class.agotado]="stock() === 0". Como stock es 0, el párrafo recibe la clase y sale gris.',
+      files: [STOCK0, html(P_CLASE), CSS_AGOTADO],
+      active: 'app.html',
+      preview: '<p class="cv-apagado">Pan de bono</p>',
+    },
+    {
+      caption: 'Líneas 2 y 3: dos botones cambian el stock. Tu turno: toca «Llegó el pan» (se quita la clase) y «Vender todo» (vuelve).',
+      files: [STOCK0, html(P_CLASE, '<button (click)="stock.set(10)">Llegó el pan</button>', '<button (click)="stock.set(0)">Vender todo</button>'), CSS_AGOTADO],
+      active: 'app.html',
+      preview: '<p class="%n===0?cv-apagado%">Pan de bono</p>%controles%',
+      controls: LLEGO_VENDER,
+    },
+  ],
+};
+
+// ---------- Style binding ----------
+const COLOR = "<p [style.color]=\"stock() === 0 ? 'gray' : 'green'\">Mantecada</p>";
+const TAMANO = app({ core: ['signal'], body: ['  stock = signal(0);', '  tamano = signal(16);'] });
+
+export const A06_ESTILO: LiveCodeConfig = {
+  title: 'Style binding: [style.propiedad] pone un estilo con un dato',
+  steps: [
+    {
+      caption: "Línea 1: [style.color]. Con stock en 0, la expresión da 'gray' y Angular escribe style=\"color: gray\".",
+      files: [STOCK0, html(COLOR)],
+      active: 'app.html',
+      highlight: [0],
+      preview: '<p class="cv-apagado">Mantecada</p>',
+    },
+    {
+      caption: "Líneas 2 y 3: dos botones. Tu turno: toca «Llegó el pan»; la expresión da 'green' y el texto cambia de color.",
+      files: [STOCK0, html(COLOR, '<button (click)="stock.set(10)">Llegó el pan</button>', '<button (click)="stock.set(0)">Vender todo</button>')],
+      active: 'app.html',
+      preview: '<p class="%n===0?cv-apagado% %n!==0?cv-on%">Mantecada</p>%controles%',
+      controls: LLEGO_VENDER,
+    },
+    {
+      caption: 'Si el estilo lleva unidad, va al final: [style.font-size.px]="tamano()". tamano empieza en 16. Tu turno: A+ suma 4 px y A- resta 4.',
+      files: [TAMANO, html('<p [style.font-size.px]="tamano()">Mantecada</p>', '<button (click)="tamano.update(n => n + 4)">A+</button>', '<button (click)="tamano.update(n => n - 4)">A-</button>')],
+      active: 'app.html',
+      preview: '<p class="cv-fs-%n%">Mantecada</p>%controles%',
+      start: 16,
+      controls: [{ kind: 'boton', text: 'A+', op: 'sumar', paso: 4, max: 32 }, { kind: 'boton', text: 'A-', op: 'restar', paso: 4, min: 12 }],
+    },
+  ],
+};
+
+// ---------- Variables de plantilla ----------
+const CLIENTE = app({ core: ['signal'], body: ["  cliente = signal('');"] });
+const PEDIDO = '<p>Pedido a nombre de: {{ cliente() }}</p>';
+const CAMPO = [{ kind: 'campo' as const, label: 'Nombre del cliente', placeholder: 'Escribe un nombre' }];
+
+export const A06_CAMPO: LiveCodeConfig = {
+  title: 'Variables de plantilla: #campo le pone nombre a un elemento',
+  steps: [
+    {
+      caption: 'Un campo y un párrafo. Nada los une: si escribes, el párrafo no cambia.',
+      files: [CLIENTE, html('<input />', PEDIDO)],
+      active: 'app.html',
+      highlight: [0, 1],
+      preview: '%controles%<p>Pedido a nombre de: </p>',
+      controls: CAMPO,
+    },
+    {
+      caption: 'Línea 1: #campo le pone nombre al input, y (input) guarda campo.value en el signal con cada letra.',
+      files: [CLIENTE, html('<input #campo (input)="cliente.set(campo.value)" />', PEDIDO)],
+      active: 'app.html',
+      preview: '%controles%<p>Pedido a nombre de: %valor%</p>',
+      controls: CAMPO,
+    },
+    {
+      caption: 'Tu turno: escribe un nombre en el campo. El párrafo lo repite letra por letra.',
+      files: [CLIENTE, html('<input #campo (input)="cliente.set(campo.value)" />', PEDIDO)],
+      active: 'app.html',
+      highlight: [0, 1],
+      preview: '%controles%<p>Pedido a nombre de: %valor%</p>',
+      controls: [{ kind: 'campo', label: 'Tu nombre', placeholder: 'Escribe aquí' }],
+    },
+  ],
+};
+
+// ---------- El error más común ----------
+const NG8002_DISABLE = "NG8002: Can't bind to 'disable' since it isn't a known property of 'button'";
+const COMPRAR_BIEN = html('<p>Quedan: {{ stock() }}</p>', '<button [disabled]="stock() === 0">Comprar</button>');
+const COMPRAR_MAL = html('<p>Quedan: {{ stock() }}</p>', '<button [disable]="stock() === 0">Comprar</button>');
+
+export const A06_PROPIEDAD_MAL: LiveCodeConfig = {
+  title: 'El error de escribir mal la propiedad',
+  steps: [
+    {
+      caption: 'Así funciona: [disabled] apaga «Comprar» porque quedan 0 panes.',
+      files: [STOCK0, COMPRAR_BIEN],
+      active: 'app.html',
+      highlight: [1],
+      preview: '<p>Quedan: 0</p><span class="cv-btn-falso cv-apagado">Comprar</span>',
+    },
+    {
+      caption: 'Línea 2: se borró la «d» final, [disable]. La página deja de construirse.',
+      files: [STOCK0, COMPRAR_MAL],
+      active: 'app.html',
+      previewError: NG8002_DISABLE,
+    },
+    {
+      caption: 'La terminal nombra la propiedad (disable), el elemento (button) y la línea.',
+      files: [f(TERMINAL,
+        `✘ [ERROR] ${NG8002_DISABLE}. Find more at https://next.angular.dev/errors/NG8002`,
+        '      2 │ <button [disable]="stock() === 0">Comprar</button>',
+      ), STOCK0, COMPRAR_MAL],
+      active: TERMINAL,
+      highlight: [0],
+      previewError: NG8002_DISABLE,
+    },
+    {
+      caption: 'Línea 2: vuelve [disabled], con «d». La página se construye otra vez.',
+      files: [STOCK0, COMPRAR_BIEN],
+      active: 'app.html',
+      preview: '<p>Quedan: 0</p><span class="cv-btn-falso cv-apagado">Comprar</span>',
     },
   ],
 };

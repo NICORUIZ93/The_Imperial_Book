@@ -2,9 +2,9 @@
 
 **Objetivo:** escribir el JavaScript que usa Angular todos los días: `let` y `const`, template literals, funciones flecha, métodos de arreglos, destructuring, spread y rest, `?.` y `??`, módulos ESM y `async`/`await`.
 
-**Fuente:** especificación ECMAScript y documentación de MDN. Cada ejemplo se ejecutó con Node.js 22; la terminal muestra la salida real.
+**Fuente:** especificación ECMAScript y documentación de MDN. Probado el 8 de diciembre de 2026 con Node.js 22.23.5: cada ejemplo se ejecutó y la terminal muestra la salida real.
 
-**Para practicar:** crea una carpeta `js` en tu escritorio, ábrela en VS Code (File → Open Folder), crea el archivo `ejemplo.js`, escribe el código y en la terminal de VS Code ejecuta `node ejemplo.js`.
+**Para practicar:** crea una carpeta `js` en tu escritorio y ábrela en VS Code (File → Open Folder). Cada ejemplo trae el archivo completo: créalo con ese nombre (casi siempre `ejemplo.js`), pega el código, guarda y, en la terminal de VS Code, escribe el comando que empieza con `$` (sin el `$`). Debes ver lo mismo.
 
 ## Aprende construyendo
 
@@ -12,7 +12,7 @@
 
 #### Explicación
 
-Una **variable** es un nombre que guarda un valor. `const` (constante) guarda un valor que no se vuelve a asignar; `let` guarda uno que sí puede cambiar. `console.log()` muestra valores en la terminal.
+Una **variable** es un nombre que guarda un valor. `const` (constante) guarda un valor que no se vuelve a asignar; `let` guarda uno que sí puede cambiar. `console.log()` muestra en la terminal lo que le pongas entre los paréntesis.
 
 #### Ejemplos
 
@@ -22,18 +22,75 @@ js-let-const
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un contador de puntos
-paso: `const nombre = 'Ana';` no va a cambiar; `let puntos = 0;` sí.
-paso: `puntos = puntos + 10;` toma el valor actual y le suma 10.
-paso: `console.log(nombre, puntos);` muestra `Ana 10`. Separados por coma, `console.log` pone un espacio entre los valores.
+**Ejemplo 1 · Guardar un texto con const**
+
+El nombre de la tienda, guardado y mostrado en la terminal.
+
+`ejemplo.js`
+
+```js
+const tienda = 'Panadería La Espiga';
+console.log(tienda);
 ```
+
+```salida
+$ node ejemplo.js
+Panadería La Espiga
+```
+
+Los textos van entre comillas simples. `node ejemplo.js` ejecuta el archivo de arriba abajo.
+
+**Ejemplo 2 · Un número que cambia con let**
+
+Una cantidad que empieza en 2 y sube a 3.
+
+`ejemplo.js`
+
+```js
+const producto = 'Pan de bono';
+let cantidad = 2;
+cantidad = cantidad + 1;
+console.log(producto, cantidad);
+```
+
+```salida
+$ node ejemplo.js
+Pan de bono 3
+```
+
+`cantidad = cantidad + 1` toma el valor que había (2) y guarda 3. Con una coma, `console.log` muestra los dos valores separados por un espacio.
+
+**Ejemplo 3 · El error de cambiar un const**
+
+Un precio guardado con `const` al que se le intenta poner otro valor.
+
+`ejemplo.js`
+
+```js
+const precio = 2500;
+precio = 2700;
+console.log(precio);
+```
+
+```salida
+$ node ejemplo.js
+/curso/ejemplo.js:2
+precio = 2700;
+       ^
+
+TypeError: Assignment to constant variable.
+    at Object.<anonymous> (/curso/ejemplo.js:2:8)
+
+Node.js v22.23.5
+```
+
+`Assignment to constant variable` significa «asignación a una constante». Node señala la línea 2 y se detiene. Si el valor tiene que cambiar, se declara con `let`.
 
 ### Tema 2: Template literals · Básico · 10 min
 
 #### Explicación
 
-Un **template literal** es un texto escrito entre comillas invertidas (`` ` ``). Dentro, `${ }` inserta un dato o una cuenta. Angular hace algo parecido en el HTML con `{{ }}`.
+Un **template literal** es un texto escrito entre comillas invertidas (`` ` ``). Dentro, `${ }` inserta el valor de una variable o el resultado de una cuenta. Angular hace algo parecido en el HTML con `{{ }}`.
 
 #### Ejemplos
 
@@ -43,18 +100,49 @@ js-template-literals
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Una línea de factura
-paso: `const producto = 'Pan de bono';`, `const cantidad = 3;` y `const precio = 2500;`.
-paso: `` console.log(`${cantidad} x ${producto} = ${cantidad * precio}`); ``.
-paso: Muestra `3 x Pan de bono = 7500`: la cuenta se hace dentro de `${ }`.
+**Ejemplo 1 · Un saludo con un dato adentro**
+
+Un saludo que pone el nombre del cliente dentro del texto.
+
+`ejemplo.js`
+
+```js
+const cliente = 'Ana';
+console.log(`Hola, ${cliente}`);
 ```
+
+```salida
+$ node ejemplo.js
+Hola, Ana
+```
+
+`${cliente}` se reemplaza por el valor de la variable.
+
+**Ejemplo 2 · Una cuenta dentro del texto**
+
+Una línea de factura que multiplica cantidad por precio.
+
+`ejemplo.js`
+
+```js
+const producto = 'Pan de bono';
+const cantidad = 3;
+const precio = 2500;
+console.log(`${cantidad} x ${producto} = ${cantidad * precio}`);
+```
+
+```salida
+$ node ejemplo.js
+3 x Pan de bono = 7500
+```
+
+Dentro de `${ }` cabe una cuenta: `cantidad * precio` se calcula antes de armar el texto.
 
 ### Tema 3: Funciones flecha (arrow functions) · Básico · 15 min
 
 #### Explicación
 
-Una **función** guarda unos pasos con nombre para usarlos muchas veces; recibe **parámetros** y devuelve un resultado con `return`. La **función flecha** es la forma corta: `(parámetros) => resultado`. En Angular aparece en casi todos los archivos.
+Una **función** guarda unos pasos con nombre para usarlos muchas veces; recibe **parámetros** (los datos que le pasas) y devuelve un resultado. La **función flecha** es la forma corta: `(parámetros) => resultado`. En Angular aparece en casi todos los archivos.
 
 #### Ejemplos
 
@@ -64,25 +152,71 @@ js-arrow
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Devolver verdadero o falso
-paso: `const esPar = n => n % 2 === 0;`. Con un solo parámetro se pueden quitar los paréntesis.
-paso: `%` es el residuo de la división y `===` compara si dos valores son iguales.
-paso: `console.log(esPar(4), esPar(7));` muestra `true false`.
+**Ejemplo 1 · Una función flecha de una línea**
+
+Una función que le suma el IVA (19 %) a un precio.
+
+`ejemplo.js`
+
+```js
+const conIva = precio => precio * 1.19;
+console.log(conIva(2500));
+console.log(conIva(3000));
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un valor por defecto
-paso: `` const saludar = (nombre = 'invitado') => `Hola, ${nombre}`; ``.
-paso: `saludar()` usa el valor por defecto: `Hola, invitado`.
-paso: `saludar('Ana')` usa el que le das: `Hola, Ana`.
+```salida
+$ node ejemplo.js
+2975
+3570
 ```
+
+`precio` es el parámetro: la primera vez vale 2500 y la segunda 3000. Con un solo parámetro, los paréntesis son opcionales.
+
+**Ejemplo 2 · Una función que responde sí o no**
+
+Una función que dice si un producto es caro (más de 2800).
+
+`ejemplo.js`
+
+```js
+const esCaro = precio => precio > 2800;
+console.log(esCaro(2500));
+console.log(esCaro(3000));
+```
+
+```salida
+$ node ejemplo.js
+false
+true
+```
+
+`precio > 2800` es una comparación: da `true` (verdadero) o `false` (falso).
+
+**Ejemplo 3 · Un parámetro con valor por defecto**
+
+Un saludo que funciona aunque no le pases el nombre.
+
+`ejemplo.js`
+
+```js
+const saludar = (nombre = 'invitado') => `Hola, ${nombre}`;
+console.log(saludar());
+console.log(saludar('Ana'));
+```
+
+```salida
+$ node ejemplo.js
+Hola, invitado
+Hola, Ana
+```
+
+Sin dato, `nombre` toma `'invitado'`. Con dos o más parámetros, o con valor por defecto, los paréntesis son obligatorios.
 
 ### Tema 4: Métodos de arreglos: map, filter, find y reduce · Básico · 20 min
 
 #### Explicación
 
-Un **arreglo** (array) es una lista de valores entre corchetes, numerados desde 0. Sus **métodos** reciben una función flecha y la aplican a cada elemento: `map` transforma, `filter` filtra, `find` busca y `reduce` acumula. Ninguno cambia la lista original.
+Un **arreglo** (array) es una lista de valores entre corchetes. Un **objeto** agrupa datos con nombre entre llaves: `{ nombre: 'Pan de bono', precio: 2500 }`. Los **métodos** de los arreglos reciben una función flecha y la aplican a cada elemento: `map` transforma, `filter` filtra, `find` busca y `reduce` acumula. Ninguno cambia la lista original.
 
 #### Ejemplos
 
@@ -92,20 +226,77 @@ js-arreglos
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Una lista de objetos
-paso: `const productos = [{ nombre: 'Pan', precio: 2500 }, { nombre: 'Leche', precio: 4200 }, { nombre: 'Queso', precio: 9800 }];`.
-paso: `productos.map(p => p.nombre)` da `[ 'Pan', 'Leche', 'Queso' ]`.
-paso: `productos.filter(p => p.precio < 5000).length` da `2`: cuántos cuestan menos de 5000.
-paso: `productos.reduce((s, p) => s + p.precio, 0)` da `16500`: el total.
+**Ejemplo 1 · map: el nombre de cada producto**
+
+Una lista de productos de la panadería y, a partir de ella, la lista de sus nombres.
+
+`ejemplo.js`
+
+```js
+const productos = [
+  { nombre: 'Pan de bono', precio: 2500 },
+  { nombre: 'Almojábana', precio: 2200 },
+  { nombre: 'Mantecada', precio: 3000 },
+];
+console.log(productos.map(p => p.nombre));
 ```
 
-```pasos
-titulo: Ejemplo 2 · some y every
-paso: `some` responde si **alguno** cumple: `productos.some(p => p.precio > 9000)` da `true`.
-paso: `every` responde si **todos** cumplen: `productos.every(p => p.precio > 1000)` da `true`.
-paso: Los dos devuelven `true` o `false`, listos para usar en un `if`.
+```salida
+$ node ejemplo.js
+[ 'Pan de bono', 'Almojábana', 'Mantecada' ]
 ```
+
+`map` llama a `p => p.nombre` con cada producto y arma una lista nueva con lo que devuelve.
+
+**Ejemplo 2 · filter y find: los baratos y el primero caro**
+
+La misma lista; ahora se filtran los que cuestan menos de 2800 y se busca el primero que pasa de 2800.
+
+`ejemplo.js`
+
+```js
+const productos = [
+  { nombre: 'Pan de bono', precio: 2500 },
+  { nombre: 'Almojábana', precio: 2200 },
+  { nombre: 'Mantecada', precio: 3000 },
+];
+console.log(productos.filter(p => p.precio < 2800));
+console.log(productos.find(p => p.precio > 2800));
+```
+
+```salida
+$ node ejemplo.js
+[
+  { nombre: 'Pan de bono', precio: 2500 },
+  { nombre: 'Almojábana', precio: 2200 }
+]
+{ nombre: 'Mantecada', precio: 3000 }
+```
+
+`filter` devuelve una lista (aquí, de dos). `find` devuelve un solo elemento, sin corchetes, o `undefined` si ninguno cumple.
+
+**Ejemplo 3 · reduce: el total del pedido**
+
+La misma lista; ahora se suman todos los precios.
+
+`ejemplo.js`
+
+```js
+const productos = [
+  { nombre: 'Pan de bono', precio: 2500 },
+  { nombre: 'Almojábana', precio: 2200 },
+  { nombre: 'Mantecada', precio: 3000 },
+];
+const total = productos.reduce((suma, p) => suma + p.precio, 0);
+console.log(total);
+```
+
+```salida
+$ node ejemplo.js
+7700
+```
+
+`reduce` empieza con `suma` en 0 (el último dato) y, con cada producto, le suma su precio: 0 + 2500 + 2200 + 3000.
 
 ### Tema 5: Destructuring · Básico · 15 min
 
@@ -121,18 +312,62 @@ js-destructuring
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un valor por defecto y otro nombre
-paso: `const { nombre: n2, precio: p2 = 0 } = { nombre: 'Pan' };`.
-paso: `nombre: n2` guarda el nombre en una variable llamada `n2`; `p2 = 0` usa 0 porque el objeto no trae precio.
-paso: `console.log(n2, p2);` muestra `Pan 0`.
+**Ejemplo 1 · Sacar dos datos de un objeto**
+
+El nombre y el precio de un producto, cada uno en su propia variable.
+
+`ejemplo.js`
+
+```js
+const producto = { nombre: 'Pan de bono', precio: 2500 };
+const { nombre, precio } = producto;
+console.log(nombre, precio);
 ```
 
-```pasos
-titulo: Ejemplo 2 · Saltar una posición
-paso: `const [a, , c] = ['rojo', 'verde', 'azul'];`. La coma sin nombre salta el segundo.
-paso: `console.log(a, c);` muestra `rojo azul`.
+```salida
+$ node ejemplo.js
+Pan de bono 2500
 ```
+
+`const { nombre, precio } = producto;` hace lo mismo que `const nombre = producto.nombre;` y `const precio = producto.precio;`.
+
+**Ejemplo 2 · Otro nombre y un valor por defecto**
+
+Un producto que no trae precio.
+
+`ejemplo.js`
+
+```js
+const producto = { nombre: 'Almojábana' };
+const { nombre: titulo, precio = 0 } = producto;
+console.log(titulo, precio);
+```
+
+```salida
+$ node ejemplo.js
+Almojábana 0
+```
+
+`nombre: titulo` guarda el nombre en una variable llamada `titulo`. `precio = 0` usa 0 porque el objeto no trae precio.
+
+**Ejemplo 3 · Sacar de un arreglo por posición**
+
+El primero y el tercero de la vitrina.
+
+`ejemplo.js`
+
+```js
+const vitrina = ['Pan de bono', 'Almojábana', 'Mantecada'];
+const [primero, , tercero] = vitrina;
+console.log(primero, tercero);
+```
+
+```salida
+$ node ejemplo.js
+Pan de bono Mantecada
+```
+
+En un arreglo cuenta la posición: la coma sin nombre salta el segundo.
 
 ### Tema 6: Spread y rest (...) · Básico · 15 min
 
@@ -148,19 +383,67 @@ js-spread
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Cambiar una preferencia sin tocar la original
-paso: `const base = { tema: 'claro', letra: 16 };`.
-paso: `const pref = { ...base, letra: 18 };`. Lo que va después del spread reemplaza lo copiado.
-paso: `console.log(pref);` muestra `{ tema: 'claro', letra: 18 }`, y `base` sigue con 16.
+**Ejemplo 1 · Copiar una lista y agregar algo**
+
+Un pedido nuevo con todo lo del anterior más una mantecada.
+
+`ejemplo.js`
+
+```js
+const pedido = ['Pan de bono', 'Almojábana'];
+const nuevo = [...pedido, 'Mantecada'];
+console.log(pedido);
+console.log(nuevo);
 ```
 
-```pasos
-titulo: Ejemplo 2 · El primero y el resto
-paso: `const [primero, ...resto] = [1, 2, 3, 4];`.
-paso: `console.log(primero, resto);` muestra `1 [ 2, 3, 4 ]`.
-paso: `...resto` siempre va al final: recoge lo que queda.
+```salida
+$ node ejemplo.js
+[ 'Pan de bono', 'Almojábana' ]
+[ 'Pan de bono', 'Almojábana', 'Mantecada' ]
 ```
+
+`...pedido` pone dentro de la lista nueva los elementos del pedido. El pedido original sigue con dos.
+
+**Ejemplo 2 · Copiar un objeto y cambiar un dato**
+
+El mismo producto con otro precio, sin tocar el original.
+
+`ejemplo.js`
+
+```js
+const producto = { nombre: 'Pan de bono', precio: 2500 };
+const masCaro = { ...producto, precio: 2700 };
+console.log(producto);
+console.log(masCaro);
+```
+
+```salida
+$ node ejemplo.js
+{ nombre: 'Pan de bono', precio: 2500 }
+{ nombre: 'Pan de bono', precio: 2700 }
+```
+
+Lo que va después del spread reemplaza lo copiado: `precio: 2700` gana.
+
+**Ejemplo 3 · Rest: el primero y el resto**
+
+Sacar el primer producto y juntar los demás en otra lista.
+
+`ejemplo.js`
+
+```js
+const [primero, ...resto] = ['Pan de bono', 'Almojábana', 'Mantecada'];
+console.log(primero);
+console.log(resto);
+```
+
+```salida
+$ node ejemplo.js
+Pan de bono
+[ 'Almojábana', 'Mantecada' ]
+```
+
+`...resto` recoge todo lo que sobra, como lista. Siempre va al final.
 
 ### Tema 7: Optional chaining (?.) y nullish coalescing (??) · Básico · 15 min
 
@@ -176,19 +459,66 @@ js-optional
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Varios niveles
-paso: `const pedido = { cliente: { direccion: { ciudad: 'Bogotá' } } };`.
-paso: `pedido.cliente?.direccion?.ciudad` da `Bogotá`.
-paso: `pedido.envio?.fecha ?? 'sin fecha'` da `sin fecha`: `envio` no existe y `??` pone el respaldo.
+**Ejemplo 1 · El error: leer dentro de null**
+
+Un pedido sin dirección, y el programa intenta leer la ciudad.
+
+`ejemplo.js`
+
+```js
+const pedido = { cliente: 'Ana', direccion: null };
+console.log(pedido.direccion.ciudad);
 ```
 
-```pasos
-titulo: Ejemplo 2 · Contar una lista que puede no existir
-paso: `const usuarios = null;`.
-paso: `usuarios?.length ?? 0` da `0`, sin romperse.
-paso: Es lo que harás en Angular mientras llegan los datos del servidor.
+```salida
+$ node ejemplo.js
+/curso/ejemplo.js:2
+console.log(pedido.direccion.ciudad);
+                             ^
+
+TypeError: Cannot read properties of null (reading 'ciudad')
+    at Object.<anonymous> (/curso/ejemplo.js:2:30)
+
+Node.js v22.23.5
 ```
+
+«Cannot read properties of null» quiere decir que no se puede leer `ciudad` dentro de `null`. El programa se detiene.
+
+**Ejemplo 2 · ?. evita el error**
+
+La misma lectura, con `?.` antes de `ciudad`.
+
+`ejemplo.js`
+
+```js
+const pedido = { cliente: 'Ana', direccion: null };
+console.log(pedido.direccion?.ciudad);
+```
+
+```salida
+$ node ejemplo.js
+undefined
+```
+
+Como `direccion` es `null`, `?.` no sigue leyendo y entrega `undefined`. El programa no se rompe.
+
+**Ejemplo 3 · ?? pone un respaldo**
+
+Un texto claro en vez de `undefined`.
+
+`ejemplo.js`
+
+```js
+const pedido = { cliente: 'Ana', direccion: null };
+console.log(pedido.direccion?.ciudad ?? 'Recoge en la tienda');
+```
+
+```salida
+$ node ejemplo.js
+Recoge en la tienda
+```
+
+Lo de la izquierda dio `undefined`, así que `??` entrega lo de la derecha. Así mostrarás datos que todavía no llegan del servidor.
 
 ### Tema 8: Módulos ESM: import y export · Básico · 15 min
 
@@ -204,19 +534,88 @@ js-modulos
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · export default
-paso: En `util.js`: `export default function saludar(n) { return 'Hola, ' + n; }`. Un archivo puede tener un solo `export default`.
-paso: En `main.js` se importa sin llaves y con el nombre que quieras: `import saludar from './util.js';`.
-paso: `console.log(saludar('Ana'));` muestra `Hola, Ana`. Angular casi no usa `default`: prefiere exportar con nombre.
+**Ejemplo 1 · Exportar en un archivo e importar en otro**
+
+Tres archivos en la misma carpeta: la configuración, los precios y el programa.
+
+`package.json`
+
+```json
+{ "type": "module" }
 ```
 
-```pasos
-titulo: Ejemplo 2 · El error de olvidar .js
-paso: `import { IVA } from './util';`, sin `.js`.
-paso: Node responde `Error [ERR_MODULE_NOT_FOUND]: Cannot find module '…/util'`: no encuentra el archivo.
-paso: En Node se escribe la extensión: `'./util.js'`. En Angular no hace falta, porque la herramienta que construye la aplicación la completa.
+`precios.js`
+
+```js
+export const IVA = 0.19;
+export const conIva = precio => precio * (1 + IVA);
 ```
+
+`main.js`
+
+```js
+import { conIva } from './precios.js';
+console.log(conIva(2500));
+```
+
+```salida
+$ node main.js
+2975
+```
+
+`"type": "module"` le dice a Node que los archivos usan `import` y `export`. En Angular ya viene listo.
+
+**Ejemplo 2 · export default**
+
+Un archivo nuevo, `saludo.js`, que exporta una sola cosa. `package.json` queda igual que en el ejemplo 1.
+
+`saludo.js`
+
+```js
+export default function saludar(nombre) {
+  return `Hola, ${nombre}`;
+}
+```
+
+`main.js`
+
+```js
+import saludar from './saludo.js';
+console.log(saludar('Ana'));
+```
+
+```salida
+$ node main.js
+Hola, Ana
+```
+
+Lo que se exporta con `default` se importa sin llaves. Angular casi no lo usa: prefiere exportar con nombre, como en el ejemplo 1.
+
+**Ejemplo 3 · El error de olvidar .js**
+
+El programa del ejemplo 1, con la ruta sin la extensión. `package.json` y `precios.js` quedan igual que en el ejemplo 1.
+
+`main.js`
+
+```js
+import { conIva } from './precios';
+console.log(conIva(2500));
+```
+
+```salida
+$ node main.js
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/curso/precios' imported from /curso/main.js
+Did you mean to import "./precios.js"?
+    at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+
+Node.js v22.23.5
+```
+
+Node no encuentra `./precios` porque el archivo se llama `precios.js`. En Node se escribe la extensión; en Angular no hace falta, porque la herramienta que construye la aplicación la completa.
 
 ### Tema 9: Promesas y async/await · Intermedio · 20 min
 
@@ -232,9 +631,85 @@ js-async
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Esperar varias cosas a la vez
-paso: `const esperar = ms => new Promise(r => setTimeout(r, ms));` crea una promesa que se resuelve después de `ms` milisegundos.
-paso: `await Promise.all([esperar(500), esperar(500)]);` espera las dos al mismo tiempo.
-paso: Tarda medio segundo, no uno: las dos esperas van en paralelo.
+**Ejemplo 1 · Una promesa que tarda un segundo**
+
+Un pedido de pan que llega un segundo después.
+
+`ejemplo.js`
+
+```js
+const pedirPan = () => new Promise(resolver => {
+  setTimeout(() => resolver('Pan de bono listo'), 1000);
+});
+
+console.log('Pidiendo…');
+pedirPan().then(mensaje => console.log(mensaje));
+console.log('Mientras tanto, atiendo a otro cliente');
 ```
+
+```salida
+$ node ejemplo.js
+Pidiendo…
+Mientras tanto, atiendo a otro cliente
+Pan de bono listo
+```
+
+`setTimeout` espera 1000 milisegundos. Mientras tanto el programa sigue: por eso la tercera línea sale antes. `.then` recibe el mensaje cuando llega.
+
+**Ejemplo 2 · Lo mismo con async y await**
+
+La misma promesa, esperada con `await` dentro de una función `async`.
+
+`ejemplo.js`
+
+```js
+const pedirPan = () => new Promise(resolver => {
+  setTimeout(() => resolver('Pan de bono listo'), 1000);
+});
+
+const atender = async () => {
+  console.log('Pidiendo…');
+  const mensaje = await pedirPan();
+  console.log(mensaje);
+};
+
+atender();
+```
+
+```salida
+$ node ejemplo.js
+Pidiendo…
+Pan de bono listo
+```
+
+`await` detiene solo la función `atender` hasta que llega el mensaje. Se lee de arriba abajo, como si no hubiera espera.
+
+**Ejemplo 3 · Atrapar un error con try y catch**
+
+Ahora el pedido falla: la promesa se rechaza.
+
+`ejemplo.js`
+
+```js
+const pedirPan = () => new Promise((resolver, rechazar) => {
+  setTimeout(() => rechazar(new Error('Se acabó el pan')), 1000);
+});
+
+const atender = async () => {
+  try {
+    const mensaje = await pedirPan();
+    console.log(mensaje);
+  } catch (error) {
+    console.log('Falló:', error.message);
+  }
+};
+
+atender();
+```
+
+```salida
+$ node ejemplo.js
+Falló: Se acabó el pan
+```
+
+Si la promesa se rechaza, el programa salta al `catch`. `error.message` es el texto del error.

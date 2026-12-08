@@ -4,7 +4,7 @@
 
 **Fuente:** documentación oficial de Angular 22 (angular.dev, guía de estilo). Probado el 8 de diciembre de 2026 con Angular 22.3: la panadería ordenada en tres carpetas, `loadChildren` con la salida real de `ng build`, los alias `paths` con su error real cuando faltan, una feature que importa otra, un import circular y dos servicios que se piden entre sí (ninguno de los dos da aviso en `ng build`; los errores son los de la consola).
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse igual al resultado.
 
 ## Aprende construyendo
 
@@ -22,12 +22,61 @@ a27-carpetas
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Crear una feature nueva con la CLI
-paso: En la terminal: `ng g c features/ofertas/lista-ofertas`.
-paso: La CLI crea la carpeta y responde `CREATE src/app/features/ofertas/lista-ofertas/lista-ofertas.ts (212 bytes)`, junto con su `.html`, `.css` y `.spec.ts`.
-paso: Todo lo de ofertas vivirá en `features/ofertas/`: si un día se elimina esa parte del negocio, se borra una sola carpeta.
+**Ejemplo 1 · Crear una feature con la CLI**
+
+La primera pieza de la feature de ofertas, creada desde la terminal en la carpeta del proyecto.
+
+```salida
+$ ng g c features/ofertas/lista-ofertas
+CREATE src/app/features/ofertas/lista-ofertas/lista-ofertas.css (0 bytes)
+CREATE src/app/features/ofertas/lista-ofertas/lista-ofertas.spec.ts (575 bytes)
+CREATE src/app/features/ofertas/lista-ofertas/lista-ofertas.ts (212 bytes)
+CREATE src/app/features/ofertas/lista-ofertas/lista-ofertas.html (28 bytes)
 ```
+
+La CLI creó las carpetas `features/ofertas/` que no existían. Todo lo de ofertas vivirá ahí: si un día se elimina esa parte del negocio, se borra una sola carpeta.
+
+**Ejemplo 2 · Mostrar la feature en la página**
+
+Le damos contenido a la pantalla de ofertas y la ponemos en el componente principal.
+
+`src/app/features/ofertas/lista-ofertas/lista-ofertas.html`
+
+```html
+<h2>Ofertas de hoy</h2>
+<p>Mantecada: 2 por $ 5.000</p>
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { ListaOfertas } from './features/ofertas/lista-ofertas/lista-ofertas';
+
+@Component({
+  selector: 'app-root',
+  imports: [ListaOfertas],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<app-lista-ofertas />
+```
+
+`lista-ofertas.ts` y `lista-ofertas.css` quedan como los creó la CLI.
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<h2>Ofertas de hoy</h2>
+<p>Mantecada: 2 por $ 5.000</p>
+```
+
+El import sale de `./features/ofertas/...`: la ruta del archivo ya dice a qué parte del negocio pertenece.
 
 ### Tema 2: Qué va en cada carpeta · Básico · 15 min
 
@@ -43,12 +92,117 @@ a27-que-va
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Decidir dónde va un archivo
-paso: Un servicio de sesión que usan todas las pantallas: `ng g s core/sesion`. En Angular 22 la CLI lo crea con `@Service()`; en proyectos existentes verás `@Injectable({ providedIn: 'root' })`, que hace lo mismo.
-paso: Un pipe que muestra fechas como «8 de diciembre»: `shared/`, porque lo usarán el pedido y las ofertas.
-paso: El formulario de dirección de entrega: `features/pedido/`, porque solo lo usa el pedido.
+**Ejemplo 1 · Un servicio en core**
+
+El carrito existe una sola vez en toda la aplicación: va en `core/`. Aquí se tocó el botón una vez.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CarritoService } from './core/carrito.service';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  carrito = inject(CarritoService);
+}
 ```
+
+`src/app/core/carrito.service.ts`
+
+```ts
+import { Injectable, computed, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class CarritoService {
+  private readonly items = signal<string[]>([]);
+  readonly cantidad = computed(() => this.items().length);
+
+  agregar(nombre: string) {
+    this.items.update((lista) => [...lista, nombre]);
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<p>Productos en el carrito: {{ carrito.cantidad() }}</p>
+<button (click)="carrito.agregar('Pan de bono')">Agregar Pan de bono</button>
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Productos en el carrito: 1</p>
+<button>Agregar Pan de bono</button>
+```
+
+`providedIn: 'root'` crea un solo carrito para toda la aplicación. Cualquier feature que lo pida con `inject` recibe ese mismo carrito.
+
+**Ejemplo 2 · Una pieza en shared**
+
+Una tarjeta que no sabe nada del carrito: recibe un nombre y avisa cuando la tocan. Aquí se tocaron los dos botones.
+
+`src/app/shared/tarjeta-producto.ts`
+
+```ts
+import { Component, input, output } from '@angular/core';
+
+@Component({
+  selector: 'app-tarjeta-producto',
+  template: `
+    <p>{{ nombre() }}</p>
+    <button (click)="agregar.emit(nombre())">Agregar</button>
+  `,
+})
+export class TarjetaProducto {
+  nombre = input.required<string>();
+  agregar = output<string>();
+}
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CarritoService } from './core/carrito.service';
+import { TarjetaProducto } from './shared/tarjeta-producto';
+
+@Component({
+  selector: 'app-root',
+  imports: [TarjetaProducto],
+  templateUrl: './app.html',
+})
+export class App {
+  carrito = inject(CarritoService);
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<p>Productos en el carrito: {{ carrito.cantidad() }}</p>
+<app-tarjeta-producto nombre="Pan de bono" (agregar)="carrito.agregar($event)" />
+<app-tarjeta-producto nombre="Almojábana" (agregar)="carrito.agregar($event)" />
+```
+
+`src/app/core/carrito.service.ts` queda igual que en el ejemplo 1.
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Productos en el carrito: 2</p>
+<p>Pan de bono</p>
+<button>Agregar</button>
+<p>Almojábana</p>
+<button>Agregar</button>
+```
+
+La tarjeta no importa nada de `core` ni de una feature. Por eso sirve igual en el catálogo, en el pedido o en las ofertas.
 
 ### Tema 3: Rutas por feature con loadChildren · Intermedio · 15 min
 
@@ -64,12 +218,166 @@ a27-load-children
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Agregar una ruta dentro de la feature
-paso: En `catalogo.routes.ts` agrega `{ path: ':id', component: DetalleProducto }` debajo de la ruta vacía.
-paso: No toques `app.routes.ts`: la feature ya tiene `/catalogo`, así que la nueva ruta queda en `/catalogo/1`.
-paso: Todo el código de la feature, incluido el detalle, sigue llegando en el archivo `catalogo-routes`.
+**Ejemplo 1 · La feature del catálogo con sus rutas**
+
+El catálogo trae su propio archivo de rutas, y `app.routes.ts` solo le entrega la dirección `/catalogo`. Aquí se tocó el enlace «Ver catálogo».
+
+`src/app/features/catalogo/lista-productos.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-lista-productos',
+  template: `
+    <h2>Catálogo</h2>
+    <ul>
+      <li>Pan de bono</li>
+      <li>Almojábana</li>
+      <li>Mantecada</li>
+    </ul>
+  `,
+})
+export class ListaProductos {}
 ```
+
+`src/app/features/catalogo/catalogo.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { ListaProductos } from './lista-productos';
+
+export const CATALOGO_ROUTES: Routes = [
+  { path: '', component: ListaProductos },
+];
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: 'catalogo',
+    loadChildren: () => import('./features/catalogo/catalogo.routes').then((m) => m.CATALOGO_ROUTES),
+  },
+];
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterLink, RouterOutlet],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<a routerLink="/catalogo">Ver catálogo</a>
+<router-outlet />
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<a>Ver catálogo</a>
+<h2>Catálogo</h2>
+<ul>
+  <li>Pan de bono</li>
+  <li>Almojábana</li>
+  <li>Mantecada</li>
+</ul>
+```
+
+`path: ''` dentro de la feature significa «la dirección donde me montaron», o sea `/catalogo`. `app.routes.ts` no sabe que existe `ListaProductos`.
+
+**Ejemplo 2 · La feature llega en su propio archivo**
+
+Con el código del ejemplo 1, sin cambiar nada, construye la aplicación.
+
+Todos los archivos quedan igual que en el ejemplo 1.
+
+```salida
+$ ng build
+Initial chunk files | Names           |  Raw size | Estimated transfer size
+chunk-5QYQOELA.js   | -               | 111.88 kB |                33.84 kB
+main-RILKGZZI.js    | main            |  95.17 kB |                24.12 kB
+styles-5INURTSO.css | styles          |   0 bytes |                 0 bytes
+
+                    | Initial total   | 207.04 kB |                57.96 kB
+
+Lazy chunk files    | Names           |  Raw size | Estimated transfer size
+chunk-FWTNNMIH.js   | catalogo-routes | 456 bytes |               456 bytes
+
+Application bundle generation complete. [9.060 seconds]
+```
+
+El catálogo quedó en `Lazy chunk files` con el nombre `catalogo-routes`: el navegador lo descarga solo cuando alguien entra a `/catalogo`.
+
+**Ejemplo 3 · Una ruta más dentro de la feature**
+
+El detalle de un producto, agregado solo dentro de la feature. Aquí se abrió la dirección `/catalogo/1`.
+
+`src/app/features/catalogo/detalle-producto.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-detalle-producto',
+  template: `<h2>Producto número {{ id() }}</h2>`,
+})
+export class DetalleProducto {
+  id = input.required<string>();
+}
+```
+
+`src/app/features/catalogo/catalogo.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { DetalleProducto } from './detalle-producto';
+import { ListaProductos } from './lista-productos';
+
+export const CATALOGO_ROUTES: Routes = [
+  { path: '', component: ListaProductos },
+  { path: ':id', component: DetalleProducto },
+];
+```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes, withComponentInputBinding()),
+  ],
+};
+```
+
+`app.routes.ts`, `app.ts`, `app.html` y `lista-productos.ts` quedan igual que en el ejemplo 1.
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<a>Ver catálogo</a>
+<h2>Producto número 1</h2>
+```
+
+No se tocó `app.routes.ts`: la ruta `:id` de la feature queda debajo de `/catalogo`. `withComponentInputBinding()` es lo que pasa el `1` de la dirección al `input` llamado `id`.
 
 ### Tema 4: Reglas de importación · Intermedio · 15 min
 
@@ -85,19 +393,118 @@ a27-reglas
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Arreglar la regla rota
-paso: El pedido quería mostrar productos. Lo que se repite es la tarjeta, que ya está en `shared/tarjeta-producto.ts`.
-paso: En `resumen-pedido.ts`, importa `TarjetaProducto` desde `@shared/tarjeta-producto` en vez de `ListaProductos`.
-paso: `ng build` todavía muestra un trozo sin nombre (`-`), pero ahora solo trae la tarjeta y el pipe de `shared`, que usan las dos. Eso está bien: el pedido ya no depende del catálogo.
+**Ejemplo 1 · La regla rota: una feature importa otra**
+
+La pantalla del pedido quiere mostrar productos y toma prestada la lista del catálogo. Aquí se abrió `/pedido`.
+
+`src/app/features/pedido/resumen-pedido.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { ListaProductos } from '../catalogo/lista-productos';
+
+@Component({
+  selector: 'app-resumen-pedido',
+  imports: [ListaProductos],
+  template: `
+    <h2>Tu pedido</h2>
+    <app-lista-productos />
+  `,
+})
+export class ResumenPedido {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Revisar shared y core
-paso: En la terminal: `grep -rn "@features" src/app/shared src/app/core`.
-paso: Si no imprime nada, `shared` y `core` no importan ninguna feature.
-paso: Corre esta búsqueda antes de cada `git commit`.
+`src/app/features/pedido/pedido.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { ResumenPedido } from './resumen-pedido';
+
+export const PEDIDO_ROUTES: Routes = [
+  { path: '', component: ResumenPedido },
+];
 ```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: 'catalogo',
+    loadChildren: () => import('./features/catalogo/catalogo.routes').then((m) => m.CATALOGO_ROUTES),
+  },
+  {
+    path: 'pedido',
+    loadChildren: () => import('./features/pedido/pedido.routes').then((m) => m.PEDIDO_ROUTES),
+  },
+];
+```
+
+`app.ts`, `app.html` y los dos archivos de `features/catalogo/` quedan igual que en el ejemplo 1 del tema 3.
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<a>Ver catálogo</a>
+<h2>Tu pedido</h2>
+<h2>Catálogo</h2>
+<ul>
+  <li>Pan de bono</li>
+  <li>Almojábana</li>
+  <li>Mantecada</li>
+</ul>
+```
+
+Funciona y compila sin avisos, pero mira la línea 2 de `resumen-pedido.ts`: el pedido ahora depende del catálogo. Si alguien cambia el catálogo, el pedido se puede romper sin que nadie lo note.
+
+**Ejemplo 2 · El arreglo: la pieza común va a shared**
+
+Lo que las dos features necesitan es mostrar un producto. Esa pieza se pone en `shared/` y el pedido la importa de ahí.
+
+`src/app/shared/tarjeta-producto.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-tarjeta-producto',
+  template: `<p>{{ nombre() }}</p>`,
+})
+export class TarjetaProducto {
+  nombre = input.required<string>();
+}
+```
+
+`src/app/features/pedido/resumen-pedido.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { TarjetaProducto } from '../../shared/tarjeta-producto';
+
+@Component({
+  selector: 'app-resumen-pedido',
+  imports: [TarjetaProducto],
+  template: `
+    <h2>Tu pedido</h2>
+    <app-tarjeta-producto nombre="Pan de bono" />
+    <app-tarjeta-producto nombre="Mantecada" />
+  `,
+})
+export class ResumenPedido {}
+```
+
+Los demás archivos quedan igual que en el ejemplo 1.
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<a>Ver catálogo</a>
+<h2>Tu pedido</h2>
+<p>Pan de bono</p>
+<p>Mantecada</p>
+```
+
+Ahora el pedido importa de `shared` (permitido) y no del catálogo. Las dos features vuelven a ser independientes: se puede cambiar o borrar una sin tocar la otra.
 
 ### Tema 5: Alias de rutas en tsconfig (paths) · Intermedio · 15 min
 
@@ -113,12 +520,96 @@ a27-paths
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Mover un archivo sin romper nada
-paso: Con alias, `lista-productos.ts` importa `'@shared/producto'`.
-paso: Mueve `lista-productos.ts` a `features/catalogo/paginas/`.
-paso: El import `'@shared/producto'` sigue funcionando; con `'../../shared/producto'` habría que cambiarlo a `'../../../shared/producto'`.
+**Ejemplo 1 · Usar un alias que no existe**
+
+El servicio del carrito del tema 2, pero importado con un nombre corto, `@core/`, sin haberlo configurado.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CarritoService } from '@core/carrito.service';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  carrito = inject(CarritoService);
+}
 ```
+
+`src/app/core/carrito.service.ts` y `src/app/app.html` quedan igual que en el ejemplo 1 del tema 2.
+
+```salida
+$ ng build
+Application bundle generation failed. [8.575 seconds]
+
+✘ [ERROR] Could not resolve "@core/carrito.service"
+
+    src/app/app.ts:2:31:
+      2 │ import { CarritoService } from '@core/carrito.service';
+        ╵                                ~~~~~~~~~~~~~~~~~~~~~~~
+
+✘ [ERROR] TS2307: Cannot find module '@core/carrito.service' or its corresponding type declarations. [plugin angular-compiler]
+```
+
+`ng build` busca un paquete de npm llamado `@core/carrito.service` y no lo encuentra. Falta decirle a TypeScript qué carpeta es `@core`.
+
+**Ejemplo 2 · Configurar el alias en tsconfig.json**
+
+Agregamos `paths` dentro de `compilerOptions`, en el archivo `tsconfig.json` de la raíz del proyecto (no dentro de `src`).
+
+`tsconfig.json`
+
+```json
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "paths": {
+      "@core/*": ["./src/app/core/*"],
+      "@shared/*": ["./src/app/shared/*"],
+      "@features/*": ["./src/app/features/*"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}
+```
+
+`src/app/app.ts` queda igual que en el ejemplo 1. Aquí se tocó el botón una vez.
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Productos en el carrito: 1</p>
+<button>Agregar Pan de bono</button>
+```
+
+El `*` significa «el resto del camino»: `@core/carrito.service` se vuelve `./src/app/core/carrito.service`. Si mueves `app.ts` a otra carpeta, el import sigue igual.
 
 ### Tema 6: Dependencias circulares · Avanzado · 15 min
 
@@ -134,19 +625,120 @@ a27-circular
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Romper el círculo de servicios
-paso: El carrito y el pedido se pedían uno al otro para conocer los productos elegidos.
-paso: Esos productos se mueven a un tercer servicio en `core/`, que no pide a nadie.
-paso: Carrito y pedido piden ese tercer servicio: ya no hay círculo y la página vuelve a abrir.
+**Ejemplo 1 · Dos servicios que se piden entre sí**
+
+El carrito pide el pedido y el pedido pide el carrito. `ng build` termina sin avisos; el problema sale al abrir la página.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { PedidoService } from './core/pedido.service';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  pedido = inject(PedidoService);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Prevenir el círculo entre archivos
-paso: Casi todos los imports circulares entre carpetas nacen de romper las reglas del tema 4.
-paso: Si `shared` nunca importa features y una feature nunca importa otra, el círculo entre carpetas no puede formarse.
-paso: Por eso la búsqueda con `grep` del tema 4 también sirve para detectarlos.
+`src/app/core/carrito.service.ts`
+
+```ts
+import { Injectable, inject, signal } from '@angular/core';
+import { PedidoService } from './pedido.service';
+
+@Injectable({ providedIn: 'root' })
+export class CarritoService {
+  private pedido = inject(PedidoService);
+  readonly items = signal<string[]>(['Pan de bono']);
+}
 ```
+
+`src/app/core/pedido.service.ts`
+
+```ts
+import { Injectable, inject } from '@angular/core';
+import { CarritoService } from './carrito.service';
+
+@Injectable({ providedIn: 'root' })
+export class PedidoService {
+  private carrito = inject(CarritoService);
+
+  total() {
+    return this.carrito.items().length * 2500;
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<p>Total del pedido: {{ pedido.total() }}</p>
+```
+
+```salida
+Consola del navegador (F12):
+ERROR RuntimeError: NG0200: Circular dependency detected for `_PedidoService`. Source: Environment Injector. Path: _PedidoService -> _CarritoService -> _PedidoService. Find more at https://v22.angular.dev/errors/NG0200
+```
+
+La página queda en blanco. `Path` muestra el círculo completo: carrito → pedido → carrito. Ninguno de los dos se puede crear primero.
+
+**Ejemplo 2 · Romper el círculo con un tercer servicio**
+
+Lo que los dos necesitaban (los productos elegidos) se mueve a un servicio nuevo que no pide a nadie.
+
+`src/app/core/seleccion.service.ts`
+
+```ts
+import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class SeleccionService {
+  readonly items = signal<string[]>(['Pan de bono']);
+}
+```
+
+`src/app/core/carrito.service.ts`
+
+```ts
+import { Injectable, computed, inject } from '@angular/core';
+import { SeleccionService } from './seleccion.service';
+
+@Injectable({ providedIn: 'root' })
+export class CarritoService {
+  private seleccion = inject(SeleccionService);
+  readonly cantidad = computed(() => this.seleccion.items().length);
+}
+```
+
+`src/app/core/pedido.service.ts`
+
+```ts
+import { Injectable, inject } from '@angular/core';
+import { SeleccionService } from './seleccion.service';
+
+@Injectable({ providedIn: 'root' })
+export class PedidoService {
+  private seleccion = inject(SeleccionService);
+
+  total() {
+    return this.seleccion.items().length * 2500;
+  }
+}
+```
+
+`src/app/app.ts` y `src/app/app.html` quedan igual que en el ejemplo 1.
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Total del pedido: 2500</p>
+```
+
+Carrito y pedido piden `SeleccionService`, y ese no pide a ninguno: ya no hay círculo y la página abre.
 
 ### Tema 7: Un componente, una responsabilidad · Básico · 15 min
 
@@ -162,9 +754,101 @@ a27-responsabilidad
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Contar los trabajos de un componente
-paso: Lee la clase y escribe en una frase qué hace.
-paso: Si la frase tiene «y», marca cada parte como un trabajo.
-paso: Lo que no depende del negocio (formato, una tarjeta) va a `shared`; lo que es de una sola pantalla se queda en su feature.
+**Ejemplo 1 · Un componente con dos trabajos**
+
+El componente principal tiene la lista de productos y además sabe cómo se escribe un precio en pesos.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = [
+    { id: 1, nombre: 'Pan de bono', precio: 2500 },
+    { id: 2, nombre: 'Almojábana', precio: 2200 },
+    { id: 3, nombre: 'Mantecada', precio: 3000 },
+  ];
+
+  formatear(valor: number): string {
+    return '$ ' + valor.toLocaleString('es-CO');
+  }
+}
 ```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@for (p of productos; track p.id) {
+  <p>{{ p.nombre }}: {{ formatear(p.precio) }}</p>
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pan de bono: $ 2.500</p>
+<p>Almojábana: $ 2.200</p>
+<p>Mantecada: $ 3.000</p>
+```
+
+Descríbelo en una frase: «tiene los productos **y** da formato al precio». Esa «y» delata dos trabajos. Si otra pantalla necesita el mismo formato, tendría que copiar `formatear`.
+
+**Ejemplo 2 · Sacar el formato a un pipe en shared**
+
+El formato del precio pasa a su propia pieza, `PrecioPipe`, en `shared/`. El componente se queda solo con la lista.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { PrecioPipe } from './shared/precio-pipe';
+
+@Component({
+  selector: 'app-root',
+  imports: [PrecioPipe],
+  templateUrl: './app.html',
+})
+export class App {
+  productos = [
+    { id: 1, nombre: 'Pan de bono', precio: 2500 },
+    { id: 2, nombre: 'Almojábana', precio: 2200 },
+    { id: 3, nombre: 'Mantecada', precio: 3000 },
+  ];
+}
+```
+
+`src/app/shared/precio-pipe.ts`
+
+```ts
+import { Pipe, PipeTransform } from '@angular/core';
+
+@Pipe({ name: 'precio' })
+export class PrecioPipe implements PipeTransform {
+  transform(valor: number): string {
+    return '$ ' + valor.toLocaleString('es-CO');
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@for (p of productos; track p.id) {
+  <p>{{ p.nombre }}: {{ p.precio | precio }}</p>
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pan de bono: $ 2.500</p>
+<p>Almojábana: $ 2.200</p>
+<p>Mantecada: $ 3.000</p>
+```
+
+La página se ve igual que en el ejemplo 1, pero ahora cada pieza hace un trabajo. Cualquier pantalla puede escribir `| precio` sin copiar código.

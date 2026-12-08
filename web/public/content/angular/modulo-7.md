@@ -2,9 +2,9 @@
 
 **Objetivo:** decidir qué partes del HTML existen con `@if`, `@else if` y `@else`, repetir un elemento por cada dato de una lista con `@for` y `track`, usar `$index` y sus compañeros, mostrar un aviso con `@empty` cuando la lista está vacía y elegir entre varios casos con `@switch`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: `@if` con `@else if`, `@else` y `as`, `@for` con `track` por id y por `$index`, `$index`, `$count`, `$first`, `$last`, `$even`, `$odd`, `let i = $index`, `@empty`, `@switch` con `@case` y `@default`, y los errores NG5002 (sin `track`, `@case` sin paréntesis y asignaciones en una condición).
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se construyó con `ng build` y la página se recorrió en el navegador; lo que dice «Así se ve» es lo que apareció, y los errores NG5002 (sin `track`, `@case` sin paréntesis y un solo `=` en una condición) son los que dio Angular.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae los archivos completos: cópialos en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse igual que en «Así se ve».
 
 ## Aprende construyendo
 
@@ -17,25 +17,110 @@ El **control de flujo** (control flow) son bloques que empiezan con `@` y decide
 #### Ejemplos
 
 ```animacion
-ng-if
+a07-if
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un carrito vacío
-paso: En la clase: `cantidad = signal(0);`.
-paso: En `app.html`: `@if (cantidad() === 0) {` `<p>Tu carrito está vacío</p>` `} @else {` `<p>Panes en el carrito: {{ cantidad() }}</p>` `}`.
-paso: Debajo: `<button (click)="cantidad.update(n => n + 1)">Agregar pan</button>`.
-paso: Guarda: dice «Tu carrito está vacío»; al primer toque cambia a «Panes en el carrito: 1».
+**Ejemplo 1 · Un aviso que solo existe a veces**
+
+Un carrito vacío muestra un aviso.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  cantidad = signal(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Guardar el resultado con as
-paso: En la clase, una lista: `productos = signal([{ id: 1, nombre: 'Pan de bono' }]);`.
-paso: En `app.html`: `@if (productos().find(p => p.id === 1); as encontrado) {` `<p>{{ encontrado.nombre }}</p>` `}`.
-paso: Guarda: se ve «Pan de bono». `as encontrado` guarda lo que dio la condición para usarlo adentro sin repetir la búsqueda.
+`src/app/app.html`
+
+```html
+@if (cantidad() === 0) {
+  <p>Tu carrito está vacío</p>
+}
 ```
+
+```resultado
+<p>Tu carrito está vacío</p>
+```
+
+Como `cantidad()` es 0, la condición es `true` y el párrafo se dibuja. Con `signal(3)` la página quedaría en blanco: el párrafo no existiría.
+
+**Ejemplo 2 · Agregar @else y un botón**
+
+Cuando el carrito tiene algo, se muestra cuánto.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+@if (cantidad() === 0) {
+  <p>Tu carrito está vacío</p>
+} @else {
+  <p>Panes en el carrito: {{ cantidad() }}</p>
+}
+<button (click)="cantidad.update(n => n + 1)">Agregar pan</button>
+```
+
+```resultado
+<p>Panes en el carrito: 1</p>
+<button>Agregar pan</button>
+```
+
+Así se ve después de tocar «Agregar pan» una vez. La condición pasó a `false`: Angular quitó el aviso y dibujó lo del `@else`.
+
+**Ejemplo 3 · Guardar el resultado con as**
+
+Buscamos un producto y, si existe, mostramos su nombre.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = signal<Producto[]>([
+    { id: 1, nombre: 'Pan de bono', precio: 2500 },
+    { id: 2, nombre: 'Almojábana', precio: 2200 },
+    { id: 3, nombre: 'Mantecada', precio: 3000 },
+  ]);
+}
+```
+
+`src/app/app.html`
+
+```html
+@if (productos().find(p => p.id === 2); as encontrado) {
+  <p>Encontrado: {{ encontrado.nombre }}</p>
+} @else {
+  <p>No existe ese producto</p>
+}
+```
+
+```resultado
+<p>Encontrado: Almojábana</p>
+```
+
+`find` devuelve el producto con id 2 o `undefined`. `as encontrado` guarda lo que encontró para usarlo adentro sin buscar dos veces.
 
 ### Tema 2: @else if · Básico · 15 min
 
@@ -51,20 +136,77 @@ a07-else-if
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Cuántas quedan
-paso: En la clase: `stock = signal(3);`.
-paso: En `app.html`: `@if (stock() === 0) {` `<p>Agotado</p>`.
-paso: Sigue: `} @else if (stock() < 5) {` `<p>Quedan pocas</p>`.
-paso: Termina: `} @else {` `<p>Disponible</p>` `}`. Guarda: con 3 se ve «Quedan pocas».
+**Ejemplo 1 · Tres casos para el stock**
+
+Agotado, quedan pocas o disponible.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  stock = signal(3);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El orden importa
-paso: Cambia el orden: primero `@if (stock() < 5)` y después `@else if (stock() === 0)`.
-paso: Cambia el stock a `signal(0)` y guarda.
-paso: Se ve «Quedan pocas», no «Agotado»: 0 también es menor que 5 y ese caso va primero. Vuelve al orden original.
+`src/app/app.html`
+
+```html
+@if (stock() === 0) {
+  <p>Agotado</p>
+} @else if (stock() < 5) {
+  <p>Quedan pocas</p>
+} @else {
+  <p>Disponible</p>
+}
 ```
+
+```resultado
+<p>Quedan pocas</p>
+```
+
+Con 3, la primera condición es `false` y la segunda es `true`: se dibuja «Quedan pocas» y Angular ya no mira el `@else`.
+
+**Ejemplo 2 · El orden importa**
+
+Los mismos casos, con los dos primeros al revés y el stock en 0.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  stock = signal(0);
+}
+```
+
+`src/app/app.html`
+
+```html
+@if (stock() < 5) {
+  <p>Quedan pocas</p>
+} @else if (stock() === 0) {
+  <p>Agotado</p>
+} @else {
+  <p>Disponible</p>
+}
+```
+
+```resultado
+<p>Quedan pocas</p>
+```
+
+Dice «Quedan pocas», no «Agotado»: 0 también es menor que 5 y ese caso va primero. La condición más estricta (`=== 0`) debe ir arriba, como en el ejemplo 1.
 
 ### Tema 3: @for con track · Básico · 20 min
 
@@ -80,20 +222,91 @@ a07-for
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El catálogo de la panadería
-paso: En `app.ts`, antes de `@Component`: `interface Producto { id: number; nombre: string; precio: number; }`.
-paso: En la clase: `productos = signal<Producto[]>([{ id: 1, nombre: 'Pan de bono', precio: 2500 }, { id: 2, nombre: 'Almojábana', precio: 2200 }, { id: 3, nombre: 'Mantecada', precio: 3000 }]);`.
-paso: En `app.html`: `<ul>` `@for (producto of productos(); track producto.id) {` `<li>{{ producto.nombre }}: {{ producto.precio }}</li>` `}` `</ul>`.
-paso: Guarda: se ven los tres productos con su precio.
+**Ejemplo 1 · Una lista de textos**
+
+Tres panes en una lista; `@for` dibuja un `<li>` por cada uno.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  panes = signal(['Pan de bono', 'Almojábana', 'Mantecada']);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Qué poner en track
-paso: Con objetos que tienen id: `track producto.id`.
-paso: Con una lista de textos que no se repiten, el texto mismo: `@for (fruta of frutas(); track fruta)`.
-paso: Si no hay nada único, la posición: `track $index`. Funciona, pero si quitas uno del medio, Angular no sabe cuál fue: borra el último `<li>` y le cambia el texto a los que siguen.
+`src/app/app.html`
+
+```html
+<ul>
+  @for (pan of panes(); track pan) {
+    <li>{{ pan }}</li>
+  }
+</ul>
 ```
+
+```resultado
+<ul>
+  <li>Pan de bono</li>
+  <li>Almojábana</li>
+  <li>Mantecada</li>
+</ul>
+```
+
+En cada vuelta, `pan` es el texto de turno. Como los nombres no se repiten, el mismo texto sirve para `track`.
+
+**Ejemplo 2 · Una lista de objetos con id**
+
+Ahora cada producto tiene id, nombre y precio.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = signal<Producto[]>([
+    { id: 1, nombre: 'Pan de bono', precio: 2500 },
+    { id: 2, nombre: 'Almojábana', precio: 2200 },
+    { id: 3, nombre: 'Mantecada', precio: 3000 },
+  ]);
+}
+```
+
+`src/app/app.html`
+
+```html
+<ul>
+  @for (producto of productos(); track producto.id) {
+    <li>{{ producto.nombre }}: {{ producto.precio }}</li>
+  }
+</ul>
+```
+
+```resultado
+<ul>
+  <li>Pan de bono: 2500</li>
+  <li>Almojábana: 2200</li>
+  <li>Mantecada: 3000</li>
+</ul>
+```
+
+`interface Producto` describe la forma de cada objeto. `track producto.id` usa el id, que nunca se repite, para reconocer cada `<li>` si la lista cambia.
 
 ### Tema 4: $index, $first, $last, $even, $odd y $count · Básico · 15 min
 
@@ -109,18 +322,98 @@ a07-index
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Marcar el primero
-paso: Dentro del `@for` del catálogo: `<li>{{ producto.nombre }} @if ($first) { (el más vendido) }</li>`.
-paso: Guarda: solo «Pan de bono» dice «(el más vendido)».
+**Ejemplo 1 · Numerar con $index**
+
+La lista de panes, con su número delante.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  panes = signal(['Pan de bono', 'Almojábana', 'Mantecada']);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Pares e impares
-paso: En `app.html`, dentro del `@for`: `<li>{{ $index }}: {{ $even ? 'par' : 'impar' }}</li>`.
-paso: Guarda: «0: par», «1: impar», «2: par».
-paso: `$odd` es lo contrario de `$even`: `{{ $odd }}` muestra `false`, `true`, `false`.
+`src/app/app.html`
+
+```html
+<ul>
+  @for (pan of panes(); track pan) {
+    <li>{{ $index + 1 }}. {{ pan }}</li>
+  }
+</ul>
 ```
+
+```resultado
+<ul>
+  <li>1. Pan de bono</li>
+  <li>2. Almojábana</li>
+  <li>3. Mantecada</li>
+</ul>
+```
+
+`$index` empieza en 0; por eso se le suma 1 para numerar desde 1.
+
+**Ejemplo 2 · Marcar el primero con $first**
+
+Solo el primer pan dice que es el más vendido.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<ul>
+  @for (pan of panes(); track pan) {
+    <li>
+      {{ $index + 1 }}. {{ pan }}
+      @if ($first) { (el más vendido) }
+    </li>
+  }
+</ul>
+```
+
+```resultado
+<ul>
+  <li>1. Pan de bono (el más vendido)</li>
+  <li>2. Almojábana</li>
+  <li>3. Mantecada</li>
+</ul>
+```
+
+`$first` es `true` solo en la primera vuelta. Su compañero `$last` es `true` solo en la última.
+
+**Ejemplo 3 · $count, $even y otro nombre con let**
+
+Cada fila dice si su posición es par y cuántos hay en total.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<ul>
+  @for (pan of panes(); track pan; let i = $index) {
+    <li>{{ i }} de {{ $count }}: {{ pan }} ({{ $even ? 'par' : 'impar' }})</li>
+  }
+</ul>
+```
+
+```resultado
+<ul>
+  <li>0 de 3: Pan de bono (par)</li>
+  <li>1 de 3: Almojábana (impar)</li>
+  <li>2 de 3: Mantecada (par)</li>
+</ul>
+```
+
+`let i = $index` le pone a `$index` el nombre `i`. `$even` es `true` en las posiciones 0 y 2; `$odd` sería lo contrario.
 
 ### Tema 5: @empty · Básico · 10 min
 
@@ -136,13 +429,72 @@ a07-empty
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un carrito con aviso
-paso: En la clase: `carrito = signal<string[]>([]);`.
-paso: En `app.html`: `<ul>` `@for (item of carrito(); track $index) {` `<li>{{ item }}</li>` `} @empty {` `<li>Tu carrito está vacío</li>` `}` `</ul>`.
-paso: Guarda: se ve «Tu carrito está vacío».
-paso: Agrega un botón: `<button (click)="carrito.update(lista => [...lista, 'Pan de bono'])">Agregar</button>`. Al tocarlo, el aviso cambia por «Pan de bono».
+**Ejemplo 1 · Un carrito con aviso**
+
+La lista empieza vacía, así que se ve el `@empty`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  carrito = signal<string[]>([]);
+}
 ```
+
+`src/app/app.html`
+
+```html
+<ul>
+  @for (item of carrito(); track $index) {
+    <li>{{ item }}</li>
+  } @empty {
+    <li>Tu carrito está vacío</li>
+  }
+</ul>
+```
+
+```resultado
+<ul>
+  <li>Tu carrito está vacío</li>
+</ul>
+```
+
+Sin el `@empty`, la página mostraría una lista sin nada y la persona no sabría por qué. `track $index` usa la posición, porque el carrito puede tener panes repetidos.
+
+**Ejemplo 2 · El aviso se va solo**
+
+Un botón agrega un pan al carrito.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<ul>
+  @for (item of carrito(); track $index) {
+    <li>{{ item }}</li>
+  } @empty {
+    <li>Tu carrito está vacío</li>
+  }
+</ul>
+<button (click)="carrito.update(lista => [...lista, 'Pan de bono'])">Agregar</button>
+```
+
+```resultado
+<ul>
+  <li>Pan de bono</li>
+  <li>Pan de bono</li>
+</ul>
+<button>Agregar</button>
+```
+
+Así se ve después de tocar «Agregar» dos veces. Con el primer pan, la lista dejó de estar vacía y el aviso desapareció.
 
 ### Tema 6: @switch, @case y @default · Básico · 15 min
 
@@ -153,25 +505,111 @@ paso: Agrega un botón: `<button (click)="carrito.update(lista => [...lista, 'Pa
 #### Ejemplos
 
 ```animacion
-ng-switch
+a07-switch
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El estado de un pedido
-paso: En la clase: `estado = signal('recibido');`.
-paso: En `app.html`: `@switch (estado()) {`.
-paso: Los casos: `@case ('recibido') { <p>Recibimos tu pedido</p> }` y `@case ('horneando') { <p>Lo estamos horneando</p> }`.
-paso: Lo demás: `@default { <p>Estado desconocido</p> }` y se cierra con `}`. Guarda: se ve «Recibimos tu pedido».
+**Ejemplo 1 · El estado de un pedido**
+
+Un mensaje distinto para cada estado.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  estado = signal('horneando');
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Los paréntesis del @case
-paso: Escribe `@case horneando { … }`, sin paréntesis ni comillas, y guarda.
-paso: La terminal dice `NG5002: @switch block can only contain @case and @default blocks`.
-paso: Vuelve a escribir `@case ('horneando')`: el valor va entre paréntesis y, si es texto, entre comillas.
+`src/app/app.html`
+
+```html
+@switch (estado()) {
+  @case ('recibido') {
+    <p>Recibimos tu pedido</p>
+  }
+  @case ('horneando') {
+    <p>Lo estamos horneando</p>
+  }
+  @default {
+    <p>Estado desconocido</p>
+  }
+}
 ```
+
+```resultado
+<p>Lo estamos horneando</p>
+```
+
+`estado()` vale `'horneando'`, así que solo se dibuja ese `@case`.
+
+**Ejemplo 2 · Cambiar el estado con botones**
+
+Dos botones cambian el estado; uno de ellos no tiene `@case`.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+@switch (estado()) {
+  @case ('recibido') {
+    <p>Recibimos tu pedido</p>
+  }
+  @case ('horneando') {
+    <p>Lo estamos horneando</p>
+  }
+  @default {
+    <p>Estado desconocido</p>
+  }
+}
+<button (click)="estado.set('recibido')">Recibido</button>
+<button (click)="estado.set('perdido')">Perdido</button>
+```
+
+```resultado
+<p>Estado desconocido</p>
+<button>Recibido</button>
+<button>Perdido</button>
+```
+
+Así se ve después de tocar «Perdido»: ningún `@case` dice `'perdido'`, así que se dibuja el `@default`.
+
+**Ejemplo 3 · El error de quitar los paréntesis del @case**
+
+Escribimos `@case horneando`, sin paréntesis ni comillas.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+@switch (estado()) {
+  @case horneando {
+    <p>Lo estamos horneando</p>
+  }
+  @default {
+    <p>Estado desconocido</p>
+  }
+}
+```
+
+```salida
+$ ng build
+✘ [ERROR] NG5002: @switch block can only contain @case and @default blocks
+    src/app/app.html:2:2:
+      2 │   @case horneando {
+  Error occurs in the template of component App.
+```
+
+El valor de cada `@case` va entre paréntesis y, si es texto, entre comillas: `@case ('horneando')`, como en el ejemplo 1.
 
 ### Tema 7: El error más común · Básico · 10 min
 
@@ -182,21 +620,107 @@ Olvidar `track` en el `@for`. Desde que existe `@for`, `track` es obligatorio: s
 #### Ejemplos
 
 ```animacion
-ng-sin-track
+a07-sin-track
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Provocarlo y arreglarlo
-paso: En el catálogo, borra `; track producto.id` del `@for` y guarda.
-paso: La terminal dice `NG5002: @for loop must have a "track" expression` y señala la línea del `@for`.
-paso: Vuelve a escribir `; track producto.id` y guarda: el catálogo aparece otra vez.
+**Ejemplo 1 · Provocar el error**
+
+La lista de panes, sin `track`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  panes = signal(['Pan de bono', 'Almojábana', 'Mantecada']);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Otro NG5002: un solo igual
-paso: Escribe `@if (stock = 0) {` con un solo `=` y guarda.
-paso: La terminal dice `NG5002: Parser Error: Bindings cannot contain assignments`: un `=` es asignar, no comparar.
-paso: Escribe `===` para comparar y guarda.
+`src/app/app.html`
+
+```html
+<ul>
+  @for (pan of panes()) {
+    <li>{{ pan }}</li>
+  }
+</ul>
 ```
+
+```salida
+$ ng build
+✘ [ERROR] NG5002: @for loop must have a "track" expression
+    src/app/app.html:2:2:
+      2 │   @for (pan of panes()) {
+  Error occurs in the template of component App.
+```
+
+El mensaje dice qué falta (una expresión `track`) y señala la línea del `@for`.
+
+**Ejemplo 2 · Arreglarlo**
+
+Se agrega `; track pan` dentro del paréntesis.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<ul>
+  @for (pan of panes(); track pan) {
+    <li>{{ pan }}</li>
+  }
+</ul>
+```
+
+```resultado
+<ul>
+  <li>Pan de bono</li>
+  <li>Almojábana</li>
+  <li>Mantecada</li>
+</ul>
+```
+
+La página se construye otra vez y se ven los tres panes.
+
+**Ejemplo 3 · Otro NG5002: un solo igual**
+
+En una condición escribimos `=` en vez de `===`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  stock = signal(0);
+}
+```
+
+`src/app/app.html`
+
+```html
+@if (stock() = 0) {
+  <p>Agotado</p>
+}
+```
+
+```salida
+$ ng build
+✘ [ERROR] NG5002: Parser Error: Unexpected token '=' at column 9 in [stock() = 0] in src/app/app.html@0:5
+    src/app/app.html:1:5:
+      1 │ @if (stock() = 0) {
+  Error occurs in the template of component App.
+```
+
+Angular no esperaba un `=` en la condición: un `=` es asignar (guardar un valor), no comparar. Se arregla con `===`: `@if (stock() === 0)`.

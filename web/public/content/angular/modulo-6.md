@@ -2,9 +2,9 @@
 
 **Objetivo:** conectar la clase de un componente con su HTML: mostrar datos con `{{ }}`, reaccionar a clics y teclas, cambiar propiedades, atributos, clases y estilos según un dato, sincronizar un campo con un signal, nombrar elementos con `#`, dar formato con pipes y guardar cuentas con `@let`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: interpolación, `(click)`, `(input)` con `$event`, `(keyup.enter)`, `[disabled]`, `[attr.colspan]`, `[aria-label]`, `[class.x]` y `[class]`, `[style.x]`, `[(ngModel)]` con un signal, `#ref`, los pipes `uppercase`, `currency` y `date` en `es-CO`, `@let`, y los errores NG8002, NG5002, NG8004, NG0701 y NG02100.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se construyó con `ng build` y la página se recorrió en el navegador; lo que dice «Así se ve» es lo que apareció, y los errores NG8002, NG8004, NG5002 y NG0701 son los que dio Angular.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae los archivos completos: cópialos en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse igual que en «Así se ve».
 
 ## Aprende construyendo
 
@@ -22,19 +22,91 @@ a06-interpolacion
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un total
-paso: En la clase de `App`: `precio = 2500;` y `cantidad = 2;`.
-paso: En `app.html`: `<p>Total: {{ precio * cantidad }}</p>`.
-paso: Guarda: se ve «Total: 5000».
+**Ejemplo 1 · Mostrar un dato de la clase**
+
+El nombre de un producto, guardado en la clase y mostrado en un título.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  producto = 'Pan de bono';
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Llamar a un método dentro de {{ }}
-paso: En la clase: `producto = 'Pan de bono';`.
-paso: En `app.html`: `<p>{{ producto.toUpperCase() }}</p>`.
-paso: Guarda: se ve «PAN DE BONO». `toUpperCase()` es un método de los textos en JavaScript.
+`src/app/app.html`
+
+```html
+<h1>{{ producto }}</h1>
 ```
+
+```resultado
+<h1>Pan de bono</h1>
+```
+
+Angular cambia `{{ producto }}` por el valor de `producto`. Si cambias el texto en la clase y guardas, el título cambia.
+
+**Ejemplo 2 · Una cuenta dentro de {{ }}**
+
+Al mismo componente le agregamos un precio, una cantidad y el total.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  producto = 'Pan de bono';
+  precio = 2500;
+  cantidad = 2;
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>{{ producto }}</h1>
+<p>Total: {{ precio * cantidad }}</p>
+```
+
+```resultado
+<h1>Pan de bono</h1>
+<p>Total: 5000</p>
+```
+
+Lo que va dentro de `{{ }}` se calcula: 2500 × 2 = 5000.
+
+**Ejemplo 3 · Llamar a un método dentro de {{ }}**
+
+El mismo nombre, ahora en mayúsculas.
+
+`src/app/app.ts` queda igual que en el ejemplo 2.
+
+`src/app/app.html`
+
+```html
+<h1>{{ producto }}</h1>
+<p>Total: {{ precio * cantidad }}</p>
+<p>{{ producto.toUpperCase() }}</p>
+```
+
+```resultado
+<h1>Pan de bono</h1>
+<p>Total: 5000</p>
+<p>PAN DE BONO</p>
+```
+
+`toUpperCase()` es un método de los textos en JavaScript: devuelve el texto en mayúsculas. El dato `producto` no cambia.
 
 ### Tema 2: Event binding · Básico · 20 min
 
@@ -45,26 +117,79 @@ El **event binding** (enlace de eventos) ejecuta código cuando pasa algo en la 
 #### Ejemplos
 
 ```animacion
-ng-evento
+a06-evento
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Agregar panes al carrito
-paso: En `app.ts`, cambia el import por `import { Component, signal } from '@angular/core';`.
-paso: En la clase: `cantidad = signal(0);`.
-paso: En `app.html`: `<p>Panes: {{ cantidad() }}</p>`.
-paso: Debajo: `<button (click)="cantidad.update(n => n + 1)">Agregar pan</button>`. Guarda: cada toque suma 1.
+**Ejemplo 1 · Un botón que suma**
+
+Un contador de panes y un botón que le suma 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  cantidad = signal(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Leer el evento con $event
-paso: En la clase: `texto = signal('');`.
-paso: Un método: `leer(evento: Event) { this.texto.set((evento.target as HTMLInputElement).value); }`.
-paso: En `app.html`: `<input (input)="leer($event)" />` y debajo `<p>{{ texto() }}</p>`.
-paso: Guarda y escribe «Alm»: el párrafo muestra lo escrito letra por letra. `$event` es el evento que mandó el navegador, y `evento.target` es el campo.
+`src/app/app.html`
+
+```html
+<p>Panes: {{ cantidad() }}</p>
+<button (click)="cantidad.update(n => n + 1)">Agregar pan</button>
 ```
+
+```resultado
+<p>Panes: 3</p>
+<button>Agregar pan</button>
+```
+
+Así se ve después de tocar «Agregar pan» tres veces. `(click)` ejecuta lo de las comillas en cada toque, y `update(n => n + 1)` toma el valor actual y le suma 1.
+
+**Ejemplo 2 · Leer lo que se escribe con $event**
+
+Un campo de texto que copia lo escrito en un párrafo, letra por letra.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  texto = signal('');
+
+  leer(evento: Event) {
+    const campo = evento.target as HTMLInputElement;
+    this.texto.set(campo.value);
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<input (input)="leer($event)" />
+<p>Escribiste: {{ texto() }}</p>
+```
+
+```resultado
+<input value="Almojábana">
+<p>Escribiste: Almojábana</p>
+```
+
+Así se ve después de escribir «Almojábana». `(input)` avisa en cada letra; `$event` es el aviso que manda el navegador y `evento.target` es el campo que lo mandó.
 
 ### Tema 3: Property binding · Básico · 15 min
 
@@ -75,24 +200,94 @@ El **property binding** (enlace de propiedad) se escribe con corchetes: `[propie
 #### Ejemplos
 
 ```animacion
-ng-propiedad
+a06-propiedad
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · No vender lo que se acabó
-paso: En la clase: `stock = signal(0);`.
-paso: En `app.html`: `<button [disabled]="stock() === 0">Comprar</button>`.
-paso: Guarda: el botón se ve apagado porque `stock() === 0` es `true`.
+**Ejemplo 1 · Llenar un campo con [value]**
+
+Un campo que ya trae escrito el nombre del producto.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  producto = 'Pan de bono';
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Una imagen que sigue a un dato
-paso: Copia una foto llamada `pan.jpg` en la carpeta `public`.
-paso: En la clase: `foto = 'pan.jpg';` y `producto = 'Pan de bono';`.
-paso: En `app.html`: `<img [src]="foto" [alt]="producto" />`. Guarda: se ve la foto, y si `foto` cambia, la imagen cambia.
+`src/app/app.html`
+
+```html
+<input [value]="producto" />
 ```
+
+```resultado
+<input value="Pan de bono">
+```
+
+Con corchetes, `producto` se lee como un dato de la clase. Sin corchetes, `value="producto"` pondría la palabra «producto».
+
+**Ejemplo 2 · No vender lo que se acabó**
+
+Un botón «Comprar» que se apaga cuando no hay panes.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  stock = signal(0);
+}
+```
+
+`src/app/app.html`
+
+```html
+<p>Quedan: {{ stock() }}</p>
+<button [disabled]="stock() === 0">Comprar</button>
+```
+
+```resultado
+<p>Quedan: 0</p>
+<button disabled>Comprar</button>
+```
+
+Como `stock() === 0` es `true`, el botón queda apagado (`disabled`): se ve gris y no responde al tocarlo.
+
+**Ejemplo 3 · Que se encienda solo**
+
+Agregamos un botón que trae 10 panes.
+
+`src/app/app.ts` queda igual que en el ejemplo 2.
+
+`src/app/app.html`
+
+```html
+<p>Quedan: {{ stock() }}</p>
+<button [disabled]="stock() === 0">Comprar</button>
+<button (click)="stock.set(10)">Llegó el pan</button>
+```
+
+```resultado
+<p>Quedan: 10</p>
+<button>Comprar</button>
+<button>Llegó el pan</button>
+```
+
+Así se ve después de tocar «Llegó el pan». Angular vuelve a calcular `stock() === 0`, ahora da `false` y «Comprar» se enciende. Nadie tocó el botón a mano.
 
 ### Tema 4: Attribute binding · Intermedio · 15 min
 
@@ -108,20 +303,101 @@ a06-atributo
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un botón que se explica para lectores de pantalla
-paso: En la clase: `descripcion = signal('Agregar pan de bono al carrito');`.
-paso: En `app.html`: `<button [attr.aria-label]="descripcion()">+</button>`.
-paso: Guarda y abre F12 → Elements: el botón tiene `aria-label="Agregar pan de bono al carrito"`. Un lector de pantalla lee ese texto en vez de «+».
-paso: En Angular 22 también funciona `[aria-label]="descripcion()"`, sin `attr.`: Angular reconoce los atributos ARIA.
+**Ejemplo 1 · Un nombre para lectores de pantalla**
+
+Un botón que solo muestra «+», pero que un lector de pantalla lee completo.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  descripcion = 'Agregar pan de bono al carrito';
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un atributo propio con data-
-paso: En `app.html`: `<p [attr.data-estado]="stock() === 0 ? 'agotado' : 'disponible'">Pan de bono</p>`.
-paso: Guarda: en F12 el párrafo tiene `data-estado="agotado"`.
-paso: Los atributos `data-` sirven para que el CSS o las pruebas encuentren un elemento por su estado.
+`src/app/app.html`
+
+```html
+<button [attr.aria-label]="descripcion">+</button>
 ```
+
+```resultado
+<button aria-label="Agregar pan de bono al carrito">+</button>
+```
+
+En la página se ve «+». En F12 → Elements el botón tiene `aria-label="Agregar pan de bono al carrito"`, y eso es lo que lee un lector de pantalla.
+
+**Ejemplo 2 · El error de usar [colspan]**
+
+Una tabla donde la celda del total debe ocupar dos columnas.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  columnas = 2;
+}
+```
+
+`src/app/app.html`
+
+```html
+<table border="1">
+  <tr><td>Pan de bono</td><td>2500</td></tr>
+  <tr><td [colspan]="columnas">Total: 2500</td></tr>
+</table>
+```
+
+```salida
+$ ng build
+✘ [ERROR] NG8002: Can't bind to 'colspan' since it isn't a known property of 'td'. Find more at https://next.angular.dev/errors/NG8002
+    src/app/app.html:3:10:
+      3 │   <tr><td [colspan]="columnas">Total: 2500</td></tr>
+  Error occurs in the template of component App.
+```
+
+El elemento `<td>` no tiene una propiedad `colspan` (en JavaScript se llama `colSpan`); `colspan` es un atributo del HTML.
+
+**Ejemplo 3 · El arreglo: [attr.colspan]**
+
+La misma tabla, con `attr.` delante.
+
+`src/app/app.ts` queda igual que en el ejemplo 2.
+
+`src/app/app.html`
+
+```html
+<table border="1">
+  <tr><td>Pan de bono</td><td>2500</td></tr>
+  <tr><td [attr.colspan]="columnas">Total: 2500</td></tr>
+</table>
+```
+
+```resultado
+<table border="1">
+  <tr>
+    <td>Pan de bono</td>
+    <td>2500</td>
+  </tr>
+  <tr>
+    <td colspan="2">Total: 2500</td>
+  </tr>
+</table>
+```
+
+Con `attr.`, Angular escribe `colspan="2"` en el HTML y la celda del total ocupa las dos columnas.
 
 ### Tema 5: Class binding · Básico · 15 min
 
@@ -132,24 +408,101 @@ El **class binding** (enlace de clase) pone o quita clases de CSS según un dato
 #### Ejemplos
 
 ```animacion
-ng-clase
+a06-clase
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un producto agotado en gris
-paso: En `app.css`: `.agotado { color: gray; }`.
-paso: En `app.html`: `<p [class.agotado]="stock() === 0">Pan de bono</p>`.
-paso: Guarda: con `stock` en 0 el texto se ve gris.
+**Ejemplo 1 · Un producto agotado en gris**
+
+Una clase de CSS que se pone cuando no hay stock.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {
+  stock = signal(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Varias clases con un objeto
-paso: En `app.css`, agrega `.oferta { font-weight: bold; }`.
-paso: En `app.html`: `<p [class]="{ agotado: stock() === 0, oferta: true }">Almojábana</p>`.
-paso: Guarda: en F12 el párrafo tiene `class="agotado oferta"`. Cada clase del objeto se pone si su valor es `true`.
+`src/app/app.html`
+
+```html
+<p [class.agotado]="stock() === 0">Pan de bono</p>
 ```
+
+`src/app/app.css`
+
+```css
+.agotado {
+  color: gray;
+  text-decoration: line-through;
+}
+```
+
+```resultado
+<p class="agotado">Pan de bono</p>
+```
+
+Como `stock() === 0` es `true`, el párrafo recibe `class="agotado"`: en tu página el texto sale gris y tachado.
+
+**Ejemplo 2 · Quitar la clase cuando llega el pan**
+
+Un botón que cambia el stock a 10.
+
+`src/app/app.ts` y `src/app/app.css` quedan igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<p [class.agotado]="stock() === 0">Pan de bono</p>
+<button (click)="stock.set(10)">Llegó el pan</button>
+```
+
+```resultado
+<p>Pan de bono</p>
+<button>Llegó el pan</button>
+```
+
+Así se ve después de tocar el botón: la condición da `false`, Angular quita la clase y el texto vuelve a verse normal.
+
+**Ejemplo 3 · Varias clases con un objeto**
+
+Con `[class]` y un objeto, cada clase se pone si su valor es `true`.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<p [class]="{ agotado: stock() === 0, oferta: true }">Almojábana</p>
+```
+
+`src/app/app.css`
+
+```css
+.agotado {
+  color: gray;
+  text-decoration: line-through;
+}
+
+.oferta {
+  font-weight: bold;
+}
+```
+
+```resultado
+<p class="agotado oferta">Almojábana</p>
+```
+
+Las dos condiciones dan `true`, así que el párrafo tiene las dos clases: gris, tachado y en negrita.
 
 ### Tema 6: Style binding · Básico · 15 min
 
@@ -160,24 +513,82 @@ El **style binding** (enlace de estilo) pone un estilo con el valor de un dato: 
 #### Ejemplos
 
 ```animacion
-ng-estilo
+a06-estilo
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un color según el stock
-paso: En `app.html`: `<p [style.color]="stock() === 0 ? 'gray' : 'green'">Mantecada</p>`.
-paso: Guarda: con `stock` en 0 el texto sale gris; con más, verde.
+**Ejemplo 1 · Un color según el stock**
+
+El nombre sale gris si no hay panes y verde si hay.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  stock = signal(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · La barra de un pedido
-paso: En `app.css`: `.barra { height: 10px; background: green; }`.
-paso: En la clase: `progreso = signal(30);`.
-paso: En `app.html`: `<div class="barra" [style.width.%]="progreso()"></div>`.
-paso: Guarda: la barra mide el 30 % del ancho. En F12 se ve `style="width: 30%;"`.
+`src/app/app.html`
+
+```html
+<p [style.color]="stock() === 0 ? 'gray' : 'green'">Mantecada</p>
 ```
+
+```resultado
+<p style="color: gray;">Mantecada</p>
+```
+
+Angular escribe `style="color: gray;"` en el párrafo: en tu página el texto sale gris. Con `signal(5)` saldría verde.
+
+**Ejemplo 2 · Una barra que crece**
+
+La barra de avance de un pedido, con su ancho en porcentaje.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {
+  progreso = signal(25);
+}
+```
+
+`src/app/app.html`
+
+```html
+<div class="barra" [style.width.%]="progreso()"></div>
+<button (click)="progreso.update(p => p + 25)">Avanzar</button>
+```
+
+`src/app/app.css`
+
+```css
+.barra {
+  height: 12px;
+  background: green;
+}
+```
+
+```resultado
+<div class="barra" style="width: 50%;"></div>
+<button>Avanzar</button>
+```
+
+Así se ve después de tocar «Avanzar» una vez: `.%` es la unidad, y el valor 50 se vuelve `width: 50%`. En tu página la barra verde ocupa la mitad del ancho.
 
 ### Tema 7: Two-way binding con signals · Intermedio · 20 min
 
@@ -193,20 +604,91 @@ a06-two-way
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Saludar al cliente
-paso: En `app.ts`, debajo del primer import: `import { FormsModule } from '@angular/forms';`.
-paso: En el mismo archivo, agrega `FormsModule` a la lista `imports`.
-paso: En la clase: `nombre = signal('');`.
-paso: En `app.html`: `<input [(ngModel)]="nombre" />` y debajo `<p>Hola, {{ nombre() }}</p>`. Guarda y escribe: el saludo cambia con cada letra.
+**Ejemplo 1 · Saludar al cliente**
+
+Un campo para el nombre y un saludo que lo repite.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  imports: [FormsModule],
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  nombre = signal('');
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El otro sentido y el error de olvidar FormsModule
-paso: En `app.html`: `<button (click)="nombre.set('Ana')">Soy Ana</button>`. Guarda y tócalo: el campo se llena con «Ana».
-paso: Quita `FormsModule` de `imports` y guarda: la terminal dice `NG8002: Can't bind to 'ngModel' since it isn't a known property of 'input'`.
-paso: Vuelve a ponerlo en `imports` y guarda: todo funciona otra vez.
+`src/app/app.html`
+
+```html
+<input [(ngModel)]="nombre" />
+<p>Hola, {{ nombre() }}</p>
 ```
+
+```resultado
+<input value="Lucía">
+<p>Hola, Lucía</p>
+```
+
+Así se ve después de escribir «Lucía»: cada letra llega al signal y el saludo cambia. Dentro de `[(ngModel)]` va `nombre`, sin paréntesis.
+
+**Ejemplo 2 · El otro sentido: del signal al campo**
+
+Un botón que cambia el signal; el campo lo sigue.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<input [(ngModel)]="nombre" />
+<p>Hola, {{ nombre() }}</p>
+<button (click)="nombre.set('Ana')">Soy Ana</button>
+```
+
+```resultado
+<input value="Ana">
+<p>Hola, Ana</p>
+<button>Soy Ana</button>
+```
+
+Así se ve después de tocar «Soy Ana»: el botón solo cambia el signal, y el campo se llena solo.
+
+**Ejemplo 3 · El error de olvidar FormsModule**
+
+El mismo campo, sin `FormsModule` en `imports`.
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  nombre = signal('');
+}
+```
+
+```salida
+$ ng build
+✘ [ERROR] NG8002: Can't bind to 'ngModel' since it isn't a known property of 'input'. Find more at https://next.angular.dev/errors/NG8002
+    src/app/app.html:1:7:
+      1 │ <input [(ngModel)]="nombre" />
+  Error occurs in the template of component App.
+```
+
+Sin `FormsModule`, Angular no conoce `ngModel`. Se arregla con el `import` y `imports: [FormsModule]` del ejemplo 1.
 
 ### Tema 8: Variables de plantilla (#ref) · Básico · 15 min
 
@@ -217,25 +699,64 @@ Una **variable de plantilla** (template reference variable) le pone nombre a un 
 #### Ejemplos
 
 ```animacion
-ng-campo
+a06-campo
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Guardar al presionar Enter
-paso: En la clase: `cliente = signal('');`.
-paso: En `app.html`: `<input #campo (keyup.enter)="cliente.set(campo.value)" />`.
-paso: Debajo: `<p>Pedido a nombre de: {{ cliente() }}</p>`.
-paso: Guarda, escribe «Lucía» y presiona Enter: aparece «Pedido a nombre de: Lucía». Mientras no presiones Enter, no cambia.
+**Ejemplo 1 · Leer un campo desde un botón**
+
+El nombre del cliente se guarda al tocar «Guardar».
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  cliente = signal('');
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un botón que lee otro elemento
-paso: En `app.html`: `<input #cantidadCampo type="number" />`.
-paso: Debajo: `<button (click)="cantidad.set(+cantidadCampo.value)">Pedir</button>` y `<p>Panes: {{ cantidad() }}</p>`.
-paso: Guarda, escribe 6 y toca Pedir: se ve «Panes: 6». El `+` convierte el texto «6» en el número 6.
+`src/app/app.html`
+
+```html
+<input #campo />
+<button (click)="cliente.set(campo.value)">Guardar</button>
+<p>Pedido a nombre de: {{ cliente() }}</p>
 ```
+
+```resultado
+<input value="Lucía">
+<button>Guardar</button>
+<p>Pedido a nombre de: Lucía</p>
+```
+
+Así se ve después de escribir «Lucía» y tocar «Guardar». `#campo` le pone nombre al `<input>`, y `campo.value` es lo que tiene escrito.
+
+**Ejemplo 2 · Guardar al presionar Enter**
+
+Sin botón: se guarda al soltar la tecla Enter dentro del campo.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<input #campo (keyup.enter)="cliente.set(campo.value)" />
+<p>Pedido a nombre de: {{ cliente() }}</p>
+```
+
+```resultado
+<input value="Lucía">
+<p>Pedido a nombre de: Lucía</p>
+```
+
+Así se ve después de escribir «Lucía» y presionar Enter. Mientras escribes, el párrafo no cambia: `(keyup.enter)` solo avisa con Enter.
 
 ### Tema 9: Pipes · Intermedio · 25 min
 
@@ -251,24 +772,118 @@ a06-pipes
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Precios y fechas al estilo de Colombia
-paso: En `app.config.ts`, arriba: `import { registerLocaleData } from '@angular/common';` y `import localeEsCo from '@angular/common/locales/es-CO';`.
-paso: Debajo de los imports, la línea `registerLocaleData(localeEsCo);`.
-paso: Agrega `LOCALE_ID` al import de `@angular/core`, y en `providers`: `{ provide: LOCALE_ID, useValue: 'es-CO' }`.
-paso: En `app.ts`, importa `CurrencyPipe` y `DatePipe` de `@angular/common` y agrégalos a `imports`.
-paso: En la clase: `hoy = new Date(2026, 11, 8);` (en JavaScript los meses empiezan en 0: el 11 es diciembre).
-paso: En `app.html`: `{{ precio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}` muestra «$ 2.500»; `{{ hoy | date: 'dd/MM/yyyy' }}`, «08/12/2026»; `{{ hoy | date: 'fullDate' }}`, «martes, 8 de diciembre de 2026».
+**Ejemplo 1 · Mayúsculas con uppercase**
+
+El primer pipe: muestra el nombre en mayúsculas.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { UpperCasePipe } from '@angular/common';
+
+@Component({
+  imports: [UpperCasePipe],
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  producto = 'Pan de bono';
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Los errores de los pipes
-paso: Si usas `{{ precio | lowercase }}` sin importar `LowerCasePipe`, la página no se construye: `NG8004: No pipe found with name 'lowercase'`. El mensaje dice qué importar.
-paso: Si dejas `LOCALE_ID` en `'es-CO'` y borras `registerLocaleData(localeEsCo);`, la página se queda a medias.
-paso: En la consola (F12), `currency` dice `NG0701: Missing locale data for the locale "es-CO".`.
-paso: `date` avisa lo mismo envuelto en otro código: `NG02100: InvalidPipeArgument: 'NG0701: Missing locale data for the locale "es-CO".' for pipe '_DatePipe'`.
-paso: Vuelve a escribir `registerLocaleData(localeEsCo);` y guarda: los dos errores desaparecen.
+`src/app/app.html`
+
+```html
+<h1>{{ producto | uppercase }}</h1>
 ```
+
+```resultado
+<h1>PAN DE BONO</h1>
+```
+
+El dato `producto` sigue siendo «Pan de bono»: el pipe solo cambia cómo se ve.
+
+**Ejemplo 2 · Precios y fechas al estilo de Colombia**
+
+Los datos de Colombia se registran una vez, en `app.config.ts`, y los pipes los usan.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEsCo from '@angular/common/locales/es-CO';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+registerLocaleData(localeEsCo);
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    { provide: LOCALE_ID, useValue: 'es-CO' }
+  ]
+};
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+
+@Component({
+  imports: [CurrencyPipe, DatePipe],
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  precio = 2500;
+  hoy = new Date(2026, 11, 8);
+}
+```
+
+`src/app/app.html`
+
+```html
+<p>{{ precio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
+<p>{{ hoy | date: 'dd/MM/yyyy' }}</p>
+<p>{{ hoy | date: 'fullDate' }}</p>
+```
+
+```resultado
+<p>$ 2.500</p>
+<p>08/12/2026</p>
+<p>martes, 8 de diciembre de 2026</p>
+```
+
+Lo que va después de cada `:` son opciones: `'symbol-narrow'` pone solo `$` y `'1.0-0'` quita los decimales. En `new Date(2026, 11, 8)` los meses empiezan en 0: el 11 es diciembre.
+
+**Ejemplo 3 · El error de no importar el pipe**
+
+Usamos `lowercase` sin importar `LowerCasePipe`.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<h1>{{ producto | uppercase }}</h1>
+<p>{{ producto | lowercase }}</p>
+```
+
+```salida
+$ ng build
+✘ [ERROR] NG8004: No pipe found with name 'lowercase'.
+To fix this, import the "LowerCasePipe" class from "@angular/common" and add it to the "imports" array of the component.
+    src/app/app.html:2:17:
+      2 │ <p>{{ producto | lowercase }}</p>
+  Error occurs in the template of component App.
+```
+
+Se arregla importando `LowerCasePipe` de `@angular/common` y agregándolo a `imports`, igual que `UpperCasePipe`.
 
 ### Tema 10: @let · Básico · 15 min
 
@@ -284,19 +899,60 @@ a06-let
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Total del pedido
-paso: En la clase: `precio = 2500;` y `cantidad = signal(2);`.
-paso: En `app.html`: `@let total = precio * cantidad();`.
-paso: Debajo: `<p>Total: {{ total }}</p>`. Guarda: se ve «Total: 5000».
+**Ejemplo 1 · El total del pedido**
+
+Una cuenta con nombre, escrita en el HTML.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  precio = 2500;
+  cantidad = signal(2);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El mismo total para mostrar y para decidir
-paso: Debajo del total: `<p [class.oferta]="total > 10000">Envío gratis desde 10.000</p>`.
-paso: Un botón: `<button (click)="cantidad.update(n => n + 1)">Agregar</button>`.
-paso: Guarda y toca Agregar tres veces: con 5 panes el total es 12500 y el aviso se pone en negrita.
+`src/app/app.html`
+
+```html
+@let total = precio * cantidad();
+<p>Total: {{ total }}</p>
 ```
+
+```resultado
+<p>Total: 5000</p>
+```
+
+`@let` no dibuja nada: solo guarda la cuenta con el nombre `total`. El párrafo es el que la muestra.
+
+**Ejemplo 2 · El mismo total para mostrar y para decidir**
+
+Usamos `total` dos veces y agregamos un botón.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+@let total = precio * cantidad();
+<p>Total: {{ total }}</p>
+<p>{{ total >= 10000 ? 'Envío gratis' : 'Envío: 5000' }}</p>
+<button (click)="cantidad.update(n => n + 1)">Agregar</button>
+```
+
+```resultado
+<p>Total: 12500</p>
+<p>Envío gratis</p>
+<button>Agregar</button>
+```
+
+Así se ve después de tocar «Agregar» tres veces: 5 panes dan 12500. Como `cantidad` es un signal, `total` se recalcula solo y el envío pasa a gratis.
 
 ### Tema 11: El error más común · Básico · 10 min
 
@@ -307,14 +963,59 @@ Escribir mal el nombre de una propiedad entre corchetes. Angular comprueba que e
 #### Ejemplos
 
 ```animacion
-ng-propiedad-mal
+a06-propiedad-mal
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el mensaje completo
-paso: Escribe `<button [disable]="stock() === 0">Comprar</button>` (sin la «d» final) y guarda.
-paso: La terminal dice `NG8002: Can't bind to 'disable' since it isn't a known property of 'button'`.
-paso: El mensaje nombra la propiedad (`disable`) y el elemento (`button`). Corrige a `[disabled]` y guarda.
+**Ejemplo 1 · Provocar el error**
+
+Escribimos `[disable]`, sin la «d» final.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  stock = signal(0);
+}
 ```
+
+`src/app/app.html`
+
+```html
+<button [disable]="stock() === 0">Comprar</button>
+```
+
+```salida
+$ ng build
+✘ [ERROR] NG8002: Can't bind to 'disable' since it isn't a known property of 'button'. Find more at https://next.angular.dev/errors/NG8002
+    src/app/app.html:1:8:
+      1 │ <button [disable]="stock() === 0">Comprar</button>
+  Error occurs in the template of component App.
+```
+
+El mensaje nombra la propiedad (`disable`), el elemento (`button`) y la línea del HTML donde está.
+
+**Ejemplo 2 · Arreglarlo**
+
+El nombre correcto es `disabled`.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<button [disabled]="stock() === 0">Comprar</button>
+```
+
+```resultado
+<button disabled>Comprar</button>
+```
+
+La página se construye otra vez y el botón sale apagado, porque el stock es 0.

@@ -4,7 +4,7 @@
 
 **Fuente:** ideas de Robert C. Martin («Clean Code», capítulo 3) y de Martin Fowler («Refactoring», la refactorización «Extraer función»). Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5): cada versión se ejecutó con `java Reparto.java`; las salidas, el error de compilación y las excepciones son los reales.
 
-**Para practicar:** en tu carpeta `reparto`, escribe cada versión en `Reparto.java` y ejecuta `java Reparto.java`. Al mover código a un método nuevo, la salida debe seguir siendo la misma.
+**Para practicar:** en tu carpeta `reparto`, copia el código completo de cada ejemplo en `Reparto.java` y ejecuta `java Reparto.java`. Debe salir lo mismo que en el bloque de salida. En los ejemplos de «antes» y «después», la salida es la misma: mover código a un método nuevo no cambia lo que hace el programa.
 
 ## Aprende construyendo
 
@@ -12,7 +12,11 @@
 
 #### Explicación
 
-En Java las funciones se llaman **métodos**. Un método pequeño (de pocas líneas) se entiende de una mirada y su nombre resume lo que hace. Cuando un método crece, se divide en métodos más pequeños con buenos nombres; el método de arriba queda como un índice que se lee de corrido.
+Un libro con capítulos cortos y títulos claros se lee mejor que uno con un solo bloque de cien páginas. En Java las funciones se llaman **métodos**, y un **método pequeño** tiene pocas líneas y un nombre que resume lo que hace.
+
+En Reparto, un `main` que calcula la tarifa, revisa datos e imprime el recibo obliga a leer todo para saber qué hace. Y cuando cambia una sola cosa, hay que buscarla entre todas las demás.
+
+Se identifican los bloques de líneas que hacen una tarea (calcular, imprimir), cada uno pasa a un método con nombre, y `main` queda como un índice que los llama en orden.
 
 #### Ejemplos
 
@@ -22,19 +26,81 @@ cc02-pequenas
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Reutilizar el método extraído
-paso: En la última versión, cambia el llamado por `calcularTarifa(10, false)`.
-paso: Ejecuta `java Reparto.java`. Sale `Tarifa: 17000` (5000 + 10 × 1200).
-paso: Cambia `long kilos = 3;` por `long kilos = 0;`.
-paso: Ejecuta otra vez. Sale `Pedido inválido`: `esPedidoValido` hizo su trabajo.
+**Ejemplo 1 · Antes: todo dentro de main**
+
+Un programa que calcula la tarifa de un envío y la imprime en un recibo. Todo está en `main`.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    public static void main(String[] args) {
+        String cliente = "Ana Torres";
+        long kilos = 3;
+        boolean esExpress = true;
+        long tarifa = 5000 + kilos * 1200;
+        if (esExpress) {
+            tarifa += 4000;
+        }
+        System.out.println("Cliente: " + cliente);
+        System.out.println("Tarifa: " + tarifa);
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Cliente: Ana Torres
+Tarifa: 12600
+```
+
+Para saber qué hace `main` hay que leer las nueve líneas y adivinar cuáles calculan y cuáles imprimen.
+
+**Ejemplo 2 · Después: main como un índice**
+
+El cálculo va a `calcularTarifa` y la impresión a `imprimirRecibo`. `main` solo los llama.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    public static void main(String[] args) {
+        long tarifa = calcularTarifa(3, true);
+        imprimirRecibo("Ana Torres", tarifa);
+    }
+
+    static long calcularTarifa(long kilos, boolean esExpress) {
+        long tarifa = 5000 + kilos * 1200;
+        if (esExpress) {
+            tarifa += 4000;
+        }
+        return tarifa;
+    }
+
+    static void imprimirRecibo(String cliente, long tarifa) {
+        System.out.println("Cliente: " + cliente);
+        System.out.println("Tarifa: " + tarifa);
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Cliente: Ana Torres
+Tarifa: 12600
+```
+
+Misma salida. Ahora `main` se lee de corrido: calcular la tarifa e imprimir el recibo. Cada método tiene menos de siete líneas.
 
 ### Tema 2: Hacer una sola cosa · Básico · 15 min
 
 #### Explicación
 
-Un método debe **hacer una sola cosa**. Una prueba sencilla: si puedes sacar de él otro método con un nombre que no sea repetir el suyo, hacía más de una cosa. `registrarPedido` que valida, guarda y manda un SMS hace tres. Separadas, cada parte se puede usar, probar y cambiar sola.
+En un restaurante el cocinero cocina y el mesero atiende la mesa. Si el cocinero también sale a cobrar, la cocina se para. Un método debe **hacer una sola cosa**. Una prueba sencilla: si puedes sacar de él otro método con un nombre que no repita el suyo, hacía más de una.
+
+En Reparto, `despachar` que marca el pedido y además manda un SMS hace dos cosas. Si un pedido interno entre bodegas no debe llevar SMS, no hay forma de marcarlo sin mandar el mensaje.
+
+Se saca cada cosa a su propio método (`marcarComoDespachado`, `avisarAlCliente`), el método original solo los llama, y cada parte se puede usar por separado.
 
 #### Ejemplos
 
@@ -44,18 +110,129 @@ cc02-una-cosa
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Describir el método en una frase
-paso: Describe `registrarPedido` de la primera versión: «valida el código **y** lo guarda **y** manda un SMS».
-paso: Cada «y» es una cosa distinta: valen un método cada una.
-paso: Describe la versión nueva: «registra un pedido llamando a sus tres pasos». Ahora es una sola cosa: coordinar.
+**Ejemplo 1 · Antes: un método que hace dos cosas**
+
+`despachar` marca el pedido como despachado y además le manda un mensaje al cliente.
+
+`Reparto.java`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Reparto {
+    static List<String> despachados = new ArrayList<>();
+
+    static void despachar(String codigoDelPedido, String celular) {
+        despachados.add(codigoDelPedido);
+        System.out.println("SMS a " + celular + ": tu pedido " + codigoDelPedido + " va en camino");
+    }
+
+    public static void main(String[] args) {
+        despachar("P-104", "3001234567");
+        System.out.println("Despachados: " + despachados);
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+SMS a 3001234567: tu pedido P-104 va en camino
+Despachados: [P-104]
+```
+
+**Ejemplo 2 · Después: una cosa por método**
+
+Cada cosa sale a un método con su nombre. `despachar` queda coordinando los dos pasos.
+
+`Reparto.java`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Reparto {
+    static List<String> despachados = new ArrayList<>();
+
+    static void despachar(String codigoDelPedido, String celular) {
+        marcarComoDespachado(codigoDelPedido);
+        avisarAlCliente(codigoDelPedido, celular);
+    }
+
+    static void marcarComoDespachado(String codigoDelPedido) {
+        despachados.add(codigoDelPedido);
+    }
+
+    static void avisarAlCliente(String codigoDelPedido, String celular) {
+        System.out.println("SMS a " + celular + ": tu pedido " + codigoDelPedido + " va en camino");
+    }
+
+    public static void main(String[] args) {
+        despachar("P-104", "3001234567");
+        System.out.println("Despachados: " + despachados);
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+SMS a 3001234567: tu pedido P-104 va en camino
+Despachados: [P-104]
+```
+
+Misma salida que el ejemplo 1.
+
+**Ejemplo 3 · La ganancia: usar una parte sola**
+
+Un pedido interno entre bodegas no lleva SMS. Como marcar ya es un método aparte, se usa solo. `Reparto.java` es el del ejemplo 2 con una línea más en `main`:
+
+`Reparto.java`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Reparto {
+    static List<String> despachados = new ArrayList<>();
+
+    static void despachar(String codigoDelPedido, String celular) {
+        marcarComoDespachado(codigoDelPedido);
+        avisarAlCliente(codigoDelPedido, celular);
+    }
+
+    static void marcarComoDespachado(String codigoDelPedido) {
+        despachados.add(codigoDelPedido);
+    }
+
+    static void avisarAlCliente(String codigoDelPedido, String celular) {
+        System.out.println("SMS a " + celular + ": tu pedido " + codigoDelPedido + " va en camino");
+    }
+
+    public static void main(String[] args) {
+        despachar("P-104", "3001234567");
+        marcarComoDespachado("INT-7");
+        System.out.println("Despachados: " + despachados);
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+SMS a 3001234567: tu pedido P-104 va en camino
+Despachados: [P-104, INT-7]
+```
+
+`INT-7` quedó despachado y no salió ningún SMS para él.
 
 ### Tema 3: Un nivel de abstracción por función · Intermedio · 15 min
 
 #### Explicación
 
-El **nivel de abstracción** es qué tan cerca del negocio o del detalle está una línea. `validarDireccion(direccion)` es de nivel alto (dice qué se hace); `direccion.replace("#", "No.")` es de nivel bajo (dice cómo). Mezclarlos en un método obliga a cambiar de idea a cada línea. La **regla de arriba hacia abajo**: el método general va arriba y los que usa, debajo.
+Unas instrucciones para llegar a tu casa dicen «toma la Calle 26 y gira en la 68», no «pisa el acelerador 30 segundos». El **nivel de abstracción** es qué tan cerca del negocio o del detalle está una línea: `validarDireccion(direccion)` dice qué se hace; `direccion.replace("#", "No.")` dice cómo. Un método debe tener **un solo nivel**.
+
+En Reparto, `imprimirGuia` que mezcla «revisar que haya dirección» con cambios de letras obliga a saltar entre ideas grandes y detalles en cada línea.
+
+Los detalles bajan a métodos con nombre, el método de arriba queda con pasos del mismo nivel, y los métodos que usa se escriben debajo, en el orden en que se llaman.
 
 #### Ejemplos
 
@@ -65,19 +242,78 @@ cc02-nivel
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Una dirección vacía
-paso: En la versión final, cambia la dirección del llamado por `""`.
-paso: Ejecuta `java Reparto.java`.
-paso: Sale `Exception in thread "main" java.lang.IllegalArgumentException: Falta la dirección`.
-paso: La traza muestra el camino de arriba hacia abajo: `main` llamó a `despachar`, que llamó a `validarDireccion`.
+**Ejemplo 1 · Antes: alto y bajo nivel mezclados**
+
+`imprimirGuia` mezcla una idea de negocio (revisar que haya dirección) con detalles de texto (`toUpperCase`, `replace`).
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static void imprimirGuia(String codigo, String direccion) {
+        if (direccion.isBlank()) {
+            throw new IllegalArgumentException("Falta la dirección");
+        }
+        String guia = "Guía: " + codigo.toUpperCase() + " | " + direccion.replace("#", "No.");
+        System.out.println(guia);
+    }
+
+    public static void main(String[] args) {
+        imprimirGuia("p-104", "Calle 26 # 68-35");
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Guía: P-104 | Calle 26 No. 68-35
+```
+
+**Ejemplo 2 · Después: cada método en un solo nivel**
+
+`imprimirGuia` queda con dos pasos del mismo nivel; los detalles bajan a métodos que van debajo, en el orden en que se llaman.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static void imprimirGuia(String codigo, String direccion) {
+        validarDireccion(direccion);
+        System.out.println(armarGuia(codigo, direccion));
+    }
+
+    static void validarDireccion(String direccion) {
+        if (direccion.isBlank()) {
+            throw new IllegalArgumentException("Falta la dirección");
+        }
+    }
+
+    static String armarGuia(String codigo, String direccion) {
+        return "Guía: " + codigo.toUpperCase() + " | " + direccion.replace("#", "No.");
+    }
+
+    public static void main(String[] args) {
+        imprimirGuia("p-104", "Calle 26 # 68-35");
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Guía: P-104 | Calle 26 No. 68-35
+```
+
+Misma salida. Quien lee `imprimirGuia` entiende el qué; quien necesita el cómo baja a `armarGuia`.
 
 ### Tema 4: Pocos parámetros: objeto parámetro con record · Intermedio · 20 min
 
 #### Explicación
 
-Cada parámetro es algo que hay que entender y poner en el orden correcto. Con más de tres, los errores de orden se vuelven fáciles y Java no los detecta si los tipos coinciden. El arreglo es el **objeto parámetro** (introduce parameter object): agrupar los datos que viajan juntos en un **record**, una clase corta e inmutable para datos que Java completa sola (constructor, métodos de acceso, `equals` y `toString`).
+Cuando mandas un paquete no le dictas al mensajero diez datos sueltos: llenas una guía con casillas para remitente, destino y peso. Agrupar datos que viajan juntos en un objeto se llama **objeto parámetro** (introduce parameter object), y en Java se hace con un **record**: una clase corta e inmutable para datos, a la que Java le crea sola el constructor y los métodos de acceso.
+
+En Reparto, un método con cinco parámetros, tres de ellos `String`, deja cruzar la dirección con la ciudad sin que Java avise: la etiqueta sale mal y el paquete se pierde.
+
+Se agrupan los datos que andan juntos en records (`Destino`, `Paquete`) y el método recibe esos records en vez de los datos sueltos.
 
 #### Ejemplos
 
@@ -87,19 +323,95 @@ cc02-parametros
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer un record
-paso: `record Ruta(String origen, String destino) {}` crea una clase con dos campos que no cambian.
-paso: `new Ruta("Bodega Fontibón", "Calle 26 # 68-35")` crea una ruta.
-paso: `ruta.origen()` devuelve `Bodega Fontibón`: el método de acceso lleva el nombre del campo, sin `get`.
-paso: Un método propio, como `describir()` en `Paquete`, va dentro de las llaves del record.
+**Ejemplo 1 · Cinco parámetros**
+
+Un método que arma la etiqueta de un paquete con cinco datos.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static String crearEtiqueta(String cliente, String direccion, String ciudad, long kilos, boolean esExpress) {
+        return cliente + " | " + direccion + ", " + ciudad + " | " + kilos + " kg" + (esExpress ? " | EXPRESS" : "");
+    }
+
+    public static void main(String[] args) {
+        System.out.println(crearEtiqueta("Ana Torres", "Calle 26 # 68-35", "Bogotá", 3, true));
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Ana Torres | Calle 26 # 68-35, Bogotá | 3 kg | EXPRESS
+```
+
+**Ejemplo 2 · El problema: cruzar dos parámetros**
+
+En la línea 7, `ciudad` y `direccion` quedaron al revés. Los dos son `String`, así que Java compila igual.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static String crearEtiqueta(String cliente, String direccion, String ciudad, long kilos, boolean esExpress) {
+        return cliente + " | " + direccion + ", " + ciudad + " | " + kilos + " kg" + (esExpress ? " | EXPRESS" : "");
+    }
+
+    public static void main(String[] args) {
+        System.out.println(crearEtiqueta("Ana Torres", "Bogotá", "Calle 26 # 68-35", 3, true));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Ana Torres | Bogotá, Calle 26 # 68-35 | 3 kg | EXPRESS
+```
+
+No hay ningún error: la etiqueta sale mal y el paquete se pierde.
+
+**Ejemplo 3 · El arreglo: objetos parámetro con record**
+
+Los datos que andan juntos se agrupan en dos records: `Destino` (dirección y ciudad) y `Paquete` (kilos y si es express). `crearEtiqueta` pasa de cinco parámetros a tres.
+
+`Reparto.java`
+
+```java
+record Destino(String direccion, String ciudad) {}
+
+record Paquete(long kilos, boolean esExpress) {}
+
+public class Reparto {
+    static String crearEtiqueta(String cliente, Destino destino, Paquete paquete) {
+        return cliente + " | " + destino.direccion() + ", " + destino.ciudad() + " | " + paquete.kilos() + " kg"
+                + (paquete.esExpress() ? " | EXPRESS" : "");
+    }
+
+    public static void main(String[] args) {
+        Destino destino = new Destino("Calle 26 # 68-35", "Bogotá");
+        Paquete paquete = new Paquete(3, true);
+        System.out.println(crearEtiqueta("Ana Torres", destino, paquete));
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Ana Torres | Calle 26 # 68-35, Bogotá | 3 kg | EXPRESS
+```
+
+Misma salida que el ejemplo 1. `destino.direccion()` es el método de acceso que Java crea solo en cada record. Si ahora cruzas `destino` y `paquete`, Java no compila: son tipos distintos.
 
 ### Tema 5: Sin efectos secundarios ocultos · Intermedio · 15 min
 
 #### Explicación
 
-Un **efecto secundario** es un cambio que un método hace fuera de sí mismo: modificar un campo, una lista o imprimir. Es **oculto** cuando el nombre no lo anuncia: `calcularTarifa` debería solo calcular. Quien lo llama para cotizar no espera que cuente un cobro. Un método sin efectos (función pura) se puede llamar las veces que quieras sin cambiar nada.
+Si preguntas el precio de algo en una tienda y te lo cobran sin comprarlo, hubo una sorpresa. Un **efecto secundario** es un cambio que un método hace fuera de sí mismo: modificar un campo, una lista o imprimir. Es **oculto** cuando el nombre no lo anuncia. Un método sin efectos se llama **función pura**: se puede llamar las veces que quieras sin cambiar nada.
+
+En Reparto, si `calcularTarifa` también cuenta un cobro, cada cotización se registra como si el cliente hubiera pagado y los reportes quedan mal.
+
+Se deja el cálculo puro y el cambio pasa a un método cuyo nombre lo diga, como `registrarCobro`.
 
 #### Ejemplos
 
@@ -109,19 +421,83 @@ cc02-efectos
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Encontrar el efecto escondido
-paso: Lee el cuerpo de `calcularTarifa` en la primera versión, línea por línea.
-paso: `pedidosCobrados++;` cambia un campo de la clase: ese es el efecto.
-paso: El nombre dice «calcular», no «cobrar»: el efecto está oculto.
-paso: Arreglo: muévelo a un método cuyo nombre lo anuncie, `registrarCobro`.
+**Ejemplo 1 · Antes: cotizar cuenta como cobro**
+
+`calcularTarifa` también suma 1 a `cobrosRegistrados`, aunque su nombre no lo dice. El cliente solo pidió una cotización y luego pagó una vez.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static int cobrosRegistrados = 0;
+
+    static long calcularTarifa(long kilos) {
+        cobrosRegistrados++;
+        return 5000 + kilos * 1200;
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Cotización: " + calcularTarifa(3));
+        System.out.println("Cobro: " + calcularTarifa(3));
+        System.out.println("Cobros registrados: " + cobrosRegistrados);
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Cotización: 8600
+Cobro: 8600
+Cobros registrados: 2
+```
+
+Hubo un solo cobro, pero el programa cuenta 2: la cotización también contó.
+
+**Ejemplo 2 · Después: calcular sin efectos y cobrar con nombre**
+
+`calcularTarifa` solo calcula. El conteo pasa a `registrarCobro`, que lo dice en su nombre.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static int cobrosRegistrados = 0;
+
+    static long calcularTarifa(long kilos) {
+        return 5000 + kilos * 1200;
+    }
+
+    static long registrarCobro(long kilos) {
+        cobrosRegistrados++;
+        return calcularTarifa(kilos);
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Cotización: " + calcularTarifa(3));
+        System.out.println("Cobro: " + registrarCobro(3));
+        System.out.println("Cobros registrados: " + cobrosRegistrados);
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Cotización: 8600
+Cobro: 8600
+Cobros registrados: 1
+```
+
+Ahora sale 1, el número correcto. Aquí la salida sí cambia a propósito: se corrigió un error.
 
 ### Tema 6: Separar comandos de consultas (CQS) · Intermedio · 15 min
 
 #### Explicación
 
-**CQS** (Command-Query Separation, separación de comandos y consultas) dice que un método hace una de dos cosas. Una **consulta** responde algo y no cambia nada: `puedeRecibirOtraEntrega()`. Un **comando** cambia algo y no devuelve nada (`void`): `asignar(pedido)`. Cuando un método hace las dos, una línea que parece preguntar termina cambiando el estado.
+En el banco, preguntar el saldo no debería mover tu plata. Preguntar y hacer son cosas distintas. **CQS** (Command-Query Separation, separación de comandos y consultas) dice que un método hace una de dos cosas: una **consulta** responde y no cambia nada; un **comando** cambia algo y no devuelve nada (`void`).
+
+En Reparto, si `asignar` agrega un pedido y además responde si cabe otro, una línea que parece solo preguntar termina asignando un pedido que nadie pidió.
+
+Se parte el método en dos: una consulta (`puedeRecibirOtraEntrega`) que solo responde, y un comando (`asignar`) que solo cambia.
 
 #### Ejemplos
 
@@ -131,19 +507,92 @@ cc02-cqs
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El comando que se protege
-paso: En la última versión, cambia `entregasDeCarlos = 11` por `entregasDeCarlos = 13`.
-paso: En `main`, deja solo la línea `asignar("P-104");`.
-paso: Ejecuta `java Reparto.java`.
-paso: Sale `java.lang.IllegalStateException: Carlos ya tiene el máximo de entregas`: el comando no se ejecuta en silencio.
+**Ejemplo 1 · Antes: una pregunta que cambia cosas**
+
+`asignar` agrega el pedido y además responde si todavía cabe otro. La línea 16 parece solo preguntar, pero asigna `P-105` sin querer.
+
+`Reparto.java`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Reparto {
+    static final int MAXIMO_DE_ENTREGAS = 12;
+    static List<String> entregasDeCarlos = new ArrayList<>();
+
+    static boolean asignar(String codigoDelPedido) {
+        entregasDeCarlos.add(codigoDelPedido);
+        return entregasDeCarlos.size() < MAXIMO_DE_ENTREGAS;
+    }
+
+    public static void main(String[] args) {
+        asignar("P-104");
+        System.out.println("Asignados: " + entregasDeCarlos);
+        System.out.println("¿Cabe otro? " + asignar("P-105"));
+        System.out.println("Asignados: " + entregasDeCarlos);
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Asignados: [P-104]
+¿Cabe otro? true
+Asignados: [P-104, P-105]
+```
+
+Entre la primera y la última línea apareció `P-105`, y nadie lo pidió.
+
+**Ejemplo 2 · Después: una consulta y un comando**
+
+`puedeRecibirOtraEntrega` solo responde. `asignar` solo cambia y es `void`.
+
+`Reparto.java`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Reparto {
+    static final int MAXIMO_DE_ENTREGAS = 12;
+    static List<String> entregasDeCarlos = new ArrayList<>();
+
+    static boolean puedeRecibirOtraEntrega() {
+        return entregasDeCarlos.size() < MAXIMO_DE_ENTREGAS;
+    }
+
+    static void asignar(String codigoDelPedido) {
+        entregasDeCarlos.add(codigoDelPedido);
+    }
+
+    public static void main(String[] args) {
+        asignar("P-104");
+        System.out.println("Asignados: " + entregasDeCarlos);
+        System.out.println("¿Cabe otro? " + puedeRecibirOtraEntrega());
+        System.out.println("Asignados: " + entregasDeCarlos);
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Asignados: [P-104]
+¿Cabe otro? true
+Asignados: [P-104]
+```
+
+Preguntar ya no cambia nada: la lista sigue con solo `P-104`.
 
 ### Tema 7: Extraer método (Extract Method) · Básico · 15 min
 
 #### Explicación
 
-**Extraer método** (Extract Method) es mover unas líneas a un método nuevo con nombre y dejar en su lugar el llamado. Es la refactorización más usada para lograr métodos pequeños. El editor la hace sin errores: en IntelliJ IDEA, selecciona las líneas y presiona Ctrl+Alt+M (Cmd+Option+M en Mac); en VS Code, Ctrl+. y elige «Extract to method».
+Cuando un párrafo de un documento se repite, lo pones en un anexo con título y escribes «ver anexo». **Extraer método** (Extract Method) es lo mismo en el código: mover unas líneas a un método nuevo con nombre y dejar en su lugar el llamado. Es la **refactorización** (cambio de forma sin cambiar lo que hace) más usada.
+
+En Reparto, un recibo con el cálculo de la tarifa metido en un `println` y una línea de separación repetida es difícil de leer y de cambiar.
+
+Seleccionas las líneas, presionas Ctrl+Alt+M en IntelliJ IDEA (en VS Code, Ctrl+. y «Extract to method»), escribes el nombre y compruebas que la salida no cambió. Se hace de a una extracción.
 
 #### Ejemplos
 
@@ -153,19 +602,104 @@ cc02-extraer
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Extraer con el editor
-paso: Selecciona la línea `long tarifa = 5000 + kilos * 1200;`, solo la parte derecha del `=`.
-paso: Presiona Ctrl+Alt+M en IntelliJ IDEA (en VS Code, Ctrl+. y «Extract to method»).
-paso: Escribe el nombre `calcularTarifa` y presiona Enter.
-paso: Ejecuta `java Reparto.java`. La salida es la misma: `Tarifa: 8600`.
+**Ejemplo 1 · Antes: el cálculo metido en el recibo**
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    public static void main(String[] args) {
+        System.out.println("========================");
+        System.out.println("Cliente: Ana Torres");
+        System.out.println("Tarifa: " + (5000 + 3 * 1200));
+        System.out.println("========================");
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+========================
+Cliente: Ana Torres
+Tarifa: 8600
+========================
+```
+
+**Ejemplo 2 · Extraer el cálculo**
+
+Selecciona `5000 + 3 * 1200`, presiona Ctrl+Alt+M en IntelliJ IDEA (en VS Code, Ctrl+. y «Extract to method») y escribe el nombre `calcularTarifa`. El editor crea el método y deja el llamado.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    public static void main(String[] args) {
+        System.out.println("========================");
+        System.out.println("Cliente: Ana Torres");
+        System.out.println("Tarifa: " + calcularTarifa());
+        System.out.println("========================");
+    }
+
+    static int calcularTarifa() {
+        return 5000 + 3 * 1200;
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+========================
+Cliente: Ana Torres
+Tarifa: 8600
+========================
+```
+
+Misma salida. Extraer no cambia lo que hace el programa.
+
+**Ejemplo 3 · Extraer la línea repetida**
+
+La línea de iguales aparece dos veces. Se extrae una vez a `imprimirSeparador` y se llama en los dos lugares.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    public static void main(String[] args) {
+        imprimirSeparador();
+        System.out.println("Cliente: Ana Torres");
+        System.out.println("Tarifa: " + calcularTarifa());
+        imprimirSeparador();
+    }
+
+    static void imprimirSeparador() {
+        System.out.println("========================");
+    }
+
+    static int calcularTarifa() {
+        return 5000 + 3 * 1200;
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+========================
+Cliente: Ana Torres
+Tarifa: 8600
+========================
+```
+
+Otra vez la misma salida. Si mañana el separador cambia, se cambia en una sola línea.
 
 ### Tema 8: El error más común: cambiar un parámetro dentro del método · Intermedio · 10 min
 
 #### Explicación
 
-Java pasa a los métodos una **copia del valor** de cada variable. Si al extraer un método este cambia su parámetro (`tarifa = tarifa - 1000`), cambia la copia y la variable de afuera queda igual. No hay error de compilación: el programa da un resultado equivocado. El arreglo es que el método **devuelva** el valor nuevo y quien lo llama lo guarde.
+Si le prestas a alguien una fotocopia de tu cuaderno y la raya, tu cuaderno sigue igual. Java pasa a los métodos una **copia del valor** de cada variable. Si un método cambia su parámetro (`tarifa = tarifa - 1000`), cambia la copia, y la variable de afuera queda igual.
+
+En Reparto, al extraer el descuento a un método que cambia su parámetro, no hay error de compilación: el programa simplemente cobra sin el descuento.
+
+Primero ves el resultado equivocado. Después el arreglo: el método **devuelve** el valor nuevo (`return tarifa - 1000`) y quien lo llama lo guarda en una variable.
 
 #### Ejemplos
 
@@ -175,10 +709,56 @@ cc02-error-parametro
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Comparar antes y después de extraer
-paso: Antes de extraer, ejecuta y anota la salida: `Tarifa con descuento: 7600`.
-paso: Extrae el método y ejecuta otra vez.
-paso: Si la salida cambió (`8600`), la extracción dañó algo: revisa si el método cambia un parámetro.
-paso: Haz que devuelva el resultado (`return tarifa - DESCUENTO;`) y vuelve a ejecutar: `7600`.
+**Ejemplo 1 · El error: el método cambia su parámetro**
+
+Se extrajo el descuento de 1000 pesos a un método que cambia su parámetro `tarifa`. Se espera 7600.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static void aplicarDescuento(long tarifa) {
+        tarifa = tarifa - 1000;
+    }
+
+    public static void main(String[] args) {
+        long tarifa = 8600;
+        aplicarDescuento(tarifa);
+        System.out.println("Tarifa con descuento: " + tarifa);
+    }
+}
 ```
+
+```salida
+$ java Reparto.java
+Tarifa con descuento: 8600
+```
+
+Sale 8600. El método restó sobre una copia de `tarifa`; la variable de `main` nunca cambió.
+
+**Ejemplo 2 · El arreglo: devolver el valor nuevo**
+
+El método devuelve el resultado y `main` lo guarda.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+    static long aplicarDescuento(long tarifa) {
+        return tarifa - 1000;
+    }
+
+    public static void main(String[] args) {
+        long tarifa = 8600;
+        long tarifaConDescuento = aplicarDescuento(tarifa);
+        System.out.println("Tarifa con descuento: " + tarifaConDescuento);
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Tarifa con descuento: 7600
+```
+
+Ahora sale 7600, lo esperado.

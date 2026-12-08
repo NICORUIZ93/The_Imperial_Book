@@ -2,9 +2,9 @@
 
 **Objetivo:** escribir pruebas de punta a punta con Playwright que abren la tienda en un navegador de verdad, agregan productos al carrito y revisan el total, buscando los elementos por su rol y sin esperas fijas.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev) y de Playwright. Probado el 8 de diciembre de 2026 con Angular 22.3 y Playwright 1.58: la tienda se compiló con `ng build` y cada prueba de este capítulo se corrió con Playwright en Chromium; las salidas son las reales (los tiempos entre paréntesis cambian en cada corrida). `npm init playwright` y Cypress no se ejecutaron en el laboratorio.
+**Fuente:** documentación oficial de Angular 22 (angular.dev) y de Playwright. Probado el 8 de diciembre de 2026 con Angular 22.3 y Playwright 1.58: la tienda se compiló con `ng build` y cada prueba de este capítulo se corrió con Playwright en Chromium; las salidas son las reales (los tiempos entre paréntesis cambian en cada corrida; se quitaron las líneas con la ruta de la carpeta del laboratorio). `npm init playwright` y Cypress no se ejecutaron en el laboratorio.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae los archivos completos: cópialos en tu aplicación (carpeta `src/app` para la tienda, carpeta `e2e` para las pruebas), enciende la tienda con `ng serve` y corre el mismo comando en otra terminal.
 
 ## Aprende construyendo
 
@@ -22,18 +22,125 @@ a23-e2e
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Qué prueba cada una
-paso: **Unitaria:** que `total()` del carrito sume 2500 + 3000. No hay navegador.
-paso: **E2E:** que una persona entre a la tienda, toque dos botones y vea «Total: 5500». Pasa por el HTML, los estilos, los clics y el carrito a la vez.
-paso: Si la E2E falla y las unitarias pasan, el problema está en cómo se unen las piezas.
+**Ejemplo 1 · La tienda que vamos a probar**
+
+Una tienda con tres productos que llegan del «servidor» un segundo después de abrir, un botón por producto y el total. Es la misma en todo el capítulo.
+
+`src/app/app.ts`
+
+```ts
+import { Component, computed, signal } from '@angular/core';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = signal<Producto[]>([]);
+  carrito = signal<Producto[]>([]);
+  total = computed(() => this.carrito().reduce((suma, p) => suma + p.precio, 0));
+
+  constructor() {
+    // Simula un servidor lento: los productos llegan después de 1 segundo.
+    setTimeout(() => this.productos.set([
+      { id: 1, nombre: 'Pan de bono', precio: 2500 },
+      { id: 2, nombre: 'Almojábana', precio: 2200 },
+      { id: 3, nombre: 'Mantecada', precio: 3000 },
+    ]), 1000);
+  }
+
+  agregar(p: Producto) {
+    this.carrito.update((lista) => [...lista, p]);
+  }
+}
 ```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@if (productos().length === 0) {
+  <p>Cargando productos…</p>
+}
+<ul>
+  @for (p of productos(); track p.id) {
+    <li>
+      {{ p.nombre }}: {{ p.precio }}
+      <button class="boton-azul" (click)="agregar(p)">Agregar {{ p.nombre }}</button>
+    </li>
+  }
+</ul>
+<p>En el carrito: {{ carrito().length }}</p>
+<p>Total: {{ total() }}</p>
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<ul>
+  <li>Pan de bono: 2500 <button>Agregar Pan de bono</button></li>
+  <li>Almojábana: 2200 <button>Agregar Almojábana</button></li>
+  <li>Mantecada: 3000 <button>Agregar Mantecada</button></li>
+</ul>
+<p>En el carrito: 0</p>
+<p>Total: 0</p>
+```
+
+Durante el primer segundo la página dice «Cargando productos…» y la lista está vacía; después aparecen los tres productos. Las pruebas E2E tienen que vivir con esa espera.
+
+**Ejemplo 2 · Lo que hace una prueba E2E**
+
+Una persona entra, toca «Agregar Pan de bono» y «Agregar Mantecada», y lee el total. La prueba hace lo mismo (el tema 2 explica cada línea).
+
+`e2e/tienda.spec.ts`
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('agregar dos productos y ver el total', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Panadería La Espiga' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Agregar Pan de bono' }).click();
+  await page.getByRole('button', { name: 'Agregar Mantecada' }).click();
+
+  await expect(page.getByText('En el carrito: 2')).toBeVisible();
+  await expect(page.getByText('Total: 5500')).toBeVisible();
+});
+```
+
+```salida
+$ npx playwright test e2e/tienda.spec.ts
+Running 1 test using 1 worker
+
+  ✓  1 e2e/tienda.spec.ts:3:5 › agregar dos productos y ver el total (2.2s)
+
+  1 passed (5.1s)
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<ul>
+  <li>Pan de bono: 2500 <button>Agregar Pan de bono</button></li>
+  <li>Almojábana: 2200 <button>Agregar Almojábana</button></li>
+  <li>Mantecada: 3000 <button>Agregar Mantecada</button></li>
+</ul>
+<p>En el carrito: 2</p>
+<p>Total: 5500</p>
+```
+
+El resultado es la página como la dejó la prueba. Una prueba unitaria revisaría solo que `total()` sume 2500 + 3000; esta pasa por el HTML, los clics y el carrito a la vez.
 
 ### Tema 2: Playwright · Básico · 20 min
 
 #### Explicación
 
-**Playwright** es una herramienta para controlar navegadores (Chromium, Firefox y WebKit) desde código. Se agrega al proyecto con `npm init playwright@latest`, que pregunta si usar TypeScript, en qué carpeta poner las pruebas y si descargar los navegadores. Las pruebas se corren con `npx playwright test`, con la aplicación encendida en otra terminal (`ng serve`).
+**Playwright** es una herramienta para controlar navegadores (Chromium, Firefox y WebKit) desde código. Se agrega al proyecto con `npm init playwright@latest`. Las pruebas se corren con `npx playwright test`, con la aplicación encendida en otra terminal (`ng serve`). En una prueba, **test** crea la prueba y **page** es la pestaña del navegador que la prueba controla.
 
 #### Ejemplos
 
@@ -43,19 +150,104 @@ a23-playwright
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Instalarlo en tu proyecto
-paso: En la carpeta del proyecto: `npm init playwright@latest`.
-paso: Elige TypeScript, la carpeta `e2e` y deja que descargue los navegadores.
-paso: Crea `playwright.config.ts` y una prueba de ejemplo. En este curso el laboratorio ya tenía Playwright instalado, así que este paso no se ejecutó aquí.
+**Ejemplo 1 · Instalarlo en tu proyecto**
+
+En el laboratorio de este curso Playwright ya estaba instalado, así que estos pasos no se ejecutaron aquí:
+
+1. En la carpeta del proyecto, corre `npm init playwright@latest`.
+2. Responde las preguntas: TypeScript, la carpeta `e2e` y sí a descargar los navegadores.
+3. Queda creado `playwright.config.ts` y una prueba de ejemplo en `e2e/`.
+4. La carpeta `e2e/` está fuera de `src/`, así que `ng test` no la mezcla con las pruebas unitarias.
+
+**Ejemplo 2 · La configuración y la primera prueba**
+
+`playwright.config.ts` dice dónde están las pruebas y dónde está la aplicación. La prueba solo abre la tienda y busca el título.
+
+`playwright.config.ts`
+
+```ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './e2e',
+  use: { baseURL: 'http://localhost:4200' },
+});
 ```
 
-```pasos
-titulo: Ejemplo 2 · Correr un solo archivo
-paso: Con `ng serve` encendido, en otra terminal: `npx playwright test e2e/tienda.spec.ts`.
-paso: La salida dice `Running 1 test using 1 worker` y luego `✓` con el nombre de la prueba.
-paso: La carpeta `e2e/` queda fuera de `src/`, así que `ng test` no la mezcla con las pruebas unitarias.
+`e2e/tienda.spec.ts`
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('la tienda abre', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Panadería La Espiga' })).toBeVisible();
+});
 ```
+
+```salida
+$ npx playwright test e2e/tienda.spec.ts
+Running 1 test using 1 worker
+
+  ✓  1 e2e/tienda.spec.ts:3:5 › la tienda abre (667ms)
+
+  1 passed (2.7s)
+```
+
+`page.goto('/')` abre `http://localhost:4200/` (la `baseURL` más `/`). `toBeVisible()` revisa que el título se vea.
+
+**Ejemplo 3 · Una prueba que falla**
+
+La prueba del tema 1 esperando un total de 5000 (el real es 5500).
+
+`e2e/tienda.spec.ts`
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('agregar dos productos y ver el total', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Panadería La Espiga' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Agregar Pan de bono' }).click();
+  await page.getByRole('button', { name: 'Agregar Mantecada' }).click();
+
+  await expect(page.getByText('En el carrito: 2')).toBeVisible();
+  await expect(page.getByText('Total: 5000')).toBeVisible();
+});
+```
+
+```salida
+$ npx playwright test e2e/tienda.spec.ts
+Running 1 test using 1 worker
+
+  ✘  1 e2e/tienda.spec.ts:3:5 › agregar dos productos y ver el total (6.9s)
+
+  1) e2e/tienda.spec.ts:3:5 › agregar dos productos y ver el total ─────────────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Total: 5000')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByText('Total: 5000')
+
+       9 |
+      10 |   await expect(page.getByText('En el carrito: 2')).toBeVisible();
+    > 11 |   await expect(page.getByText('Total: 5000')).toBeVisible();
+         |                                               ^
+      12 | });
+      13 |
+
+  1 failed
+    e2e/tienda.spec.ts:3:5 › agregar dos productos y ver el total ──────────────────────────────────
+```
+
+Playwright esperó 5 segundos a que apareciera «Total: 5000» y no lo encontró. El `>` señala la línea 11, la que falló.
 
 ### Tema 3: Selectores por rol: getByRole · Básico · 15 min
 
@@ -71,20 +263,80 @@ a23-getbyrole
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Cuando coincide con varios
-paso: El nombre se busca como un pedazo del texto, sin importar mayúsculas: `'agregar alm'` encuentra «Agregar Almojábana».
-paso: Por eso `page.getByRole('button', { name: 'Agregar' }).click()` falla.
-paso: Playwright dice `strict mode violation: getByRole('button', { name: 'Agregar' }) resolved to 3 elements` y lista los tres botones.
-paso: No adivina cuál tocar: pide un nombre que señale uno solo, como `'Agregar Pan de bono'`.
+**Ejemplo 1 · Encabezado, botón y texto**
+
+El `<h1>` tiene rol `heading`, cada `<button>` tiene rol `button` y su nombre es el texto que se ve.
+
+`e2e/tienda.spec.ts`
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('agregar un pan de bono', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Panadería La Espiga' })).toBeVisible();
+  await page.getByRole('button', { name: 'Agregar Pan de bono' }).click();
+  await expect(page.getByText('Total: 2500')).toBeVisible();
+});
 ```
 
-```pasos
-titulo: Ejemplo 2 · El nombre exacto
-paso: Agrega `exact: true`: `getByRole('button', { name: 'Agregar Pan', exact: true })`.
-paso: Ahora el nombre tiene que ser el texto completo, y «Agregar Pan» no existe.
-paso: La prueba espera y falla con `TimeoutError: locator.click: Timeout 3000ms exceeded.` (con `click({ timeout: 3000 })`).
+```salida
+$ npx playwright test e2e/tienda.spec.ts
+Running 1 test using 1 worker
+
+  ✓  1 e2e/tienda.spec.ts:3:5 › agregar un pan de bono (1.7s)
+
+  1 passed (4.6s)
 ```
+
+El nombre se busca como un pedazo del texto, sin importar mayúsculas: `'agregar pan'` también encontraría «Agregar Pan de bono».
+
+**Ejemplo 2 · Cuando el nombre coincide con varios**
+
+La misma prueba buscando un botón llamado solo «Agregar».
+
+`e2e/tienda.spec.ts`
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('agregar un pan de bono', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Panadería La Espiga' })).toBeVisible();
+  await page.getByRole('button', { name: 'Agregar' }).click();
+  await expect(page.getByText('Total: 2500')).toBeVisible();
+});
+```
+
+```salida
+$ npx playwright test e2e/tienda.spec.ts
+Running 1 test using 1 worker
+
+  ✘  1 e2e/tienda.spec.ts:3:5 › agregar un pan de bono (1.4s)
+
+  1) e2e/tienda.spec.ts:3:5 › agregar un pan de bono ───────────────────────────────────────────────
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Agregar' }) resolved to 3 elements:
+        1) <button class="boton-azul">Agregar Pan de bono</button> aka getByRole('button', { name: 'Agregar Pan de bono' })
+        2) <button class="boton-azul">Agregar Almojábana</button> aka getByRole('button', { name: 'Agregar Almojábana' })
+        3) <button class="boton-azul">Agregar Mantecada</button> aka getByRole('button', { name: 'Agregar Mantecada' })
+
+    Call log:
+      - waiting for getByRole('button', { name: 'Agregar' })
+
+      4 |   await page.goto('/');
+      5 |   await expect(page.getByRole('heading', { name: 'Panadería La Espiga' })).toBeVisible();
+    > 6 |   await page.getByRole('button', { name: 'Agregar' }).click();
+        |                                                       ^
+      7 |   await expect(page.getByText('Total: 2500')).toBeVisible();
+      8 | });
+      9 |
+
+  1 failed
+    e2e/tienda.spec.ts:3:5 › agregar un pan de bono ────────────────────────────────────────────────
+```
+
+«Agregar» está en los tres botones (`resolved to 3 elements`). Playwright no adivina cuál tocar: lista los tres con el nombre que señala a cada uno, como `getByRole('button', { name: 'Agregar Pan de bono' })`.
 
 ### Tema 4: Esperar sin sleeps · Intermedio · 15 min
 
@@ -100,42 +352,147 @@ a23-esperar
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El clic ya espera
-paso: En la prueba de la tienda, `getByRole('button', { name: 'Agregar Pan de bono' }).click()` va justo después de `goto`.
-paso: Los botones aparecen un segundo después, y aun así la prueba pasa.
-paso: `click()` esperó a que el botón apareciera: no hizo falta escribir ninguna espera.
+**Ejemplo 1 · El clic ya espera**
+
+El clic va justo después de abrir la página, cuando todavía dice «Cargando productos…».
+
+`e2e/espera.spec.ts`
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('el clic espera a que aparezca el botón', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Agregar Pan de bono' }).click();
+  await expect(page.getByText('Total: 2500')).toBeVisible();
+});
 ```
 
-```pasos
-titulo: Ejemplo 2 · Por qué no usar waitForTimeout
-paso: `await page.waitForTimeout(2000);` antes de contar los productos hace pasar la prueba.
-paso: Pero siempre espera 2 segundos, aunque los productos lleguen en 1.
-paso: Y si un día el servidor tarda 3, falla. `toHaveCount(3)` espera lo justo.
+```salida
+$ npx playwright test e2e/espera.spec.ts
+Running 1 test using 1 worker
+
+  ✓  1 e2e/espera.spec.ts:3:5 › el clic espera a que aparezca el botón (1.8s)
+
+  1 passed (4.5s)
 ```
+
+El botón aparece un segundo después, y aun así pasa: `click()` esperó a que existiera.
+
+**Ejemplo 2 · count() no espera**
+
+`count()` cuenta los productos que hay en ese instante.
+
+`e2e/espera.spec.ts`
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('cuenta los productos', async ({ page }) => {
+  await page.goto('/');
+  const cuantos = await page.getByRole('listitem').count();
+  expect(cuantos).toBe(3);
+});
+```
+
+```salida
+$ npx playwright test e2e/espera.spec.ts
+Running 1 test using 1 worker
+
+  ✘  1 e2e/espera.spec.ts:3:5 › cuenta los productos (674ms)
+
+  1) e2e/espera.spec.ts:3:5 › cuenta los productos ─────────────────────────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 0
+
+      4 |   await page.goto('/');
+      5 |   const cuantos = await page.getByRole('listitem').count();
+    > 6 |   expect(cuantos).toBe(3);
+        |                   ^
+      7 | });
+      8 |
+
+  1 failed
+    e2e/espera.spec.ts:3:5 › cuenta los productos ──────────────────────────────────────────────────
+```
+
+`Received: 0`: al contar, los productos todavía no habían llegado. `expect(cuantos)` revisa un número ya guardado, así que no puede volver a mirar.
+
+**Ejemplo 3 · toHaveCount sí espera**
+
+`e2e/espera.spec.ts`
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('cuenta los productos', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('listitem')).toHaveCount(3);
+});
+```
+
+```salida
+$ npx playwright test e2e/espera.spec.ts
+Running 1 test using 1 worker
+
+  ✓  1 e2e/espera.spec.ts:3:5 › cuenta los productos (2.4s)
+
+  1 passed (4.2s)
+```
+
+`await expect(locator).toHaveCount(3)` vuelve a contar hasta que haya 3. Un `await page.waitForTimeout(2000)` antes de `count()` también pasa, pero espera siempre 2 segundos, y si un día el servidor tarda 3, falla.
 
 ### Tema 5: Cypress · Básico · 10 min
 
 #### Explicación
 
-**Cypress** es otra herramienta muy usada para pruebas E2E. La idea es la misma que en Playwright: abrir la aplicación, tocar y revisar. Cambia la forma de escribir: los comandos empiezan por `cy.` y se encadenan, y también espera solo. En este curso no se pudo ejecutar Cypress en el laboratorio, así que aquí solo se muestra cómo se lee.
+**Cypress** es otra herramienta muy usada para pruebas E2E. La idea es la misma que en Playwright: abrir la aplicación, tocar y revisar. Cambia la forma de escribir: los comandos empiezan por `cy.` y se encadenan, y también espera solo. En este curso no se pudo ejecutar Cypress en el laboratorio, así que aquí se muestra cómo se lee, al lado de la misma prueba en Playwright.
 
 #### Ejemplos
 
-```pasos
-titulo: Ejemplo 1 · La misma prueba, escrita con Cypress
-paso: `cy.visit('/')` abre la tienda, como `page.goto('/')`.
-paso: `cy.contains('button', 'Agregar Pan de bono').click()` toca el botón que tiene ese texto.
-paso: `cy.contains('Total: 2500')` revisa que el texto aparezca.
-paso: Este código no se ejecutó en el laboratorio: tómalo como guía para reconocer Cypress en un proyecto.
+```animacion
+a23-cypress
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cuál usar
-paso: Si el proyecto ya usa una de las dos, sigue con esa: lo importante es tener pruebas de los caminos principales.
-paso: Para un proyecto nuevo, este curso usa Playwright porque se pudo probar aquí.
-paso: Las buenas costumbres valen en las dos: buscar por texto y rol, y no usar esperas fijas.
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · La misma prueba, escrita con Cypress**
+
+Agregar un pan de bono y revisar el total. Este código no se ejecutó en el laboratorio: tómalo como guía para reconocer Cypress en un proyecto.
+
+`cypress/e2e/tienda.cy.ts`
+
+```ts
+describe('tienda', () => {
+  it('agregar un pan de bono', () => {
+    cy.visit('/');
+    cy.contains('button', 'Agregar Pan de bono').click();
+    cy.contains('Total: 2500');
+  });
+});
 ```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<ul>
+  <li>Pan de bono: 2500 <button>Agregar Pan de bono</button></li>
+  <li>Almojábana: 2200 <button>Agregar Almojábana</button></li>
+  <li>Mantecada: 3000 <button>Agregar Mantecada</button></li>
+</ul>
+<p>En el carrito: 1</p>
+<p>Total: 2500</p>
+```
+
+El resultado es la página que esta prueba revisa (comprobada con Playwright). `cy.visit('/')` es `page.goto('/')`; `cy.contains('button', 'Agregar Pan de bono')` busca el botón con ese texto; `cy.contains('Total: 2500')` revisa que el texto aparezca.
+
+**Ejemplo 2 · Cuál usar**
+
+1. Si el proyecto ya usa una de las dos, sigue con esa: lo importante es tener pruebas de los caminos principales.
+2. Para un proyecto nuevo, este curso usa Playwright porque se pudo probar aquí.
+3. Las buenas costumbres valen en las dos: buscar por texto y rol, y no usar esperas fijas.
 
 ### Tema 6: El error más común: un selector frágil · Básico · 15 min
 
@@ -151,9 +508,93 @@ a23-selector-fragil
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el fallo
-paso: `Test timeout of 30000ms exceeded.`: la prueba se quedó esperando 30 segundos, el máximo de una prueba.
-paso: `waiting for locator('.boton-azul').first()`: lo que esperaba era un elemento con esa clase.
-paso: Abre la página: si el botón se ve y funciona, el problema es el selector, no la tienda.
+**Ejemplo 1 · El error**
+
+La prueba busca el botón por su clase, `.boton-azul`. Alguien cambió la clase a `boton-verde` para cambiar el color; la tienda funciona igual.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@if (productos().length === 0) {
+  <p>Cargando productos…</p>
+}
+<ul>
+  @for (p of productos(); track p.id) {
+    <li>
+      {{ p.nombre }}: {{ p.precio }}
+      <button class="boton-verde" (click)="agregar(p)">Agregar {{ p.nombre }}</button>
+    </li>
+  }
+</ul>
+<p>En el carrito: {{ carrito().length }}</p>
+<p>Total: {{ total() }}</p>
 ```
+
+`e2e/fragil.spec.ts`
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('agregar con un selector frágil', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.boton-azul').first().click();
+  await expect(page.getByText('Total: 2500')).toBeVisible();
+});
+```
+
+```salida
+$ npx playwright test e2e/fragil.spec.ts
+Running 1 test using 1 worker
+
+  ✘  1 e2e/fragil.spec.ts:3:5 › agregar con un selector frágil (30.1s)
+
+  1) e2e/fragil.spec.ts:3:5 › agregar con un selector frágil ───────────────────────────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('.boton-azul').first()
+
+      3 | test('agregar con un selector frágil', async ({ page }) => {
+      4 |   await page.goto('/');
+    > 5 |   await page.locator('.boton-azul').first().click();
+        |                                             ^
+      6 |   await expect(page.getByText('Total: 2500')).toBeVisible();
+      7 | });
+      8 |
+
+  1 failed
+    e2e/fragil.spec.ts:3:5 › agregar con un selector frágil ────────────────────────────────────────
+```
+
+`Test timeout of 30000ms exceeded.`: la prueba esperó 30 segundos (el máximo de una prueba) un elemento con la clase `.boton-azul`, que ya no existe. Si abres la página y el botón se ve y funciona, el problema es el selector, no la tienda.
+
+**Ejemplo 2 · El arreglo**
+
+La misma tienda (con `boton-verde`) y la prueba buscando el botón por su rol y su nombre.
+
+`e2e/tienda.spec.ts`
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('agregar un pan de bono', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Panadería La Espiga' })).toBeVisible();
+  await page.getByRole('button', { name: 'Agregar Pan de bono' }).click();
+  await expect(page.getByText('Total: 2500')).toBeVisible();
+});
+```
+
+```salida
+$ npx playwright test e2e/tienda.spec.ts
+Running 1 test using 1 worker
+
+  ✓  1 e2e/tienda.spec.ts:3:5 › agregar un pan de bono (2.1s)
+
+  1 passed (8.6s)
+```
+
+`getByRole` busca lo que ve la persona, y eso no cambió: la prueba sigue pasando con cualquier color de botón.

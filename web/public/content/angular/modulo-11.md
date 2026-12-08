@@ -2,9 +2,9 @@
 
 **Objetivo:** usar `linkedSignal()` para datos que dependen de otro pero que la persona puede cambiar, leer sin crear dependencias con `untracked()`, trabajar con la página ya dibujada con `afterRenderEffect()`, cargar datos con `resource()` y sus estados, y proteger un signal con `asReadonly()`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se construyó con `ng build` y se recorrió en el navegador mirando la consola; los estados de `resource()` se vieron con la red lenta y con un archivo que no existe; los errores TS2339, TS2341 y TS2769 son los que dio el compilador.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build`, se abrió en el navegador y se tocaron sus botones mirando la consola; los estados de `resource()` se vieron con una respuesta que tarda 0,8 segundos y con un archivo que no existe; los errores TS2339 y TS2769 son los que dio el compilador.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
 
@@ -22,28 +22,119 @@ a11-linked-signal
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Por qué no sirve un computed
-paso: Prueba la cantidad como `cantidad = computed(() => { this.producto(); return 1; });`.
-paso: Al reiniciarse con el producto funciona, pero el botón «Uno más» ya no compila.
-paso: `ng build` responde: `TS2339: Property 'update' does not exist on type 'Signal<number>'.` Un computed no se puede cambiar; un linkedSignal sí.
+**Ejemplo 1 · La forma corta**
+
+El producto elegido empieza en el primero de la lista, y se puede cambiar.
+
+`src/app/app.ts`
+
+```ts
+import { Component, linkedSignal, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = signal(['Pan de bono', 'Almojábana', 'Mantecada']);
+  elegido = linkedSignal(() => this.productos()[0]);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · La forma corta
-paso: En `app.ts`: `productos = signal(['Pan de bono', 'Almojábana', 'Mantecada']);`.
-paso: El elegido empieza en el primero: `elegido = linkedSignal(() => this.productos()[0]);`. Cuando solo se pasa una función, ella hace de `source` y de `computation` a la vez.
-paso: Un botón lo cambia: `(click)="elegido.set('Mantecada')"`. La página muestra «Elegido: Mantecada».
-paso: Otro botón cambia la lista: `(click)="productos.set(['Almojábana', 'Mantecada'])"`. El elegido vuelve al primero de la lista nueva: «Almojábana».
+`src/app/app.html`
+
+```html
+<p>Elegido: {{ elegido() }}</p>
+<button (click)="elegido.set('Mantecada')">Elegir mantecada</button>
+<button (click)="productos.set(['Almojábana', 'Mantecada'])">Se acabó el pan de bono</button>
 ```
 
-```pasos
-titulo: Ejemplo 3 · Conservar la elección si todavía existe
-paso: `computation` recibe dos datos: el valor nuevo de `source` y `anterior`, con lo que había antes (o `undefined` la primera vez).
-paso: En `app.ts`: `ultimo = linkedSignal<string[], string>({ source: this.productos, computation: (lista, anterior) => anterior && lista.includes(anterior.value) ? anterior.value : lista[0] });`.
-paso: `<string[], string>` dice los dos tipos: el de `source` (una lista de textos) y el del linkedSignal (un texto).
-paso: Elige «Mantecada» y cambia la lista a `['Almojábana', 'Mantecada']`: «Mantecada» sigue elegida porque todavía está en la lista.
+Al abrir dice «Elegido: Pan de bono»; con el primer botón, «Mantecada». Después de tocar también el segundo:
+
+```resultado
+<p>Elegido: Almojábana</p>
+<button>Elegir mantecada</button>
+<button>Se acabó el pan de bono</button>
 ```
+
+Con una sola función, ella hace de `source` y de `computation`. Al cambiar la lista, el elegido vuelve al primero de la lista nueva, aunque la mantecada seguía ahí.
+
+**Ejemplo 2 · Conservar la elección si todavía existe**
+
+Ahora `computation` mira lo que había antes.
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component, linkedSignal, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = signal(['Pan de bono', 'Almojábana', 'Mantecada']);
+  elegido = linkedSignal<string[], string>({
+    source: this.productos,
+    computation: (lista, anterior) =>
+      anterior && lista.includes(anterior.value) ? anterior.value : lista[0],
+  });
+}
+```
+
+Después de tocar los dos botones, en el mismo orden:
+
+```resultado
+<p>Elegido: Mantecada</p>
+<button>Elegir mantecada</button>
+<button>Se acabó el pan de bono</button>
+```
+
+`anterior` trae lo que había (`undefined` la primera vez). Si la mantecada sigue en la lista nueva, se queda. `<string[], string>` dice el tipo de `source` y el del linkedSignal.
+
+**Ejemplo 3 · Por qué no sirve un computed**
+
+Una cantidad que vuelve a 1 al cambiar de producto, hecha con `computed`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, computed, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  producto = signal('Pan de bono');
+  cantidad = computed(() => {
+    this.producto();
+    return 1;
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<p>{{ producto() }} × {{ cantidad() }}</p>
+<button (click)="cantidad.update(n => n + 1)">Uno más</button>
+```
+
+```salida
+$ ng build
+✘ [ERROR] TS2339: Property 'update' does not exist on type 'Signal<number>'. [plugin angular-compiler]
+
+    src/app/app.html:2:26:
+      2 │ <button (click)="cantidad.update(n => n + 1)">Uno más</button>
+        ╵                           ~~~~~~
+
+  Error occurs in the template of component App.
+```
+
+Se reinicia bien, pero un computed no se puede cambiar: no tiene `update`. Con `linkedSignal` sí.
 
 ### Tema 2: untracked() · Intermedio · 10 min
 
@@ -59,12 +150,85 @@ a11-untracked
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · La misma prueba sin untracked
-paso: Cambia `${untracked(this.cliente)}` por `${this.cliente()}` en el effect.
-paso: Toca «Uno más», «Cliente Luis» y otra vez «Uno más».
-paso: Ahora la consola tiene cuatro líneas: «Pedido: 1 panes para Ana», «Pedido: 2 panes para Ana», «Pedido: 2 panes para Luis» y «Pedido: 3 panes para Luis». Cambiar el cliente también disparó el effect.
+**Ejemplo 1 · Sin untracked: el effect vigila todo lo que lee**
+
+Un effect que anota el pedido. Lee la cantidad y el cliente.
+
+`src/app/app.ts`
+
+```ts
+import { Component, effect, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  cantidad = signal(1);
+  cliente = signal('Ana');
+
+  constructor() {
+    effect(() => {
+      console.log(`Pedido: ${this.cantidad()} panes para ${this.cliente()}`);
+    });
+  }
+}
 ```
+
+`src/app/app.html`
+
+```html
+<p>{{ cliente() }} pide {{ cantidad() }}</p>
+<button (click)="cantidad.update(n => n + 1)">Uno más</button>
+<button (click)="cliente.set('Luis')">Cliente Luis</button>
+```
+
+Después de tocar «Uno más», «Cliente Luis» y otra vez «Uno más»:
+
+```resultado
+<p>Luis pide 3</p>
+<button>Uno más</button>
+<button>Cliente Luis</button>
+```
+
+La consola (F12) tiene cuatro líneas: `Pedido: 1 panes para Ana`, `Pedido: 2 panes para Ana`, `Pedido: 2 panes para Luis` y `Pedido: 3 panes para Luis`. Cambiar el cliente también disparó el effect.
+
+**Ejemplo 2 · Con untracked: solo la cantidad dispara**
+
+Solo cambia la línea del `console.log` (y el `import`).
+
+`src/app/app.html` es el mismo del ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component, effect, signal, untracked } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  cantidad = signal(1);
+  cliente = signal('Ana');
+
+  constructor() {
+    effect(() => {
+      console.log(`Pedido: ${this.cantidad()} panes para ${untracked(this.cliente)}`);
+    });
+  }
+}
+```
+
+Con los mismos tres clics, la página queda igual:
+
+```resultado
+<p>Luis pide 3</p>
+<button>Uno más</button>
+<button>Cliente Luis</button>
+```
+
+Pero la consola tiene tres líneas: `Pedido: 1 panes para Ana`, `Pedido: 2 panes para Ana` y `Pedido: 3 panes para Luis`. El cambio de cliente no escribió nada; el nombre nuevo sale en el siguiente pedido.
 
 ### Tema 3: afterRenderEffect() · Avanzado · 15 min
 
@@ -80,12 +244,102 @@ a11-after-render-effect
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Bajar hasta el último producto
-paso: Cambia el contenido del `afterRenderEffect` por estas dos líneas: `this.carrito();` y `this.lista().nativeElement.lastElementChild?.scrollIntoView();`.
-paso: La primera solo lee el carrito para que el efecto corra cada vez que cambie. La segunda busca el último `<li>` de la lista y desplaza la página hasta él.
-paso: Agrega muchos productos: la página baja sola hasta el último. Con `effect()` bajaría hasta el penúltimo, porque el nuevo `<li>` aún no existe.
+**Ejemplo 1 · Contar lo que ya está dibujado**
+
+Un afterRenderEffect que cuenta los `<li>` de la lista real cada vez que cambia el carrito.
+
+`src/app/app.ts`
+
+```ts
+import { afterRenderEffect, Component, ElementRef, signal, viewChild } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  carrito = signal<string[]>([]);
+  lista = viewChild.required<ElementRef<HTMLUListElement>>('lista');
+
+  constructor() {
+    afterRenderEffect(() => {
+      console.log(`${this.carrito().length} en el carrito, ${this.lista().nativeElement.children.length} en la lista`);
+    });
+  }
+
+  agregar() {
+    this.carrito.update(lista => [...lista, 'Pan de bono']);
+  }
+}
 ```
+
+`src/app/app.html`
+
+```html
+<button (click)="agregar()">Agregar</button>
+<ul #lista>
+  @for (p of carrito(); track $index) {
+    <li>{{ p }}</li>
+  }
+</ul>
+```
+
+Después de tocar «Agregar» dos veces:
+
+```resultado
+<button>Agregar</button>
+<ul>
+<li>Pan de bono</li>
+<li>Pan de bono</li>
+</ul>
+```
+
+La consola dice `0 en el carrito, 0 en la lista`, `1 en el carrito, 1 en la lista` y `2 en el carrito, 2 en la lista`: los dos números siempre coinciden porque corre con la página ya dibujada. `#lista` le pone nombre a la `<ul>` y `viewChild.required` la trae a la clase.
+
+**Ejemplo 2 · Bajar hasta el último producto**
+
+El mismo efecto, ahora desplaza la página hasta el último `<li>`.
+
+`src/app/app.html` es el mismo del ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { afterRenderEffect, Component, ElementRef, signal, viewChild } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  carrito = signal<string[]>([]);
+  lista = viewChild.required<ElementRef<HTMLUListElement>>('lista');
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.carrito();
+      this.lista().nativeElement.lastElementChild?.scrollIntoView();
+    });
+  }
+
+  agregar() {
+    this.carrito.update(lista => [...lista, 'Pan de bono']);
+  }
+}
+```
+
+Después de tocar «Agregar» tres veces:
+
+```resultado
+<button>Agregar</button>
+<ul>
+<li>Pan de bono</li>
+<li>Pan de bono</li>
+<li>Pan de bono</li>
+</ul>
+```
+
+La primera línea solo lee el carrito, para que el efecto corra cada vez que cambie. Con muchos productos, la página baja sola hasta el último.
 
 ### Tema 4: resource() · Intermedio · 20 min
 
@@ -101,20 +355,138 @@ a11-resource
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · La opción vieja request ya no existe
-paso: Si copias un ejemplo viejo con `request: () => this.id()` y `loader: async ({ request }) => …`, `ng build` falla.
-paso: El primer mensaje: `TS2769: No overload matches this call.` y más abajo `Object literal may only specify known properties, and 'request' does not exist in type`.
-paso: Se arregla cambiando las dos palabras `request` por `params`.
+**Ejemplo 1 · Traer un producto**
+
+Los datos del pan de bono están en un archivo JSON dentro de `public/`, que hace de servidor.
+
+`public/productos/pan-de-bono.json`
+
+```json
+{ "nombre": "Pan de bono", "precio": 2500, "horneado": "6:00 a. m." }
 ```
 
-```pasos
-titulo: Ejemplo 2 · No pedir nada todavía
-paso: Haz que el id empiece vacío: `id = signal('');`.
-paso: Cambia `params` por `params: () => this.id() || undefined,`. Si el id está vacío, `params` devuelve `undefined`.
-paso: Con `params` en `undefined`, el loader no corre y `status()` vale `idle` (quieto).
-paso: Al tocar «Mantecada», el id cambia, el loader corre y aparece «Mantecada: 3000».
+`src/app/app.ts`
+
+```ts
+import { Component, resource, signal } from '@angular/core';
+
+interface Producto {
+  nombre: string;
+  precio: number;
+  horneado: string;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  id = signal('pan-de-bono');
+
+  producto = resource({
+    params: () => this.id(),
+    loader: async ({ params }) => {
+      const respuesta = await fetch(`/productos/${params}.json`);
+      return (await respuesta.json()) as Producto;
+    },
+  });
+}
 ```
+
+`src/app/app.html`
+
+```html
+@if (producto.hasValue()) {
+  <p>{{ producto.value().nombre }}: {{ producto.value().precio }}</p>
+}
+```
+
+```resultado
+<p>Pan de bono: 2500</p>
+```
+
+Mientras llega la respuesta, `hasValue()` es `false` y no se ve nada; al llegar, aparece el párrafo. `fetch` pide el archivo y `await` espera la respuesta.
+
+**Ejemplo 2 · Cambiar lo que se pide**
+
+Otro archivo para la mantecada y dos botones que cambian el `id`.
+
+`public/productos/pan-de-bono.json` y `src/app/app.ts` quedan igual que en el ejemplo 1.
+
+`public/productos/mantecada.json`
+
+```json
+{ "nombre": "Mantecada", "precio": 3000, "horneado": "7:30 a. m." }
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="id.set('pan-de-bono')">Pan de bono</button>
+<button (click)="id.set('mantecada')">Mantecada</button>
+@if (producto.hasValue()) {
+  <p>{{ producto.value().nombre }}: {{ producto.value().precio }}</p>
+}
+```
+
+Después de tocar «Mantecada»:
+
+```resultado
+<button>Pan de bono</button>
+<button>Mantecada</button>
+<p>Mantecada: 3000</p>
+```
+
+Al cambiar `id`, `params` da otro valor y el `loader` vuelve a correr solo: pide `mantecada.json`.
+
+**Ejemplo 3 · La opción vieja request ya no existe**
+
+Un ejemplo copiado de una versión anterior de Angular, con `request` en vez de `params`.
+
+`src/app/app.html` es el mismo del ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component, resource, signal } from '@angular/core';
+
+interface Producto {
+  nombre: string;
+  precio: number;
+  horneado: string;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  id = signal('pan-de-bono');
+
+  producto = resource({
+    request: () => this.id(),
+    loader: async ({ request }) => {
+      const respuesta = await fetch(`/productos/${request}.json`);
+      return (await respuesta.json()) as Producto;
+    },
+  });
+}
+```
+
+```salida
+$ ng build
+✘ [ERROR] TS2769: No overload matches this call.
+  Overload 1 of 2, '(options: ResourceOptions<Producto, unknown> & { defaultValue: NoInfer<Producto>; }): ResourceRef<Producto>', gave the following error.
+    Object literal may only specify known properties, and 'request' does not exist in type 'PromiseResourceOptions<Producto, unknown> & { debugName?: string | undefined; } & { defaultValue: NoInfer<Producto>; }'.
+  Overload 2 of 2, '(options: ResourceOptions<Producto, unknown>): ResourceRef<Producto | undefined>', gave the following error.
+    Object literal may only specify known properties, and 'request' does not exist in type 'PromiseResourceOptions<Producto, unknown> & { debugName?: string | undefined; }'. [plugin angular-compiler]
+
+    src/app/app.ts:17:4:
+      17 │     request: () => this.id(),
+         ╵     ~~~~~~~
+```
+
+Se arregla cambiando las tres palabras `request` por `params`.
 
 ### Tema 5: Estados de resource(): value(), isLoading(), error(), status() y reload() · Intermedio · 15 min
 
@@ -130,20 +502,182 @@ a11-resource-estados
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Lo que se vio con una respuesta que tarda 0,8 segundos
-paso: Al abrir: «Estado: loading / cargando: true» y ningún producto.
-paso: Al llegar la respuesta: «Estado: resolved / cargando: false» y «Pan de bono: 2500».
-paso: Al tocar «Mantecada»: otra vez `loading`; el pan de bono desaparece mientras llega la mantecada.
-paso: Al tocar «Recargar»: `reloading`, y la mantecada sigue a la vista hasta que llega la respuesta nueva.
+**Ejemplo 1 · Ver el estado**
+
+Se agregan un párrafo con `status()` e `isLoading()` y un botón para recargar.
+
+`src/app/app.ts`
+
+```ts
+import { Component, resource, signal } from '@angular/core';
+
+interface Producto {
+  nombre: string;
+  precio: number;
+  horneado: string;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  id = signal('pan-de-bono');
+
+  producto = resource({
+    params: () => this.id(),
+    loader: async ({ params }) => {
+      const respuesta = await fetch(`/productos/${params}.json`);
+      return (await respuesta.json()) as Producto;
+    },
+  });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Ver la carga lenta en tu computador
-paso: Con `npm start` corriendo, abre las herramientas del navegador con F12.
-paso: En la pestaña **Network** (Red), cambia «No throttling» por «Slow 4G».
-paso: Toca «Mantecada»: verás `loading` un momento antes de `resolved`.
+`src/app/app.html`
+
+```html
+<button (click)="id.set('pan-de-bono')">Pan de bono</button>
+<button (click)="id.set('mantecada')">Mantecada</button>
+<button (click)="producto.reload()">Recargar</button>
+<p>Estado: {{ producto.status() }} / cargando: {{ producto.isLoading() }}</p>
+@if (producto.hasValue()) {
+  <p>{{ producto.value().nombre }}: {{ producto.value().precio }}</p>
+}
 ```
+
+Cuando ya llegó la respuesta:
+
+```resultado
+<button>Pan de bono</button>
+<button>Mantecada</button>
+<button>Recargar</button>
+<p>Estado: resolved / cargando: false</p>
+<p>Pan de bono: 2500</p>
+```
+
+Con la respuesta tardando 0,8 segundos se vio: al abrir, «Estado: loading / cargando: true» y ningún producto; al tocar «Recargar», «Estado: reloading / cargando: true» con el pan de bono todavía a la vista.
+
+**Ejemplo 2 · Un producto que no existe: error()**
+
+El `loader` lanza un error si el archivo no existe, y un botón pide una arepa (no hay `arepa.json`).
+
+`src/app/app.ts`
+
+```ts
+import { Component, resource, signal } from '@angular/core';
+
+interface Producto {
+  nombre: string;
+  precio: number;
+  horneado: string;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  id = signal('pan-de-bono');
+
+  producto = resource({
+    params: () => this.id(),
+    loader: async ({ params }) => {
+      const respuesta = await fetch(`/productos/${params}.json`);
+      if (!respuesta.ok) {
+        throw new Error('No existe ' + params);
+      }
+      return (await respuesta.json()) as Producto;
+    },
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="id.set('pan-de-bono')">Pan de bono</button>
+<button (click)="id.set('mantecada')">Mantecada</button>
+<button (click)="id.set('arepa')">Arepa</button>
+<p>Estado: {{ producto.status() }} / cargando: {{ producto.isLoading() }}</p>
+@if (producto.error()) {
+  <p>Error: {{ producto.error()?.message }}</p>
+} @else if (producto.hasValue()) {
+  <p>{{ producto.value().nombre }}: {{ producto.value().precio }}</p>
+}
+```
+
+Después de tocar «Arepa»:
+
+```resultado
+<button>Pan de bono</button>
+<button>Mantecada</button>
+<button>Arepa</button>
+<p>Estado: error / cargando: false</p>
+<p>Error: No existe arepa</p>
+```
+
+`respuesta.ok` es `false` cuando el servidor responde 404 (no encontrado). El `Error` que lanzas llega a `error()`, con tu mensaje.
+
+**Ejemplo 3 · No pedir nada todavía: idle**
+
+El `id` empieza vacío y `params` devuelve `undefined` mientras no haya uno.
+
+`src/app/app.ts`
+
+```ts
+import { Component, resource, signal } from '@angular/core';
+
+interface Producto {
+  nombre: string;
+  precio: number;
+  horneado: string;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  id = signal('');
+
+  producto = resource({
+    params: () => this.id() || undefined,
+    loader: async ({ params }) => {
+      const respuesta = await fetch(`/productos/${params}.json`);
+      if (!respuesta.ok) {
+        throw new Error('No existe ' + params);
+      }
+      return (await respuesta.json()) as Producto;
+    },
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="id.set('pan-de-bono')">Pan de bono</button>
+<button (click)="id.set('mantecada')">Mantecada</button>
+<p>Estado: {{ producto.status() }} / cargando: {{ producto.isLoading() }}</p>
+@if (producto.hasValue()) {
+  <p>{{ producto.value().nombre }}: {{ producto.value().precio }}</p>
+}
+```
+
+```resultado
+<button>Pan de bono</button>
+<button>Mantecada</button>
+<p>Estado: idle / cargando: false</p>
+```
+
+Con `params` en `undefined`, el `loader` no corre y el estado es `idle` (quieto). Al tocar «Mantecada» pasa a `loading` y luego a `resolved`.
+
+Para ver la carga lenta en tu computador:
+
+1. Con `npm start` corriendo, abre las herramientas del navegador con F12.
+2. En la pestaña **Network** (Red), cambia «No throttling» por «Slow 4G».
+3. Toca «Mantecada»: verás `loading` un momento antes de `resolved`.
 
 ### Tema 6: asReadonly() · Intermedio · 10 min
 
@@ -159,19 +693,132 @@ a11-as-readonly
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Tocar el signal privado desde afuera
-paso: En `app.html`: `<button (click)="carrito.items.set([])">Vaciar</button>`.
-paso: `ng build` responde: `TS2341: Property 'items' is private and only accessible within class 'Carrito'.`
-paso: Para vaciar, se agrega un método `vaciar()` dentro de la clase `Carrito`, que sí puede tocar `items`.
+**Ejemplo 1 · Un carrito que solo se cambia por sus métodos**
+
+Una clase `Carrito` con el signal privado y su versión de solo lectura.
+
+`src/app/carrito.ts`
+
+```ts
+import { computed, signal } from '@angular/core';
+
+export class Carrito {
+  private items = signal<string[]>([]);
+  lista = this.items.asReadonly();
+  total = computed(() => this.items().length);
+
+  agregar(nombre: string) {
+    this.items.update(lista => [...lista, nombre]);
+  }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un resource de solo lectura
-paso: En `app.ts`, nombra el resource `private cargador = resource({ … });`.
-paso: Debajo: `producto = this.cargador.asReadonly();`.
-paso: El HTML lee `producto.value()` igual que antes, pero `producto.reload()` ya no compila: `TS2339: Property 'reload' does not exist on type 'Resource<Producto | undefined>'.`
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Carrito } from './carrito';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  carrito = new Carrito();
+}
 ```
+
+`src/app/app.html`
+
+```html
+<button (click)="carrito.agregar('Almojábana')">Agregar almojábana</button>
+<p>Productos: {{ carrito.total() }}</p>
+<p>{{ carrito.lista().join(', ') }}</p>
+```
+
+Después de tocar «Agregar almojábana» dos veces:
+
+```resultado
+<button>Agregar almojábana</button>
+<p>Productos: 2</p>
+<p>Almojábana, Almojábana</p>
+```
+
+`private` hace que solo la clase toque `items`. Afuera se usan `lista()` y `total()` para leer, y `agregar()` para cambiar.
+
+**Ejemplo 2 · Intentar vaciarlo desde afuera**
+
+Un botón que quiere cambiar `lista` directamente.
+
+`src/app/carrito.ts` y `src/app/app.ts` quedan igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<button (click)="carrito.agregar('Almojábana')">Agregar almojábana</button>
+<p>Productos: {{ carrito.total() }}</p>
+<p>{{ carrito.lista().join(', ') }}</p>
+<button (click)="carrito.lista.set([])">Vaciar</button>
+```
+
+```salida
+$ ng build
+✘ [ERROR] TS2339: Property 'set' does not exist on type 'Signal<string[]>'. [plugin angular-compiler]
+
+    src/app/app.html:4:31:
+      4 │ <button (click)="carrito.lista.set([])">Vaciar</button>
+        ╵                                ~~~
+
+  Error occurs in the template of component App.
+```
+
+`lista` es de solo lectura: no tiene `set`.
+
+**Ejemplo 3 · Vaciar con un método**
+
+El arreglo: un método `vaciar()` dentro de la clase, que sí puede tocar `items`.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/carrito.ts`
+
+```ts
+import { computed, signal } from '@angular/core';
+
+export class Carrito {
+  private items = signal<string[]>([]);
+  lista = this.items.asReadonly();
+  total = computed(() => this.items().length);
+
+  agregar(nombre: string) {
+    this.items.update(lista => [...lista, nombre]);
+  }
+
+  vaciar() {
+    this.items.set([]);
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="carrito.agregar('Almojábana')">Agregar almojábana</button>
+<p>Productos: {{ carrito.total() }}</p>
+<p>{{ carrito.lista().join(', ') }}</p>
+<button (click)="carrito.vaciar()">Vaciar</button>
+```
+
+Después de agregar dos almojábanas y tocar «Vaciar»:
+
+```resultado
+<button>Agregar almojábana</button>
+<p>Productos: 0</p>
+<p></p>
+<button>Vaciar</button>
+```
+
+Todo cambio pasa por un método de `Carrito`.
 
 ### Tema 7: El error más común: leer value() con el resource en error · Básico · 10 min
 
@@ -187,9 +834,110 @@ a11-resource-error
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el mensaje
-paso: `ResourceValueError`: el error viene de leer el valor de un resource.
-paso: `Resource is currently in an error state`: el resource está en estado de error.
-paso: `(see Error.cause for details): No existe arepa`: la causa es el `Error` que lanzó tu loader, con tu mensaje.
+**Ejemplo 1 · El error: leer value() sin preguntar**
+
+El mismo resource del tema 5 (con el `throw`), y un HTML que lee `value()` directamente.
+
+`src/app/app.ts`
+
+```ts
+import { Component, resource, signal } from '@angular/core';
+
+interface Producto {
+  nombre: string;
+  precio: number;
+  horneado: string;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  id = signal('pan-de-bono');
+
+  producto = resource({
+    params: () => this.id(),
+    loader: async ({ params }) => {
+      const respuesta = await fetch(`/productos/${params}.json`);
+      if (!respuesta.ok) {
+        throw new Error('No existe ' + params);
+      }
+      return (await respuesta.json()) as Producto;
+    },
+  });
+}
 ```
+
+`src/app/app.html`
+
+```html
+<button (click)="id.set('arepa')">Arepa</button>
+<p>Producto: {{ producto.value()?.nombre }}</p>
+```
+
+Al abrir dice «Producto: Pan de bono». Después de tocar «Arepa»:
+
+```resultado
+<button>Arepa</button>
+<p>Producto: </p>
+```
+
+El nombre desapareció y la consola (F12) muestra `ERROR ResourceValueError: Resource is currently in an error state (see Error.cause for details): No existe arepa`. El `?.` no ayuda: `value()` no devolvió `undefined`, lanzó un error.
+
+**Ejemplo 2 · El arreglo: preguntar primero**
+
+Primero `error()`; y `value()` solo cuando `hasValue()` es `true`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, resource, signal } from '@angular/core';
+
+interface Producto {
+  nombre: string;
+  precio: number;
+  horneado: string;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  id = signal('pan-de-bono');
+
+  producto = resource({
+    params: () => this.id(),
+    loader: async ({ params }) => {
+      const respuesta = await fetch(`/productos/${params}.json`);
+      if (!respuesta.ok) {
+        throw new Error('No existe ' + params);
+      }
+      return (await respuesta.json()) as Producto;
+    },
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="id.set('arepa')">Arepa</button>
+@if (producto.error()) {
+  <p>Error: {{ producto.error()?.message }}</p>
+} @else if (producto.hasValue()) {
+  <p>{{ producto.value().nombre }}: {{ producto.value().precio }}</p>
+}
+```
+
+Después de tocar «Arepa»:
+
+```resultado
+<button>Arepa</button>
+<p>Error: No existe arepa</p>
+```
+
+Ya no hay error en la consola (solo el aviso del 404 del archivo) y la página explica qué pasó.
+
+Para leer el mensaje del error: `ResourceValueError` dice que el error vino de leer el valor de un resource; `Resource is currently in an error state` dice que el resource está en estado de error; y lo que va después de `(see Error.cause for details):` es el mensaje del `Error` que lanzó tu `loader`.

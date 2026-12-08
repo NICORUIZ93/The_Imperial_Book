@@ -7,6 +7,8 @@ import { CONSOLA, LiveCodeConfig, LiveFile, TERMINAL } from './codigo-vivo-model
 // y afterEveryRender; @defer con on viewport, on interaction, on timer(2s), when y on idle;
 // @loading (after 100ms; minimum 1s) con la red lenta y @error con la descarga bloqueada;
 // «Lazy chunk files: comentarios» en ng build y el error de on viewport sin @placeholder.
+// Revisado el 8 dic 2026 (ejemplos más claros): ngOnInit y el error NG8019 empiezan con el
+// código que funciona.
 
 const f = (name: string, ...lines: string[]): LiveFile => ({ name, code: lines.join('\n') });
 
@@ -38,41 +40,44 @@ const NG8118 = 'NG8118: `nombre` is a required `input` and does not have a value
 const P_HTML = f('producto/producto.html', '<p>{{ nombre() }}</p>');
 const DOS = html('<app-producto nombre="Pan de bono" />', '<app-producto nombre="Almojábana" />');
 
+const CON_INIT = producto(['Component', 'input', 'OnInit'], ' implements OnInit', NOMBRE, '', '  ngOnInit() {', LOG, '  }');
+const CON_CONSTRUCTOR = producto(['Component', 'input'], '', NOMBRE, '', '  constructor() {', LOG, '  }');
+
 export const A09_NGONINIT: LiveCodeConfig = {
   title: 'ngOnInit: el momento en que los inputs ya llegaron',
   steps: [
     {
-      caption: 'El constructor es lo primero que corre al crear el componente. Aquí intenta leer el input nombre.',
-      files: [producto(['Component', 'input'], '', NOMBRE, '', '  constructor() {', LOG, '  }'), P_HTML, app(['Component'], ['Producto']), DOS],
+      caption: 'Producto recibe su nombre y, en ngOnInit, lo escribe en la consola. App pone dos productos en la página.',
+      files: [CON_INIT, P_HTML, app(['Component'], ['Producto']), DOS],
+      active: 'producto/producto.ts',
+      highlight: [11, 12, 13],
+      preview: '<p>Pan de bono</p><p>Almojábana</p>',
+    },
+    {
+      caption: 'La consola (F12) muestra un «Listo» por cada producto: ngOnInit corrió una vez en cada uno, con el nombre ya puesto.',
+      files: [f(CONSOLA, 'Listo: Pan de bono', 'Listo: Almojábana'), CON_INIT, P_HTML, app(['Component'], ['Producto']), DOS],
+      active: CONSOLA,
+      highlight: [0, 1],
+      preview: '<p>Pan de bono</p><p>Almojábana</p>',
+    },
+    {
+      caption: 'Líneas 12 a 14: el mismo console.log pasa al constructor, que corre antes de que lleguen los inputs. La página deja de construirse.',
+      files: [CON_CONSTRUCTOR, P_HTML, app(['Component'], ['Producto']), DOS],
       active: 'producto/producto.ts',
       highlight: [11, 12, 13],
       previewError: NG8118,
     },
     {
-      caption: 'ng build lo rechaza: en el constructor el padre todavía no ha pasado el nombre.',
+      caption: 'ng build explica: nombre es un input obligatorio y en ese momento todavía no tiene valor.',
       files: [f(TERMINAL,
         `✘ [ERROR] ${NG8118}`,
         '',
         '    src/app/producto/producto.ts:13:28:',
         "      13 │     console.log('Listo: ' + this.nombre());",
-      ), producto(['Component', 'input'], '', NOMBRE, '', '  constructor() {', LOG, '  }'), P_HTML, app(['Component'], ['Producto']), DOS],
+      ), CON_CONSTRUCTOR, P_HTML, app(['Component'], ['Producto']), DOS],
       active: TERMINAL,
       highlight: [0],
       previewError: NG8118,
-    },
-    {
-      caption: 'ngOnInit corre una sola vez, justo después de que llegan los inputs. implements OnInit le avisa a TypeScript que la clase lo tiene.',
-      files: [producto(['Component', 'input', 'OnInit'], ' implements OnInit', NOMBRE, '', '  ngOnInit() {', LOG, '  }'), P_HTML, app(['Component'], ['Producto']), DOS],
-      active: 'producto/producto.ts',
-      highlight: [0, 8, 11],
-      preview: '<p>Pan de bono</p><p>Almojábana</p>',
-    },
-    {
-      caption: 'Con dos productos en la página, la consola (F12) muestra un «Listo» por cada uno.',
-      files: [f(CONSOLA, 'Listo: Pan de bono', 'Listo: Almojábana'), producto(['Component', 'input', 'OnInit'], ' implements OnInit', NOMBRE, '', '  ngOnInit() {', LOG, '  }'), P_HTML, app(['Component'], ['Producto']), DOS],
-      active: CONSOLA,
-      highlight: [0, 1],
-      preview: '<p>Pan de bono</p><p>Almojábana</p>',
     },
   ],
 };
@@ -391,10 +396,17 @@ export const A09_DEFER_SIN_PLACEHOLDER: LiveCodeConfig = {
   title: 'El error de usar on viewport sin @placeholder',
   steps: [
     {
-      caption: 'Se quitó el @placeholder para que la página quede más limpia.',
+      caption: 'Así funciona: on viewport carga los comentarios cuando el @placeholder aparece en pantalla. La página es corta, así que cargan enseguida.',
+      files: [COMENTARIOS, APP_C, html('@defer (on viewport) {', '  <app-comentarios />', '} @placeholder {', '  <p>Comentarios</p>', '}')],
+      active: 'app.html',
+      highlight: [0, 1, 2, 3, 4],
+      preview: VISTA_COMENTARIOS,
+    },
+    {
+      caption: 'Se borró el bloque @placeholder (antes, líneas 3 a 5) para que la página quede más limpia. Ya no se construye.',
       files: [COMENTARIOS, APP_C, SIN_PH],
       active: 'app.html',
-      highlight: [0, 1, 2],
+      highlight: [2],
       previewError: ERR_PH,
     },
     {
@@ -414,7 +426,7 @@ export const A09_DEFER_SIN_PLACEHOLDER: LiveCodeConfig = {
       previewError: ERR_PH,
     },
     {
-      caption: 'Se arregla devolviendo el @placeholder, aunque sea pequeño. Como la página es corta, el placeholder ya está en pantalla y los comentarios cargan enseguida.',
+      caption: 'Se arregla devolviendo el @placeholder, aunque sea pequeño. Los comentarios vuelven.',
       files: [COMENTARIOS, APP_C, html('@defer (on viewport) {', '  <app-comentarios />', '} @placeholder {', '  <p>Comentarios</p>', '}')],
       active: 'app.html',
       highlight: [2, 3],

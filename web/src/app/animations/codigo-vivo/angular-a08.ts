@@ -4,7 +4,8 @@ import { LiveCodeConfig, LiveFile, TERMINAL } from './codigo-vivo-model';
 // (8 dic 2026, ng build y la página recorrida con Playwright): input() con valor por
 // defecto, input.required(), output() + emit y $event, model() con [(valor)] y el
 // evento valorChange, <ng-content /> y <ng-content select>, viewChild.required() con
-// un componente hijo, y el error NG8008 al no pasar un input obligatorio.
+// un componente hijo, y el error NG8008 al no pasar un input obligatorio. Revisado el 8 dic
+// 2026 (ejemplos más claros): cada paso ya muestra la página, desde el primero.
 
 const f = (name: string, ...lines: string[]): LiveFile => ({ name, code: lines.join('\n') });
 
@@ -34,81 +35,86 @@ const P_HTML = f('producto/producto.html', '<p>{{ nombre() }}: {{ precio() }}</p
 const NOMBRE_DEF = "  nombre = input('Producto');";
 const NOMBRE_REQ = '  nombre = input.required<string>();';
 const PRECIO = '  precio = input(0);';
-const H1 = '<h1>Panadería La Espiga</h1>';
 const PAN = '<app-producto nombre="Pan de bono" [precio]="2500" />';
 const ALMOJABANA = '<app-producto nombre="Almojábana" [precio]="2200" />';
+const PROD_DEF = producto(['input'], NOMBRE_DEF, PRECIO);
+const PROD_REQ = producto(['input'], NOMBRE_REQ, PRECIO);
+const APP_P = app([], ['Producto']);
 
 export const A08_INPUT: LiveCodeConfig = {
   title: 'input(): un dato que le llega al componente desde afuera',
   steps: [
     {
-      caption: 'El componente Producto tiene dos inputs. Entre paréntesis va el valor que usa si nadie le pasa nada.',
-      files: [producto(['input'], NOMBRE_DEF, PRECIO), P_HTML],
+      caption: 'Producto tiene dos inputs; entre paréntesis va el valor por defecto. App lo usa sin pasarle nada: se ve «Producto: 0».',
+      files: [PROD_DEF, P_HTML, APP_P, html('<app-producto />')],
       active: 'producto/producto.ts',
-      highlight: [0, 9, 10],
+      highlight: [9, 10],
+      preview: '<p>Producto: 0</p>',
     },
     {
-      caption: 'Un input es un signal: en su HTML se lee con paréntesis, nombre() y precio().',
-      files: [producto(['input'], NOMBRE_DEF, PRECIO), P_HTML],
-      active: 'producto/producto.html',
-      highlight: [0],
-    },
-    {
-      caption: 'App le pasa los datos como atributos. nombre="…" es texto fijo; [precio]="2500" es una expresión: el número 2500.',
-      files: [producto(['input'], NOMBRE_DEF, PRECIO), P_HTML, app([], ['Producto']), html(H1, PAN)],
+      caption: 'Línea 1 de app.html: nombre="Pan de bono". El hijo recibe ese texto y lo muestra en vez de «Producto».',
+      files: [PROD_DEF, P_HTML, APP_P, html('<app-producto nombre="Pan de bono" />')],
       active: 'app.html',
-      highlight: [1],
-      preview: '<h1>Panadería La Espiga</h1><p>Pan de bono: 2500</p>',
+      preview: '<p>Pan de bono: 0</p>',
     },
     {
-      caption: 'El mismo componente, con otros datos. Y sin datos usa los valores por defecto: «Producto: 0».',
-      files: [producto(['input'], NOMBRE_DEF, PRECIO), P_HTML, app([], ['Producto']), html(H1, PAN, ALMOJABANA, '<app-producto />')],
+      caption: 'Se agrega [precio]="2500". Con corchetes, Angular evalúa lo de adentro y llega el número 2500.',
+      files: [PROD_DEF, P_HTML, APP_P, html(PAN)],
       active: 'app.html',
-      highlight: [2, 3],
-      preview: '<h1>Panadería La Espiga</h1><p>Pan de bono: 2500</p><p>Almojábana: 2200</p><p>Producto: 0</p>',
+      preview: '<p>Pan de bono: 2500</p>',
+    },
+    {
+      caption: 'Líneas 2 y 3: el mismo componente dos veces más. La almojábana trae sus datos; el último no trae nada y usa los de por defecto.',
+      files: [PROD_DEF, P_HTML, APP_P, html(PAN, ALMOJABANA, '<app-producto />')],
+      active: 'app.html',
+      preview: '<p>Pan de bono: 2500</p><p>Almojábana: 2200</p><p>Producto: 0</p>',
     },
   ],
 };
+
+const TS2322 = "TS2322: Type 'string' is not assignable to type 'number'.";
 
 export const A08_INPUT_REQUIRED: LiveCodeConfig = {
   title: 'input.required(): un dato que no puede faltar',
   steps: [
     {
-      caption: 'Un producto sin nombre no tiene sentido. input.required dice que el dato es obligatorio; <string> dice que es texto.',
-      files: [producto(['input'], NOMBRE_REQ, PRECIO), P_HTML],
+      caption: 'Así venía: nombre tiene un valor por defecto. App le pasa «Almojábana» y no le pasa precio: queda en 0.',
+      files: [PROD_DEF, P_HTML, APP_P, html('<app-producto nombre="Almojábana" />')],
       active: 'producto/producto.ts',
       highlight: [9],
+      preview: '<p>Almojábana: 0</p>',
     },
     {
-      caption: 'Un input obligatorio no lleva valor por defecto: siempre lo trae quien usa el componente.',
-      files: [producto(['input'], NOMBRE_REQ, PRECIO), P_HTML, app([], ['Producto']), html(H1, PAN, '<app-producto nombre="Almojábana" />')],
-      active: 'app.html',
-      highlight: [1, 2],
-      preview: '<h1>Panadería La Espiga</h1><p>Pan de bono: 2500</p><p>Almojábana: 0</p>',
-    },
-    {
-      caption: 'precio sigue siendo opcional: a la almojábana no se le pasó y quedó en 0.',
-      files: [producto(['input'], NOMBRE_REQ, PRECIO), P_HTML, app([], ['Producto']), html(H1, PAN, '<app-producto nombre="Almojábana" />')],
+      caption: 'Línea 10: nombre pasa a input.required<string>(). Ya no tiene valor por defecto; <string> dice que es texto. La página no cambia porque App sí lo pasa.',
+      files: [PROD_REQ, P_HTML, APP_P, html('<app-producto nombre="Almojábana" />')],
       active: 'producto/producto.ts',
-      highlight: [10],
-      preview: '<h1>Panadería La Espiga</h1><p>Pan de bono: 2500</p><p>Almojábana: 0</p>',
+      preview: '<p>Almojábana: 0</p>',
     },
     {
-      caption: 'Si el precio llega como texto (precio="2500", sin corchetes), ng build se queja: el input espera un número.',
+      caption: 'Línea 1 de app.html: precio="2200", sin corchetes. Llega el texto "2200" y precio espera un número: ng build falla.',
       files: [f(TERMINAL,
-        "✘ [ERROR] TS2322: Type 'string' is not assignable to type 'number'.",
-        '      1 │ <app-producto nombre="Pan de bono" precio="2500" />',
-      ), producto(['input'], NOMBRE_REQ, PRECIO), app([], ['Producto']), html('<app-producto nombre="Pan de bono" precio="2500" />')],
+        `✘ [ERROR] ${TS2322}`,
+        '      1 │ <app-producto nombre="Almojábana" precio="2200" />',
+      ), PROD_REQ, P_HTML, APP_P, html('<app-producto nombre="Almojábana" precio="2200" />')],
       active: TERMINAL,
       highlight: [0],
-      previewError: "TS2322: Type 'string' is not assignable to type 'number'.",
+      previewError: TS2322,
+    },
+    {
+      caption: 'Con corchetes, [precio]="2200", llega el número. La página vuelve: «Almojábana: 2200».',
+      files: [PROD_REQ, P_HTML, APP_P, html('<app-producto nombre="Almojábana" [precio]="2200" />')],
+      active: 'app.html',
+      highlight: [0],
+      preview: '<p>Almojábana: 2200</p>',
     },
   ],
 };
 
 const AGREGAR = '  agregar = output<string>();';
+const P_BTN_SOLO = f('producto/producto.html', '<p>{{ nombre() }}: {{ precio() }}</p>', '<button>Agregar</button>');
 const P_BTN = f('producto/producto.html', '<p>{{ nombre() }}: {{ precio() }}</p>', '<button (click)="agregar.emit(nombre())">Agregar</button>');
 const CARRITO = ['  carrito = signal<string[]>([]);', '', '  guardar(nombre: string) {', '    this.carrito.update(lista => [...lista, nombre]);', '  }'];
+const MANTECADA = '<app-producto nombre="Mantecada" [precio]="3000" />';
 const PAN_EV = '<app-producto nombre="Pan de bono" [precio]="2500" (agregar)="guardar($event)" />';
 const MANT_EV = '<app-producto nombre="Mantecada" [precio]="3000" (agregar)="guardar($event)" />';
 const VISTA_DOS = '<p>Pan de bono: 2500</p><span class="cv-btn-falso">Agregar</span><p>Mantecada: 3000</p><span class="cv-btn-falso">Agregar</span>';
@@ -117,33 +123,26 @@ export const A08_OUTPUT: LiveCodeConfig = {
   title: 'output(): el componente avisa hacia afuera',
   steps: [
     {
-      caption: 'output() crea un aviso que sale del componente. <string> dice que el aviso lleva un texto.',
-      files: [producto(['input', 'output'], NOMBRE_REQ, PRECIO, AGREGAR), P_HTML],
-      active: 'producto/producto.ts',
-      highlight: [0, 11],
-    },
-    {
-      caption: 'El botón dispara el aviso con emit y le manda el nombre del producto.',
-      files: [producto(['input', 'output'], NOMBRE_REQ, PRECIO, AGREGAR), P_BTN],
+      caption: 'Cada producto tiene un botón «Agregar», pero todavía no avisa a nadie: tocarlo no hace nada.',
+      files: [PROD_REQ, P_BTN_SOLO, APP_P, html(PAN, MANTECADA)],
       active: 'producto/producto.html',
       highlight: [1],
-    },
-    {
-      caption: 'App guarda un carrito: una lista de nombres. guardar() agrega uno al final.',
-      files: [producto(['input', 'output'], NOMBRE_REQ, PRECIO, AGREGAR), P_BTN, app(['signal'], ['Producto'], ...CARRITO), html(PAN, '<app-producto nombre="Mantecada" [precio]="3000" />')],
-      active: 'app.ts',
-      highlight: [0, 10, 11, 12, 13, 14],
       preview: VISTA_DOS,
     },
     {
-      caption: '(agregar) escucha el aviso, igual que (click). $event es lo que se mandó con emit: el nombre.',
-      files: [producto(['input', 'output'], NOMBRE_REQ, PRECIO, AGREGAR), P_BTN, app(['signal'], ['Producto'], ...CARRITO), html(PAN_EV, MANT_EV, '<p>En el carrito: {{ carrito().length }}</p>')],
-      active: 'app.html',
-      highlight: [0, 1, 2],
-      preview: '<p>Pan de bono: 2500</p><p>Mantecada: 3000</p><p>En el carrito: %n%</p>',
+      caption: 'Línea 12 de producto.ts: agregar = output<string>(), un aviso que lleva un texto. El botón lo dispara con emit(nombre()). App aún no escucha.',
+      files: [producto(['input', 'output'], NOMBRE_REQ, PRECIO, AGREGAR), P_BTN, APP_P, html(PAN, MANTECADA)],
+      active: 'producto/producto.ts',
+      preview: VISTA_DOS,
     },
     {
-      caption: 'Tu turno: agrega productos. Cada toque viaja del hijo (Producto) al padre (App).',
+      caption: 'App escucha con (agregar)="guardar($event)", como un (click). $event es el nombre que mandó emit; guardar() lo agrega al carrito.',
+      files: [producto(['input', 'output'], NOMBRE_REQ, PRECIO, AGREGAR), P_BTN, app(['signal'], ['Producto'], ...CARRITO), html(PAN_EV, MANT_EV, '<p>En el carrito: {{ carrito().length }}</p>')],
+      active: 'app.html',
+      preview: '<p>Pan de bono: 2500</p><p>Mantecada: 3000</p><p>En el carrito: 0</p>',
+    },
+    {
+      caption: 'Tu turno: agrega productos. Cada toque viaja del hijo (Producto) al padre (App) y el número sube.',
       files: [producto(['input', 'output'], NOMBRE_REQ, PRECIO, AGREGAR), P_BTN, app(['signal'], ['Producto'], ...CARRITO), html(PAN_EV, MANT_EV, '<p>En el carrito: {{ carrito().length }}</p>')],
       active: 'app.html',
       highlight: [0, 1],
@@ -163,47 +162,38 @@ const C_HTML = f('cantidad/cantidad.html', '<button (click)="valor.update(v => v
 const PANES = '  panes = signal(2);';
 const DOBLE = '<app-cantidad [(valor)]="panes" />';
 const PIDES = '<p>Pides {{ panes() }} panes de bono: {{ panes() * 2500 }} pesos</p>';
+const MENOS_MAS = [
+  { kind: 'boton' as const, text: '-', op: 'restar' as const, min: -99 },
+  { kind: 'boton' as const, text: '+', op: 'sumar' as const },
+];
 
 export const A08_MODEL: LiveCodeConfig = {
   title: 'model(): un dato que baja al hijo y vuelve al padre',
   steps: [
     {
-      caption: 'Cantidad es un selector con - y +. model(1) es un input que el propio hijo también puede cambiar.',
-      files: [cantidad(VALOR), C_HTML],
+      caption: 'Cantidad es un selector: model(1) es un input que el propio hijo cambia con update. Tu turno: toca - y +.',
+      files: [cantidad(VALOR), C_HTML, app([], ['Cantidad']), html('<app-cantidad />')],
       active: 'cantidad/cantidad.ts',
-      highlight: [0, 9],
+      highlight: [9],
+      preview: '<p>%n%</p>%controles%',
+      start: 1,
+      controls: MENOS_MAS,
     },
     {
-      caption: 'Los botones cambian el valor con update, como cualquier signal.',
-      files: [cantidad(VALOR), C_HTML],
-      active: 'cantidad/cantidad.html',
-      highlight: [0, 2],
-    },
-    {
-      caption: 'App tiene su propio dato: panes, que empieza en 2.',
-      files: [cantidad(VALOR), C_HTML, app(['signal'], ['Cantidad'], PANES), html('<app-cantidad />')],
-      active: 'app.ts',
-      highlight: [0, 10],
-    },
-    {
-      caption: '[(valor)]="panes" une los dos: el hijo arranca en 2 y, cuando cambia, el padre también. Los corchetes bajan el dato; los paréntesis lo traen de vuelta.',
+      caption: 'App tiene panes = signal(2) y lo une con [(valor)]="panes": el hijo arranca en 2. Tu turno: toca - y +; el texto del padre cambia solo.',
       files: [cantidad(VALOR), C_HTML, app(['signal'], ['Cantidad'], PANES), html(DOBLE, PIDES)],
       active: 'app.html',
-      highlight: [0, 1],
-      preview: '<p><span class="cv-btn-falso">-</span> %n% <span class="cv-btn-falso">+</span></p><p>Pides %n% panes de bono: %n*2500% pesos</p>',
+      preview: '<p>%n%</p>%controles%<p>Pides %n% panes de bono: %n*2500% pesos</p>',
       start: 2,
+      controls: MENOS_MAS,
     },
     {
-      caption: 'Tu turno: toca - y + (son los botones del hijo). El texto del padre cambia solo.',
-      files: [cantidad(VALOR), C_HTML, app(['signal'], ['Cantidad'], PANES), html(DOBLE, PIDES)],
+      caption: 'Línea 3: un botón del padre, panes.set(6). Tu turno: tócalo. El selector del hijo también pasa a 6: el dato es uno solo.',
+      files: [cantidad(VALOR), C_HTML, app(['signal'], ['Cantidad'], PANES), html(DOBLE, PIDES, '<button (click)="panes.set(6)">Media docena</button>')],
       active: 'app.html',
-      highlight: [0],
-      preview: '<p>Cantidad: %n%</p><p>Pides %n% panes de bono: %n*2500% pesos</p>',
+      preview: '<p>%n%</p>%controles%<p>Pides %n% panes de bono: %n*2500% pesos</p>',
       start: 2,
-      controls: [
-        { kind: 'boton', text: '-', op: 'restar', min: -99 },
-        { kind: 'boton', text: '+', op: 'sumar' },
-      ],
+      controls: [...MENOS_MAS, { kind: 'boton', text: 'Media docena', op: 'poner', valor: 6 }],
     },
   ],
 };
@@ -212,69 +202,70 @@ export const A08_MODEL: LiveCodeConfig = {
 const tarjeta = () => comp('tarjeta/tarjeta.ts', 'Tarjeta', 'app-tarjeta', [], []);
 const T_CSS = f('tarjeta/tarjeta.css', '.tarjeta {', '  border: 2px solid #c58b2b;', '  border-radius: 8px;', '  padding: 12px;', '  margin-bottom: 8px;', '}');
 const caja = (...celdas: string[]) => `<table border="1" cellpadding="10" width="100%"><tr><td>${celdas.join('')}</td></tr></table><br>`;
+const T_HUECO = f('tarjeta/tarjeta.html', '<div class="tarjeta">', '  <ng-content />', '</div>');
+const T_VACIA = f('tarjeta/tarjeta.html', '<div class="tarjeta">', '</div>');
+const APP_T = app([], ['Tarjeta']);
+const DOS_TARJETAS = html('<app-tarjeta>', '  <p>Pan de bono: 2500</p>', '</app-tarjeta>', '<app-tarjeta>', '  <p>Almojábana: 2200</p>', '  <button>Agregar</button>', '</app-tarjeta>');
 
 export const A08_NG_CONTENT: LiveCodeConfig = {
   title: '<ng-content />: el componente muestra lo que le ponen adentro',
   steps: [
     {
-      caption: 'Tarjeta es solo un marco: un div con borde. No sabe qué va a mostrar.',
-      files: [tarjeta(), f('tarjeta/tarjeta.html', '<div class="tarjeta">', '</div>'), T_CSS],
-      active: 'tarjeta/tarjeta.css',
-      highlight: [0, 1, 2, 3, 4, 5],
-    },
-    {
-      caption: '<ng-content /> marca el hueco: ahí va lo que se escriba entre <app-tarjeta> y </app-tarjeta>.',
-      files: [tarjeta(), f('tarjeta/tarjeta.html', '<div class="tarjeta">', '  <ng-content />', '</div>'), T_CSS],
-      active: 'tarjeta/tarjeta.html',
-      highlight: [1],
-    },
-    {
-      caption: 'App abre la etiqueta, mete un párrafo y la cierra. El párrafo aparece dentro del marco.',
-      files: [tarjeta(), f('tarjeta/tarjeta.html', '<div class="tarjeta">', '  <ng-content />', '</div>'), T_CSS, app([], ['Tarjeta']), html('<app-tarjeta>', '  <p>Pan de bono: 2500</p>', '</app-tarjeta>')],
+      caption: 'Tarjeta es un marco con borde. <ng-content /> marca el hueco; App escribe un párrafo entre <app-tarjeta> y </app-tarjeta> y sale dentro del marco.',
+      files: [tarjeta(), T_HUECO, T_CSS, APP_T, html('<app-tarjeta>', '  <p>Pan de bono: 2500</p>', '</app-tarjeta>')],
       active: 'app.html',
       highlight: [0, 1, 2],
       preview: caja('<p>Pan de bono: 2500</p>'),
     },
     {
-      caption: 'Otra tarjeta con otro contenido, incluso un botón. El marco es el mismo.',
-      files: [tarjeta(), f('tarjeta/tarjeta.html', '<div class="tarjeta">', '  <ng-content />', '</div>'), T_CSS, app([], ['Tarjeta']), html('<app-tarjeta>', '  <p>Pan de bono: 2500</p>', '</app-tarjeta>', '<app-tarjeta>', '  <p>Almojábana: 2200</p>', '  <button>Agregar</button>', '</app-tarjeta>')],
+      caption: 'Líneas 4 a 7: otra tarjeta con otro contenido, incluso un botón. El marco es el mismo.',
+      files: [tarjeta(), T_HUECO, T_CSS, APP_T, DOS_TARJETAS],
       active: 'app.html',
-      highlight: [3, 4, 5, 6],
       preview: caja('<p>Pan de bono: 2500</p>') + caja('<p>Almojábana: 2200</p><span class="cv-btn-falso">Agregar</span>'),
+    },
+    {
+      caption: 'Si se borra <ng-content /> de tarjeta.html, la tarjeta no tiene dónde poner lo de adentro: los marcos salen vacíos.',
+      files: [tarjeta(), T_VACIA, T_CSS, APP_T, DOS_TARJETAS],
+      active: 'tarjeta/tarjeta.html',
+      highlight: [0, 1],
+      preview: caja('&nbsp;') + caja('&nbsp;'),
     },
   ],
 };
 
-const T_SELECT = ['<div class="tarjeta">', '  <ng-content select="h2" />', '  <ng-content />', '  <footer>', '    <ng-content select=".precio" />', '  </footer>', '</div>'];
-const APP_SELECT = ['<app-tarjeta>', '  <p class="precio">2500 pesos</p>', '  <p>Horneado hoy</p>', '  <h2>Pan de bono</h2>', '</app-tarjeta>'];
+const T_SOLO = f('tarjeta/tarjeta.html', '<div class="tarjeta">', '  <ng-content />', '</div>');
+const T_H2 = f('tarjeta/tarjeta.html', '<div class="tarjeta">', '  <ng-content select="h2" />', '  <ng-content />', '</div>');
+const T_SELECT = f('tarjeta/tarjeta.html', '<div class="tarjeta">', '  <ng-content select="h2" />', '  <ng-content />', '  <footer>', '    <ng-content select=".precio" />', '  </footer>', '</div>');
+const T_SIN_RESTO = f('tarjeta/tarjeta.html', '<div class="tarjeta">', '  <ng-content select="h2" />', '  <footer>', '    <ng-content select=".precio" />', '  </footer>', '</div>');
+const APP_SELECT = html('<app-tarjeta>', '  <p class="precio">2500 pesos</p>', '  <p>Horneado hoy</p>', '  <h2>Pan de bono</h2>', '</app-tarjeta>');
 
 export const A08_NG_CONTENT_SELECT: LiveCodeConfig = {
   title: '<ng-content select>: varios huecos con nombre',
   steps: [
     {
-      caption: 'Ahora la tarjeta tiene tres huecos: el título arriba, el texto en el medio y el precio abajo.',
-      files: [tarjeta(), f('tarjeta/tarjeta.html', ...T_SELECT)],
-      active: 'tarjeta/tarjeta.html',
-      highlight: [1, 2, 4],
-    },
-    {
-      caption: 'select="h2" recibe los <h2>; select=".precio" recibe lo que tenga la clase precio. El <ng-content /> sin select recibe todo lo demás.',
-      files: [tarjeta(), f('tarjeta/tarjeta.html', ...T_SELECT)],
-      active: 'tarjeta/tarjeta.html',
-      highlight: [1, 4],
-    },
-    {
-      caption: 'App los escribe en cualquier orden: precio, texto, título. Cada uno cae en su hueco.',
-      files: [tarjeta(), f('tarjeta/tarjeta.html', ...T_SELECT), app([], ['Tarjeta']), html(...APP_SELECT)],
+      caption: 'Con un solo <ng-content />, todo sale en el orden en que App lo escribió: precio, texto y título al final.',
+      files: [tarjeta(), T_SOLO, T_CSS, APP_T, APP_SELECT],
       active: 'app.html',
       highlight: [1, 2, 3],
+      preview: caja('<p>2500 pesos</p><p>Horneado hoy</p><h2>Pan de bono</h2>'),
+    },
+    {
+      caption: 'Línea 2 de tarjeta.html: un hueco con select="h2". Recibe los <h2>, así que el título sube; el <ng-content /> sin select recibe lo demás.',
+      files: [tarjeta(), T_H2, T_CSS, APP_T, APP_SELECT],
+      active: 'tarjeta/tarjeta.html',
+      preview: caja('<h2>Pan de bono</h2><p>2500 pesos</p><p>Horneado hoy</p>'),
+    },
+    {
+      caption: 'Líneas 4 a 6: un pie con select=".precio". Lo que tenga la clase precio baja al final.',
+      files: [tarjeta(), T_SELECT, T_CSS, APP_T, APP_SELECT],
+      active: 'tarjeta/tarjeta.html',
       preview: caja('<h2>Pan de bono</h2><p>Horneado hoy</p><p>2500 pesos</p>'),
     },
     {
       caption: 'Sin el <ng-content /> de en medio, «Horneado hoy» desaparece: lo que no encaja en ningún hueco no se muestra.',
-      files: [tarjeta(), f('tarjeta/tarjeta.html', '<div class="tarjeta">', '  <ng-content select="h2" />', '  <footer>', '    <ng-content select=".precio" />', '  </footer>', '</div>'), app([], ['Tarjeta']), html(...APP_SELECT)],
+      files: [tarjeta(), T_SIN_RESTO, T_CSS, APP_T, APP_SELECT],
       active: 'tarjeta/tarjeta.html',
-      highlight: [1, 3],
+      highlight: [1, 2],
       preview: caja('<h2>Pan de bono</h2><p>2500 pesos</p>'),
     },
   ],
@@ -290,34 +281,29 @@ export const A08_VIEWCHILD: LiveCodeConfig = {
   title: 'viewChild(): el padre toma un hijo de su plantilla',
   steps: [
     {
-      caption: 'Cantidad tiene un método reiniciar() que vuelve a 1.',
-      files: [cantidad(VALOR, ...REINICIAR), C_HTML],
+      caption: 'Cantidad tiene un método reiniciar() que vuelve a 1, pero nadie lo llama. Tu turno: sube la cantidad con +.',
+      files: [cantidad(VALOR, ...REINICIAR), C_HTML, app([], ['Cantidad']), html('<app-cantidad />')],
       active: 'cantidad/cantidad.ts',
-      highlight: [11, 12, 13],
+      highlight: [10, 11, 12, 13],
+      preview: '<p>%n%</p>%controles%',
+      start: 1,
+      controls: MENOS_MAS,
     },
     {
-      caption: 'viewChild.required(Cantidad) busca en el HTML de App el componente Cantidad y lo guarda en un signal.',
-      files: [cantidad(VALOR, ...REINICIAR), C_HTML, app(['viewChild'], ['Cantidad'], SELECTOR), html('<app-cantidad />')],
+      caption: 'En app.ts, viewChild.required(Cantidad) busca el <app-cantidad> del HTML de App, y empezarDeNuevo() llama a su reiniciar().',
+      files: [cantidad(VALOR, ...REINICIAR), C_HTML, app(['viewChild'], ['Cantidad'], SELECTOR, ...EMPEZAR), html('<app-cantidad />')],
       active: 'app.ts',
-      highlight: [0, 10],
+      preview: '<p>%n%</p>%controles%',
+      start: 1,
+      controls: MENOS_MAS,
     },
     {
-      caption: 'selector() devuelve el componente hijo, y con eso el padre puede llamar sus métodos.',
-      files: [cantidad(VALOR, ...REINICIAR), C_HTML, app(['viewChild'], ['Cantidad'], SELECTOR, ...EMPEZAR), VC_HTML],
-      active: 'app.ts',
-      highlight: [12, 13, 14],
-    },
-    {
-      caption: 'Tu turno: sube la cantidad con + y luego toca «Empezar de nuevo».',
+      caption: 'Línea 2 de app.html: un botón de App. Tu turno: sube la cantidad con + y luego toca «Empezar de nuevo»: vuelve a 1.',
       files: [cantidad(VALOR, ...REINICIAR), C_HTML, app(['viewChild'], ['Cantidad'], SELECTOR, ...EMPEZAR), VC_HTML],
       active: 'app.html',
-      highlight: [0, 1],
-      preview: '<p>Cantidad: %n%</p>',
+      preview: '<p>%n%</p>%controles%',
       start: 1,
-      controls: [
-        { kind: 'boton', text: '+', op: 'sumar' },
-        { kind: 'boton', text: 'Empezar de nuevo', op: 'poner', valor: 1 },
-      ],
+      controls: [...MENOS_MAS, { kind: 'boton', text: 'Empezar de nuevo', op: 'poner', valor: 1 }],
     },
   ],
 };
@@ -330,28 +316,35 @@ export const A08_INPUT_FALTA: LiveCodeConfig = {
   title: 'El error de olvidar un input obligatorio',
   steps: [
     {
-      caption: 'nombre es obligatorio (input.required), pero App usó el producto solo con el precio.',
-      files: [producto(['input'], NOMBRE_REQ, PRECIO), app([], ['Producto']), html(FALTA)],
+      caption: 'Así funciona: nombre es obligatorio (input.required) y App se lo pasa.',
+      files: [PROD_REQ, P_HTML, APP_P, html(PAN)],
+      active: 'app.html',
+      highlight: [0],
+      preview: '<p>Pan de bono: 2500</p>',
+    },
+    {
+      caption: 'Línea 1: se borró nombre="Pan de bono". La aplicación deja de compilar.',
+      files: [PROD_REQ, P_HTML, APP_P, html(FALTA)],
       active: 'app.html',
       highlight: [0],
       previewError: ERROR_NG8008,
     },
     {
-      caption: 'ng build se detiene y dice cuál falta: el input nombre del componente Producto.',
+      caption: 'ng build dice cuál falta: el input nombre, del componente Producto, en app.html línea 1.',
       files: [f(TERMINAL,
         `✘ [ERROR] ${ERROR_NG8008}`,
         '',
         '    src/app/app.html:1:1:',
-        '      1 │ <app-producto [precio]="2500" />',
+        `      1 │ ${FALTA}`,
         '        ╵  ~~~~~~~~~~~~',
-      ), producto(['input'], NOMBRE_REQ, PRECIO), app([], ['Producto']), html(FALTA)],
+      ), PROD_REQ, P_HTML, APP_P, html(FALTA)],
       active: TERMINAL,
       highlight: [0],
       previewError: ERROR_NG8008,
     },
     {
-      caption: 'Se arregla pasándolo: nombre="Pan de bono". La página vuelve.',
-      files: [producto(['input'], NOMBRE_REQ, PRECIO), app([], ['Producto']), html(PAN)],
+      caption: 'Línea 1: vuelve nombre="Pan de bono". La página vuelve.',
+      files: [PROD_REQ, P_HTML, APP_P, html(PAN)],
       active: 'app.html',
       highlight: [0],
       preview: '<p>Pan de bono: 2500</p>',

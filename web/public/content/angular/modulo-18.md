@@ -2,9 +2,9 @@
 
 **Objetivo:** que la tienda tenga varias páginas, cada una con su dirección: enlaces que marcan dónde estás, páginas que reciben un dato por la dirección (`/productos/2`, `?q=pan`), navegar desde el código, páginas dentro de otras y redirecciones, sin que una dirección desconocida rompa la aplicación.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: `provideRouter` y `Routes` (con `title`), `<router-outlet />`, `routerLink` y `routerLinkActive` (con y sin `exact`), `:id` y `?q=` leídos con `input()` gracias a `withComponentInputBinding()`, `navigate` y `navigateByUrl`, rutas hijas, `redirectTo` con y sin `pathMatch`, `'**'` al final y al principio, y los errores NG04002 y NG04014. Las páginas se recorrieron con Playwright.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build` y se recorrió con Playwright (direcciones, enlaces, botones y el título de la pestaña): `provideRouter` y `Routes` con `title`, `<router-outlet />`, `routerLink` y `routerLinkActive` (con y sin `exact`), `:id` y `?q=` leídos con `input()` gracias a `withComponentInputBinding()`, `navigate` y `navigateByUrl`, rutas hijas, `redirectTo` con y sin `pathMatch`, `'**'` al final y al principio, y los errores NG04002 y NG04014 tal como salen en la consola.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de los archivos que necesita: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como en el recuadro «Así se ve». Para que los ejemplos sean cortos, cada página lleva su HTML dentro del componente, con `template`.
 
 ## Aprende construyendo
 
@@ -12,7 +12,7 @@ En cada ejemplo, el último paso tiene el código completo: escríbelo en tu apl
 
 #### Explicación
 
-Una aplicación Angular es una sola página HTML que cambia lo que muestra según la dirección. El **router** (enrutador) es la parte de Angular que lee la dirección y elige qué componente mostrar. Las **rutas** (`Routes`) son la lista que dice qué componente va con cada dirección, y `provideRouter(routes)` se la entrega al router en `app.config.ts`. `ng new` ya deja las dos cosas listas.
+Una aplicación Angular es una sola página HTML que cambia lo que muestra según la dirección. El **router** (enrutador) es la parte de Angular que lee la dirección y elige qué componente mostrar. Las **rutas** (`Routes`) son la lista que dice qué componente va con cada dirección, y `provideRouter(routes)` se la entrega al router en `app.config.ts`. `ng new` ya deja las dos cosas listas, con la lista vacía.
 
 #### Ejemplos
 
@@ -22,26 +22,117 @@ a18-provide-router
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Las dos primeras páginas
-paso: En la terminal: `ng g c inicio`.
-paso: Después: `ng g c productos`.
-paso: En `app.routes.ts`, dentro de la lista: `{ path: '', component: Inicio },` y `{ path: 'productos', component: Productos },`, con sus `import` arriba.
-paso: Con `npm start`, `http://localhost:4200/` muestra Inicio y `http://localhost:4200/productos` muestra Productos.
+**Ejemplo 1 · Las dos primeras páginas**
+
+Una página de inicio y una de productos, cada una con su dirección. Crea los componentes con `ng g c inicio` y `ng g c productos`, y deja sus archivos así:
+
+`src/app/inicio/inicio.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-inicio',
+  template: '<h1>Bienvenido a La Espiga</h1>',
+})
+export class Inicio {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El título de la pestaña por ruta
-paso: Agrega `title` a la ruta: `{ path: 'productos', component: Productos, title: 'Productos | La Espiga' }`.
-paso: Entra a `/productos`: la pestaña del navegador dice «Productos | La Espiga».
-paso: Toca Inicio, que no tiene `title`: la pestaña sigue diciendo «Productos | La Espiga». Por eso, si usas `title`, pónselo a todas las rutas.
+`src/app/productos/productos.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-productos',
+  template: '<h1>Productos</h1>',
+})
+export class Productos {}
 ```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', component: Productos },
+];
+```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes)
+  ]
+};
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterOutlet],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<router-outlet />
+```
+
+```resultado
+<h1>Productos</h1>
+```
+
+Así se ve en `localhost:4200/productos`. En `localhost:4200/` se ve «Bienvenido a La Espiga». `app.config.ts` es el mismo que deja `ng new`: no hay que tocarlo.
+
+**Ejemplo 2 · El título de la pestaña por ruta**
+
+Cada ruta dice qué texto lleva la pestaña del navegador, con `title`. Solo cambia `app.routes.ts`.
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', component: Inicio, title: 'La Espiga' },
+  { path: 'productos', component: Productos, title: 'Productos | La Espiga' },
+];
+```
+
+```resultado
+<h1>Productos</h1>
+```
+
+En `localhost:4200/productos` la pestaña dice «Productos | La Espiga». Si una ruta no tiene `title`, la pestaña se queda con el de la página anterior; por eso, si lo usas, pónselo a todas.
 
 ### Tema 2: RouterOutlet · Básico · 10 min
 
 #### Explicación
 
-**RouterOutlet** (`<router-outlet />`) es el hueco donde el router pone el componente de la dirección actual. Lo que está fuera del hueco, como un encabezado o un menú, se ve en todas las páginas. Va en los `imports` del componente que lo usa; `ng new` ya lo deja en `App`.
+**RouterOutlet** (`<router-outlet />`) es el hueco donde el router pone el componente de la dirección actual. Lo que está fuera del hueco, como un encabezado o un pie de página, se ve en todas las páginas. Va en los `imports` del componente que lo usa; `ng new` ya lo deja en `App`.
 
 #### Ejemplos
 
@@ -51,18 +142,61 @@ a18-router-outlet
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un pie de página fijo
-paso: En `app.html`, debajo de `<router-outlet />`: `<footer>La Espiga · Bogotá</footer>`.
-paso: Entra a `/` y luego a `/productos`.
-paso: El pie se queda igual en las dos páginas; solo cambia lo que hay en el hueco.
+**Ejemplo 1 · Sin hueco, no aparece la página**
+
+Un encabezado y nada más en `app.html`. Las rutas y las páginas son las del tema 1.
+
+`src/app/app.html`
+
+```html
+<header>Panadería La Espiga</header>
 ```
+
+```resultado
+<header>Panadería La Espiga</header>
+```
+
+Así se ve en `localhost:4200/productos`: el router sabe que toca Productos, pero no tiene dónde ponerla. No sale ningún error.
+
+**Ejemplo 2 · El hueco debajo del encabezado**
+
+`src/app/app.html`
+
+```html
+<header>Panadería La Espiga</header>
+<router-outlet />
+```
+
+```resultado
+<header>Panadería La Espiga</header>
+<h1>Productos</h1>
+```
+
+Así se ve en `localhost:4200/productos`. En `localhost:4200/` el encabezado sigue igual y debajo dice «Bienvenido a La Espiga».
+
+**Ejemplo 3 · Un pie de página fijo**
+
+`src/app/app.html`
+
+```html
+<header>Panadería La Espiga</header>
+<router-outlet />
+<footer>La Espiga · Bogotá</footer>
+```
+
+```resultado
+<header>Panadería La Espiga</header>
+<h1>Productos</h1>
+<footer>La Espiga · Bogotá</footer>
+```
+
+Lo de arriba y lo de abajo del hueco se queda en todas las páginas; solo cambia lo que hay dentro.
 
 ### Tema 3: routerLink y routerLinkActive · Básico · 15 min
 
 #### Explicación
 
-**routerLink** es el enlace del router: `<a routerLink="/productos">` cambia de página sin recargar, así que no se pierde lo que la aplicación tenía en memoria (por ejemplo, el carrito). **routerLinkActive** le pone una clase CSS al enlace de la página abierta, para marcar dónde estás. Cada uno se importa en el componente: `RouterLink` y `RouterLinkActive`.
+**routerLink** es el enlace del router: `<a routerLink="/productos">` cambia de página sin recargar, así que no se pierde lo que la aplicación tenía en memoria (por ejemplo, el carrito). **routerLinkActive** le pone una clase CSS al enlace de la página abierta, para marcar dónde estás. Cada uno se importa en el componente: `RouterLink` y `RouterLinkActive`, de `@angular/router`.
 
 #### Ejemplos
 
@@ -72,26 +206,110 @@ a18-router-link
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El menú completo
-paso: En `app.ts`: `imports: [RouterOutlet, RouterLink, RouterLinkActive]`, con sus `import` de `@angular/router`.
-paso: En `app.html`: `<a routerLink="/productos" routerLinkActive="activo">Productos</a>`, y uno igual para Inicio.
-paso: En `app.css`: `.activo { font-weight: bold; }`.
-paso: En `/productos`, el enlace Productos se ve en negrita. En `/productos/2` también, porque la dirección empieza por `/productos`.
+**Ejemplo 1 · Un menú con dos enlaces**
+
+Las rutas y las páginas son las del tema 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterOutlet, RouterLink],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El enlace de inicio siempre marcado
-paso: Con `<a routerLink="/" routerLinkActive="activo">Inicio</a>`, Inicio queda en negrita en todas las páginas: toda dirección empieza por `/`.
-paso: Agrega `[routerLinkActiveOptions]="{ exact: true }"` a ese enlace.
-paso: Ahora Inicio solo se marca cuando la dirección es exactamente `/`.
+`src/app/app.html`
+
+```html
+<nav>
+  <a routerLink="/">Inicio</a> ·
+  <a routerLink="/productos">Productos</a>
+</nav>
+<router-outlet />
 ```
+
+```resultado
+<nav><a>Inicio</a> · <a>Productos</a></nav>
+<h1>Productos</h1>
+```
+
+Así se ve después de tocar Productos: la dirección cambió a `localhost:4200/productos` sin recargar la página.
+
+**Ejemplo 2 · Marcar el enlace de la página abierta**
+
+`routerLinkActive="activo"` le pone la clase `activo` al enlace cuando su dirección coincide, y el CSS la pinta en negrita.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<nav>
+  <a routerLink="/" routerLinkActive="activo">Inicio</a> ·
+  <a routerLink="/productos" routerLinkActive="activo">Productos</a>
+</nav>
+<router-outlet />
+```
+
+`src/app/app.css`
+
+```css
+.activo { font-weight: bold; }
+```
+
+```resultado
+<nav><a><b>Inicio</b></a> · <a><b>Productos</b></a></nav>
+<h1>Productos</h1>
+```
+
+Sorpresa: en `localhost:4200/productos` los dos enlaces quedan en negrita. Inicio también, porque toda dirección empieza por `/`.
+
+**Ejemplo 3 · Inicio solo cuando la dirección es exacta**
+
+`[routerLinkActiveOptions]="{ exact: true }"` pide que la dirección sea exactamente `/`. `app.ts` y `app.css` quedan igual que en el ejemplo 2.
+
+`src/app/app.html`
+
+```html
+<nav>
+  <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a> ·
+  <a routerLink="/productos" routerLinkActive="activo">Productos</a>
+</nav>
+<router-outlet />
+```
+
+```resultado
+<nav><a>Inicio</a> · <a><b>Productos</b></a></nav>
+<h1>Productos</h1>
+```
+
+Ahora en `localhost:4200/productos` solo Productos está en negrita. Este menú se queda así en el resto del capítulo.
 
 ### Tema 4: Parámetros de ruta: :id con withComponentInputBinding · Intermedio · 20 min
 
 #### Explicación
 
-Un **parámetro de ruta** es un hueco en la dirección, escrito con dos puntos: `productos/:id` sirve para `/productos/1`, `/productos/2` y cualquier otro. Con `provideRouter(routes, withComponentInputBinding())`, el valor llega al componente como un `input()` con el mismo nombre. Siempre llega como texto.
+Un **parámetro de ruta** es un hueco en la dirección, escrito con dos puntos: `productos/:id` sirve para `/productos/1`, `/productos/2` y cualquier otro. Con `provideRouter(routes, withComponentInputBinding())`, el valor llega al componente como un `input()` con el mismo nombre. Siempre llega como texto: `'2'`, no `2`.
 
 #### Ejemplos
 
@@ -101,27 +319,144 @@ a18-parametro-id
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El detalle de un producto
-paso: `ng g c detalle`.
-paso: En `app.routes.ts`: `{ path: 'productos/:id', component: Detalle },`.
-paso: En `app.config.ts`: `provideRouter(routes, withComponentInputBinding())`, con `withComponentInputBinding` en el `import` de `@angular/router`.
-paso: En `Detalle`: `id = input('');`, y en su HTML: `<h1>Producto {{ id() }}</h1>`.
-paso: En `/productos/2` dice «Producto 2»; en `/productos/3`, «Producto 3».
+**Ejemplo 1 · El detalle de un producto**
+
+Una página `Detalle` (`ng g c detalle`) que muestra el número que trae la dirección. `app.ts`, `app.html` y `app.css` son los del tema 3, ejemplo 3.
+
+`src/app/detalle/detalle.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-detalle',
+  template: '<h1>Producto {{ id() }}</h1>',
+})
+export class Detalle {
+  id = input('');
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Usar el id como número
-paso: El id llega como el texto `'2'`. Para hacer cuentas, conviértelo: `Number(this.id())`.
-paso: En la clase: `siguienteId = computed(() => Number(this.id()) + 1);`.
-paso: En el HTML: `<a [routerLink]="['/productos', siguienteId()]">Siguiente</a>`. En `/productos/2` lleva a `/productos/3`; sin `Number` llevaría a `/productos/21`.
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Detalle } from './detalle/detalle';
+import { Inicio } from './inicio/inicio';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', component: Productos },
+  { path: 'productos/:id', component: Detalle },
+];
 ```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes, withComponentInputBinding())
+  ]
+};
+```
+
+```resultado
+<nav><a>Inicio</a> · <a><b>Productos</b></a></nav>
+<h1>Producto 2</h1>
+```
+
+Así se ve en `localhost:4200/productos/2`. En `localhost:4200/productos/3` dice «Producto 3»: el mismo componente, otro dato.
+
+**Ejemplo 2 · Un enlace por producto**
+
+La lista de productos, con un enlace a cada detalle. Los datos van en su propio archivo para usarlos en varias páginas.
+
+`src/app/datos.ts`
+
+```ts
+export const PRODUCTOS = [
+  { id: 1, nombre: 'Pan de bono', precio: 2500 },
+  { id: 2, nombre: 'Almojábana', precio: 2200 },
+  { id: 3, nombre: 'Mantecada', precio: 3000 },
+];
+```
+
+`src/app/productos/productos.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PRODUCTOS } from '../datos';
+
+@Component({
+  imports: [RouterLink],
+  selector: 'app-productos',
+  template: `
+    <h1>Productos</h1>
+    <ul>
+      @for (p of lista; track p.id) {
+        <li><a [routerLink]="['/productos', p.id]">{{ p.nombre }}</a></li>
+      }
+    </ul>
+  `,
+})
+export class Productos {
+  lista = PRODUCTOS;
+}
+```
+
+```resultado
+<nav><a>Inicio</a> · <a><b>Productos</b></a></nav>
+<h1>Producto 2</h1>
+```
+
+Así se ve después de entrar a `localhost:4200/productos` y tocar Almojábana: la dirección pasa a `/productos/2`. `[routerLink]` arma la dirección con los pedazos de la lista: `'/productos'` y el `id`.
+
+**Ejemplo 3 · Buscar el producto con el id**
+
+El detalle busca el producto en la lista. Como el id llega como texto, `Number()` lo convierte antes de comparar.
+
+`src/app/detalle/detalle.ts`
+
+```ts
+import { Component, computed, input } from '@angular/core';
+import { PRODUCTOS } from '../datos';
+
+@Component({
+  selector: 'app-detalle',
+  template: `
+    @if (producto(); as p) {
+      <h1>{{ p.nombre }}</h1>
+      <p>Precio: {{ p.precio }}</p>
+    }
+  `,
+})
+export class Detalle {
+  id = input('');
+  producto = computed(() => PRODUCTOS.find(p => p.id === Number(this.id())));
+}
+```
+
+```resultado
+<nav><a>Inicio</a> · <a><b>Productos</b></a></nav>
+<h1>Almojábana</h1>
+<p>Precio: 2200</p>
+```
+
+Así se ve en `localhost:4200/productos/2`. Sin `Number`, `===` compara el texto `'2'` con el número `2`, nunca son iguales y la página queda vacía.
 
 ### Tema 5: Parámetros de query (?q=pan) · Intermedio · 15 min
 
 #### Explicación
 
-Los **parámetros de query** van después de `?` en la dirección: `/productos?q=pan`. Son datos opcionales, como un filtro o una página de resultados, y no se declaran en la ruta. Con `withComponentInputBinding()` también llegan como `input()`. Si la dirección no los trae, el input vale `undefined`, aunque le hayas dado un valor inicial.
+Los **parámetros de query** van después de `?` en la dirección: `/productos?q=pan`. Son datos opcionales, como un filtro, y no se declaran en la ruta. Con `withComponentInputBinding()` también llegan como `input()`. Si la dirección no los trae, el input vale `undefined`, aunque le hayas dado un valor inicial; por eso se declara `input<string>()`.
 
 #### Ejemplos
 
@@ -131,19 +466,86 @@ a18-query-params
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un enlace con filtro
-paso: En `productos.html`: `<a routerLink="/productos" [queryParams]="{ q: 'pan' }">Solo pan</a>`.
-paso: En `productos.ts`: `q = input<string>();`.
-paso: Y la lista filtrada: `lista = computed(() => PRODUCTOS.filter(p => p.nombre.toLowerCase().includes((this.q() ?? '').toLowerCase())));`.
-paso: Al tocar «Solo pan», la dirección es `/productos?q=pan` y solo queda «Pan de bono». Escribe `/productos?q=man` en la barra: queda «Mantecada».
+**Ejemplo 1 · Leer el filtro de la dirección**
+
+La página de productos muestra lo que trae `?q=`. Las rutas y `app.config.ts` son los del tema 4.
+
+`src/app/productos/productos.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+@Component({
+  imports: [RouterLink],
+  selector: 'app-productos',
+  template: `
+    <h1>Productos</h1>
+    <a routerLink="/productos" [queryParams]="{ q: 'pan' }">Solo pan</a>
+    <p>Buscas: {{ q() ?? 'todo' }}</p>
+  `,
+})
+export class Productos {
+  q = input<string>();
+}
 ```
+
+```resultado
+<nav><a>Inicio</a> · <a><b>Productos</b></a></nav>
+<h1>Productos</h1>
+<a>Solo pan</a>
+<p>Buscas: pan</p>
+```
+
+Así se ve después de tocar «Solo pan»: la dirección es `localhost:4200/productos?q=pan`. En `localhost:4200/productos` dice «Buscas: todo», porque `q()` llega `undefined` y `??` pone el texto de reemplazo.
+
+**Ejemplo 2 · Filtrar la lista**
+
+`lista` es un `computed` que se queda con los productos cuyo nombre contiene el filtro.
+
+`src/app/productos/productos.ts`
+
+```ts
+import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PRODUCTOS } from '../datos';
+
+@Component({
+  imports: [RouterLink],
+  selector: 'app-productos',
+  template: `
+    <h1>Productos</h1>
+    <a routerLink="/productos" [queryParams]="{ q: 'pan' }">Solo pan</a>
+    <ul>
+      @for (p of lista(); track p.id) {
+        <li><a [routerLink]="['/productos', p.id]">{{ p.nombre }}</a></li>
+      }
+    </ul>
+  `,
+})
+export class Productos {
+  q = input<string>();
+  lista = computed(() => {
+    const filtro = (this.q() ?? '').toLowerCase();
+    return PRODUCTOS.filter(p => p.nombre.toLowerCase().includes(filtro));
+  });
+}
+```
+
+```resultado
+<nav><a>Inicio</a> · <a><b>Productos</b></a></nav>
+<h1>Productos</h1>
+<a>Solo pan</a>
+<ul><li><a>Pan de bono</a></li></ul>
+```
+
+Así se ve en `localhost:4200/productos?q=pan`. Escribe en la barra `localhost:4200/productos?q=man` y queda solo Mantecada. La dirección guarda el filtro: si la compartes, la otra persona ve la misma lista.
 
 ### Tema 6: Navegar desde código: Router.navigate y navigateByUrl · Intermedio · 15 min
 
 #### Explicación
 
-Para cambiar de página después de algo (guardar, pagar) en vez de con un enlace, se inyecta **Router**. `navigate([...])` recibe la dirección en pedazos, igual que `[routerLink]`; `navigateByUrl('...')` la recibe completa en un texto.
+Para cambiar de página después de algo (guardar, pagar) en vez de con un enlace, se inyecta **Router**. `navigate([...])` recibe la dirección en pedazos, igual que `[routerLink]`; `navigateByUrl('...')` la recibe completa en un texto, con su `?q=` si lo tiene.
 
 #### Ejemplos
 
@@ -153,18 +555,98 @@ a18-navigate
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Parámetros de query desde código
-paso: Con `private router = inject(Router);` en la clase.
-paso: En un método: `this.router.navigate(['/productos'], { queryParams: { q: 'pan' } });`.
-paso: Al llamarlo, la dirección queda `/productos?q=pan`: lo mismo que `this.router.navigateByUrl('/productos?q=pan')`.
+**Ejemplo 1 · Un botón «Siguiente» con navigate**
+
+El detalle del tema 4 con un botón que lleva al producto que sigue.
+
+`src/app/detalle/detalle.ts`
+
+```ts
+import { Component, computed, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+import { PRODUCTOS } from '../datos';
+
+@Component({
+  selector: 'app-detalle',
+  template: `
+    @if (producto(); as p) {
+      <h1>{{ p.nombre }}</h1>
+      <p>Precio: {{ p.precio }}</p>
+    }
+    <button (click)="siguiente()">Siguiente</button>
+  `,
+})
+export class Detalle {
+  private router = inject(Router);
+  id = input('');
+  producto = computed(() => PRODUCTOS.find(p => p.id === Number(this.id())));
+
+  siguiente() {
+    this.router.navigate(['/productos', Number(this.id()) + 1]);
+  }
+}
 ```
+
+```resultado
+<nav><a>Inicio</a> · <a><b>Productos</b></a></nav>
+<h1>Almojábana</h1>
+<p>Precio: 2200</p>
+<button>Siguiente</button>
+```
+
+Así se ve después de entrar a `localhost:4200/productos/1` y tocar Siguiente: la dirección pasa a `/productos/2`.
+
+**Ejemplo 2 · Volver a la lista filtrada con navigateByUrl**
+
+Un segundo botón que lleva a la lista con el filtro puesto, escrito como una sola dirección.
+
+`src/app/detalle/detalle.ts`
+
+```ts
+import { Component, computed, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+import { PRODUCTOS } from '../datos';
+
+@Component({
+  selector: 'app-detalle',
+  template: `
+    @if (producto(); as p) {
+      <h1>{{ p.nombre }}</h1>
+      <p>Precio: {{ p.precio }}</p>
+    }
+    <button (click)="siguiente()">Siguiente</button>
+    <button (click)="verPanes()">Ver panes</button>
+  `,
+})
+export class Detalle {
+  private router = inject(Router);
+  id = input('');
+  producto = computed(() => PRODUCTOS.find(p => p.id === Number(this.id())));
+
+  siguiente() {
+    this.router.navigate(['/productos', Number(this.id()) + 1]);
+  }
+
+  verPanes() {
+    this.router.navigateByUrl('/productos?q=pan');
+  }
+}
+```
+
+```resultado
+<nav><a>Inicio</a> · <a><b>Productos</b></a></nav>
+<h1>Productos</h1>
+<a>Solo pan</a>
+<ul><li><a>Pan de bono</a></li></ul>
+```
+
+Así se ve después de tocar «Ver panes»: la dirección es `localhost:4200/productos?q=pan`. Con `navigate` sería `this.router.navigate(['/productos'], { queryParams: { q: 'pan' } })`.
 
 ### Tema 7: Rutas hijas (children) · Intermedio · 20 min
 
 #### Explicación
 
-Las **rutas hijas** (children) son páginas dentro de otra página: `/cuenta/pedidos` y `/cuenta/datos` comparten el título y el menú de `/cuenta`. La página padre tiene su propio `<router-outlet />`, donde aparece la hija. Un `routerLink` sin `/` al principio es **relativo**: se suma a la dirección actual.
+Las **rutas hijas** (children) son páginas dentro de otra página: `/cuenta/pedidos` y `/cuenta/datos` comparten el título de `/cuenta`. La página padre tiene su propio `<router-outlet />`, donde aparece la hija. Un `routerLink` sin `/` al principio es **relativo**: se suma a la dirección de la página donde está.
 
 #### Ejemplos
 
@@ -174,12 +656,127 @@ a18-children
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Qué mostrar en /cuenta sola
-paso: Entra a `/cuenta`: se ve «Mi cuenta» y el hueco de abajo queda vacío, porque ninguna hija tiene `path: ''`.
-paso: Agrega como primera hija: `{ path: '', redirectTo: 'pedidos', pathMatch: 'full' },`.
-paso: Ahora `/cuenta` lleva a `/cuenta/pedidos` y se ve «Tienes 2 pedidos».
+**Ejemplo 1 · La cuenta con dos páginas hijas**
+
+Tres componentes nuevos: `Cuenta` (la página padre, con su hueco) y sus hijas `Pedidos` y `Datos`.
+
+`src/app/cuenta/cuenta.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterOutlet, RouterLink],
+  selector: 'app-cuenta',
+  template: `
+    <h1>Mi cuenta</h1>
+    <a routerLink="pedidos">Mis pedidos</a> ·
+    <a routerLink="datos">Mis datos</a>
+    <router-outlet />
+  `,
+})
+export class Cuenta {}
 ```
+
+`src/app/pedidos/pedidos.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-pedidos',
+  template: '<p>Tienes 2 pedidos</p>',
+})
+export class Pedidos {}
+```
+
+`src/app/datos/datos.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-datos',
+  template: '<p>Ana Gómez, Bogotá</p>',
+})
+export class Datos {}
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Cuenta } from './cuenta/cuenta';
+import { Datos } from './datos/datos';
+import { Detalle } from './detalle/detalle';
+import { Inicio } from './inicio/inicio';
+import { Pedidos } from './pedidos/pedidos';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', component: Productos },
+  { path: 'productos/:id', component: Detalle },
+  {
+    path: 'cuenta',
+    component: Cuenta,
+    children: [
+      { path: 'pedidos', component: Pedidos },
+      { path: 'datos', component: Datos },
+    ],
+  },
+];
+```
+
+```resultado
+<nav><a>Inicio</a> · <a>Productos</a></nav>
+<h1>Mi cuenta</h1>
+<a>Mis pedidos</a> · <a>Mis datos</a>
+<p>Ana Gómez, Bogotá</p>
+```
+
+Así se ve después de entrar a `localhost:4200/cuenta/pedidos` y tocar «Mis datos»: la dirección pasa a `/cuenta/datos`. «Mi cuenta» se queda; solo cambia lo de abajo.
+
+**Ejemplo 2 · Qué mostrar en /cuenta sola**
+
+En `localhost:4200/cuenta` el hueco de abajo queda vacío, porque ninguna hija tiene `path: ''`. Una primera hija que redirige lo arregla. Solo cambia `app.routes.ts`.
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Cuenta } from './cuenta/cuenta';
+import { Datos } from './datos/datos';
+import { Detalle } from './detalle/detalle';
+import { Inicio } from './inicio/inicio';
+import { Pedidos } from './pedidos/pedidos';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', component: Productos },
+  { path: 'productos/:id', component: Detalle },
+  {
+    path: 'cuenta',
+    component: Cuenta,
+    children: [
+      { path: '', redirectTo: 'pedidos', pathMatch: 'full' },
+      { path: 'pedidos', component: Pedidos },
+      { path: 'datos', component: Datos },
+    ],
+  },
+];
+```
+
+```resultado
+<nav><a>Inicio</a> · <a>Productos</a></nav>
+<h1>Mi cuenta</h1>
+<a>Mis pedidos</a> · <a>Mis datos</a>
+<p>Tienes 2 pedidos</p>
+```
+
+Así se ve al abrir `localhost:4200/cuenta`: la barra cambia sola a `/cuenta/pedidos`. El tema 8 explica `redirectTo` y `pathMatch`.
 
 ### Tema 8: Redirecciones: redirectTo y pathMatch: 'full' · Básico · 15 min
 
@@ -195,12 +792,84 @@ a18-redirect
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · La página de inicio con nombre
-paso: Cambia la ruta de Inicio a `{ path: 'inicio', component: Inicio },`.
-paso: Arriba de todas: `{ path: '', redirectTo: 'inicio', pathMatch: 'full' },`.
-paso: Abre `http://localhost:4200/`: la barra cambia sola a `/inicio` y se ve la página de inicio.
+**Ejemplo 1 · Una dirección vieja que lleva a la nueva**
+
+Antes la lista estaba en `/tienda`. Una ruta con `redirectTo` lleva a quien llegue por ahí a `/productos`. Las páginas son las de los temas anteriores.
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Detalle } from './detalle/detalle';
+import { Inicio } from './inicio/inicio';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', component: Productos },
+  { path: 'productos/:id', component: Detalle },
+  { path: 'tienda', redirectTo: 'productos' },
+];
 ```
+
+```resultado
+<nav><a>Inicio</a> · <a><b>Productos</b></a></nav>
+<h1>Productos</h1>
+<a>Solo pan</a>
+<ul><li><a>Pan de bono</a></li><li><a>Almojábana</a></li><li><a>Mantecada</a></li></ul>
+```
+
+Abre `localhost:4200/tienda`: la barra cambia sola a `/productos` y se ve la lista.
+
+**Ejemplo 2 · Redirigir la dirección vacía sin pathMatch (error)**
+
+La página de inicio pasa a `/inicio`, y la dirección vacía debería llevar allá. Falta `pathMatch`.
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Detalle } from './detalle/detalle';
+import { Inicio } from './inicio/inicio';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'inicio' },
+  { path: 'inicio', component: Inicio },
+  { path: 'productos', component: Productos },
+  { path: 'productos/:id', component: Detalle },
+];
+```
+
+```resultado
+```
+
+`ng build` no se queja, pero `localhost:4200/` queda en blanco y la consola (F12) dice: `ERROR RuntimeError: NG04014: Invalid configuration of route '{path: "", redirectTo: "inicio"}': please provide 'pathMatch'. The default value of 'pathMatch' is 'prefix', but often the intent is to use 'full'.`
+
+**Ejemplo 3 · El arreglo: pathMatch: 'full'**
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Detalle } from './detalle/detalle';
+import { Inicio } from './inicio/inicio';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+  { path: 'inicio', component: Inicio },
+  { path: 'productos', component: Productos },
+  { path: 'productos/:id', component: Detalle },
+];
+```
+
+```resultado
+<nav><a>Inicio</a> · <a>Productos</a></nav>
+<h1>Bienvenido a La Espiga</h1>
+```
+
+Abre `localhost:4200/`: la barra cambia sola a `/inicio`. Con `'full'`, la redirección solo ocurre cuando la dirección está completamente vacía. Inicio no queda en negrita porque su enlace todavía dice `routerLink="/"`; cámbialo por `routerLink="/inicio"`.
 
 ### Tema 9: El error más común: una ruta que no existe ('**' y NG04002) · Básico · 10 min
 
@@ -214,16 +883,109 @@ Ir a una dirección que no está en las rutas. La página no cambia y la consola
 a18-ruta-404
 ```
 
-```pasos
-titulo: Por qué '**' va al final
-paso: **Con las rutas** `''`, `'productos'`, `'productos/:id'` y `'**'`, en ese orden, `/productos/7` muestra Detalle.
-paso: **Si mueves `'**'` de primera,** coincide con todo: `/` y `/productos` muestran «Esa página no existe».
-paso: **La regla:** primero las rutas exactas, después las que tienen `:dato` y al final `'**'`.
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Un enlace a una página que no existe**
+
+El menú del tema 3 con un tercer enlace, a `/ofertas`. Ninguna ruta se llama `ofertas`.
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Detalle } from './detalle/detalle';
+import { Inicio } from './inicio/inicio';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', component: Productos },
+  { path: 'productos/:id', component: Detalle },
+];
 ```
 
-```pasos
-titulo: Otros dos errores que verás
-paso: **Un enlace que no hace nada:** si olvidas `RouterLink` en los `imports`, `<a routerLink="/productos">` se dibuja pero al tocarlo no pasa nada, sin error ni aviso. Revisa los `imports` del componente.
-paso: **Página en blanco al abrir:** si `{ path: '', redirectTo: 'inicio' }` no tiene `pathMatch`, la consola dice `NG04014: Invalid configuration of route '{path: "", redirectTo: "inicio"}': please provide 'pathMatch'`. Agrega `pathMatch: 'full'`.
-paso: **En producción** (`ng build`) los mensajes salen abreviados, por ejemplo `NG04002: 'ofertas'`. Con `npm start` se ven completos.
+`src/app/app.html`
+
+```html
+<nav>
+  <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a> ·
+  <a routerLink="/productos" routerLinkActive="activo">Productos</a> ·
+  <a routerLink="/ofertas" routerLinkActive="activo">Ofertas</a>
+</nav>
+<router-outlet />
 ```
+
+```resultado
+<nav><a><b>Inicio</b></a> · <a>Productos</a> · <a>Ofertas</a></nav>
+<h1>Bienvenido a La Espiga</h1>
+```
+
+Así queda después de tocar Ofertas: la página y la dirección no cambian. La consola (F12) dice: `ERROR RuntimeError: NG04002: Cannot match any routes. URL Segment: 'ofertas'`.
+
+**Ejemplo 2 · El arreglo: una página para lo que no existe**
+
+Un componente `NoEncontrada` y la ruta `'**'` al final de la lista.
+
+`src/app/no-encontrada/no-encontrada.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-no-encontrada',
+  template: '<h1>Esa página no existe</h1>',
+})
+export class NoEncontrada {}
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Detalle } from './detalle/detalle';
+import { Inicio } from './inicio/inicio';
+import { NoEncontrada } from './no-encontrada/no-encontrada';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', component: Productos },
+  { path: 'productos/:id', component: Detalle },
+  { path: '**', component: NoEncontrada },
+];
+```
+
+```resultado
+<nav><a>Inicio</a> · <a>Productos</a> · <a><b>Ofertas</b></a></nav>
+<h1>Esa página no existe</h1>
+```
+
+Así se ve después de tocar Ofertas: la dirección es `localhost:4200/ofertas` y no hay error en la consola.
+
+**Ejemplo 3 · Por qué '**' va de última**
+
+La misma ruta `'**'`, pero puesta de primera.
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Detalle } from './detalle/detalle';
+import { Inicio } from './inicio/inicio';
+import { NoEncontrada } from './no-encontrada/no-encontrada';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '**', component: NoEncontrada },
+  { path: '', component: Inicio },
+  { path: 'productos', component: Productos },
+  { path: 'productos/:id', component: Detalle },
+];
+```
+
+```resultado
+<nav><a>Inicio</a> · <a><b>Productos</b></a> · <a>Ofertas</a></nav>
+<h1>Esa página no existe</h1>
+```
+
+Así se ve en `localhost:4200/productos`: `'**'` coincide con todo y, como es la primera, gana siempre. La regla: primero las rutas exactas, después las que tienen `:dato` y al final `'**'`. Si olvidas `RouterLink` en los `imports`, el enlace se dibuja pero no hace nada, sin error: revisa los `imports`.

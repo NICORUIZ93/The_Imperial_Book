@@ -2,9 +2,9 @@
 
 **Objetivo:** escribir el TypeScript de Angular: tipos e inferencia, `interface` y `type`, uniones, clases, genéricos, tipos utilitarios (`Partial`, `Pick`, `Omit`, `Record`), decoradores y `async`/`await` con `Promise<T>`.
 
-**Fuente:** manual oficial de TypeScript (typescriptlang.org). Probado con TypeScript 6.0.3 y Node.js 22: la terminal muestra la salida real de cada ejemplo.
+**Fuente:** manual oficial de TypeScript (typescriptlang.org). Probado el 8 de diciembre de 2026 con TypeScript 6.0.3 y Node.js 22.23.5: la terminal muestra la salida real de cada ejemplo.
 
-**Para practicar:** en una carpeta nueva abierta en VS Code, ejecuta `npm init -y` y luego `npm install typescript`. Escribe el código en `ejemplo.ts`. Con `node ejemplo.ts` se ejecuta (Node 22.18 o más nuevo quita los tipos solo) y con `npx tsc --noEmit ejemplo.ts` se revisan los tipos sin ejecutar.
+**Para practicar:** en una carpeta nueva abierta en VS Code, ejecuta `npm init -y` y luego `npm install typescript`. Escribe cada ejemplo completo en `ejemplo.ts` y usa el comando que muestra su terminal: `node ejemplo.ts` lo ejecuta (Node 22.18 o más nuevo quita los tipos solo) y `npx tsc --noEmit ejemplo.ts` revisa los tipos sin ejecutar. Si `tsc` no imprime nada, no hay errores.
 
 ## Aprende construyendo
 
@@ -22,18 +22,67 @@ ts-tipos
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Tipos en una función
-paso: Los parámetros llevan tipo y, después del paréntesis, el tipo que devuelve: `const conIva = (precio: number): number => precio * 1.19;`.
-paso: `conIva(2500)` está bien; `conIva('2500')` es un error en `tsc`, porque `'2500'` es un texto.
-paso: En Angular los tipos te avisan en VS Code, mientras escribes, subrayando en rojo.
+**Ejemplo 1 · Tres datos con su tipo**
+
+El nombre de la tienda, un precio y si está abierta.
+
+`ejemplo.ts`
+
+```ts
+const tienda: string = 'Panadería La Espiga';
+const precio: number = 2500;
+const abierta: boolean = true;
+console.log(tienda, precio, abierta);
 ```
+
+```salida
+$ node ejemplo.ts
+Panadería La Espiga 2500 true
+```
+
+Los tipos no cambian lo que imprime el programa: sirven para revisar el código antes de ejecutarlo.
+
+**Ejemplo 2 · El error de guardar un texto donde va un número**
+
+Un precio de tipo `number` al que se le pone un texto.
+
+`ejemplo.ts`
+
+```ts
+let precio: number = 2500;
+precio = 'gratis';
+```
+
+```salida
+$ npx tsc --noEmit ejemplo.ts
+ejemplo.ts(2,1): error TS2322: Type 'string' is not assignable to type 'number'.
+```
+
+`(2,1)` es la línea 2, columna 1. El mensaje dice: el tipo `string` no se puede asignar al tipo `number`.
+
+**Ejemplo 3 · Inferencia: el tipo sale del valor**
+
+El mismo código, sin escribir `: number`.
+
+`ejemplo.ts`
+
+```ts
+let precio = 2500;
+precio = 'gratis';
+```
+
+```salida
+$ npx tsc --noEmit ejemplo.ts
+ejemplo.ts(2,1): error TS2322: Type 'string' is not assignable to type 'number'.
+```
+
+Sale el mismo error: TypeScript dedujo `number` del 2500. Por eso en Angular casi no escribirás el tipo cuando hay un valor inicial.
 
 ### Tema 2: interface y type · Básico · 15 min
 
 #### Explicación
 
-Una **interface** describe la **forma** de un objeto: qué datos tiene y de qué tipo. Un **alias de tipo** (`type`) hace lo mismo y, además, puede nombrar uniones. Con `?` un dato es opcional. Los modelos de datos de una aplicación Angular se escriben así.
+Una **interface** describe la **forma** de un objeto: qué datos tiene y de qué tipo. Un **alias de tipo** (`type`) hace lo mismo y, además, puede nombrar uniones (tema 3). Con `?` un dato es opcional. Los modelos de datos de una aplicación Angular se escriben así.
 
 #### Ejemplos
 
@@ -43,12 +92,73 @@ ts-interface
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Una función que recibe una lista de productos
-paso: `interface Producto { id: number; nombre: string; precio: number; }`.
-paso: `const total = (lista: Producto[]): number => lista.reduce((s, p) => s + p.precio, 0);`.
-paso: Con pan (2500) y leche (4200), `total(...)` da `6700`, y dentro de `reduce` VS Code ya sabe que `p` tiene `precio`.
+**Ejemplo 1 · Una interface para un producto**
+
+La forma de un producto de la panadería, y un pan que la cumple.
+
+`ejemplo.ts`
+
+```ts
+interface Producto {
+  nombre: string;
+  precio: number;
+}
+
+const pan: Producto = { nombre: 'Pan de bono', precio: 2500 };
+console.log(pan.nombre, pan.precio);
 ```
+
+```salida
+$ node ejemplo.ts
+Pan de bono 2500
+```
+
+`pan: Producto` dice que `pan` debe tener esa forma. VS Code ya sabe que `pan.` tiene `nombre` y `precio`.
+
+**Ejemplo 2 · El error de que falte un dato**
+
+El mismo pan, sin precio.
+
+`ejemplo.ts`
+
+```ts
+interface Producto {
+  nombre: string;
+  precio: number;
+}
+
+const pan: Producto = { nombre: 'Pan de bono' };
+```
+
+```salida
+$ npx tsc --noEmit ejemplo.ts
+ejemplo.ts(6,7): error TS2741: Property 'precio' is missing in type '{ nombre: string; }' but required in type 'Producto'.
+```
+
+«Property 'precio' is missing» quiere decir que falta el dato `precio`, que la interface pide.
+
+**Ejemplo 3 · La misma forma con type**
+
+El ejemplo 1 escrito con `type` en vez de `interface`.
+
+`ejemplo.ts`
+
+```ts
+type Producto = {
+  nombre: string;
+  precio: number;
+};
+
+const pan: Producto = { nombre: 'Pan de bono', precio: 2500 };
+console.log(pan.nombre, pan.precio);
+```
+
+```salida
+$ node ejemplo.ts
+Pan de bono 2500
+```
+
+Funciona igual. Fíjate en el `=` después del nombre: `type` le pone nombre a un tipo. En Angular verás los dos.
 
 ### Tema 3: Tipos unión y tipos literales · Básico · 15 min
 
@@ -64,25 +174,78 @@ ts-union
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un rol de usuario
-paso: `type Rol = 'admin' | 'cliente';` y `interface Usuario { nombre: string; rol: Rol; }`.
-paso: `const u: Usuario = { nombre: 'Ana', rol: 'cliente' };`.
-paso: `u.rol === 'admin' ? 'Puede editar' : 'Solo mira'` da `Solo mira`. `? :` es un if en una línea: condición, valor si sí, valor si no.
+**Ejemplo 1 · Un estado con tres opciones**
+
+El estado de un pedido: pendiente, horneando o listo.
+
+`ejemplo.ts`
+
+```ts
+type Estado = 'pendiente' | 'horneando' | 'listo';
+
+let estado: Estado = 'pendiente';
+estado = 'horneando';
+console.log(estado);
 ```
 
-```pasos
-titulo: Ejemplo 2 · Una respuesta que puede salir bien o mal
-paso: `type Resultado = { ok: true; datos: string[] } | { ok: false; error: string };`.
-paso: `` const mostrar = (r: Resultado) => r.ok ? r.datos.join(', ') : `Error: ${r.error}`; ``. Al revisar `r.ok`, TypeScript sabe cuál de las dos formas tiene.
-paso: Con `{ ok: true, datos: ['Pan'] }` da `Pan`; con `{ ok: false, error: '404' }` da `Error: 404`.
+```salida
+$ node ejemplo.ts
+horneando
 ```
+
+`estado` solo puede guardar uno de esos tres textos exactos.
+
+**Ejemplo 2 · El error de escribir mal una opción**
+
+El mismo código con «horneando» sin la h.
+
+`ejemplo.ts`
+
+```ts
+type Estado = 'pendiente' | 'horneando' | 'listo';
+
+let estado: Estado = 'pendiente';
+estado = 'orneando';
+```
+
+```salida
+$ npx tsc --noEmit ejemplo.ts
+ejemplo.ts(4,1): error TS2820: Type '"orneando"' is not assignable to type 'Estado'. Did you mean '"horneando"'?
+```
+
+`tsc` hasta sugiere la opción correcta. Sin el tipo, ese error pasaría sin aviso y el pedido quedaría en un estado que no existe.
+
+**Ejemplo 3 · Un dato que puede ser null**
+
+Un saludo para un cliente que puede no tener nombre.
+
+`ejemplo.ts`
+
+```ts
+const saludar = (cliente: string | null): string => {
+  if (cliente === null) {
+    return 'Hola, invitado';
+  }
+  return `Hola, ${cliente}`;
+};
+
+console.log(saludar(null));
+console.log(saludar('Ana'));
+```
+
+```salida
+$ node ejemplo.ts
+Hola, invitado
+Hola, Ana
+```
+
+`string | null` acepta un texto o `null`. Después del `if`, TypeScript sabe que `cliente` ya es un texto.
 
 ### Tema 4: Clases · Básico · 20 min
 
 #### Explicación
 
-Una **clase** es un molde que junta **propiedades** (datos) y **métodos** (funciones). `new` crea un **objeto** con ese molde y `this` se refiere a ese objeto. Los componentes y servicios de Angular son clases. `private` y `readonly` protegen los datos.
+Una **clase** es un molde que junta **propiedades** (datos) y **métodos** (funciones). `new` crea un **objeto** con ese molde y `this` se refiere a ese objeto. Los componentes y servicios de Angular son clases. `private` impide tocar un dato desde afuera de la clase y `readonly` impide cambiarlo.
 
 #### Ejemplos
 
@@ -92,12 +255,92 @@ ts-clases
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un contador que solo se cambia por su método
-paso: `class Contador { private valor = 0; sumar() { this.valor++; return this.valor; } }`. `++` suma 1.
-paso: `const c = new Contador();`, luego `c.sumar();` y `console.log(c.sumar());`.
-paso: Muestra `2`. Desde afuera no se puede escribir `c.valor = 100`: es `private`.
+**Ejemplo 1 · Un carrito con una lista y un método**
+
+Una clase `Carrito` que guarda productos y sabe agregar uno.
+
+`ejemplo.ts`
+
+```ts
+class Carrito {
+  items: string[] = [];
+
+  agregar(producto: string) {
+    this.items.push(producto);
+  }
+}
+
+const carrito = new Carrito();
+carrito.agregar('Pan de bono');
+carrito.agregar('Almojábana');
+console.log(carrito.items);
 ```
+
+```salida
+$ node ejemplo.ts
+[ 'Pan de bono', 'Almojábana' ]
+```
+
+`this.items` es la lista de ese carrito. Cada `new Carrito()` crea un carrito con su propia lista.
+
+**Ejemplo 2 · El error de tocar un dato private**
+
+La lista ahora es `private`, y desde afuera se intenta agregar directo a ella.
+
+`ejemplo.ts`
+
+```ts
+class Carrito {
+  private items: string[] = [];
+
+  agregar(producto: string) {
+    this.items.push(producto);
+  }
+}
+
+const carrito = new Carrito();
+carrito.items.push('Mantecada');
+```
+
+```salida
+$ npx tsc --noEmit ejemplo.ts
+ejemplo.ts(10,9): error TS2341: Property 'items' is private and only accessible within class 'Carrito'.
+```
+
+«is private and only accessible within class 'Carrito'»: solo el código dentro de la clase puede usar `items`.
+
+**Ejemplo 3 · Leer un dato private con un método**
+
+El arreglo: la clase ofrece el método `cantidad()` y desde afuera solo se usan sus métodos.
+
+`ejemplo.ts`
+
+```ts
+class Carrito {
+  private items: string[] = [];
+
+  agregar(producto: string) {
+    this.items.push(producto);
+  }
+
+  cantidad(): number {
+    return this.items.length;
+  }
+}
+
+const carrito = new Carrito();
+carrito.agregar('Pan de bono');
+carrito.agregar('Mantecada');
+console.log(carrito.cantidad());
+```
+
+```salida
+$ npx tsc --noEmit ejemplo.ts
+$ node ejemplo.ts
+2
+```
+
+`tsc` no imprime nada: no hay errores. Así protegen los servicios de Angular sus datos: se cambian solo con sus métodos.
 
 ### Tema 5: Genéricos · Intermedio · 20 min
 
@@ -113,12 +356,77 @@ ts-genericos
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Una clase genérica
-paso: `class Caja<T> { private items: T[] = []; agregar(x: T) { this.items.push(x); } cantidad() { return this.items.length; } }`.
-paso: `const caja = new Caja<string>();` crea una caja solo de textos.
-paso: `caja.agregar('Pan');` y `caja.cantidad()` da `1`. `caja.agregar(5)` sería un error: la caja es de textos.
+**Ejemplo 1 · Una función genérica**
+
+Una función que devuelve el primer elemento de cualquier lista.
+
+`ejemplo.ts`
+
+```ts
+const primero = <T>(lista: T[]): T => lista[0];
+
+console.log(primero([2500, 2200, 3000]));
+console.log(primero(['Pan de bono', 'Almojábana']));
 ```
+
+```salida
+$ node ejemplo.ts
+2500
+Pan de bono
+```
+
+En la primera llamada `T` es `number`; en la segunda, `string`. TypeScript lo deduce de la lista.
+
+**Ejemplo 2 · TypeScript recuerda el tipo**
+
+El primero de una lista de textos, guardado en una variable de número.
+
+`ejemplo.ts`
+
+```ts
+const primero = <T>(lista: T[]): T => lista[0];
+
+const precio: number = primero(['Pan de bono', 'Almojábana']);
+```
+
+```salida
+$ npx tsc --noEmit ejemplo.ts
+ejemplo.ts(3,7): error TS2322: Type 'string' is not assignable to type 'number'.
+```
+
+Con la lista de textos, `T` es `string`, así que `primero` devuelve un texto y no cabe en un `number`.
+
+**Ejemplo 3 · Una clase genérica**
+
+Una caja que guarda cosas de un solo tipo, elegido al crearla.
+
+`ejemplo.ts`
+
+```ts
+class Caja<T> {
+  private items: T[] = [];
+
+  agregar(item: T) {
+    this.items.push(item);
+  }
+
+  cantidad(): number {
+    return this.items.length;
+  }
+}
+
+const caja = new Caja<string>();
+caja.agregar('Pan de bono');
+caja.agregar('Mantecada');
+console.log(caja.cantidad());
+```
+
+```salida
+$ node ejemplo.ts
+2
+```
+
+`new Caja<string>()` fija `T` en `string`: esta caja solo acepta textos. `signal<number>(0)` de Angular funciona igual.
 
 ### Tema 6: Tipos utilitarios: Partial, Pick, Omit y Record · Intermedio · 20 min
 
@@ -134,19 +442,74 @@ ts-utilitarios
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Actualizar un producto con lo que cambió
-paso: `const actualizar = (p: Producto, cambios: Partial<Producto>): Producto => ({ ...p, ...cambios });`.
-paso: `actualizar({ id: 1, nombre: 'Pan', precio: 2500 }, { precio: 2700 })` da `{ id: 1, nombre: 'Pan', precio: 2700 }`.
-paso: Es spread (capítulo 1) con tipos: los cambios pueden traer cualquier dato del producto, o ninguno.
+**Ejemplo 1 · Partial: cambiar solo lo que cambió**
+
+Una función que actualiza un producto con los datos que le lleguen.
+
+`ejemplo.ts`
+
+```ts
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const actualizar = (p: Producto, cambios: Partial<Producto>): Producto => ({ ...p, ...cambios });
+
+const pan: Producto = { id: 1, nombre: 'Pan de bono', precio: 2500 };
+console.log(actualizar(pan, { precio: 2700 }));
 ```
 
-```pasos
-titulo: Ejemplo 2 · Record con claves fijas
-paso: `const stock: Record<'pan' | 'leche', number> = { pan: 10, leche: 4 };`.
-paso: Si falta una clave, `tsc` dice `Property 'leche' is missing in type '{ pan: number; }'`.
-paso: Así ningún producto de la lista se queda sin su cantidad.
+```salida
+$ node ejemplo.ts
+{ id: 1, nombre: 'Pan de bono', precio: 2700 }
 ```
+
+`Partial<Producto>` acepta cualquier dato del producto, o ninguno. El spread (capítulo 1) copia el pan y pone encima los cambios.
+
+**Ejemplo 2 · Omit: un producto nuevo sin id**
+
+Un producto que todavía no se ha guardado, así que no tiene id.
+
+`ejemplo.ts`
+
+```ts
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const nuevo: Omit<Producto, 'id'> = { nombre: 'Mantecada', precio: 3000 };
+console.log(nuevo);
+```
+
+```salida
+$ node ejemplo.ts
+{ nombre: 'Mantecada', precio: 3000 }
+```
+
+`Omit<Producto, 'id'>` es la misma forma sin `id`. `Pick<Producto, 'nombre'>` haría lo contrario: solo `nombre`.
+
+**Ejemplo 3 · Record: que no falte ninguna clave**
+
+Las unidades que quedan de cada pan, con una clave olvidada.
+
+`ejemplo.ts`
+
+```ts
+type Pan = 'pandebono' | 'almojabana' | 'mantecada';
+
+const stock: Record<Pan, number> = { pandebono: 10, almojabana: 4 };
+```
+
+```salida
+$ npx tsc --noEmit ejemplo.ts
+ejemplo.ts(3,7): error TS2741: Property 'mantecada' is missing in type '{ pandebono: number; almojabana: number; }' but required in type 'Record<Pan, number>'.
+```
+
+`Record<Pan, number>` pide un número para cada uno de los tres panes. Al agregar `mantecada: 6` el error desaparece.
 
 ### Tema 7: Decoradores · Intermedio · 15 min
 
@@ -162,12 +525,53 @@ ts-decoradores
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer un decorador de Angular
-paso: `@Component({ selector: 'app-saludo', template: '<p>Hola</p>' })` va justo encima de `export class Saludo {}`.
-paso: Lo de adentro es un objeto (capítulo 1) con la configuración: el nombre de la etiqueta y su HTML.
-paso: Angular lee ese objeto y sabe dónde y cómo dibujar la clase. Lo verás en el capítulo 4.
+**Ejemplo 1 · Un decorador que avisa**
+
+Una función `registrar` puesta encima de una clase con `@`.
+
+`ejemplo.ts`
+
+```ts
+function registrar(clase: Function, contexto: ClassDecoratorContext) {
+  console.log(`Registrada: ${String(contexto.name)}`);
+}
+
+@registrar
+class Carrito {}
 ```
+
+```salida
+$ npx tsc --target es2022 ejemplo.ts
+$ node ejemplo.js
+Registrada: Carrito
+```
+
+Node no ejecuta decoradores directo, así que primero `tsc` convierte el archivo a `ejemplo.js`. El decorador corre al cargar la clase, sin crear ningún carrito.
+
+**Ejemplo 2 · Un decorador con configuración, como @Component**
+
+Un decorador que recibe un objeto con el selector, igual que `@Component({ selector: … })`.
+
+`ejemplo.ts`
+
+```ts
+function componente(config: { selector: string }) {
+  return (clase: Function, contexto: ClassDecoratorContext) => {
+    console.log(`${String(contexto.name)} se dibuja en <${config.selector}>`);
+  };
+}
+
+@componente({ selector: 'app-saludo' })
+class Saludo {}
+```
+
+```salida
+$ npx tsc --target es2022 ejemplo.ts
+$ node ejemplo.js
+Saludo se dibuja en <app-saludo>
+```
+
+`componente(...)` recibe la configuración y devuelve el decorador. Angular lee así el objeto de `@Component` para saber dónde dibujar cada clase.
 
 ### Tema 8: async/await con tipos: Promise<T> · Intermedio · 15 min
 
@@ -183,9 +587,97 @@ ts-async
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Una espera sin dato
-paso: `const esperar = (ms: number): Promise<void> => new Promise(r => setTimeout(r, ms));`.
-paso: `await esperar(1000);` espera un segundo; no devuelve nada que guardar.
-paso: Después de la espera, `console.log('listo')` muestra `listo`.
+**Ejemplo 1 · Una función async con su tipo**
+
+Una función que promete una lista de productos.
+
+`ejemplo.ts`
+
+```ts
+interface Producto {
+  nombre: string;
+  precio: number;
+}
+
+const pedirProductos = async (): Promise<Producto[]> => {
+  return [
+    { nombre: 'Pan de bono', precio: 2500 },
+    { nombre: 'Almojábana', precio: 2200 },
+  ];
+};
+
+const mostrar = async () => {
+  const lista = await pedirProductos();
+  console.log(lista.length, lista[0].nombre);
+};
+
+mostrar();
 ```
+
+```salida
+$ node ejemplo.ts
+2 Pan de bono
+```
+
+`Promise<Producto[]>` dice qué llegará. Después del `await`, `lista` es un `Producto[]`.
+
+**Ejemplo 2 · El error de escribir mal un dato que llega**
+
+La misma función, con `nombre` mal escrito al mostrarlo.
+
+`ejemplo.ts`
+
+```ts
+interface Producto {
+  nombre: string;
+  precio: number;
+}
+
+const pedirProductos = async (): Promise<Producto[]> => {
+  return [
+    { nombre: 'Pan de bono', precio: 2500 },
+    { nombre: 'Almojábana', precio: 2200 },
+  ];
+};
+
+const mostrar = async () => {
+  const lista = await pedirProductos();
+  console.log(lista.length, lista[0].nombr);
+};
+
+mostrar();
+```
+
+```salida
+$ npx tsc --noEmit ejemplo.ts
+ejemplo.ts(15,38): error TS2551: Property 'nombr' does not exist on type 'Producto'. Did you mean 'nombre'?
+```
+
+Como el tipo de lo que llega se conoce, `tsc` encuentra el error antes de ejecutar y hasta sugiere `nombre`.
+
+**Ejemplo 3 · Promise<void>: una espera sin dato**
+
+Una espera de un segundo que no devuelve nada.
+
+`ejemplo.ts`
+
+```ts
+const esperar = (ms: number): Promise<void> =>
+  new Promise(resolver => setTimeout(resolver, ms));
+
+const hornear = async () => {
+  console.log('Horneando…');
+  await esperar(1000);
+  console.log('¡Listo!');
+};
+
+hornear();
+```
+
+```salida
+$ node ejemplo.ts
+Horneando…
+¡Listo!
+```
+
+`Promise<void>` solo avisa que terminó. El segundo mensaje sale un segundo después del primero.
