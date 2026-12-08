@@ -2,7 +2,7 @@
 
 El caso más sencillo de todos: la ecuación te da la derivada como una función de \(x\) y nada más, \(y' = f(x)\). Para encontrar \(y\) solo hay que integrar. Aquí repasas las integrales que más se usan, aprendes a fijar la constante con una condición inicial e integras dos veces para resolver el lanzamiento vertical.
 
-> 📖 **Lee en tu libro:** Zill (9.ª ed.), sección 2.2, el **Ejemplo 5** y el comentario sobre \(dy/dx = g(x)\) (PDF 65); y la segunda ley de Newton en la sección 1.3 (PDF 40–41).
+> 📖 **Lee en tu libro** (los enlaces abren el PDF en esa página, en tu red de casa): Zill (9.ª ed.), sección 2.2, el **Ejemplo 5** y el comentario sobre \(dy/dx = g(x)\) ([PDF 65](libro:zill-edo#65)); y la segunda ley de Newton en la sección 1.3 ([PDF 40–41](libro:zill-edo#40)).
 
 > 🎥 **Míralo en video:** [integración directa](https://www.youtube.com/watch?v=4I4pGVSMZ3w&t=58s).
 
@@ -238,9 +238,9 @@ solucion: \(q(4) = 0{,}25\cdot 16 = 4\ \text{C}\).
 
 ## Problemas de tu libro
 
-Respuestas de los impares en el PDF desde la página **403** («Ejercicios 2.2»).
+Respuestas de los impares en el PDF desde la página [**403**](libro:zill-edo#403) («Ejercicios 2.2»).
 
 | Sección | Página (PDF) | Qué practicas | Para comprobar |
 |---|---|---|---|
-| Ejercicios 2.2 | 66 | 1–3 integración directa | 1, 3 |
-| Ejercicios 1.3 | 43 | lee los modelos de caída de los cuerpos (segunda ley de Newton) | — |
+| Ejercicios 2.2 | [66](libro:zill-edo#66) | 1–3 integración directa | 1, 3 |
+| Ejercicios 1.3 | [43](libro:zill-edo#43) | lee los modelos de caída de los cuerpos (segunda ley de Newton) | — |

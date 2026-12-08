@@ -21,7 +21,25 @@
 		-Server
 	}
 
-	reverse_proxy web:8080
+	# Biblioteca del NAS (53_Libros), solo lectura: el sitio abre los libros en la página
+	# exacta (/libros/<ruta>#page=N). Solo se llega desde la red de la casa o por Tailscale.
+	# Solo se sirven PDF; cualquier otro archivo de la carpeta responde 404.
+	@libros_no_pdf {
+		path /libros/*
+		not path *.pdf
+	}
+	handle @libros_no_pdf {
+		respond 404
+	}
+	handle_path /libros/* {
+		root * /srv/libros
+		header Cache-Control "private, max-age=86400"
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:8080
+	}
 }
 
 # Métricas para Prometheus en un puerto interno (2020) que NO se publica fuera de Docker.

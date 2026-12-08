@@ -2,7 +2,7 @@
 
 Ahora la derivada depende también de \(y\), como en \(y' = xy\). Si la puedes escribir como «algo de \(x\)» por «algo de \(y\)», pasas todo lo de \(y\) a un lado y todo lo de \(x\) al otro, e integras cada lado. Con esa sola idea se resuelven el crecimiento de una población con límite (la ecuación logística) y el vaciado de un tanque.
 
-> 📖 **Lee en tu libro:** Zill (9.ª ed.), sección 2.2 «Variables separables» (PDF 60–65), la ecuación logística en la sección 3.2 (PDF 110–113) y la ley de Torricelli en la sección 1.3 (PDF 39).
+> 📖 **Lee en tu libro** (los enlaces abren el PDF en esa página, en tu red de casa): Zill (9.ª ed.), sección 2.2 «Variables separables» ([PDF 60–65](libro:zill-edo#60)), la ecuación logística en la sección 3.2 ([PDF 110–113](libro:zill-edo#110)) y la ley de Torricelli en la sección 1.3 ([PDF 39](libro:zill-edo#39)).
 
 > 🎥 **Míralo en video:** [separación de variables](https://www.youtube.com/watch?v=4I4pGVSMZ3w&t=356s).
 
@@ -244,11 +244,11 @@ solucion: Ninguno de los que llevas. Es una ecuación **lineal** de primer orden
 
 ## Problemas de tu libro
 
-Respuestas de los impares en el PDF desde la página **403** («Ejercicios 2.2») y **405** («Ejercicios 3.2»).
+Respuestas de los impares en el PDF desde la página [**403**](libro:zill-edo#403) («Ejercicios 2.2») y [**405**](libro:zill-edo#405) («Ejercicios 3.2»).
 
 | Sección | Página (PDF) | Qué practicas | Para comprobar |
 |---|---|---|---|
-| Ejercicios 2.2 | 66 | 4–22 resolver separando variables | 5–21 impares |
-| Ejercicios 2.2 | 66 | 23–28 problemas con valor inicial | 23, 25, 27 |
-| Ejercicios 3.2 | 115 | 1–4 ecuación logística | 1, 3 |
-| Ejercicios 3.2 | 116–117 | 11–14 tanques que se vacían (Torricelli) | 11, 13 |
+| Ejercicios 2.2 | [66](libro:zill-edo#66) | 4–22 resolver separando variables | 5–21 impares |
+| Ejercicios 2.2 | [66](libro:zill-edo#66) | 23–28 problemas con valor inicial | 23, 25, 27 |
+| Ejercicios 3.2 | [115](libro:zill-edo#115) | 1–4 ecuación logística | 1, 3 |
+| Ejercicios 3.2 | [116–117](libro:zill-edo#116) | 11–14 tanques que se vacían (Torricelli) | 11, 13 |

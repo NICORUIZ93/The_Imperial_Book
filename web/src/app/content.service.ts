@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { marked } from 'marked';
+import { urlLibro } from './libros';
 import { parsePracticeBlock, renderPracticeHtml } from './course/practice-quiz';
 
 // marked renderiza los bloques ```mermaid como <pre><code class="language-mermaid">.
@@ -20,6 +21,8 @@ const CONTENT_FIGURE_ATTR = /(<(?:img|source|a)\b[^>]*(?:src|href)=["'])content\
 // mermaid.run() se llama fuera del binding de Angular).
 const ANATOMY_BLOCK = /<pre><code class="language-anatomy">([\s\S]*?)<\/code><\/pre>/g;
 const PREVIEW_BLOCK = /<pre><code class="language-preview">([\s\S]*?)<\/code><\/pre>/g;
+// Enlaces a la biblioteca del NAS: [texto](libro:zill-edo#60).
+const LIBRO_LINK = /<a href="libro:([a-z0-9-]+)(?:#(\d+))?">/g;
 const PRACTICA_BLOCK = /<pre><code class="language-practica">([\s\S]*?)<\/code><\/pre>/g;
 const unescapeHtml = (value: string): string => value
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -100,7 +103,11 @@ export class ContentService {
         if (!slugPattern.test(slug)) return match;
         return `<div class="anatomy-figure ${ANATOMY_SLUG_CLASS_PREFIX}${slug}"></div>`;
       })
-      .replace(CONTENT_FIGURE_ATTR, '$1/content/figures/');
+      .replace(CONTENT_FIGURE_ATTR, '$1/content/figures/')
+      .replace(LIBRO_LINK, (match, id: string, page?: string) => {
+        const url = urlLibro(id, page ? Number(page) : undefined);
+        return url ? `<a class="libro-link" href="${url}">` : match;
+      });
 
     if (this.lessonCache.size >= ContentService.MAX_CACHED_LESSONS) {
       const oldestKey = this.lessonCache.keys().next().value;

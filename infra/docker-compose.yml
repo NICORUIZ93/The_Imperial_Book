@@ -32,6 +32,8 @@ services:
       - "8888:80"
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Biblioteca del NAS en solo lectura para el visor de libros (/libros/).
+      - ${LIBROS_DIR:-/mnt/nas/53_Libros}:/srv/libros:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

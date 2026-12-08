@@ -675,3 +675,10 @@ test('escalera: califica respuestas que son funciones y llena la barra de escalo
   await expect(familia).toHaveClass(/is-correct/);
   await expect(page.locator('.practica-rung.is-done')).toHaveCount(2);
 });
+
+test('libros: los enlaces a la biblioteca abren el PDF del NAS en la página exacta', async ({ page }) => {
+  await page.goto('/curso/ecuaciones-diferenciales/2');
+  const link = page.locator('a.libro-link').first();
+  await expect(link).toHaveAttribute('href', /^\/libros\/Matem%C3%A1ticas\/.+Zill\.pdf#page=60$/);
+  await expect(link).toHaveAttribute('target', '_blank');
+});

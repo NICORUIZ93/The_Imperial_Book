@@ -701,7 +701,7 @@ export class LessonViewerComponent implements OnDestroy {
     // al estudiante de la lección actual.
     container.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(link => {
       const href = link.getAttribute('href')?.trim() ?? '';
-      if (/^https?:\/\//i.test(href)) {
+      if (/^https?:\/\//i.test(href) || href.startsWith('/libros/')) {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
       }

@@ -116,6 +116,7 @@ for (const file of fs.readdirSync(tracksSrcDir).filter(f => f.endsWith('.track.t
 
 // 2. Enlaces de imágenes/figuras/archivos locales rotos, HTML crudo peligroso, rutas locales y fechas imposibles
 const mdImgRe = /!\[[^\]]*\]\(([^)]+)\)|<(?:img|source|iframe)\b[^>]*src=["']([^"']+)["']/g;
+const LIBRO_IDS = new Set([...fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../src/app/libros.ts'), 'utf8').matchAll(/^\s*'([a-z0-9-]+)': \{ titulo:/gm)].map(m => m[1]));
 const mdLinkRe = /(?<!!)\[[^\]]+\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 
 for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
@@ -145,6 +146,10 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
     for (const m of proseNoInlineCode.matchAll(mdLinkRe)) {
       const ref = (m[1] ?? '').split('#')[0].split('?')[0].trim();
       if (!ref || ref.startsWith('http://') || ref.startsWith('https://') || ref.startsWith('mailto:') || ref.startsWith('#')) continue;
+      if (ref.startsWith('libro:')) {
+        if (!LIBRO_IDS.has(ref.slice(6))) errors.push(`Libro desconocido en ${entry.name}/${file}: ${ref} (regístralo en src/app/libros.ts)`);
+        continue;
+      }
       const cursoMatch = /^\/curso\/([a-z0-9-]+)\/(\d+)$/.exec(ref);
       if (cursoMatch) {
         const [, targetCourse, targetMod] = cursoMatch;

@@ -1474,3 +1474,6 @@
 .lesson-markdown ::ng-deep .practica-rung.is-done { border-color: $g; background: $g; }
 .lesson-markdown ::ng-deep .practica-rung.is-mix { border-style: dashed; }
 .lesson-markdown ::ng-deep .practica-rung:focus-visible { outline: 2px solid $p; outline-offset: 2px; }
+// Enlaces que abren un libro del NAS en la página exacta.
+.lesson-markdown ::ng-deep a.libro-link { white-space: nowrap; }
+.lesson-markdown ::ng-deep a.libro-link::after { content: ' ↗'; font-size: 0.85em; }

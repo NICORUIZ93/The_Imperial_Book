@@ -2,7 +2,7 @@
 
 Una ecuación diferencial es una ecuación en la que la incógnita no es un número sino una **función**, y en la que aparecen sus derivadas. En este capítulo no resuelves nada todavía: aprendes a leerlas (orden y linealidad) y a **comprobar** si una función es solución. Es lo primero que hace cualquiera que trabaje con estas ecuaciones, y es lo que usarás para revisar tus propias respuestas en todo el curso.
 
-> 📖 **Lee en tu libro:** Zill, *Ecuaciones diferenciales con aplicaciones de modelado* (9.ª ed.), secciones 1.1 «Definiciones y terminología» (PDF 18–25) y 1.2 «Problemas con valores iniciales» (PDF 29–32).
+> 📖 **Lee en tu libro** (los enlaces abren el PDF en esa página, en tu red de casa): Zill, *Ecuaciones diferenciales con aplicaciones de modelado* (9.ª ed.), secciones 1.1 «Definiciones y terminología» ([PDF 18–25](libro:zill-edo#18)) y 1.2 «Problemas con valores iniciales» ([PDF 29–32](libro:zill-edo#29)).
 
 > 🎥 **Míralo en video:** [introducción a las ecuaciones diferenciales](https://www.youtube.com/watch?v=4I4pGVSMZ3w&t=0s).
 
@@ -217,7 +217,7 @@ pista: \(y' = e^{x}(1 + x)\) y \(y'' = e^{x}(2 + x)\).
 solucion: \(e^{x}\big[(2 + x) - 2(1 + x) + x\big] = e^{x}\cdot 0 = 0\). Sí lo es.
 ```
 
-**Aplicación: el café que se enfría.** La ley de enfriamiento de Newton dice que un objeto se enfría más rápido cuanto más caliente está respecto al ambiente: \(T' = -k\,(T - T_a)\). Para un café a \(90\,^\circ\text{C}\) en una sala a \(20\,^\circ\text{C}\), con \(k = 0{,}1\) por minuto, la solución es \(T(t) = 20 + 70e^{-0{,}1t}\). Compruébalo: \(T' = -7e^{-0{,}1t}\) y \(-0{,}1(T - 20) = -0{,}1\cdot 70e^{-0{,}1t} = -7e^{-0{,}1t}\). Coinciden. Zill lo plantea en la sección 1.3 (PDF 37).
+**Aplicación: el café que se enfría.** La ley de enfriamiento de Newton dice que un objeto se enfría más rápido cuanto más caliente está respecto al ambiente: \(T' = -k\,(T - T_a)\). Para un café a \(90\,^\circ\text{C}\) en una sala a \(20\,^\circ\text{C}\), con \(k = 0{,}1\) por minuto, la solución es \(T(t) = 20 + 70e^{-0{,}1t}\). Compruébalo: \(T' = -7e^{-0{,}1t}\) y \(-0{,}1(T - 20) = -0{,}1\cdot 70e^{-0{,}1t} = -7e^{-0{,}1t}\). Coinciden. Zill lo plantea en la sección 1.3 ([PDF 37](libro:zill-edo#37)).
 
 ```practica
 id: edo0-cafe
@@ -232,10 +232,10 @@ solucion: \(T(10) = 20 + 70e^{-1} \approx 20 + 25{,}75 = 45{,}75\,^\circ\text{C}
 
 ## Problemas de tu libro
 
-Las respuestas de los impares están en el PDF desde la página **403** («Ejercicios 1.1» y «Ejercicios 1.2»).
+Las respuestas de los impares están en el PDF desde la página [**403**](libro:zill-edo#403) («Ejercicios 1.1» y «Ejercicios 1.2»).
 
 | Sección | Página (PDF) | Qué practicas | Para comprobar |
 |---|---|---|---|
-| Ejercicios 1.1 | 26 | 1–8 orden y linealidad · 15–18 comprobar una solución | 1–17 impares |
-| Ejercicios 1.1 | 27 | 27–30 valores de \(m\) para \(y = e^{mx}\) | 27, 29 |
-| Ejercicios 1.2 | 33 | 1–14 elegir la constante con una condición inicial | 1–13 impares |
+| Ejercicios 1.1 | [26](libro:zill-edo#26) | 1–8 orden y linealidad · 15–18 comprobar una solución | 1–17 impares |
+| Ejercicios 1.1 | [27](libro:zill-edo#27) | 27–30 valores de \(m\) para \(y = e^{mx}\) | 27, 29 |
+| Ejercicios 1.2 | [33](libro:zill-edo#33) | 1–14 elegir la constante con una condición inicial | 1–13 impares |
