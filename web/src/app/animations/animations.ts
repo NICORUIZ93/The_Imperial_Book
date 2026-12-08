@@ -12,6 +12,7 @@ import { NG_INPUT, NG_INPUT_FALTA, NG_OUTPUT, NG_SIN_EVENT } from './codigo-vivo
 import { NG_EMAIL, NG_ENVIAR, NG_FORM, NG_REQUIRED, NG_SIN_FORMFIELD } from './codigo-vivo/angular-cap5';
 import { NG_INJECT_MAL, NG_SERVICIO, NG_SERVICIO_MAS, NG_SERVICIO_METODO } from './codigo-vivo/angular-cap6';
 import { NG_PARAMETRO, NG_RUTAS, NG_RUTA_404 } from './codigo-vivo/angular-cap7';
+import { NG_HTTP, NG_HTTP_404, NG_HTTP_ESTADOS, NG_HTTP_SIGNAL } from './codigo-vivo/angular-cap8';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -57,4 +58,8 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-rutas': { title: ANIMATION_TITLES['ng-rutas'], component: CodigoVivoComponent, inputs: { config: NG_RUTAS } },
   'ng-parametro': { title: ANIMATION_TITLES['ng-parametro'], component: CodigoVivoComponent, inputs: { config: NG_PARAMETRO } },
   'ng-ruta-404': { title: ANIMATION_TITLES['ng-ruta-404'], component: CodigoVivoComponent, inputs: { config: NG_RUTA_404 } },
+  'ng-http': { title: ANIMATION_TITLES['ng-http'], component: CodigoVivoComponent, inputs: { config: NG_HTTP } },
+  'ng-http-estados': { title: ANIMATION_TITLES['ng-http-estados'], component: CodigoVivoComponent, inputs: { config: NG_HTTP_ESTADOS } },
+  'ng-http-signal': { title: ANIMATION_TITLES['ng-http-signal'], component: CodigoVivoComponent, inputs: { config: NG_HTTP_SIGNAL } },
+  'ng-http-404': { title: ANIMATION_TITLES['ng-http-404'], component: CodigoVivoComponent, inputs: { config: NG_HTTP_404 } },
 };

@@ -36,4 +36,8 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-rutas': 'Angular: rutas, una página distinta para cada dirección',
   'ng-parametro': 'Angular: una ruta con un dato, productos/:id',
   'ng-ruta-404': 'Angular: el error de una ruta que no existe',
+  'ng-http': 'Angular: pedir datos a un servidor con httpResource',
+  'ng-http-estados': 'Angular: mientras carga, cuando llega y si falla',
+  'ng-http-signal': 'Angular: una dirección que depende de un signal',
+  'ng-http-404': 'Angular: el error de pedir una dirección que no existe',
 };
