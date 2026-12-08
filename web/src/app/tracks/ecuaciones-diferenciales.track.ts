@@ -18,10 +18,10 @@ export const ECUACIONES_DIFERENCIALES_MODULES: CourseModule[] = [
     ['Cuaderno', 'Zill, Ecuaciones diferenciales (9.ª ed.)'],
     'Ecuaciones y\' = f(x) e y\'\' = f(x) resueltas con sus condiciones'),
   m(2, 'Variables separables', 'Separables', 'Aplicación', '2 h 45 min', '#7c3aed',
-    'Resolver ecuaciones de la forma dy/dx = g(x)h(y) separando las variables e integrando. Fuente: Zill, sección 2.2, y la ecuación logística de la sección 3.2.',
+    'Resolver ecuaciones de la forma dy/dx = g(x)h(y) separando las variables e integrando. Fuente: Zill, sección 2.2.',
     ['Antes necesitas', 'Explicación', 'Subir de nivel', 'Tu práctica', '¿Qué método es?', 'Del libro'],
-    ['Resuelve las prácticas del capítulo', 'Resuelve los problemas asignados de Zill 2.2 y 3.2'],
+    ['Resuelve las prácticas del capítulo', 'Resuelve los problemas asignados de Zill 2.2'],
     [],
     ['Cuaderno', 'Zill, Ecuaciones diferenciales (9.ª ed.)'],
-    'Ecuaciones separables y la logística resueltas y comprobadas'),
+    'Ecuaciones separables resueltas y comprobadas'),
 ];

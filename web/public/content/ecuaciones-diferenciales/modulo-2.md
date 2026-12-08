@@ -2,7 +2,7 @@
 
 **Objetivo:** resolver ecuaciones de la forma \(\dfrac{dy}{dx} = g(x)\,h(y)\) separando las variables e integrando.
 
-**Fuente:** Zill, *Ecuaciones diferenciales con aplicaciones de modelado* (9.ª ed.), sección 2.2 ([PDF 61–66](libro:zill-edo#61)), y la ecuación logística en la sección 3.2 ([PDF 110–111](libro:zill-edo#110)).
+**Fuente:** Zill, *Ecuaciones diferenciales con aplicaciones de modelado* (9.ª ed.), sección 2.2 ([PDF 61–66](libro:zill-edo#61)).
 
 **Cómo están escritos los pasos:** cada paso hace **una sola operación** y dice qué regla usa. Las reglas están en la tabla del Tema 1.
 
@@ -19,11 +19,11 @@ Estas son todas las reglas que usa el capítulo. Si fallas alguna práctica de e
 | R3 | Integral de una constante | \(\displaystyle\int k\,du = k\,u + C\) |
 | R4 | Integrales trigonométricas | \(\displaystyle\int \cos u\,du = \sin u + C\) y \(\displaystyle\int \sin u\,du = -\cos u + C\) |
 | R5 | Integral de \(e^{u}\) | \(\displaystyle\int e^{u}\,du = e^{u} + C\) |
+| R5b | Integral de \(e^{ku}\) (\(k\) un número) | \(\displaystyle\int e^{ku}\,du = \frac{1}{k}\,e^{ku} + C\). Se comprueba derivando: \(\left(\frac{1}{k}e^{ku}\right)' = \frac{1}{k}\,e^{ku}\cdot k = e^{ku}\) |
 | R6 | Integral del arcotangente | \(\displaystyle\int \frac{du}{1 + u^2} = \arctan u + C\) |
 | R7 | \(e\) deshace a \(\ln\) | \(e^{\ln u} = u\) (para \(u > 0\)) |
 | R8 | \(\ln\) deshace a \(e\) | \(\ln\left(e^{u}\right) = u\) |
 | R9 | Exponente con suma | \(e^{a + b} = e^{a}\,e^{b}\) |
-| R10 | Resta de logaritmos | \(\ln a - \ln b = \ln\dfrac{a}{b}\) |
 | R11 | \(\tan\) deshace a \(\arctan\) | \(\tan(\arctan u) = u\) |
 | R12 | Valor absoluto | si \(\lvert u\rvert = c\) con \(c > 0\), entonces \(u = c\) o \(u = -c\); se escribe \(u = \pm c\) |
 
@@ -193,35 +193,17 @@ paso: **Comprobar la ecuación.** \(y' = 2\,e^{\sin x}\cdot\cos x = \big(2\,e^{\
 ```
 
 ```pasos
-titulo: Nivel 5 · Ecuación logística \(P' = rP\left(1 - \dfrac{P}{K}\right)\) — un modelo real
-paso: **Qué modela.** Una población \(P(t)\) que crece y se frena al acercarse a la capacidad \(K\) del medio (Zill 3.2, [PDF 110](libro:zill-edo#110)). \(r\) es la tasa de crecimiento. Aquí la variable es \(t\) (tiempo), no \(x\).
-paso: **Reconocer.** \(g(t) = r\) y \(h(P) = P\left(1 - \dfrac{P}{K}\right)\). Es separable.
-paso: **Separar.** Se multiplica por \(dt\) y se divide entre \(h(P)\): \(\dfrac{dP}{P\left(1 - \frac{P}{K}\right)} = r\,dt\).
-paso: **Simplificar \(1 - \frac{P}{K}\).** Con denominador común: \(1 - \dfrac{P}{K} = \dfrac{K}{K} - \dfrac{P}{K} = \dfrac{K - P}{K}\).
-paso: **Reescribir el denominador.** \(P\left(1 - \frac{P}{K}\right) = P\cdot\dfrac{K - P}{K} = \dfrac{P(K - P)}{K}\).
-paso: **Reescribir la fracción.** Dividir entre \(\dfrac{P(K - P)}{K}\) es multiplicar por \(\dfrac{K}{P(K - P)}\): \(\dfrac{K\,dP}{P(K - P)} = r\,dt\).
-paso: **Lo nuevo: fracciones parciales.** Se separa en dos fracciones simples: \(\dfrac{K}{P(K - P)} = \dfrac{1}{P} + \dfrac{1}{K - P}\).
-paso: **Comprobar las fracciones parciales.** Se suman con denominador común: \(\dfrac{1}{P} + \dfrac{1}{K - P} = \dfrac{(K - P) + P}{P(K - P)} = \dfrac{K}{P(K - P)}\). ✓
-paso: **Poner la integral a cada lado.** \(\displaystyle\int \frac{dP}{P} + \int \frac{dP}{K - P} = \int r\,dt\).
-paso: **Primera integral** con R1: \(\displaystyle\int \frac{dP}{P} = \ln P\) (aquí \(P > 0\)).
-paso: **Segunda integral.** Con \(u = K - P\), \(du = -dP\): \(\displaystyle\int \frac{dP}{K - P} = -\int \frac{du}{u} = -\ln(K - P)\) (aquí \(P < K\)).
-paso: **Integral de la derecha** con R3: \(rt\).
-paso: **Escribir la igualdad con una constante.** \(\ln P - \ln(K - P) = rt + C\).
-paso: **Unir los logaritmos** con R10: \(\ln\dfrac{P}{K - P} = rt + C\).
-paso: **Elevar \(e\) a cada lado.** \(e^{\ln\frac{P}{K - P}} = e^{rt + C}\).
-paso: **Simplificar la izquierda** con R7: \(\dfrac{P}{K - P} = e^{rt + C}\).
-paso: **Separar el exponente** con R9: \(\dfrac{P}{K - P} = e^{C}\,e^{rt}\).
-paso: **Renombrar.** \(B = e^{C}\): \(\dfrac{P}{K - P} = B\,e^{rt}\).
-paso: **Quitar el denominador.** Se multiplican los dos lados por \(K - P\): \(P = B\,e^{rt}(K - P)\).
-paso: **Distribuir.** \(P = BK\,e^{rt} - B\,e^{rt}P\).
-paso: **Juntar los términos con \(P\).** Se suma \(B\,e^{rt}P\) a los dos lados: \(P + B\,e^{rt}P = BK\,e^{rt}\).
-paso: **Sacar \(P\) como factor común.** \(P\,(1 + B\,e^{rt}) = BK\,e^{rt}\).
-paso: **Despejar \(P\).** Se divide entre \(1 + B\,e^{rt}\): \(P = \dfrac{BK\,e^{rt}}{1 + B\,e^{rt}}\).
-paso: **Dividir arriba y abajo entre \(B\,e^{rt}\).** Arriba queda \(K\); abajo, \(\dfrac{1}{B\,e^{rt}} + 1 = \dfrac{1}{B}e^{-rt} + 1\). Así: \(P = \dfrac{K}{1 + \frac{1}{B}e^{-rt}}\).
-paso: **Renombrar.** \(A = \dfrac{1}{B}\): \(P(t) = \dfrac{K}{1 + A\,e^{-rt}}\).
-paso: **Usar \(P(0) = P_0\).** Con \(t = 0\): \(e^{0} = 1\), así que \(P_0 = \dfrac{K}{1 + A}\).
-paso: **Despejar \(A\).** Se multiplica por \(1 + A\): \(P_0(1 + A) = K\). Se divide entre \(P_0\): \(1 + A = \dfrac{K}{P_0}\). Se resta 1: \(A = \dfrac{K}{P_0} - 1 = \dfrac{K - P_0}{P_0}\).
-paso: **Ejemplo.** \(K = 100\), \(r = 0{,}5\), \(P(0) = 10\): \(A = \dfrac{100 - 10}{10} = 9\), y \(P(t) = \dfrac{100}{1 + 9e^{-0{,}5t}}\).
+titulo: Nivel 5 · \(y' = e^{x - y}\) — primero hay que hacer visible el producto
+paso: **Lo nuevo: la ecuación no parece separable a primera vista.** \(e^{x - y}\) es un solo exponencial, no un producto.
+paso: **Escribir el exponente como suma.** \(x - y = x + (-y)\).
+paso: **Separar el exponente** con R9: \(e^{x + (-y)} = e^{x}\,e^{-y}\). Ahora sí: \(g(x) = e^{x}\) y \(h(y) = e^{-y}\).
+paso: **Pasar \(dx\) a la derecha.** \(dy = e^{x}\,e^{-y}\,dx\).
+paso: **Pasar \(e^{-y}\) a la izquierda.** Dividir entre \(e^{-y}\) es multiplicar por \(e^{y}\), porque \(e^{-y}\,e^{y} = e^{0} = 1\): \(e^{y}\,dy = e^{x}\,dx\).
+paso: **Poner la integral a cada lado.** \(\displaystyle\int e^{y}\,dy = \int e^{x}\,dx\).
+paso: **Integrar los dos lados** con R5: \(e^{y} = e^{x} + C\).
+paso: **Aplicar \(\ln\) a los dos lados.** \(\ln(e^{y}) = \ln(e^{x} + C)\).
+paso: **Simplificar la izquierda** con R8: \(y = \ln(e^{x} + C)\).
+paso: **Cuidado:** \(\ln(e^{x} + C)\) **no** se puede separar en \(\ln e^{x} + \ln C\). El logaritmo de una suma no es la suma de los logaritmos.
 ```
 
 ### Tema 4: Tu práctica · Intermedio · 45 min
@@ -375,18 +357,24 @@ paso: Simplificar la izquierda con R11: \(y = \tan(\sin x)\).
 id: edo2-e9
 tipo: escalon
 nivel: 5
-pregunta: Una población sigue \(P' = 0{,}2\,P\left(1 - \frac{P}{500}\right)\) con \(P(0) = 50\) (\(t\) en años). ¿Cuántos individuos hay a los 10 años?
-respuesta: 225.4
-tolerancia: 1%
-pista: Usa \(P(t) = \dfrac{K}{1 + Ae^{-rt}}\) del nivel 5.
-paso: Comparar con \(P' = rP\left(1 - \frac{P}{K}\right)\): \(r = 0{,}2\) y \(K = 500\). El dato inicial es \(P_0 = 50\).
-paso: Calcular \(A = \dfrac{K - P_0}{P_0} = \dfrac{500 - 50}{50} = \dfrac{450}{50} = 9\).
-paso: Escribir la solución: \(P(t) = \dfrac{500}{1 + 9e^{-0{,}2t}}\).
-paso: Reemplazar \(t = 10\): el exponente es \(-0{,}2\cdot 10 = -2\), así que \(P(10) = \dfrac{500}{1 + 9e^{-2}}\).
-paso: Con calculadora: \(e^{-2} \approx 0{,}1353\).
-paso: Multiplicar: \(9\cdot 0{,}1353 \approx 1{,}218\).
-paso: Sumar: \(1 + 1{,}218 = 2{,}218\).
-paso: Dividir: \(\dfrac{500}{2{,}218} \approx 225{,}4\). Unos 225 individuos.
+pregunta: Resuelve \(y' = e^{2x + y}\) con \(y(0) = 0\).
+expresion: -ln(3/2 - e^(2x)/2)
+intervalo: -2..0.3
+pista: Primero separa el exponente con R9: \(e^{2x + y} = e^{2x}e^{y}\).
+paso: Separar el exponente con R9: \(e^{2x + y} = e^{2x}\,e^{y}\). Ahora \(g(x) = e^{2x}\) y \(h(y) = e^{y}\).
+paso: Pasar \(dx\) a la derecha: \(dy = e^{2x}\,e^{y}\,dx\).
+paso: Pasar \(e^{y}\) a la izquierda: dividir entre \(e^{y}\) es multiplicar por \(e^{-y}\): \(e^{-y}\,dy = e^{2x}\,dx\).
+paso: Poner la integral a cada lado: \(\displaystyle\int e^{-y}\,dy = \int e^{2x}\,dx\).
+paso: Integrar la izquierda con R5b (\(k = -1\)): \(\displaystyle\int e^{-y}\,dy = \frac{1}{-1}\,e^{-y} = -e^{-y}\).
+paso: Integrar la derecha con R5b (\(k = 2\)): \(\displaystyle\int e^{2x}\,dx = \frac{1}{2}\,e^{2x}\).
+paso: Igualdad con una constante: \(-e^{-y} = \dfrac{1}{2}e^{2x} + C\).
+paso: Usar \(y(0) = 0\): \(-e^{0} = \dfrac{1}{2}e^{0} + C\), es decir, \(-1 = \dfrac{1}{2} + C\).
+paso: Despejar: \(C = -1 - \dfrac{1}{2} = -\dfrac{3}{2}\).
+paso: Reemplazar \(C\): \(-e^{-y} = \dfrac{1}{2}e^{2x} - \dfrac{3}{2}\).
+paso: Multiplicar por \(-1\): \(e^{-y} = \dfrac{3}{2} - \dfrac{1}{2}e^{2x}\).
+paso: Aplicar \(\ln\) a los dos lados: \(\ln\left(e^{-y}\right) = \ln\left(\dfrac{3}{2} - \dfrac{1}{2}e^{2x}\right)\).
+paso: Simplificar la izquierda con R8: \(-y = \ln\left(\dfrac{3}{2} - \dfrac{1}{2}e^{2x}\right)\).
+paso: Multiplicar por \(-1\): \(y = -\ln\left(\dfrac{3}{2} - \dfrac{1}{2}e^{2x}\right)\). Vale mientras lo de adentro del logaritmo sea positivo (\(x < \tfrac12\ln 3\)).
 ```
 
 ### Tema 5: ¿Qué método es? · Intermedio · 10 min
@@ -442,10 +430,9 @@ paso: Es una ecuación **lineal** de primer orden; se resuelve en el capítulo 5
 
 ### Tema 6: Del libro · Intermedio · 60 min
 
-Resuelve en tu cuaderno y compara con las respuestas de los impares, que empiezan en [PDF 403](libro:zill-edo#403) (Ejercicios 2.2) y [PDF 405](libro:zill-edo#405) (Ejercicios 3.2).
+Resuelve en tu cuaderno y compara con las respuestas de los impares, que empiezan en [PDF 403](libro:zill-edo#403) (Ejercicios 2.2).
 
 | Ejercicios | Página | Problemas | Para comprobar |
 |---|---|---|---|
 | Zill 2.2 | [PDF 66](libro:zill-edo#66) | 1–22: resolver separando variables | impares |
 | Zill 2.2 | [PDF 66](libro:zill-edo#66) | 23–28: con condición inicial | 23, 25, 27 |
-| Zill 3.2 | [PDF 115](libro:zill-edo#115) | 1–4: ecuación logística | 1, 3 |
