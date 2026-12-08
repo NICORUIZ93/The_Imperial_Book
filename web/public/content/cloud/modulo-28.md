@@ -234,7 +234,7 @@ Crea el usuario en AWS Transfer Family restringido a su directorio S3 (`HomeDire
 aws transfer create-user --server-id "$SERVER_ID" \
   --user-name socio-logistica \
   --role arn:aws:iam::000000000000:role/transfer-s3-socio \
-  --home-directory /rutaflow-intercambio/socio-logistica \
+  --home-directory /reparto-intercambio/socio-logistica \
   --ssh-public-key-body "$(cat ~/.ssh/id_ed25519.pub)"
 ```
 

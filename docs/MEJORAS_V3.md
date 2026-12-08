@@ -1,4 +1,4 @@
-# Mejoras a fondo para The Imperial Book
+# Mejoras a fondo para Aula Viva
 
 Complemento de [`PROPUESTA_V3.md`](PROPUESTA_V3.md) · 2026-11-24. Cada mejora dice qué problema resuelve, qué se
 hace y cómo se sabe que funcionó.
@@ -33,7 +33,7 @@ plantillas genéricas y a calidad desigual.
   - DevOps + Cloud local → «Plataforma y despliegue».
   - Android + Kotlin Multiplatform → «Kotlin para móvil».
 - **Congelar** el resto (visible como «En preparación») hasta que la ruta principal esté terminada.
-- Retirar RutaFlow de la app y de los ejemplos.
+- Retirar Reparto de la app y de los ejemplos.
 
 **Cómo se mide.** Número de cursos «terminados» que pasan el validador v3 y la revisión; no número de cursos.
 
@@ -147,7 +147,7 @@ Cambios sobre la muestra aprobada:
 | Fase | Qué | Resultado |
 |---|---|---|
 | 0 | Aprobar estándar v3 con estas mejoras | `ESTANDAR.md` único |
-| 1 | Limpieza: retirar RutaFlow, congelar cursos, unificar `docs/` | Catálogo enfocado |
+| 1 | Limpieza: retirar Reparto, congelar cursos, unificar `docs/` | Catálogo enfocado |
 | 2 | Infraestructura: `examples/` + CI + validador v3 + lector simplificado | Todo listado probado |
 | 3 | Temario de Java desde 1Z0-830 + tabla de cobertura | Índice aprobado |
 | 4 | Capítulo piloto de Java completo (secciones, ejercicios con pruebas, examen) | Revisado por el usuario |

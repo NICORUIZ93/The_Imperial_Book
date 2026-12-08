@@ -1,4 +1,4 @@
-# Imagen de The Imperial Book (linux/arm64 para la Orange Pi y linux/amd64).
+# Imagen de Aula Viva (linux/arm64 para la Orange Pi y linux/amd64).
 #
 # Etapa 1: compila Angular. Se fija a la plataforma de quien construye ($BUILDPLATFORM) porque el
 # resultado (HTML/JS/CSS) no depende del procesador: así GitHub compila rápido sin emular ARM.

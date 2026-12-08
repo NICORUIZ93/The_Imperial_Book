@@ -8,7 +8,7 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: registrar un conductor real de RutaFlow en un User Pool de Amazon Cognito, distinguiendo entre el directorio de usuarios (`UserPool`) y las aplicaciones cliente (`UserPoolClient`) en lugar de construir un sistema de autenticación propio. Prerrequisitos: Módulo 6 completo.
+Al finalizar este tema podrás: registrar un conductor real de Reparto en un User Pool de Amazon Cognito, distinguiendo entre el directorio de usuarios (`UserPool`) y las aplicaciones cliente (`UserPoolClient`) en lugar de construir un sistema de autenticación propio. Prerrequisitos: Módulo 6 completo.
 
 **Problema real:** Un equipo implementa su propia tabla `usuarios` con contraseñas en PostgreSQL usando hashes rápidos (SHA-256 sin salt o bcrypt mal configurado), tokens JWT firmados con un secreto hardcoded y flujos caseros de "olvidé mi contraseña". Al primer pentest aparecen vulnerabilidades críticas: enumeración de cuentas, tokens imposibles de rotar o revocar, ausencia de MFA y exposición de datos sensibles ante una brecha. Delegar identidad a Cognito (o Auth0 / Firebase Auth / Microsoft Entra External ID) externaliza hashing, verificación por correo, MFA, bloqueo ante fuerza bruta y estándares OIDC/OAuth 2.0.
 
@@ -53,16 +53,16 @@ aws cognito-idp create-user-pool-client --user-pool-id <pool-id> --client-name w
 ```
 
 ```bash
-POOL_ID=$(aws cognito-idp create-user-pool --pool-name RutaFlowConductores --auto-verified-attributes email --query UserPool.Id --output text)
+POOL_ID=$(aws cognito-idp create-user-pool --pool-name RepartoConductores --auto-verified-attributes email --query UserPool.Id --output text)
 CLIENT_ID=$(aws cognito-idp create-user-pool-client --user-pool-id "$POOL_ID" --client-name app-conductor --no-generate-secret --query UserPoolClient.ClientId --output text)
-aws cognito-idp sign-up --client-id "$CLIENT_ID" --username conductor-c891@rutaflow.com --password "Segura123!" \
-  --user-attributes Name=email,Value=conductor-c891@rutaflow.com
+aws cognito-idp sign-up --client-id "$CLIENT_ID" --username conductor-c891@reparto.com --password "Segura123!" \
+  --user-attributes Name=email,Value=conductor-c891@reparto.com
 ```
 
 #### Ejercicio verificable 1
-Tras ejecutar `sign-up` para `conductor-c891@rutaflow.com` en `RutaFlowConductores`, confirma al usuario administrativamente desde la CLI con `aws cognito-idp admin-confirm-sign-up --user-pool-id "$POOL_ID" --username conductor-c891@rutaflow.com` y verifica su estado actual con `admin-get-user`.
+Tras ejecutar `sign-up` para `conductor-c891@reparto.com` en `RepartoConductores`, confirma al usuario administrativamente desde la CLI con `aws cognito-idp admin-confirm-sign-up --user-pool-id "$POOL_ID" --username conductor-c891@reparto.com` y verifica su estado actual con `admin-get-user`.
 
-**Respuesta esperada:** El comando `sign-up` inicial devuelve `"UserConfirmed": false` y un UUID `"UserSub"`. Tras ejecutar `admin-confirm-sign-up`, `aws cognito-idp admin-get-user --user-pool-id "$POOL_ID" --username conductor-c891@rutaflow.com` reporta `"UserStatus": "CONFIRMED"`, habilitando al conductor para autenticarse en el siguiente tema.
+**Respuesta esperada:** El comando `sign-up` inicial devuelve `"UserConfirmed": false` y un UUID `"UserSub"`. Tras ejecutar `admin-confirm-sign-up`, `aws cognito-idp admin-get-user --user-pool-id "$POOL_ID" --username conductor-c891@reparto.com` reporta `"UserStatus": "CONFIRMED"`, habilitando al conductor para autenticarse en el siguiente tema.
 
 </details>
 
@@ -114,12 +114,12 @@ mkdir ejemplo && cd ejemplo && floci start
 
 ```bash
 aws cognito-idp initiate-auth --client-id "$CLIENT_ID" --auth-flow USER_PASSWORD_AUTH \
-  --auth-parameters USERNAME=conductor-c891@rutaflow.com,PASSWORD="Segura123!" \
+  --auth-parameters USERNAME=conductor-c891@reparto.com,PASSWORD="Segura123!" \
   --query 'AuthenticationResult.{Access:AccessToken,Id:IdToken,Refresh:RefreshToken}'
 ```
 
 #### Ejercicio verificable 2
-Ejecuta `initiate-auth` para `conductor-c891@rutaflow.com`, toma el `Access` e `Id` devueltos (cadenas separadas por dos puntos `header.payload.signature`), decodifica el segmento central (`payload`) de ambos en Base64 y verifica el valor del claim `token_use` en cada uno; luego explica cuál enviarías en `POST /entregas`.
+Ejecuta `initiate-auth` para `conductor-c891@reparto.com`, toma el `Access` e `Id` devueltos (cadenas separadas por dos puntos `header.payload.signature`), decodifica el segmento central (`payload`) de ambos en Base64 y verifica el valor del claim `token_use` en cada uno; luego explica cuál enviarías en `POST /entregas`.
 
 **Respuesta esperada:** El payload decodificado del `AccessToken` muestra `"token_use": "access"` (y `scope` / `client_id`), mientras el del `IdToken` muestra `"token_use": "id"` (y `email`, `sub`, `aud`). Para llamar `POST /entregas` se debe enviar el **AccessToken** en la cabecera `Authorization: Bearer <AccessToken>`.
 
@@ -137,7 +137,7 @@ Ejecuta `initiate-auth` para `conductor-c891@rutaflow.com`, toma el `Access` e `
 #### Objetivos
 Al finalizar este tema podrás: armar los parámetros criptográficos del flujo **OAuth 2.0 Authorization Code con PKCE** que la app móvil del conductor necesita para autenticarse de forma segura sin almacenar ningún secreto de cliente en el binario ni en el navegador. Prerrequisitos: Temas 1-2 de este módulo.
 
-**Problema real:** Una app móvil de conductores o una SPA en React implementa el flujo clásico de OAuth *Implicit Grant* (recibiendo el token directo en el fragmento `#access_token=` de la URL) o incrusta un `client_secret` dentro del paquete APK/IPA para usar *Authorization Code*. Cualquiera que descompile la app extrae el secreto en segundos, y si otra app maliciosa instalada en el teléfono intercepta el esquema de redirección (`rutaflow://callback`), roba el código de autorización y lo canjea por tokens del conductor.
+**Problema real:** Una app móvil de conductores o una SPA en React implementa el flujo clásico de OAuth *Implicit Grant* (recibiendo el token directo en el fragmento `#access_token=` de la URL) o incrusta un `client_secret` dentro del paquete APK/IPA para usar *Authorization Code*. Cualquiera que descompile la app extrae el secreto en segundos, y si otra app maliciosa instalada en el teléfono intercepta el esquema de redirección (`reparto://callback`), roba el código de autorización y lo canjea por tokens del conductor.
 
 **Modelo mental:** **PKCE** (*Proof Key for Code Exchange*, RFC 7636) sustituye el secreto estático compartido por un secreto dinámico *por cada intento de login*: (1) la app genera localmente un `code_verifier` aleatorio de alta entropía que **nunca sale del dispositivo** durante la redirección; (2) deriva su hash SHA-256 en Base64URL (`code_challenge`) y lo envía al abrir `/oauth2/authorize`; (3) cuando Cognito devuelve el `code` tras el login, aunque un atacante intercepte ese `code`, no puede canjearlo en `/oauth2/token` porque Cognito exige el `code_verifier` original para comprobar `SHA256(code_verifier) == code_challenge`.
 
@@ -169,7 +169,7 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-**Trampa común:** Usar `base64` estándar en lugar de **Base64URL sin relleno (`=`)** al derivar `code_verifier` y `code_challenge`: caracteres como `+`, `/` o `=` rompen la validación `S256` en `/oauth2/token` con error `invalid_grant` (por eso el script transforma `+/` en `-_` y elimina `=`). Otra trampa frecuente en Cognito es olvidar registrar exactamente la URL de retorno (`rutaflow://callback`) en `CallbackURLs` y habilitar `code` en `AllowedOAuthFlows` del `UserPoolClient`, lo que provoca `redirect_mismatch` en el navegador.
+**Trampa común:** Usar `base64` estándar en lugar de **Base64URL sin relleno (`=`)** al derivar `code_verifier` y `code_challenge`: caracteres como `+`, `/` o `=` rompen la validación `S256` en `/oauth2/token` con error `invalid_grant` (por eso el script transforma `+/` en `-_` y elimina `=`). Otra trampa frecuente en Cognito es olvidar registrar exactamente la URL de retorno (`reparto://callback`) en `CallbackURLs` y habilitar `code` en `AllowedOAuthFlows` del `UserPoolClient`, lo que provoca `redirect_mismatch` en el navegador.
 
 ```bash
 aws cognito-idp describe-user-pool-client --user-pool-id "$POOL_ID" --client-id "$CLIENT_ID" \
@@ -184,11 +184,11 @@ mkdir ejemplo && cd ejemplo && floci start
 CODE_VERIFIER=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=')
 CODE_CHALLENGE=$(printf '%s' "$CODE_VERIFIER" | openssl dgst -sha256 -binary | base64 | tr '+/' '-_' | tr -d '=')
 echo "verifier: ${#CODE_VERIFIER} caracteres, challenge: ${#CODE_CHALLENGE} caracteres"
-echo "Abre en el navegador: http://localhost:4566/oauth2/authorize?client_id=$CLIENT_ID&response_type=code&code_challenge=$CODE_CHALLENGE&code_challenge_method=S256&redirect_uri=rutaflow://callback"
+echo "Abre en el navegador: http://localhost:4566/oauth2/authorize?client_id=$CLIENT_ID&response_type=code&code_challenge=$CODE_CHALLENGE&code_challenge_method=S256&redirect_uri=reparto://callback"
 ```
 
 #### Ejercicio verificable 3
-Genera un par `CODE_VERIFIER` y `CODE_CHALLENGE` ejecutando el bloque de comandos anterior, comprueba que ninguno contenga caracteres `+`, `/` ni `=`, y actualiza el cliente de Cognito (o verifica con `describe-user-pool-client`) comprobando que `AllowedOAuthFlows` incluya `"code"` y que `CallbackURLs` incluya `"rutaflow://callback"`.
+Genera un par `CODE_VERIFIER` y `CODE_CHALLENGE` ejecutando el bloque de comandos anterior, comprueba que ninguno contenga caracteres `+`, `/` ni `=`, y actualiza el cliente de Cognito (o verifica con `describe-user-pool-client`) comprobando que `AllowedOAuthFlows` incluya `"code"` y que `CallbackURLs` incluya `"reparto://callback"`.
 
 **Respuesta esperada:** El comando imprime longitudes válidas (`verifier: 64 caracteres, challenge: 43 caracteres`, ambos dentro del rango RFC 7636 de 43–128 chars y sin `+/=`), y `aws cognito-idp describe-user-pool-client` refleja `"AllowedOAuthFlows": ["code"]` junto con el `redirect_uri` autorizado (tras configurarlo con `update-user-pool-client`).
 

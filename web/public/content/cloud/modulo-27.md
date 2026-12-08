@@ -503,7 +503,7 @@ Publica un feature flag validado mediante JSON Schema en AppConfig y asocia una 
 
 ```bash
 aws appconfigdata start-configuration-session \
-  --application-identifier rutaflow --environment-identifier prod --configuration-profile-identifier flags
+  --application-identifier reparto --environment-identifier prod --configuration-profile-identifier flags
 
 aws backup create-backup-plan --backup-plan \
   '{"BackupPlanName":"plan-envios-diario","Rules":[{"RuleName":"diario","TargetBackupVaultName":"Default","ScheduleExpression":"cron(0 5 * * ? *)","Lifecycle":{"DeleteAfterDays":14}}]}'

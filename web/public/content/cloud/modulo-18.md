@@ -59,7 +59,7 @@ Crea el archivo `maquina-confirmar.json`:
     "Notificar": {
       "Type": "Task",
       "Resource": "arn:aws:states:::sns:publish",
-      "Parameters": {"TopicArn": "arn:aws:sns:us-east-1:000000000000:rutaflow-envio-entregado", "Message.$": "$.shipmentId"},
+      "Parameters": {"TopicArn": "arn:aws:sns:us-east-1:000000000000:reparto-envio-entregado", "Message.$": "$.shipmentId"},
       "End": true
     }
   }
@@ -232,7 +232,7 @@ aws stepfunctions describe-state-machine \
 ```
 
 #### Ejercicio verificable 3
-Evalúa estos dos escenarios de RutaFlow aplicando los límites reales (5 min máximo en Express vs 1 año en Standard, y modelo punto a punto en EventBridge Pipes): (a) `ConfirmarEntregaFlow` ejecuta ~20,000 confirmaciones/día en < 2 segundos, con escritura idempotente en DynamoDB; (b) mover mensajes filtrados de una cola SQS directamente a un topic SNS sin pasos adicionales. Crea la state machine `ConfirmarEntregaExpress` con `--type EXPRESS` y documenta tu decisión justificada para ambos casos.
+Evalúa estos dos escenarios de Reparto aplicando los límites reales (5 min máximo en Express vs 1 año en Standard, y modelo punto a punto en EventBridge Pipes): (a) `ConfirmarEntregaFlow` ejecuta ~20,000 confirmaciones/día en < 2 segundos, con escritura idempotente en DynamoDB; (b) mover mensajes filtrados de una cola SQS directamente a un topic SNS sin pasos adicionales. Crea la state machine `ConfirmarEntregaExpress` con `--type EXPRESS` y documenta tu decisión justificada para ambos casos.
 
 **Respuesta esperada:** `aws stepfunctions describe-state-machine` devuelve `"Type": "EXPRESS"` para `ConfirmarEntregaExpress`. En la justificación: (a) `ConfirmarEntregaFlow` encaja en **Express** (o Standard si auditoría legal individual y *exactly-once* estricto pesan más que el costo) porque dura < 5 min y la escritura es idempotente; (b) SQS -> filtro -> SNS se resuelve directamente con **EventBridge Pipes** sin necesidad de Step Functions, y el planificador de rutas no requiere orquestar pasos internos en Step Functions si es un único trabajo de ECS/Batch.
 

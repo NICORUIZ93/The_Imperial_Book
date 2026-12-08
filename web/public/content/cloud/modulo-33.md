@@ -45,7 +45,7 @@ flowchart LR
 terraform {
   backend "s3" {
     bucket         = "demo-terraform-state"
-    key            = "rutaflow/terraform.tfstate"
+    key            = "reparto/terraform.tfstate"
     region         = "us-east-1"
     dynamodb_table = "demo-terraform-locks"
   }
@@ -71,7 +71,7 @@ terraform init && terraform plan
 #### Ejercicio verificable 1
 Ejecuta `terraform apply -auto-approve` tras inicializar el backend remoto y verifica en Floci que el archivo de estado existe en S3 y que la tabla `ShipmentEvents` quedó creada con las claves esperadas.
 
-**Respuesta esperada:** `aws s3 ls s3://demo-terraform-state/rutaflow/` muestra el objeto `terraform.tfstate` y `aws dynamodb describe-table --table-name ShipmentEvents --query 'Table.KeySchema'` devuelve `shipmentId` como `HASH` y `sequence` como `RANGE`.
+**Respuesta esperada:** `aws s3 ls s3://demo-terraform-state/reparto/` muestra el objeto `terraform.tfstate` y `aws dynamodb describe-table --table-name ShipmentEvents --query 'Table.KeySchema'` devuelve `shipmentId` como `HASH` y `sequence` como `RANGE`.
 
 </details>
 
@@ -90,7 +90,7 @@ Al finalizar este tema podrás: evaluar con criterios técnicos objetivos cuánd
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-  subgraph Hoy["RutaFlow hoy"]
+  subgraph Hoy["Reparto hoy"]
     L["confirmar-entrega (Lambda)"] -.->|sin llamada directa| P["planificador (ECS, sin mesh)"]
   end
   subgraph Futuro["Si hubiera 3+ servicios internos"]
@@ -99,7 +99,7 @@ flowchart LR
   end
 ```
 
-1. **Arquitectura simple hoy (sin Service Mesh):** Mientras RutaFlow solo tiene `confirmar-entrega (Lambda)` y `planificador (ECS)` desacoplados sin llamadas directas entre sí, añadir un *service mesh* introduciría complejidad, latencia y consumo de RAM sin beneficio real.
+1. **Arquitectura simple hoy (sin Service Mesh):** Mientras Reparto solo tiene `confirmar-entrega (Lambda)` y `planificador (ECS)` desacoplados sin llamadas directas entre sí, añadir un *service mesh* introduciría complejidad, latencia y consumo de RAM sin beneficio real.
 2. **Cuándo sí justifica un Service Mesh:** Si el sistema crece a tres o más microservicios internos comunicándose directamente (`A ↔ B ↔ C`), un *sidecar* junto a cada contenedor automatiza cifrado `mTLS`, reintentos, telemetría y políticas de tráfico sin duplicar librerías en cada lenguaje.
 3. **Principio de proporcionalidad:** Adoptar herramientas de orquestación avanzada solo cuando el problema de comunicación servicio-a-servicio realmente existe evita sobreingeniería.
 
@@ -122,12 +122,12 @@ mkdir ejemplo && cd ejemplo && floci start
 ```
 
 ```bash
-aws ecs describe-services --cluster rutaflow-cluster --services demo-planificador-service \
+aws ecs describe-services --cluster reparto-cluster --services demo-planificador-service \
   --query 'services[0].{Lanzamiento:launchType,Deployment:deploymentController}'
 ```
 
 #### Ejercicio verificable 2
-Inspecciona el servicio `demo-planificador-service` en el clúster `rutaflow-cluster` verificando además su `desiredCount` y número de contenedores en la definición de tarea con `aws ecs describe-task-definition` para documentar por qué no utiliza proxies sidecar.
+Inspecciona el servicio `demo-planificador-service` en el clúster `reparto-cluster` verificando además su `desiredCount` y número de contenedores en la definición de tarea con `aws ecs describe-task-definition` para documentar por qué no utiliza proxies sidecar.
 
 **Respuesta esperada:** La consulta `describe-services` retorna `Lanzamiento` y `Deployment` (`ECS`), y la definición de tarea contiene únicamente el contenedor de la aplicación sin contenedores sidecar de mesh adjuntos.
 
@@ -148,13 +148,13 @@ Al finalizar este tema podrás: configurar patrones avanzados sobre los servicio
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-  W["Escrituras reales"] --> Primaria["rutaflow-facturacion (primaria)"]
-  Primaria -.->|replicación asíncrona| Lectura["rutaflow-facturacion-lectura"]
+  W["Escrituras reales"] --> Primaria["reparto-facturacion (primaria)"]
+  Primaria -.->|replicación asíncrona| Lectura["reparto-facturacion-lectura"]
   Reportes["Reportes pesados"] --> Lectura
   SE["ShipmentEvents (us-east-1)"] <-->|tabla global| SE2["ShipmentEvents (us-west-2)"]
 ```
 
-1. **Descarga de lecturas pesadas en RDS:** Las escrituras transaccionales van siempre a la instancia primaria `rutaflow-facturacion`, que replica de forma asíncrona hacia `rutaflow-facturacion-lectura`; dirigir los reportes pesados a la réplica evita degradar la latencia del flujo de negocio.
+1. **Descarga de lecturas pesadas en RDS:** Las escrituras transaccionales van siempre a la instancia primaria `reparto-facturacion`, que replica de forma asíncrona hacia `reparto-facturacion-lectura`; dirigir los reportes pesados a la réplica evita degradar la latencia del flujo de negocio.
 2. **Replicación multi-región con DynamoDB Global Tables:** En paralelo, `ShipmentEvents` se sincroniza bidireccionalmente entre `us-east-1` y `us-west-2`, permitiendo lecturas y escrituras locales de baja latencia y continuidad si una región entera falla.
 3. **Compromiso de consistencia:** Tanto la réplica de lectura de RDS como las tablas globales replican asíncronamente, por lo que las consultas inmediatas deben tolerar un breve retardo de replicación.
 
@@ -173,7 +173,7 @@ flowchart LR
 **Trampa común:** Asumir consistencia fuerte inmediata al leer desde una réplica de lectura RDS o una réplica multi-región de DynamoDB: como la replicación es asíncrona, existe un desfase (`ReplicaLag`) de milisegundos o segundos donde una lectura tras escritura aún no refleja el cambio.
 
 ```bash
-aws autoscaling put-scaling-policy --auto-scaling-group-name rutaflow-workers \
+aws autoscaling put-scaling-policy --auto-scaling-group-name reparto-workers \
   --policy-name escalar-por-cpu --policy-type TargetTrackingScaling \
   --target-tracking-configuration '{"PredefinedMetricSpecification":{"PredefinedMetricType":"ASGAverageCPUUtilization"},"TargetValue":60.0}'
 ```
@@ -184,7 +184,7 @@ aws ec2 create-vpc-endpoint --vpc-id vpc-0123456789 --service-name com.amazonaws
 ```
 
 ```bash
-aws s3api put-bucket-lifecycle-configuration --bucket rutaflow-pruebas-entrega --lifecycle-configuration '{
+aws s3api put-bucket-lifecycle-configuration --bucket reparto-pruebas-entrega --lifecycle-configuration '{
   "Rules": [{"ID": "archivar-evidencia-antigua", "Status": "Enabled",
     "Filter": {"Prefix": "evidencia/"},
     "Transitions": [{"Days": 90, "StorageClass": "GLACIER_IR"}]}]}'
@@ -193,14 +193,14 @@ aws s3api put-bucket-lifecycle-configuration --bucket rutaflow-pruebas-entrega -
 ```bash
 aws dynamodb update-table --table-name ShipmentEvents \
   --replica-updates '[{"Create":{"RegionName":"us-west-2"}}]'
-aws rds create-db-instance-read-replica --db-instance-identifier rutaflow-facturacion-lectura \
-  --source-db-instance-identifier rutaflow-facturacion
+aws rds create-db-instance-read-replica --db-instance-identifier reparto-facturacion-lectura \
+  --source-db-instance-identifier reparto-facturacion
 ```
 
 #### Ejercicio verificable 3
-Verifica que la réplica multi-región de `ShipmentEvents`, la política de ciclo de vida de `rutaflow-pruebas-entrega` y la réplica `rutaflow-facturacion-lectura` quedaron registradas consultando sus respectivos comandos `describe-*` o `get-bucket-lifecycle-configuration`.
+Verifica que la réplica multi-región de `ShipmentEvents`, la política de ciclo de vida de `reparto-pruebas-entrega` y la réplica `reparto-facturacion-lectura` quedaron registradas consultando sus respectivos comandos `describe-*` o `get-bucket-lifecycle-configuration`.
 
-**Respuesta esperada:** `aws dynamodb describe-table --table-name ShipmentEvents --query 'Table.Replicas[].RegionName'` incluye `"us-west-2"`, `get-bucket-lifecycle-configuration` muestra la regla `archivar-evidencia-antigua` con `StorageClass: "GLACIER_IR"`, y `describe-db-instances` lista `rutaflow-facturacion-lectura`.
+**Respuesta esperada:** `aws dynamodb describe-table --table-name ShipmentEvents --query 'Table.Replicas[].RegionName'` incluye `"us-west-2"`, `get-bucket-lifecycle-configuration` muestra la regla `archivar-evidencia-antigua` con `StorageClass: "GLACIER_IR"`, y `describe-db-instances` lista `reparto-facturacion-lectura`.
 
 </details>
 
@@ -271,7 +271,7 @@ Consulta la configuración de concurrencia aprovisionada de `confirmar-entrega` 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: vincular controles de seguridad IAM con prácticas FinOps creando un presupuesto mensual con notificación de umbral sobre los recursos de RutaFlow y auditando qué identidades podrían modificar o eliminar dichas alarmas en CloudTrail. Prerrequisitos: Módulos 7 y 29 completos.
+Al finalizar este tema podrás: vincular controles de seguridad IAM con prácticas FinOps creando un presupuesto mensual con notificación de umbral sobre los recursos de Reparto y auditando qué identidades podrían modificar o eliminar dichas alarmas en CloudTrail. Prerrequisitos: Módulos 7 y 29 completos.
 
 **Problema real:** Un bucle infinito en una función Lambda o una fuga de aprovisionamiento en pruebas de carga puede generar facturas de miles de dólares durante un fin de semana si no existen alertas tempranas ni separación de privilegios que impida silenciar los presupuestos.
 
@@ -296,20 +296,20 @@ Aplicar mínimo privilegio también al gobierno financiero (quién puede crear, 
 
 ```mermaid
 flowchart LR
-  Gasto["Gasto real de RutaFlow"] --> Presupuesto["Alarma de presupuesto (80% de $50)"]
-  Presupuesto -->|notifica| Equipo["equipo-rutaflow@example.com"]
-  Rol["RutaFlowConfirmarEntregaRole"] -.->|NO debería poder| Presupuesto
+  Gasto["Gasto real de Reparto"] --> Presupuesto["Alarma de presupuesto (80% de $50)"]
+  Presupuesto -->|notifica| Equipo["equipo-reparto@example.com"]
+  Rol["RepartoConfirmarEntregaRole"] -.->|NO debería poder| Presupuesto
 ```
 
-En el proyecto integrador RutaFlow, este presupuesto vigilaría exactamente los recursos que
+En el proyecto integrador Reparto, este presupuesto vigilaría exactamente los recursos que
 declares en tu propia `template.yaml` — `DeliveryCommands`, `ShipmentEvents`, `PruebasEntrega` y
 `ConfirmarEntregaFn` — para que un bug de cualquiera de ellos se detecte por costo antes de
 descubrirse en la factura final.
 
 #### CÓMO FUNCIONA
 
-1. **Detección temprana de anomalías de costo:** AWS Budgets compara continuamente el gasto real de RutaFlow contra el límite de `$50` y, al cruzar el umbral del `80%`, dispara una notificación inmediata a `equipo-rutaflow@example.com` antes de que un bucle infinito consuma todo el presupuesto mensual.
-2. **Segregación de funciones sobre controles financieros:** El rol operativo `RutaFlowConfirmarEntregaRole` está explícitamente bloqueado para modificar o desactivar la alarma de presupuesto.
+1. **Detección temprana de anomalías de costo:** AWS Budgets compara continuamente el gasto real de Reparto contra el límite de `$50` y, al cruzar el umbral del `80%`, dispara una notificación inmediata a `equipo-reparto@example.com` antes de que un bucle infinito consuma todo el presupuesto mensual.
+2. **Segregación de funciones sobre controles financieros:** El rol operativo `RepartoConfirmarEntregaRole` está explícitamente bloqueado para modificar o desactivar la alarma de presupuesto.
 3. **Defensa conjunta seguridad + FinOps:** Impedir que una carga de trabajo altere sus propias alertas garantiza que ni un bug ni un atacante puedan ocultar un pico de consumo o abuso de recursos.
 
 #### Conceptos clave
@@ -333,14 +333,14 @@ aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,Attribut
 
 ```bash
 aws budgets create-budget --account-id 000000000000 --budget \
-  '{"BudgetName":"rutaflow-mensual","BudgetLimit":{"Amount":"50","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' \
-  --notifications-with-subscribers '[{"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":80},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"equipo-rutaflow@example.com"}]}]'
+  '{"BudgetName":"reparto-mensual","BudgetLimit":{"Amount":"50","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' \
+  --notifications-with-subscribers '[{"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":80},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"equipo-reparto@example.com"}]}]'
 ```
 
 #### Ejercicio verificable 5
-Lista el presupuesto creado mediante `aws budgets describe-budgets --account-id 000000000000` y consulta las notificaciones asociadas con `aws budgets describe-notifications-for-budget --account-id 000000000000 --budget-name rutaflow-mensual`.
+Lista el presupuesto creado mediante `aws budgets describe-budgets --account-id 000000000000` y consulta las notificaciones asociadas con `aws budgets describe-notifications-for-budget --account-id 000000000000 --budget-name reparto-mensual`.
 
-**Respuesta esperada:** La salida muestra el presupuesto `rutaflow-mensual` con límite `"Amount": "50"` USD (`MONTHLY`) y una notificación activa `ACTUAL` con `ComparisonOperator: "GREATER_THAN"` y `Threshold: 80`.
+**Respuesta esperada:** La salida muestra el presupuesto `reparto-mensual` con límite `"Amount": "50"` USD (`MONTHLY`) y una notificación activa `ACTUAL` con `ComparisonOperator: "GREATER_THAN"` y `Threshold: 80`.
 
 </details>
 
@@ -363,13 +363,13 @@ flowchart TD
   P2["Problema: consultar históricos sin mover datos"] --> M2["Athena/Glue (Módulo 19)"]
   P3["Problema: redactar texto variable por SMS"] --> M3["Bedrock (Módulo 20)"]
   P4["Problema: mismo caso en 3 proveedores"] --> M4["AWS + Azure + GCP (Módulo 8)"]
-  M1 --> R["RutaFlow: el resultado se parece a 'microservicios + Big Data + IA + multi-cloud'"]
+  M1 --> R["Reparto: el resultado se parece a 'microservicios + Big Data + IA + multi-cloud'"]
   M2 --> R
   M3 --> R
   M4 --> R
 ```
 
-1. **Cada tecnología nace de un problema concreto:** RutaFlow no adopta modas por catálogo: usa `SNS/EventBridge` para desacoplar notificaciones, `Athena/Glue` para consultar históricos en S3 sin mover datos, `Bedrock` para redactar textos variables de SMS y `AWS + Azure + GCP` cuando el negocio exige portabilidad.
+1. **Cada tecnología nace de un problema concreto:** Reparto no adopta modas por catálogo: usa `SNS/EventBridge` para desacoplar notificaciones, `Athena/Glue` para consultar históricos en S3 sin mover datos, `Bedrock` para redactar textos variables de SMS y `AWS + Azure + GCP` cuando el negocio exige portabilidad.
 2. **Composición progresiva:** Al resolver cada necesidad con el servicio gestionado adecuado, la arquitectura final converge naturalmente en un sistema distribuido con eventos, analítica, IA y capacidades multi-cloud.
 3. **Regla de oro:** Si no puedes explicar qué problema concreto justifica un componente en la parte izquierda del diagrama, ese componente no debería existir en la arquitectura.
 
@@ -388,16 +388,16 @@ flowchart TD
 **Trampa común:** Invocar modelos de Bedrock con payloads grandes o sin `max_tokens` acotado dentro de rutas síncronas críticas de confirmación de entrega, exponiendo la experiencia del usuario final a latencias variables o throttling del modelo.
 
 ```bash
-aws events list-rules --event-bus-name rutaflow-eventos --query 'Rules[].Name'
+aws events list-rules --event-bus-name reparto-eventos --query 'Rules[].Name'
 aws athena list-query-executions --query 'QueryExecutionIds[0:3]'
 aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
   --body '{"prompt":"test","max_tokens":5}' --cli-binary-format raw-in-base64-out /tmp/out.json
 ```
 
 #### Ejercicio verificable 6
-Ejecuta una verificación combinada de los tres planos guardando en un archivo `estado-plataforma.txt` el conteo de reglas en `rutaflow-eventos`, el último `QueryExecutionId` de Athena y la respuesta de `/tmp/out.json`.
+Ejecuta una verificación combinada de los tres planos guardando en un archivo `estado-plataforma.txt` el conteo de reglas en `reparto-eventos`, el último `QueryExecutionId` de Athena y la respuesta de `/tmp/out.json`.
 
-**Respuesta esperada:** El archivo `estado-plataforma.txt` contiene las reglas listadas del bus `rutaflow-eventos`, un arreglo válido de IDs de ejecución de Athena (vacío o con ejecuciones recientes) y la salida JSON generada por `invoke-model` en `/tmp/out.json`.
+**Respuesta esperada:** El archivo `estado-plataforma.txt` contiene las reglas listadas del bus `reparto-eventos`, un arreglo válido de IDs de ejecución de Athena (vacío o con ejecuciones recientes) y la salida JSON generada por `invoke-model` en `/tmp/out.json`.
 
 </details>
 

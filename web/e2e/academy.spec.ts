@@ -36,7 +36,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('inicio: muestra la biblioteca de cursos', async ({ page }) => {
-  await expect(page.locator('.topbar')).toContainText('The Imperial Book');
+  await expect(page.locator('.topbar')).toContainText('Aula Viva');
   await expect(page.locator('.card').first()).toBeVisible();
   await expect(page.locator('.today h1')).toHaveText('Tu ruta de estudio');
   await expect(page.locator('.today-sub')).toContainText(`${Object.keys(topicIndex).length} cursos`);
@@ -46,7 +46,7 @@ test('inicio: muestra la biblioteca de cursos', async ({ page }) => {
 test('catalogo: lista los tracks agrupados sin secciones de marketing', async ({ page }) => {
   await page.goto('/catalogo');
 
-  await expect(page.locator('.topbar')).toContainText('The Imperial Book');
+  await expect(page.locator('.topbar')).toContainText('Aula Viva');
   await expect(page.locator('.group-title').first()).toBeVisible();
   await expect(page.locator('.card')).toHaveCount(Object.keys(topicIndex).length);
   await expect(page.locator('.topic-total')).not.toHaveText('—');
@@ -260,7 +260,7 @@ test('ruta antigua de laboratorio vuelve al inicio nuevo', async ({ page }) => {
   await page.goto('/laboratorio/floci');
 
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('.topbar')).toContainText('The Imperial Book');
+  await expect(page.locator('.topbar')).toContainText('Aula Viva');
 });
 
 test('búsqueda: encuentra un tema real y navega a su fragmento', async ({ page }) => {

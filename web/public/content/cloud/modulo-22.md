@@ -132,7 +132,7 @@ aws appsync list-api-keys --api-id "$API_ID" --query 'apiKeys[].{Id:id,Desc:desc
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: crear y utilizar la plantilla transaccional real de Amazon SES con la que RutaFlow notifica por correo cuando un paquete se marca entregado. Prerrequisitos: Módulo 20 (ya viste SMS vía Bedrock; esto es el equivalente por correo).
+Al finalizar este tema podrás: crear y utilizar la plantilla transaccional real de Amazon SES con la que Reparto notifica por correo cuando un paquete se marca entregado. Prerrequisitos: Módulo 20 (ya viste SMS vía Bedrock; esto es el equivalente por correo).
 
 **Problema real:** Enviar notificaciones transaccionales concatenando cadenas HTML dentro del código de negocio o usando servidores SMTP sin verificación de identidad provoca plantillas inconsistentes, errores de escape, fallos ante cambios de diseño y rechazos por falta de autorización del remitente.
 
@@ -227,7 +227,7 @@ aws ses send-templated-email --source notificaciones@demo.example.com \
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: provocar a propósito un rebote de correo controlado usando el simulador oficial de buzones de SES y comprobar el evento capturado en el punto de inspección local de Floci para probar el manejador de rebotes de RutaFlow. Prerrequisitos: Tema 3 de este módulo.
+Al finalizar este tema podrás: provocar a propósito un rebote de correo controlado usando el simulador oficial de buzones de SES y comprobar el evento capturado en el punto de inspección local de Floci para probar el manejador de rebotes de Reparto. Prerrequisitos: Tema 3 de este módulo.
 
 **Problema real:** Probar manejadores de rebotes (`bounce`) y quejas (`complaint`) enviando correos de prueba a direcciones inventadas (`falso@gmail.com`) genera rebotes reales hacia dominios externos, deteriora la reputación de envío y puede provocar la suspensión de la cuenta SES si la tasa de rebote supera el 5 %.
 
@@ -287,7 +287,7 @@ Inspecciona el esquema GraphQL registrado y prueba la ruta de manejo de rebotes 
 ```bash
 aws appsync list-graphql-apis --query 'graphqlApis[].{Nombre:name,Id:apiId,Endpoint:uris.GRAPHQL}'
 
-aws sesv2 send-email --from-email-address avisos@rutaflow.local \
+aws sesv2 send-email --from-email-address avisos@reparto.local \
   --destination '{"ToAddresses":["bounce@simulator.amazonses.com"]}' \
   --content '{"Simple":{"Subject":{"Data":"Prueba rebote"},"Body":{"Text":{"Data":"Verificación de cola de rebotes"}}}}'
 ```

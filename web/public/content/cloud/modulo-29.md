@@ -121,7 +121,7 @@ Crea una segunda suscripción `delivery-commands-audit` sobre el mismo topic `de
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: comprobar en vivo una diferencia arquitectónica real —no solo de nombres— entre SQS y GCP Pub/Sub usando los mismos flujos de RutaFlow construidos en los Temas 1 y 2. Prerrequisitos: Temas 1-2 de este módulo.
+Al finalizar este tema podrás: comprobar en vivo una diferencia arquitectónica real —no solo de nombres— entre SQS y GCP Pub/Sub usando los mismos flujos de Reparto construidos en los Temas 1 y 2. Prerrequisitos: Temas 1-2 de este módulo.
 
 **Problema real:** Las tablas de "equivalencias multi-cloud" suelen inducir errores costosos de diseño: sustituir SQS por Pub/Sub pensando que ambos garantizan cola punto-a-punto o asumir que DynamoDB y Firestore comparten el mismo modelo de particionamiento provoca mensajes duplicados o consultas imposibles al portar un sistema.
 

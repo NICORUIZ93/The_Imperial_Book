@@ -491,12 +491,12 @@ flowchart LR
     S --> W["WAF: reglas administradas + límite por IP"]
     W -->|permitido| C["CloudFront / ALB"]
     W -->|bloqueado| X["403"]
-    C --> A["API RutaFlow"]
+    C --> A["API Reparto"]
 ```
 
 1. **Absorción volumétrica en capas 3 y 4 (Shield):** Antes de inspeccionar HTTP, AWS Shield mitiga inundaciones de red y transporte (como SYN floods o amplificación UDP) en el borde.
 2. **Inspección HTTP en capa 7 (WAF):** El tráfico que supera Shield pasa por AWS WAF, donde reglas administradas (SQLi, XSS, bots) y límites de tasa por IP deciden si permitir la petición o rechazarla de inmediato con `403`.
-3. **Protección del origen:** Únicamente el tráfico legítimo alcanza `CloudFront / ALB` y finalmente la `API RutaFlow`, evitando que un ataque sature tu cómputo o dispare el autoescalado y la factura.
+3. **Protección del origen:** Únicamente el tráfico legítimo alcanza `CloudFront / ALB` y finalmente la `API Reparto`, evitando que un ataque sature tu cómputo o dispare el autoescalado y la factura.
 
 #### Conceptos clave
 - **Web ACL (WAF v2):** Conjunto ordenado de reglas HTTP que inspeccionan cabeceras, cuerpo o tasa de peticiones y deciden permitir (`allow`), contar (`count`) o bloquear (`block`, HTTP `403`).
@@ -512,7 +512,7 @@ flowchart LR
 
 ```hcl
 resource "aws_wafv2_web_acl" "api" {
-  name  = "rutaflow-api"
+  name  = "reparto-api"
   scope = "REGIONAL" # "CLOUDFRONT" si va delante de una distribución
 
   default_action {
@@ -560,7 +560,7 @@ resource "aws_wafv2_web_acl" "api" {
 
   visibility_config {
     cloudwatch_metrics_enabled = true
-    metric_name                = "rutaflow-api"
+    metric_name                = "reparto-api"
     sampled_requests_enabled   = true
   }
 }
@@ -575,7 +575,7 @@ resource "aws_wafv2_web_acl_association" "alb" {
 cd infra
 terraform plan
 # con el WAF activo, prueba el límite desde una sola IP:
-hey -n 2000 -c 50 https://api.rutaflow.co/seguimiento/ENV-42
+hey -n 2000 -c 50 https://api.reparto.co/seguimiento/ENV-42
 ```
 
 ```text
@@ -609,7 +609,7 @@ aws elbv2 describe-target-health --target-group-arn "$TG_API"
 Emite un certificado TLS local/ACM, asígnalo a una distribución CloudFront con origen S3/ALB y crea el alias DNS en Route 53 validando la resolución:
 
 ```bash
-aws acm request-certificate --domain-name api.rutaflow.local --validation-method DNS
+aws acm request-certificate --domain-name api.reparto.local --validation-method DNS
 aws route53 list-hosted-zones --query 'HostedZones[].{Nombre:Name,Id:Id}'
 ```
 

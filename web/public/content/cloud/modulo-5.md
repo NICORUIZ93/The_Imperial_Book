@@ -79,9 +79,9 @@ diff entrega-001.txt descargada.txt && echo "contenido idéntico"
 ```
 
 #### Ejercicio verificable 1
-Crea un bucket nuevo con nombre válido `evidencias-rutaflow-01`, sube el archivo `entrega-001.txt` bajo la clave `ruta-norte/entrega-001.txt`, descárgalo con otro nombre y comprueba que los bytes coinciden exactamente.
+Crea un bucket nuevo con nombre válido `evidencias-reparto-01`, sube el archivo `entrega-001.txt` bajo la clave `ruta-norte/entrega-001.txt`, descárgalo con otro nombre y comprueba que los bytes coinciden exactamente.
 
-**Respuesta esperada:** `aws s3 ls s3://evidencias-rutaflow-01/ruta-norte/` lista `entrega-001.txt` y `diff entrega-001.txt ...` termina con código de salida `0` imprimiendo `contenido idéntico`.
+**Respuesta esperada:** `aws s3 ls s3://evidencias-reparto-01/ruta-norte/` lista `entrega-001.txt` y `diff entrega-001.txt ...` termina con código de salida `0` imprimiendo `contenido idéntico`.
 
 </details>
 
@@ -195,7 +195,7 @@ flowchart LR
 
 v1 y v2 siguen existiendo y son recuperables eliminando el marcador de borrado.
 
-En el proyecto integrador RutaFlow puedes declarar este mismo comportamiento en código, no solo
+En el proyecto integrador Reparto puedes declarar este mismo comportamiento en código, no solo
 ejecutarlo por CLI: escribe en tu propio `template.yaml` el bucket `PruebasEntrega` con
 `VersioningConfiguration: { Status: Enabled }`. Así, cualquier entorno desplegado desde esa
 plantilla nace con el versionado activo que acabás de probar a mano.
@@ -550,19 +550,19 @@ Comprueba en Floci (`$AWS_ENDPOINT_URL`) el comportamiento real de S3 ante una l
 
 ```bash
 # 1. Fallo controlado: leer una clave inexistente devuelve NoSuchKey (exit != 0)
-aws s3 cp s3://rutaflow-evidencias/no-existe.txt - || echo "Error esperado: clave ausente"
+aws s3 cp s3://reparto-evidencias/no-existe.txt - || echo "Error esperado: clave ausente"
 
 # 2. Parte 1 — CRUD básico
 echo '{"estado":"recibido"}' > guia.json
-aws s3 mb s3://rutaflow-evidencias
-aws s3 cp guia.json s3://rutaflow-evidencias/guias/g-101.json
-aws s3 ls s3://rutaflow-evidencias/guias/
+aws s3 mb s3://reparto-evidencias
+aws s3 cp guia.json s3://reparto-evidencias/guias/g-101.json
+aws s3 ls s3://reparto-evidencias/guias/
 
 # 3. Parte 2 — Habilitar versionado y comparar versiones v1 vs v2
-aws s3api put-bucket-versioning --bucket rutaflow-evidencias --versioning-configuration Status=Enabled
+aws s3api put-bucket-versioning --bucket reparto-evidencias --versioning-configuration Status=Enabled
 echo '{"estado":"en-ruta"}' > guia.json
-aws s3 cp guia.json s3://rutaflow-evidencias/guias/g-101.json
-aws s3api list-object-versions --bucket rutaflow-evidencias --prefix guias/g-101.json
+aws s3 cp guia.json s3://reparto-evidencias/guias/g-101.json
+aws s3api list-object-versions --bucket reparto-evidencias --prefix guias/g-101.json
 ```
 
 #### Detecta el error

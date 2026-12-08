@@ -130,15 +130,15 @@ aws kinesis describe-stream --stream-name demo-stream --query 'StreamDescription
 ```bash
 aws firehose describe-delivery-stream --delivery-stream-name demo-eventos \
   --query 'DeliveryStreamDescription.DeliveryStreamStatus'
-aws kinesis create-stream --stream-name rutaflow-ubicacion-conductores --shard-count 1 2>/dev/null
-aws kinesis describe-stream --stream-name rutaflow-ubicacion-conductores --query 'StreamDescription.Shards'
+aws kinesis create-stream --stream-name reparto-ubicacion-conductores --shard-count 1 2>/dev/null
+aws kinesis describe-stream --stream-name reparto-ubicacion-conductores --query 'StreamDescription.Shards'
 ```
 
 #### Ejercicio verificable 2
-Lista los shards del stream `rutaflow-ubicacion-conductores` con `aws kinesis list-shards` y compáralo con la salida de `aws firehose list-delivery-streams` para evidenciar qué servicio expone particiones de lectura y cuál solo nombres de entrega.
+Lista los shards del stream `reparto-ubicacion-conductores` con `aws kinesis list-shards` y compáralo con la salida de `aws firehose list-delivery-streams` para evidenciar qué servicio expone particiones de lectura y cuál solo nombres de entrega.
 
 ```bash
-aws kinesis list-shards --stream-name rutaflow-ubicacion-conductores --query 'Shards[].ShardId'
+aws kinesis list-shards --stream-name reparto-ubicacion-conductores --query 'Shards[].ShardId'
 aws firehose list-delivery-streams --query 'DeliveryStreamNames'
 ```
 
@@ -215,7 +215,7 @@ aws pipes describe-pipe --name demo-pipe \
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: confirmar, consultando las tres APIs reales, cuándo RutaFlow debe usar EventBridge Pipes, reglas de EventBridge Event Bus o máquinas de estado de Step Functions según la topología de integración. Prerrequisitos: Módulos 11 y 16, Tema 3 de este módulo.
+Al finalizar este tema podrás: confirmar, consultando las tres APIs reales, cuándo Reparto debe usar EventBridge Pipes, reglas de EventBridge Event Bus o máquinas de estado de Step Functions según la topología de integración. Prerrequisitos: Módulos 11 y 16, Tema 3 de este módulo.
 
 **Problema real:** Sin criterios claros de topología, los equipos terminan orquestando simples reenvíos 1:1 con Step Functions (pagando transiciones de estado por cada mensaje) o intentando forzar lógica multi-paso con compensaciones y esperas largas dentro de reglas de EventBridge o Pipes sin estado persistente.
 
@@ -233,7 +233,7 @@ Al finalizar este tema podrás: confirmar, consultando las tres APIs reales, cu�
 
 #### Implementación paso a paso
 
-**Trampa común:** Omitir `--event-bus-name` al ejecutar `aws events list-rules` (consultando por defecto el bus `default` en lugar del bus personalizado `rutaflow-eventos` y asumiendo por error que no existen reglas), o asumir que una regla de EventBridge Event Bus puede hacer polling nativo de una cola SQS sin un Pipe intermedio.
+**Trampa común:** Omitir `--event-bus-name` al ejecutar `aws events list-rules` (consultando por defecto el bus `default` en lugar del bus personalizado `reparto-eventos` y asumiendo por error que no existen reglas), o asumir que una regla de EventBridge Event Bus puede hacer polling nativo de una cola SQS sin un Pipe intermedio.
 
 ```bash
 # archivo: src/labs/modulo-26/tema-4-cuando-cada-uno.sh — ejecutar con: bash tema-4-cuando-cada-uno.sh
@@ -248,16 +248,16 @@ mkdir ejemplo && cd ejemplo && floci start
 
 ```bash
 aws pipes describe-pipe --name demo-pipe --query 'Source'
-aws events list-rules --event-bus-name rutaflow-eventos --query 'Rules[].Name'
+aws events list-rules --event-bus-name reparto-eventos --query 'Rules[].Name'
 aws stepfunctions list-state-machines --query 'stateMachines[].name'
 ```
 
 #### Ejercicio verificable 4
-Ejecuta una inspección conjunta en formato tabla de los pipes activos, las reglas del bus `rutaflow-eventos` (o `demo-bus`) y las máquinas de estado disponibles para documentar qué pieza atiende cada patrón en tu entorno.
+Ejecuta una inspección conjunta en formato tabla de los pipes activos, las reglas del bus `reparto-eventos` (o `demo-bus`) y las máquinas de estado disponibles para documentar qué pieza atiende cada patrón en tu entorno.
 
 ```bash
 aws pipes list-pipes --query 'Pipes[].{Nombre:Name,Estado:CurrentState}' --output table
-aws events list-rules --event-bus-name rutaflow-eventos --query 'Rules[].{Regla:Name,Estado:State}' --output table 2>/dev/null || true
+aws events list-rules --event-bus-name reparto-eventos --query 'Rules[].{Regla:Name,Estado:State}' --output table 2>/dev/null || true
 aws stepfunctions list-state-machines --query 'stateMachines[].{Maquina:name,Tipo:type}' --output table
 ```
 
@@ -270,7 +270,7 @@ aws stepfunctions list-state-machines --query 'stateMachines[].{Maquina:name,Tip
 Envía un registro de telemetría a Firehose y conecta una cola SQS directamente con Lambda mediante un Pipe con filtro declarativo, sin código pegamento de polling:
 
 ```bash
-aws firehose put-record --delivery-stream-name rutaflow-eventos \
+aws firehose put-record --delivery-stream-name reparto-eventos \
   --record '{"Data":"eyJldmVudG8iOiJlbnRyZWdhIn0K"}'
 
 aws pipes create-pipe --name pipe-entregas-prioritarias \

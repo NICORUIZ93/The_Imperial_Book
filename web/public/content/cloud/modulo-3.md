@@ -27,14 +27,14 @@ Al finalizar este tema podrás mover una credencial real desde un archivo `.env`
 
 ```bash
 # 1. Reproducir el riesgo real: borrar .env no limpia el historial de Git
-echo "SMS_GATEWAY_API_KEY=demo_rutaflow_12345" > .env
+echo "SMS_GATEWAY_API_KEY=demo_reparto_12345" > .env
 git init -q && git add .env && git commit -qm "config: agrega .env por error"
 git rm -q .env && git commit -qm "config: elimina .env"
 git show HEAD~1:.env
 
 # 2. Guardar el secreto fuera del código en Secrets Manager y leerlo en runtime
-aws secretsmanager create-secret --name /rutaflow/sms-gateway-api-key --secret-string "demo_rutaflow_12345"
-aws secretsmanager get-secret-value --secret-id /rutaflow/sms-gateway-api-key --query SecretString --output text
+aws secretsmanager create-secret --name /reparto/sms-gateway-api-key --secret-string "demo_reparto_12345"
+aws secretsmanager get-secret-value --secret-id /reparto/sms-gateway-api-key --query SecretString --output text
 ```
 
 > **Trampa común:** cambiar el secreto dentro de `.env` o borrarlo con `git rm` sin rotar la credencial filtrada deja la llave válida en el historial y en los logs de CI. Siempre rota la credencial primero y muévela a Secrets Manager.
@@ -71,7 +71,7 @@ flowchart TD
 
 #### Conceptos clave
 - **Envelope encryption (KMS):** cifrar datos pesados con una clave efímera local y proteger únicamente esa clave de datos bajo una clave KMS maestra.
-- **KMS Alias:** puntero legible (`alias/rutaflow-backup`) que permite rotar o cambiar la clave subyacente sin modificar scripts ni código.
+- **KMS Alias:** puntero legible (`alias/reparto-backup`) que permite rotar o cambiar la clave subyacente sin modificar scripts ni código.
 
 </details>
 
@@ -87,10 +87,10 @@ aws kms decrypt --ciphertext-blob fileb://secreto.enc --query Plaintext --output
 ```
 
 ```bash
-aws kms create-key --description "Clave de respaldo RutaFlow" --query KeyMetadata.KeyId --output text
-aws kms create-alias --alias-name alias/rutaflow-backup --target-key-id "$(aws kms list-keys --query 'Keys[-1].KeyId' --output text)"
-echo "demo_rutaflow_12345" > respaldo-secreto.txt
-aws kms encrypt --key-id alias/rutaflow-backup --plaintext fileb://respaldo-secreto.txt --query CiphertextBlob --output text | base64 -d > respaldo-secreto.enc
+aws kms create-key --description "Clave de respaldo Reparto" --query KeyMetadata.KeyId --output text
+aws kms create-alias --alias-name alias/reparto-backup --target-key-id "$(aws kms list-keys --query 'Keys[-1].KeyId' --output text)"
+echo "demo_reparto_12345" > respaldo-secreto.txt
+aws kms encrypt --key-id alias/reparto-backup --plaintext fileb://respaldo-secreto.txt --query CiphertextBlob --output text | base64 -d > respaldo-secreto.enc
 aws kms decrypt --ciphertext-blob fileb://respaldo-secreto.enc --query Plaintext --output text | base64 -d
 ```
 
@@ -109,7 +109,7 @@ En envelope encryption, ¿qué tamaño máximo aproximado cifra directamente `aw
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás separar, para RutaFlow, qué configuraciones van en SSM Parameter Store y qué secretos van en Secrets Manager, y comprobar con `simulate-principal-policy` por qué un rol sin permiso específico no puede leer ninguno de los dos. Prerrequisitos: Temas 1-2 de este módulo.
+Al finalizar este tema podrás separar, para Reparto, qué configuraciones van en SSM Parameter Store y qué secretos van en Secrets Manager, y comprobar con `simulate-principal-policy` por qué un rol sin permiso específico no puede leer ninguno de los dos. Prerrequisitos: Temas 1-2 de este módulo.
 
 **Problema real:** el equipo guarda URLs de entorno, timeouts y claves sensibles mezclados en un solo gestor sin rotación ni mínimo privilegio, disparando costos de Secrets Manager y bloqueando despliegues ante cambios de configuración simple.
 
@@ -142,20 +142,20 @@ Si rotar manualmente es aceptable y el dato no es sensible, usa Parameter Store 
 
 ```bash
 # Parámetro de configuración general en SSM Parameter Store
-aws ssm put-parameter --name /rutaflow/sms-gateway-url --value "https://sms-provider.example.com/v1" --type String
-aws ssm get-parameter --name /rutaflow/sms-gateway-url --query Parameter.Value --output text
+aws ssm put-parameter --name /reparto/sms-gateway-url --value "https://sms-provider.example.com/v1" --type String
+aws ssm get-parameter --name /reparto/sms-gateway-url --query Parameter.Value --output text
 
-# Simular política mínima: solo permitir lectura del parámetro /rutaflow/*
+# Simular política mínima: solo permitir lectura del parámetro /reparto/*
 aws iam simulate-principal-policy \
-  --policy-source-arn arn:aws:iam::000000000000:role/rutaflow-api-role \
+  --policy-source-arn arn:aws:iam::000000000000:role/reparto-api-role \
   --action-names ssm:GetParameter secretsmanager:GetSecretValue \
-  --resource-arns arn:aws:ssm:us-east-1:000000000000:parameter/rutaflow/sms-gateway-url
+  --resource-arns arn:aws:ssm:us-east-1:000000000000:parameter/reparto/sms-gateway-url
 ```
 
 **Trampa común:** olvidar añadir la cláusula `kms:Decrypt` cuando el rol solo lee `SecureString` cifrado con CMK o cuando un secreto de Secrets Manager utiliza una llave personalizada.
 
 #### Ejercicio verificable 3
-Crea un parámetro no sensible (`/rutaflow/timeout-ms = 2500`) en SSM Parameter Store y un secreto cifrado (`/rutaflow/webhook-signing-key`) en Secrets Manager; verifica que ambos comandos de lectura devuelven el valor esperado y explica qué permisos IAM requiere el rol de ejecución.
+Crea un parámetro no sensible (`/reparto/timeout-ms = 2500`) en SSM Parameter Store y un secreto cifrado (`/reparto/webhook-signing-key`) en Secrets Manager; verifica que ambos comandos de lectura devuelven el valor esperado y explica qué permisos IAM requiere el rol de ejecución.
 
 **Respuesta esperada:** ssm:GetParameter, secretsmanager:GetSecretValue y kms:Decrypt
 

@@ -11,7 +11,7 @@ La plantilla v1/v2 falló en tres cosas que el usuario señaló:
 | Mucho ruido visual | Capas desplegables, marcadores «►», etiquetas de bloque, fichas de 5 puntos, 5 colores de recuadro, chips, números «§» |
 | Explicación poco profesional | Fragmentada en fichas y casillas («Dónde se rompe la comparación»); la teoría quedaba en 80–250 palabras |
 | Ejemplos muy básicos | Un ejemplo de juguete por concepto, sin validación, pruebas ni condiciones reales |
-| Dependencia de RutaFlow | Los cursos dependían de un proyecto externo que no se va a usar |
+| Dependencia de Reparto | Los cursos dependían de un proyecto externo que no se va a usar |
 
 ## Referencias
 
@@ -107,5 +107,5 @@ Cada sección sigue el mismo ciclo, que el diseño hace visible:
 2. Ajustar el lector de la app: quitar capas y marcadores, estilos nuevos de listados y recuadros.
 3. Reescribir una sección real en la app y revisarla en local antes de migrar nada más.
 4. Actualizar `PLANTILLA_CURSO.md`, `INSTRUCCIONES_AGENTE.md` y el validador a la v3.
-5. Quitar RutaFlow de todos los cursos (menciones, ejemplos y enlaces).
+5. Quitar Reparto de todos los cursos (menciones, ejemplos y enlaces).
 6. Migrar por prioridad: Java, Spring Boot, Microservicios, Flutter, iOS, Angular, Fundamentos y el resto.

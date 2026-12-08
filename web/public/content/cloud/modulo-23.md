@@ -8,9 +8,9 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: catalogar en AWS Glue Data Catalog, sin copiar ni mover los objetos de S3, los archivos de ubicación histórica que Firehose (Módulo 16) deposita en `rutaflow-ubicaciones-historico`, y consultarlos directamente con SQL desde Amazon Athena. Prerrequisitos: Módulo 16 completo.
+Al finalizar este tema podrás: catalogar en AWS Glue Data Catalog, sin copiar ni mover los objetos de S3, los archivos de ubicación histórica que Firehose (Módulo 16) deposita en `reparto-ubicaciones-historico`, y consultarlos directamente con SQL desde Amazon Athena. Prerrequisitos: Módulo 16 completo.
 
-**Problema real:** Un equipo acumula meses de eventos GPS JSON en S3 (`rutaflow-ubicaciones-historico`) y, cada vez que negocio pide un reporte de kilómetros o zonas con demoras, intenta levantar un proceso ETL para cargar terabytes en PostgreSQL o descargar archivos localmente con scripts Python. Eso duplica almacenamiento, exige mantener bases de datos costosas encendidas 24/7 y retrasa cualquier consulta ad-hoc. Con un Data Lake en S3 + Glue Catalog + Athena (análogo a BigQuery sobre GCS o Azure Synapse Serverless), consultas directamente sobre los archivos en S3 pagando únicamente por consulta ejecutada.
+**Problema real:** Un equipo acumula meses de eventos GPS JSON en S3 (`reparto-ubicaciones-historico`) y, cada vez que negocio pide un reporte de kilómetros o zonas con demoras, intenta levantar un proceso ETL para cargar terabytes en PostgreSQL o descargar archivos localmente con scripts Python. Eso duplica almacenamiento, exige mantener bases de datos costosas encendidas 24/7 y retrasa cualquier consulta ad-hoc. Con un Data Lake en S3 + Glue Catalog + Athena (análogo a BigQuery sobre GCS o Azure Synapse Serverless), consultas directamente sobre los archivos en S3 pagando únicamente por consulta ejecutada.
 
 **Modelo mental:** La arquitectura separa **almacenamiento**, **metadatos** y **cómputo**: (1) **S3** guarda los archivos crudos baratos e inmutables; (2) **Glue Catalog** funciona como un diccionario externo ("schema-on-read") que registra nombre de base de datos, tabla, columnas, formato (`SerDe` / `InputFormat`) y la ruta `s3://...` donde viven los ficheros; y (3) **Athena** es un motor SQL serverless (basado en Presto/Trino) que lee esa definición del Glue Catalog al momento de consultar y devuelve resultados en S3 sin haber movido los datos de origen.
 
@@ -37,7 +37,7 @@ flowchart BT
 
 #### Implementación paso a paso
 
-> **Trampa común:** Apuntar el campo `Location` de una tabla Glue a un archivo individual (`s3://bucket/datos/archivo.json`) en vez de a un **prefijo/carpeta** (`s3://rutaflow-ubicaciones-historico/`): Athena/Hive espera un directorio S3 y falla o lee cero filas si apuntas a un objeto único. También es un error habitual olvidar configurar el `SerDe` correcto (por ejemplo `org.openx.data.jsonserde.JsonSerDe` para líneas JSON) o poner la carpeta `resultados/` de salida de Athena dentro del mismo prefijo escaneado por la tabla, provocando que Athena lea sus propios CSV de resultados como si fueran datos nuevos.
+> **Trampa común:** Apuntar el campo `Location` de una tabla Glue a un archivo individual (`s3://bucket/datos/archivo.json`) en vez de a un **prefijo/carpeta** (`s3://reparto-ubicaciones-historico/`): Athena/Hive espera un directorio S3 y falla o lee cero filas si apuntas a un objeto único. También es un error habitual olvidar configurar el `SerDe` correcto (por ejemplo `org.openx.data.jsonserde.JsonSerDe` para líneas JSON) o poner la carpeta `resultados/` de salida de Athena dentro del mismo prefijo escaneado por la tabla, provocando que Athena lea sus propios CSV de resultados como si fueran datos nuevos.
 
 ```bash
 aws glue create-database --database-input '{"Name":"tienda"}'
@@ -45,23 +45,23 @@ aws glue create-table --database-name tienda --table-input '{"Name":"pedidos","S
 ```
 
 ```bash
-aws glue create-database --database-input '{"Name":"rutaflow_analytics"}'
-aws glue create-table --database-name rutaflow_analytics --table-input '{
+aws glue create-database --database-input '{"Name":"reparto_analytics"}'
+aws glue create-table --database-name reparto_analytics --table-input '{
   "Name":"ubicaciones",
   "StorageDescriptor":{
     "Columns":[{"Name":"conductorId","Type":"string"},{"Name":"lat","Type":"double"},{"Name":"lon","Type":"double"}],
-    "Location":"s3://rutaflow-ubicaciones-historico/",
+    "Location":"s3://reparto-ubicaciones-historico/",
     "InputFormat":"org.apache.hadoop.mapred.TextInputFormat"
   }
 }'
-aws athena start-query-execution --query-string "SELECT conductorId, lat, lon FROM rutaflow_analytics.ubicaciones LIMIT 5" \
-  --result-configuration OutputLocation=s3://rutaflow-ubicaciones-historico/resultados/
+aws athena start-query-execution --query-string "SELECT conductorId, lat, lon FROM reparto_analytics.ubicaciones LIMIT 5" \
+  --result-configuration OutputLocation=s3://reparto-ubicaciones-historico/resultados/
 ```
 
 #### Ejercicio verificable 1
-Crea la base de datos `rutaflow_analytics` y la tabla `ubicaciones` en Glue Catalog (asegurando que la ruta de `OutputLocation` de Athena apunte a un prefijo separado, p. ej. `s3://rutaflow-athena-resultados/` o fuera del prefijo de datos), ejecuta `SELECT conductorId, lat, lon FROM rutaflow_analytics.ubicaciones LIMIT 5` y consulta el estado de la ejecución con `aws athena get-query-execution`.
+Crea la base de datos `reparto_analytics` y la tabla `ubicaciones` en Glue Catalog (asegurando que la ruta de `OutputLocation` de Athena apunte a un prefijo separado, p. ej. `s3://reparto-athena-resultados/` o fuera del prefijo de datos), ejecuta `SELECT conductorId, lat, lon FROM reparto_analytics.ubicaciones LIMIT 5` y consulta el estado de la ejecución con `aws athena get-query-execution`.
 
-**Respuesta esperada:** `aws glue get-table --database-name rutaflow_analytics --name ubicaciones` devuelve las columnas `conductorId`, `lat` y `lon` apuntando a `s3://rutaflow-ubicaciones-historico/`, y `aws athena start-query-execution` retorna un `QueryExecutionId` cuyo estado en `get-query-execution` alcanza `SUCCEEDED` sin mover los archivos originales en S3.
+**Respuesta esperada:** `aws glue get-table --database-name reparto_analytics --name ubicaciones` devuelve las columnas `conductorId`, `lat` y `lon` apuntando a `s3://reparto-ubicaciones-historico/`, y `aws athena start-query-execution` retorna un `QueryExecutionId` cuyo estado en `get-query-execution` alcanza `SUCCEEDED` sin mover los archivos originales en S3.
 
 </details>
 
@@ -71,7 +71,7 @@ Crea la base de datos `rutaflow_analytics` y la tabla `ubicaciones` en Glue Cata
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: automatizar el descubrimiento del esquema real de `rutaflow-ubicaciones-historico` mediante un **AWS Glue Crawler** (incluyendo espera asíncrona de su ejecución) y consultar la tabla autogenerada desde Athena sin declarar manualmente columnas ni `SerDe`. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: automatizar el descubrimiento del esquema real de `reparto-ubicaciones-historico` mediante un **AWS Glue Crawler** (incluyendo espera asíncrona de su ejecución) y consultar la tabla autogenerada desde Athena sin declarar manualmente columnas ni `SerDe`. Prerrequisitos: Tema 1 de este módulo.
 
 **Problema real:** Un Data Lake recibe decenas de datasets nuevos cada semana con decenas de columnas anidadas y formatos mixtos (JSON, CSV, Parquet) que evolucionan con el tiempo. Declarar y mantener a mano cada `create-table` en JSON es lento, propenso a errores de tipos (`int` vs `bigint`, nombres de columna mal escritos) y se rompe en cuanto los productores añaden un campo nuevo al evento GPS.
 
@@ -80,7 +80,7 @@ Al finalizar este tema podrás: automatizar el descubrimiento del esquema real d
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    S3["rutaflow-ubicaciones-historico (S3)"] --> CR["Glue Crawler
+    S3["reparto-ubicaciones-historico (S3)"] --> CR["Glue Crawler
 (infiere esquema real)"]
     CR --> GC["Glue Catalog
 (tabla ubicaciones_historico)"]
@@ -88,7 +88,7 @@ flowchart LR
 (consulta SQL)"]
 ```
 
-1. **Descubrimiento automático con Glue Crawler:** El crawler inspecciona los archivos depositados en el bucket `rutaflow-ubicaciones-historico`, detecta el formato e infiere automáticamente los nombres y tipos de columnas sin redactar DDL a mano.
+1. **Descubrimiento automático con Glue Crawler:** El crawler inspecciona los archivos depositados en el bucket `reparto-ubicaciones-historico`, detecta el formato e infiere automáticamente los nombres y tipos de columnas sin redactar DDL a mano.
 2. **Registro en el catálogo:** Con el esquema inferido, el crawler crea o actualiza la tabla `ubicaciones_historico` dentro de Glue Catalog apuntando a las rutas exactas en S3.
 3. **Explotación inmediata en Athena:** En cuanto la tabla queda registrada, cualquier analista o servicio puede consultar `SELECT ... FROM ubicaciones_historico` en Athena sobre los datos recién llegados.
 
@@ -125,18 +125,18 @@ aws athena start-query-execution --query-string "SELECT ... FROM tienda.pedidos 
 
 ```bash
 aws glue create-crawler --name crawler-ubicaciones --role arn:aws:iam::000000000000:role/glue-crawler-role \
-  --targets '{"S3Targets":[{"Path":"s3://rutaflow-ubicaciones-historico/"}]}' --database-name rutaflow_analytics
+  --targets '{"S3Targets":[{"Path":"s3://reparto-ubicaciones-historico/"}]}' --database-name reparto_analytics
 aws glue start-crawler --name crawler-ubicaciones
 # El crawler es asíncrono: espera a que vuelva a READY antes de leer la tabla.
 sleep 5
 until [ "$(aws glue get-crawler --name crawler-ubicaciones --query 'Crawler.State' --output text)" = "READY" ]; do
   echo "crawler en curso…"; sleep 5
 done
-aws glue get-table --database-name rutaflow_analytics --name ubicaciones_historico --query 'Table.StorageDescriptor.Columns'
+aws glue get-table --database-name reparto_analytics --name ubicaciones_historico --query 'Table.StorageDescriptor.Columns'
 ```
 
 #### Ejercicio verificable 2
-Crea y ejecuta `crawler-ubicaciones` apuntando a `s3://rutaflow-ubicaciones-historico/` (asegurándote de que no haya subcarpetas de resultados mezcladas dentro del mismo path o usando exclusiones), espera con el bucle `until` hasta que su estado sea `READY`, inspecciona las columnas inferidas y ejecuta una consulta `SELECT COUNT(*)` en Athena sobre la tabla generada.
+Crea y ejecuta `crawler-ubicaciones` apuntando a `s3://reparto-ubicaciones-historico/` (asegurándote de que no haya subcarpetas de resultados mezcladas dentro del mismo path o usando exclusiones), espera con el bucle `until` hasta que su estado sea `READY`, inspecciona las columnas inferidas y ejecuta una consulta `SELECT COUNT(*)` en Athena sobre la tabla generada.
 
 **Respuesta esperada:** `aws glue get-crawler --name crawler-ubicaciones --query 'Crawler.State'` transiciona de `RUNNING`/`STOPPING` a `READY`, `aws glue get-table` lista automáticamente las columnas detectadas (`conductorId`, `lat`, `lon` o equivalentes del archivo en S3) y la consulta `SELECT COUNT(*)` en Athena finaliza en `SUCCEEDED`.
 
@@ -148,9 +148,9 @@ Crea y ejecuta `crawler-ubicaciones` apuntando a `s3://rutaflow-ubicaciones-hist
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: medir, con bytes escaneados reales (`DataScannedInBytes`), cuánto cuesta y tarda de más consultar `rutaflow-ubicaciones-historico` en formato texto sin particionar frente a usar almacenamiento columnar (**Apache Parquet**) y particionamiento por fecha (**partition pruning**). Prerrequisitos: Tema 2 de este módulo.
+Al finalizar este tema podrás: medir, con bytes escaneados reales (`DataScannedInBytes`), cuánto cuesta y tarda de más consultar `reparto-ubicaciones-historico` en formato texto sin particionar frente a usar almacenamiento columnar (**Apache Parquet**) y particionamiento por fecha (**partition pruning**). Prerrequisitos: Tema 2 de este módulo.
 
-**Problema real:** Un dashboard ejecuta cada 5 minutos `SELECT conductorId FROM rutaflow_analytics.ubicaciones WHERE anio=2026 AND mes=10 AND dia=5` sobre 10 TB de históricos acumulados en JSON/CSV dentro de un único prefijo plano en S3. Como Athena cobra \$5 por TB escaneado y no hay particiones ni formato columnar, cada consulta lee los 10 TB completos (todas las fechas y todas las columnas, incluida telemetría pesada que ni siquiera está en el `SELECT`), generando miles de dólares mensuales por una consulta que en realidad necesitaba solo unos pocos megabytes de un solo día.
+**Problema real:** Un dashboard ejecuta cada 5 minutos `SELECT conductorId FROM reparto_analytics.ubicaciones WHERE anio=2026 AND mes=10 AND dia=5` sobre 10 TB de históricos acumulados en JSON/CSV dentro de un único prefijo plano en S3. Como Athena cobra \$5 por TB escaneado y no hay particiones ni formato columnar, cada consulta lee los 10 TB completos (todas las fechas y todas las columnas, incluida telemetría pesada que ni siquiera está en el `SELECT`), generando miles de dólares mensuales por una consulta que en realidad necesitaba solo unos pocos megabytes de un solo día.
 
 **Modelo mental:** Optimizar costos y latencia en Athena ataca dos dimensiones distintas del volumen leído en S3: (1) **Partition Pruning** (poda de particiones) organiza los archivos en carpetas estilo Hive (`anio=2026/mes=10/dia=05/`), permitiendo que Athena descarte directorios enteros antes de abrir ningún archivo cuando el `WHERE` filtra por esa clave; y (2) **Apache Parquet** almacena datos por *columnas* en lugar de por filas y aplica compresión/estadísticas min-max por bloque: si solo haces `SELECT conductorId`, Athena lee únicamente los bytes de esa columna e ignora `lat`, `lon` y demás campos, reduciendo el escaneo entre un 80 % y un 98 %.
 
@@ -187,8 +187,8 @@ mkdir ejemplo && cd ejemplo && floci start
 ```
 
 ```bash
-aws athena start-query-execution --query-string "SELECT conductorId FROM rutaflow_analytics.ubicaciones WHERE anio=2026 AND mes=10 AND dia=5" \
-  --result-configuration OutputLocation=s3://rutaflow-ubicaciones-historico/resultados/
+aws athena start-query-execution --query-string "SELECT conductorId FROM reparto_analytics.ubicaciones WHERE anio=2026 AND mes=10 AND dia=5" \
+  --result-configuration OutputLocation=s3://reparto-ubicaciones-historico/resultados/
 aws athena get-query-execution --query-execution-id <id-de-la-ejecucion-anterior> --query 'QueryExecution.Statistics.DataScannedInBytes'
 ```
 

@@ -185,11 +185,11 @@ npm init -y
 npm pkg set type=module
 floci start
 eval $(floci env)
-aws s3 mb s3://rutaflow-labs
+aws s3 mb s3://reparto-labs
 printf '{"envio":"RF-1","estado":"confirmado"}
 ' > datos/RF-1.json
-aws s3 cp datos/RF-1.json s3://rutaflow-labs/envios/RF-1.json
-aws s3 ls s3://rutaflow-labs/envios/
+aws s3 cp datos/RF-1.json s3://reparto-labs/envios/RF-1.json
+aws s3 ls s3://reparto-labs/envios/
 ```
 
 ```javascript
@@ -220,11 +220,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { explicarErrorS3 } from '../src/diagnostico.mjs';
 
-const contexto = { endpoint: 'http://localhost:4566', bucket: 'rutaflow-labs', key: 'envios/RF-1.json' };
+const contexto = { endpoint: 'http://localhost:4566', bucket: 'reparto-labs', key: 'envios/RF-1.json' };
 
 test('un bucket inexistente se explica con su nombre', () => {
   const salida = explicarErrorS3({ name: 'NoSuchBucket' }, contexto);
-  assert.match(salida.detalle, /rutaflow-labs/);
+  assert.match(salida.detalle, /reparto-labs/);
 });
 
 test('una firma incorrecta no se confunde con permisos', () => {
@@ -246,19 +246,19 @@ test('un error desconocido conserva el mensaje original', () => {
 
 ```bash
 aws s3api put-object \
-  --bucket rutaflow-labs \
+  --bucket reparto-labs \
   --key envios/RF-1.json \
   --body datos/RF-1.json \
   --metadata origen=laboratorio,tema=s3
 aws s3api head-object \
-  --bucket rutaflow-labs \
+  --bucket reparto-labs \
   --key envios/RF-1.json \
   --query 'Metadata'
 node --test
 ```
 
 #### Ejercicio verificable 2
-Sube `datos/RF-1.json` con `--metadata origen=laboratorio,tema=s3`, ejecuta `aws s3api head-object --bucket rutaflow-labs --key envios/RF-1.json --query 'Metadata'` y corre `node --test` para validar los cuatro casos de `explicarErrorS3`.
+Sube `datos/RF-1.json` con `--metadata origen=laboratorio,tema=s3`, ejecuta `aws s3api head-object --bucket reparto-labs --key envios/RF-1.json --query 'Metadata'` y corre `node --test` para validar los cuatro casos de `explicarErrorS3`.
 
 **Respuesta esperada:** `head-object` devuelve `{"origen": "laboratorio", "tema": "s3"}` y `node --test` reporta los 4 tests en estado `pass` clasificando correctamente `NoSuchBucket`, `SignatureDoesNotMatch`, `ECONNREFUSED` y errores desconocidos.
 
@@ -480,11 +480,11 @@ provider "aws" {
 }
 
 resource "aws_s3_bucket" "evidencias" {
-  bucket = "rutaflow-evidencias-tf"
+  bucket = "reparto-evidencias-tf"
 }
 
 resource "aws_sqs_queue" "eventos" {
-  name = "rutaflow-eventos"
+  name = "reparto-eventos"
 }
 
 output "cola_url" {

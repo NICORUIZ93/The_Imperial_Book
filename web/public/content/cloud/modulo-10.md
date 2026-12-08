@@ -11,13 +11,13 @@
 
 Al finalizar este tema podrás:
 
-- Desplegar la función `confirmar-entrega` del proyecto integrador RutaFlow empaquetada correctamente en formato ZIP.
+- Desplegar la función `confirmar-entrega` del proyecto integrador Reparto empaquetada correctamente en formato ZIP.
 - Medir con `time` la diferencia real entre una primera invocación (cold start) y las invocaciones subsecuentes (warm start).
 - Evaluar cuándo serverless con Lambda es ventajoso frente a servidores dedicados y cuándo conviene elegir runtimes compilados o concurrencia aprovisionada.
 
 *Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).*
 
-**Problema real:** Un equipo de RutaFlow evalúa mover `api-rastreo` —un endpoint síncrono que los clientes consultan en vivo esperando respuestas menores a 100 ms— a Lambda en Node.js sin concurrencia aprovisionada. En horas valle, cada primera petición sufre un cold start de varios cientos de milisegundos, degradando la experiencia percibida.
+**Problema real:** Un equipo de Reparto evalúa mover `api-rastreo` —un endpoint síncrono que los clientes consultan en vivo esperando respuestas menores a 100 ms— a Lambda en Node.js sin concurrencia aprovisionada. En horas valle, cada primera petición sufre un cold start de varios cientos de milisegundos, degradando la experiencia percibida.
 
 **Modelo mental:** Serverless es como pedir un taxi bajo demanda en lugar de alquilar un coche las 24 horas: solo pagas por el tiempo exacto de viaje, pero el primer viaje después de un rato sin coches cerca tiene una pequeña espera de arranque (cold start) mientras llega el vehículo.
 
@@ -34,7 +34,7 @@ flowchart LR
 3. **Causa y efecto en arquitectura:** Elegir el runtime y el aprovisionamiento según la sensibilidad a la latencia evita pagar por capacidad ociosa donde no hace falta, sin sacrificar velocidad en rutas críticas.
 
 #### CUÁNDO NO USAR ESTO
-Escenario: RutaFlow considera cambiar confirmar-entrega de Node.js a Go para reducir cold start en una nueva función: "api-rastreo" que usuarios llaman directamente (esperan &lt;100ms).
+Escenario: Reparto considera cambiar confirmar-entrega de Node.js a Go para reducir cold start en una nueva función: "api-rastreo" que usuarios llaman directamente (esperan &lt;100ms).
 
 #### Conceptos clave
 - **Serverless (FaaS):** Modelo de ejecución donde el proveedor aprovisiona, escala y cobra el cómputo únicamente durante la ejecución de cada función, sin capacidad reservada 24/7.
@@ -293,7 +293,7 @@ Tu código (handler + dependencias)
 ```
 
 ```bash
-# Primero, crea el handler que SÍ ESCRIBE EN DYNAMODB (como RutaFlow real)
+# Primero, crea el handler que SÍ ESCRIBE EN DYNAMODB (como Reparto real)
 ```
 
 Crea el archivo `index.js`:
@@ -786,14 +786,14 @@ aws lambda update-function-configuration --function-name validar-envio \
 
 #### Desafío integrado — Índice GSI y Lambda de consulta por estado
 
-Implementa un índice secundario global (`EstadoRutaFlow`, PK `estado`, SK `timestamp`) sobre `Envios` para reemplazar `Scan` por `Query` acotado:
+Implementa un índice secundario global (`EstadoReparto`, PK `estado`, SK `timestamp`) sobre `Envios` para reemplazar `Scan` por `Query` acotado:
 
 1. **El problema:** consultar envíos `"en_ruta"` con `Scan` degrada el p95 cuando la tabla crece.
-2. **Tu tarea:** agrega el GSI `EstadoRutaFlow` y haz que `obtener-envios-en-ruta` consulte con `KeyConditionExpression: "estado = :e"` y límite configurable (`Limit: 100`).
+2. **Tu tarea:** agrega el GSI `EstadoReparto` y haz que `obtener-envios-en-ruta` consulte con `KeyConditionExpression: "estado = :e"` y límite configurable (`Limit: 100`).
 3. **Solución esperada y por qué importa:**
 
 ```text
-GSI: "EstadoRutaFlow"
+GSI: "EstadoReparto"
   HASH: estado (ej. "en_ruta")
   RANGE: timestamp (ISO 8601)
 

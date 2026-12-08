@@ -39,7 +39,7 @@ Al finalizar este tema podrás: diferenciar APIs REST, HTTP y WebSocket en API G
 ```
 
 ```bash
-API_ID=$(aws apigateway create-rest-api --name "API RutaFlow" --query id --output text)
+API_ID=$(aws apigateway create-rest-api --name "API Reparto" --query id --output text)
 ROOT_ID=$(aws apigateway get-resources --rest-api-id "$API_ID" --query 'items[0].id' --output text)
 echo "API_ID=$API_ID ROOT_ID=$ROOT_ID"
 ```
@@ -47,7 +47,7 @@ echo "API_ID=$API_ID ROOT_ID=$ROOT_ID"
 #### Ejercicio verificable 1
 Lista las APIs REST registradas con `aws apigateway get-rest-apis --query "items[?id=='$API_ID'].{id:id,name:name}"` para confirmar el `API_ID` y el `ROOT_ID` obtenidos.
 
-**Respuesta esperada:** La CLI devuelve un JSON con el `id` coincidente con `$API_ID` y `"name": "API RutaFlow"`, y `ROOT_ID` corresponde al recurso raíz `/`.
+**Respuesta esperada:** La CLI devuelve un JSON con el `id` coincidente con `$API_ID` y `"name": "API Reparto"`, y `ROOT_ID` corresponde al recurso raíz `/`.
 
 </details>
 
@@ -323,7 +323,7 @@ Ejecuta `aws apigateway get-stage --rest-api-id "$API_ID" --stage-name dev` para
 Expón la función Lambda tras un API Gateway HTTP API, crea la ruta `POST /entregas` y verifica los códigos `201` y `400` con `curl`:
 
 ```bash
-API_ID=$(aws apigatewayv2 create-api --name rutaflow-http --protocol-type HTTP \
+API_ID=$(aws apigatewayv2 create-api --name reparto-http --protocol-type HTTP \
   --target arn:aws:lambda:us-east-1:000000000000:function:validar-envio \
   --query 'ApiId' --output text)
 aws apigatewayv2 get-apis --query "Items[?ApiId=='$API_ID'].ApiEndpoint" --output text

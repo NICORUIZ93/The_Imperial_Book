@@ -11,7 +11,7 @@
 
 Al finalizar este tema podrás:
 
-- Invocar `aws bedrock-runtime invoke-model` para generar el borrador de un SMS de confirmación de entrega en RutaFlow.
+- Invocar `aws bedrock-runtime invoke-model` para generar el borrador de un SMS de confirmación de entrega en Reparto.
 - Verificar empíricamente mediante `diff` que el emulador local devuelve respuestas stub deterministas ante la misma entrada.
 - Distinguir qué aspectos del contrato de Bedrock Runtime se validan en local frente al comportamiento no determinista de un LLM en AWS real.
 
@@ -74,11 +74,11 @@ Al finalizar este tema podrás:
 
 - Subir documentos escaneados a S3 e invocar `aws textract analyze-document` con `--feature-types FORMS` y `TABLES` para extraer pares clave-valor y tablas de facturas.
 - Iniciar un trabajo asíncrono de transcripción de audio con `aws transcribe start-transcription-job` sobre reportes de voz almacenados en S3.
-- Elegir entre Textract y Transcribe según el tipo de entrada no estructurada (imagen/PDF vs. audio hablado) en los flujos de RutaFlow.
+- Elegir entre Textract y Transcribe según el tipo de entrada no estructurada (imagen/PDF vs. audio hablado) en los flujos de Reparto.
 
 *Prerrequisitos: Módulo 13 completo.*
 
-**Problema real:** Los operadores de RutaFlow reciben cientos de facturas escaneadas de transportistas externos y notas de voz de conductores reportando incidencias en ruta. Capturar manualmente cliente, monto y motivo de retraso genera errores de transcripción, retrasos de días en la facturación y datos imposibles de buscar en bases relacionales.
+**Problema real:** Los operadores de Reparto reciben cientos de facturas escaneadas de transportistas externos y notas de voz de conductores reportando incidencias en ruta. Capturar manualmente cliente, monto y motivo de retraso genera errores de transcripción, retrasos de días en la facturación y datos imposibles de buscar en bases relacionales.
 
 **Modelo mental:** Textract y Transcribe son traductores especializados de entrada no estructurada a JSON procesable: Textract lee documentos visuales preservando su estructura (campos de formulario y celdas de tabla), mientras Transcribe convierte audio hablado en texto indexable mediante trabajos asíncronos respaldados por S3.
 
@@ -145,7 +145,7 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Temas 1-2 de este módulo.*
 
-**Problema real:** Un equipo aprueba una nueva plantilla de prompt para los SMS de RutaFlow porque todas sus pruebas unitarias contra el stub local pasaron en verde. Al desplegar en producción con Bedrock real, el modelo devuelve respuestas de 400 caracteres que se cortan en el proveedor de SMS y mencionan campos internos porque nadie evaluó la calidad real del prompt.
+**Problema real:** Un equipo aprueba una nueva plantilla de prompt para los SMS de Reparto porque todas sus pruebas unitarias contra el stub local pasaron en verde. Al desplegar en producción con Bedrock real, el modelo devuelve respuestas de 400 caracteres que se cortan en el proveedor de SMS y mencionan campos internos porque nadie evaluó la calidad real del prompt.
 
 **Modelo mental:** Probar un servicio de IA contra un stub local es como probar la instalación eléctrica de un horno con un voltímetro: confirmas que el enchufe, el cableado y los fusibles funcionan sin fallo, pero para saber si el pan sale bien horneado necesitas encender el horno real.
 
@@ -207,7 +207,7 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: `jq` 1.6 o superior. Crea `academia-labs/cloud/gobierno-ia`. En un proyecto real, la ficha viene del registro de modelos (SageMaker Model Registry, MLflow) y las métricas de la evaluación.*
 
-**Problema real:** Un modelo de estimación de tiempos de entrega de RutaFlow muestra un error promedio excelente de 6.2 minutos y pasa a producción. Dos semanas después, las quejas en zonas rurales se disparan porque allí el error medio es de 14.8 minutos, y además auditoría detecta una cédula real de un cliente incrustada como ejemplo dentro del `prompt_sistema`.
+**Problema real:** Un modelo de estimación de tiempos de entrega de Reparto muestra un error promedio excelente de 6.2 minutos y pasa a producción. Dos semanas después, las quejas en zonas rurales se disparan porque allí el error medio es de 14.8 minutos, y además auditoría detecta una cédula real de un cliente incrustada como ejemplo dentro del `prompt_sistema`.
 
 **Modelo mental:** Una puerta de gobierno de IA es un control de calidad automatizado en CI/CD: antes de promover una versión a producción, el pipeline exige tres sellos independientes —ficha completa, desempeño justo por subgrupo y ausencia de PII— y bloquea el despliegue si falla cualquiera de ellos.
 

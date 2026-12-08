@@ -51,12 +51,12 @@ web/public/visuals/**/*.delivery.json
 # pubspec.lock de paquetes Flutter (no se versiona)
 
 # Artefactos Maven de los laboratorios procedentes del material de referencia
-/examples/rutaflow-material/**/target/
-/examples/rutaflow-material/**/bin/
-/examples/rutaflow-material/**/obj/
+/examples/reparto-material/**/target/
+/examples/reparto-material/**/bin/
+/examples/reparto-material/**/obj/
 
 # Artefactos compilados de los laboratorios Java
-examples/rutaflow-material/clean-architecture/build/
+examples/reparto-material/clean-architecture/build/
 
 # Salida de compilación de ejemplos Java (Gradle/Javac)
 examples/**/bin/
@@ -74,5 +74,5 @@ examples/**/.sonar/
 manus-slides/
 
 # Artefactos pesados generados / huérfanos — se conservan en disco local pero no se versionan.
-# PDF de imágenes RutaFlow: no lo consume validate.sh, la app ni el contenido (huérfano).
-docs/imagenes-rutaflow/imagenes-tecnicas-rutaflow.pdf
+# PDF de imágenes Reparto: no lo consume validate.sh, la app ni el contenido (huérfano).
+docs/imagenes-reparto/imagenes-tecnicas-reparto.pdf

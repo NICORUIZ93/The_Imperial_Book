@@ -52,7 +52,7 @@ Crea el archivo `politica-minima.json`:
 ```
 
 ```bash
-POLICY_ARN=$(aws iam create-policy --policy-name RutaFlowMinimoPrivilegio --policy-document file://politica-minima.json --query Policy.Arn --output text)
+POLICY_ARN=$(aws iam create-policy --policy-name RepartoMinimoPrivilegio --policy-document file://politica-minima.json --query Policy.Arn --output text)
 aws iam simulate-custom-policy --policy-input-list file://politica-minima.json --action-names dynamodb:PutItem --resource-arns arn:aws:dynamodb:us-east-1:000000000000:table/ShipmentEvents
 ```
 
@@ -69,7 +69,7 @@ Simula con `aws iam simulate-custom-policy` la acción `dynamodb:DeleteItem` (y 
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: comprobar, mediante un error real provocado a propósito, qué parte de la seguridad de `ShipmentEvents` depende de AWS/Floci y qué parte depende exclusivamente de la configuración de RutaFlow. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: comprobar, mediante un error real provocado a propósito, qué parte de la seguridad de `ShipmentEvents` depende de AWS/Floci y qué parte depende exclusivamente de la configuración de Reparto. Prerrequisitos: Tema 1 de este módulo.
 
 **Problema real:** Muchos equipos asumen que "estar en AWS o en una base gestionada como DynamoDB" protege sus datos contra borrados accidentales o filtraciones. Sin embargo, si un desarrollador adjunta una política con `dynamodb:*` y un script o atacante ejecuta `DeleteTable`, el proveedor cumple la orden autorizada y no asume culpa por una política mal configurada.
 
@@ -166,15 +166,15 @@ Crea el archivo `trust-lambda.json`:
 ```
 
 ```bash
-ROLE_ARN=$(aws iam create-role --role-name RutaFlowConfirmarEntregaRole --assume-role-policy-document file://trust-lambda.json --query Role.Arn --output text)
-aws iam attach-role-policy --role-name RutaFlowConfirmarEntregaRole --policy-arn "$POLICY_ARN"
+ROLE_ARN=$(aws iam create-role --role-name RepartoConfirmarEntregaRole --assume-role-policy-document file://trust-lambda.json --query Role.Arn --output text)
+aws iam attach-role-policy --role-name RepartoConfirmarEntregaRole --policy-arn "$POLICY_ARN"
 aws lambda update-function-configuration --function-name confirmar-entrega --role "$ROLE_ARN"
 ```
 
 #### Ejercicio verificable 3
-Inspecciona el rol recién creado con `aws iam get-role --role-name RutaFlowConfirmarEntregaRole` y lista sus políticas adjuntas con `aws iam list-attached-role-policies --role-name RutaFlowConfirmarEntregaRole` para comprobar que el trust policy y la política mínima quedaron vinculados correctamente.
+Inspecciona el rol recién creado con `aws iam get-role --role-name RepartoConfirmarEntregaRole` y lista sus políticas adjuntas con `aws iam list-attached-role-policies --role-name RepartoConfirmarEntregaRole` para comprobar que el trust policy y la política mínima quedaron vinculados correctamente.
 
-**Respuesta esperada:** `get-role` devuelve `AssumeRolePolicyDocument` con `"Service": "lambda.amazonaws.com"` y `"Action": "sts:AssumeRole"`, mientras `list-attached-role-policies` lista exactamente `RutaFlowMinimoPrivilegio` en `AttachedPolicies`.
+**Respuesta esperada:** `get-role` devuelve `AssumeRolePolicyDocument` con `"Service": "lambda.amazonaws.com"` y `"Action": "sts:AssumeRole"`, mientras `list-attached-role-policies` lista exactamente `RepartoMinimoPrivilegio` en `AttachedPolicies`.
 
 </details>
 

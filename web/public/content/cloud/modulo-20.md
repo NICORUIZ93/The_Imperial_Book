@@ -8,7 +8,7 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: transmitir la ubicación GPS real de un conductor de RutaFlow por un stream de Kinesis para que múltiples consumidores independientes la lean a su propio ritmo, distinguiendo cuándo usar un stream frente a una cola SQS. Prerrequisitos: Módulo 4 completo.
+Al finalizar este tema podrás: transmitir la ubicación GPS real de un conductor de Reparto por un stream de Kinesis para que múltiples consumidores independientes la lean a su propio ritmo, distinguiendo cuándo usar un stream frente a una cola SQS. Prerrequisitos: Módulo 4 completo.
 
 **Problema real:** Un sistema de rastreo GPS envía las coordenadas de 2,000 conductores por una cola SQS. En cuanto el servicio del mapa en vivo lee y borra un mensaje, el evento desaparece: cuando el equipo de analítica o el detector de desvíos intenta consumir esas mismas coordenadas, ya no existen; y si un consumidor cae 10 minutos, no puede rebobinar ni recuperar las lecturas recientes. Con un stream (AWS Kinesis Data Streams, Apache Kafka o Google Cloud Pub/Sub con retención), cada evento permanece durante el periodo de retención para ser leído por múltiples aplicaciones de forma independiente y en orden por clave de partición.
 
@@ -48,15 +48,15 @@ aws kinesis put-record --stream-name mi-stream --partition-key user-001 --data $
 ```
 
 ```bash
-aws kinesis create-stream --stream-name rutaflow-ubicacion-conductores --shard-count 1
-aws kinesis put-record --stream-name rutaflow-ubicacion-conductores --partition-key conductor-c891 --data $(echo -n '{"conductorId":"c-891","lat":4.6097,"lon":-74.0817}' | base64)
-SHARD_ID=$(aws kinesis describe-stream --stream-name rutaflow-ubicacion-conductores --query 'StreamDescription.Shards[0].ShardId' --output text)
-ITERATOR=$(aws kinesis get-shard-iterator --stream-name rutaflow-ubicacion-conductores --shard-id "$SHARD_ID" --shard-iterator-type TRIM_HORIZON --query ShardIterator --output text)
+aws kinesis create-stream --stream-name reparto-ubicacion-conductores --shard-count 1
+aws kinesis put-record --stream-name reparto-ubicacion-conductores --partition-key conductor-c891 --data $(echo -n '{"conductorId":"c-891","lat":4.6097,"lon":-74.0817}' | base64)
+SHARD_ID=$(aws kinesis describe-stream --stream-name reparto-ubicacion-conductores --query 'StreamDescription.Shards[0].ShardId' --output text)
+ITERATOR=$(aws kinesis get-shard-iterator --stream-name reparto-ubicacion-conductores --shard-id "$SHARD_ID" --shard-iterator-type TRIM_HORIZON --query ShardIterator --output text)
 aws kinesis get-records --shard-iterator "$ITERATOR"
 ```
 
 #### Ejercicio verificable 1
-Publica dos registros en `rutaflow-ubicacion-conductores` usando dos `partition-key` distintas (`conductor-c891` y `conductor-c902`), obtén un nuevo `ShardIterator` con `--shard-iterator-type TRIM_HORIZON` y lee los registros dos veces seguidas (simulando dos consumidores independientes).
+Publica dos registros en `reparto-ubicacion-conductores` usando dos `partition-key` distintas (`conductor-c891` y `conductor-c902`), obtén un nuevo `ShardIterator` con `--shard-iterator-type TRIM_HORIZON` y lee los registros dos veces seguidas (simulando dos consumidores independientes).
 
 **Respuesta esperada:** Ambas lecturas desde `TRIM_HORIZON` devuelven los dos eventos intactos con su `SequenceNumber` y `PartitionKey` originales (decodificando `Data` desde Base64 se recuperan los JSON de ambos conductores), comprobando que leer de un stream no elimina los registros para el segundo consumidor.
 
@@ -112,7 +112,7 @@ aws kafka create-cluster --cluster-name mi-kafka --broker-node-group-info '{"Ins
 ```
 
 ```bash
-aws kafka create-cluster --cluster-name rutaflow-ubicacion-kafka \
+aws kafka create-cluster --cluster-name reparto-ubicacion-kafka \
   --broker-node-group-info '{"InstanceType":"kafka.m5.large","ClientSubnets":["subnet-local"]}' \
   --number-of-broker-nodes 1 --kafka-version "3.5.1"
 kafka-topics.sh --create --topic ubicacion-conductores --bootstrap-server localhost:9092
@@ -133,7 +133,7 @@ Crea el topic `ubicacion-conductores` con `--partitions 3`, produce 3 mensajes c
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: decidir qué parte del flujo de ubicaciones de RutaFlow necesita Kinesis Data Streams (procesamiento en tiempo real) y cuál se resuelve con Amazon Data Firehose (entrega serverless a S3/warehouse sin consumidores propios), comparando además con alternativas gestionadas como Google Cloud Managed Service for Apache Kafka y Pub/Sub. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: decidir qué parte del flujo de ubicaciones de Reparto necesita Kinesis Data Streams (procesamiento en tiempo real) y cuál se resuelve con Amazon Data Firehose (entrega serverless a S3/warehouse sin consumidores propios), comparando además con alternativas gestionadas como Google Cloud Managed Service for Apache Kafka y Pub/Sub. Prerrequisitos: Tema 1 de este módulo.
 
 **Problema real:** Un equipo mantiene un cluster ECS de trabajadores Python 24/7 leyendo Kinesis Data Streams únicamente para agrupar eventos JSON y volcarlos cada 5 minutos en un bucket S3 de histórico para analítica posterior. Pagan cómputo continuo, gestionan checkpoints en DynamoDB y sufren caídas cuando sube el volumen, cuando un delivery stream de Kinesis Data Firehose hace exactamente esa agrupación (buffering por tamaño/tiempo), compresión y escritura en S3 sin una sola línea de código consumidor ni servidores que administrar.
 
@@ -168,16 +168,16 @@ Si solo necesitas entregar los datos a un destino fijo (S3, un warehouse) sin pr
 **Trampa común:** Esperar visibilidad instantánea en S3 tras ejecutar `aws firehose put-record` y asumir que falló cuando el bucket aparece vacío a los 5 segundos: Firehose retiene los datos en memoria hasta alcanzar el umbral de buffer configurado (por defecto 5 MB o 300 segundos, mínimo 60 s en AWS real). Otra trampa frecuente es olvidar el rol IAM con permisos `s3:PutObject` y `s3:AbortMultipartUpload` sobre el bucket destino, haciendo que los registros queden atascados en el buffer y reintenten indefinidamente.
 
 ```bash
-aws s3 mb s3://rutaflow-ubicaciones-historico
+aws s3 mb s3://reparto-ubicaciones-historico
 aws firehose create-delivery-stream --delivery-stream-name ubicaciones-a-s3 \
-  --s3-destination-configuration RoleARN=arn:aws:iam::000000000000:role/firehose-role,BucketARN=arn:aws:s3:::rutaflow-ubicaciones-historico
+  --s3-destination-configuration RoleARN=arn:aws:iam::000000000000:role/firehose-role,BucketARN=arn:aws:s3:::reparto-ubicaciones-historico
 aws firehose put-record --delivery-stream-name ubicaciones-a-s3 --record Data=$(echo -n '{"conductorId":"c-891","lat":4.6097,"lon":-74.0817}' | base64)
 ```
 
 #### Ejercicio verificable 3
-Envía tres ubicaciones distintas mediante `aws firehose put-record` hacia `ubicaciones-a-s3` y verifica en `s3://rutaflow-ubicaciones-historico/` que los archivos depositados aparecen sin haber escrito ni ejecutado ningún script consumidor. Además, redacta qué parte de RutaFlow (alertas de desvío en < 2 s vs archivo histórico en S3) va a Data Streams y cuál a Firehose.
+Envía tres ubicaciones distintas mediante `aws firehose put-record` hacia `ubicaciones-a-s3` y verifica en `s3://reparto-ubicaciones-historico/` que los archivos depositados aparecen sin haber escrito ni ejecutado ningún script consumidor. Además, redacta qué parte de Reparto (alertas de desvío en < 2 s vs archivo histórico en S3) va a Data Streams y cuál a Firehose.
 
-**Respuesta esperada:** `aws firehose put-record` devuelve un `RecordId` por cada evento enviado y `aws s3 ls s3://rutaflow-ubicaciones-historico/ --recursive` lista los objetos entregados automáticamente en S3. En la decisión arquitectónica: **alertas de desvío en < 2 s** requieren **Kinesis Data Streams** (procesamiento continuo propio y baja latencia), mientras el **respaldo histórico en S3/Athena** encaja en **Firehose** sin servidores consumidores.
+**Respuesta esperada:** `aws firehose put-record` devuelve un `RecordId` por cada evento enviado y `aws s3 ls s3://reparto-ubicaciones-historico/ --recursive` lista los objetos entregados automáticamente en S3. En la decisión arquitectónica: **alertas de desvío en < 2 s** requieren **Kinesis Data Streams** (procesamiento continuo propio y baja latencia), mientras el **respaldo histórico en S3/Athena** encaja en **Firehose** sin servidores consumidores.
 
 </details>
 

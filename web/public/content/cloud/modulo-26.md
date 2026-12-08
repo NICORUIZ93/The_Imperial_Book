@@ -460,7 +460,7 @@ aws deploy create-deployment-group --application-name demo-app-ecs --deployment-
 ```bash
 LB_ARN=$(aws elbv2 describe-load-balancers --names demo-alb --query 'LoadBalancers[0].LoadBalancerArn' --output text)
 aws deploy create-deployment --application-name demo-app --deployment-group-name demo-grupo-ecs \
-  --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"TargetService\":{\"Type\":\"AWS::ECS::Service\",\"Properties\":{\"TaskDefinition\":\"arn:aws:ecs:us-east-1:000000000000:task-definition/rutaflow-planificador-task:2\"}}}]}"}'
+  --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"TargetService\":{\"Type\":\"AWS::ECS::Service\",\"Properties\":{\"TaskDefinition\":\"arn:aws:ecs:us-east-1:000000000000:task-definition/reparto-planificador-task:2\"}}}]}"}'
 ```
 
 **Trampa común:** Apuntar `create-deployment` al nombre de aplicación de Lambda (`demo-app`) en vez de la aplicación ECS (`demo-app-ecs`) donde vive `demo-grupo-ecs`, o intentar adjuntar un servicio ECS que no fue creado con `deploymentController.type: EXTERNAL`.
@@ -478,7 +478,7 @@ aws deploy create-deployment --application-name demo-app --deployment-group-name
 Dispara la compilación a partir del `buildspec.yml` y verifica un despliegue progresivo (`Canary10Percent5Minutes`) sobre alias de Lambda antes de promover el 100% del tráfico:
 
 ```bash
-BUILD_ID=$(aws codebuild start-build --project-name rutaflow-api-build --query 'build.id' --output text)
+BUILD_ID=$(aws codebuild start-build --project-name reparto-api-build --query 'build.id' --output text)
 aws codebuild batch-get-builds --ids "$BUILD_ID" --query 'builds[0].buildStatus'
 
 aws deploy get-deployment-config --deployment-config-name CodeDeployDefault.LambdaCanary10Percent5Minutes \

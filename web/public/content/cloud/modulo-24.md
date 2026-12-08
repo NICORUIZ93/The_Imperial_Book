@@ -56,7 +56,7 @@ echo "respaldo: $pregunta_respaldo"
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: crear el clúster real de Amazon Neptune en Floci —respaldado por un servidor Gremlin en Docker— donde RutaFlow modela qué repartidores cubrieron qué zonas. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: crear el clúster real de Amazon Neptune en Floci —respaldado por un servidor Gremlin en Docker— donde Reparto modela qué repartidores cubrieron qué zonas. Prerrequisitos: Tema 1 de este módulo.
 
 **Problema real:** Desarrollar consultas de grafo contra simulaciones estáticas que no ejecutan TinkerPop oculta errores reales de sintaxis Gremlin, diferencias de serialización de tipos y fallos de conexión WebSocket que solo explotan al desplegar contra Amazon Neptune en AWS.
 
@@ -108,7 +108,7 @@ aws neptune describe-db-clusters --db-cluster-identifier demo-grafo \
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: crear un dominio OpenSearch, indexar la descripción de un paquete real de RutaFlow y distinguir cuándo operas frente al modo simulado frente a un motor OpenSearch real. Prerrequisitos: Módulo 9 (los paquetes/tareas del proyecto final).
+Al finalizar este tema podrás: crear un dominio OpenSearch, indexar la descripción de un paquete real de Reparto y distinguir cuándo operas frente al modo simulado frente a un motor OpenSearch real. Prerrequisitos: Módulo 9 (los paquetes/tareas del proyecto final).
 
 **Problema real:** Buscar envíos por palabras parciales o descripciones libres (`"caja fragil"`, `"retraso aduana"`) mediante `Scan` con filtros en DynamoDB o consultas `LIKE '%texto%'` en SQL escala linealmente con el tamaño de la tabla y carece de tokenización, tolerancia lingüística y ordenamiento por relevancia.
 
@@ -169,7 +169,7 @@ curl -fsS "http://$ENDPOINT/paquetes/_search?q=urgente"
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: mapear las tres preguntas operativas reales de RutaFlow —buscar por clave exacta de guía, recorrer relaciones entre entidades y buscar por texto libre— a los tres almacenes correctos: DynamoDB, Neptune y OpenSearch. Prerrequisitos: Temas 1-3 de este módulo.
+Al finalizar este tema podrás: mapear las tres preguntas operativas reales de Reparto —buscar por clave exacta de guía, recorrer relaciones entre entidades y buscar por texto libre— a los tres almacenes correctos: DynamoDB, Neptune y OpenSearch. Prerrequisitos: Temas 1-3 de este módulo.
 
 **Problema real:** Intentar resolver todas las consultas del negocio con una sola base de datos por evitar la complejidad inicial termina generando `Scan` costosos en DynamoDB, texto sin relevancia o recorridos multi-salto imposibles de mantener en producción.
 
@@ -212,7 +212,7 @@ curl "http://$ENDPOINT/paquetes/_search?q=fragil"
 ```
 
 #### Ejercicio verificable 4
-Ejecuta una comprobación rápida de los tres motores de RutaFlow (listado de tablas DynamoDB, conteo/búsqueda en el índice `paquetes` de OpenSearch y estado del clúster `demo-grafo` en Neptune) para validar las tres vistas activas.
+Ejecuta una comprobación rápida de los tres motores de Reparto (listado de tablas DynamoDB, conteo/búsqueda en el índice `paquetes` de OpenSearch y estado del clúster `demo-grafo` en Neptune) para validar las tres vistas activas.
 
 ```bash
 ENDPOINT=$(aws opensearch describe-domain --domain-name demo-busqueda --query 'DomainStatus.Endpoint' --output text)

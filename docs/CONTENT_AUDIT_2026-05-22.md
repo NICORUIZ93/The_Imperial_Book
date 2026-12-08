@@ -31,7 +31,7 @@ Estado inicial antes de remediación "desde cero" solicitada por el usuario.
 | kotlin-multiplatform | modulo-0..13 | PENDIENTE | 1 heredoc/cat>; auditar DoD completo. |
 | node | modulo-0..13 | PENDIENTE | Auditar DoD completo. |
 | react | modulo-0..14 | PENDIENTE | Auditar DoD completo. |
-| rutaflow | modulo-0..7 | PENDIENTE | 1 heredoc/cat>; auditar DoD completo. |
+| reparto | modulo-0..7 | PENDIENTE | 1 heredoc/cat>; auditar DoD completo. |
 
 ## Prioridad de remediación
 1. Spring Boot M2-M11: comprimidos por pases recientes, corregir primero.

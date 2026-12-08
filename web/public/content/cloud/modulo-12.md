@@ -12,12 +12,12 @@
 Al finalizar este tema podrás:
 
 - Aprovisionar una instancia relacional de PostgreSQL en Amazon RDS y esperar a que pase a estado disponible (`db-instance-available`).
-- Diseñar y crear el esquema relacional de facturación de RutaFlow (`clientes`, `facturas` y `pagos`) con llaves foráneas que garanticen integridad referencial.
+- Diseñar y crear el esquema relacional de facturación de Reparto (`clientes`, `facturas` y `pagos`) con llaves foráneas que garanticen integridad referencial.
 - Justificar técnicamente cuándo elegir RDS (SQL con transacciones ACID y joins) frente a DynamoDB (NoSQL con patrones de acceso acotados).
 
 *Prerrequisitos: Módulo 4 completo.*
 
-**Problema real:** El equipo de finanzas de RutaFlow necesita conciliar pagos parciales contra facturas y cruzar montos por cliente en reportes mensuales ad hoc. Intentar modelar esto en DynamoDB obligaría a duplicar datos manualmente, hacer múltiples escaneos costosos y arriesgar inconsistencias si un pago se registra sin actualizar el saldo de su factura.
+**Problema real:** El equipo de finanzas de Reparto necesita conciliar pagos parciales contra facturas y cruzar montos por cliente en reportes mensuales ad hoc. Intentar modelar esto en DynamoDB obligaría a duplicar datos manualmente, hacer múltiples escaneos costosos y arriesgar inconsistencias si un pago se registra sin actualizar el saldo de su factura.
 
 **Modelo mental:** DynamoDB es un casillero ultrarrápido donde siempre sabes exactamente en qué cajón buscar; RDS (PostgreSQL) es una contabilidad relacional con reglas estrictas donde el motor impide registrar una factura de un cliente inexistente y te permite cruzar tablas con total flexibilidad.
 
@@ -50,9 +50,9 @@ aws rds wait db-instance-available --db-instance-identifier mi-postgres
 ```
 
 ```bash
-aws rds create-db-instance --db-instance-identifier rutaflow-facturacion --db-instance-class db.t3.micro \
+aws rds create-db-instance --db-instance-identifier reparto-facturacion --db-instance-class db.t3.micro \
   --engine postgres --master-username admin --master-user-password admin123 --allocated-storage 20
-aws rds wait db-instance-available --db-instance-identifier rutaflow-facturacion
+aws rds wait db-instance-available --db-instance-identifier reparto-facturacion
 psql -h localhost -U admin -d postgres -c "
 CREATE TABLE clientes (id SERIAL PRIMARY KEY, nombre TEXT);
 CREATE TABLE facturas (id SERIAL PRIMARY KEY, cliente_id INT REFERENCES clientes(id), shipment_id TEXT, monto NUMERIC);
@@ -64,7 +64,7 @@ CREATE TABLE pagos (id SERIAL PRIMARY KEY, factura_id INT REFERENCES facturas(id
 
 #### Ejercicio verificable 1
 
-En el esquema creado en `rutaflow-facturacion`, ¿qué ocurre si intentas insertar una fila en `facturas` con `cliente_id = 999` cuando la tabla `clientes` está vacía, y qué ventaja ofrece esto respecto a almacenar el mismo documento en DynamoDB?
+En el esquema creado en `reparto-facturacion`, ¿qué ocurre si intentas insertar una fila en `facturas` con `cliente_id = 999` cuando la tabla `clientes` está vacía, y qué ventaja ofrece esto respecto a almacenar el mismo documento en DynamoDB?
 
 **Respuesta esperada:** PostgreSQL rechaza el `INSERT` con un error de violación de llave foránea (`foreign key constraint`) porque el cliente `999` no existe en `clientes`. Esto garantiza integridad referencial a nivel de motor de base de datos, evitando facturas huérfanas sin depender de validaciones frágiles en cada microservicio, algo que DynamoDB no impone de forma nativa.
 
@@ -79,8 +79,8 @@ En el esquema creado en `rutaflow-facturacion`, ¿qué ocurre si intentas insert
 
 Al finalizar este tema podrás:
 
-- Crear un snapshot manual de la instancia `rutaflow-facturacion` y esperar su disponibilidad con `aws rds wait db-snapshot-available`.
-- Restaurar un snapshot en una instancia nueva e independiente (`rutaflow-facturacion-restaurada`) sin alterar la instancia original.
+- Crear un snapshot manual de la instancia `reparto-facturacion` y esperar su disponibilidad con `aws rds wait db-snapshot-available`.
+- Restaurar un snapshot en una instancia nueva e independiente (`reparto-facturacion-restaurada`) sin alterar la instancia original.
 - Verificar mediante `psql` que los datos de `facturas` se conservan intactos tras la restauración.
 
 *Prerrequisitos: Tema 1 de este módulo.*
@@ -92,15 +92,15 @@ Al finalizar este tema podrás:
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    I["rutaflow-facturacion
+    I["reparto-facturacion
 (instancia original)"] -->|"create-db-snapshot"| S["snap-facturacion-001"]
-    S -->|"restore-db-instance-from-db-snapshot"| R["rutaflow-facturacion-restaurada
+    S -->|"restore-db-instance-from-db-snapshot"| R["reparto-facturacion-restaurada
 (instancia NUEVA, independiente)"]
     I -.->|"nunca se toca durante el restore"| I
 ```
 
-1. **Captura puntual con `create-db-snapshot`:** RDS toma una instantánea consistente (`snap-facturacion-001`) del almacenamiento de `rutaflow-facturacion` en un momento dado y la guarda de forma duradera.
-2. **Restauración no destructiva:** Al ejecutar `restore-db-instance-from-db-snapshot`, RDS no sobrescribe la base en producción; crea una instancia completamente nueva e independiente (`rutaflow-facturacion-restaurada`).
+1. **Captura puntual con `create-db-snapshot`:** RDS toma una instantánea consistente (`snap-facturacion-001`) del almacenamiento de `reparto-facturacion` en un momento dado y la guarda de forma duradera.
+2. **Restauración no destructiva:** Al ejecutar `restore-db-instance-from-db-snapshot`, RDS no sobrescribe la base en producción; crea una instancia completamente nueva e independiente (`reparto-facturacion-restaurada`).
 3. **Seguridad operativa:** Porque la instancia original nunca se toca durante el restore, puedes verificar datos, auditar incidentes o probar migraciones sobre la copia antes de decidir si conmutas la aplicación al nuevo endpoint.
 
 #### Conceptos clave
@@ -127,10 +127,10 @@ aws rds restore-db-instance-from-db-snapshot --db-instance-identifier mi-postgre
 ```
 
 ```bash
-aws rds create-db-snapshot --db-instance-identifier rutaflow-facturacion --db-snapshot-identifier snap-facturacion-001
+aws rds create-db-snapshot --db-instance-identifier reparto-facturacion --db-snapshot-identifier snap-facturacion-001
 aws rds wait db-snapshot-available --db-snapshot-identifier snap-facturacion-001
-aws rds restore-db-instance-from-db-snapshot --db-instance-identifier rutaflow-facturacion-restaurada --db-snapshot-identifier snap-facturacion-001
-aws rds wait db-instance-available --db-instance-identifier rutaflow-facturacion-restaurada
+aws rds restore-db-instance-from-db-snapshot --db-instance-identifier reparto-facturacion-restaurada --db-snapshot-identifier snap-facturacion-001
+aws rds wait db-instance-available --db-instance-identifier reparto-facturacion-restaurada
 psql -h localhost -U admin -d postgres -c "SELECT count(*) FROM facturas;"
 ```
 
@@ -138,9 +138,9 @@ psql -h localhost -U admin -d postgres -c "SELECT count(*) FROM facturas;"
 
 #### Ejercicio verificable 2
 
-Tras restaurar `snap-facturacion-001` en `rutaflow-facturacion-restaurada`, ¿qué sucede con las facturas insertadas en `rutaflow-facturacion` después de tomar el snapshot y cómo afecta el restore a la instancia original?
+Tras restaurar `snap-facturacion-001` en `reparto-facturacion-restaurada`, ¿qué sucede con las facturas insertadas en `reparto-facturacion` después de tomar el snapshot y cómo afecta el restore a la instancia original?
 
-**Respuesta esperada:** La instancia original `rutaflow-facturacion` no se modifica ni se reinicia durante el restore; sigue teniendo las facturas nuevas. En cambio, `rutaflow-facturacion-restaurada` contiene exactamente el estado que existía en el momento en que se creó `snap-facturacion-001`, por lo que no incluye las inserciones posteriores al snapshot.
+**Respuesta esperada:** La instancia original `reparto-facturacion` no se modifica ni se reinicia durante el restore; sigue teniendo las facturas nuevas. En cambio, `reparto-facturacion-restaurada` contiene exactamente el estado que existía en el momento en que se creó `snap-facturacion-001`, por lo que no incluye las inserciones posteriores al snapshot.
 
 </details>
 
@@ -159,7 +159,7 @@ Al finalizar este tema podrás:
 
 *Prerrequisitos: Tema 1 de este módulo.*
 
-**Problema real:** Un desarrollador ejecuta un `ALTER TABLE` manual en su entorno local y en staging, pero olvida correrlo en producción antes del despliegue. Al subir la nueva versión de RutaFlow, todas las consultas de facturación fallan con `column "estado_pago" does not exist`, provocando una caída inmediata del servicio.
+**Problema real:** Un desarrollador ejecuta un `ALTER TABLE` manual en su entorno local y en staging, pero olvida correrlo en producción antes del despliegue. Al subir la nueva versión de Reparto, todas las consultas de facturación fallan con `column "estado_pago" does not exist`, provocando una caída inmediata del servicio.
 
 **Modelo mental:** Las migraciones son el historial de commits de tu esquema de base de datos: cada archivo numerado (`V1`, `V2`, ...) se aplica una sola vez en orden estricto y queda anotado en una tabla de auditoría para que dev, staging y producción tengan exactamente la misma estructura.
 
@@ -214,7 +214,7 @@ END \$\$;
 
 #### Ejercicio verificable 3
 
-¿Qué ocurre si ejecutas exactamente dos veces el bloque `DO $$ ... END $$;` de la migración versión `1` sobre `rutaflow-facturacion`, y qué pasaría si en su lugar corrieras dos veces el `ALTER TABLE` suelto sin la tabla `migraciones_aplicadas`?
+¿Qué ocurre si ejecutas exactamente dos veces el bloque `DO $$ ... END $$;` de la migración versión `1` sobre `reparto-facturacion`, y qué pasaría si en su lugar corrieras dos veces el `ALTER TABLE` suelto sin la tabla `migraciones_aplicadas`?
 
 **Respuesta esperada:** Con el bloque `DO $$ ... END $$;`, la primera ejecución agrega la columna `estado_pago` e inserta `version = 1` en `migraciones_aplicadas`; la segunda ejecución detecta que `version = 1` ya existe y termina sin error ni cambios (idempotente). Si corrieras el `ALTER TABLE` suelto dos veces, la segunda fallaría con un error de PostgreSQL indicando que la columna `estado_pago` ya existe.
 

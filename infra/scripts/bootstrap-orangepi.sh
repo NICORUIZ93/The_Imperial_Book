@@ -47,7 +47,7 @@ while read -r proto puerto; do
   echo "    permitido ${puerto}/${proto} (ya estaba escuchando)"
 done < <(ss -H -tuln | awk '$5 !~ /^(127\.|\[::1\])/ {n=split($5,a,":"); print ($1=="udp"?"udp":"tcp"), a[n]}' | sort -u)
 
-ufw allow 8888/tcp comment "The Imperial Book (Caddy)"
+ufw allow 8888/tcp comment "Aula Viva (Caddy)"
 ufw allow 3001/tcp comment "Grafana LAN"
 # node-exporter usa la red del host: solo la red interna de Docker (Prometheus) puede leerlo.
 ufw allow from 172.16.0.0/12 to any port 9100 proto tcp comment "node-exporter solo para Docker"

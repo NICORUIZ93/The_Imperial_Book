@@ -537,11 +537,11 @@ docker compose up
 ```
 
 ```bash
-aws secretsmanager create-secret --name rutaflow/api-key --secret-string '{"key":"valor-inicial"}'
+aws secretsmanager create-secret --name reparto/api-key --secret-string '{"key":"valor-inicial"}'
 ```
 
 #### Ejercicio verificable 9
-Tras crear el secreto `rutaflow/api-key` por CLI, ábrelo en `floci-ui`, cambia el valor de `"key"` a `"valor-editado-ui"`, guarda y consulta de nuevo desde la terminal con `aws secretsmanager get-secret-value --secret-id rutaflow/api-key --query SecretString --output text`.
+Tras crear el secreto `reparto/api-key` por CLI, ábrelo en `floci-ui`, cambia el valor de `"key"` a `"valor-editado-ui"`, guarda y consulta de nuevo desde la terminal con `aws secretsmanager get-secret-value --secret-id reparto/api-key --query SecretString --output text`.
 
 **Respuesta esperada:** La CLI imprime `{"key":"valor-editado-ui"}`, confirmando de forma verificable que la edición en `floci-ui` actualizó el mismo estado consultado por AWS CLI.
 
@@ -647,7 +647,7 @@ cat matriz-limites.md
 ```
 
 #### Ejercicio verificable 11
-Amplía `tema-11-matriz-de-limites.sh` añadiendo dos filas propias de tu arquitectura RutaFlow (por ejemplo `Políticas IAM de mínimo privilegio` y `Flujo SQS + Lambda local`) y vuelve a ejecutar el script generando `matriz-limites.md`.
+Amplía `tema-11-matriz-de-limites.sh` añadiendo dos filas propias de tu arquitectura Reparto (por ejemplo `Políticas IAM de mínimo privilegio` y `Flujo SQS + Lambda local`) y vuelve a ejecutar el script generando `matriz-limites.md`.
 
 **Respuesta esperada:** `cat matriz-limites.md` imprime la tabla Markdown completa con 6 filas de capacidades, indicando claramente para cada una si se valida localmente, si requiere nube real y su nivel de riesgo asociado.
 

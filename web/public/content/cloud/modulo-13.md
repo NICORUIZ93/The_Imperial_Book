@@ -501,8 +501,8 @@ aws ec2 describe-instances --instance-ids "$INST_ID" --query 'Reservations[0].In
 Define una plantilla de lanzamiento y un Auto Scaling Group entre `min=1` y `max=3`, sube `desired-capacity` a `2` y verifica que se reconcilia el número exacto de instancias activas:
 
 ```bash
-aws autoscaling update-auto-scaling-group --auto-scaling-group-name rutaflow-asg --desired-capacity 2
-aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names rutaflow-asg \
+aws autoscaling update-auto-scaling-group --auto-scaling-group-name reparto-asg --desired-capacity 2
+aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names reparto-asg \
   --query 'AutoScalingGroups[0].Instances[].{Id:InstanceId,Estado:LifecycleState}'
 ```
 

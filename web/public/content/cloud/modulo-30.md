@@ -99,7 +99,7 @@ aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: consultar el catálogo de tarifas de referencia en AWS Pricing que el Tema 1 utiliza internamente para sintetizar el costo de la infraestructura de RutaFlow. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: consultar el catálogo de tarifas de referencia en AWS Pricing que el Tema 1 utiliza internamente para sintetizar el costo de la infraestructura de Reparto. Prerrequisitos: Tema 1 de este módulo.
 
 **Problema real:** Calcular presupuestos de arquitectura buscando precios manualmente en páginas web por cada región introduce errores humanos e impide automatizar estimaciones de costo dentro de pipelines de Infraestructura como Código (FinOps *shift-left*).
 
@@ -156,7 +156,7 @@ aws pricing get-products --service-code AmazonEC2 \
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: generar el reporte de costo de RutaFlow en formato Parquet bajo el esquema abierto FOCUS 1.2 mediante BCM Data Exports para integrarlo con herramientas externas de FinOps. Prerrequisitos: Temas 1-2 de este módulo.
+Al finalizar este tema podrás: generar el reporte de costo de Reparto en formato Parquet bajo el esquema abierto FOCUS 1.2 mediante BCM Data Exports para integrarlo con herramientas externas de FinOps. Prerrequisitos: Temas 1-2 de este módulo.
 
 **Problema real:** Cada proveedor cloud (AWS CUR, Azure Exports, GCP Billing Export) entrega sus datos de facturación con columnas, nombres y granularidades incompatibles, obligando a los equipos FinOps a mantener tuberías ETL frágiles para consolidar el gasto multi-nube.
 
@@ -246,7 +246,7 @@ aws s3 ls s3://demo-facturacion/focus/ --recursive | grep '\.parquet$'
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: etiquetar recursos de dos servicios distintos con `Proyecto=rutaflow` (y `Proyecto=demo`) y descubrirlos en una sola consulta transversal mediante Resource Groups Tagging API. Prerrequisitos: Módulos 2 y 4.
+Al finalizar este tema podrás: etiquetar recursos de dos servicios distintos con `Proyecto=reparto` (y `Proyecto=demo`) y descubrirlos en una sola consulta transversal mediante Resource Groups Tagging API. Prerrequisitos: Módulos 2 y 4.
 
 **Problema real:** Cuando una plataforma acumula recursos repartidos entre S3, DynamoDB, SQS, Lambda y EC2, auditar qué pertenece a cada proyecto o detectar recursos huérfanos consultando la API de cada servicio por separado resulta lento y propenso a omisiones.
 
@@ -315,23 +315,23 @@ mkdir ejemplo && cd ejemplo && floci start
 
 ```bash
 aws resourcegroupstaggingapi tag-resources \
-  --resource-arn-list arn:aws:s3:::demo-facturacion --tags Proyecto=rutaflow
+  --resource-arn-list arn:aws:s3:::demo-facturacion --tags Proyecto=reparto
 aws resourcegroupstaggingapi tag-resources \
-  --resource-arn-list arn:aws:dynamodb:us-east-1:000000000000:table/ShipmentEvents --tags Proyecto=rutaflow
-aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=rutaflow
+  --resource-arn-list arn:aws:dynamodb:us-east-1:000000000000:table/ShipmentEvents --tags Proyecto=reparto
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=reparto
 ```
 
 #### Ejercicio verificable 4
-Audita el catálogo de claves y valores de etiquetas de la cuenta usando `get-tag-keys` y `get-tag-values` y lista únicamente las etiquetas cuyo valor para `Proyecto` sea `rutaflow`.
+Audita el catálogo de claves y valores de etiquetas de la cuenta usando `get-tag-keys` y `get-tag-values` y lista únicamente las etiquetas cuyo valor para `Proyecto` sea `reparto`.
 
 ```bash
 aws resourcegroupstaggingapi get-tag-keys --query 'TagKeys'
 aws resourcegroupstaggingapi get-tag-values --key Proyecto --query 'TagValues'
-aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=rutaflow \
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=reparto \
   --query 'ResourceTagMappingList[].ResourceARN'
 ```
 
-**Respuesta esperada:** `get-tag-keys` incluye `"Proyecto"`, `get-tag-values` devuelve los valores distintos (`"demo"`, `"rutaflow"`), y `get-resources` lista en una sola respuesta los ARNs de S3 y DynamoDB etiquetados con `Proyecto=rutaflow`.
+**Respuesta esperada:** `get-tag-keys` incluye `"Proyecto"`, `get-tag-values` devuelve los valores distintos (`"demo"`, `"reparto"`), y `get-resources` lista en una sola respuesta los ARNs de S3 y DynamoDB etiquetados con `Proyecto=reparto`.
 
 </details>
 
@@ -428,11 +428,11 @@ aws s3 ls | grep aislado-cuenta-222 || echo "no visible en cuenta por defecto"
 
 #### Laboratorio 29.1 y 29.2 — Costo FOCUS y descubrimiento por etiquetas (`Resource Groups`)
 
-Consulta recursos etiquetados con `Proyecto=RutaFlow` para inventariar costos compartidos y verificar que ningún recurso huérfano queda sin dueño:
+Consulta recursos etiquetados con `Proyecto=Reparto` para inventariar costos compartidos y verificar que ningún recurso huérfano queda sin dueño:
 
 ```bash
 aws resourcegroupstaggingapi get-resources \
-  --tag-filters Key=Proyecto,Values=RutaFlow \
+  --tag-filters Key=Proyecto,Values=Reparto \
   --query 'ResourceTagMappingList[].{ARN:ResourceARN,Tags:Tags}'
 
 aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 \

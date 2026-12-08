@@ -83,7 +83,7 @@ Orden por prioridad. Cada módulo se entrega en su propio commit, pasa el valida
 | 8 | JavaScript, Node.js, Microservicios Node | ~260 | |
 | 9 | React, Kotlin Multiplatform, Android | ~225 | |
 | 10 | DevOps, Cloud | ~365 | |
-| 11 | RutaFlow, Control 1 | ~135 | Control 1 usa fórmulas: el «código» puede ser cálculo o simulación |
+| 11 | Reparto, Control 1 | ~135 | Control 1 usa fórmulas: el «código» puede ser cálculo o simulación |
 
 **Cómo se migra un módulo (receta fija):**
 1. Listar los temas y los términos nuevos de cada uno; comprobar en el glosario cuáles ya existen.

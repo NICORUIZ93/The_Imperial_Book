@@ -12,14 +12,14 @@
 Al finalizar este tema podrás:
 
 - Organizar trazas de ejecución en CloudWatch Logs mediante log groups y log streams bien estructurados.
-- Propagar `shipmentId` como correlation ID real a través de API Gateway, la Lambda `confirmar-entrega`, SQS y workers asíncronos en RutaFlow.
+- Propagar `shipmentId` como correlation ID real a través de API Gateway, la Lambda `confirmar-entrega`, SQS y workers asíncronos en Reparto.
 - Filtrar eventos de log por correlation ID con `aws logs filter-log-events` para reconstruir el recorrido exacto de una entrega.
 
 *Prerrequisitos: Módulo 5 completo.*
 
-**Problema real:** Un cliente de RutaFlow reporta que su envío `env-4471` nunca recibió confirmación, pero hay miles de peticiones concurrentes por minuto. Sin un identificador común en cada línea de log, es imposible saber qué invocación de Lambda o qué mensaje en SQS correspondió a esa entrega específica.
+**Problema real:** Un cliente de Reparto reporta que su envío `env-4471` nunca recibió confirmación, pero hay miles de peticiones concurrentes por minuto. Sin un identificador común en cada línea de log, es imposible saber qué invocación de Lambda o qué mensaje en SQS correspondió a esa entrega específica.
 
-**Modelo mental:** Un log group es el archivador de un servicio (`/rutaflow/confirmar-entrega`), cada log stream es una carpeta de una instancia o ejecución concreta, y el correlation ID es el número de expediente impreso en cada hoja para poder reunir toda la historia de una transacción con una sola búsqueda.
+**Modelo mental:** Un log group es el archivador de un servicio (`/reparto/confirmar-entrega`), cada log stream es una carpeta de una instancia o ejecución concreta, y el correlation ID es el número de expediente impreso en cada hoja para poder reunir toda la historia de una transacción con una sola búsqueda.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -76,20 +76,20 @@ INFO correlation_id=5e4cb908-9175-4b8d-a8b7-089ac5e2e211 accion=tarea_guardada
 ```
 
 ```bash
-aws logs create-log-group --log-group-name /rutaflow/confirmar-entrega
-aws logs create-log-stream --log-group-name /rutaflow/confirmar-entrega --log-stream-name invocacion-001
-aws logs put-log-events --log-group-name /rutaflow/confirmar-entrega --log-stream-name invocacion-001 \
+aws logs create-log-group --log-group-name /reparto/confirmar-entrega
+aws logs create-log-stream --log-group-name /reparto/confirmar-entrega --log-stream-name invocacion-001
+aws logs put-log-events --log-group-name /reparto/confirmar-entrega --log-stream-name invocacion-001 \
   --log-events "[{\"timestamp\":$(date +%s000),\"message\":\"shipmentId=env-4471 accion=confirmar status=delivered\"}]"
-aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "env-4471"
+aws logs filter-log-events --log-group-name /reparto/confirmar-entrega --filter-pattern "env-4471"
 ```
 
 > **Trampa común:** Enviar el `timestamp` en segundos (`date +%s`) en lugar de milisegundos al invocar `put-log-events`, o registrar mensajes de texto libre sin incluir el `shipmentId` de forma consistente. CloudWatch Logs rechaza timestamps fuera de rango o los ubica en 1970, haciendo que los filtros por ventana temporal no encuentren nada.
 
 #### Ejercicio verificable 1
 
-Si registras dos eventos en `/rutaflow/confirmar-entrega` —uno con `shipmentId=env-4471` y otro con `shipmentId=env-5002`— ¿por qué `aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "env-4471"` devuelve solo la traza del primer envío sin necesidad de especificar el nombre del log stream?
+Si registras dos eventos en `/reparto/confirmar-entrega` —uno con `shipmentId=env-4471` y otro con `shipmentId=env-5002`— ¿por qué `aws logs filter-log-events --log-group-name /reparto/confirmar-entrega --filter-pattern "env-4471"` devuelve solo la traza del primer envío sin necesidad de especificar el nombre del log stream?
 
-**Respuesta esperada:** Porque `filter-log-events` busca a través de todos los log streams que pertenecen al log group `/rutaflow/confirmar-entrega` y filtra únicamente los eventos cuyo mensaje coincide con el patrón `"env-4471"`, permitiendo reconstruir la traza aunque la transacción haya pasado por múltiples streams.
+**Respuesta esperada:** Porque `filter-log-events` busca a través de todos los log streams que pertenecen al log group `/reparto/confirmar-entrega` y filtra únicamente los eventos cuyo mensaje coincide con el patrón `"env-4471"`, permitiendo reconstruir la traza aunque la transacción haya pasado por múltiples streams.
 
 </details>
 
@@ -144,7 +144,7 @@ flowchart LR
 
 #### Conceptos clave
 - **Metric filter:** Regla de CloudWatch Logs que evalúa cada línea de log entrante contra un patrón y publica un punto de dato en una métrica de CloudWatch por cada coincidencia.
-- **Namespace (de métricas):** Contenedor lógico (como `RutaFlow` o `MiApp`) que aísla las métricas de una aplicación para evitar colisiones de nombres con otros servicios.
+- **Namespace (de métricas):** Contenedor lógico (como `Reparto` o `MiApp`) que aísla las métricas de una aplicación para evitar colisiones de nombres con otros servicios.
 - **Evaluation periods:** Número de períodos consecutivos durante los cuales la métrica debe infringir el umbral para que una alarma cambie al estado `ALARM`, evitando falsos positivos por picos aislados.
 
 </details>
@@ -160,12 +160,12 @@ aws cloudwatch put-metric-alarm --alarm-name MuchosErrores --metric-name Errores
 ```
 
 ```bash
-aws logs put-metric-filter --log-group-name /rutaflow/confirmar-entrega --filter-name ComandosInvalidos \
+aws logs put-metric-filter --log-group-name /reparto/confirmar-entrega --filter-name ComandosInvalidos \
   --filter-pattern "\"comando de entrega inválido\"" \
-  --metric-transformations metricName=ComandosInvalidos,metricNamespace=RutaFlow,metricValue=1
-aws logs put-log-events --log-group-name /rutaflow/confirmar-entrega --log-stream-name invocacion-001 \
+  --metric-transformations metricName=ComandosInvalidos,metricNamespace=Reparto,metricValue=1
+aws logs put-log-events --log-group-name /reparto/confirmar-entrega --log-stream-name invocacion-001 \
   --log-events "[{\"timestamp\":$(date +%s000),\"message\":\"shipmentId=env-6001 comando de entrega inválido\"}]"
-aws cloudwatch get-metric-statistics --namespace RutaFlow --metric-name ComandosInvalidos \
+aws cloudwatch get-metric-statistics --namespace Reparto --metric-name ComandosInvalidos \
   --start-time "$(date -u -v-5M +%Y-%m-%dT%H:%M:%S)" --end-time "$(date -u +%Y-%m-%dT%H:%M:%S)" --period 60 --statistics Sum
 ```
 
@@ -225,20 +225,20 @@ flowchart TD
 
 ```bash
 mkdir ejemplo-incidente && cd ejemplo-incidente
-aws logs create-log-group --log-group-name /rutaflow/confirmar-entrega
-aws logs create-log-stream --log-group-name /rutaflow/confirmar-entrega --log-stream-name incidente-001
+aws logs create-log-group --log-group-name /reparto/confirmar-entrega
+aws logs create-log-stream --log-group-name /reparto/confirmar-entrega --log-stream-name incidente-001
 AHORA_MS=$(( $(date +%s) * 1000 ))
-aws logs put-log-events --log-group-name /rutaflow/confirmar-entrega --log-stream-name incidente-001 --log-events \
+aws logs put-log-events --log-group-name /reparto/confirmar-entrega --log-stream-name incidente-001 --log-events \
   "[{\"timestamp\":$AHORA_MS,\"message\":\"INFO shipmentId=env-4471 accion=recibir\"},{\"timestamp\":$((AHORA_MS+1)),\"message\":\"ERROR shipmentId=env-4471 msg=tabla no encontrada\"},{\"timestamp\":$((AHORA_MS+2)),\"message\":\"INFO shipmentId=env-5002 accion=recibir\"}]"
-aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "ERROR" --query 'events[].message' --output text
-aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern '"env-4471"' --query 'events[].message' --output text
+aws logs filter-log-events --log-group-name /reparto/confirmar-entrega --filter-pattern "ERROR" --query 'events[].message' --output text
+aws logs filter-log-events --log-group-name /reparto/confirmar-entrega --filter-pattern '"env-4471"' --query 'events[].message' --output text
 ```
 
 **Trampa común:** Quedarse únicamente con el filtro `ERROR` y no hacer la segunda consulta por el `shipmentId` afectado. Al ver solo la línea de error pierdes los eventos `INFO` previos (como parámetros recibidos o pasos completados antes del fallo) que explican por qué se produjo la excepción.
 
 #### Ejercicio verificable 3
 
-Al ejecutar las dos consultas `filter-log-events` sobre `/rutaflow/confirmar-entrega`, ¿qué diferencia clave obtienes entre filtrar por `"ERROR"` y filtrar por `'"env-4471"'`, y por qué `env-5002` queda fuera de ambos resultados?
+Al ejecutar las dos consultas `filter-log-events` sobre `/reparto/confirmar-entrega`, ¿qué diferencia clave obtienes entre filtrar por `"ERROR"` y filtrar por `'"env-4471"'`, y por qué `env-5002` queda fuera de ambos resultados?
 
 **Respuesta esperada:** El filtro `"ERROR"` devuelve solo la línea del fallo (`ERROR shipmentId=env-4471 msg=tabla no encontrada`), revelando el `shipmentId` afectado; el filtro `'"env-4471"'` reconstruye toda la secuencia de ese envío (tanto el `INFO` inicial como el `ERROR`). `env-5002` queda fuera porque solo registró un evento `INFO` y pertenece a otro correlation ID.
 

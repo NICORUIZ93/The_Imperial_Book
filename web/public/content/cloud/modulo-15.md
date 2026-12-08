@@ -58,7 +58,7 @@ redis-cli -h localhost -p "$PUERTO" get posicion:c-891
 
 #### Ejercicio verificable 1
 
-En el panel de seguimiento de RutaFlow, ¿por qué `posicion:c-891` usa `EX 10` mientras `usuario:1` usa `EX 60`, y qué pasaría si omitieras el `EX` al cachear posiciones GPS?
+En el panel de seguimiento de Reparto, ¿por qué `posicion:c-891` usa `EX 10` mientras `usuario:1` usa `EX 60`, y qué pasaría si omitieras el `EX` al cachear posiciones GPS?
 
 **Respuesta esperada:** La posición de un repartidor cambia constantemente y tolera pocos segundos de desfase (`EX 10`), mientras que el perfil de un usuario cambia muy rara vez (`EX 60`). Sin `EX`, la memoria acumularía claves obsoletas indefinidamente y el mapa podría mostrar ubicaciones desactualizadas de repartidores que ya terminaron turno.
 
@@ -326,7 +326,7 @@ redis-cli SET "tarifa:zona-norte" '{"base":12500}' EX 300
 redis-cli TTL "tarifa:zona-norte"
 
 # 2. Solicitar token temporal IAM para RDS / conexión
-aws rds generate-db-auth-token --hostname db.rutaflow.internal --port 5432 --username app_rutaflow
+aws rds generate-db-auth-token --hostname db.reparto.internal --port 5432 --username app_reparto
 ```
 
 #### Detecta el error

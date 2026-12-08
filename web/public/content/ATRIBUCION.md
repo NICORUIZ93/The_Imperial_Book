@@ -30,7 +30,7 @@ Los modulos 19 a 22 de la ruta DevOps se apoyan en estas obras y documentacion:
   `LICENSE` en el repositorio para los terminos exactos.
   Los textos de esta academia son redaccion original en espanol: no se
   reproducen parrafos ni se traduce la obra, y las practicas se adaptaron al
-  proyecto RutaFlow y al laboratorio local.
+  proyecto Reparto y al laboratorio local.
 - **animdiagram** — Praveen Vijayan, licencia MIT.
   <https://github.com/praveenvijayan/animdiagram>
   Las figuras de `figures/animados/` son adaptaciones al español de sus

@@ -381,7 +381,7 @@ En el primero, el dominio depende de Spring Data y de una entidad JPA. En el seg
 
 Aprender a preparar, asegurar y mantener un servidor VPS propio para publicar proyectos de forma segura y sin restricciones. Gestionar sitios con y sin `www`. Creado por JuanD MeGon (ProgramaYa). Valoración 4,8 con 389 opiniones y 1.611 estudiantes.
 
-**[Nota]** Ubuntu 20.04 ya no recibe soporte estándar; aplicar lo mismo a una versión LTS actual. Útil para publicar The Imperial Book en un VPS.
+**[Nota]** Ubuntu 20.04 ya no recibe soporte estándar; aplicar lo mismo a una versión LTS actual. Útil para publicar Aula Viva en un VPS.
 
 ### Pág. 20 — OSRM en Docker para calcular rutas (comentario en «Codex en Español»)
 

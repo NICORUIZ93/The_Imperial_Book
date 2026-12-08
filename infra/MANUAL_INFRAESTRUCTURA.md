@@ -1,4 +1,4 @@
-# Manual Maestro de Infraestructura — The Imperial Book (Orange Pi + Kali Linux)
+# Manual Maestro de Infraestructura — Aula Viva (Orange Pi + Kali Linux)
 
 Este manual explica **qué hace cada pieza**, **por qué está diseñada así**, **dónde tocar cuando quieras cambiar algo** y **cómo operar y diagnosticar** la plataforma en tu Orange Pi.
 
@@ -15,7 +15,7 @@ Este manual explica **qué hace cada pieza**, **por qué está diseñada así**,
 | [infra/docker-compose.yml](docker-compose.yml) | Orquestador de los 6 contenedores | Define servicios, red aislada `imperial-net`, volúmenes persistentes, *healthchecks* y límites de RAM. |
 | [infra/prometheus/prometheus.yml](prometheus/prometheus.yml) | Configuración de recolección de métricas | Indica a Prometheus qué objetivos *scrapear* cada 15 segundos (`node-exporter`, `cadvisor`, `caddy`). |
 | [infra/prometheus/reglas.yml](prometheus/reglas.yml) | Alertas | Temperatura alta (la placa no tiene ventilador), disco casi lleno, memoria baja, objetivos caídos y errores 5xx. |
-| [infra/grafana/provisioning/](grafana/provisioning/) y [infra/grafana/dashboards/orangepi.json](grafana/dashboards/orangepi.json) | Aprovisionamiento automático de Grafana | Conecta Grafana con Prometheus y carga el tablero «Orange Pi · The Imperial Book» (temperatura, CPU, RAM, disco, red, contenedores y tráfico de la página). |
+| [infra/grafana/provisioning/](grafana/provisioning/) y [infra/grafana/dashboards/orangepi.json](grafana/dashboards/orangepi.json) | Aprovisionamiento automático de Grafana | Conecta Grafana con Prometheus y carga el tablero «Orange Pi · Aula Viva» (temperatura, CPU, RAM, disco, red, contenedores y tráfico de la página). |
 | [infra/.env.example](.env.example) | Plantilla de variables (sin claves) | Muestra qué variables existen. El `.env` real vive FUERA del repositorio, en `~/.config/imperial-book/.env` del usuario `deploy`; si no existe, el CD lo crea con una contraseña aleatoria. |
 | [infra/scripts/bootstrap-orangepi.sh](scripts/bootstrap-orangepi.sh) | Script de aprovisionamiento inicial en Kali | Instala Docker, crea el usuario `deploy`, configura el firewall `ufw` y activa `fail2ban`. |
 | [.github/workflows/cd-orangepi.yml](../.github/workflows/cd-orangepi.yml) | Pipeline de despliegue continuo (CD) | En cada `push` a `main`: GitHub valida, prueba y compila la imagen (arm64 + amd64) y la publica en GHCR; después la Orange Pi solo la descarga, reinicia la pila y verifica `/healthz`. |

@@ -228,7 +228,7 @@ flowchart LR
 
 A y B se procesan en paralelo entre sí.
 
-En el proyecto integrador RutaFlow, la tabla DynamoDB `ShipmentEvents` depende de que los
+En el proyecto integrador Reparto, la tabla DynamoDB `ShipmentEvents` depende de que los
 eventos `creado → asignado → en camino → entregado` de un mismo envío lleguen en orden — por eso
 una futura cola de eventos de estado de ese mismo sistema debería declararse `.fifo` con
 `MessageGroupId=shipmentId`, no Standard.

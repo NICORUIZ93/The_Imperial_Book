@@ -8,7 +8,7 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: publicar en un repositorio ECR privado la imagen del planificador de rutas de RutaFlow, un proceso propietario que no debería vivir en un registro público, y autenticar Docker contra el registro mediante credenciales temporales. Prerrequisitos: Módulo 0 (Docker).
+Al finalizar este tema podrás: publicar en un repositorio ECR privado la imagen del planificador de rutas de Reparto, un proceso propietario que no debería vivir en un registro público, y autenticar Docker contra el registro mediante credenciales temporales. Prerrequisitos: Módulo 0 (Docker).
 
 **Problema real:** Un equipo de logística sube su imagen del optimizador de rutas a Docker Hub sin marcar el repositorio como privado o depende de los límites de descarga anónimos (rate limits) de Docker Hub durante un autoescalado en producción: los nodos nuevos fallan con `toomanyrequests` o el código propietario queda expuesto. En AWS (ECR), Azure (ACR) o GCP (Artifact Registry), el registro vive dentro de la misma cuenta y región que el cómputo, controlado por IAM y sin latencia de salida a internet.
 
@@ -26,7 +26,7 @@ Al finalizar este tema podrás: publicar en un repositorio ECR privado la imagen
 
 #### Implementación paso a paso
 
-> **Trampa común:** Olvidar re-etiquetar la imagen con el prefijo del registro (`localhost:4566/rutaflow-planificador:latest` o `<account>.dkr.ecr...`) antes de ejecutar `docker push`, lo que provoca que Docker intente subirla a `docker.io/library/...` y falle con `requested access to the resource is denied`. También es frecuente intentar `docker push` sin haber ejecutado `aws ecr create-repository` previamente, porque ECR no crea repositorios automáticamente al hacer push.
+> **Trampa común:** Olvidar re-etiquetar la imagen con el prefijo del registro (`localhost:4566/reparto-planificador:latest` o `<account>.dkr.ecr...`) antes de ejecutar `docker push`, lo que provoca que Docker intente subirla a `docker.io/library/...` y falle con `requested access to the resource is denied`. También es frecuente intentar `docker push` sin haber ejecutado `aws ecr create-repository` previamente, porque ECR no crea repositorios automáticamente al hacer push.
 
 ```bash
 docker build -t mi-api:latest .
@@ -43,17 +43,17 @@ docker push localhost:4566/mi-api:latest
 
 ```bash
 echo -e "FROM node:20-alpine\nCOPY . .\nCMD [\"node\",\"planificador.js\"]" > Dockerfile
-docker build -t rutaflow-planificador:latest .
-aws ecr create-repository --repository-name rutaflow-planificador
+docker build -t reparto-planificador:latest .
+aws ecr create-repository --repository-name reparto-planificador
 aws ecr get-login-password | docker login --username AWS --password-stdin localhost:4566
-docker tag rutaflow-planificador:latest localhost:4566/rutaflow-planificador:latest
-docker push localhost:4566/rutaflow-planificador:latest
+docker tag reparto-planificador:latest localhost:4566/reparto-planificador:latest
+docker push localhost:4566/reparto-planificador:latest
 ```
 
 #### Ejercicio verificable 1
-Crea un repositorio privado llamado `rutaflow-validador` en Floci, construye o etiqueta una imagen local mínima con el tag `v1.0.0`, autentica Docker contra `localhost:4566`, súbela al repositorio y verifica con la AWS CLI que la imagen quedó registrada junto con su digest.
+Crea un repositorio privado llamado `reparto-validador` en Floci, construye o etiqueta una imagen local mínima con el tag `v1.0.0`, autentica Docker contra `localhost:4566`, súbela al repositorio y verifica con la AWS CLI que la imagen quedó registrada junto con su digest.
 
-**Respuesta esperada:** El comando `aws ecr list-images --repository-name rutaflow-validador` devuelve JSON con `imageIds` conteniendo `{"imageTag": "v1.0.0", "imageDigest": "sha256:..."}` y `aws ecr describe-repositories --repository-names rutaflow-validador` muestra el `repositoryUri` apuntando al repositorio creado.
+**Respuesta esperada:** El comando `aws ecr list-images --repository-name reparto-validador` devuelve JSON con `imageIds` conteniendo `{"imageTag": "v1.0.0", "imageDigest": "sha256:..."}` y `aws ecr describe-repositories --repository-names reparto-validador` muestra el `repositoryUri` apuntando al repositorio creado.
 
 </details>
 
@@ -63,7 +63,7 @@ Crea un repositorio privado llamado `rutaflow-validador` en Floci, construye o e
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: correr `rutaflow-planificador` (Tema 1) como una tarea real de ECS, describiendo en una Task Definition cuánta memoria y CPU necesita, y desplegarla en un cluster de ECS. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: correr `reparto-planificador` (Tema 1) como una tarea real de ECS, describiendo en una Task Definition cuánta memoria y CPU necesita, y desplegarla en un cluster de ECS. Prerrequisitos: Tema 1 de este módulo.
 
 **Problema real:** Lanzar contenedores manualmente con `docker run` en instancias EC2 funciona para una sola máquina, pero cuando un proceso muere a las 3 a. m., consume toda la RAM de otro servicio o requiere repartirse entre varias zonas de disponibilidad, no hay quien lo reinicie ni reserve capacidad. En AWS ECS (o Cloud Run / Azure Container Apps), separas la receta del contenedor (Task Definition) de la capacidad de cómputo (Cluster en modo Fargate o EC2) para garantizar aislamiento de recursos y ciclo de vida gestionado.
 
@@ -102,16 +102,16 @@ aws ecs run-task --cluster mi-cluster --task-definition mi-api-task
 ```
 
 ```bash
-aws ecs register-task-definition --family rutaflow-planificador-task \
-  --container-definitions '[{"name":"planificador","image":"localhost:4566/rutaflow-planificador:latest","memory":512,"cpu":256}]'
-aws ecs create-cluster --cluster-name rutaflow-cluster
-aws ecs run-task --cluster rutaflow-cluster --task-definition rutaflow-planificador-task
+aws ecs register-task-definition --family reparto-planificador-task \
+  --container-definitions '[{"name":"planificador","image":"localhost:4566/reparto-planificador:latest","memory":512,"cpu":256}]'
+aws ecs create-cluster --cluster-name reparto-cluster
+aws ecs run-task --cluster reparto-cluster --task-definition reparto-planificador-task
 ```
 
 #### Ejercicio verificable 2
-Registra una nueva revisión de `rutaflow-planificador-task` elevando la memoria a `1024` MB y la CPU a `512` unidades, ejecútala en `rutaflow-cluster` y comprueba desde la CLI qué revisión quedó registrada y el estado de las tareas en el cluster.
+Registra una nueva revisión de `reparto-planificador-task` elevando la memoria a `1024` MB y la CPU a `512` unidades, ejecútala en `reparto-cluster` y comprueba desde la CLI qué revisión quedó registrada y el estado de las tareas en el cluster.
 
-**Respuesta esperada:** `aws ecs register-task-definition` devuelve `revision: 2` (incrementando la revisión sin sobrescribir la `:1`), y `aws ecs list-tasks --cluster rutaflow-cluster` junto con `aws ecs describe-tasks` reportan el ARN de la tarea ejecutada asociada a `rutaflow-planificador-task:2`.
+**Respuesta esperada:** `aws ecs register-task-definition` devuelve `revision: 2` (incrementando la revisión sin sobrescribir la `:1`), y `aws ecs list-tasks --cluster reparto-cluster` junto con `aws ecs describe-tasks` reportan el ARN de la tarea ejecutada asociada a `reparto-planificador-task:2`.
 
 </details>
 
@@ -169,9 +169,9 @@ aws lambda create-function --function-name planificador-fallido --runtime nodejs
 ```
 
 #### Ejercicio verificable 3
-Intenta crear la función `planificador-fallido` con `--timeout 1800` y observa el rechazo por exceder el límite de 900 segundos; luego corrige a `--timeout 900` (o compara creando un servicio contenedor en ECS) y documenta en una tabla de decisión por qué `rutaflow-planificador` requiere contenedor mientras `confirmar-entrega` encaja en Lambda.
+Intenta crear la función `planificador-fallido` con `--timeout 1800` y observa el rechazo por exceder el límite de 900 segundos; luego corrige a `--timeout 900` (o compara creando un servicio contenedor en ECS) y documenta en una tabla de decisión por qué `reparto-planificador` requiere contenedor mientras `confirmar-entrega` encaja en Lambda.
 
-**Respuesta esperada:** La creación con `--timeout 1800` falla con error de validación indicando que el `Timeout` debe ser menor o igual a `900` segundos (en AWS real `InvalidParameterValueException`). La justificación confirma que `confirmar-entrega` (< 1 s, orientada a eventos, escala a cero) pertenece a Lambda, mientras `rutaflow-planificador` (> 15 min o estado pesado en memoria) requiere ECS/Fargate o Cloud Run Jobs.
+**Respuesta esperada:** La creación con `--timeout 1800` falla con error de validación indicando que el `Timeout` debe ser menor o igual a `900` segundos (en AWS real `InvalidParameterValueException`). La justificación confirma que `confirmar-entrega` (< 1 s, orientada a eventos, escala a cero) pertenece a Lambda, mientras `reparto-planificador` (> 15 min o estado pesado en memoria) requiere ECS/Fargate o Cloud Run Jobs.
 
 </details>
 
@@ -217,7 +217,7 @@ flowchart LR
 
 ```hcl
 resource "aws_ecr_repository" "api" {
-  name                 = "rutaflow/api"
+  name                 = "reparto/api"
   image_tag_mutability = "IMMUTABLE" # nadie sobrescribe una etiqueta existente
 
   image_scanning_configuration {
@@ -232,33 +232,33 @@ resource "aws_ecr_repository" "api" {
 
 ```bash
 set -euo pipefail
-IMAGEN="$CUENTA.dkr.ecr.us-east-1.amazonaws.com/rutaflow/api"
-DIGEST=$(aws ecr describe-images --repository-name rutaflow/api --image-ids imageTag="$VERSION" \
+IMAGEN="$CUENTA.dkr.ecr.us-east-1.amazonaws.com/reparto/api"
+DIGEST=$(aws ecr describe-images --repository-name reparto/api --image-ids imageTag="$VERSION" \
   --query 'imageDetails[0].imageDigest' --output text)
 
 # Revisa el escaneo antes de firmar.
-CRITICAS=$(aws ecr describe-image-scan-findings --repository-name rutaflow/api --image-id imageDigest="$DIGEST" \
+CRITICAS=$(aws ecr describe-image-scan-findings --repository-name reparto/api --image-id imageDigest="$DIGEST" \
   --query 'imageScanFindings.findingSeverityCounts.CRITICAL' --output text)
 [ "$CRITICAS" = "None" ] || { echo "hay $CRITICAS vulnerabilidades críticas"; exit 1; }
 
 # Firma por digest con una clave de KMS (la clave nunca sale de KMS).
-cosign sign --key "awskms:///alias/rutaflow-firma" "$IMAGEN@$DIGEST"
+cosign sign --key "awskms:///alias/reparto-firma" "$IMAGEN@$DIGEST"
 
 # En el despliegue: verifica antes de usar.
-cosign verify --key "awskms:///alias/rutaflow-firma" "$IMAGEN@$DIGEST" > /dev/null && echo "firma válida: $DIGEST"
+cosign verify --key "awskms:///alias/reparto-firma" "$IMAGEN@$DIGEST" > /dev/null && echo "firma válida: $DIGEST"
 ```
 
 ```bash
 terraform -chdir=infra apply
 VERSION=1.4.0 CUENTA=111122223333 bash ci/firmar-y-verificar.sh
 # IMAGEN solo existe dentro del script; defínela también en esta terminal.
-IMAGEN="111122223333.dkr.ecr.us-east-1.amazonaws.com/rutaflow/api"
+IMAGEN="111122223333.dkr.ecr.us-east-1.amazonaws.com/reparto/api"
 docker push "$IMAGEN:1.4.0"   # segundo intento con la misma etiqueta
 ```
 
 ```text
 firma válida: sha256:3f1c...
-El segundo push con la etiqueta 1.4.0 falla con: tag invalid: The image tag '1.4.0' already exists in the 'rutaflow/api' repository and cannot be overwritten because the repository is immutable.
+El segundo push con la etiqueta 1.4.0 falla con: tag invalid: The image tag '1.4.0' already exists in the 'reparto/api' repository and cannot be overwritten because the repository is immutable.
 ```
 
 #### Ejercicio verificable 4

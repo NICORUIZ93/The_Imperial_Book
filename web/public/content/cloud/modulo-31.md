@@ -14,7 +14,7 @@ Al finalizar este tema podrás: declarar explícitamente el flujo de red que `de
 
 **Problema real:** En arquitecturas reales de AWS, abrir el puerto `5432` de PostgreSQL a toda la subred privada (`10.0.0.0/16`) o a `0.0.0.0/0` permite que cualquier instancia comprometida o pod vecino intente conectarse a la base de datos si logra entrar a la VPC, además de romper cuando el autoscaling asigna nuevas IPs dinámicas a la API.
 
-**Modelo mental:** Un Security Group referenciando a otro Security Group modela una relación de confianza por identidad lógica de carga de trabajo ("solo instancias que portan la insignia `demo-nodo` pueden hablar al puerto `5432` de `rutaflow-db-interna`"), con estado automático para el tráfico de retorno, independientemente de las direcciones IP efímeras.
+**Modelo mental:** Un Security Group referenciando a otro Security Group modela una relación de confianza por identidad lógica de carga de trabajo ("solo instancias que portan la insignia `demo-nodo` pueden hablar al puerto `5432` de `reparto-db-interna`"), con estado automático para el tráfico de retorno, independientemente de las direcciones IP efímeras.
 
 #### CÓMO FUNCIONA
 ```mermaid
@@ -55,14 +55,14 @@ resource "aws_security_group_rule" "api_to_db" {
 ```
 
 ```bash
-DB_SG=$(aws ec2 create-security-group --group-name rutaflow-db-interna \
+DB_SG=$(aws ec2 create-security-group --group-name reparto-db-interna \
   --description "Solo accesible desde demo-nodo" --query GroupId --output text)
 aws ec2 authorize-security-group-ingress --group-id "$DB_SG" --protocol tcp --port 5432 \
   --source-group demo-nodo
 ```
 
 #### Ejercicio verificable 1
-Inspecciona las reglas de entrada del grupo `rutaflow-db-interna` con `aws ec2 describe-security-groups --group-ids "$DB_SG"` y comprueba que el puerto `5432` solo referencia al grupo origen `demo-nodo` sin ninguna entrada en `IpRanges` (`0.0.0.0/0`).
+Inspecciona las reglas de entrada del grupo `reparto-db-interna` con `aws ec2 describe-security-groups --group-ids "$DB_SG"` y comprueba que el puerto `5432` solo referencia al grupo origen `demo-nodo` sin ninguna entrada en `IpRanges` (`0.0.0.0/0`).
 
 **Respuesta esperada:** La consulta JSON devuelve `IpPermissions` con `FromPort: 5432`, `ToPort: 5432`, `IpProtocol: "tcp"`, una entrada en `UserIdGroupPairs` apuntando al ID de `demo-nodo` y una lista `IpRanges: []` vacía.
 
@@ -74,7 +74,7 @@ Inspecciona las reglas de entrada del grupo `rutaflow-db-interna` con `aws ec2 d
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: diseñar y simular el guardrail organizacional que impide desactivar `CloudTrail` en la cuenta de producción de RutaFlow, estableciendo una base repetible de gobierno multi-cuenta. Prerrequisitos: Módulo 29 (STS, cuentas).
+Al finalizar este tema podrás: diseñar y simular el guardrail organizacional que impide desactivar `CloudTrail` en la cuenta de producción de Reparto, estableciendo una base repetible de gobierno multi-cuenta. Prerrequisitos: Módulo 29 (STS, cuentas).
 
 **Problema real:** Cuando múltiples equipos operan cuentas cloud con permisos administrativos locales, un incidente, un script mal parametrizado o un atacante con credenciales elevadas puede ejecutar `cloudtrail:StopLogging` para borrar huellas o evitar alertas, dejando a seguridad sin trazabilidad forense.
 
@@ -83,7 +83,7 @@ Al finalizar este tema podrás: diseñar y simular el guardrail organizacional q
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
-    ID["identidad federada"] --> ORG["organización RutaFlow"]
+    ID["identidad federada"] --> ORG["organización Reparto"]
     ORG --> SEC["cuenta seguridad/logs
 (inmutables)"]
     ORG --> PROD["cuenta producción"]
@@ -92,7 +92,7 @@ flowchart TD
     SEC -.->|"guardrail: Deny StopLogging"| PROD
 ```
 
-1. **Acceso federado y aislamiento por cuentas:** Los usuarios entran mediante identidad federada a la organización `RutaFlow`, que separa las cargas en cuentas independientes (`seguridad/logs`, `producción`, `no-producción` y `sandbox`) para contener errores y costos.
+1. **Acceso federado y aislamiento por cuentas:** Los usuarios entran mediante identidad federada a la organización `Reparto`, que separa las cargas en cuentas independientes (`seguridad/logs`, `producción`, `no-producción` y `sandbox`) para contener errores y costos.
 2. **Registro centralizado e inmutable:** Los logs de auditoría se envían a la cuenta de `seguridad/logs`, fuera del alcance de los administradores cotidianos de producción.
 3. **Guardrails preventivos a nivel organización:** Una política de control (`Deny StopLogging`) impuesta desde la organización impide que incluso un rol privilegiado en `producción` apague la auditoría, convirtiendo el gobierno en una base repetible.
 
@@ -150,7 +150,7 @@ Ejecuta `aws iam simulate-custom-policy` usando `guardrail-cloudtrail.json` junt
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: definir métricas concretas de RTO y RPO para tres servicios críticos de RutaFlow (`confirmar-entrega`, `ShipmentEvents` y `rutaflow-facturacion`), diferenciando alta disponibilidad intra-región de recuperación ante desastres. Prerrequisitos: Módulos 4 y 13 completos.
+Al finalizar este tema podrás: definir métricas concretas de RTO y RPO para tres servicios críticos de Reparto (`confirmar-entrega`, `ShipmentEvents` y `reparto-facturacion`), diferenciando alta disponibilidad intra-región de recuperación ante desastres. Prerrequisitos: Módulos 4 y 13 completos.
 
 **Problema real:** Exigir "cero caída y cero pérdida de datos" para todo el sistema dispara el costo de infraestructura (multi-región activo-activo, replicación síncrona costosa) mientras deja sin plan real a los flujos críticos cuando ocurre corrupción lógica de datos o falla toda una región.
 
@@ -198,11 +198,11 @@ mkdir ejemplo && cd ejemplo && floci start
 Servicio                  RTO       RPO       Estrategia
 confirmar-entrega         5 min     ~0        rol IAM temporal + reintentos (Módulo 5), sin estado propio que perder
 ShipmentEvents            30 min    5 min     PITR de DynamoDB (Módulo 4) + réplica
-rutaflow-facturacion      4 h       24 h      snapshot diario (Módulo 13) + restore probado
+reparto-facturacion      4 h       24 h      snapshot diario (Módulo 13) + restore probado
 ```
 
 #### Ejercicio verificable 3
-Documenta en un archivo `matriz-dr-rutaflow.md` la tabla de RTO/RPO para los tres servicios y verifica con `aws dynamodb describe-continuous-backups --table-name ShipmentEvents` que PITR está habilitado en estado `ENABLED` para respaldar el RPO de 5 minutos.
+Documenta en un archivo `matriz-dr-reparto.md` la tabla de RTO/RPO para los tres servicios y verifica con `aws dynamodb describe-continuous-backups --table-name ShipmentEvents` que PITR está habilitado en estado `ENABLED` para respaldar el RPO de 5 minutos.
 
 **Respuesta esperada:** El archivo contiene las tres filas con RTO, RPO y estrategia justificada sin valores genéricos, y `describe-continuous-backups` reporta `"PointInTimeRecoveryStatus": "ENABLED"`.
 
@@ -214,7 +214,7 @@ Documenta en un archivo `matriz-dr-rutaflow.md` la tabla de RTO/RPO para los tre
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: restaurar de forma aislada el snapshot de `rutaflow-facturacion` (Módulo 13), ejecutar una validación funcional con datos reales y medir el RTO real frente al objetivo definido en el Tema 3, además de estructurar un experimento de ingeniería del caos controlado. Prerrequisitos: Módulo 13 Tema 2, Tema 3 de este módulo.
+Al finalizar este tema podrás: restaurar de forma aislada el snapshot de `reparto-facturacion` (Módulo 13), ejecutar una validación funcional con datos reales y medir el RTO real frente al objetivo definido en el Tema 3, además de estructurar un experimento de ingeniería del caos controlado. Prerrequisitos: Módulo 13 Tema 2, Tema 3 de este módulo.
 
 **Problema real:** Muchos equipos descubren en medio de un incidente real que sus respaldos estaban vacíos, cifrados con una clave KMS revocada, o que restaurar una base de datos de producción tarda 6 horas cuando su SLA prometía un RTO de 2 horas.
 
@@ -259,16 +259,16 @@ mkdir ejemplo && cd ejemplo && floci start
 ```
 
 ```bash
-time aws rds restore-db-instance-from-db-snapshot --db-instance-identifier rutaflow-facturacion-gameday \
+time aws rds restore-db-instance-from-db-snapshot --db-instance-identifier reparto-facturacion-gameday \
   --db-snapshot-identifier snap-facturacion-001
-aws rds wait db-instance-available --db-instance-identifier rutaflow-facturacion-gameday
+aws rds wait db-instance-available --db-instance-identifier reparto-facturacion-gameday
 psql -h localhost -U admin -d postgres -c "SELECT count(*) FROM facturas;"
 ```
 
 #### Ejercicio verificable 4
-Ejecuta la restauración cronometrada del snapshot `snap-facturacion-001` hacia `rutaflow-facturacion-gameday`, espera el estado `available` con `aws rds wait` y valida la tabla `facturas` mediante `psql` registrando el tiempo total transcurrido.
+Ejecuta la restauración cronometrada del snapshot `snap-facturacion-001` hacia `reparto-facturacion-gameday`, espera el estado `available` con `aws rds wait` y valida la tabla `facturas` mediante `psql` registrando el tiempo total transcurrido.
 
-**Respuesta esperada:** El comando `aws rds describe-db-instances --db-instance-identifier rutaflow-facturacion-gameday` reporta `DBInstanceStatus: "available"`, `SELECT count(*) FROM facturas;` retorna un conteo mayor o igual a 1 sin errores, y la suma de tiempos `real` medidos es menor a las 4 horas del RTO objetivo.
+**Respuesta esperada:** El comando `aws rds describe-db-instances --db-instance-identifier reparto-facturacion-gameday` reporta `DBInstanceStatus: "available"`, `SELECT count(*) FROM facturas;` retorna un conteo mayor o igual a 1 sin errores, y la suma de tiempos `real` medidos es menor a las 4 horas del RTO objetivo.
 
 </details>
 
@@ -287,14 +287,14 @@ Al finalizar este tema podrás: evaluar una arquitectura cloud frente a los seis
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    A["Arquitectura RutaFlow"] --> P["6 pilares<br/>preguntas sí/no"]
+    A["Arquitectura Reparto"] --> P["6 pilares<br/>preguntas sí/no"]
     P --> H["riesgos altos"]
     P --> M["riesgos medios"]
     H --> X["plan: resolver primero"]
     M --> Y["backlog con fecha"]
 ```
 
-1. **Evaluación estructurada con los 6 pilares:** La `Arquitectura RutaFlow` se revisa sistemáticamente con preguntas binarias (sí/no) que cubren excelencia operativa, seguridad, fiabilidad, eficiencia de rendimiento, optimización de costos y sostenibilidad.
+1. **Evaluación estructurada con los 6 pilares:** La `Arquitectura Reparto` se revisa sistemáticamente con preguntas binarias (sí/no) que cubren excelencia operativa, seguridad, fiabilidad, eficiencia de rendimiento, optimización de costos y sostenibilidad.
 2. **Clasificación por severidad de riesgo:** Cada brecha detectada se etiqueta como riesgo alto (afecta seguridad, pérdida de datos o caída crítica) o riesgo medio (deuda técnica o eficiencia mejorable).
 3. **Plan de remediación priorizado:** Los riesgos altos entran de inmediato en un plan de resolución prioritaria, mientras los medios pasan a un backlog con fecha comprometida para que la revisión se traduzca en mejoras concretas.
 

@@ -311,7 +311,7 @@ echo "3/3 comprobación: $(aws dynamodb describe-table --table-name Tareas --que
 Crea el archivo `README.md`:
 
 ```markdown
-# Tareas RutaFlow
+# Tareas Reparto
 ## Despliegue local
 1. Preparación: `floci start` y `eval "$(floci env)"`.
 2. Creación y comprobación: `bash scripts/desplegar.sh`.
@@ -335,8 +335,8 @@ Ejecuta `scripts/desplegar.sh` primero en una subshell limpia sin `AWS_ENDPOINT_
 2. **Requisitos técnicos:** todo recurso reproducible mediante script o Compose sin secretos hardcodeados, manejo idempotente de mensajes duplicados (`ConditionExpression`) y DLQ configurada en SQS.
 3. **Checklist de entregables y verificación por servicio:**
    - **Docker:** `docker compose up -d` levanta Floci saludable en `:4566`.
-   - **S3:** bucket `rutaflow-comprobantes` creado con bloqueo público y política de ciclo de vida.
-   - **SQS:** cola principal + `RedrivePolicy` hacia `rutaflow-dlq`.
+   - **S3:** bucket `reparto-comprobantes` creado con bloqueo público y política de ciclo de vida.
+   - **SQS:** cola principal + `RedrivePolicy` hacia `reparto-dlq`.
    - **DynamoDB:** tabla `Pedidos` con PK `pedidoId` y GSI por `estado`.
    - **Lambda:** handler empaquetado sin `node_modules` redundantes, probado con `aws lambda invoke` y evento SQS.
    - **API Gateway:** endpoints `POST /pedidos` y `GET /pedidos/{id}` devolviendo `201`, `400` y `404`.

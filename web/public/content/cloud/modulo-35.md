@@ -8,7 +8,7 @@
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: escribir y probar un caso de uso `confirmDelivery` de RutaFlow diseñado contra el puerto `DeliveryRepository` —independiente de AWS, Azure o GCP— y validarlo con un adaptador en memoria antes de conectarlo a proveedores reales. Prerrequisitos: Módulo 5 completo y Node.js.
+Al finalizar este tema podrás: escribir y probar un caso de uso `confirmDelivery` de Reparto diseñado contra el puerto `DeliveryRepository` —independiente de AWS, Azure o GCP— y validarlo con un adaptador en memoria antes de conectarlo a proveedores reales. Prerrequisitos: Módulo 5 completo y Node.js.
 
 **Problema real:** Acoplar las reglas de negocio directamente a `@aws-sdk/client-dynamodb`, `@azure/cosmos` o `@google-cloud/firestore` impide correr pruebas unitarias rápidas sin red y convierte cualquier estrategia multi-nube o cambio de base de datos en una reescritura costosa.
 
@@ -43,8 +43,8 @@ GCP: Firestore + Cloud Storage + Pub/Sub local (solo lectura)
 ```
 
 ```bash
-mkdir rutaflow-puertos
-cd rutaflow-puertos
+mkdir reparto-puertos
+cd reparto-puertos
 npm init -y
 npm install --save-dev tsx
 mkdir src tests
@@ -142,7 +142,7 @@ test('rechaza un PIN inválido antes de escribir', async () => {
 ```
 
 #### Ejercicio verificable 1
-Guarda los archivos en `src/confirm-delivery.ts`, `src/memory-delivery-repository.ts` y `tests/confirm-delivery.test.ts` dentro de `rutaflow-puertos` y ejecuta la suite de pruebas con `tsx`.
+Guarda los archivos en `src/confirm-delivery.ts`, `src/memory-delivery-repository.ts` y `tests/confirm-delivery.test.ts` dentro de `reparto-puertos` y ejecuta la suite de pruebas con `tsx`.
 
 ```bash
 npx tsx --test tests/*.test.ts
@@ -703,7 +703,7 @@ java SieteR.java
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: diseñar y validar con Terraform una conexión de nube híbrida VPN Site-to-Site IPsec con enrutamiento acotado de mínimo privilegio entre una bodega local y una VPC de RutaFlow. Prerrequisitos: Terraform instalado con el proveedor AWS; la VPN real requiere un equipo o software VPN local (por ejemplo, strongSwan), aunque puedes practicar el plan y el diseño de rutas sin él.
+Al finalizar este tema podrás: diseñar y validar con Terraform una conexión de nube híbrida VPN Site-to-Site IPsec con enrutamiento acotado de mínimo privilegio entre una bodega local y una VPC de Reparto. Prerrequisitos: Terraform instalado con el proveedor AWS; la VPN real requiere un equipo o software VPN local (por ejemplo, strongSwan), aunque puedes practicar el plan y el diseño de rutas sin él.
 
 **Problema real:** Exponer servicios internos on-premise (servidores de impresión o bases locales) directamente a Internet para conectarlos con la nube amplía la superficie de ataque, mientras que anunciar todo el rango `/24` de la oficina por una VPN permite movimientos laterales hacia equipos que la nube nunca necesita alcanzar.
 
@@ -713,12 +713,12 @@ Al finalizar este tema podrás: diseñar y validar con Terraform una conexión d
 ```mermaid
 flowchart LR
     B["Bodega 192.168.10.0/24<br/>servidor de impresión"] -->|"túnel 1 y túnel 2 (IPsec)"| V["VGW"]
-    V --> P["VPC 10.20.0.0/16<br/>API RutaFlow"]
+    V --> P["VPC 10.20.0.0/16<br/>API Reparto"]
     P -. "solo 192.168.10.50/32" .-> B
 ```
 
 1. **Conectividad cifrada y redundante:** La red de la bodega (`192.168.10.0/24`, donde vive el servidor de impresión) se enlaza al `Virtual Private Gateway (VGW)` de la `VPC 10.20.0.0/16` mediante dos túneles IPsec simultáneos, evitando pérdida de servicio si cae un túnel.
-2. **Segmentación estricta de retorno:** Aunque las dos redes quedan conectadas privadamente, las reglas de ruteo y firewall limitan el acceso desde la `API RutaFlow` únicamente al host exacto `192.168.10.50/32`.
+2. **Segmentación estricta de retorno:** Aunque las dos redes quedan conectadas privadamente, las reglas de ruteo y firewall limitan el acceso desde la `API Reparto` únicamente al host exacto `192.168.10.50/32`.
 3. **Principio de mínimo alcance híbrido:** Ningún otro equipo de la bodega queda expuesto a la nube y ningún recurso en la VPC puede escanear lateralmente la subred local.
 
 #### Conceptos clave

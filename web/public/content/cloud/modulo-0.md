@@ -491,7 +491,7 @@ flowchart TB
 **Trampa común:** Crear recursos en una región distinta a la configurada en `AWS_DEFAULT_REGION` y luego creer que "desaparecieron" porque las consultas posteriores apuntan a otra región, o no considerar que los precios y servicios disponibles varían de una región a otra.
 
 ```markdown
-# Decisión de región para RutaFlow
+# Decisión de región para Reparto
 | Criterio | us-east-1 | sa-east-1 |
 |---|---|---|
 | Latencia medida desde Bogotá (ms) | (medir) | (medir) |
@@ -514,7 +514,7 @@ describe-availability-zones devuelve varias zonas: us-east-1a us-east-1b us-east
 ```
 
 #### Ejercicio verificable 8
-Con las variables `AWS_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` y `AWS_DEFAULT_REGION` exportadas, ejecuta `aws ec2 describe-availability-zones --region sa-east-1 --query "AvailabilityZones[].ZoneName" --output text` y completa la matriz de decisión de región para RutaFlow eligiendo al menos 2 AZs.
+Con las variables `AWS_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` y `AWS_DEFAULT_REGION` exportadas, ejecuta `aws ec2 describe-availability-zones --region sa-east-1 --query "AvailabilityZones[].ZoneName" --output text` y completa la matriz de decisión de región para Reparto eligiendo al menos 2 AZs.
 
 **Respuesta esperada:** La CLI devuelve los nombres de zonas de disponibilidad (por ejemplo `sa-east-1a sa-east-1b sa-east-1c`) y tu documento de decisión justifica la región elegida con mínimo 2 AZs para alta disponibilidad.
 

@@ -26,7 +26,7 @@ Al finalizar este tema podrás: declarar infraestructura AWS desde cero mediante
 
 #### Implementación paso a paso
 
-> **Trampa común:** Fijar nombres físicos estáticos sin parametrizar (`BucketName: rutaflow-evidencias`) en recursos globales como S3: al desplegar el mismo template en otra región, cuenta o entorno (`prod`), el despliegue falla con `BucketAlreadyExists` o impide que CloudFormation realice reemplazos sin colisión de nombres. Asimismo, usar `aws cloudformation delete-stack` sobre un stack con un bucket no vacío fallará hasta vaciar los objetos o configurar `DeletionPolicy: Retain`.
+> **Trampa común:** Fijar nombres físicos estáticos sin parametrizar (`BucketName: reparto-evidencias`) en recursos globales como S3: al desplegar el mismo template en otra región, cuenta o entorno (`prod`), el despliegue falla con `BucketAlreadyExists` o impide que CloudFormation realice reemplazos sin colisión de nombres. Asimismo, usar `aws cloudformation delete-stack` sobre un stack con un bucket no vacío fallará hasta vaciar los objetos o configurar `DeletionPolicy: Retain`.
 
 ```yaml
 Resources:
@@ -53,7 +53,7 @@ Outputs:
 
 ```yaml
 AWSTemplateFormatVersion: "2010-09-09"
-Description: Bucket de evidencias de RutaFlow
+Description: Bucket de evidencias de Reparto
 Parameters:
   Entorno:
     Type: String
@@ -63,7 +63,7 @@ Resources:
   EvidenciasBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub "rutaflow-evidencias-${Entorno}"
+      BucketName: !Sub "reparto-evidencias-${Entorno}"
 Outputs:
   NombreBucket:
     Value: !Ref EvidenciasBucket
@@ -71,16 +71,16 @@ Outputs:
 
 ```bash
 cd ejemplo-cloudformation
-aws cloudformation deploy --template-file plantilla.yaml --stack-name rutaflow-evidencias
-aws cloudformation describe-stacks --stack-name rutaflow-evidencias \
+aws cloudformation deploy --template-file plantilla.yaml --stack-name reparto-evidencias
+aws cloudformation describe-stacks --stack-name reparto-evidencias \
   --query 'Stacks[0].[StackStatus,Outputs[0].OutputValue]' --output text
 aws s3 ls
 ```
 
 #### Ejercicio verificable 1
-Despliega `plantilla.yaml` como un nuevo stack llamado `rutaflow-evidencias-prod` pasando `--parameter-overrides Entorno=prod`, consulta sus salidas con `describe-stacks` y verifica con `aws s3 ls` que el bucket creado lleva el sufijo `-prod`.
+Despliega `plantilla.yaml` como un nuevo stack llamado `reparto-evidencias-prod` pasando `--parameter-overrides Entorno=prod`, consulta sus salidas con `describe-stacks` y verifica con `aws s3 ls` que el bucket creado lleva el sufijo `-prod`.
 
-**Respuesta esperada:** `aws cloudformation describe-stacks --stack-name rutaflow-evidencias-prod --query 'Stacks[0].[StackStatus,Outputs[0].OutputValue]' --output text` devuelve `CREATE_COMPLETE` (o `UPDATE_COMPLETE`) junto a `rutaflow-evidencias-prod`, y `aws s3 ls` lista el nuevo bucket junto al de `dev`.
+**Respuesta esperada:** `aws cloudformation describe-stacks --stack-name reparto-evidencias-prod --query 'Stacks[0].[StackStatus,Outputs[0].OutputValue]' --output text` devuelve `CREATE_COMPLETE` (o `UPDATE_COMPLETE`) junto a `reparto-evidencias-prod`, y `aws s3 ls` lista el nuevo bucket junto al de `dev`.
 
 </details>
 
@@ -90,7 +90,7 @@ Despliega `plantilla.yaml` como un nuevo stack llamado `rutaflow-evidencias-prod
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: revisar un plan de cambios de infraestructura antes de aplicarlo mediante Change Sets de CloudFormation para anticipar si una actualización modifica o reemplaza recursos con pérdida de datos. Prerrequisitos: el stack `rutaflow-evidencias` del Tema 1; verifica `aws --version`.
+Al finalizar este tema podrás: revisar un plan de cambios de infraestructura antes de aplicarlo mediante Change Sets de CloudFormation para anticipar si una actualización modifica o reemplaza recursos con pérdida de datos. Prerrequisitos: el stack `reparto-evidencias` del Tema 1; verifica `aws --version`.
 
 **Problema real:** Un ingeniero modifica una propiedad crítica en una plantilla —como el nombre de una tabla DynamoDB, el motor de una base de datos RDS o el `BucketName` de S3— y ejecuta `aws cloudformation deploy` directo sobre producción. CloudFormation interpreta que esa propiedad no admite actualización in-place y ejecuta un `Replacement: True`, borrando el recurso original (junto con sus datos) y creando uno nuevo vacío sin que nadie hubiera revisado el impacto previamente.
 
@@ -128,17 +128,17 @@ execute-change-set  → aplica el cambio YA revisado y aprobado
 ```
 
 ```bash
-aws cloudformation create-change-set --stack-name rutaflow-evidencias \
+aws cloudformation create-change-set --stack-name reparto-evidencias \
   --change-set-name activar-versionado --template-body file://plantilla.yaml
-aws cloudformation wait change-set-create-complete --stack-name rutaflow-evidencias \
+aws cloudformation wait change-set-create-complete --stack-name reparto-evidencias \
   --change-set-name activar-versionado
-aws cloudformation describe-change-set --stack-name rutaflow-evidencias --change-set-name activar-versionado \
+aws cloudformation describe-change-set --stack-name reparto-evidencias --change-set-name activar-versionado \
   --query 'Changes[].ResourceChange.[Action,LogicalResourceId,Replacement]' --output text
-aws cloudformation execute-change-set --stack-name rutaflow-evidencias --change-set-name activar-versionado
+aws cloudformation execute-change-set --stack-name reparto-evidencias --change-set-name activar-versionado
 ```
 
 #### Ejercicio verificable 2
-Agrega una etiqueta (`Tags`) o cambia el parámetro `Entorno` en un Change Set de prueba sobre `rutaflow-evidencias` sin ejecutarlo todavía; inspecciona el resultado con `describe-change-set` para comprobar si `Replacement` es `False` o `True`, y decide si ejecutarlo o descartarlo con `delete-change-set`.
+Agrega una etiqueta (`Tags`) o cambia el parámetro `Entorno` en un Change Set de prueba sobre `reparto-evidencias` sin ejecutarlo todavía; inspecciona el resultado con `describe-change-set` para comprobar si `Replacement` es `False` o `True`, y decide si ejecutarlo o descartarlo con `delete-change-set`.
 
 **Respuesta esperada:** `aws cloudformation describe-change-set` muestra en `Changes[].ResourceChange` la acción (`Modify`), el `LogicalResourceId` (`EvidenciasBucket`) y el valor booleano exacto de `Replacement` (`False` si solo cambia propiedades compatibles como versionado/tags, o `True` si cambia el `BucketName`), permitiendo aprobar con `execute-change-set` o cancelar de forma segura antes de afectar recursos.
 
@@ -150,7 +150,7 @@ Agrega una etiqueta (`Tags`) o cambia el parámetro `Entorno` en un Change Set d
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: detectar desviaciones manuales respecto a la plantilla declarada (drift detection) y comparar cuándo elegir CloudFormation frente a herramientas multi-nube como Terraform/OpenTofu o frameworks imperativos como AWS CDK. Prerrequisitos: el stack `rutaflow-evidencias` del Tema 2; verifica `aws --version`.
+Al finalizar este tema podrás: detectar desviaciones manuales respecto a la plantilla declarada (drift detection) y comparar cuándo elegir CloudFormation frente a herramientas multi-nube como Terraform/OpenTofu o frameworks imperativos como AWS CDK. Prerrequisitos: el stack `reparto-evidencias` del Tema 2; verifica `aws --version`.
 
 **Problema real:** Durante una incidencia urgente, alguien entra a la consola de AWS (o ejecuta un comando CLI ad-hoc) y suspende el versionado de un bucket S3 o abre el puerto 22 en un Security Group sin actualizar la plantilla IaC. Meses después, otro despliegue de CloudFormation o Terraform sobreescribe ese cambio o falla con errores inesperados porque el estado real de la nube divergió del código fuente ("configuration drift").
 
@@ -182,16 +182,16 @@ flowchart LR
 **Trampa común:** Creer que `detect-stack-drift` corrige automáticamente la desviación detectada: este comando únicamente reporta el estado (`MODIFIED`, `DELETED`, `IN_SYNC`). Para reconciliar el drift, debes actualizar la plantilla para aceptar el cambio o revertir el recurso mediante un Change Set/reemplazo (y tener presente que si un parámetro no cambia en la plantilla respecto a la última versión desplegada, CloudFormation puede reportar "No updates are to be performed" si intentas re-aplicarla tal cual).
 
 ```bash
-aws s3api put-bucket-versioning --bucket rutaflow-evidencias-dev --versioning-configuration Status=Suspended
-aws cloudformation detect-stack-drift --stack-name rutaflow-evidencias
-aws cloudformation describe-stack-resource-drifts --stack-name rutaflow-evidencias \
+aws s3api put-bucket-versioning --bucket reparto-evidencias-dev --versioning-configuration Status=Suspended
+aws cloudformation detect-stack-drift --stack-name reparto-evidencias
+aws cloudformation describe-stack-resource-drifts --stack-name reparto-evidencias \
   --query 'StackResourceDrifts[].[LogicalResourceId,StackResourceDriftStatus]' --output text
 ```
 
 #### Ejercicio verificable 3
-Después de suspender el versionado con `put-bucket-versioning` y detectar el drift sobre `rutaflow-evidencias`, vuelve a habilitar el versionado en `rutaflow-evidencias-dev` (`Status=Enabled`), lanza una nueva detección con `aws cloudformation detect-stack-drift` y verifica que el recurso regrese al estado sincronizado.
+Después de suspender el versionado con `put-bucket-versioning` y detectar el drift sobre `reparto-evidencias`, vuelve a habilitar el versionado en `reparto-evidencias-dev` (`Status=Enabled`), lanza una nueva detección con `aws cloudformation detect-stack-drift` y verifica que el recurso regrese al estado sincronizado.
 
-**Respuesta esperada:** `aws cloudformation describe-stack-resource-drifts --stack-name rutaflow-evidencias --query 'StackResourceDrifts[].[LogicalResourceId,StackResourceDriftStatus]' --output text` reporta `EvidenciasBucket	MODIFIED` tras el cambio manual fuera de banda, y cambia nuevamente a `EvidenciasBucket	IN_SYNC` una vez restaurada la configuración coincidente con la plantilla.
+**Respuesta esperada:** `aws cloudformation describe-stack-resource-drifts --stack-name reparto-evidencias --query 'StackResourceDrifts[].[LogicalResourceId,StackResourceDriftStatus]' --output text` reporta `EvidenciasBucket	MODIFIED` tras el cambio manual fuera de banda, y cambia nuevamente a `EvidenciasBucket	IN_SYNC` una vez restaurada la configuración coincidente con la plantilla.
 
 </details>
 

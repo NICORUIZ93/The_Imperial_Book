@@ -1,4 +1,4 @@
-# Plantilla académica única de The Imperial Book
+# Plantilla académica única de Aula Viva
 
 Versión 2 · 2026-11-24. Cambios de la v2: teoría obligatoria y extensa en cada tema (bloque 5) y código solo en el lenguaje del curso. Aplica a **todos los cursos**. Este documento manda sobre cualquier guía anterior
 (`EDITORIAL_GUIDE_5_STEPS.md`, `CONTENT_QUALITY_CHECKLIST.md`) cuando se contradigan.
@@ -14,7 +14,7 @@ enseñar; todo el texto y los ejemplos son propios.
 | Objetivos medibles al abrir cada capítulo | Términos definidos antes de usarlos, con tabla «qué es / qué haces» |
 | Problema → pseudocódigo → refinamiento → código → salida → análisis | Laboratorios verificables con salida real y entorno declarado |
 | Programa completo numerado, con salida y explicación por partes | Diagramas en cada tema (ahora animados) |
-| Recuadros fijos: error común, buena práctica, prevenir errores, rendimiento, ingeniería | Caso guía único (RutaFlow) que crece de módulo en módulo |
+| Recuadros fijos: error común, buena práctica, prevenir errores, rendimiento, ingeniería | Caso guía único (Reparto) que crece de módulo en módulo |
 | Resumen por sección al cerrar el capítulo | Capas: lectura primero, construcción después |
 | Autoevaluación **con respuestas** + ejercicios graduados | Temas modernos (Git, CI, seguridad, contenedores) |
 | Sección de impacto real («hacer la diferencia») | Verificación con fecha y versiones |
@@ -64,7 +64,7 @@ Cada `### Tema N: Título · Nivel · Duración` lleva estos bloques, en este or
 |---|---|---|---|
 | 1 | **Objetivos** | 2–4 verbos medibles: «podrás declarar…, distinguir…, corregir…» | `#### Objetivos` |
 | 2 | **Conceptos clave** | Lista de términos nuevos del tema | Párrafo `**Conceptos clave:** a, b, c` |
-| 3 | **El problema** | Una situación concreta de RutaFlow que todavía no sabes resolver | `#### El problema` |
+| 3 | **El problema** | Una situación concreta de Reparto que todavía no sabes resolver | `#### El problema` |
 | 4 | **Glosario del tema** | Una ficha por término nuevo (formato abajo) | `#### Glosario del tema` |
 | 5 | **Teoría** | Explicación de libro de texto, mínimo 700 palabras de prosa sin contar código, en 5 subsecciones fijas (abajo), con diagrama y ejemplos cortos intercalados | `#### ► CÓMO FUNCIONA` + `##### 1.` … `##### 5.` |
 | 6 | **Ejemplo resuelto** | Pseudocódigo o plan → código completo → salida real → explicación por partes | `#### Problema resuelto N.M` + `**Razonamiento:**` |
@@ -243,7 +243,7 @@ Al terminar este tema podrás:
 **Conceptos clave:** variable, valor, tipo de dato, asignación, reasignación, `print`, `type`
 
 #### El problema
-RutaFlow registra cada envío con su número de guía, su peso, cuántos paquetes lleva y si ya se entregó. El
+Reparto registra cada envío con su número de guía, su peso, cuántos paquetes lleva y si ya se entregó. El
 programa necesita **recordar** esos datos mientras trabaja y **cambiarlos** cuando algo pasa: por ejemplo, cuando
 el cliente agrega un paquete. ¿Cómo guarda un programa un dato y cómo lo cambia?
 
@@ -315,7 +315,7 @@ Registra un envío con sus cuatro datos, muéstralos con su tipo y agrega un paq
 3. Agregar un paquete es reasignar: calcular `paquetes + 1` y guardar el resultado con el mismo nombre.
 
 ```python
-# variables.py — registra un envío de RutaFlow
+# variables.py — registra un envío de Reparto
 guia = "RF-4471"      # str: texto, siempre entre comillas
 peso_kg = 2.5         # float: número con parte decimal
 paquetes = 3          # int: número entero

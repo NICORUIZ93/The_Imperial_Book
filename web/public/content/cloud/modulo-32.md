@@ -568,7 +568,7 @@ provider "aws" {
   region = "us-east-1"
   default_tags {
     tags = {
-      proyecto = "rutaflow"
+      proyecto = "reparto"
       entorno  = var.entorno
       equipo   = "plataforma"
     }
@@ -580,7 +580,7 @@ variable "entorno" { type = string }
 
 ```hcl
 resource "aws_budgets_budget" "entorno" {
-  name         = "rutaflow-${var.entorno}"
+  name         = "reparto-${var.entorno}"
   budget_type  = "COST"
   limit_amount = var.entorno == "produccion" ? "800" : "150"
   limit_unit   = "USD"
@@ -596,7 +596,7 @@ resource "aws_budgets_budget" "entorno" {
     threshold                  = 80
     threshold_type             = "PERCENTAGE"
     notification_type          = "FORECASTED" # avisa por el ritmo, antes de pasarse
-    subscriber_email_addresses = ["plataforma@rutaflow.co"]
+    subscriber_email_addresses = ["plataforma@reparto.co"]
   }
 }
 ```
@@ -609,14 +609,14 @@ aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-11-18 \
 ```
 
 ```text
-terraform plan muestra los recursos con tags_all que incluyen proyecto = "rutaflow", entorno = "pruebas" y equipo = "plataforma", y el presupuesto rutaflow-pruebas con límite 150 USD.
+terraform plan muestra los recursos con tags_all que incluyen proyecto = "reparto", entorno = "pruebas" y equipo = "plataforma", y el presupuesto reparto-pruebas con límite 150 USD.
 La consulta de costos devuelve un grupo por valor de la etiqueta entorno (por ejemplo, entorno$produccion y entorno$pruebas) con su UnblendedCost.
 ```
 
 #### Ejercicio verificable 7
 Ejecuta `terraform plan -var entorno=produccion` comparando el cambio en `limit_amount` frente a `entorno=pruebas`, y verifica que la etiqueta `entorno` se propaga en `tags_all` y en el filtro `cost_filter` del recurso `aws_budgets_budget.entorno`.
 
-**Respuesta esperada:** El plan de Terraform para `entorno=produccion` muestra el presupuesto `rutaflow-produccion` con `limit_amount = "800"`, `cost_filter` con `user:entorno$produccion` y `notification_type = "FORECASTED"` al `80`%.
+**Respuesta esperada:** El plan de Terraform para `entorno=produccion` muestra el presupuesto `reparto-produccion` con `limit_amount = "800"`, `cost_filter` con `user:entorno$produccion` y `notification_type = "FORECASTED"` al `80`%.
 
 </details>
 
