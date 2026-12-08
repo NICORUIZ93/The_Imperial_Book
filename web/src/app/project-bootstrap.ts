@@ -63,6 +63,15 @@ const BOOTSTRAPS: Record<string, ProjectBootstrap> = {
     expected: 'Estructura inicial lista para registrar los entregables verificables del curso Física E&M.',
     recovery: ['Verifica que creaste la carpeta con pwd.', 'Completa primero el diagnóstico del Módulo 0.'],
   },
+  'ecuaciones-diferenciales': {
+    workspace: 'academia-labs/ecuaciones-diferenciales',
+    prerequisites: ['Cuaderno', 'Zill, Ecuaciones diferenciales (9.ª ed.)', 'Python 3 (opcional, para comprobar con SymPy)'],
+    createCommands: ['mkdir -p academia-labs/ecuaciones-diferenciales', 'cd academia-labs/ecuaciones-diferenciales', 'python3 -m pip install sympy'],
+    structure: ['README.md', 'capitulo-0/', 'capitulo-1/', 'comprobar.py'],
+    runCommand: 'python3 comprobar.py',
+    expected: 'SymPy devuelve la misma solución que obtuviste a mano en cada escalón.',
+    recovery: ['Si SymPy da una forma distinta, deriva tu respuesta y sustitúyela en la ecuación: si queda una identidad, las dos son la misma solución.', 'Si pip no encuentra el paquete, prueba con python3 -m pip install --user sympy.'],
+  },
   'calculo': {
     workspace: 'academia-labs/calculo',
     prerequisites: ['Python 3', 'Git', 'Visual Studio Code'],

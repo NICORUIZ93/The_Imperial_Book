@@ -296,7 +296,7 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
       input.autocomplete = 'off';
       input.spellcheck = false;
       input.placeholder = meta.expression
-        ? `Escribe la función de ${meta.variable ?? 'x'}, p. ej. ${meta.variable ?? 'x'}^2 + 1`
+        ? `Función de ${meta.variable ?? 'x'}, ej.: ${meta.variable ?? 'x'}^2 + 1`
         : meta.unit ? `Respuesta en ${meta.unit}` : 'Tu respuesta';
       input.setAttribute('aria-label', 'Tu respuesta');
       const check = document.createElement('button');

@@ -41,6 +41,7 @@ export const SHARED_ICONS = {
  * identidad reconocible sin depender de fuentes de iconos o CDN externos. */
 export const TRACK_MARKS: Record<string, string> = {
   'circuitos-i': 'DC',
+  'ecuaciones-diferenciales': 'y′',
   'circuitos-ii': 'AC',
   'electronica-i': 'e⁻',
   'control-2': 'C2',

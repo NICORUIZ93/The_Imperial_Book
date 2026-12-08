@@ -656,3 +656,22 @@ test('ruta desconocida: muestra 404 en lugar de redirigir al inicio (specs/025 C
   await expect(page).toHaveURL(/\/esta-ruta-no-existe$/);
   await expect(page.locator('main#main-content')).toBeVisible();
 });
+
+test('escalera: califica respuestas que son funciones y llena la barra de escalones', async ({ page }) => {
+  await page.goto('/curso/ecuaciones-diferenciales/0');
+  const gancho = page.locator('.practica-card').first();
+  await expect(gancho).toContainText('Para arrancar');
+  await gancho.locator('input').fill('2*x');
+  await gancho.locator('.practica-check').click();
+  await expect(gancho).toHaveClass(/is-correct/);
+  await expect(page.locator('.practica-rung.is-done')).toHaveCount(1);
+
+  const familia = page.locator('#practica-edo0-e6');
+  await familia.locator('input').fill('5e^(2x)');
+  await familia.locator('.practica-check').click();
+  await expect(familia).toHaveClass(/is-wrong/);
+  await familia.locator('input').fill('y = 5 e^(3x)');
+  await familia.locator('.practica-check').click();
+  await expect(familia).toHaveClass(/is-correct/);
+  await expect(page.locator('.practica-rung.is-done')).toHaveCount(2);
+});

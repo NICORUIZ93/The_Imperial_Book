@@ -1,0 +1,198 @@
+{
+ "schemaVersion": 1,
+ "stackId": "ecuaciones-diferenciales",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 5,
+   "topics": [
+    {
+     "title": "Para arrancar",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-para-arrancar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La idea en pocas palabras",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-la-idea-en-pocas-palabras"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La escalera resuelta",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 3,
+      "fragment": "tema-3-la-escalera-resuelta"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tu escalera",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 4,
+      "fragment": "tema-4-tu-escalera"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "¿Es solución o no? Y una aplicación real",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 5,
+      "fragment": "tema-5-es-solucion-o-no-y-una-aplicacion-real"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 5,
+   "topics": [
+    {
+     "title": "Para arrancar",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-para-arrancar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La idea en pocas palabras",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-la-idea-en-pocas-palabras"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La escalera resuelta",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-la-escalera-resuelta"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tu escalera",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 4,
+      "fragment": "tema-4-tu-escalera"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "¿Qué método es? Y una aplicación real",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 5,
+      "fragment": "tema-5-que-metodo-es-y-una-aplicacion-real"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 5,
+   "topics": [
+    {
+     "title": "Para arrancar",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-para-arrancar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La idea en pocas palabras",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-la-idea-en-pocas-palabras"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La escalera resuelta",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-la-escalera-resuelta"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tu escalera",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 4,
+      "fragment": "tema-4-tu-escalera"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "¿Qué método es? Y una aplicación real",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 5,
+      "fragment": "tema-5-que-metodo-es-y-una-aplicacion-real"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": []
+}

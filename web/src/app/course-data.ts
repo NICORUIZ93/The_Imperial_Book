@@ -6,6 +6,7 @@ import { IOS_MODULES } from './tracks/ios.track';
 import { FLUTTER_MODULES } from './tracks/flutter.track';
 import { CONTROL_1_MODULES } from './tracks/control-1.track';
 import { CIRCUITOS_I_MODULES } from './tracks/circuitos-i.track';
+import { ECUACIONES_DIFERENCIALES_MODULES } from './tracks/ecuaciones-diferenciales.track';
 import { CIRCUITOS_II_MODULES } from './tracks/circuitos-ii.track';
 import { ELECTRONICA_I_MODULES } from './tracks/electronica-i.track';
 import { CONTROL_2_MODULES } from './tracks/control-2.track';
@@ -134,6 +135,7 @@ export const TRACKS: Track[] = [
   { id: 'matematicas-base', name: 'Matemáticas Base para Ingeniería', shortName: 'Matemáticas Base', tagline: 'De signos y fracciones a complejos, exponenciales, fasores, identidades y cónicas, aplicados a circuitos y control.', color: '#0284c7', icon: 'activity', modules: MATEMATICAS_BASE_MODULES },
   { id: 'algebra-lineal', name: 'Álgebra Lineal para Ingeniería y Software', shortName: 'Álgebra Lineal', tagline: 'Vectores, matrices, sistemas, rango, determinantes, autovalores y diagonalización sin saltos.', color: '#0284c7', icon: 'activity', modules: ALGEBRA_LINEAL_MODULES },
   { id: 'calculo', name: 'Cálculo — de cero a experto', shortName: 'Cálculo', tagline: 'Límites, derivadas, técnicas completas de integración, EDOs de 1.º/2.º orden, multivariable y Fourier.', color: '#2563eb', icon: 'activity', modules: CALCULO_MODULES },
+  { id: 'ecuaciones-diferenciales', name: 'Ecuaciones Diferenciales', shortName: 'EDO', tagline: 'Siguiendo a Zill con el método escalera: un ejercicio fácil para arrancar, poca teoría, escalones resueltos de dificultad creciente y prácticas que se califican solas.', color: '#7c3aed', icon: 'activity', modules: ECUACIONES_DIFERENCIALES_MODULES },
   { id: 'senales-sistemas', name: 'Señales y Sistemas', shortName: 'Señales y sistemas', tagline: 'Señales, sistemas LTI, convolución, Laplace, Fourier, muestreo, Transformada Z y el puente al modelado de Ogata.', color: '#4f46e5', icon: 'workflow', modules: SENALES_SISTEMAS_MODULES },
   { id: 'control-1', name: 'Control 1 — Sistemas de control desde cero', shortName: 'Control 1', tagline: 'Laplace, funciones de transferencia, respuesta temporal, estabilidad, PID y diseño, con cada fórmula demostrada.', color: '#1d4ed8', icon: 'activity', modules: CONTROL_1_MODULES },
   { id: 'fisica-em', name: 'Física: Electricidad y Magnetismo para Circuitos', shortName: 'Física E&M', tagline: 'Siguiendo a Serway & Jewett: campo eléctrico, Gauss, potencial, capacitancia, circuitos CD, magnetismo, inducción, corriente alterna y ondas.', color: '#0f766e', icon: 'gauge', modules: FISICA_EM_MODULES },

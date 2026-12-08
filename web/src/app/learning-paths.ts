@@ -14,7 +14,7 @@ export const ACADEMY_STAGES: AcademyStage[] = [
   {
     id: 'math', number: '01', title: 'Ingeniería · Matemáticas y Física',
     description: 'La base de toda la carrera: matemáticas, álgebra lineal, cálculo y electricidad y magnetismo, cada uno siguiendo su libro de texto.',
-    trackIds: ['matematicas-base', 'algebra-lineal', 'calculo', 'fisica-em'],
+    trackIds: ['matematicas-base', 'algebra-lineal', 'calculo', 'ecuaciones-diferenciales', 'fisica-em'],
   },
   {
     id: 'engineering-elec', number: '02', title: 'Ingeniería · Circuitos y Electrónica',
@@ -47,12 +47,13 @@ export const TRACK_PREREQUISITES: Record<string, string[]> = {
   'matematicas-base': [],
   'algebra-lineal': ['matematicas-base'],
   calculo: ['matematicas-base'],
+  'ecuaciones-diferenciales': ['calculo'],
   'fisica-em': ['calculo', 'matematicas-base'],
   'circuitos-i': ['matematicas-base'],
   'circuitos-ii': ['circuitos-i', 'matematicas-base'],
   'electronica-i': ['circuitos-i', 'fisica-em', 'calculo'],
   'electronica-potencia': ['electronica-i', 'circuitos-ii'],
-  'senales-sistemas': ['calculo', 'circuitos-ii', 'electronica-i'],
+  'senales-sistemas': ['ecuaciones-diferenciales', 'calculo', 'circuitos-ii', 'electronica-i'],
   'control-1': ['senales-sistemas', 'electronica-i'],
   'control-2': ['control-1', 'algebra-lineal'],
   linux: [],

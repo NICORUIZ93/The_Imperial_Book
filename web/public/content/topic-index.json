@@ -2351,6 +2351,74 @@
       }
     ]
   },
+  "ecuaciones-diferenciales": {
+    "0": [
+      {
+        "title": "Para arrancar",
+        "fragment": "tema-1-para-arrancar"
+      },
+      {
+        "title": "La idea en pocas palabras",
+        "fragment": "tema-2-la-idea-en-pocas-palabras"
+      },
+      {
+        "title": "La escalera resuelta",
+        "fragment": "tema-3-la-escalera-resuelta"
+      },
+      {
+        "title": "Tu escalera",
+        "fragment": "tema-4-tu-escalera"
+      },
+      {
+        "title": "¿Es solución o no? Y una aplicación real",
+        "fragment": "tema-5-es-solucion-o-no-y-una-aplicacion-real"
+      }
+    ],
+    "1": [
+      {
+        "title": "Para arrancar",
+        "fragment": "tema-1-para-arrancar"
+      },
+      {
+        "title": "La idea en pocas palabras",
+        "fragment": "tema-2-la-idea-en-pocas-palabras"
+      },
+      {
+        "title": "La escalera resuelta",
+        "fragment": "tema-3-la-escalera-resuelta"
+      },
+      {
+        "title": "Tu escalera",
+        "fragment": "tema-4-tu-escalera"
+      },
+      {
+        "title": "¿Qué método es? Y una aplicación real",
+        "fragment": "tema-5-que-metodo-es-y-una-aplicacion-real"
+      }
+    ],
+    "2": [
+      {
+        "title": "Para arrancar",
+        "fragment": "tema-1-para-arrancar"
+      },
+      {
+        "title": "La idea en pocas palabras",
+        "fragment": "tema-2-la-idea-en-pocas-palabras"
+      },
+      {
+        "title": "La escalera resuelta",
+        "fragment": "tema-3-la-escalera-resuelta"
+      },
+      {
+        "title": "Tu escalera",
+        "fragment": "tema-4-tu-escalera"
+      },
+      {
+        "title": "¿Qué método es? Y una aplicación real",
+        "fragment": "tema-5-que-metodo-es-y-una-aplicacion-real"
+      }
+    ]
+  },
   "electronica-i": {
     "0": [
       {
