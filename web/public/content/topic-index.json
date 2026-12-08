@@ -426,28 +426,28 @@
     ],
     "13": [
       {
-        "title": "Accesibilidad es comportamiento, no una puntuación",
-        "fragment": "tema-1-accesibilidad-es-comportamiento-no-una-puntuacion"
+        "title": "Antes necesitas",
+        "fragment": "tema-1-antes-necesitas"
       },
       {
-        "title": "La seguridad automática tiene fronteras explícitas",
-        "fragment": "tema-2-la-seguridad-automatica-tiene-fronteras-explicitas"
+        "title": "Explicación",
+        "fragment": "tema-2-explicacion"
       },
       {
-        "title": "Internacionalizar implica significado, no reemplazo de texto",
-        "fragment": "tema-3-internacionalizar-implica-significado-no-reemplazo-de-texto"
+        "title": "Subir de nivel",
+        "fragment": "tema-3-subir-de-nivel"
       },
       {
-        "title": "Rendimiento y actualización son contratos de experiencia",
-        "fragment": "tema-4-rendimiento-y-actualizacion-son-contratos-de-experiencia"
+        "title": "Tu práctica",
+        "fragment": "tema-4-tu-practica"
       },
       {
-        "title": "Perfilar con Angular DevTools y el panel Performance de Chrome",
-        "fragment": "tema-5-perfilar-con-angular-devtools-y-el-panel-performance-de-chrome"
+        "title": "¿Qué método es?",
+        "fragment": "tema-5-que-metodo-es"
       },
       {
-        "title": "CSP con nonce y Trusted Types en Angular",
-        "fragment": "tema-6-csp-con-nonce-y-trusted-types-en-angular"
+        "title": "De la documentación",
+        "fragment": "tema-6-de-la-documentacion"
       }
     ],
     "14": [

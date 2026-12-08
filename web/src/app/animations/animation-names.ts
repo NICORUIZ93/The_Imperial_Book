@@ -53,4 +53,7 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-defer': 'Angular: @defer, cargar una parte solo cuando hace falta',
   'ng-ruta-lazy': 'Angular: loadComponent, una página que se carga al visitarla',
   'ng-defer-roto': 'Angular: el error que no avisa, usar el componente también afuera',
+  'ng-build': 'Angular: ng build, la aplicación lista para subir',
+  'ng-seguridad': 'Angular: seguridad, lo que escribe un usuario nunca se ejecuta',
+  'ng-spa-404': 'Angular: el error de recargar una página en el servidor',
 };

@@ -17,6 +17,7 @@ import { NG_RX, NG_RX_DEBOUNCE, NG_RX_INICIAL, NG_RX_MAP } from './codigo-vivo/a
 import { NG_ESTADO, NG_ESTADO_GUARDAR, NG_ESTADO_SOLO_LECTURA } from './codigo-vivo/angular-cap10';
 import { NG_PRUEBA, NG_PRUEBA_COMPONENTE, NG_PRUEBA_FALLA } from './codigo-vivo/angular-cap11';
 import { NG_DEFER, NG_DEFER_ROTO, NG_RUTA_LAZY } from './codigo-vivo/angular-cap12';
+import { NG_BUILD, NG_SEGURIDAD, NG_SPA_404 } from './codigo-vivo/angular-cap13';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -79,4 +80,7 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-defer': { title: ANIMATION_TITLES['ng-defer'], component: CodigoVivoComponent, inputs: { config: NG_DEFER } },
   'ng-ruta-lazy': { title: ANIMATION_TITLES['ng-ruta-lazy'], component: CodigoVivoComponent, inputs: { config: NG_RUTA_LAZY } },
   'ng-defer-roto': { title: ANIMATION_TITLES['ng-defer-roto'], component: CodigoVivoComponent, inputs: { config: NG_DEFER_ROTO } },
+  'ng-build': { title: ANIMATION_TITLES['ng-build'], component: CodigoVivoComponent, inputs: { config: NG_BUILD } },
+  'ng-seguridad': { title: ANIMATION_TITLES['ng-seguridad'], component: CodigoVivoComponent, inputs: { config: NG_SEGURIDAD } },
+  'ng-spa-404': { title: ANIMATION_TITLES['ng-spa-404'], component: CodigoVivoComponent, inputs: { config: NG_SPA_404 } },
 };

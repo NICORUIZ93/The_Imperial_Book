@@ -971,67 +971,67 @@
    "topicCount": 6,
    "topics": [
     {
-     "title": "Accesibilidad es comportamiento, no una puntuación",
+     "title": "Antes necesitas",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-accesibilidad-es-comportamiento-no-una-puntuacion"
+      "fragment": "tema-1-antes-necesitas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "La seguridad automática tiene fronteras explícitas",
+     "title": "Explicación",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-la-seguridad-automatica-tiene-fronteras-explicitas"
+      "fragment": "tema-2-explicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Internacionalizar implica significado, no reemplazo de texto",
+     "title": "Subir de nivel",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-internacionalizar-implica-significado-no-reemplazo-de-texto"
+      "fragment": "tema-3-subir-de-nivel"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Rendimiento y actualización son contratos de experiencia",
+     "title": "Tu práctica",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 4,
-      "fragment": "tema-4-rendimiento-y-actualizacion-son-contratos-de-experiencia"
+      "fragment": "tema-4-tu-practica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Perfilar con Angular DevTools y el panel Performance de Chrome",
+     "title": "¿Qué método es?",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 5,
-      "fragment": "tema-5-perfilar-con-angular-devtools-y-el-panel-performance-de-chrome"
+      "fragment": "tema-5-que-metodo-es"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "CSP con nonce y Trusted Types en Angular",
+     "title": "De la documentación",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 6,
-      "fragment": "tema-6-csp-con-nonce-y-trusted-types-en-angular"
+      "fragment": "tema-6-de-la-documentacion"
      },
      "sources": [],
      "courseSources": []
