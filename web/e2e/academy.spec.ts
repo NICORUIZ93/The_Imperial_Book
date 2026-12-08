@@ -562,7 +562,19 @@ test('modo libro: salir del modo devuelve el capítulo completo y persiste la el
 
   await page.reload();
   await expect(page.locator('.book-pagebar')).toHaveCount(0);
+  // Las opciones de lectura van plegadas para no distraer.
+  await expect(page.getByRole('button', { name: 'Lectura paginada' })).toBeHidden();
+  await page.getByText('Opciones de lectura').click();
   await expect(page.getByRole('button', { name: 'Lectura paginada' })).toBeVisible();
+});
+
+test('lección: encabezados de tema limpios, sin nivel ni minutos', async ({ page }) => {
+  await page.goto('/curso/ecuaciones-diferenciales/2');
+  const first = page.locator('h3.topic-heading').first();
+  await expect(first.locator('.section-number')).toHaveText('Tema 1 de 6');
+  await expect(first).not.toContainText('Básico');
+  await expect(first).not.toContainText('min');
+  await expect(page.getByRole('heading', { name: 'Aprende construyendo' })).toBeHidden();
 });
 
 test('control 1: renderiza fórmulas TeX con KaTeX y las figuras del curso', async ({ page }) => {

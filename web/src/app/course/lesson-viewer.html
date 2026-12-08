@@ -36,7 +36,9 @@
           <span><lucide-icon [img]="icons.Clock3" /> {{ m.duration }}</span>
           <a *ngIf="officialSource() as source" [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </div>
-        <div class="reading-toolbar" role="region" aria-label="Barra de lectura">
+        <details class="reading-options">
+          <summary>Opciones de lectura</summary>
+          <div class="reading-toolbar" role="region" aria-label="Barra de lectura">
           <div class="reading-controls" aria-label="Controles de lectura">
             <div class="font-size-group" role="group" aria-label="Tamaño de letra">
               <button type="button" class="reading-chip" [disabled]="fontSize() <= 15" (click)="stepFontSize(-1)" aria-label="Reducir tamaño de letra">A-</button>
@@ -51,6 +53,7 @@
             {{ focusMode() ? 'Salir de concentración' : 'Modo concentración' }}
           </button>
         </div>
+        </details>
         <nav class="chapter-topic-strip" *ngIf="chapterTopics().length > 1" aria-label="Temas de este capítulo">
           <div class="chapter-topic-strip-heading"><span>Temas de este capítulo</span><small>{{ currentTopicIndex() + 1 }} de {{ chapterTopics().length }} · {{ completedTopicCount() }} leídos</small></div>
           <div class="chapter-topic-strip-list">

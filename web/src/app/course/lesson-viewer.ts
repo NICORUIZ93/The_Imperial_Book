@@ -683,10 +683,15 @@ export class LessonViewerComponent implements OnDestroy {
     // Numeración "§ capítulo.tema" (como un libro de texto real) en vez del
     // prefijo "Tema N:" suelto — el número se calcula, no se escribe a mano
     // en el Markdown, así que no depende de que cada archivo lo lleve bien.
-    const chapterNumber = this.module()?.id ?? 0;
-    const indexedTopics = this.chapterTopics();
+        const indexedTopics = this.chapterTopics();
     let temaIndex = 0;
     const topicSlugSeen = new Set<string>();
+    const topicTotal = Array.from(container.querySelectorAll<HTMLHeadingElement>('h3'))
+      .filter(h => (h.textContent?.trim() ?? '').startsWith('Tema ') || this.isFichaHeading(h)).length;
+    // «Aprende construyendo» es un separador del Markdown que no aporta nada al leer.
+    container.querySelectorAll<HTMLHeadingElement>('h2').forEach(h2 => {
+      if (h2.textContent?.trim() === 'Aprende construyendo') h2.classList.add('heading-silent');
+    });
     container.querySelectorAll<HTMLHeadingElement>('h3').forEach(heading => {
       const text = heading.textContent?.trim() ?? '';
       // Dos formatos de tema conviven en la academia: el encabezado con prefijo
@@ -702,8 +707,10 @@ export class LessonViewerComponent implements OnDestroy {
         heading.id = indexedFragment || slugify(slugSource(text), topicSlugSeen);
       }
       topicSlugSeen.add(heading.id);
-      const title = text.replace(/^Tema\s+\d+\s*:\s*/i, '');
-      heading.innerHTML = `<span class="section-number">§ ${chapterNumber}.${temaIndex}</span>${escapeHtml(title)}`;
+      // «Antes necesitas · Básico · 15 min» → título «Antes necesitas»; el nivel y los
+      // minutos ya no se muestran en el encabezado para que el tema se lea limpio.
+      const title = text.replace(/^Tema\s+\d+\s*:\s*/i, '').split(/\s+·\s+/)[0].trim();
+      heading.innerHTML = `<span class="section-number">Tema ${temaIndex}${topicTotal > 1 ? ` de ${topicTotal}` : ''}</span>${escapeHtml(title)}`;
     });
 
     // Asegura que enlaces externos del Markdown abran en pestaña nueva sin sacar
@@ -771,7 +778,7 @@ export class LessonViewerComponent implements OnDestroy {
     this.buildSessionCards(container);
     this.collapseProjectDeepDives(container);
     this.groupTopics(container);
-    this.numberSubsections(container, chapterNumber);
+    this.numberSubsections(container, this.module()?.id ?? 0);
     this.enhanceTextbookBlocks(container);
     this.annotateTechnicalTerms(container);
   }

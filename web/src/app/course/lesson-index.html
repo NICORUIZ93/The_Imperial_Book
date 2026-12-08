@@ -1,6 +1,6 @@
 <nav class="lesson-index" aria-label="Índice del curso">
   <label class="topic-search">
-    <span>Buscar en este track</span>
+    <span>Buscar en este curso</span>
     <input id="topic-search" type="search" aria-label="Buscar temas del track" placeholder="Buscar un tema del curso" [value]="topicQuery()" (input)="updateQuery($event)" />
   </label>
   <div class="stack-filter" *ngIf="hasDualStack()" role="group" aria-label="Filtrar por stack">
