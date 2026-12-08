@@ -122,8 +122,12 @@
         "fragment": "tema-3-computed"
       },
       {
+        "title": "La tecla Enter",
+        "fragment": "tema-4-la-tecla-enter"
+      },
+      {
         "title": "El error más común",
-        "fragment": "tema-4-el-error-mas-comun"
+        "fragment": "tema-5-el-error-mas-comun"
       }
     ],
     "2": [
@@ -144,8 +148,12 @@
         "fragment": "tema-4-una-condicion"
       },
       {
+        "title": "Dar formato con pipes",
+        "fragment": "tema-5-dar-formato-con-pipes"
+      },
+      {
         "title": "El error más común",
-        "fragment": "tema-5-el-error-mas-comun"
+        "fragment": "tema-6-el-error-mas-comun"
       }
     ],
     "3": [
@@ -162,8 +170,12 @@
         "fragment": "tema-3-elegir-entre-varios"
       },
       {
+        "title": "Guardar un valor en el HTML con @let",
+        "fragment": "tema-4-guardar-un-valor-en-el-html-con-let"
+      },
+      {
         "title": "El error más común",
-        "fragment": "tema-4-el-error-mas-comun"
+        "fragment": "tema-5-el-error-mas-comun"
       }
     ],
     "4": [
@@ -172,8 +184,12 @@
         "fragment": "tema-1-inputs-y-outputs"
       },
       {
+        "title": "Un dato que va y vuelve con model()",
+        "fragment": "tema-2-un-dato-que-va-y-vuelve-con-model"
+      },
+      {
         "title": "El error de olvidar un input obligatorio",
-        "fragment": "tema-2-el-error-de-olvidar-un-input-obligatorio"
+        "fragment": "tema-3-el-error-de-olvidar-un-input-obligatorio"
       }
     ],
     "5": [

@@ -69,7 +69,7 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Un botón que cambia un dato",
@@ -105,12 +105,23 @@
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "La tecla Enter",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 4,
-      "fragment": "tema-4-el-error-mas-comun"
+      "fragment": "tema-4-la-tecla-enter"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 5,
+      "fragment": "tema-5-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -121,7 +132,7 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Enlazar una propiedad",
@@ -168,12 +179,23 @@
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "Dar formato con pipes",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 5,
-      "fragment": "tema-5-el-error-mas-comun"
+      "fragment": "tema-5-dar-formato-con-pipes"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 6,
+      "fragment": "tema-6-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -184,7 +206,7 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Mostrar u ocultar con @if",
@@ -220,12 +242,23 @@
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "Guardar un valor en el HTML con @let",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 4,
-      "fragment": "tema-4-el-error-mas-comun"
+      "fragment": "tema-4-guardar-un-valor-en-el-html-con-let"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 5,
+      "fragment": "tema-5-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -236,7 +269,7 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
      "title": "Inputs y outputs",
@@ -250,12 +283,23 @@
      "courseSources": []
     },
     {
-     "title": "El error de olvidar un input obligatorio",
+     "title": "Un dato que va y vuelve con model()",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-el-error-de-olvidar-un-input-obligatorio"
+      "fragment": "tema-2-un-dato-que-va-y-vuelve-con-model"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error de olvidar un input obligatorio",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-el-error-de-olvidar-un-input-obligatorio"
      },
      "sources": [],
      "courseSources": []

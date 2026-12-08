@@ -188,7 +188,63 @@ paso: La clase es `oferta` y la condición es `precio() < 10000`.
 paso: Respuesta: `<p [class.oferta]="precio() < 10000">`.
 ```
 
-### Tema 5: El error más común · Básico · 15 min
+### Tema 5: Dar formato con pipes · Básico · 20 min
+
+#### Explicación
+
+Un **pipe** cambia cómo se ve un dato sin cambiar el dato: `{{ precio | currency }}` muestra 2500 como precio. Se escribe con la barra `|` dentro de `{{ }}`, y cada pipe se agrega a `imports` del componente, desde `@angular/common`.
+
+#### Ejemplos
+
+```pasos
+titulo: Ejemplo 1 · Mayúsculas y fechas
+paso: En la clase: `nombre = 'pan de bono';` y `hoy = new Date();`. En `imports`: `UpperCasePipe, DatePipe`.
+paso: `{{ nombre | uppercase }}` muestra «PAN DE BONO».
+paso: `{{ hoy | date: 'dd/MM/yyyy' }}` muestra la fecha de hoy, por ejemplo «08/12/2026». Lo que va después de `:` le dice al pipe cómo hacerlo.
+```
+
+```pasos
+titulo: Ejemplo 2 · Precios en pesos colombianos
+paso: Con `precio = 2500;` y `CurrencyPipe` en `imports`: `{{ precio | currency: 'COP' }}` muestra «COP2,500.00», con comas y puntos al estilo de Estados Unidos.
+paso: Para el formato de Colombia, en `app.config.ts`: `import { registerLocaleData } from '@angular/common';`, `import localeEsCo from '@angular/common/locales/es-CO';`, la línea `registerLocaleData(localeEsCo);` y en `providers`: `{ provide: LOCALE_ID, useValue: 'es-CO' }` (`LOCALE_ID` viene de `@angular/core`).
+paso: Ahora el mismo `{{ precio | currency: 'COP' }}` muestra «$ 2.500,00», y `{{ precio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}` muestra «$ 2.500», sin decimales.
+```
+
+```pasos
+titulo: Ejemplo 3 · El error de olvidar registerLocaleData
+paso: Si pones `LOCALE_ID` en `'es-CO'` pero no escribes `registerLocaleData(localeEsCo);`, los precios no aparecen.
+paso: En la consola (F12) sale un error con el código `NG02100`: Angular no tiene los datos de Colombia (cómo escribir los números y las fechas).
+paso: Se arregla con las dos líneas del ejemplo 2: el `import` de `localeEsCo` y `registerLocaleData(localeEsCo);`.
+```
+
+#### Ejercicios
+
+```practica
+id: ng2-e6
+tipo: escalon
+nivel: 3
+pregunta: Escribe cómo mostrar `nombre` en mayúsculas con un pipe.
+texto: {{ nombre | uppercase }}
+texto: {{nombre | uppercase}}
+pista: Ejemplo 1.
+paso: El pipe va después de `|`, dentro de `{{ }}`.
+paso: Respuesta: `{{ nombre | uppercase }}`.
+```
+
+```practica
+id: ng2-e7
+tipo: escalon
+nivel: 4
+pregunta: Escribe cómo mostrar `precio` en pesos colombianos (código `COP`) con el pipe de moneda.
+texto: {{ precio | currency: 'COP' }}
+texto: {{ precio | currency:'COP' }}
+texto: {{precio | currency: 'COP'}}
+pista: Ejemplo 2.
+paso: El pipe de moneda es `currency`; el código de la moneda va después de `:`.
+paso: Respuesta: `{{ precio | currency: 'COP' }}`.
+```
+
+### Tema 6: El error más común · Básico · 15 min
 
 #### Explicación
 

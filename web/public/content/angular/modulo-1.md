@@ -196,7 +196,43 @@ paso: Se usa `computed`, que recibe una función.
 paso: Respuesta: `vivo = computed(() => this.vidas() > 0);`.
 ```
 
-### Tema 4: El error más común · Básico · 15 min
+### Tema 4: La tecla Enter · Básico · 15 min
+
+#### Explicación
+
+`(click)` escucha un toque. Angular también escucha el teclado: `(keyup.enter)` se ejecuta cuando sueltas Enter dentro de un campo. Sirve para agregar algo sin tocar un botón.
+
+#### Ejemplos
+
+```pasos
+titulo: Ejemplo 1 · Saludar al presionar Enter
+paso: En la clase: `saludo = signal('');`.
+paso: En el HTML: `<input #campo (keyup.enter)="saludo.set('Hola, ' + campo.value)" />`. `#campo` le pone nombre al campo para leer lo escrito con `campo.value`.
+paso: Debajo: `<p>{{ saludo() }}</p>`. Escribe «Ana» y presiona Enter: «Hola, Ana».
+```
+
+```pasos
+titulo: Ejemplo 2 · Una lista de tareas
+paso: En la clase: `tareas = signal<string[]>([]);` y `agregar(t: string) { this.tareas.update(lista => [...lista, t]); }`.
+paso: El campo: `<input #campo (keyup.enter)="agregar(campo.value); campo.value = ''" />`. Después del `;` va una segunda orden: dejar el campo vacío.
+paso: La lista: `@for (t of tareas(); track $index) { <p>{{ t }}</p> }` (el `@for` se explica en el capítulo 3). Escribe «Comprar pan», Enter, «Hornear», Enter: se ven las dos y el campo queda vacío.
+```
+
+#### Ejercicios
+
+```practica
+id: ng1-e8
+tipo: escalon
+nivel: 3
+pregunta: Escribe un campo que llame `buscar(campo.value)` al presionar Enter.
+texto: <input #campo (keyup.enter)="buscar(campo.value)" />
+texto: <input #campo (keyup.enter)="buscar(campo.value)">
+pista: Como el ejemplo 1, con `buscar` en vez de `saludo.set`.
+paso: `#campo` da nombre al campo; `(keyup.enter)` escucha Enter.
+paso: Respuesta: `<input #campo (keyup.enter)="buscar(campo.value)" />`.
+```
+
+### Tema 5: El error más común · Básico · 15 min
 
 #### Explicación
 

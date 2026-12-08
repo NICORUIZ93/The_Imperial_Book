@@ -145,7 +145,43 @@ paso: Cada caso es `@case (valor) { … }`.
 paso: Respuesta: `@case ('admin') { <p>Panel</p> }`.
 ```
 
-### Tema 4: El error más común · Básico · 15 min
+### Tema 4: Guardar un valor en el HTML con @let · Básico · 15 min
+
+#### Explicación
+
+A veces una cuenta se usa varias veces en el HTML. `@let` le pone nombre dentro del HTML, como una variable: se escribe una vez y se usa donde haga falta.
+
+#### Ejemplos
+
+```pasos
+titulo: Ejemplo 1 · Un total
+paso: En la clase: `precio = 2500;` y `cantidad = signal(2);`.
+paso: En el HTML: `@let total = precio * cantidad();`. Termina en `;`.
+paso: Después: `<p>Total: {{ total }}</p>`. Se ve «Total: 5000», y si `cantidad` cambia a 3, «Total: 7500».
+```
+
+```pasos
+titulo: Ejemplo 2 · Usarlo en un @if
+paso: Debajo del `@let`: `@if (total > 10000) { <p>Envío gratis</p> }`.
+paso: El mismo `total` sirve para mostrar y para decidir: no se repite la cuenta.
+paso: Si la cuenta sirve a varios componentes o es larga, va en la clase con `computed` (capítulo 1); `@let` es para lo corto que solo usa este HTML.
+```
+
+#### Ejercicios
+
+```practica
+id: ng3-e6
+tipo: escalon
+nivel: 3
+pregunta: Escribe la línea que guarda en `doble` el valor de `n()` por 2, dentro del HTML.
+texto: @let doble = n() * 2;
+texto: @let doble = 2 * n();
+pista: Ejemplo 1, paso 2.
+paso: `@let`, el nombre, `=`, la cuenta y `;`.
+paso: Respuesta: `@let doble = n() * 2;`.
+```
+
+### Tema 5: El error más común · Básico · 15 min
 
 #### Explicación
 

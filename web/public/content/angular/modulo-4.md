@@ -112,7 +112,43 @@ paso: Un output se escucha como un evento: `(nombre)="método($event)"`.
 paso: Respuesta: `<app-tarjeta titulo="Hola" (borrar)="quitar($event)" />`.
 ```
 
-### Tema 2: El error de olvidar un input obligatorio · Básico · 15 min
+### Tema 2: Un dato que va y vuelve con model() · Intermedio · 20 min
+
+#### Explicación
+
+Un `input()` solo baja del padre al hijo, y un `output()` solo sube. Cuando el hijo debe poder **cambiar** el dato del padre (un selector de cantidad, un interruptor), se usa `model()`: es un input que el hijo también puede cambiar con `set`.
+
+#### Ejemplos
+
+```pasos
+titulo: Ejemplo 1 · Un selector de cantidad
+paso: `ng g c cantidad`. En la clase: `valor = model(1);` (con `model` en el `import` de `@angular/core`).
+paso: En `cantidad.html`: `<button (click)="valor.set(valor() - 1)">-</button> {{ valor() }} <button (click)="valor.set(valor() + 1)">+</button>`.
+paso: Sin padre, empieza en 1 y los botones lo cambian.
+```
+
+```pasos
+titulo: Ejemplo 2 · Unido al padre con [( )]
+paso: En el padre: `cantidad = signal(2);` y `Cantidad` en `imports`.
+paso: En su HTML: `<app-cantidad [(valor)]="cantidad" />`. Los dos signos `[( )]` dicen «baja y vuelve».
+paso: Debajo: `<p>Pides {{ cantidad() }}</p>`. Empieza en 2; al tocar + en el hijo, el padre dice «Pides 3».
+```
+
+#### Ejercicios
+
+```practica
+id: ng4-e7
+tipo: escalon
+nivel: 4
+pregunta: El padre tiene `volumen = signal(5);` y el hijo `app-control` tiene `nivel = model(0);`. Escribe la etiqueta que los une en las dos direcciones.
+texto: <app-control [(nivel)]="volumen" />
+texto: <app-control [(nivel)]="volumen"></app-control>
+pista: Ejemplo 2, paso 2.
+paso: Entre `[( )]` va el nombre del `model` del hijo; al lado, el signal del padre, sin paréntesis.
+paso: Respuesta: `<app-control [(nivel)]="volumen" />`.
+```
+
+### Tema 3: El error de olvidar un input obligatorio · Básico · 15 min
 
 #### Explicación
 
