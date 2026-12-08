@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, Injector, OnDestroy, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { ApplicationRef, Component, ComponentRef, ElementRef, EnvironmentInjector, HostListener, Injector, OnDestroy, afterNextRender, computed, createComponent, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BookOpen, Boxes, Check, CircleCheck, ChevronLeft, ChevronRight, Clock3, Code2, Copy, Database, Gauge, LockKeyhole, LucideAngularModule, ShieldCheck, Zap } from 'lucide-angular';
@@ -21,6 +21,7 @@ import { animateFlowDiagrams, enhanceSolutionCards, numberBookExhibits, prepareA
 import { renderMathInContainer } from './lesson-math';
 import { enhancePracticeCards } from './practice-quiz';
 import { enhanceSteps, enhanceVideos } from './lesson-blocks';
+import { ANIMATIONS } from '../animations/animations';
 import { clipSentence, isExactMatchExercise, normalizeExerciseAnswer, pageFromParam, scrollBehaviorFor, cleanTopicTitle, slugify, slugSource, splitExerciseAnswers, TOPIC_META, type BookPageKind } from './lesson-text';
 
 
@@ -264,6 +265,10 @@ export class LessonViewerComponent implements OnDestroy {
   readonly diagramError = signal<string | null>(null);
   private readonly lessonContent = viewChild<ElementRef<HTMLElement>>('lessonContent');
   private readonly injector = inject(Injector);
+  private readonly appRef = inject(ApplicationRef);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+  /** Animaciones (componentes Angular) montadas dentro del HTML de la lección. */
+  private mountedAnimations: ComponentRef<unknown>[] = [];
   readonly themeService = inject(ThemeService);
   private readonly titleService = inject(Title);
 
@@ -495,6 +500,7 @@ export class LessonViewerComponent implements OnDestroy {
     this.enhancePractice(container);
     enhanceVideos(container);
     enhanceSteps(container);
+    this.mountAnimations(container);
     this.enhanceTemplateBlocks(container);
     enhanceSolutionCards(container);
     this.annotateModuleGlossary(container);
@@ -2277,7 +2283,31 @@ export class LessonViewerComponent implements OnDestroy {
     void this.router.navigate([], { relativeTo: this.route, fragment, replaceUrl: true });
   }
 
+  /** Monta cada bloque ```animacion como su componente, dentro del hueco que dejó content.service. */
+  private mountAnimations(container: HTMLElement): void {
+    this.destroyAnimations();
+    container.querySelectorAll<HTMLElement>('.animacion-slot').forEach(slot => {
+      const name = Array.from(slot.classList).find(c => c.startsWith('animacion--'))?.slice('animacion--'.length) ?? '';
+      const entry = ANIMATIONS[name];
+      if (!entry) return;
+      const host = document.createElement('div');
+      slot.replaceChildren(host);
+      const ref = createComponent(entry.component, { environmentInjector: this.environmentInjector, hostElement: host });
+      this.appRef.attachView(ref.hostView);
+      this.mountedAnimations.push(ref);
+    });
+  }
+
+  private destroyAnimations(): void {
+    for (const ref of this.mountedAnimations) {
+      this.appRef.detachView(ref.hostView);
+      ref.destroy();
+    }
+    this.mountedAnimations = [];
+  }
+
   ngOnDestroy(): void {
+    this.destroyAnimations();
     ++this.lessonRequest;
     this.closeDiagram();
     this.restoreDiagram();

@@ -693,3 +693,40 @@ test('formato nuevo: video embebido y explicación paso a paso', async ({ page }
   await pasos.locator('.pasos-all').click();
   await expect(pasos.locator('.pasos-next')).toBeHidden();
 });
+
+test('animación RC: se reproduce, pausa, reinicia y cambia de fase con la gráfica sincronizada', async ({ page }) => {
+  await page.goto('/animaciones/carga-capacitor');
+  const stage = page.locator('.rc-stage');
+  await expect(stage.locator('.rc-tau')).toContainText('τ = R × C = 10 kΩ × 100 µF = 1 s');
+  const value = (label: string) => stage.locator('.rc-readouts > div', { has: page.locator('dt', { hasText: label }) }).locator('dd');
+  await expect(value('Estado')).toHaveText('CARGANDO');
+  await stage.getByRole('button', { name: /Reproducir/ }).click();
+  await expect(value('Tiempo')).not.toHaveText('0,00 s');
+  await stage.getByRole('button', { name: /Pausar/ }).click();
+  const t = await value('Tiempo').textContent();
+  const v = await value('Voltaje del capacitor').textContent();
+  await page.waitForTimeout(400);
+  await expect(value('Tiempo')).toHaveText(t!);
+  await expect(value('Voltaje del capacitor')).toHaveText(v!);
+  await stage.getByRole('button', { name: /Cambiar a descarga/ }).click();
+  await expect(value('Estado')).toHaveText('DESCARGANDO');
+  await expect(value('Voltaje del capacitor')).toHaveText(v!);
+  await stage.getByRole('button', { name: /Reiniciar/ }).click();
+  await expect(value('Estado')).toHaveText('CARGANDO');
+  await expect(value('Voltaje del capacitor')).toHaveText('0,00 V');
+  const box = await stage.boundingBox();
+  expect(box!.height / box!.width).toBeGreaterThan(1.7);
+});
+
+test('animación RC: una lección la inserta con un bloque ```animacion', async ({ page }) => {
+  await page.route('**/content/circuitos-i/modulo-0.md', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()) + '\n\n```animacion\ncarga-capacitor\n```\n';
+    await route.fulfill({ response, body });
+  });
+  await page.goto('/curso/circuitos-i/0');
+  const stage = page.locator('.lesson-markdown .rc-stage');
+  await expect(stage).toHaveCount(1);
+  await stage.getByRole('button', { name: /Cambiar a descarga/ }).click();
+  await expect(stage.locator('.rc-readouts .status dd')).toHaveText('DESCARGANDO');
+});

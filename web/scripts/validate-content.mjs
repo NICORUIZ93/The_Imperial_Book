@@ -117,6 +117,8 @@ for (const file of fs.readdirSync(tracksSrcDir).filter(f => f.endsWith('.track.t
 // 2. Enlaces de imágenes/figuras/archivos locales rotos, HTML crudo peligroso, rutas locales y fechas imposibles
 const mdImgRe = /!\[[^\]]*\]\(([^)]+)\)|<(?:img|source|iframe)\b[^>]*src=["']([^"']+)["']/g;
 const LIBRO_IDS = new Set([...fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../src/app/libros.ts'), 'utf8').matchAll(/^\s*'([a-z0-9-]+)': \{ titulo:/gm)].map(m => m[1]));
+const ANIMATION_NAMES = new Set([...fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../src/app/animations/animation-names.ts'), 'utf8').matchAll(/^\s*'([a-z0-9-]+)':/gm)].map(m => m[1]));
+const ANIMATION_BLOCK_RE = /^```animacion\s*\n\s*([^\n]*?)\s*\n```/gm;
 const VIDEO_BLOCK_RE = /^```video\s*\n([\s\S]*?)^```/gm;
 const mdLinkRe = /(?<!!)\[[^\]]+\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 
@@ -144,6 +146,9 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
       }
     }
 
+    for (const am of raw.matchAll(ANIMATION_BLOCK_RE)) {
+      if (!ANIMATION_NAMES.has(am[1])) errors.push(`Animación desconocida en ${entry.name}/${file}: «${am[1]}» (regístrala en src/app/animations/animation-names.ts)`);
+    }
     for (const vm of raw.matchAll(VIDEO_BLOCK_RE)) {
       const id = (/^id:\s*(\S+)/m.exec(vm[1]) ?? [])[1] ?? '';
       if (!/^[\w-]{11}$/.test(id)) errors.push(`Video de YouTube con id inválido en ${entry.name}/${file}: «${id}»`);

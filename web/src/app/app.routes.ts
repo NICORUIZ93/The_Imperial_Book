@@ -51,6 +51,10 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'animaciones/:name',
+    loadComponent: () => import('./animations/animation-page').then(m => m.AnimationPageComponent),
+  },
+  {
     path: '**',
     loadComponent: () => import('./not-found').then(m => m.NotFoundComponent),
   },

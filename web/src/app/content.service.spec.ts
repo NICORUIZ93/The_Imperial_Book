@@ -45,6 +45,16 @@ describe('ContentService', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('convierte un bloque animacion conocido en un hueco y deja intacto uno desconocido', async () => {
+    const markdown = ['# T', '', '```animacion', 'carga-capacitor', '```', '', '```animacion', 'no-existe', '```'].join('\n');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(markdown, { status: 200 }));
+    const service = TestBed.inject(ContentService);
+    service.clearCache();
+    const html = await service.loadLessonHtml('circuitos-i', 0);
+    expect(html).toContain('<div class="animacion-slot animacion--carga-capacitor"></div>');
+    expect(html).toContain('language-animacion');
+  });
+
   it('propaga error si el archivo Markdown responde con HTTP != 200', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response('Not found', { status: 404 }),

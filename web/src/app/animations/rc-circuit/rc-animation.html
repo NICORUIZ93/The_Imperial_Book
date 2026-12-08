@@ -1,0 +1,134 @@
+<section class="rc-stage" [class.is-charging]="charging()" [class.is-discharging]="!charging()"
+         aria-label="Animación: carga y descarga de un capacitor" aria-keyshortcuts="Space K R C">
+  <header class="rc-head">
+    <p class="rc-kicker">Circuito RC</p>
+    <h3 class="rc-title">Carga y descarga de un capacitor</h3>
+    <p class="rc-tau">τ = R × C = 10 kΩ × 100 µF = <strong>1 s</strong></p>
+  </header>
+
+  <!-- Circuito -->
+  <svg class="rc-circuit" viewBox="0 0 320 290" role="img"
+       [attr.aria-label]="'Circuito: batería de 9 V, interruptor en posición de ' + (charging() ? 'carga' : 'descarga') + ', resistencia de 10 kΩ, LED bicolor y capacitor de 100 µF con ' + voltageText()">
+    <defs>
+      <filter id="rc-glow" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="3.2" result="b" />
+        <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <filter id="rc-led-halo" x="-150%" y="-150%" width="400%" height="400%">
+        <feGaussianBlur stdDeviation="9" />
+      </filter>
+    </defs>
+
+    <!-- Cables -->
+    <g class="wire" filter="url(#rc-glow)">
+      <polyline points="40,170 40,58 112,58" />
+      <polyline points="112,82 80,82 80,262" />
+      <polyline points="150,70 168,70" />
+      <polyline points="232,70 280,70 280,106" />
+      <polyline points="280,142 280,180" />
+      <polyline points="280,196 280,262 40,262 40,208" />
+    </g>
+
+    <!-- Corriente (puntos que avanzan; velocidad proporcional a la corriente) -->
+    @if (charging()) {
+      <path class="flow" d="M40,208 L40,58 L112,58 L150,70 L280,70 L280,262 L40,262 Z" [style.stroke-dashoffset]="flowOffset()" />
+    } @else {
+      <path class="flow flow--out" d="M280,180 L280,70 L150,70 L112,82 L80,82 L80,262 L280,262 Z" [style.stroke-dashoffset]="flowOffset()" />
+    }
+
+    <!-- Batería 9 V -->
+    <g class="part battery">
+      <line x1="22" y1="178" x2="58" y2="178" class="plate-long" />
+      <line x1="30" y1="190" x2="50" y2="190" class="plate-short" />
+      <line x1="22" y1="196" x2="58" y2="196" class="plate-long" />
+      <line x1="30" y1="208" x2="50" y2="208" class="plate-short" />
+      <text x="64" y="186" class="label">+</text>
+      <text x="64" y="212" class="label dim">−</text>
+      <text x="6" y="230" class="value">9 V</text>
+    </g>
+
+    <!-- Interruptor de dos posiciones -->
+    <g class="part switch">
+      <circle cx="112" cy="58" r="3.5" class="contact" [class.is-on]="charging()" />
+      <circle cx="112" cy="82" r="3.5" class="contact" [class.is-on]="!charging()" />
+      <circle cx="150" cy="70" r="4" class="pivot" />
+      <line x1="150" y1="70" x2="110" y2="70" class="lever" [style.transform]="'rotate(' + leverAngle() + 'deg)'" />
+      <text x="88" y="48" class="label" [class.dim]="!charging()">carga</text>
+      <text x="88" y="100" class="label" [class.dim]="charging()">descarga</text>
+    </g>
+
+    <!-- Resistencia 10 kΩ -->
+    <g class="part resistor">
+      <polyline points="168,70 174,60 182,80 190,60 198,80 206,60 214,80 222,60 228,70 232,70" />
+      <text x="182" y="48" class="value">10 kΩ</text>
+    </g>
+
+    <!-- LED bicolor (dos LED en antiparalelo) -->
+    <g class="part led">
+      <circle cx="280" cy="124" r="22" class="led-halo" filter="url(#rc-led-halo)" [style.opacity]="brightness()" />
+      <polygon points="268,108 292,108 280,128" class="led-body" />
+      <line x1="268" y1="128" x2="292" y2="128" />
+      <polygon points="268,142 292,142 280,122" class="led-body led-body--back" />
+      <text x="300" y="120" class="label">LED</text>
+    </g>
+
+    <!-- Capacitor 100 µF con su nivel de carga -->
+    <g class="part capacitor">
+      <line x1="258" y1="180" x2="302" y2="180" class="plate-long" />
+      <line x1="258" y1="196" x2="302" y2="196" class="plate-long" />
+      <text x="214" y="192" class="value">100 µF</text>
+      <rect x="306" y="160" width="10" height="56" rx="2" class="gauge" />
+      <rect x="306" [attr.y]="216 - 56 * level()" width="10" [attr.height]="56 * level()" rx="2" class="gauge-fill" />
+    </g>
+  </svg>
+
+  <!-- Lecturas -->
+  <dl class="rc-readouts">
+    <div class="status"><dt>Estado</dt><dd>{{ statusLabel() }}</dd></div>
+    <div><dt>Tiempo</dt><dd>{{ timeText() }}</dd></div>
+    <div><dt>Voltaje del capacitor</dt><dd>{{ voltageText() }}</dd></div>
+    <div><dt>Corriente</dt><dd>{{ currentText() }} <small>({{ currentDirection() }})</small></dd></div>
+  </dl>
+  <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+
+  <!-- Gráfica Vc(t) -->
+  <svg class="rc-graph" viewBox="0 0 320 170" role="img"
+       [attr.aria-label]="'Gráfica del voltaje del capacitor en el tiempo. Ahora: ' + voltageText() + ' a los ' + timeText()">
+    <g class="axes">
+      @for (tick of yTicks; track tick.label) {
+        <line [attr.x1]="plot.left" [attr.x2]="plot.right" [attr.y1]="tick.y" [attr.y2]="tick.y" class="grid" />
+        <text [attr.x]="plot.left - 6" [attr.y]="tick.y + 3" class="tick" text-anchor="end">{{ tick.label }}</text>
+      }
+      @for (tick of xTicks; track tick.label) {
+        <text [attr.x]="tick.x" [attr.y]="plot.bottom + 14" class="tick" text-anchor="middle">{{ tick.label }}</text>
+      }
+      <line [attr.x1]="tauX" [attr.x2]="tauX" [attr.y1]="plot.top" [attr.y2]="plot.bottom" class="tau-line" />
+      <text [attr.x]="tauX + 4" [attr.y]="plot.top + 10" class="tick tau-label">t = τ</text>
+      <text [attr.x]="plot.right" [attr.y]="plot.bottom + 28" class="tick" text-anchor="end">tiempo (τ = 1 s)</text>
+    </g>
+    <polyline class="guide" [attr.points]="guidePoints()" />
+    <polyline class="trace" [attr.points]="tracePoints()" />
+    <circle class="marker" r="4" [attr.cx]="marker().x" [attr.cy]="marker().y" />
+  </svg>
+
+  <!-- Controles -->
+  <div class="rc-controls" role="group" aria-label="Controles de la animación">
+    <button type="button" class="btn-main" (click)="play()" [disabled]="playing()" aria-keyshortcuts="Space">▶ Reproducir</button>
+    <button type="button" (click)="pause()" [disabled]="!playing()" aria-keyshortcuts="Space">❚❚ Pausar</button>
+    <button type="button" (click)="reset()" aria-keyshortcuts="R">↺ Reiniciar</button>
+    <button type="button" (click)="toggleMode()" [attr.aria-pressed]="!charging()" aria-keyshortcuts="C">
+      {{ charging() ? 'Cambiar a descarga' : 'Cambiar a carga' }}
+    </button>
+    <label class="auto">
+      <input type="checkbox" [checked]="autoAlternate()" (change)="setAutoAlternate($any($event.target).checked)" />
+      Cambiar solo cada 5τ
+    </label>
+  </div>
+
+
+</section>
+<p class="rc-note">
+    El voltaje y la corriente salen de las fórmulas del circuito RC. El <strong>brillo del LED es una representación visual</strong>
+    proporcional a la corriente: el cálculo no incluye la caída de tensión del LED (unos 2 V), que en un circuito real
+    reduciría la corriente y lo apagaría antes. Se dibuja un LED bicolor (dos LED en antiparalelo) para que encienda en los dos sentidos.
+  </p>
