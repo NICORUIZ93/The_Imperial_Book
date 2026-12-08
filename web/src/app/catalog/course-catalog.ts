@@ -156,8 +156,13 @@ export class CourseCatalogComponent {
       .filter(group => group.cards.length > 0);
   }
 
+  /** Primer curso de la ruta: se ofrece cuando todavía no hay nada empezado. */
+  readonly firstCourse = computed(() => ACADEMY_STAGES.flatMap(stage => stage.trackIds)
+    .map(id => this.cards().find(card => card.id === id))
+    .find((card): card is TrackCard => Boolean(card)) ?? this.cards()[0]);
+
   prerequisiteNames(card: TrackCard): string {
-    if (!card.prerequisites.length) return 'Sin curso previo obligatorio';
+    if (!card.prerequisites.length) return 'nada';
     return card.prerequisites
       .map(id => this.cards().find(candidate => candidate.id === id)?.shortName ?? id)
       .join(' · ');

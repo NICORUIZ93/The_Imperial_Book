@@ -26,15 +26,12 @@
         <strong>Índice del curso</strong>
         <button class="icon-button" aria-label="Cerrar índice del curso" (click)="closeSidebar()"><lucide-icon [img]="icons.X" /></button>
       </div>
-      <a class="overview-shortcut" [routerLink]="['/curso', t.id, 'overview']">Mapa completo de la ruta →</a>
-      <p class="official-source" *ngIf="officialPath() as path">
-        Guía oficial: <a [href]="path.sourceUrl" target="_blank" rel="noopener noreferrer">{{ path.source }} ↗</a>
-      </p>
+      <a class="overview-shortcut" [routerLink]="['/curso', t.id, 'overview']">Mapa del curso</a>
+      <app-lesson-index [trackId]="t.id" />
       <div class="offline-save" *ngIf="offline.available">
         <button type="button" class="offline-button" [disabled]="offlineStatus().state === 'saving'" [class.saved]="offlineStatus().state === 'saved'" (click)="saveOffline()">{{ offlineLabel() }}</button>
         <p *ngIf="offlineStatus().state === 'saved'">Las páginas del curso quedan guardadas en este navegador. Pulsa de nuevo para actualizarlas.</p>
       </div>
-      <app-lesson-index [trackId]="t.id" />
     </aside>
     <div class="shell-scrim mobile-only" *ngIf="sidebarOpen()" (click)="closeSidebar()"></div>
     <main id="main-content" class="shell-main" tabindex="-1">

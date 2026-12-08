@@ -1494,3 +1494,9 @@
 .lesson-markdown ::ng-deep .pasos-next { border: 1px solid $p; color: var(--accent-contrast); background: $p; }
 .lesson-markdown ::ng-deep .pasos-all { border: 1px solid $bd2; color: $ink; background: transparent; }
 .lesson-markdown ::ng-deep .pasos-card--sol { margin: 8px 0 0; padding: 10px 14px; background: transparent; border-style: dashed; }
+
+// El índice de temas ya está en la barra lateral en pantallas anchas: aquí sobraría.
+// En modo libro sí se muestra: es el índice de la portada.
+@media (min-width: 1024px) {
+  .lesson-layout:not(.book-reading) .chapter-topic-strip { display: none; }
+}

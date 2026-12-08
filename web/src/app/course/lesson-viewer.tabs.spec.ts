@@ -137,6 +137,6 @@ describe('LessonViewerComponent — lectura lineal tipo libro sin "Capa 1 / Capa
     expect(cards[0].querySelector('.callout-origin')).not.toBeNull();
     expect(host.querySelector('.callout-bridge-prev')).not.toBeNull();
     expect(host.querySelector('.callout-bridge-next')).not.toBeNull();
-    expect(host.querySelector('.lesson-methodology-strip')).not.toBeNull();
+    expect(host.querySelector('.lesson-methodology-strip')).toBeNull();
   });
 });

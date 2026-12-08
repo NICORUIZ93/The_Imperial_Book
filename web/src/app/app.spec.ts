@@ -49,15 +49,15 @@ describe('App', () => {
     harness.detectChanges();
     const text = harness.routeNativeElement?.textContent ?? '';
     expect(text).toContain('The Imperial Book');
-    expect(text).toContain('Academia técnica en español');
+    expect(text).toContain('Tu ruta de estudio');
     expect(TRACKS.length).toBeGreaterThanOrEqual(20);
     expect(harness.routeNativeElement?.querySelectorAll('.card').length).toBeGreaterThanOrEqual(20);
-    expect(harness.routeNativeElement?.querySelectorAll('.card-icon img').length).toBeGreaterThanOrEqual(12);
+    expect(harness.routeNativeElement?.querySelectorAll('.trace .node').length).toBeGreaterThanOrEqual(20);
     expect(text).toContain('Java: fundamentos y temas avanzados');
     expect(text).toContain('Cloud Local — AWS, Azure y GCP');
     expect(text).toContain('Microservicios con Spring Boot');
     expect(text).toContain('Circuitos Eléctricos I (DC)');
-    expect(text).toContain('Cursos en orden para un objetivo');
+    expect(text).toContain('Para empezar');
   });
 
   it('renders a clean educational lesson with progressive topics', async () => {
@@ -133,8 +133,7 @@ Construye y verifica el ejemplo.
       expect(firstTopicBody?.contains(detailedExplanation!)).toBe(true);
       expect(page.querySelectorAll('.topic-toggle')).toHaveLength(0);
       expect(page.querySelectorAll('.topic-body')).toHaveLength(2);
-      expect(text).toContain('Guía oficial');
-      expect(page.querySelector('.official-source a')).toBeTruthy();
+      expect(page.querySelector('.official-source')).toBeFalsy();
       expect(page.querySelector('.lesson-toc')).toBeFalsy();
       expect(page.querySelector('.module-checkpoint')).toBeFalsy();
       expect(page.querySelector('.module-lab-link')).toBeFalsy();

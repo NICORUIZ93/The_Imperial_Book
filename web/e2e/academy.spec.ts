@@ -38,7 +38,9 @@ test.beforeEach(async ({ page }) => {
 test('inicio: muestra la biblioteca de cursos', async ({ page }) => {
   await expect(page.locator('.topbar')).toContainText('The Imperial Book');
   await expect(page.locator('.card').first()).toBeVisible();
-  await expect(page.locator('.hero-stats')).toContainText(String(Object.keys(topicIndex).length));
+  await expect(page.locator('.today h1')).toHaveText('Tu ruta de estudio');
+  await expect(page.locator('.today-sub')).toContainText(`${Object.keys(topicIndex).length} cursos`);
+  await expect(page.locator('.resume')).toContainText('Para empezar');
 });
 
 test('catalogo: lista los tracks agrupados sin secciones de marketing', async ({ page }) => {
@@ -47,8 +49,8 @@ test('catalogo: lista los tracks agrupados sin secciones de marketing', async ({
   await expect(page.locator('.topbar')).toContainText('The Imperial Book');
   await expect(page.locator('.group-title').first()).toBeVisible();
   await expect(page.locator('.card')).toHaveCount(Object.keys(topicIndex).length);
-  await expect(page.locator('.hero-stats dd').nth(2)).not.toHaveText('—');
-  await expect(page.getByRole('link', { name: /Ver el temario completo/ })).toBeVisible();
+  await expect(page.locator('.topic-total')).not.toHaveText('—');
+  await expect(page.getByRole('link', { name: 'Ver el temario completo' })).toBeVisible();
 });
 
 test('temario: solo publica temas con lección real, sin candidatos ni rutas privadas (specs/006 I1)', async ({ page }) => {
@@ -113,7 +115,7 @@ test('ruta: presenta los niveles como orientación, no como certificación', asy
 
   await page.goto('/curso/java/7');
   const eyebrow = page.locator('.lesson-eyebrow');
-  await expect(eyebrow).toContainText('4 · Diagnóstico y decisión profesional');
+  await expect(eyebrow).toContainText('Capítulo 7');
   await expect(eyebrow).not.toContainText('Experto');
 });
 
@@ -132,7 +134,7 @@ test('catalogo: informa si el índice de temas no está disponible', async ({ pa
   await expect(page.getByRole('alert')).toHaveCount(0);
   const index = await (await page.request.get('/content/topic-index.json')).json();
   const total = Object.values(index).flatMap(track => Object.values(track as Record<string, unknown[]>)).reduce((sum, topics) => sum + topics.length, 0);
-  await expect(page.locator('.hero-stats dd').nth(2)).toHaveText(String(total));
+  await expect(page.locator('.topic-total')).toHaveText(String(total));
 });
 
 test('diagramas: el módulo final de Angular no genera geometría SVG inválida', async ({ page }) => {
@@ -234,15 +236,13 @@ test('accesibilidad y respaldo: exporta y restaura progreso desde controles etiq
     })),
   });
   await expect(page.getByRole('status')).toContainText('Progreso restaurado y aplicado');
-  const javaCard = page.locator('.card').filter({
-    has: page.getByRole('link', { name: 'Abrir Java: fundamentos y temas avanzados', exact: true }),
-  });
-  // El porcentaje se deriva del número real de módulos de la ruta, no de una
-  // cifra fija que envejezca cuando el track crece.
-  const meta = await javaCard.locator('.card-chips').innerText();
-  const totalModules = Number(meta.match(/(\d+) mód\./)?.[1]);
+  const javaCard = page.locator('.card').filter({ hasText: 'Java: fundamentos y temas avanzados' });
+  // El porcentaje se deriva del número real de capítulos del curso, no de una
+  // cifra fija que envejezca cuando el curso crece.
+  const meta = await javaCard.locator('.node-meta').innerText();
+  const totalModules = Number(meta.match(/(\d+) cap/)?.[1]);
   expect(totalModules).toBeGreaterThan(0);
-  await expect(javaCard.locator('.card-bottom')).toContainText(`${Math.round(100 / totalModules)}% completado`);
+  await expect(javaCard.locator('.node-percent')).toHaveText(`${Math.round(100 / totalModules)} %`);
 });
 
 test('curso cloud: abre primero el mapa de ruta y después el contenido base de Floci', async ({ page }) => {
@@ -354,43 +354,15 @@ test('formación: electrónica incorpora ejemplos sin prompts generados en la le
   await page.screenshot({ path: `/tmp/academia-electronica-${test.info().project.name}.png` });
 });
 
-test('inicio desde cero: mapa Archify y lectura responsive sin errores', async ({ page }) => {
-  const errors: string[] = [];
+test('inicio: se lee sin desbordarse en celular, tableta y escritorio', async ({ page }) => {
   for (const width of [375, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
-    await expect(page.getByRole('link', { name: 'Empezar desde cero', exact: true })).toBeVisible();
+    await expect(page.locator('.resume')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
-  const popupPromise = page.waitForEvent('popup');
-  await page.getByRole('link', { name: /mapa visual de estudio/ }).click();
-  const popup = await popupPromise;
-  popup.on('pageerror', error => errors.push(error.message));
-  await popup.waitForLoadState('domcontentloaded');
-  await expect(popup).toHaveURL(/\/visuals\/recorrido-estudio\.html$/);
-  await expect(popup.locator('body')).toContainText('Cómo estudiar: recorrido recomendado');
-  await expect(popup.locator('svg').first()).toBeVisible();
-  await popup.emulateMedia({ reducedMotion: 'reduce' });
-  await popup.setViewportSize({ width: 390, height: 844 });
-  expect(await popup.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const controls = await popup.locator('.diagram-nav button:visible').evaluateAll(buttons => buttons.map(button => {
-    const rect = button.getBoundingClientRect();
-    return { left: rect.left, right: rect.right, width: rect.width, height: rect.height };
-  }));
-  controls.forEach(rect => {
-    expect(rect.left).toBeGreaterThanOrEqual(0);
-    expect(rect.right).toBeLessThanOrEqual(390);
-    expect(rect.width).toBeGreaterThanOrEqual(44);
-    expect(rect.height).toBeGreaterThanOrEqual(44);
-  });
-  await expect(popup.getByRole('button', { name: 'Acercar', exact: true })).toBeVisible();
-  await popup.screenshot({ path: `/tmp/academia-archify-mobile-${test.info().project.name}.png` });
-  expect(errors).toEqual([]);
-  await popup.close();
 });
 
-test('biblioteca: filtra por área y encuentra temas reales sin perder accesos', async ({ page }) => {
-  await page.locator('.category-tabs').getByRole('button', { name: /^Aplicaciones móviles\b/ }).click();
-  await expect(page.locator('.card')).toHaveCount(2);
+test('biblioteca: busca cursos y temas reales y vuelve a mostrar todos', async ({ page }) => {
   const query = page.getByRole('searchbox', { name: 'Filtrar cursos y temas' });
   await query.fill('no-existe-este-curso');
   await expect(page.locator('.no-results')).toBeVisible();
@@ -399,9 +371,6 @@ test('biblioteca: filtra por área y encuentra temas reales sin perder accesos',
   await query.fill('Anatomía de memoria JVM');
   await expect(page.locator('.card')).toHaveCount(1);
   await expect(page.locator('.card')).toContainText('Java');
-  await page.locator('.card-topics summary').click();
-  await expect(page.locator('.card-topics')).toContainText('Antes de empezar');
-  await expect(page.locator('.card-topics')).toContainText('Resultado');
 });
 
 test('tema: la ruta propia enfoca un solo tema y vuelve al capítulo', async ({ page }) => {
