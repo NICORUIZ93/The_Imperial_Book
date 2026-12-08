@@ -30,36 +30,6 @@ paso: Expo 58 y React Native 0.88: Expo es la herramienta que crea, arranca y em
 paso: Para probar en tu teléfono basta la aplicación **Expo Go** (App Store o Google Play). No hace falta Xcode ni Android Studio para empezar.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng15-e1
-tipo: escalon
-nivel: 1
-pregunta: ¿Qué dibuja Angular Native en el teléfono?
-opciones:
-- Una página web dentro de un navegador escondido
-- [x] Vistas nativas de iOS y Android
-- Imágenes de la página tomadas en el servidor
-pista: Explicación.
-paso: En el navegador Angular dibuja HTML.
-paso: Angular Native convierte cada etiqueta en una vista nativa del teléfono.
-```
-
-```practica
-id: ng15-e2
-tipo: escalon
-nivel: 2
-pregunta: ¿Por qué este capítulo es opcional?
-opciones:
-- Porque Angular Native no usa signals
-- [x] Porque está en alfa y su forma de uso puede cambiar entre versiones 0.x
-- Porque solo funciona en iPhone
-pista: El aviso al principio del capítulo.
-paso: Una versión 0.x no promete que lo de hoy siga igual mañana.
-paso: Sirve para aprender y probar; para una aplicación con clientes, hay que medir ese riesgo.
-```
-
 ### Tema 2: Tu primera aplicación · Avanzado · 25 min
 
 #### Explicación
@@ -89,32 +59,6 @@ paso: Cambia el texto del botón por `Pedidos: {{ count() }}`.
 paso: Los estilos van en `styles`, con CSS: `.button { background-color: #3b6ef5; border-radius: 10px; }`. También entiende `@media (prefers-color-scheme: dark)` para el modo oscuro.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng15-e3
-tipo: escalon
-nivel: 3
-pregunta: Escribe el comando que crea un proyecto `mi-app` con la plantilla de Angular Native.
-texto: npx create-expo-app@latest mi-app --template @ng-native/template
-texto: npx create-expo-app mi-app --template @ng-native/template
-pista: Ejemplo 1, paso 1.
-paso: Se usa la herramienta de Expo, `create-expo-app`, con `--template`.
-paso: Respuesta: `npx create-expo-app@latest mi-app --template @ng-native/template`.
-```
-
-```practica
-id: ng15-e4
-tipo: escalon
-nivel: 3
-pregunta: En Angular Native, ¿qué evento se usa en un `<pressable>` para reaccionar a un toque?
-texto: (press)
-texto: press
-pista: Ejemplo 2, paso 2.
-paso: En el teléfono no hay mouse: el evento es el toque.
-paso: Respuesta: `(press)`.
-```
-
 ### Tema 3: El error más común · Avanzado · 15 min
 
 #### Explicación
@@ -136,34 +80,4 @@ titulo: Probar sin teléfono
 paso: La plantilla trae una prueba en `src/app/app.test.ts`: dibuja `App`, toca el botón «Tapped 0 times» y revisa que diga «Tapped 1 times».
 paso: Se corre con `npm test`, en Node, contra un teléfono simulado: no hace falta abrir nada.
 paso: Es la misma idea del capítulo 11: tocar como una persona y revisar el texto.
-```
-
-#### Ejercicios
-
-```practica
-id: ng15-e5
-tipo: escalon
-nivel: 4
-pregunta: Copiaste `<button (click)="pedir()">Pedir</button>` de tu tienda web. ¿Cómo queda en Angular Native?
-opciones:
-- Igual, funciona sin cambios
-- [x] `<pressable (press)="pedir()"><text>Pedir</text></pressable>`
-- `<Button (press)="pedir()">Pedir</Button>`
-pista: Mira «Lo que cambia respecto al navegador».
-paso: No hay `<button>` ni `(click)`: se usa `<pressable>` con `(press)`.
-paso: El texto va dentro de `<text>`, y las etiquetas van en minúscula.
-```
-
-```practica
-id: ng15-e6
-tipo: escalon
-nivel: 5
-pregunta: Un `<text>` no muestra nada y no sale ningún error. ¿Qué revisas primero?
-opciones:
-- La versión de Expo Go
-- [x] Que `Text` esté en los `imports` del componente
-- Que el teléfono tenga modo oscuro
-pista: Segundo paso de «Lo que cambia respecto al navegador».
-paso: Sin su import, la etiqueta se dibuja como una vista vacía.
-paso: Se agrega `Text` desde `@ng-native/components` a `imports`.
 ```

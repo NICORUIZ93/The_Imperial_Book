@@ -36,20 +36,6 @@ paso: En la clase: `tienda = httpResource<{ nombre: string }>(() => '/tienda.jso
 paso: En el HTML: `@if (tienda.hasValue()) { <h2>{{ tienda.value().nombre }}</h2> }`. Dentro del `@if` ya hay dato y no hace falta `?.`.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng8-e1
-tipo: escalon
-nivel: 1
-pregunta: Escribe el campo `usuarios` que pide `/usuarios.json`, una lista de `Usuario`.
-texto: usuarios = httpResource<Usuario[]>(() => '/usuarios.json');
-texto: usuarios = httpResource<Usuario[]>(() => "/usuarios.json");
-pista: Como `productos` en la explicación.
-paso: `httpResource<Tipo[]>(() => 'dirección')`.
-paso: Respuesta: `usuarios = httpResource<Usuario[]>(() => '/usuarios.json');`.
-```
-
 ### Tema 2: Cargando y error · Básico · 15 min
 
 #### Explicación
@@ -69,31 +55,6 @@ titulo: Ejemplo 1 · Un botón para reintentar
 paso: Dentro del bloque del error: `<button (click)="productos.reload()">Reintentar</button>`.
 paso: `reload()` hace el mismo pedido otra vez.
 paso: Sirve cuando falló la conexión. Si la dirección está mal escrita, vuelve a fallar: eso se arregla en el código (tema 4).
-```
-
-#### Ejercicios
-
-```practica
-id: ng8-e2
-tipo: escalon
-nivel: 2
-pregunta: Escribe la línea que abre el `@if` que muestra «Cargando…» mientras `usuarios` espera.
-texto: @if (usuarios.isLoading()) {
-pista: Mira el ejemplo de este tema.
-paso: Mientras espera, `isLoading()` es `true`.
-paso: Respuesta: `@if (usuarios.isLoading()) {`.
-```
-
-```practica
-id: ng8-e3
-tipo: escalon
-nivel: 3
-pregunta: Escribe la línea que abre el `@else if` para cuando el pedido de `usuarios` falló.
-texto: } @else if (usuarios.error()) {
-texto: @else if (usuarios.error()) {
-pista: Mira el ejemplo de este tema.
-paso: Si falló, `error()` tiene el error.
-paso: Respuesta: `} @else if (usuarios.error()) {`.
 ```
 
 ### Tema 3: Pedir según un dato · Básico · 15 min
@@ -117,19 +78,6 @@ paso: Y `<button (click)="id.set(id() - 1)" [disabled]="id() === 1">Anterior</bu
 paso: Al tocar Siguiente, `id` pasa a 2 y se pide `/productos/2.json` sin escribir nada más.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng8-e4
-tipo: escalon
-nivel: 4
-pregunta: `pagina` es un signal. Escribe el campo `lista` que pide `/usuarios/` seguido de la página y `.json`, con comillas invertidas.
-texto: lista = httpResource<Usuario[]>(() => `/usuarios/${this.pagina()}.json`);
-pista: Mira el ejemplo de este tema.
-paso: Dentro de comillas invertidas, `${...}` mete el valor.
-paso: Respuesta: ``lista = httpResource<Usuario[]>(() => `/usuarios/${this.pagina()}.json`);``.
-```
-
 ### Tema 4: El error más común · Básico · 15 min
 
 #### Explicación
@@ -150,20 +98,4 @@ paso: **Con el archivo de prueba:** `httpResource<Producto[]>(() => '/productos.
 paso: **Con una API**, por ejemplo la de Spring Boot del curso de microservicios: `httpResource<Producto[]>(() => 'http://localhost:8080/api/productos')`.
 paso: **Si el navegador bloquea el pedido** y la consola dice CORS, es el servidor el que debe permitir la dirección `http://localhost:4200`. Se arregla en el servidor, no en Angular.
 paso: **Lo demás no cambia:** `isLoading()`, `error()` y `value()` funcionan igual.
-```
-
-#### Ejercicios
-
-```practica
-id: ng8-e5
-tipo: escalon
-nivel: 5
-pregunta: La consola dice `404 (Not Found)` al cargar los datos. ¿Qué revisas?
-opciones:
-- [x] Que la dirección esté bien escrita y exista en el servidor
-- Que `httpResource` esté importado en `app.config.ts`
-- Que el `@for` tenga `track`
-pista: Mira el ejemplo de este tema.
-paso: 404 es «no encontrado»: el servidor no tiene esa dirección.
-paso: Casi siempre es la dirección mal escrita.
 ```

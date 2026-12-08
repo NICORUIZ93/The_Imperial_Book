@@ -37,35 +37,6 @@ paso: En `app.html`, arriba del `<router-outlet />`: `<a routerLink="/" routerLi
 paso: `{ exact: true }` hace que Inicio solo se marque en `/`, porque todas las direcciones empiezan con `/`. Prueba: `npm start`, toca Productos y luego escribe `/xyz` en la dirección: «Esta página no existe».
 ```
 
-#### Ejercicios
-
-```practica
-id: ng16-e1
-tipo: escalon
-nivel: 2
-pregunta: Escribe la ruta que carga `Pedido` (archivo `./pedido/pedido`) solo cuando alguien entra a `/pedido`.
-texto: { path: 'pedido', loadComponent: () => import('./pedido/pedido').then(m => m.Pedido) }
-texto: { path: 'pedido', loadComponent: () => import('./pedido/pedido').then(m => m.Pedido) },
-texto: { path: 'pedido', loadComponent: () => import('./pedido/pedido').then((m) => m.Pedido) }
-pista: Igual que la de productos del ejemplo 2.
-paso: `loadComponent` con `import()` del archivo y `.then` para sacar la clase.
-paso: Respuesta: `{ path: 'pedido', loadComponent: () => import('./pedido/pedido').then(m => m.Pedido) }`.
-```
-
-```practica
-id: ng16-e2
-tipo: escalon
-nivel: 2
-pregunta: Sin `[routerLinkActiveOptions]="{ exact: true }"`, ¿qué pasa con el enlace de Inicio al estar en `/productos`?
-opciones:
-- No pasa nada
-- [x] También queda marcado, porque `/productos` empieza con `/`
-- Desaparece del menú
-pista: Ejemplo 3, último paso.
-paso: `routerLinkActive` marca el enlace si la dirección empieza con la suya.
-paso: `exact: true` pide que sea exactamente `/`.
-```
-
 ### Tema 2: El catálogo · Avanzado · 30 min
 
 #### Explicación
@@ -93,34 +64,6 @@ titulo: Ejemplo 3 · El detalle
 paso: En `Detalle`: `id = input.required<string>();` y `producto = httpResource<Producto>(() => '/productos/' + this.id() + '.json');`.
 paso: En el HTML: `@if (producto.error()) { <p>Ese producto no existe.</p> } @else if (producto.hasValue()) { <h1>{{ producto.value().nombre }}</h1> <p>Precio: {{ producto.value().precio }}</p> }`.
 paso: Toca «Pan de bono»: la dirección es `/productos/1` y se ve su precio. En `/productos/9` dice «Ese producto no existe».
-```
-
-#### Ejercicios
-
-```practica
-id: ng16-e3
-tipo: escalon
-nivel: 3
-pregunta: Escribe el enlace de cada producto `p` a su detalle, con `routerLink` y un arreglo.
-texto: <a [routerLink]="['/productos', p.id]">{{ p.nombre }}</a>
-texto: <a [routerLink]="['/productos', p.id]">{{p.nombre}}</a>
-pista: Ejemplo 2, último paso.
-paso: `[routerLink]` con corchetes recibe un arreglo: la ruta y el dato.
-paso: Respuesta: `<a [routerLink]="['/productos', p.id]">{{ p.nombre }}</a>`.
-```
-
-```practica
-id: ng16-e4
-tipo: escalon
-nivel: 3
-pregunta: ¿Por qué en el detalle se revisa `producto.error()` antes de mostrar `producto.value()`?
-opciones:
-- Porque `error()` es más rápido
-- [x] Porque si el pedido falló no hay producto, y leer `value()` rompería la página
-- Porque Angular lo exige en todas las páginas
-pista: Capítulo 8, tema 2.
-paso: Un producto que no existe hace fallar el pedido.
-paso: Primero se revisa el error; solo si hay valor se muestra.
 ```
 
 ### Tema 3: El carrito · Avanzado · 30 min
@@ -152,34 +95,6 @@ paso: En el HTML: `@for (p of carrito.items(); track $index) { <p>{{ p.nombre }}
 paso: `track $index` porque el mismo pan puede estar dos veces con el mismo `id`. Con el carrito anterior: «Total: 8000»; recarga y sigue igual; quita la mantecada y baja a 5000.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng16-e5
-tipo: escalon
-nivel: 4
-pregunta: Escribe el método `quitar` del servicio, que recibe `id: number` y deja todos los productos con otro `id`.
-texto: quitar(id: number) { this._items.update(lista => lista.filter(p => p.id !== id)); }
-texto: quitar(id: number) { this._items.update((lista) => lista.filter((p) => p.id !== id)); }
-pista: Ejemplo 1, último paso.
-paso: `update` recibe la lista actual y devuelve una nueva.
-paso: `filter` se queda con los productos cuyo `id` es distinto.
-```
-
-```practica
-id: ng16-e6
-tipo: escalon
-nivel: 4
-pregunta: En la página del carrito, ¿por qué `track $index` y no `track p.id`?
-opciones:
-- Porque `$index` es más corto
-- [x] Porque el mismo producto puede estar dos veces y su `id` se repetiría
-- Porque `p.id` no existe dentro de `@for`
-pista: Ejemplo 3, último paso.
-paso: `track` necesita algo distinto para cada fila.
-paso: Dos panes de bono tienen el mismo `id`; su posición (`$index`) sí es distinta.
-```
-
 ### Tema 4: El pedido · Avanzado · 30 min
 
 #### Explicación
@@ -209,35 +124,6 @@ paso: El botón: `<button [disabled]="datos().invalid() || carrito.items().lengt
 paso: Encierra el formulario en `@if (mensaje()) { <p>{{ mensaje() }}</p> } @else { … }`. Con Ana y 5000 en el carrito: «Gracias, Ana. Tu pedido de 5000 va en camino.», y el menú vuelve a «Carrito (0)».
 ```
 
-#### Ejercicios
-
-```practica
-id: ng16-e7
-tipo: escalon
-nivel: 4
-pregunta: Escribe las reglas para que el correo sea obligatorio y tenga forma de correo.
-texto: required(campo.correo); email(campo.correo);
-texto: required(campo.correo); email(campo.correo)
-texto: email(campo.correo); required(campo.correo);
-pista: Ejemplo 1, paso 2.
-paso: `required` no deja el campo vacío.
-paso: `email` revisa que tenga forma de correo; vacío no se queja, por eso van las dos.
-```
-
-```practica
-id: ng16-e8
-tipo: escalon
-nivel: 4
-pregunta: ¿Por qué el botón también revisa `carrito.items().length === 0`?
-opciones:
-- Porque `invalid()` no funciona con correos
-- [x] Para que no se pueda enviar un pedido con el carrito vacío
-- Porque Angular lo pide en todos los botones
-pista: Ejemplo 3, paso 2.
-paso: El formulario puede estar bien aunque no haya nada que comprar.
-paso: `||` apaga el botón si falla cualquiera de las dos condiciones.
-```
-
 ### Tema 5: Probar y publicar · Avanzado · 30 min
 
 #### Explicación
@@ -265,32 +151,4 @@ titulo: Ejemplo 3 · Construir y revisar
 paso: `ng build`. En la prueba, «Initial total» quedó en 277,10 kB (unos 74 kB comprimidos).
 paso: En «Lazy chunk files» aparecen `pedido` (54,18 kB, porque trae los formularios), `productos`, `carrito-pagina` y `detalle`: quien solo mira productos no descarga el formulario.
 paso: Sube `dist/tienda/browser` al servidor con el respaldo a `index.html` (capítulo 13) y recarga en `/productos/1`: debe abrir.
-```
-
-#### Ejercicios
-
-```practica
-id: ng16-e9
-tipo: escalon
-nivel: 5
-pregunta: Una prueba de un componente con `routerLink` falla con `NG0201: No provider found for ActivatedRoute`. ¿Qué agregas a `configureTestingModule`?
-texto: providers: [provideRouter([])]
-texto: providers: [provideRouter([])],
-pista: Ejemplo 2.
-paso: El error dice que falta el router.
-paso: Respuesta: `providers: [provideRouter([])]`.
-```
-
-```practica
-id: ng16-e10
-tipo: escalon
-nivel: 5
-pregunta: ¿Por qué `pedido` pesa mucho más que las otras partes que se cargan después?
-opciones:
-- Porque tiene más HTML
-- [x] Porque trae el código de los formularios, que solo usa esa página
-- Porque `ng build` no la comprimió
-pista: Ejemplo 3, paso 2.
-paso: Signal Forms solo se usa en el pedido, así que su código viaja con esa página.
-paso: Por eso conviene que se cargue al visitarla.
 ```

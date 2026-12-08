@@ -36,44 +36,6 @@ paso: Falla: «Compared values have no visual difference». Se ven iguales, pero
 paso: Para listas y objetos se usa `toEqual`, que compara el contenido: `expect(carrito.items()).toEqual([{ nombre: 'Pan', precio: 2500 }]);`. Pasa.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng11-e1
-tipo: escalon
-nivel: 1
-pregunta: ¿Qué comando corre las pruebas una sola vez, sin quedarse esperando cambios?
-texto: ng test --watch=false
-texto: npx ng test --watch=false
-pista: Explicación, último paso.
-paso: `ng test` corre las pruebas; `--watch=false` hace que termine al acabar.
-paso: Respuesta: `ng test --watch=false`.
-```
-
-```practica
-id: ng11-e2
-tipo: escalon
-nivel: 2
-pregunta: Dentro de una prueba, escribe la línea que pide el servicio `Sesion` y lo guarda en `sesion`.
-texto: const sesion = TestBed.inject(Sesion);
-texto: const sesion = TestBed.inject(Sesion)
-pista: Explicación, paso 2.
-paso: En las pruebas se usa `TestBed.inject`.
-paso: Respuesta: `const sesion = TestBed.inject(Sesion);`.
-```
-
-```practica
-id: ng11-e3
-tipo: escalon
-nivel: 3
-pregunta: Escribe la revisión que espera que `carrito.total()` sea 0.
-texto: expect(carrito.total()).toBe(0);
-texto: expect(carrito.total()).toBe(0)
-pista: Explicación, paso 4.
-paso: `expect(valor).toBe(esperado)`.
-paso: Respuesta: `expect(carrito.total()).toBe(0);`.
-```
-
 ### Tema 2: Probar un componente · Básico · 15 min
 
 #### Explicación
@@ -100,20 +62,6 @@ titulo: Ejemplo 2 · Darle inputs al componente
 paso: Para `Detalle` del capítulo 7, que recibe `cat` e `id`: `const fixture = TestBed.createComponent(Detalle);`.
 paso: `fixture.componentRef.setInput('cat', 'pan');` y `fixture.componentRef.setInput('id', '7');`: hace lo que haría la ruta.
 paso: `await fixture.whenStable();` y `expect(fixture.nativeElement.textContent).toContain('Categoría pan, producto 7');`.
-```
-
-#### Ejercicios
-
-```practica
-id: ng11-e4
-tipo: escalon
-nivel: 4
-pregunta: Escribe la línea que espera a que Angular actualice la página después de un clic.
-texto: await fixture.whenStable();
-texto: await fixture.whenStable()
-pista: Mira el ejemplo de este tema.
-paso: Hay que esperar con `await`.
-paso: Respuesta: `await fixture.whenStable();`.
 ```
 
 ### Tema 3: El error más común · Básico · 15 min
@@ -143,20 +91,4 @@ titulo: Empezar cada prueba limpia
 paso: **El problema.** La primera prueba agrega pan; la segunda espera un carrito vacío y encuentra el pan de la anterior.
 paso: **beforeEach** corre antes de cada `it`: `beforeEach(() => localStorage.clear());`.
 paso: **Resultado.** Cada prueba empieza desde cero y no depende del orden.
-```
-
-#### Ejercicios
-
-```practica
-id: ng11-e5
-tipo: escalon
-nivel: 5
-pregunta: Vitest dice `Expected: "Total: 2500"` y `Received: "…Total: 0"` justo después de un clic. ¿Qué falta?
-opciones:
-- Más productos en el carrito
-- [x] `await fixture.whenStable()` entre el clic y el `expect`
-- Cambiar `toContain` por `toBe`
-pista: Mira el ejemplo de este tema.
-paso: La página todavía no se había actualizado cuando se revisó.
-paso: Se espera con `await fixture.whenStable()` antes del `expect`.
 ```

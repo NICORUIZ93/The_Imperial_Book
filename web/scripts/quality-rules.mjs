@@ -28,7 +28,8 @@ export function esFormatoTemas(md) {
   return /^#### Explicación\s*$/m.test(md);
 }
 
-const PARTES_TEMA = ['Explicación', 'Ejemplos', 'Ejercicios'];
+// Sin preguntas ni retos: cada tema se aprende con su explicación y ejemplos que suben de a un escalón.
+const PARTES_TEMA = ['Explicación', 'Ejemplos'];
 
 /** Divide el capítulo en temas: [{ nombre, cuerpo }]. */
 export function temas(md) {
@@ -147,7 +148,6 @@ function revisarTemas(md) {
     if (!bloques(ejemplos, 'animacion').length && !bloques(ejemplos, 'pasos').length) {
       problemas.push(`«${nombre}»: los ejemplos necesitan una animación o un bloque \`\`\`pasos`);
     }
-    if (!bloques(parte('Ejercicios'), 'practica').length) problemas.push(`«${nombre}»: no tiene ejercicios`);
   });
   // Todo debe estar en la página (funciona sin conexión): enlaces externos solo para ir más allá.
   md.split('\n').forEach(linea => {

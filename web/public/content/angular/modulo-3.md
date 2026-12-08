@@ -37,19 +37,6 @@ paso: Segundo caso: `} @else if (nota() >= 3) {` `<p>Casi</p>`.
 paso: Lo demás: `} @else {` `<p>Reprobado</p>` `}`. Con 3.5 se ve «Casi»: se queda con el primero que se cumple.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng3-e1
-tipo: escalon
-nivel: 1
-pregunta: Escribe la línea que abre un `@if` que se cumple cuando `logueado()` es `true`.
-texto: @if (logueado()) {
-pista: Como la explicación.
-paso: `@if (condición) {`.
-paso: Respuesta: `@if (logueado()) {`.
-```
-
 ### Tema 2: Repetir · Básico · 15 min
 
 #### Explicación
@@ -86,31 +73,6 @@ paso: En el HTML, dentro del `@for`: `<li>{{ fruta }} <button (click)="quitar(fr
 paso: Cada botón quita su fruta y la lista se vuelve a dibujar.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng3-e2
-tipo: escalon
-nivel: 2
-pregunta: Escribe la línea que abre un `@for` que recorre `productos()`, llama `p` a cada uno y lo reconoce por `p.id`.
-texto: @for (p of productos(); track p.id) {
-pista: Mira el ejemplo de este tema.
-paso: `@for (nombre of lista; track algo) {`.
-paso: Respuesta: `@for (p of productos(); track p.id) {`.
-```
-
-```practica
-id: ng3-e3
-tipo: escalon
-nivel: 3
-pregunta: Dentro de un `@for`, ¿qué bloque muestra «Sin productos» cuando la lista está vacía?
-texto: @empty
-texto: } @empty {
-pista: Mira el ejemplo de este tema.
-paso: El bloque que va después del `@for` para listas vacías es `@empty`.
-paso: Respuesta: `} @empty {`.
-```
-
 ### Tema 3: Elegir entre varios · Básico · 15 min
 
 #### Explicación
@@ -130,19 +92,6 @@ titulo: Ejemplo 1 · Un @switch con números
 paso: En la clase: `nivel = signal(2);`.
 paso: En el HTML: `@switch (nivel()) {` `@case (1) { <p>Fácil</p> }` `@case (2) { <p>Medio</p> }` `@default { <p>Difícil</p> }` `}`.
 paso: Con 2 se ve «Medio». Con 5 no coincide ningún caso y se ve «Difícil».
-```
-
-#### Ejercicios
-
-```practica
-id: ng3-e4
-tipo: escalon
-nivel: 4
-pregunta: En un `@switch (rol())`, escribe la línea del caso `'admin'` que muestra `<p>Panel</p>`.
-texto: @case ('admin') { <p>Panel</p> }
-pista: Mira el ejemplo de este tema.
-paso: Cada caso es `@case (valor) { … }`.
-paso: Respuesta: `@case ('admin') { <p>Panel</p> }`.
 ```
 
 ### Tema 4: Guardar un valor en el HTML con @let · Básico · 15 min
@@ -167,20 +116,6 @@ paso: El mismo `total` sirve para mostrar y para decidir: no se repite la cuenta
 paso: Si la cuenta sirve a varios componentes o es larga, va en la clase con `computed` (capítulo 1); `@let` es para lo corto que solo usa este HTML.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng3-e6
-tipo: escalon
-nivel: 3
-pregunta: Escribe la línea que guarda en `doble` el valor de `n()` por 2, dentro del HTML.
-texto: @let doble = n() * 2;
-texto: @let doble = 2 * n();
-pista: Ejemplo 1, paso 2.
-paso: `@let`, el nombre, `=`, la cuenta y `;`.
-paso: Respuesta: `@let doble = n() * 2;`.
-```
-
 ### Tema 5: El error más común · Básico · 15 min
 
 #### Explicación
@@ -201,17 +136,4 @@ paso: **El dato.** En la clase: `tareas = signal([{ texto: 'Comprar pan', hecha:
 paso: **Repetir.** `@for (tarea of tareas(); track tarea.texto) {` … `}`. Ahora `track` usa `tarea.texto`, porque cada tarea es un objeto.
 paso: **Dentro, el texto.** `<li>{{ tarea.texto }}`
 paso: **Dentro, la condición.** `@if (tarea.hecha) { ✓ }` y se cierra el `</li>`. Resultado: «Comprar pan ✓» y «Estudiar».
-```
-
-#### Ejercicios
-
-```practica
-id: ng3-e5
-tipo: escalon
-nivel: 5
-pregunta: Sale `NG5002: @for loop must have a "track" expression`. Escribe la línea corregida de `@for (n of numeros()) {`, reconociendo cada número por sí mismo.
-texto: @for (n of numeros(); track n) {
-pista: Mira el ejemplo de este tema.
-paso: Falta `; track` y con qué se reconoce cada elemento.
-paso: Respuesta: `@for (n of numeros(); track n) {`.
 ```

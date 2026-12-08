@@ -65,22 +65,14 @@ Texto corto.${extra}
 \`\`\`animacion
 ng-componente
 \`\`\`
-
-#### Ejercicios
-
-\`\`\`practica
-id: t1
-pregunta: ¿?
-texto: a
-paso: uno.
-paso: dos.
-\`\`\`
 `;
 
-test('formato de temas: explicación, ejemplos y ejercicios en orden', () => {
+test('formato de temas: explicación y ejemplos, sin preguntas', () => {
   assert.deepEqual(revisarCapitulo(tema()), []);
-  const sinEjercicios = tema().replace(/#### Ejercicios[\s\S]*$/, '');
-  assert.ok(revisarCapitulo(sinEjercicios).some(p => p.includes('debe tener, en orden')));
+  const sinEjemplos = tema().replace(/#### Ejemplos[\s\S]*$/, '');
+  assert.ok(revisarCapitulo(sinEjemplos).some(p => p.includes('debe tener, en orden')));
+  const conPreguntas = tema() + '\n#### Ejercicios\n\nTexto.\n';
+  assert.ok(revisarCapitulo(conPreguntas).some(p => p.includes('debe tener, en orden')));
 });
 
 test('formato de temas: los enlaces externos solo van en «Para ir más allá»', () => {

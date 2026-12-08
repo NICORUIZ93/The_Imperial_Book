@@ -29,31 +29,6 @@ paso: Al abrir se ve «Cargando ayuda…»; a los 2 segundos aparece la ayuda.
 paso: `ng build` muestra `ayuda` en «Lazy chunk files»: su código llegó aparte.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng12-e1
-tipo: escalon
-nivel: 1
-pregunta: Escribe la línea que abre un `@defer` que carga cuando la parte aparece en pantalla.
-texto: @defer (on viewport) {
-pista: Explicación.
-paso: El momento va entre paréntesis después de `@defer`.
-paso: Respuesta: `@defer (on viewport) {`.
-```
-
-```practica
-id: ng12-e2
-tipo: escalon
-nivel: 2
-pregunta: Escribe el bloque que se ve mientras tanto (solo la línea que lo abre, cerrando el `@defer` anterior).
-texto: } @placeholder {
-texto: @placeholder {
-pista: Explicación.
-paso: Lo que se ve antes de cargar es `@placeholder`.
-paso: Respuesta: `} @placeholder {`.
-```
-
 ### Tema 2: Páginas que se cargan al visitarlas · Básico · 15 min
 
 #### Explicación
@@ -73,20 +48,6 @@ titulo: Ejemplo 1 · Otra página que se carga al visitarla
 paso: `ng g c contacto`. En `app.routes.ts`, sin `import` arriba: `{ path: 'contacto', loadComponent: () => import('./contacto/contacto').then(m => m.Contacto) }`.
 paso: `m.Contacto` es el nombre de la clase que está en `contacto.ts`.
 paso: `ng build`: en «Lazy chunk files» aparecen `productos` y `contacto`, cada una por su lado.
-```
-
-#### Ejercicios
-
-```practica
-id: ng12-e3
-tipo: escalon
-nivel: 3
-pregunta: Escribe la ruta `/admin` que carga el componente `Admin` de `./admin/admin` solo al visitarla.
-texto: { path: 'admin', loadComponent: () => import('./admin/admin').then(m => m.Admin) },
-texto: { path: 'admin', loadComponent: () => import('./admin/admin').then(m => m.Admin) }
-pista: Mira el ejemplo de este tema.
-paso: `loadComponent` recibe una función que hace `import()` y devuelve la clase.
-paso: Respuesta: `{ path: 'admin', loadComponent: () => import('./admin/admin').then(m => m.Admin) },`.
 ```
 
 ### Tema 3: El error que no avisa · Básico · 15 min
@@ -111,22 +72,6 @@ paso: **`@defer (on idle)`:** cuando el navegador no está ocupado. Es lo que pa
 paso: **`@loading`:** un bloque opcional que se ve mientras se descarga, después del `@placeholder`.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng12-e5
-tipo: escalon
-nivel: 5
-pregunta: Pusiste `@defer` a un componente, pero `ng build` no lo muestra en «Lazy chunk files». ¿Qué revisas?
-opciones:
-- Que la ruta tenga `loadComponent`
-- [x] Que ese componente no se use también fuera del `@defer` en la misma plantilla
-- Que el proyecto tenga SSR
-pista: Mira el ejemplo de este tema.
-paso: Si se usa también afuera, Angular tiene que cargarlo desde el principio.
-paso: No sale error ni aviso: hay que mirar la salida de `ng build`.
-```
-
 ### Tema 4: SSR: la página armada desde el servidor · Básico · 15 min
 
 #### Explicación
@@ -141,17 +86,4 @@ paso: **Nueva:** `ng new tienda --ssr`. Para una que ya existe: `ng add @angular
 paso: **Archivos que aparecen:** `src/server.ts` (el servidor), `src/main.server.ts`, `src/app/app.config.server.ts` y `src/app/app.routes.server.ts`.
 paso: **`app.routes.server.ts`** dice cómo se arma cada ruta. Por defecto, `{ path: '**', renderMode: RenderMode.Prerender }`: todas las páginas se arman una vez, al construir.
 paso: **Probar:** `ng build` y después `npm run serve:ssr:tienda`, que arranca `node dist/tienda/server/server.mjs`.
-```
-
-#### Ejercicios
-
-```practica
-id: ng12-e4
-tipo: escalon
-nivel: 4
-pregunta: ¿Qué comando agrega SSR a una aplicación que ya existe?
-texto: ng add @angular/ssr
-pista: Mira el ejemplo de este tema.
-paso: Para una aplicación nueva es `ng new --ssr`.
-paso: Para una existente: `ng add @angular/ssr`.
 ```

@@ -4,20 +4,17 @@ Fecha: 8 de diciembre de 2026. Pedido de Nicolás: quitar las preguntas de los e
 
 ## Reglas que aplican a todo
 
-- Tema → explicación → ejemplos que suben de a un escalón → ejercicios.
-- Los ejercicios **no son preguntas**: son **retos para construir** en tu computador, con lo que debe verse al final y la solución paso a paso escondida hasta que la abras.
+- Tema → explicación → ejemplos que suben de a un escalón.
+- **Sin ejercicios, preguntas ni retos:** cada tema se aprende con su explicación y ejemplos que suben de a un escalón (y más temas en vez de ejercicios).
 - Nombres de tema que digan qué aprendes, en español claro (no «`set`» ni «Una clase»).
 - Cada término técnico se define bien la primera vez, con el nombre oficial entre paréntesis.
 - Todo el código se prueba con la versión actual (Angular 22.3, Spring Boot 4.2, Java 25) antes de publicar.
 - Todo dentro de la página y sin internet; enlaces solo para ir más allá.
 - Se publica en `main` al terminar cada fase.
 
-## Fase 1 · Escalones sin preguntas
+## Fase 1 · Quitar los ejercicios (hecho)
 
-1. Nuevo bloque `reto` en la página: enunciado, «Debe verse así» (vista previa del resultado) y «Ver solución paso a paso» plegada.
-2. El validador exige un `reto` por tema en lugar de una `practica`.
-3. Cambiar todas las preguntas de Angular (cap. 0–16) por retos.
-4. Pruebas de la página para el bloque nuevo.
+Se quitaron todas las preguntas de Angular; el validador ya no pide ejercicios y rechaza la sección «Ejercicios» en el formato de temas.
 
 ## Fase 2 · Angular: temario completo y revisión técnica
 
@@ -47,7 +44,7 @@ Por cada capítulo: revisar cada término y cada explicación contra la document
 - Más animaciones «código vivo» (archivo, línea que cambia y página al lado).
 - Diagramas de estructura: árbol de componentes, flujo de datos padre ↔ hijo, cómo viaja una ruta.
 - En maquetación, vista lado a lado: el CSS que cambia y la caja que se mueve (Flexbox y Grid interactivos).
-- Plantillas de maquetación listas para copiar (menú, tarjetas, formulario, tabla) para usar en los retos.
+- Plantillas de maquetación listas para copiar (menú, tarjetas, formulario, tabla) para usar en los ejemplos.
 
 ## Fase 4 · Curso nuevo: Clean Code y Arquitectura Hexagonal con Java y Spring
 
@@ -59,6 +56,6 @@ El tema de hexagonal del capítulo 17 de Spring Boot se mueve a este curso para 
 
 ## Orden y entregas
 
-1. Fase 1 (retos) → publicar.
+1. Fase 1 (quitar ejercicios) → publicar.
 2. Fase 2 y 3 juntas, parte por parte de Angular, publicando cada parte.
 3. Fase 4, capítulo por capítulo, publicando cada capítulo.

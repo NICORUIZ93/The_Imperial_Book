@@ -43,19 +43,6 @@ paso: El botón que depende: `<button [disabled]="!acepto()">Continuar</button>`
 paso: Al tocar «Acepto», Continuar se enciende.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng2-e1
-tipo: escalon
-nivel: 1
-pregunta: Un botón «Comprar» debe apagarse cuando el signal `agotado` es `true`. Escribe el botón (sin `(click)`).
-texto: <button [disabled]="agotado()">Comprar</button>
-pista: Como la explicación: `[disabled]="..."`.
-paso: La propiedad es `disabled`, entre corchetes.
-paso: Respuesta: `<button [disabled]="agotado()">Comprar</button>`.
-```
-
 ### Tema 2: Una clase · Básico · 15 min
 
 #### Explicación
@@ -85,19 +72,6 @@ paso: En la clase: `grande = signal(true);` y `rojo = signal(false);`.
 paso: En el HTML: `<p [class.grande]="grande()" [class.rojo]="rojo()">Aviso</p>`. Cada clase se pone sola, según su dato.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng2-e2
-tipo: escalon
-nivel: 2
-pregunta: Un `<li>` debe tener la clase `elegido` cuando `elegido()` es `true`. Escribe la etiqueta de apertura.
-texto: <li [class.elegido]="elegido()">
-pista: Mira el ejemplo de este tema.
-paso: `[class.nombre]="expresión"`.
-paso: Respuesta: `<li [class.elegido]="elegido()">`.
-```
-
 ### Tema 3: Un estilo · Básico · 15 min
 
 #### Explicación
@@ -125,19 +99,6 @@ paso: En el CSS: `.barra { height: 10px; background: green; }`.
 paso: En la clase: `progreso = signal(30);`.
 paso: En el HTML: `<div class="barra" [style.width.%]="progreso()"></div>`. Mide el 30 % del ancho.
 paso: Con `<button (click)="progreso.update(n => n + 10)">Avanzar</button>` crece de a 10 %.
-```
-
-#### Ejercicios
-
-```practica
-id: ng2-e3
-tipo: escalon
-nivel: 3
-pregunta: Un `<div>` debe medir `alto()` píxeles de alto. Escribe la etiqueta de apertura.
-texto: <div [style.height.px]="alto()">
-pista: Mira el ejemplo de este tema.
-paso: `[style.propiedad.unidad]="expresión"`.
-paso: Respuesta: `<div [style.height.px]="alto()">`.
 ```
 
 ### Tema 4: Una condición · Básico · 15 min
@@ -175,19 +136,6 @@ paso: En el HTML: `<p [style.color]="saldo() < 0 ? 'red' : 'green'">Saldo: {{ sa
 paso: `condición ? A : B`: rojo si el saldo es negativo, verde si no.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng2-e4
-tipo: escalon
-nivel: 4
-pregunta: El precio debe verse con la clase `oferta` cuando `precio()` es menor que 10000. Escribe la etiqueta de apertura de un `<p>`.
-texto: <p [class.oferta]="precio() < 10000">
-pista: Mira el ejemplo de este tema.
-paso: La clase es `oferta` y la condición es `precio() < 10000`.
-paso: Respuesta: `<p [class.oferta]="precio() < 10000">`.
-```
-
 ### Tema 5: Dar formato con pipes · Básico · 20 min
 
 #### Explicación
@@ -217,33 +165,6 @@ paso: En la consola (F12) sale un error con el código `NG02100`: Angular no tie
 paso: Se arregla con las dos líneas del ejemplo 2: el `import` de `localeEsCo` y `registerLocaleData(localeEsCo);`.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng2-e6
-tipo: escalon
-nivel: 3
-pregunta: Escribe cómo mostrar `nombre` en mayúsculas con un pipe.
-texto: {{ nombre | uppercase }}
-texto: {{nombre | uppercase}}
-pista: Ejemplo 1.
-paso: El pipe va después de `|`, dentro de `{{ }}`.
-paso: Respuesta: `{{ nombre | uppercase }}`.
-```
-
-```practica
-id: ng2-e7
-tipo: escalon
-nivel: 4
-pregunta: Escribe cómo mostrar `precio` en pesos colombianos (código `COP`) con el pipe de moneda.
-texto: {{ precio | currency: 'COP' }}
-texto: {{ precio | currency:'COP' }}
-texto: {{precio | currency: 'COP'}}
-pista: Ejemplo 2.
-paso: El pipe de moneda es `currency`; el código de la moneda va después de `:`.
-paso: Respuesta: `{{ precio | currency: 'COP' }}`.
-```
-
 ### Tema 6: El error más común · Básico · 15 min
 
 #### Explicación
@@ -254,20 +175,4 @@ Escribir mal el nombre de la propiedad.
 
 ```animacion
 ng-propiedad-mal
-```
-
-#### Ejercicios
-
-```practica
-id: ng2-e5
-tipo: escalon
-nivel: 5
-pregunta: Sale `NG8002: Can't bind to 'dissabled' since it isn't a known property of 'button'`. ¿Qué pasó?
-opciones:
-- Falta importar `signal`
-- [x] La propiedad está mal escrita: es `disabled`
-- El botón necesita un `(click)`
-pista: Mira el ejemplo de este tema.
-paso: El error dice que `button` no tiene ninguna propiedad llamada `dissabled`.
-paso: Es un error de escritura: la propiedad correcta es `disabled`.
 ```

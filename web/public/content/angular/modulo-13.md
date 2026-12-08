@@ -36,32 +36,6 @@ paso: `ng build` (producción) deja esa misma aplicación en 277 kB: quita espac
 paso: Al servidor siempre va lo de `ng build`.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng13-e1
-tipo: escalon
-nivel: 1
-pregunta: ¿Qué comando construye la aplicación para publicarla?
-texto: ng build
-texto: npm run build
-pista: Explicación.
-paso: `npm start` es para trabajar; para publicar se construye.
-paso: Respuesta: `ng build`.
-```
-
-```practica
-id: ng13-e2
-tipo: escalon
-nivel: 2
-pregunta: El proyecto se llama `tienda`. ¿En qué carpeta queda lo que se sube al servidor?
-texto: dist/tienda/browser
-texto: dist/tienda/browser/
-pista: Explicación, paso 2.
-paso: `ng build` escribe en `dist/<proyecto>`.
-paso: Lo que se sube es la carpeta `browser`: `dist/tienda/browser`.
-```
-
 ### Tema 2: Seguridad · Básico · 15 min
 
 #### Explicación
@@ -88,22 +62,6 @@ titulo: Ejemplo 2 · Un enlace peligroso
 paso: `enlace = signal('javascript:alert(1)');` y `<a [href]="enlace()">Ver</a>`.
 paso: Angular cambia la dirección por `unsafe:javascript:alert(1)`: al tocar el enlace no se ejecuta nada.
 paso: Las direcciones normales (`https://…`, `/productos`) pasan sin cambios.
-```
-
-#### Ejercicios
-
-```practica
-id: ng13-e3
-tipo: escalon
-nivel: 3
-pregunta: Un usuario escribió `<script>…</script>` en su nombre y lo muestras con `{{ nombre() }}`. ¿Qué pasa?
-opciones:
-- El script se ejecuta
-- [x] Se ve como texto; no se ejecuta
-- Angular borra todo el nombre
-pista: Mira el ejemplo de este tema.
-paso: `{{ }}` siempre muestra texto.
-paso: Las etiquetas se ven escritas, no se ejecutan.
 ```
 
 ### Tema 3: El error más común al publicar · Básico · 15 min
@@ -134,32 +92,4 @@ paso: **Construir:** `ng build`. Queda en `dist/mi-primera-app/browser`.
 paso: **Copiar** el contenido de `browser` a la carpeta del servidor (en Nginx, por ejemplo `/usr/share/nginx/html`).
 paso: **Configurar el respaldo a `index.html`** con `try_files $uri $uri/ /index.html;`, como en el ejemplo de este tema.
 paso: **Probar** abriendo una ruta interna, recargando y compartiendo el enlace: debe abrir siempre.
-```
-
-#### Ejercicios
-
-```practica
-id: ng13-e4
-tipo: escalon
-nivel: 4
-pregunta: Escribe la línea de Nginx que entrega `index.html` cuando no existe el archivo pedido.
-texto: try_files $uri $uri/ /index.html;
-texto: try_files $uri $uri/ /index.html
-pista: Mira el ejemplo de este tema.
-paso: `try_files` prueba el archivo, la carpeta y al final `index.html`.
-paso: Respuesta: `try_files $uri $uri/ /index.html;`.
-```
-
-```practica
-id: ng13-e5
-tipo: escalon
-nivel: 5
-pregunta: La aplicación publicada abre bien desde el inicio, pero al recargar en `/carrito` sale `404 Not Found`. ¿Qué falta?
-opciones:
-- Volver a ejecutar `ng build`
-- [x] El respaldo a `index.html` en el servidor
-- Una ruta `'**'` en Angular
-pista: Mira el ejemplo de este tema.
-paso: El 404 lo da el servidor, antes de que Angular cargue.
-paso: Se arregla en el servidor con el respaldo a `index.html`; la ruta `'**'` de Angular no alcanza a ejecutarse.
 ```

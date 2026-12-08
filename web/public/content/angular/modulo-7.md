@@ -36,32 +36,6 @@ paso: En el enlace: `<a routerLink="/contacto" routerLinkActive="activo">Contact
 paso: En el CSS: `.activo { font-weight: bold; }`. Mientras estás en `/contacto`, ese enlace tiene la clase `activo` y se ve en negrita.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng7-e1
-tipo: escalon
-nivel: 1
-pregunta: Escribe la ruta que muestra el componente `Contacto` en la dirección `/contacto`.
-texto: { path: 'contacto', component: Contacto },
-texto: { path: 'contacto', component: Contacto }
-texto: { path: "contacto", component: Contacto },
-pista: Como la ruta de productos.
-paso: Cada ruta tiene `path` (sin la barra inicial) y `component`.
-paso: Respuesta: `{ path: 'contacto', component: Contacto },`.
-```
-
-```practica
-id: ng7-e2
-tipo: escalon
-nivel: 2
-pregunta: Escribe el enlace que lleva a `/contacto` con el texto «Escríbenos».
-texto: <a routerLink="/contacto">Escríbenos</a>
-pista: Como los enlaces del `<nav>`.
-paso: Se usa `routerLink` con la dirección completa.
-paso: Respuesta: `<a routerLink="/contacto">Escríbenos</a>`.
-```
-
 ### Tema 2: Un dato en la dirección · Básico · 15 min
 
 #### Explicación
@@ -88,33 +62,6 @@ titulo: Ejemplo 2 · Dos datos en la dirección
 paso: La ruta: `{ path: 'categorias/:cat/productos/:id', component: Detalle }`.
 paso: En `Detalle`, un input por cada hueco, con el mismo nombre: `cat = input();` y `id = input();`.
 paso: En el HTML: `<h2>Categoría {{ cat() }}, producto {{ id() }}</h2>`. En `/categorias/pan/productos/7` dice «Categoría pan, producto 7».
-```
-
-#### Ejercicios
-
-```practica
-id: ng7-e3
-tipo: escalon
-nivel: 3
-pregunta: Escribe la ruta para `/usuarios/` seguido de un `id`, que muestra el componente `Perfil`.
-texto: { path: 'usuarios/:id', component: Perfil },
-texto: { path: 'usuarios/:id', component: Perfil }
-pista: Mira el ejemplo de este tema.
-paso: El hueco de la dirección se escribe `:id`.
-paso: Respuesta: `{ path: 'usuarios/:id', component: Perfil },`.
-```
-
-```practica
-id: ng7-e4
-tipo: escalon
-nivel: 4
-pregunta: En `Perfil`, escribe el campo que recibe ese `id`.
-texto: id = input('');
-texto: id = input("");
-texto: id = input.required<string>();
-pista: Mira el ejemplo de este tema.
-paso: Con `withComponentInputBinding()`, `:id` llega a un input llamado `id`.
-paso: Respuesta: `id = input('');`.
 ```
 
 ### Tema 3: El error más común · Básico · 15 min
@@ -147,20 +94,4 @@ paso: **Crear las páginas.** `ng g c inicio` y `ng g c productos`.
 paso: **Escribir las rutas** en `app.routes.ts`: `{ path: '', component: Inicio }` y `{ path: 'productos', component: Productos }`, con sus `import`.
 paso: **Agregar los enlaces** en `app.html`: `<a routerLink="/productos">Productos</a>`, y `RouterLink` en `imports` de `app.ts`.
 paso: **Probar.** Con `npm start`, toca el enlace: la dirección cambia a `/productos` y el componente también.
-```
-
-#### Ejercicios
-
-```practica
-id: ng7-e5
-tipo: escalon
-nivel: 5
-pregunta: En la consola sale `NG04002: Cannot match any routes. URL Segment: 'ayuda'`. ¿Qué falta?
-opciones:
-- Importar `RouterLink`
-- [x] Una ruta para `ayuda`, o una ruta `'**'` al final
-- Reiniciar `npm start`
-pista: Mira el ejemplo de este tema.
-paso: Ninguna ruta coincide con `ayuda`.
-paso: Se agrega `{ path: 'ayuda', … }` o, para cualquier dirección desconocida, `{ path: '**', … }` al final.
 ```

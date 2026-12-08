@@ -36,20 +36,6 @@ paso: `timer(0, 1000)` entrega el 0 enseguida y después uno por segundo: `ya = 
 paso: Se importa igual que `interval`: `import { interval, timer } from 'rxjs';`.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng9-e1
-tipo: escalon
-nivel: 1
-pregunta: Escribe el campo `reloj` que convierte `interval(1000)` en signal y empieza en 0.
-texto: reloj = toSignal(interval(1000), { initialValue: 0 });
-texto: reloj = toSignal(interval(1000), {initialValue: 0});
-pista: Como `segundos` en la explicación.
-paso: `toSignal(observable, { initialValue: ... })`.
-paso: Respuesta: `reloj = toSignal(interval(1000), { initialValue: 0 });`.
-```
-
 ### Tema 2: Transformar cada valor · Básico · 15 min
 
 #### Explicación
@@ -76,21 +62,6 @@ titulo: Ejemplo 2 · Dejar pasar solo algunos
 paso: `filter` deja pasar un valor solo si cumple la condición: `pares = toSignal(interval(1000).pipe(filter(n => n % 2 === 0)), { initialValue: 0 });`.
 paso: `n % 2 === 0` es «n es par». El 1, el 3, el 5 no pasan.
 paso: Se ve 0, 2, 4…, uno cada dos segundos. `filter` se importa de `rxjs`, como `map`.
-```
-
-#### Ejercicios
-
-```practica
-id: ng9-e2
-tipo: escalon
-nivel: 2
-pregunta: Escribe solo el `pipe` que convierte cada número `n` en `n * 2`.
-texto: .pipe(map(n => n * 2))
-texto: pipe(map(n => n * 2))
-texto: .pipe(map((n) => n * 2))
-pista: Mira el ejemplo de este tema.
-paso: Dentro de `pipe`, `map` recibe cada valor y devuelve el nuevo.
-paso: Respuesta: `.pipe(map(n => n * 2))`.
 ```
 
 ### Tema 3: Esperar antes de buscar · Básico · 15 min
@@ -121,32 +92,6 @@ paso: Si escribes «pan», borras una letra y la vuelves a poner, después de es
 paso: `distinctUntilChanged()` no lo deja pasar porque es igual al anterior: no se repite la búsqueda.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng9-e3
-tipo: escalon
-nivel: 3
-pregunta: Escribe el `pipe` que deja pasar el texto solo cuando pasan 500 ms sin escribir.
-texto: .pipe(debounceTime(500))
-texto: pipe(debounceTime(500))
-pista: Mira el ejemplo de este tema.
-paso: `debounceTime(ms)` espera ese tiempo sin valores nuevos.
-paso: Respuesta: `.pipe(debounceTime(500))`.
-```
-
-```practica
-id: ng9-e4
-tipo: escalon
-nivel: 4
-pregunta: `filtro` es un signal. Escribe la expresión que lo convierte en Observable.
-texto: toObservable(this.filtro)
-texto: toObservable(filtro)
-pista: Mira el ejemplo de este tema.
-paso: De signal a Observable es `toObservable`.
-paso: Respuesta: `toObservable(this.filtro)`.
-```
-
 ### Tema 4: El error más común · Básico · 15 min
 
 #### Explicación
@@ -167,20 +112,4 @@ paso: **Pedir HttpClient.** En la clase: `private http = inject(HttpClient);` (c
 paso: **Pedir los datos.** `this.http.get<Producto[]>('/productos.json')` devuelve un Observable que entrega la lista una vez.
 paso: **Volverlo signal.** `productos = toSignal(this.http.get<Producto[]>('/productos.json'), { initialValue: [] });`. Mientras llega, la lista está vacía.
 paso: **Usarlo.** `@for (p of productos(); track p.id)`, igual que en el capítulo 8. En código nuevo, `httpResource` hace lo mismo y además da cargando y error.
-```
-
-#### Ejercicios
-
-```practica
-id: ng9-e5
-tipo: escalon
-nivel: 5
-pregunta: Sale `TS2532: Object is possibly 'undefined'.` en `{{ reloj() + 1 }}`. ¿Qué falta?
-opciones:
-- Importar `map`
-- [x] Darle `initialValue` al `toSignal`
-- Cambiar `interval` por `signal`
-pista: Mira el ejemplo de este tema.
-paso: Sin `initialValue`, antes del primer dato `reloj()` es `undefined`.
-paso: Con `{ initialValue: 0 }` siempre es un número.
 ```

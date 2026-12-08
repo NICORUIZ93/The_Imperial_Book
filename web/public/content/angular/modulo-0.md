@@ -33,43 +33,6 @@ Lo mismo, como se ve en la terminal:
 ng-instalar
 ```
 
-#### Ejercicios
-
-```practica
-id: ng0-e1
-tipo: gancho
-nivel: 1
-pregunta: ¿Qué comando muestra la versión de Node instalada?
-texto: node -v
-texto: node --version
-pista: Paso 4.
-paso: `node -v` muestra la versión, por ejemplo `v22.23.5`.
-paso: Debe ser 22.22.3 o mayor.
-```
-
-```practica
-id: ng0-e2
-tipo: escalon
-nivel: 2
-pregunta: Escribe el comando para crear una aplicación llamada `tienda`.
-texto: ng new tienda
-pista: Paso 6.
-paso: `ng new` seguido del nombre.
-paso: Respuesta: `ng new tienda`.
-```
-
-```practica
-id: ng0-e3
-tipo: escalon
-nivel: 2
-pregunta: Ya estás dentro de la carpeta `tienda`. ¿Qué comando arranca la aplicación?
-texto: npm start
-texto: ng serve
-pista: Paso 8.
-paso: `npm start` arranca el servidor (por dentro ejecuta `ng serve`).
-paso: La aplicación queda en `http://localhost:4200`.
-```
-
 ### Tema 2: Qué es un componente · Básico · 15 min
 
 #### Explicación
@@ -88,33 +51,6 @@ paso: Abre `src/app/app.html`. Todo lo que tiene es la página de bienvenida.
 paso: Borra todo menos la última línea, `<router-outlet />` (se usa más adelante para las páginas).
 paso: Arriba de esa línea escribe `<h1>Hola, Angular</h1>`.
 paso: Guarda. El navegador muestra «Hola, Angular».
-```
-
-#### Ejercicios
-
-```practica
-id: ng0-e4
-tipo: escalon
-nivel: 1
-pregunta: El título debe decir «Mi tienda». Escribe la línea de `app.html`.
-texto: <h1>Mi tienda</h1>
-pista: Como en el ejemplo.
-paso: Un título es `<h1>` … `</h1>`.
-paso: Respuesta: `<h1>Mi tienda</h1>`.
-```
-
-```practica
-id: ng0-e5
-tipo: escalon
-nivel: 2
-pregunta: Quieres cambiar un texto que se ve en la página principal. ¿Qué archivo abres?
-opciones:
-- [x] `src/app/app.html`
-- `src/main.ts`
-- `package.json`
-pista: Lo que se ve es el HTML del componente.
-paso: Lo que se ve lo escribe el HTML del componente `App`.
-paso: Ese archivo es `src/app/app.html`.
 ```
 
 ### Tema 3: Mostrar un dato con {{ }} · Básico · 15 min
@@ -150,33 +86,6 @@ titulo: Ejemplo 2 · Unir textos
 paso: En `app.html`: `<p>{{ 'Hola, ' + nombre }}</p>`.
 paso: El texto entre comillas se pega con el dato: «Hola, Nicolás».
 paso: Es lo mismo que `<p>Hola, {{ nombre }}</p>`; usa la forma que te resulte más clara.
-```
-
-#### Ejercicios
-
-```practica
-id: ng0-e6
-tipo: escalon
-nivel: 2
-pregunta: La clase tiene `precio = 25000;`. ¿Qué escribes en el HTML para mostrarlo?
-texto: {{ precio }}
-pista: Como `{{ nombre }}`.
-paso: Lo que va entre `{{ }}` se reemplaza por el valor de la clase.
-paso: Respuesta: `{{ precio }}`.
-```
-
-```practica
-id: ng0-e7
-tipo: escalon
-nivel: 3
-pregunta: El mismo nombre aparece en tres partes de la página y quieres cambiarlo en un solo lugar. ¿Qué haces?
-opciones:
-- Escribirlo tres veces en el HTML
-- [x] Guardarlo en la clase y usar `{{ nombre }}` en las tres partes
-- Crear tres componentes
-pista: Un dato, varios lugares.
-paso: Si el nombre está en la clase, se cambia una sola vez.
-paso: Cada `{{ nombre }}` muestra ese mismo valor.
 ```
 
 ### Tema 4: Un componente dentro de otro · Básico · 20 min
@@ -215,46 +124,6 @@ paso: En `app.ts`: `import { Despedida } from './despedida/despedida';` y agrég
 paso: En `app.html`, al final: `<app-despedida />`. Guarda: el saludo arriba, la despedida abajo.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng0-e8
-tipo: escalon
-nivel: 2
-pregunta: Escribe el comando que crea un componente llamado `tarjeta`.
-texto: ng generate component tarjeta
-texto: ng g c tarjeta
-texto: ng generate c tarjeta
-texto: ng g component tarjeta
-pista: Como `ng g c saludo`.
-paso: `ng generate component` seguido del nombre.
-paso: Respuesta: `ng g c tarjeta`.
-```
-
-```practica
-id: ng0-e9
-tipo: escalon
-nivel: 3
-pregunta: Su `selector` es `app-tarjeta`. Escribe la etiqueta para usarlo.
-texto: <app-tarjeta />
-texto: <app-tarjeta></app-tarjeta>
-pista: El selector es el nombre de la etiqueta.
-paso: El `selector` es la etiqueta.
-paso: Respuesta: `<app-tarjeta />`.
-```
-
-```practica
-id: ng0-e10
-tipo: escalon
-nivel: 4
-pregunta: Escribe la línea que importa la clase `Tarjeta` desde `./tarjeta/tarjeta`.
-texto: import { Tarjeta } from './tarjeta/tarjeta';
-texto: import { Tarjeta } from "./tarjeta/tarjeta";
-pista: Como el import de `Saludo`.
-paso: La forma es `import { Clase } from 'ruta';`.
-paso: Respuesta: `import { Tarjeta } from './tarjeta/tarjeta';`.
-```
-
 ### Tema 5: Leer un error · Básico · 10 min
 
 #### Explicación
@@ -269,20 +138,4 @@ paso: En `app.ts`, quita `Saludo` de `imports: [RouterOutlet, Saludo]` y guarda.
 paso: Mira la terminal de `npm start`: sale `NG8001: 'app-saludo' is not a known element`.
 paso: El error dice que `App` no conoce la etiqueta. Su primera sugerencia es revisar los `imports`.
 paso: Vuelve a poner `Saludo` en `imports` y guarda. El error desaparece.
-```
-
-#### Ejercicios
-
-```practica
-id: ng0-e11
-tipo: escalon
-nivel: 5
-pregunta: Escribiste `<app-tarjeta />` y sale `NG8001: 'app-tarjeta' is not a known element`. ¿Qué falta?
-opciones:
-- Reinstalar Angular
-- [x] Agregar `Tarjeta` a `imports`
-- Cambiar el puerto 4200
-pista: Como el ejemplo.
-paso: El error dice que el componente no conoce la etiqueta `app-tarjeta`.
-paso: Se arregla agregando `Tarjeta` a sus `imports`.
 ```

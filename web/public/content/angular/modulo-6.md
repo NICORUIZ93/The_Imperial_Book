@@ -44,56 +44,6 @@ paso: En cualquier componente que lo pida: `<p>Doble: {{ contador.doble() }}</p>
 paso: Con valor 2 se ve «Doble: 4». La cuenta vive en un solo lugar y todos la leen igual.
 ```
 
-#### Ejercicios
-
-```practica
-id: ng6-e1
-tipo: escalon
-nivel: 1
-pregunta: Escribe el comando que crea un servicio llamado `sesion`.
-texto: ng generate service sesion
-texto: ng g s sesion
-texto: ng g service sesion
-texto: ng generate s sesion
-pista: Como `ng g s carrito`.
-paso: `ng generate service` seguido del nombre; corto: `ng g s`.
-paso: Respuesta: `ng g s sesion`.
-```
-
-```practica
-id: ng6-e2
-tipo: escalon
-nivel: 2
-pregunta: ¿Qué decorador pone Angular 22 encima de la clase de un servicio nuevo?
-texto: @Service()
-pista: Explicación, paso 2.
-paso: `ng g s` crea la clase con `@Service()`.
-paso: Eso la deja disponible para toda la aplicación.
-```
-
-```practica
-id: ng6-e3
-tipo: escalon
-nivel: 3
-pregunta: Escribe el campo de un componente que pide el servicio `Sesion` y lo guarda en `sesion`.
-texto: sesion = inject(Sesion);
-texto: sesion = inject(Sesion)
-pista: Como `carrito = inject(Carrito);`.
-paso: Se usa `inject` con la clase del servicio.
-paso: Respuesta: `sesion = inject(Sesion);`.
-```
-
-```practica
-id: ng6-e4
-tipo: escalon
-nivel: 4
-pregunta: El servicio `Sesion` tiene un signal `usuario`. Escribe cómo mostrarlo en el HTML del componente del ejercicio anterior.
-texto: {{ sesion.usuario() }}
-pista: Como `{{ carrito.cantidad() }}`.
-paso: Primero el campo (`sesion`), luego el signal, con paréntesis.
-paso: Respuesta: `{{ sesion.usuario() }}`.
-```
-
 ### Tema 2: El error más común · Básico · 15 min
 
 #### Explicación
@@ -112,20 +62,4 @@ paso: **En un campo de la clase.** `carrito = inject(Carrito);` Es la forma de e
 paso: **En el constructor.** `constructor() { const c = inject(Carrito); }` También funciona: el componente se está creando.
 paso: **No en un método** que se llama después, como `agregar()`, ni dentro de un `(click)`: ahí sale NG0203.
 paso: **La regla.** Se pide el servicio al crear el componente, se guarda en un campo y se usa todas las veces que haga falta.
-```
-
-#### Ejercicios
-
-```practica
-id: ng6-e5
-tipo: escalon
-nivel: 5
-pregunta: En la consola del navegador sale `NG0203: ... inject() function must be called from an injection context`. ¿Qué pasó?
-opciones:
-- Falta `@Service()`
-- [x] Se llamó `inject()` dentro de un método; debe ir en un campo o en el constructor
-- El servicio no tiene signals
-pista: Mira el ejemplo de este tema.
-paso: NG0203 dice que `inject()` se llamó fuera del momento de crear el componente.
-paso: Se arregla pidiéndolo en un campo: `carrito = inject(Carrito);`.
 ```
