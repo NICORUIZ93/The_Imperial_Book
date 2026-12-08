@@ -2,9 +2,13 @@
 
 Una matriz es una tabla de números, pero lo importante es lo que **hace**: transforma vectores. Rota, escala, refleja o proyecta. Con esa idea, el producto de matrices deja de ser una regla rara: es aplicar una transformación después de otra. En Control, la matriz \(A\) de \(\dot{\mathbf{x}} = A\mathbf{x}\) transforma el estado actual en su velocidad de cambio. Cierra con el **Taller 1**: calcular dónde queda la punta de un brazo robótico de dos eslabones.
 
+> 📖 **Lee en tu libro:** Lay, capítulo 1, secciones 1.4, 1.8 y 1.9, y capítulo 2, sección 2.1 (PDF 52–60, 80–97 y 110–119).
+
 ## Aprende construyendo
 
 ### Tema 1: Matrices y producto matriz por vector · Básico · 40 min
+
+> 📖 Lay 1.4 (PDF 52–60): el producto \(A\mathbf{x}\) como combinación de columnas. Estudia los **Ejemplos 1.4.1** y **1.4.4** (regla fila-vector).
 
 **Para qué sirve:** escribir un sistema de ecuaciones entero como \(A\mathbf{x} = \mathbf{b}\), y aplicar una transformación a un punto.
 
@@ -42,6 +46,8 @@ Fila 1: \(2 + 0 - 3 = -1\). Fila 2: \(1 + 6 + 6 = 13\). Resultado \(\begin{pmatr
 
 ### Tema 2: Transformaciones geométricas: rotación, escala y reflexión · Básico · 40 min
 
+> 📖 Lay 1.8 y 1.9 (PDF 80–97). Estudia los **Ejemplos 1.8.4–1.8.5** (contracción y rotación) y **1.9.2–1.9.3** (matriz estándar de una transformación); las tablas de reflexiones y cortes están en PDF 90–93.
+
 **Para qué sirve:** mover piezas en un robot o en una máquina CNC, girar ejes de coordenadas (la transformada de Park de los motores usa exactamente esto) y entender qué hace una matriz con solo mirarla.
 
 **Rotación un ángulo \(\theta\).** ¿A dónde va \((1, 0)\)? A \((\cos\theta, \operatorname{sen}\theta)\). ¿Y \((0, 1)\)? A \((-\operatorname{sen}\theta, \cos\theta)\). Esas son las columnas:
@@ -76,6 +82,8 @@ Manda \((1, 0)\) a \((0, 1)\) y viceversa: intercambia las coordenadas. \((3, 1)
 </details>
 
 ### Tema 3: Producto de matrices: componer transformaciones · Intermedio · 45 min
+
+> 📖 Lay 2.1 (PDF 110–119): producto de matrices como composición. Estudia los **Ejemplos 2.1.3–2.1.7**; el 2.1.7 muestra que \(AB \neq BA\).
 
 **Para qué sirve:** encadenar movimientos (girar el hombro, luego el codo) y, en Control, conectar sistemas en serie.
 
@@ -288,3 +296,14 @@ Detecta el error: «\((AB)^T = A^TB^T\)».
 2. Con las matrices del Ejercicio 4: \((AB)^T = \begin{pmatrix} 2 & 4 \\ 1 & 3 \end{pmatrix}\) y \(B^TA^T = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 1 & 3 \\ 2 & 4 \end{pmatrix} = \begin{pmatrix} 2 & 4 \\ 1 & 3 \end{pmatrix}\). ✓
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen respuesta al final del libro; los marcados [M] son para hacer con computadora (NumPy te sirve).
+
+| Sección de Lay | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 1.4 La ecuación Ax = b | 58 | 1–4 productos · 5–12 entre forma vectorial, matricial y sistema | 1–11 impares | 528 |
+| 1.8 Transformaciones lineales | 86 | 1–12 imágenes T(x) = Ax y buscar x · 13–16 efecto geométrico | 1–15 impares | 531 |
+| 1.9 Matriz de una transformación | 96 | 1–14 matriz estándar · 15–20 completar y comprobar | 1–13 impares | 532 |
+| 2.1 Operaciones de matrices | 118 | 1–12 sumas, productos y tamaños | 1–11 impares | 534 |

@@ -7,9 +7,13 @@ Los sistemas reales dependen de varias variables a la vez: el caudal depende del
 - Aplicar la regla de la cadena multivariable y el diferencial total.
 - Linealizar funciones no lineales de dos o más variables \(f(x, u)\) alrededor de un punto de operación (directamente como en Ogata, cap. 2).
 
+> 📖 **Lee en tu libro:** Larson, *Cálculo 2* (9.ª ed.), capítulo 13, secciones 13.3 a 13.5 y 13.7 (PDF 232–256 y 269–277).
+
 ## Aprende construyendo
 
 ### Tema 1: Funciones de dos variables y derivadas parciales · Básico · 30 min
+
+> 📖 Larson 13.3 (PDF 232–237). Estudia los **Ejemplos 13.3.1–13.3.5** (derivadas parciales, pendientes y razones de cambio).
 
 **Fundamento teórico:** En funciones de varias variables \(z = f(x,y)\), una derivada parcial \(\partial f/\partial x\) congela todas las demás variables (tratando a \(y\) como constante) para medir la pendiente de la superficie en la dirección exclusiva del eje \(x\). El vector gradiente \(\nabla f = (\partial f/\partial x, \partial f/\partial y)\) apunta en la dirección de máximo crecimiento de la superficie.
 
@@ -21,6 +25,8 @@ Si la altura de un terreno depende de la longitud \(x\) y la latitud \(y\), \(z 
 
 ### Tema 2: Regla de la cadena multivariable y diferencial total · Intermedio · 25 min
 
+> 📖 Larson 13.4 y 13.5 (PDF 242–254). Estudia los **Ejemplos 13.4.1** y **13.4.3–13.4.4** (diferencial total y análisis de errores) y **13.5.1–13.5.4** (regla de la cadena).
+
 **Fundamento teórico:** Si \(z = f(x,y)\) depende de variables que a su vez cambian con el tiempo \(x(t), y(t)\), la variación total combina la contribución de cada canal: \(\frac{dz}{dt} = \frac{\partial f}{\partial x}\frac{dx}{dt} + \frac{\partial f}{\partial y}\frac{dy}{dt}\). En forma infinitesimal, el diferencial total \(dz = f_x\,dx + f_y\,dy\) linealiza cualquier función suave de varias variables.
 
 Si \(z = f(x, y)\) cambia ligeramente en \(\Delta x\) y \(\Delta y\), el cambio total \(\Delta z\) se suma linealmente en primer orden:
@@ -30,6 +36,8 @@ Si \(z = f(x, y)\) cambia ligeramente en \(\Delta x\) y \(\Delta y\), el cambio 
 \]
 
 ### Tema 3: Linealización de funciones de varias variables (puente a Ogata) · Intermedio · 35 min
+
+> 📖 Larson 13.4 (PDF 243–245) y 13.7 (PDF 271–272). Estudia los **Ejemplos 13.4.3** (diferencial como aproximación) y **13.7.2–13.7.3** (plano tangente: la linealización en dos variables).
 
 #### De dónde sale la linealización en sistemas no lineales
 Alrededor de un punto de equilibrio \((x_0, u_0)\), usando el primer orden del desarrollo de Taylor en varias variables definimos las variables incrementales \(\Delta x = x - x_0\), \(\Delta u = u - u_0\):
@@ -278,3 +286,14 @@ Un alumno derivó \(f(x, y) = x^2 y\) respecto a \(x\) escribiendo \(2x + x^2\).
 
 - Stewart, J. *Cálculo de varias variables*, Cengage, Cap. 14.
 - Ogata, K. *Ingeniería de control moderna*, Pearson, Cap. 2.7.
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen la respuesta al final de cada libro.
+
+| Sección del libro | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 13.3 Derivadas parciales | 238 | 9–40 primeras parciales · 71–80 segundas parciales | 9–39 y 71–79 impares | 504 |
+| 13.4 Diferenciales | 247 | 1–10 diferencial total · 17–20 aproximar con la diferencial | 1–9 y 17–19 impares | 506 |
+| 13.5 Regla de la cadena | 255 | 1–10 dw/dt · 15–26 parciales con la cadena | 1–9 y 15–25 impares | 506 |
+| 13.7 Planos tangentes | 275 | 17–40 ecuación del plano tangente | 17–39 impares | 507 |

@@ -2,9 +2,13 @@
 
 En ingeniería los números son o muy grandes (frecuencias de GHz) o muy pequeños (capacitores de nF). En este capítulo aprendes a operarlos sin perderte en ceros: leyes de exponentes, raíces como potencias y prefijos del Sistema Internacional. Cierra con el **Taller 1**: calcular la corriente de un LED, la energía de un condensador y la frecuencia de resonancia de un circuito, todo a mano.
 
+> 📖 **Lee en tu libro:** Zill & Dewar, capítulo 2, secciones 2.3 a 2.5 (PDF 80–98).
+
 ## Aprende construyendo
 
 ### Tema 1: Potencias enteras y leyes de exponentes · Básico · 40 min
+
+> 📖 Zill & Dewar 2.3 (PDF 80–86). Estudia los **Ejemplos 2.3.1–2.3.4** (leyes de los exponentes).
 
 **Para qué sirve:** la potencia disipada en una resistencia es \(P = I^2 R\); la energía de un condensador, \(\frac{1}{2}CV^2\). Además, toda la notación científica se basa en potencias de 10.
 
@@ -41,6 +45,8 @@ Numerador: \(10^{-2+5} = 10^{3}\). Cociente: \(10^{3-(-4)} = 10^{7}\). Restar un
 </details>
 
 ### Tema 2: Raíces como exponentes fraccionarios · Básico · 40 min
+
+> 📖 Zill & Dewar 2.4 y 2.5 (PDF 87–98). Estudia los **Ejemplos 2.4.2–2.4.6** (simplificar y racionalizar) y **2.5.1–2.5.6** (exponentes racionales).
 
 **Para qué sirve:** la frecuencia de resonancia \(f = \dfrac{1}{2\pi\sqrt{LC}}\), el valor eficaz de una señal (\(V_{\text{rms}} = \frac{V_p}{\sqrt{2}}\)) y el módulo de un número complejo usan raíces.
 
@@ -84,6 +90,8 @@ Ese \(0{,}707\) aparecerá muchísimo: es el factor entre el pico y el valor efi
 </details>
 
 ### Tema 3: Notación científica y prefijos SI · Básico · 40 min
+
+> 📖 Zill & Dewar 2.3 (PDF 84–85). Estudia los **Ejemplos 2.3.5** (notación científica) y **2.3.6** (un año luz). Los prefijos SI no están en el libro: apréndelos aquí.
 
 **Para qué sirve:** una resistencia de \(4{,}7\ \text{k}\Omega\), un condensador de \(47\ \mu\text{F}\), una corriente de \(1{,}5\ \text{mA}\). Si no conviertes bien los prefijos, el resultado sale 1000 o un millón de veces equivocado.
 
@@ -284,3 +292,13 @@ Detecta el error: \(\sqrt{x^2 + 9} = x + 3\).
 2. \(\sqrt{x^2 + 9}\) **no se simplifica más**. Lo que sí vale es \(\sqrt{9x^2} = 3|x|\) (producto).
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos: son la práctica en volumen que hace falta para que salga solo. Los impares tienen respuesta al final del libro.
+
+| Sección de Zill & Dewar | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 2.3 Exponentes enteros | 85 | 1–8 exponentes positivos y negativos · 15–26 evaluar · 27–50 simplificar · 63–76 notación científica | 27–49 y 63–75 impares | 730 |
+| 2.4 Radicales | 93 | 1–32 evaluar · 33–48 racionalizar · 49–56 combinar radicales | 1–15, 33–47 y 49–55 impares | 730 |
+| 2.5 Exponentes racionales | 98 | 1–16 pasar entre radical y exponente · 17–48 calcular y simplificar · 57–60 notación científica | 1–15 y 23–47 impares | 731 |

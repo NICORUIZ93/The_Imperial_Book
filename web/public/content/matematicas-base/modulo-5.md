@@ -2,9 +2,13 @@
 
 Este es el capítulo que conecta directamente con Control. Las raíces de un polinomio de segundo grado deciden si un circuito RLC se apaga suavemente, si oscila o si oscila para siempre. Cuando esas raíces no son reales aparecen los **números complejos**, que en ingeniería eléctrica se escriben con \(j\) y son la herramienta diaria de corriente alterna. Cierra con el **Taller 5**: analizar los cuatro comportamientos posibles de un circuito RLC solo con la fórmula cuadrática.
 
+> 📖 **Lee en tu libro:** Zill & Dewar, capítulo 3, secciones 3.3 y 3.4 (PDF 143–159).
+
 ## Aprende construyendo
 
 ### Tema 1: Ecuación cuadrática: factorizar, completar el cuadrado y fórmula general · Intermedio · 50 min
+
+> 📖 Zill & Dewar 3.3 (PDF 143–151). Estudia los **Ejemplos 3.3.1–3.3.3** (factorización), **3.3.5** (completar el cuadrado) y **3.3.6–3.3.8** (fórmula cuadrática, raíz repetida y sin raíces reales).
 
 **Para qué sirve:** las ecuaciones \(as^2 + bs + c = 0\) aparecen en todo sistema de segundo orden: circuitos RLC, masa-resorte, motores con inercia.
 
@@ -56,6 +60,8 @@ x = \frac{-3 \pm 5}{4} \;\Rightarrow\; x = \frac{2}{4} = \frac{1}{2} \quad\text{
 
 ### Tema 2: Números complejos y la unidad imaginaria j · Intermedio · 50 min
 
+> 📖 Zill & Dewar 3.4 (PDF 154–158). Estudia los **Ejemplos 3.4.1–3.4.6**. El libro escribe \(i\); en ingeniería eléctrica usamos \(j\) porque \(i\) es la corriente.
+
 **Para qué sirve:** en corriente alterna, resistencias, bobinas y condensadores se combinan como números complejos llamados **impedancias**. Sin complejos, el análisis de alterna exige ecuaciones diferenciales; con ellos, es la ley de Ohm.
 
 **La unidad imaginaria.** Ningún número real elevado al cuadrado da negativo. Se **define** un número nuevo, \(j\), tal que:
@@ -99,6 +105,8 @@ Multiplica por el conjugado: \(\dfrac{10(3 - 4j)}{9 + 16} = \dfrac{30 - 40j}{25}
 </details>
 
 ### Tema 3: Raíces complejas de la cuadrática · Intermedio · 30 min
+
+> 📖 Zill & Dewar 3.4 (PDF 159). Estudia el **Ejemplo 3.4.7** (soluciones complejas de una cuadrática).
 
 **Para qué sirve:** cuando el discriminante es negativo, las raíces son complejas, y en Control su parte real dice **qué tan rápido** se apaga la oscilación y su parte imaginaria **a qué ritmo** oscila.
 
@@ -277,3 +285,12 @@ Detecta el error: «\(s^2 + 9 = 0 \Rightarrow s = \pm 3\)».
 2. Correcto: \(s^2 = -9 \Rightarrow s = \pm 3j\). Un sistema con estos polos oscila sin apagarse a \(3\ \text{rad/s}\).
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos: son la práctica en volumen que hace falta para que salga solo. Los impares tienen respuesta al final del libro.
+
+| Sección de Zill & Dewar | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 3.3 Ecuaciones cuadráticas | 152 | 1–16 factorizando · 17–22 raíz cuadrada · 27–34 completando el cuadrado · 35–46 fórmula general · 57–62 aplicaciones | 1–15, 27–33 y 35–45 impares | 732 |
+| 3.4 Números complejos | 160 | 1–10 potencias de i · 11–56 operar · 57–76 ecuaciones | 1–9 y 11–55 impares | 732 |

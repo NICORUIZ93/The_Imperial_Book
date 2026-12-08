@@ -10,9 +10,13 @@ La integral es la operación inversa de la derivada y, a la vez, una suma infini
 - Justificar y aplicar el Teorema Fundamental del Cálculo.
 - Deducir el valor medio y el valor eficaz (RMS) de una onda senoidal.
 
+> 📖 **Lee en tu libro:** Larson, *Cálculo 1* (9.ª ed.), capítulo 4 (PDF 266–314) y la sección 7.1 (PDF 466–475).
+
 ## Aprende construyendo
 
 ### Tema 1: Antiderivada como operación inversa de la derivada · Básico · 25 min
+
+> 📖 Larson 4.1 (PDF 266–270). Estudia los **Ejemplos 4.1.1–4.1.6** (antiderivadas y reescribir antes de integrar).
 
 **Fundamento teórico:** Si derivar responde «¿cuál es la tasa de cambio de esta función?», antiderivar responde el problema inverso: «conocida la velocidad o tasa \(f(x)\), ¿qué función \(F(x)\) la produjo?». Como la derivada de cualquier constante \(C\) es cero, existen infinitas antiderivadas paralelas verticalmente \(F(x)+C\), llamadas integral indefinida.
 
@@ -26,6 +30,8 @@ Una función \(F(x)\) es una **antiderivada** de \(f(x)\) si \(F'(x) = f(x)\). C
 \]
 
 ### Tema 2: Tabla de integrales básicas deducida de la tabla de derivadas · Básico · 35 min
+
+> 📖 Larson 4.1 (PDF 268–269): tabla de reglas básicas de integración, obtenida de la de derivación.
 
 Cada regla se justifica derivando el lado derecho:
 
@@ -58,6 +64,8 @@ Calcula la integral indefinida siguiente:
 
 ### Tema 3: Condiciones iniciales: de la aceleración a la posición, de i(t) a q(t) · Intermedio · 30 min
 
+> 📖 Larson 4.1 (PDF 271–272). Estudia los **Ejemplos 4.1.7** (solución particular) y **4.1.8** (movimiento vertical).
+
 **Fundamento teórico:** La familia \(F(x)+C\) describe infinitas trayectorias posibles con la misma dinámica; para seleccionar la única trayectoria física real necesitas una **condición inicial** (como posición inicial \(x(0)\) o carga inicial \(q(0)\) en un condensador). Al integrar la corriente \(i(t)\) desde \(t_0\) hasta \(t\), obtienes \(q(t) = q(t_0) + \int_{t_0}^t i(\tau)\,d\tau\).
 
 #### Ejemplo resuelto 3.1: Voltaje en un capacitor a partir de la corriente
@@ -74,6 +82,8 @@ v_C(0) &= -0.3(1) + K = 3 \implies K = 3.3\,\text{V} \implies \mathbf{v_C(t) = 3
 
 ### Tema 4: Área bajo la curva y sumas de Riemann · Básico · 25 min
 
+> 📖 Larson 4.2 y 4.3 (PDF 277–295). Estudia los **Ejemplos 4.2.3–4.2.6** (aproximar y hallar el área por límite) y **4.3.2–4.3.4** (integral definida).
+
 **Fundamento teórico:** Cuando la tasa de cambio no es constante, no puedes multiplicar «base por altura» una sola vez. Divides el intervalo \([a,b]\) en \(n\) subintervalos de ancho \(\Delta x\), aproximas el área de cada franja por un rectángulo \(f(x_i^*)\Delta x\) y sumas. La integral definida \(\int_a^b f(x)\,dx\) es el límite exacto de estas sumas de Riemann cuando \(n\to\infty\) y \(\Delta x\to 0\).
 
 #### Problema de apertura
@@ -89,6 +99,8 @@ Dividimos \([a, b]\) en \(n\) subintervalos de ancho \(\Delta x = \frac{b-a}{n}\
 
 ### Tema 5: Teorema Fundamental del Cálculo (justificado) · Intermedio · 35 min
 
+> 📖 Larson 4.4 (PDF 300–310). Estudia los **Ejemplos 4.4.1–4.4.3** (primer teorema fundamental) y **4.4.7** (segundo teorema fundamental).
+
 **Fundamento teórico:** El Teorema Fundamental del Cálculo (TFC) unifica las dos ramas del cálculo: (1) la tasa a la que crece el área acumulada \(A(x) = \int_a^x f(t)\,dt\) es exactamente la altura actual \(f(x)\); (2) la acumulación neta \(\int_a^b f(x)\,dx\) equivale al cambio neto de cualquier antiderivada \(F(b)-F(a)\), evitando calcular límites de sumas infinitas.
 
 #### De dónde sale \(\int_a^b f(x)\,dx = F(b) - F(a)\)
@@ -99,6 +111,8 @@ Define la función área acumulada \(A(x) = \int_a^x f(t)\,dt\). Cuando \(x\) au
 \]
 
 ### Tema 6: Área entre curvas, valor medio y valor eficaz (RMS) deducidos · Intermedio · 35 min
+
+> 📖 Larson 7.1 (PDF 466–471) y 4.4 (PDF 304). Estudia los **Ejemplos 7.1.1–7.1.3** (área entre curvas) y **4.4.4** (valor medio de una función). El valor eficaz no está en Larson: lo deduces aquí.
 
 **Fundamento teórico:** El valor promedio de una función en \([a,b]\) es la altura constante que produciría la misma área: \(\bar{f} = \frac{1}{b-a}\int_a^b f(x)\,dx\). En señales alternas (como corriente sinusoidal), el promedio en un ciclo es cero aunque disipen calor en una resistencia; por eso se define el **valor eficaz (RMS)** como la raíz del promedio del cuadrado: \(X_{\text{RMS}} = \sqrt{\frac{1}{T}\int_0^T x^2(t)\,dt}\).
 
@@ -416,3 +430,15 @@ Un compañero calculó \(\int_0^{2\pi} \operatorname{sen} x\,dx = 0\) y concluy�
 
 - Granville, W. A. *Cálculo Diferencial e Integral*, Limusa, pág. 239.
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 5.
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen la respuesta al final de cada libro.
+
+| Sección del libro | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 4.1 Antiderivadas | 273 | 5–8 solución general · 15–44 integral indefinida · 57–64 condiciones iniciales | 15–43 y 57–63 impares | 771 |
+| 4.2 Área | 285 | 1–22 notación sigma · 27–36 aproximar áreas · 57–72 área por límite | 1–21, 27–35 y 57–71 impares | 772 |
+| 4.3 Sumas de Riemann | 296 | 3–12 integral como límite · 33–40 propiedades | 3–11 y 33–39 impares | 773 |
+| 4.4 Teorema fundamental del cálculo | 311 | 5–34 integrales definidas · 35–44 áreas · 81–86 segundo teorema | 5–43 y 81–85 impares | 774 |
+| 7.1 Área entre dos curvas | 472 | 1–6 plantear la integral · 19–36 trazar y calcular | 1–5 y 19–35 impares | 792 |

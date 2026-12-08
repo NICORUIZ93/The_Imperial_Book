@@ -9,9 +9,13 @@ Un sistema de orden alto se convierte en varias ecuaciones de primer orden escri
 - Resolver con agilidad problemas de examen de límites, derivación, optimización, integración y EDO.
 - Pasar directamente a [Circuitos Eléctricos I](/curso/circuitos-i/1).
 
+> 📖 **Lee en tu libro:** Zill, *Ecuaciones diferenciales con aplicaciones de modelado* (9.ª ed.), capítulo 8, secciones 8.1 y 8.2 (PDF 320–341), y el RLC de la sección 5.1 (PDF 208–209).
+
 ## Aprende construyendo
 
 ### Tema 1: Convertir una EDO de orden n en un sistema de primer orden · Básico · 30 min
+
+> 📖 Zill EDO 8.1 (PDF 320–322). Estudia el **Ejemplo 8.1.1** (sistema escrito en notación matricial); la reducción de una ED de orden n a un sistema está en el texto de la sección.
 
 #### Problema de apertura
 Tienes una EDO de 2.º orden \(\ddot{y} + 5\dot{y} + 6y = u\). ¿Cómo la reescribes como sistema matricial de 1.er orden para resolverla con autovalores?
@@ -28,6 +32,8 @@ Convierte \(\ddot{y} + 5\dot{y} + 6y = u(t)\) a forma matricial.
 \]
 
 ### Tema 2: Solución con autovalores y autovectores (2×2) · Intermedio · 35 min
+
+> 📖 Zill EDO 8.2 (PDF 327–339). Estudia los **Ejemplos 8.2.1–8.2.2** (valores propios distintos), **8.2.3** (repetidos) y **8.2.6** (complejos). En Lay 5.7 tienes lo mismo desde el álgebra lineal.
 
 **Fundamento teórico:** Un sistema acoplado \(\mathbf{x}' = A\mathbf{x}\) mezcla todas las variables entre sí. Encontrar los autovalores \(\lambda\) y autovectores \(\mathbf{v}\) de \(A\) equivale a encontrar las direcciones privilegiadas donde el sistema actúa como simples ecuaciones escalares desacopladas \(\mathbf{x}(t) = c_1 e^{\lambda_1 t}\mathbf{v}_1 + c_2 e^{\lambda_2 t}\mathbf{v}_2\).
 
@@ -456,3 +462,13 @@ Revisa en los problemas siguientes dónde suelen perderse signos en L'Hôpital, 
 - Ogata, K. *Ingeniería de control moderna*, Pearson, Cap. 2.5 y Cap. 9.
 - Stewart, J. *Cálculo de una variable*, Cengage.
 - Zill, D. *Ecuaciones diferenciales*, Cengage.
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen la respuesta al final de cada libro.
+
+| Sección del libro | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| Zill EDO 8.1 Teoría de sistemas lineales | 326 | 1–10 entre notación matricial y escalar · 11–16 comprobar soluciones | 1–15 impares | 415 |
+| Zill EDO 8.2 Sistemas homogéneos | 340 | 1–14 valores propios distintos · 19–30 repetidos · 33–46 complejos | 1–13, 19–27 y 33–43 impares | 415 |
+| Zill EDO 5.1 Modelos lineales (RLC) | 210 | 47–48 carga en el capacitor de un RLC | 47 | 409 |

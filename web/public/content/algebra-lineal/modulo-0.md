@@ -2,6 +2,8 @@
 
 > **Contrato del curso:** este curso cubre vectores, matrices, sistemas lineales, determinantes, rango y autovalores, con la mira puesta en las **variables de estado** de Control Moderno (Ogata). Supone Matemáticas Base (sobre todo sistemas 2×2 y 3×3, Capítulo 4, y números complejos, Capítulo 5). No cubre cálculo vectorial (`calculo`).
 
+> 📖 **Tu libro de texto:** David C. Lay, *Álgebra lineal y sus aplicaciones* (4.ª ed.), en tu NAS (`53_Libros/Matemáticas/Álgebra`). Cada capítulo te dice qué sección leer, qué ejemplos estudiar y qué ejercicios resolver. Las páginas son las del **visor de PDF**: página del índice + 18. Las respuestas de los ejercicios impares empiezan en la **página 527 del PDF**. Como libro de consulta tienes también el Grossman en la misma carpeta.
+
 Un vector es una cantidad con **tamaño y dirección**: una fuerza, una velocidad, la posición de un robot. También es una simple lista de números, como las variables de estado de un sistema \((v_C, i_L)\). En este capítulo aprendes a operarlos y a medir ángulos entre ellos con el producto punto. Cierra con el **Taller 0**: encontrar la fuerza que equilibra un nodo de una armadura y el trabajo de una fuerza.
 
 ### Instalación del entorno desde cero (Windows, macOS y Linux)
@@ -16,9 +18,13 @@ Todo se puede resolver a mano, y así debes hacerlo primero. Para **comprobar** 
 
 Si el comando de comprobación imprime un número de versión (por ejemplo `2.x.x`), estás listo. Si dice `No module named numpy`, repite la instalación; en Windows, si `py` no existe, reinstala Python marcando *Add to PATH*.
 
+> 📖 **Lee en tu libro:** Lay, capítulo 1, sección 1.3, y capítulo 6, secciones 6.1 y 6.2 (PDF 42–51 y 348–364).
+
 ## Aprende construyendo
 
 ### Tema 1: Qué es un vector y cómo se opera · Básico · 35 min
+
+> 📖 Lay 1.3 (PDF 42–49): vectores en \(\mathbb{R}^2\) y \(\mathbb{R}^n\), suma, escalar y combinaciones lineales. Estudia los **Ejemplos 1.3.1–1.3.4**.
 
 **Para qué sirve:** sumar fuerzas en un nodo, combinar velocidades, guardar en una sola variable el estado completo de un sistema.
 
@@ -54,6 +60,8 @@ Si el comando de comprobación imprime un número de versión (por ejemplo `2.x.
 </details>
 
 ### Tema 2: Producto punto, ángulo y perpendicularidad · Básico · 40 min
+
+> 📖 Lay 6.1 (PDF 348–355): producto interior, longitud, distancia y ortogonalidad. Estudia los **Ejemplos 6.1.1–6.1.4**; el ángulo entre vectores está al final de la sección (PDF 353).
 
 **Para qué sirve:** calcular el trabajo de una fuerza, la potencia, la componente de una fuerza en una dirección y saber si dos direcciones son perpendiculares. En procesamiento de señales mide cuánto se parecen dos señales.
 
@@ -99,6 +107,8 @@ Si el comando de comprobación imprime un número de versión (por ejemplo `2.x.
 </details>
 
 ### Tema 3: Proyección de un vector sobre otro · Intermedio · 35 min
+
+> 📖 Lay 6.2 (PDF 358–360): proyección ortogonal sobre una recta. Estudia los **Ejemplos 6.2.3** y **6.2.4** (distancia de un punto a una recta).
 
 **Para qué sirve:** la componente de una fuerza a lo largo de una rampa, la parte de una señal que se parece a otra, la mejor aproximación de un dato (mínimos cuadrados, en Métodos Numéricos).
 
@@ -300,3 +310,13 @@ Detecta el error: «\((1, 2)\cdot(3, 4) = (3, 8)\)».
 2. Falta sumar: \(3 + 8 = \mathbf{11}\). El producto punto siempre es un número.
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen respuesta al final del libro; los marcados [M] son para hacer con computadora (NumPy te sirve).
+
+| Sección de Lay | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 1.3 Ecuaciones vectoriales | 50 | 1–4 operar y dibujar · 5–12 vectores y sistemas · 13–18 combinaciones lineales | 1–17 impares | 528 |
+| 6.1 Producto interior y ortogonalidad | 354 | 1–8 productos y normas · 9–12 vectores unitarios · 13–18 distancia y ortogonalidad | 1–17 impares | 554 |
+| 6.2 Conjuntos ortogonales | 362 | 1–6 ¿ortogonales? · 11–12 proyección sobre una recta | 1–5 y 11 | 554 |

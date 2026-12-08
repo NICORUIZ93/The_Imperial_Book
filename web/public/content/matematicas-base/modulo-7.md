@@ -2,9 +2,13 @@
 
 La corriente de tu casa es una senoide: sube y baja 60 veces por segundo. Para describirla necesitas ángulos en radianes, seno y coseno; para **calcular** con ella, los números complejos en forma polar y la fórmula de Euler, que unen todo lo del curso. Junto con los dos capítulos siguientes (identidades y geometría analítica) te deja listo para Circuitos II (corriente alterna) y para Control. Cierra con el **Taller 7**: analizar la red de 120 V / 60 Hz como fasor y calcular la potencia real de una carga.
 
+> 📖 **Lee en tu libro:** Zill & Dewar, capítulos 8, 9 y 10 (PDF 372–422 y 479–492).
+
 ## Aprende construyendo
 
 ### Tema 1: Ángulos en radianes, Pitágoras y el círculo unitario · Básico · 40 min
+
+> 📖 Zill & Dewar 8.1 y 9.1 (PDF 372–380 y 406–412). Estudia los **Ejemplos 8.1.4** (grados ↔ radianes), **8.1.6** (longitud de arco) y **9.1.1–9.1.2** (círculo unitario y periodicidad).
 
 **Para qué sirve:** en ingeniería los ángulos se miden casi siempre en **radianes**, porque así las fórmulas de frecuencia (\(\omega = 2\pi f\)) y de cálculo salen sin factores raros.
 
@@ -34,6 +38,8 @@ Ejemplos: \(90° = \frac{\pi}{2}\), \(45° = \frac{\pi}{4} \approx 0{,}785\), \(
 </details>
 
 ### Tema 2: Seno, coseno y tangente · Básico · 40 min
+
+> 📖 Zill & Dewar 8.2 a 8.4 (PDF 381–401). Estudia los **Ejemplos 8.2.1–8.2.4**, **8.3.2** (valores exactos) y **8.4.6–8.4.7** (ángulo de referencia).
 
 **Para qué sirve:** descomponer una magnitud en dos componentes perpendiculares: una fuerza en horizontal y vertical, o una impedancia en su parte resistiva y su parte reactiva.
 
@@ -73,6 +79,8 @@ Ejemplos: \(90° = \frac{\pi}{2}\), \(45° = \frac{\pi}{4} \approx 0{,}785\), \(
 
 ### Tema 3: Senoides: amplitud, frecuencia y fase · Intermedio · 45 min
 
+> 📖 Zill & Dewar 9.2 (PDF 413–422) y 10.5 (PDF 479–483). Estudia los **Ejemplos 9.2.4–9.2.7** (desfase), **9.2.8** (corriente alterna) y **10.5.1** (sumar un seno y un coseno).
+
 **Para qué sirve:** toda señal de corriente alterna, toda vibración y, por Fourier, cualquier señal periódica, se construyen con senoides.
 
 ![Una senoide es la sombra de un punto que gira en el círculo](/content/figures/matematicas-base/m09-senoides-circulo.svg)
@@ -107,6 +115,8 @@ Ejemplos: \(90° = \frac{\pi}{2}\), \(45° = \frac{\pi}{4} \approx 0{,}785\), \(
 </details>
 
 ### Tema 4: Complejos en forma polar y la fórmula de Euler · Intermedio · 55 min
+
+> 📖 Zill & Dewar 10.6 y 10.7 (PDF 483–492). Estudia los **Ejemplos 10.6.2–10.6.6** (forma trigonométrica, producto y cociente) y **10.7.1–10.7.2** (De Moivre y raíces). Zill llama «forma trigonométrica» a lo que aquí llamamos forma polar; la fórmula de Euler no está en el libro.
 
 **Para qué sirve:** multiplicar y dividir complejos (impedancias, ganancias) es muy fácil en forma polar. Y la fórmula de Euler conecta exponenciales, senos y complejos: es la base de los **fasores** en alterna y de la transformada de Laplace en Control.
 
@@ -302,3 +312,18 @@ Detecta el error: «\(1\angle 0° + 1\angle 90° = 2\angle 90°\)».
 2. Vuelve a polar: \(\sqrt{2}\angle 45° \approx \mathbf{1{,}414\angle 45°}\). Dos fasores perpendiculares de 1 suman 1,414, no 2.
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos: son la práctica en volumen que hace falta para que salga solo. Los impares tienen respuesta al final del libro.
+
+| Sección de Zill & Dewar | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 8.1 Ángulos y sus medidas | 379 | 25–40 grados ↔ radianes · 41–52 coterminales | 25–39 impares | 745 |
+| 8.2 Trigonometría del triángulo rectángulo | 386 | 1–10 seis funciones · 11–28 identidades y triángulos | 1–27 impares | 746 |
+| 8.4 Ángulos generales | 400 | 1–28 por cuadrante · 37–52 valores exactos · 53–64 hallar ángulos | 1–9 y 37–51 impares | 746 |
+| 9.1 Funciones circulares | 413 | 1–16 punto en el círculo unitario · 17–30 periodicidad | 1–23 impares | 747 |
+| 9.2 Gráficas de seno y coseno | 421 | 25–32 amplitud y periodo · 33–42 con desfase · 45–48 desplazadas | 25–41 impares | 747 |
+| 10.5 Movimiento armónico simple | 483 | 1–6 sumar seno y coseno · 7–10 movimiento | 1–9 impares | 751 |
+| 10.6 Forma trigonométrica de los complejos | 488 | 1–22 módulo y argumento · 23–42 cambiar de forma · 43–48 producto y cociente | 11–47 impares | 751 |
+| 10.7 Potencias y raíces de complejos | 492 | 13–24 De Moivre · 25–36 raíces · 39–42 ecuaciones | 13–41 impares | 751 |

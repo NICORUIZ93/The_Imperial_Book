@@ -2,9 +2,13 @@
 
 Un circuito con varias mallas, una armadura con varias fuerzas o un balance de varios tanques producen **varias ecuaciones con varias incógnitas** que deben cumplirse a la vez. Este capítulo te enseña a resolverlas de forma ordenada, que es exactamente lo que hace por dentro cualquier simulador de circuitos. Cierra con el **Taller 4**: calcular las corrientes de malla de un circuito de dos y de tres mallas.
 
+> 📖 **Lee en tu libro:** Zill & Dewar, capítulo 13, sección 13.1 (PDF 576–584), y capítulo 14, sección 14.7 (PDF 657–661).
+
 ## Aprende construyendo
 
 ### Tema 1: Sistemas 2×2 por sustitución y eliminación · Básico · 45 min
+
+> 📖 Zill & Dewar 13.1 (PDF 576–580). Estudia los **Ejemplos 13.1.1** (sustitución) y **13.1.4** (sistema sin solución).
 
 **Para qué sirve:** un circuito de dos mallas da dos ecuaciones con dos corrientes desconocidas. Ninguna ecuación sola alcanza: necesitas las dos juntas.
 
@@ -50,6 +54,8 @@ Los coeficientes de \(y\) ya son opuestos: suma directamente. \(8x = 32 \Rightar
 
 ### Tema 2: Sistemas 3×3 por eliminación escalonada · Intermedio · 50 min
 
+> 📖 Zill & Dewar 13.1 (PDF 580–583). Estudia los **Ejemplos 13.1.2, 13.1.3 y 13.1.5** (eliminación y sustitución hacia atrás en 3×3) y **13.1.6** (sistema homogéneo).
+
 **Para qué sirve:** un circuito de tres mallas, o un sistema de control con tres variables de estado.
 
 **Estrategia (eliminación de Gauss):** usa una ecuación para eliminar la **misma** incógnita de las otras dos. Te queda un sistema 2×2, que ya sabes resolver. Luego sustituyes hacia atrás.
@@ -85,6 +91,8 @@ Porque los coeficientes de \(z\) son \(+1, +1, -1\): sumando directamente (1)+(3
 </details>
 
 ### Tema 3: Regla de Cramer para 2×2 · Intermedio · 30 min
+
+> 📖 Zill & Dewar 14.7 (PDF 657–661). Estudia los **Ejemplos 14.7.2** (regla de Cramer) y **14.7.3**. Los determinantes se explican en 14.3 (PDF 627–634).
 
 **Para qué sirve:** da una fórmula directa para cada incógnita, útil cuando los coeficientes tienen letras (\(R_1\), \(R_2\)…) o cuando solo te interesa **una** de las corrientes. Además, el **determinante** te dice al instante si el sistema tiene solución única; en el curso de Álgebra Lineal lo verás a fondo.
 
@@ -282,3 +290,12 @@ Resuelve \(\begin{cases} x + y + z = 2 \\ x - y + 2z = 1 \\ 2x + y - z = 5 \end{
 4. Comprueba (3): \(\frac{30}{7} + \frac{2}{7} + \frac{3}{7} = \frac{35}{7} = 5\). ✓ Las soluciones no siempre son enteras.
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos: son la práctica en volumen que hace falta para que salga solo. Los impares tienen respuesta al final del libro.
+
+| Sección de Zill & Dewar | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 13.1 Sistemas de ecuaciones lineales | 583 | 1–26 resolver · 27–30 sistemas especiales · aplicaciones al final | 1–25 impares | 759 |
+| 14.7 Sistemas lineales: determinantes | 661 | 1–14 regla de Cramer | 1–13 impares | 762 |

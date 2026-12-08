@@ -10,9 +10,13 @@ La derivada mide qué tan rápido cambia algo en un instante: la velocidad a par
 - Deducir las derivadas de \(e^x\), \(\ln x\), \(\operatorname{sen} x\) y \(\cos x\).
 - Realizar derivación implícita y calcular derivadas de segundo orden.
 
+> 📖 **Lee en tu libro:** Larson, *Cálculo 1* (9.ª ed.), capítulo 2 (PDF 114–166), y las derivadas de ln x y eˣ en 5.1 y 5.4 (PDF 342–379).
+
 ## Aprende construyendo
 
 ### Tema 1: Pendiente de la recta tangente como límite de secantes · Básico · 25 min
+
+> 📖 Larson 2.1 (PDF 114–117). Estudia los **Ejemplos 2.1.1–2.1.2** (pendiente de la tangente como límite).
 
 **Fundamento teórico:** Una recta secante une dos puntos reales de la curva, \((a,f(a))\) y \((a+h,f(a+h))\), y mide la tasa de cambio *promedio* en el intervalo \([a,a+h]\). Al hacer \(h\to 0\), el segundo punto se desliza sobre la curva hacia el primero y la secante gira hasta volverse la **recta tangente**, cuya pendiente mide la tasa de cambio *instantánea* en \(x=a\).
 
@@ -26,6 +30,8 @@ Una recta secante corta la curva \(y = f(x)\) en dos puntos: \((x, f(x))\) y \((
 
 ### Tema 2: Definición formal f'(x) = lim (f(x+h)-f(x))/h · Básico · 30 min
 
+> 📖 Larson 2.1 (PDF 117–120). Estudia los **Ejemplos 2.1.3–2.1.5** (derivada por el proceso de límite) y **2.1.6–2.1.7** (dónde no hay derivada).
+
 **Fundamento teórico:** La derivada se define como \(f'(x) = \lim_{h\to 0}\frac{f(x+h)-f(x)}{h}\), siempre que dicho límite exista y sea finito. Observa que siempre parte de una forma indeterminada \(0/0\): el numerador mide el cambio infinitesimal en altura (\(\Delta y\)) y el denominador el paso horizontal (\(\Delta x = h\)). Simplificar algebraicamente el factor \(h\) del denominador antes de evaluar \(h=0\) es el corazón del cálculo diferencial.
 
 Definimos la **derivada** de \(f\) respecto a \(x\) como:
@@ -35,6 +41,8 @@ Definimos la **derivada** de \(f\) respecto a \(x\) como:
 \]
 
 ### Tema 3: Derivadas por definición: constante, x^n, raíz · Intermedio · 40 min
+
+> 📖 Larson 2.2 (PDF 125–129). Estudia los **Ejemplos 2.2.1–2.2.5** (constante, potencia y múltiplo constante).
 
 #### De dónde sale \(\frac{d}{dx}(x^n) = n\,x^{n-1}\)
 Para una constante \(f(x) = c\), \(f(x+h)-f(x) = c - c = 0\), luego \(c' = 0\). Para \(f(x) = x^n\) (\(n \in \mathbb{N}\)), expandiendo \((x+h)^n = x^n + n x^{n-1} h + \binom{n}{2}x^{n-2}h^2 + \dots + h^n\):
@@ -62,6 +70,8 @@ f'(x) &= \lim_{h \to 0} \frac{\sqrt{x + h} - \sqrt{x}}{h} \cdot \frac{\sqrt{x + 
 
 ### Tema 4: La derivada como razón de cambio (velocidad, corriente i = dq/dt) · Básico · 25 min
 
+> 📖 Larson 2.2, final (PDF 131–133): razones de cambio. Estudia los **Ejemplos 2.2.9–2.2.10** (velocidad).
+
 **Fundamento teórico:** En física e ingeniería, la derivada traduce cualquier variación instantánea: la velocidad es \(v(t) = dx/dt\), la aceleración es \(a(t) = dv/dt\) y la corriente eléctrica es \(i(t) = dq/dt\) (cuántos culombios cruzan una sección por segundo). Las unidades de \(dy/dx\) siempre son las unidades de \(y\) divididas entre las de \(x\), lo que permite verificar dimensionalmente cualquier resultado.
 
 En física e ingeniería eléctrica, la derivada mide **qué tan rápido cambia** una magnitud respecto al tiempo:
@@ -70,6 +80,8 @@ En física e ingeniería eléctrica, la derivada mide **qué tan rápido cambia*
 - **Corriente eléctrica:** rapidez con la que fluye la carga \(q(t)\): \(i(t) = \dfrac{dq}{dt}\) (en \(\text{C/s} = \text{A}\)).
 
 ### Tema 5: Regla de la suma, producto y cociente (demostradas) · Básico · 35 min
+
+> 📖 Larson 2.3 (PDF 137–141). Estudia los **Ejemplos 2.3.1–2.3.5** (producto y cociente).
 
 #### Problema de apertura
 Necesitas la derivada de \(x^3 e^x\) y de \(e^{-2t}\cos(3t)\). ¿Por qué NO basta derivar cada factor por separado y multiplicar?
@@ -93,6 +105,8 @@ Si aplicamos la definición (o la regla del producto sobre \(f = q \cdot g\)) a 
 
 ### Tema 6: Regla de la cadena · Intermedio · 30 min
 
+> 📖 Larson 2.4 (PDF 148–154). Estudia los **Ejemplos 2.4.1–2.4.6** y **2.4.10–2.4.12** (cadena con funciones trigonométricas).
+
 **Fundamento teórico:** Cuando compones dos procesos \(y = f(g(x))\), un cambio \(\Delta x\) provoca primero un cambio \(\Delta u \approx g'(x)\Delta x\) en la función interna, y este a su vez produce \(\Delta y \approx f'(u)\Delta u\). Al multiplicar ambas razones de cambio (\(\frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}\)) obtienes la **regla de la cadena**: derivar de afuera hacia adentro evaluando en lo de adentro.
 
 #### Idea intuitiva
@@ -103,6 +117,8 @@ Si \(y = f(u)\) y \(u = g(x)\), al cambiar \(x\) en \(\Delta x\), \(u\) cambia e
 \]
 
 ### Tema 7: Derivadas de e^x y ln x deducidas · Intermedio · 30 min
+
+> 📖 Larson 5.1 (PDF 342–348) y 5.4 (PDF 370–373). Estudia los **Ejemplos 5.1.3** y **5.1.6** (derivación logarítmica) y **5.4.3** (derivadas de exponenciales).
 
 **Fundamento teórico:** La función \(e^x\) es única porque su tasa de crecimiento instantánea iguala exactamente su valor actual: \(\frac{d}{dx}(e^x) = e^x\). Como \(\ln x\) es su función inversa (\(e^{\ln x} = x\)), al derivar ambos lados con la regla de la cadena resulta \(e^{\ln x}\cdot \frac{d}{dx}(\ln x) = 1 \implies \frac{d}{dx}(\ln x) = \frac{1}{x}\) para \(x>0\).
 
@@ -122,6 +138,8 @@ e^y \frac{dy}{dx} = 1 \implies \frac{dy}{dx} = \frac{1}{e^y} = \boxed{\,\frac{1}
 
 ### Tema 8: Derivadas de seno y coseno deducidas · Intermedio · 30 min
 
+> 📖 Larson 2.2 (PDF 130) y 2.3 (PDF 142). Estudia los **Ejemplos 2.2.8** y **2.3.8** (derivadas de funciones trigonométricas).
+
 Usando \(\operatorname{sen}(x+h) = \operatorname{sen} x \cos h + \cos x \operatorname{sen} h\) ([Matemáticas Base, capítulo 8](/curso/matematicas-base/8)) y los límites notables del [capítulo 0](/curso/calculo/0):
 
 \[
@@ -139,6 +157,8 @@ Si \(i(t) = 2\operatorname{sen}(100\pi t)\,\text{A}\) circula por un inductor de
 **Solución paso a paso:** Por regla de la cadena, \(\frac{di}{dt} = 2\cos(100\pi t) \cdot (100\pi) = 200\pi\cos(100\pi t)\). Luego \(v_L(t) = 0.05 \cdot 200\pi \cos(100\pi t) = \mathbf{10\pi \cos(100\pi t)\,\text{V}}\).
 
 ### Tema 9: Derivación implícita y derivadas de orden superior · Intermedio · 25 min
+
+> 📖 Larson 2.5 (PDF 159–164) y 2.3 (PDF 143–144). Estudia los **Ejemplos 2.5.1–2.5.4** (derivación implícita) y **2.3.10** (segunda derivada como aceleración).
 
 **Fundamento teórico:** Muchas curvas (como \(x^2+y^2=25\)) vinculan \(x\) e \(y\) sin que puedas despejar \(y\) como una sola función explícita. En derivación implícita asumes localmente que \(y = y(x)\), derivas toda la ecuación respecto a \(x\) aplicando regla de la cadena a cada término con \(y\) (generando un factor \(y'\)) y luego despejas \(y'\). Para \(y''\), derivas \(y'\) de nuevo y sustituyes el \(y'\) ya hallado.
 
@@ -455,3 +475,17 @@ Un alumno derivó \(\operatorname{sen}(5t)\) como \(\cos(5t)\), olvidando multip
 
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 2.7–2.8.
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 3.
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen la respuesta al final de cada libro.
+
+| Sección del libro | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 2.1 La derivada y la tangente | 121 | 5–10 pendiente · 11–24 derivada por definición · 25–38 recta tangente | 11–37 impares | 750 |
+| 2.2 Reglas básicas y razones de cambio | 133 | 3–24 reglas básicas · 39–54 derivar · 93–100 razón de cambio y velocidad | 3–23, 39–53 y 93–99 impares | 751 |
+| 2.3 Producto, cociente y orden superior | 144 | 1–12 producto y cociente · 25–54 derivar · 93–104 derivadas de orden superior | 1–11, 25–53 y 93–103 impares | 752 |
+| 2.4 Regla de la cadena | 155 | 7–36 derivar con cadena · 91–100 segunda derivada | 7–35 impares | 754 |
+| 2.5 Derivación implícita | 164 | 1–16 dy/dx implícita · 33–40 rectas tangentes | 1–15 y 33–39 impares | 755 |
+| 5.1 Logaritmo natural: derivación | 349 | 47–76 derivar · 101–106 derivación logarítmica | 47–75 impares | 777 |
+| 5.4 Exponenciales: derivación e integración | 376 | 39–60 derivar · 99–116 integrar | 39–59 impares | 781 |

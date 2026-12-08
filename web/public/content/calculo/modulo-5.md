@@ -9,9 +9,13 @@ Las integrales con límite infinito dan origen a la transformada de Laplace; las
 - Deducir los coeficientes de la serie de Taylor y Maclaurin.
 - Demostrar rigurosamente la fórmula de Euler \(e^{j\theta} = \cos\theta + j\operatorname{sen}\theta\).
 
+> 📖 **Lee en tu libro:** Larson, *Cálculo 1* (9.ª ed.), secciones 8.8 y 9.1, 9.2, 9.6, 9.7 y 9.10 (PDF 598–710).
+
 ## Aprende construyendo
 
 ### Tema 1: Límites de integración infinitos · Básico · 25 min
+
+> 📖 Larson 8.8 (PDF 598–600). Estudia los **Ejemplos 8.8.1–8.8.4**.
 
 **Fundamento teórico:** Una integral impropia en \([a,\infty)\) no se evalúa sustituyendo el símbolo \(\infty\); se define como \(\lim_{b\to\infty}\int_a^b f(x)\,dx\). Para funciones potencia \(\int_1^\infty x^{-p}\,dx\), la integral converge únicamente si \(p > 1\) (la cola decae suficientemente rápido como para encerrar área finita).
 
@@ -28,11 +32,15 @@ Si el límite es finito, la integral **converge**; si es \(\pm\infty\) o no exis
 
 ### Tema 2: Integrandos no acotados · Básico · 20 min
 
+> 📖 Larson 8.8 (PDF 602–603). Estudia los **Ejemplos 8.8.6–8.8.8** (discontinuidad infinita).
+
 **Fundamento teórico:** Si \(f(x)\) tiene una asíntota vertical en un extremo o dentro de \([a,b]\), aplicar el TFC directamente produce resultados falsos (por ejemplo, calcular \(\int_{-1}^1 x^{-2}\,dx = -2\) para una función positiva). Debes partir la integral en la discontinuidad y evaluar límites laterales hacia el punto singular.
 
 Si \(f(t)\) tiene una asíntota vertical en un extremo (p. ej. \(t = 0\) en \(\int_0^1 \frac{dt}{\sqrt{t}}\)), se reemplaza el extremo conflictivo por \(a \to 0^+\): \(\lim_{a\to 0^+}\bigl[2\sqrt{t}\bigr]_a^1 = 2 - 0 = 2\).
 
 ### Tema 3: Convergencia de ∫₀^∞ e^{-st} f(t) dt (antesala de Laplace) · Intermedio · 40 min
+
+> 📖 Larson 8.8, ejercicios 103–110 (PDF 608): la **transformada de Laplace** como integral impropia. Hazlos después de este tema.
 
 #### Ejemplo resuelto 3.1: La integral que define a \(\mathcal{L}\{1\}\) y \(\mathcal{L}\{t\}\)
 Calcula \(\int_0^\infty e^{-st}\,dt\) y \(\int_0^\infty t\,e^{-st}\,dt\) indicando la condición de convergencia sobre \(s \in \mathbb{R}\).
@@ -66,6 +74,8 @@ Por L'Hôpital (con \(s > 0\)), \(\lim_{b\to\infty} \frac{b}{e^{sb}} = \lim_{b\t
 
 ### Tema 4: Sucesiones, series y la serie geométrica · Básico · 25 min
 
+> 📖 Larson 9.1 y 9.2 (PDF 614–631). Estudia los **Ejemplos 9.1.1–9.1.5** (sucesiones) y **9.2.1–9.2.4** (series y serie geométrica).
+
 **Fundamento teórico:** Una *sucesión* es una lista ordenada \(a_n\), mientras que una *serie* es la suma acumulada de sus términos \(S = \sum a_n\). Que \(a_n \to 0\) es necesario pero **no suficiente** para que la serie converja (ejemplo clásico: la serie armónica \(\sum 1/n\) diverge). En la serie geométrica \(\sum ar^n\), converge a \(\frac{a}{1-r}\) si y solo si \(|r| < 1\).
 
 #### Problema de apertura
@@ -79,11 +89,15 @@ Una **serie geométrica** suma potencias sucesivas de una razón \(r\): \(S_n = 
 
 ### Tema 5: Criterio de la razón · Básico · 20 min
 
+> 📖 Larson 9.6 (PDF 659–661). Estudia los **Ejemplos 9.6.1–9.6.3**.
+
 **Fundamento teórico:** El criterio de la razón compara términos consecutivos mediante \(L = \lim_{n\to\infty}|a_{n+1}/a_n|\) para ver si la serie se comporta asintóticamente como una geométrica de razón \(L\). Si \(L<1\) converge absolutamente; si \(L>1\) diverge; si \(L=1\) el criterio no decide y debes usar otro método (integral o comparación).
 
 Si en una serie \(\sum a_k\) el cociente \(\lim_{k\to\infty}\left\lvert\frac{a_{k+1}}{a_k}\right\rvert = L < 1\), la serie converge absolutamente. Con este criterio todas las series de Taylor de \(e^x, \operatorname{sen} x, \cos x\) convergen para todo \(x \in \mathbb{R}\).
 
 ### Tema 6: Polinomios y series de Taylor y Maclaurin deducidos · Intermedio · 35 min
+
+> 📖 Larson 9.7 (PDF 668–675). Estudia los **Ejemplos 9.7.1–9.7.5** (polinomios de Taylor y Maclaurin).
 
 **Fundamento teórico:** Para dominar **Polinomios y series de Taylor y Maclaurin deducidos**, identifica primero qué hipótesis matemáticas exige el teorema o método, qué magnitud física o geométrica representa cada símbolo y en qué casos límite pierde validez. Comprobar unidades, signos y casos extremos mentalmente antes de operar reduce la mayoría de errores en problemas avanzados.
 
@@ -106,6 +120,8 @@ Al evaluar en \(x = 0\), solo sobrevive \(c_0 = f(0)\). Derivamos término a té
 ![Aproximación de sen(x) mediante polinomios de Taylor](/content/figures/calculo/m10-taylor-seno.svg)
 
 ### Tema 7: Series de e^x, sen x, cos x y demostración de la fórmula de Euler · Intermedio · 35 min
+
+> 📖 Larson 9.10 (PDF 696–704). Estudia los **Ejemplos 9.10.1–9.10.3**, y la lista de series de potencias de funciones elementales al final de la sección. La fórmula de Euler no está en Larson: la demuestras aquí.
 
 Calculando las derivadas sucesivas en \(x_0 = 0\) (para \(e^x\) todas valen \(1\); para \(\operatorname{sen} x\) alternan \(0, 1, 0, -1\); para \(\cos x\) alternan \(1, 0, -1, 0\)):
 
@@ -420,3 +436,16 @@ Un compañero aplicó \(\sum r^k = \frac{1}{1-r}\) con \(r = 2\) obteniendo \(-1
 
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 7.8.
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 11.
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen la respuesta al final de cada libro.
+
+| Sección del libro | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 8.8 Integrales impropias | 605 | 1–18 identificar · 19–54 converge o diverge · 103–110 transformada de Laplace | 19–53 impares y 103–109 | 804 |
+| 9.1 Sucesiones | 622 | 1–14 términos · 35–40 límites · 73–86 término general | 1–13 y 35–39 impares | 805 |
+| 9.2 Series y convergencia | 632 | 9–30 divergencia y convergencia · 37–52 suma de series geométricas | 9–29 y 37–51 impares | 806 |
+| 9.6 Criterio del cociente | 665 | 13–34 criterio del cociente | 13–33 impares | 809 |
+| 9.7 Polinomios de Taylor | 676 | 13–24 Maclaurin · 25–30 Taylor · 45–48 error | 13–29 impares | 809 |
+| 9.10 Series de Taylor y Maclaurin | 705 | 1–12 por definición · 27–44 Maclaurin a partir de las básicas | 1–11 y 27–43 impares | 812 |

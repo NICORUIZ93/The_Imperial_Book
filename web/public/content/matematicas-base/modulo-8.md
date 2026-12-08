@@ -2,9 +2,13 @@
 
 Las identidades son igualdades que se cumplen para **cualquier** ángulo. No son una lista para memorizar: casi todas salen de la fórmula de Euler del Capítulo 7 en dos líneas. Sirven para simplificar expresiones, y en ingeniería explican dos hechos que hasta ahora usaste sin demostrar: por qué el valor eficaz es el pico entre \(\sqrt{2}\) y por qué la potencia en alterna lleva un \(\cos\theta\). Cierra con el **Taller 8**: demostrar esas dos fórmulas y sumar senoides de la misma frecuencia.
 
+> 📖 **Lee en tu libro:** Zill & Dewar, capítulo 9, sección 9.4 (PDF 430–439).
+
 ## Aprende construyendo
 
 ### Tema 1: La identidad pitagórica y sus variantes · Básico · 30 min
+
+> 📖 Zill & Dewar 9.4 (PDF 430–432). Estudia el **Ejemplo 9.4.1** (reescribir un radical con la identidad pitagórica).
 
 **Para qué sirve:** convertir senos en cosenos (y viceversa) cuando una expresión mezcla ambos. Es el primer paso de casi toda simplificación.
 
@@ -41,6 +45,8 @@ Es una diferencia de cuadrados: \((\operatorname{sen}^2 x + \cos^2 x)(\operatorn
 </details>
 
 ### Tema 2: Seno y coseno de una suma, deducidos con Euler · Intermedio · 45 min
+
+> 📖 Zill & Dewar 9.4 (PDF 432–435). Estudia los **Ejemplos 9.4.2–9.4.4** (seno, coseno y tangente de una suma). El libro las deduce con geometría; aquí con Euler: compara los dos caminos.
 
 **Para qué sirve:** desarrollar \(\operatorname{sen}(\omega t + \varphi)\) en una parte con seno y otra con coseno. Lo harás constantemente en alterna y en Cálculo (es el paso clave para derivar el seno).
 
@@ -88,6 +94,8 @@ Dos complejos son iguales si sus partes reales e imaginarias lo son. Igualando:
 
 ### Tema 3: Ángulo doble y reducción de potencias · Intermedio · 40 min
 
+> 📖 Zill & Dewar 9.4 (PDF 435–437). Estudia los **Ejemplos 9.4.5** (ángulo doble) y **9.4.6** (mitad de ángulo).
+
 **Para qué sirve:** las fórmulas de reducción convierten un \(\operatorname{sen}^2\) en algo sin cuadrado. Es exactamente lo que necesitas para calcular el valor eficaz de una señal y para integrar \(\operatorname{sen}^2\) en Cálculo.
 
 **Ángulo doble:** haz \(b = a\) en las fórmulas del Tema 2:
@@ -120,6 +128,8 @@ Usando la pitagórica, \(\cos 2a\) tiene otras dos formas: \(1 - 2\operatorname{
 </details>
 
 ### Tema 4: Suma de senoides de la misma frecuencia · Intermedio · 40 min
+
+> 📖 Zill & Dewar 10.5 (PDF 479–481). Estudia los **Ejemplos 10.5.1–10.5.2** (sumar un seno y un coseno en una sola senoide).
 
 **Para qué sirve:** en un circuito, sumar dos tensiones alternas de la misma frecuencia pero distinta fase da **otra senoide** de esa frecuencia. Saber hallar su amplitud y su fase es sumar fasores, y es la base de Circuitos II.
 
@@ -308,3 +318,12 @@ Detecta el error: «\(\operatorname{sen}^2 x = \frac{1 - \cos x}{2}\)».
 2. Compruébalo con \(x = 90°\): \(\operatorname{sen}^2 90° = 1\); la fórmula correcta da \(\frac{1 - \cos 180°}{2} = \frac{1 + 1}{2} = 1\) ✓, la incorrecta \(\frac{1 - 0}{2} = 0{,}5\) ✗.
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos: son la práctica en volumen que hace falta para que salga solo. Los impares tienen respuesta al final del libro.
+
+| Sección de Zill & Dewar | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 9.4 Identidades especiales | 438 | 1–8 pitagórica · 9–30 suma y diferencia · 31–40 ángulo doble · 41–54 mitad de ángulo | 1–7, 9–29, 31–39 y 41–47 impares | 749 |
+| 10.5 Movimiento armónico simple | 483 | 1–6 sumar seno y coseno | 1–5 impares | 751 |

@@ -2,9 +2,13 @@
 
 Una ecuación es una pregunta: ¿qué valor hace verdadera esta igualdad? En ingeniería casi nunca te dan la fórmula «al derecho»: sabes la corriente que quieres y necesitas la resistencia; sabes la frecuencia y buscas el condensador. Este capítulo te enseña a despejar **cualquier** letra con seguridad y a detectar soluciones falsas. Cierra con el **Taller 3**: diseñar un circuito eligiendo los componentes a partir de lo que quieres que haga.
 
+> 📖 **Lee en tu libro:** Zill & Dewar, capítulo 3, secciones 3.1 y 3.2 (PDF 128–143), y 3.3 para despejar con cuadrados.
+
 ## Aprende construyendo
 
 ### Tema 1: La ecuación lineal y las operaciones que la conservan · Básico · 35 min
+
+> 📖 Zill & Dewar 3.1 (PDF 128–132). Estudia los **Ejemplos 3.1.1–3.1.6** (comprobar, identidad o condicional, ecuaciones lineales y multiplicar por una variable).
 
 **Para qué sirve:** cada vez que aplicas la ley de Ohm o Kirchhoff y queda una sola incógnita, tienes una ecuación lineal.
 
@@ -35,6 +39,8 @@ Distribuye: \(2x - 2 - 6 + 3x = 7 \Rightarrow 5x - 8 = 7 \Rightarrow 5x = 15 \Ri
 </details>
 
 ### Tema 2: Despejar una letra en una fórmula · Básico · 45 min
+
+> 📖 Zill & Dewar 3.1 (PDF 132–133), apartado *Resolución de una variable*. Estudia el **Ejemplo 3.1.7**. La sección 3.2 (PDF 134–143) enseña a pasar de palabras a ecuación.
 
 **Para qué sirve:** es la habilidad que más usarás en la carrera. La fórmula del libro tiene una letra despejada, pero tu problema pide otra.
 
@@ -68,6 +74,8 @@ Distribuye: \(2x - 2 - 6 + 3x = 7 \Rightarrow 5x - 8 = 7 \Rightarrow 5x = 15 \Ri
 </details>
 
 ### Tema 3: Ecuaciones con raíces y soluciones falsas · Intermedio · 40 min
+
+> 📖 Las ecuaciones con raíces no tienen sección propia en Zill & Dewar; la idea de **solución extraña** aparece en el Ejemplo 7.3.6 (PDF 351). Para este tema, apóyate en los ejercicios propuestos de este capítulo.
 
 **Para qué sirve:** al despejar fórmulas con raíces (valores eficaces, módulos, frecuencias) elevas al cuadrado, y ese paso puede **inventar** soluciones que no son reales. Debes saber detectarlas.
 
@@ -253,3 +261,13 @@ Detecta el error: «De \(\frac{1}{R} = \frac{1}{4} + \frac{1}{12}\) deduzco \(R 
 3. Ahora sí voltea: \(R = \mathbf{3\ \Omega}\), menor que \(4\ \Omega\), como debe ser en un paralelo.
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos: son la práctica en volumen que hace falta para que salga solo. Los impares tienen respuesta al final del libro.
+
+| Sección de Zill & Dewar | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 3.1 Ecuaciones | 133 | 1–6 ecuaciones equivalentes · 7–48 resolver · 55–66 despejar la variable indicada | 7–47 y 55–65 impares | 732 |
+| 3.2 Traducción de palabras en una ecuación | 141 | 1–46 plantear y resolver | 1–25 impares | 732 |
+| 3.3 Ecuaciones cuadráticas | 152 | 23–26 despejar x en fórmulas | 23, 25 | 732 |

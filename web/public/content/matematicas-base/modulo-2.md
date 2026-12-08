@@ -2,9 +2,13 @@
 
 Aquí pasas de calcular con números a razonar con **letras**. Es el salto que te permite escribir una fórmula una vez y usarla con cualquier valor: la de una resistencia equivalente, la de una función de transferencia. Aprendes a expandir y, sobre todo, a **factorizar**, que en Control es encontrar los polos de un sistema. Cierra con el **Taller 2**: simplificar expresiones de circuitos y tu primera función de transferencia.
 
+> 📖 **Lee en tu libro:** Zill & Dewar, capítulo 2, secciones 2.6 a 2.8 (PDF 99–122).
+
 ## Aprende construyendo
 
 ### Tema 1: Variables, términos semejantes y propiedad distributiva · Básico · 35 min
+
+> 📖 Zill & Dewar 2.6 (PDF 99–103). Estudia los **Ejemplos 2.6.1–2.6.4** (reconocer, sumar, restar y multiplicar polinomios).
 
 **Para qué sirve:** una fórmula como \(R_{\text{total}} = R + \frac{2R}{3}\) solo se puede simplificar si sabes cuándo dos términos se pueden sumar.
 
@@ -44,6 +48,8 @@ a(b + c) = ab + ac
 
 ### Tema 2: Productos notables · Básico · 40 min
 
+> 📖 Zill & Dewar 2.6 (PDF 104–107). Estudia los **Ejemplos 2.6.5–2.6.9** (método PEIU, cuadrados, cubos y diferencia de cuadrados).
+
 **Para qué sirve:** al expandir \((s + 1)^2 + 4\) aparece el polinomio \(s^2 + 2s + 5\), típico de un sistema de segundo orden. Reconocer estas formas te ahorra multiplicar término a término y, al revés, te permite factorizar de un vistazo.
 
 **Cuadrado de un binomio, deducido con un dibujo.** Un cuadrado de lado \(a + b\) se divide en cuatro piezas: un cuadrado \(a^2\), otro \(b^2\) y dos rectángulos \(ab\).
@@ -82,6 +88,8 @@ En \((2x - 5)^2\): \(a = 2x\), así que \(a^2 = 4x^2\) (el 2 también se eleva) 
 </details>
 
 ### Tema 3: Factorización · Intermedio · 50 min
+
+> 📖 Zill & Dewar 2.7 (PDF 108–113). Estudia los **Ejemplos 2.7.1–2.7.11**; si vas justo de tiempo, al menos 2.7.2 (agrupación), 2.7.8 (cuadrado perfecto) y 2.7.9 (diferencia de cuadrados).
 
 **Para qué sirve:** factorizar es escribir una expresión como **producto**. En Control, factorizar el denominador de una función de transferencia, \(s^2 + 5s + 6 = (s + 2)(s + 3)\), te da los **polos** del sistema (\(-2\) y \(-3\)), que deciden si es estable. Es el uso más importante de este capítulo.
 
@@ -282,3 +290,13 @@ Factoriza \(x^3 - 8\) usando \(a^3 - b^3 = (a - b)(a^2 + ab + b^2)\), y comprueb
 2. Expande: \(x^3 + 2x^2 + 4x - 2x^2 - 4x - 8 = x^3 - 8\). ✓
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos: son la práctica en volumen que hace falta para que salga solo. Los impares tienen respuesta al final del libro.
+
+| Sección de Zill & Dewar | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 2.6 Polinomios y productos notables | 107 | 1–16 evaluar y reconocer · 17–38 operar · 39–80 productos (notables incluidos) | 17–37 y 39–79 impares | 731 |
+| 2.7 Factorización | 114 | 1–10 factor común y agrupación · 11–22 fórmulas · 23–42 trinomios · 43–60 cualquier método | todos los impares de 1 a 59 | 731 |
+| 2.8 Expresiones racionales | 121 | 1–8 simplificar · 17–42 sumar y restar · 43–64 fracciones compuestas | 1–7, 17–41 impares | 731 |

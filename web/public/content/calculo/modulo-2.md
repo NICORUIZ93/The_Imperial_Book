@@ -7,9 +7,13 @@ Con la derivada puedes encontrar el mejor valor posible de un diseño (máximos 
 - Aplicar la Regla de L'Hôpital en límites \(0/0\) e \(\infty/\infty\).
 - Aproximar funciones no lineales mediante linealización local (base de linealización en Ogata).
 
+> 📖 **Lee en tu libro:** Larson, *Cálculo 1* (9.ª ed.), secciones 2.6, 3.1, 3.7, 3.9 y 8.7 (PDF 167–189, 236–262 y 587–597).
+
 ## Aprende construyendo
 
 ### Tema 1: Tasas relacionadas · Básico · 25 min
+
+> 📖 Larson 2.6 (PDF 167–172). Estudia los **Ejemplos 2.6.1–2.6.6** y el recuadro de estrategia para resolver problemas de razones relacionadas.
 
 **Fundamento teórico:** En tasas relacionadas varias magnitudes cambian simultáneamente respecto al tiempo \(t\) porque están atadas por una ley geométrica o física (Pitágoras, volumen de un cono, ley de Ohm). El error fatal es sustituir datos instantáneos *antes* de derivar: primero escribes la ecuación general válida para todo \(t\), luego derivas respecto a \(t\) con regla de la cadena y solo al final evalúas el instante concreto.
 
@@ -20,6 +24,8 @@ Tienes una fuente de \(24\,\text{V}\) con resistencia interna \(R_{\text{th}} = 
 Si dos variables \(x(t)\) e \(y(t)\) están conectadas por una ecuación geométrica o física, derivar ambos lados respecto al tiempo \(t\) mediante la regla de la cadena relaciona sus velocidades de cambio \(\frac{dx}{dt}\) y \(\frac{dy}{dt}\).
 
 ### Tema 2: Máximos, mínimos y problemas de optimización · Intermedio · 40 min
+
+> 📖 Larson 3.1 (PDF 182–186) y 3.7 (PDF 236–240). Estudia los **Ejemplos 3.1.2–3.1.4** (extremos en un intervalo cerrado) y **3.7.1–3.7.5** (optimización).
 
 #### Idea intuitiva
 En un máximo o mínimo suave interior, la recta tangente es horizontal: \(f'(x) = 0\) (**punto crítico**). Si \(f''(x) < 0\) la curva es cóncava hacia abajo (máximo local); si \(f''(x) > 0\) es cóncava hacia arriba (mínimo local).
@@ -42,6 +48,8 @@ Como \(V_{\text{th}} \neq 0\), el numerador se anula únicamente cuando \(\boxed
 
 ### Tema 3: Regla de L'Hôpital · Intermedio · 25 min
 
+> 📖 Larson 8.7 (PDF 587–593). Estudia los **Ejemplos 8.7.1–8.7.7**: una forma indeterminada distinta en cada uno.
+
 **Fundamento teórico:** Cuando \(\lim_{x\to a} f(x)/g(x)\) produce \(0/0\) o \(\infty/\infty\), ambas funciones se anulan o divergen juntas; la razón límite depende de qué función cambia más rápido cerca de \(a\), es decir, del cociente de sus pendientes \(f'(x)/g'(x)\). La regla de L'Hôpital es inválida si el cociente inicial no es indeterminado (por ejemplo, aplicarla a \(2/0\) o \(1/1\) da resultados falsos).
 
 Cuando un límite \(\lim_{x\to a} \frac{f(x)}{g(x)}\) produce una forma indeterminada \(\frac{0}{0}\) o \(\frac{\infty}{\infty}\), la razón entre los cambios instantáneos coincide con la razón de derivadas (si el límite derecho existe):
@@ -51,6 +59,8 @@ Cuando un límite \(\lim_{x\to a} \frac{f(x)}{g(x)}\) produce una forma indeterm
 \]
 
 ### Tema 4: Aproximación lineal (linealización) y diferenciales · Intermedio · 25 min
+
+> 📖 Larson 3.9 (PDF 253–257). Estudia los **Ejemplos 3.9.1–3.9.4** (aproximación por la recta tangente y estimación de errores).
 
 **Fundamento teórico:** Toda función derivable en \(x=a\) es localmente plana cuando haces zoom suficiente: su mejor aproximación lineal es la recta tangente \(L(x) = f(a) + f'(a)(x-a)\). Esta misma idea fundamenta los diferenciales \(dy = f'(a)\,dx\) para estimar propagación de errores experimentales y la linealización de sistemas físicos no lineales en Control.
 
@@ -283,3 +293,15 @@ Un compañero aplicó L'Hôpital a \(\lim_{x\to 1}\frac{x+2}{x+1}\) derivando ar
 ## Bibliografía
 
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 4.
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen la respuesta al final de cada libro.
+
+| Sección del libro | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 2.6 Razones relacionadas | 172 | 1–8 práctica · 9–50 problemas aplicados | 1–7 y 13–33 impares | 756 |
+| 3.1 Extremos en un intervalo | 187 | 1–16 puntos críticos · 17–40 extremos absolutos | 1–39 impares | 758 |
+| 3.7 Problemas de optimización | 241 | 3–16 números, rectángulos y distancias · resto: aplicaciones | 3–29 impares | 767 |
+| 8.7 Regla de L'Hôpital | 594 | 5–10 con y sin L'Hôpital · 11–44 evaluar el límite | 5–43 impares | 803 |
+| 3.9 Diferenciales | 258 | 1–6 recta tangente · 11–20 diferencial dy · 21–26 aproximar errores | 1–25 impares | 769 |

@@ -1,5 +1,7 @@
 # Módulo 0: Límites y continuidad
 
+> 📖 **Tus libros de texto:** Larson, *Cálculo 1 de una variable* y *Cálculo 2 de varias variables* (9.ª ed.), y para ecuaciones diferenciales Zill, *Ecuaciones diferenciales con aplicaciones de modelado* (9.ª ed.), en tu NAS (`53_Libros/Matemáticas`). Las páginas son las del **visor de PDF**. En *Cálculo 1* la página del PDF es la del índice + 18 y las soluciones de los impares empiezan en la **737**; los pares están resueltos en el *solucionario pares* de la misma carpeta. En *Cálculo 2* las soluciones de los impares empiezan en la **475**, y en Zill EDO, en la **403**.
+
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
 > - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña complejos (`matematicas-base`), álgebra lineal matricial (`algebra-lineal`) ni Transformada de Laplace (`senales-sistemas`).
 
@@ -16,9 +18,13 @@ El límite es la herramienta que permite hablar de «instantáneo» y de «infin
 - Aplicar el Teorema del Valor Intermedio para garantizar existencia de raíces.
 - Demostrar geométricamente \(\lim_{x\to 0} \frac{\operatorname{sen} x}{x} = 1\) y resolver límites trigonométricos (incluida la captura real).
 
+> 📖 **Lee en tu libro:** Larson, *Cálculo 1* (9.ª ed.), capítulo 1 completo (PDF 60–110), la sección 3.5 (PDF 216–226) y el límite del número e en 5.5 (PDF 384).
+
 ## Aprende construyendo
 
 ### Tema 1: Del problema de la velocidad instantánea al límite · Básico · 25 min
+
+> 📖 Larson 1.1 (PDF 60–65): una mirada previa al cálculo, con el problema de la recta tangente y el del área.
 
 #### Problema de apertura
 ¿Cómo calculas la velocidad exacta en un instante \(t = 2\) si \(s(t) = t^2\) y al dividir \(\Delta s / \Delta t\) con \(\Delta t = 0\) te da \(0/0\)?
@@ -30,6 +36,8 @@ Si un vehículo recorre una distancia \(s(t) = t^2\) metros en \(t\) segundos, s
 
 ### Tema 2: Límites por tabla y por gráfica; límites laterales · Básico · 30 min
 
+> 📖 Larson 1.2 (PDF 66–76). Estudia los **Ejemplos 1.2.1–1.2.5** (límites por tabla y casos en que el límite no existe). La definición ε-δ (Ejemplos 1.2.6–1.2.8) es opcional en la primera lectura.
+
 **Fundamento teórico:** El límite \(\lim_{x\to a} f(x) = L\) describe el valor al que se acerca la *salida* \(f(x)\) cuando la *entrada* \(x\) se aproxima a \(a\) desde ambos lados, sin importar si \(f(a)\) está definida o vale algo distinto. Para que el límite bilateral exista, deben existir y coincidir el límite por la izquierda (\(x\to a^-\)) y el límite por la derecha (\(x\to a^+\)). Si ambos existen pero son diferentes, hay un salto y el límite no existe.
 
 #### Idea intuitiva
@@ -40,6 +48,8 @@ Nos podemos acercar a \(x = a\) por la izquierda (\(x \to a^-\), valores menores
 \]
 
 ### Tema 3: Leyes de los límites y cálculo algebraico (indeterminación 0/0) · Intermedio · 40 min
+
+> 📖 Larson 1.3 (PDF 77–84). Estudia los **Ejemplos 1.3.1–1.3.8**; los **1.3.7** (cancelación) y **1.3.8** (racionalización) son las dos técnicas para 0/0.
 
 #### Idea intuitiva
 El límite respeta sumas, productos y cocientes (si el denominador no tiende a cero). Cuando al sustituir \(x = a\) obtenemos \(\frac{0}{0}\), significa que numerador y denominador comparten el factor \((x - a)\) y se anulan en \(a\); para eliminarlo, **factorizamos** o **racionalizamos** (multiplicando por el conjugado).
@@ -63,6 +73,8 @@ L &= \lim_{x \to 4} \frac{(\sqrt{x} - 2)(\sqrt{x} + 2)}{(x - 4)(\sqrt{x} + 2)} \
 
 ### Tema 4: Límites al infinito y asíntotas · Intermedio · 30 min
 
+> 📖 Larson 3.5 (PDF 216–222) y 1.5 (PDF 101–106). Estudia los **Ejemplos 3.5.1–3.5.4** (límites al infinito y asíntotas horizontales) y **1.5.2–1.5.3** (asíntotas verticales).
+
 **Fundamento teórico:** Un límite al infinito \(\lim_{x\to\pm\infty} f(x) = L\) responde qué altura estabiliza la gráfica cuando te alejas indefinidamente en el eje horizontal. En funciones racionales \(P(x)/Q(x)\), el término de mayor grado domina el crecimiento cuando \(|x|\) es enorme; por eso dividir numerador y denominador entre la mayor potencia de \(x\) del denominador convierte los términos menores en \(c/x^k \to 0\), revelando asíntotas horizontales u oblicuas.
 
 #### Idea intuitiva
@@ -78,6 +90,8 @@ Calcula \(\lim_{x \to \infty} \dfrac{3x^2 - 5x + 1}{2x^2 + 7}\).
 \]
 
 ### Tema 5: Definición de continuidad y tipos de discontinuidad · Básico · 25 min
+
+> 📖 Larson 1.4 (PDF 88–95). Estudia los **Ejemplos 1.4.1–1.4.4** (continuidad, límites laterales y la función parte entera).
 
 **Fundamento teórico:** La continuidad formal exige tres condiciones simultáneas en \(x=a\): (1) \(f(a)\) existe, (2) \(\lim_{x\to a} f(x)\) existe y (3) ambos coinciden. Cuando falla (1) o (3) pero el límite existe, la discontinuidad es *evitable* (un hueco rellenable). Cuando los límites laterales difieren, es de *salto*; cuando alguno tiende a \(\pm\infty\), es *esencial/infinita*.
 
@@ -95,11 +109,15 @@ Si el límite existe pero difiere de \(f(a)\) (un hueco), la discontinuidad es *
 
 ### Tema 6: Teorema del valor intermedio · Básico · 20 min
 
+> 📖 Larson 1.4, final (PDF 95–96): teorema del valor intermedio. Estudia el **Ejemplo 1.4.8**.
+
 **Fundamento teórico:** El Teorema del Valor Intermedio (TVI) garantiza que una función continua en un intervalo cerrado \([a,b]\) no puede saltar de una altura \(f(a)\) a otra \(f(b)\) sin atravesar **todos** los valores intermedios. Su aplicación más potente es el *Teorema de Bolzano*: si \(f\) es continua en \([a,b]\) y \(f(a)\cdot f(b) < 0\) (cambio de signo), existe al menos una raíz \(c\in(a,b)\) donde \(f(c)=0\).
 
 Si \(f\) es continua en un intervalo cerrado \([a, b]\) y \(f(a)\) y \(f(b)\) tienen signos opuestos, la gráfica **tiene que cruzar** el eje \(x\) al menos una vez: existe algún \(c \in (a, b)\) con \(f(c) = 0\).
 
 ### Tema 7: El límite sen(x)/x = 1 demostrado geométricamente · Intermedio · 40 min
+
+> 📖 Larson 1.3 (PDF 83–84): recuadro *Límites trigonométricos especiales* con su demostración geométrica. Estudia los **Ejemplos 1.3.9–1.3.10**.
 
 #### Demostración con el Teorema del Sándwich
 En el círculo unitario (radio \(1\)), para \(0 < x < \frac{\pi}{2}\) radianes, comparamos el área del triángulo interior, el sector circular de ángulo \(x\) y el triángulo exterior (ver figura):
@@ -143,6 +161,8 @@ Calcula el límite trigonométrico de la gráfica:
 **Comprobación:** Para \(x = 1.001\), \(\frac{\operatorname{sen}(0.001)}{2(1.001)^2 - 7(1.001) + 5} = \frac{0.001}{-0.002998} \approx -0.3335 \approx -\frac{1}{3}\).
 
 ### Tema 8: El límite que define a e y límites exponenciales · Intermedio · 25 min
+
+> 📖 Larson 5.5, Teorema 5.15 (PDF 384): un límite que involucra al número e. Estudia el **Ejemplo 5.5.6** (interés compuesto).
 
 **Fundamento teórico:** La constante \(e = \lim_{n\to\infty}(1+1/n)^n \approx 2.71828\) surge al capitalizar un crecimiento de forma continua en lugar de hacerlo en pasos discretos. En general, \(\lim_{x\to\infty}(1 + a/x)^{bx} = e^{ab}\), porque cada incremento infinitesimal aporta una tasa proporcional al valor acumulado, base de toda dinámica exponencial y de las ecuaciones diferenciales lineales.
 
@@ -481,3 +501,15 @@ Un alumno escribió \(\lim_{x\to 0}\frac{\operatorname{sen} x}{x} = 1\) usando \
 
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 2.
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 2.5 y 3.3.
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen la respuesta al final de cada libro.
+
+| Sección del libro | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 1.2 Límites gráfica y numéricamente | 72 | 1–14 por tabla · 15–32 por gráfica | 1–23 impares | 744 |
+| 1.3 Cálculo analítico de límites | 85 | 5–36 límites directos · 49–64 con simplificación · 65–76 trigonométricos · 89–90 teorema del encaje | 5–35, 49–75 impares | 745 |
+| 1.4 Continuidad y límites laterales | 96 | 7–26 límites laterales · 27–60 continuidad · 87–94 valor intermedio | 7–25, 35–59 y 87–93 impares | 747 |
+| 1.5 Límites infinitos | 106 | 13–32 asíntotas verticales · 37–54 límites infinitos | 13–31 y 37–53 impares | 748 |
+| 3.5 Límites al infinito | 223 | 15–38 límites al infinito · 59–76 graficar con asíntotas | 19–37 impares | 763 |

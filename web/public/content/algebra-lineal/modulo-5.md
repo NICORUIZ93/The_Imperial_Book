@@ -2,9 +2,13 @@
 
 Casi todos los vectores cambian de dirección al aplicarles una matriz. Unos pocos, los **autovectores**, solo se estiran o se encogen; el factor es su **autovalor**. Esa idea, que parece una curiosidad, es la herramienta central del Control Moderno: los autovalores de la matriz de un sistema son sus **polos**, y deciden si es estable, si oscila y qué tan rápido responde. Cierra con el **Taller 5**: encontrar los polos de un circuito RLC escrito en variables de estado y predecir su respuesta sin resolver ninguna ecuación diferencial.
 
+> 📖 **Lee en tu libro:** Lay, capítulo 5, secciones 5.1 a 5.3, 5.5 y 5.7 (PDF 284–305, 313–318 y 329–336).
+
 ## Aprende construyendo
 
 ### Tema 1: Autovalores y autovectores · Intermedio · 50 min
+
+> 📖 Lay 5.1 y 5.2 (PDF 284–298). Estudia los **Ejemplos 5.1.1–5.1.4** (comprobar y hallar vectores propios) y **5.2.1** y **5.2.3** (ecuación característica). Lay dice «valores y vectores propios»: es lo mismo que autovalores y autovectores.
 
 **Para qué sirve:** encontrar las direcciones «naturales» de un sistema, en las que su comportamiento es simple (solo crece o decae), y sus ritmos propios.
 
@@ -49,6 +53,8 @@ Es un polinomio en \(\lambda\); sus raíces son los autovalores. Para cada uno, 
 
 ### Tema 2: Diagonalización y potencias de una matriz · Intermedio · 40 min
 
+> 📖 Lay 5.3 (PDF 299–305). Estudia los **Ejemplos 5.3.2** (potencias con \(PDP^{-1}\)) y **5.3.3–5.3.6** (diagonalizar o descubrir que no se puede). Los autovalores complejos están en 5.5 (PDF 313–318).
+
 **Para qué sirve:** cambiar a la base de autovectores convierte una matriz complicada en una diagonal, donde todo es fácil: potencias, exponenciales, sistemas desacoplados. Es lo que se hace en Control al pasar a la **forma modal**.
 
 **La fórmula.** Si \(A\) tiene \(n\) autovectores independientes, ponlos como columnas de \(P\) y los autovalores en la diagonal de \(D\):
@@ -81,6 +87,8 @@ Los \(P\) y \(P^{-1}\) intermedios se cancelan: \(A^2 = PDP^{-1}PDP^{-1} = PD^2P
 </details>
 
 ### Tema 3: Sistemas ẋ = Ax: los autovalores son los polos · Experto · 50 min
+
+> 📖 Lay 5.7 (PDF 329–336): **aplicaciones a ecuaciones diferenciales**. Estudia los **Ejemplos 5.7.1** y **5.7.3**: son circuitos, igual que en este capítulo.
 
 **Para qué sirve:** es la puerta de entrada a Ogata. Todo sistema lineal se puede escribir como \(\dot{\mathbf{x}} = A\mathbf{x}\) (sin entrada) y su comportamiento queda decidido por los autovalores de \(A\).
 
@@ -322,3 +330,15 @@ Detecta el error: «Los autovalores de \(A + B\) son la suma de los de \(A\) y l
 Falso en general. Con \(A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}\) y \(B = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}\), ambas tienen autovalores \(0, 0\), pero \(A + B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}\) tiene \(\pm 1\). Solo vale si comparten autovectores.
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen respuesta al final del libro; los marcados [M] son para hacer con computadora (NumPy te sirve).
+
+| Sección de Lay | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 5.1 Vectores y valores propios | 289 | 1–8 comprobar · 9–16 bases de espacios propios · 17–18 matrices triangulares | 1–17 impares | 549 |
+| 5.2 La ecuación característica | 297 | 1–14 polinomio característico y valores propios | 1–13 impares | 549 |
+| 5.3 Diagonalización | 304 | 1–6 usar \(A = PDP^{-1}\) · 7–20 diagonalizar | 1–19 impares | 550 |
+| 5.5 Valores propios complejos | 318 | 1–6 valores y vectores complejos · 7–12 rotación y escala | 1–11 impares | 551 |
+| 5.7 Aplicaciones a ecuaciones diferenciales | 335 | 1–6 problemas de valor inicial · 9–18 solución general | 1–17 impares | 552 |

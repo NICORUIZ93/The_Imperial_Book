@@ -2,9 +2,13 @@
 
 El determinante es un solo número que resume una matriz cuadrada: cuánto agranda o achica las áreas y, sobre todo, si la transformación se puede **deshacer**. La inversa es justamente la transformación que deshace. En este capítulo aprendes a calcular ambos y a reconocer el caso peligroso: un determinante casi cero, donde pequeños errores de medida producen resultados absurdos. Cierra con el **Taller 3**: deshacer una transformación y detectar un sistema mal condicionado.
 
+> 📖 **Lee en tu libro:** Lay, capítulo 3, secciones 3.1 a 3.3, y capítulo 2, secciones 2.2 y 2.3 (PDF 120–134 y 182–202).
+
 ## Aprende construyendo
 
 ### Tema 1: El determinante y lo que significa · Intermedio · 45 min
+
+> 📖 Lay 3.1 y 3.2 (PDF 182–194). Estudia los **Ejemplos 3.1.1–3.1.3** (cofactores) y **3.2.1–3.2.3** (por reducción de filas); en 3.3 (PDF 199–201) el **Ejemplo 3.3.4** muestra el determinante como área.
 
 **Para qué sirve:** saber al instante si un sistema \(A\mathbf{x} = \mathbf{b}\) tiene solución única (\(\det A \neq 0\)), calcular inversas y, en Control, hallar autovalores (Capítulo 5).
 
@@ -50,6 +54,8 @@ El determinante es un solo número que resume una matriz cuadrada: cuánto agran
 
 ### Tema 2: La matriz inversa · Intermedio · 45 min
 
+> 📖 Lay 2.2 (PDF 120–128). Estudia los **Ejemplos 2.2.1–2.2.2** (inversa de 2×2) y **2.2.7** (algoritmo con \([A \mid I]\)). En 3.3, el **Ejemplo 3.3.1** es la regla de Cramer.
+
 **Para qué sirve:** deshacer una transformación (volver a la posición original), expresar la solución de \(A\mathbf{x} = \mathbf{b}\) como \(\mathbf{x} = A^{-1}\mathbf{b}\) y, en Control, obtener la función de transferencia de un sistema en variables de estado: \(G(s) = C(sI - A)^{-1}B\).
 
 **Definición.** \(A^{-1}\) es la matriz que cumple \(AA^{-1} = A^{-1}A = I\). Existe **solo si \(\det A \neq 0\)** (si la transformación aplastó el plano, no hay forma de recuperar la información perdida).
@@ -84,6 +90,8 @@ A^{-1} = \frac{1}{5}\begin{pmatrix} 3 & -1 \\ -1 & 2 \end{pmatrix} = \begin{pmat
 </details>
 
 ### Tema 3: Sistemas mal condicionados · Intermedio · 30 min
+
+> 📖 Lay 2.3, final de la sección (PDF 132): *número de condición*. Practica con los ejercicios 41–45 de 2.3, marcados [M] (con computadora).
 
 **Para qué sirve:** en ingeniería los datos vienen de mediciones con error. Si el sistema es casi singular, un error minúsculo en la medida cambia por completo la respuesta. Hay que saber detectarlo antes de confiar en el resultado.
 
@@ -276,3 +284,15 @@ Detecta el error: «\(\det(A + B) = \det A + \det B\)».
 Falso en general. Con \(A = B = I_2\): \(\det(2I) = 4\), pero \(\det I + \det I = 2\). El determinante es multiplicativo, no aditivo.
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen respuesta al final del libro; los marcados [M] son para hacer con computadora (NumPy te sirve).
+
+| Sección de Lay | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 3.1 Introducción a los determinantes | 185 | 1–14 cofactores · 19–24 efecto de las operaciones de fila | 1–13 impares | 541 |
+| 3.2 Propiedades de los determinantes | 193 | 5–14 por reducción de filas · 21–26 ¿invertible? ¿independiente? | 5–25 impares | 541 |
+| 3.3 Regla de Cramer y áreas | 202 | 1–6 Cramer · 11–16 inversa por adjunta · 19–22 áreas | 1–5 y 19–21 impares | 541 |
+| 2.2 La inversa de una matriz | 127 | 1–8 inversas de 2×2 y resolver con ellas · 29–32 algoritmo con \([A \mid I]\) | 1–7 y 29–31 impares | 535 |
+| 2.3 Matrices invertibles | 133 | 1–10 ¿invertible? · 41–45 [M] número de condición | 1–9, 41 y 43 | 535 |

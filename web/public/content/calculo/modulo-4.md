@@ -10,9 +10,13 @@ No todas las integrales salen con la tabla. Sustitución, partes, potencias trig
 - Resolver integrales con radicales \(\sqrt{a^2 - x^2}\) mediante sustitución trigonométrica.
 - Descomponer fracciones racionales por **fracciones parciales** (incluido el método de cubrimiento de Heaviside, base de la inversa de Laplace).
 
+> 📖 **Lee en tu libro:** Larson, *Cálculo 1* (9.ª ed.), secciones 4.5 y 8.2 a 8.5 (PDF 315–328 y 545–580).
+
 ## Aprende construyendo
 
 ### Tema 1: Sustitución deducida de la regla de la cadena · Básico · 30 min
+
+> 📖 Larson 4.5 (PDF 315–322). Estudia los **Ejemplos 4.5.1–4.5.5** (reconocer el patrón y cambio de variable).
 
 **Fundamento teórico:** La integración por sustitución (\(u = g(x)\), \(du = g'(x)\,dx\)) es exactamente la regla de la cadena leída al revés. Solo funciona limpiamente cuando el integrando contiene tanto la función compuesta \(f(g(x))\) como la derivada interna \(g'(x)\) (salvo factores constantes). Si sobra una \(x\) sin cancelar, se requiere otra técnica como integración por partes.
 
@@ -35,6 +39,8 @@ Calcula \(\int_0^1 x\,e^{x^2}\,dx\).
 \]
 
 ### Tema 2: Integración por partes deducida de la regla del producto · Intermedio · 35 min
+
+> 📖 Larson 8.2 (PDF 545–549). Estudia los **Ejemplos 8.2.1–8.2.4** y el **8.2.7** (método tabular).
 
 Partimos de la regla del producto \(\frac{d}{dx}(uv) = u\frac{dv}{dx} + v\frac{du}{dx}\) e integramos ambos lados:
 
@@ -63,6 +69,8 @@ Cuando aplicas \(\int u\,dv = uv - \int v\,du\), el objetivo es que la nueva int
 
 ### Tema 3: Integrales cíclicas e^{at} cos(bt) · Intermedio · 35 min
 
+> 📖 Larson 8.2 (PDF 548–549). El **Ejemplo 8.2.4** (integraciones sucesivas por partes) tiene la misma idea cíclica de este tema.
+
 **Fundamento teórico:** Integrales como \(I = \int e^{at}\cos(bt)\,dt\) aparecen constantemente en circuitos RLC subamortiguados y en transformadas de Laplace. Al aplicar integración por partes **dos veces** conservando la misma elección de \(u\) (exponencial o trigonométrica en ambas rondas), reaparece la integral original \(I\) con signo opuesto, permitiéndote despejar \(I\) algebraicamente.
 
 Al integrar \(I = \int e^{at}\cos(bt)\,dt\) por partes dos veces seguidas, reaparece \(I\) en el lado derecho; despejándolo algebraicamente obtenemos:
@@ -73,6 +81,8 @@ Al integrar \(I = \int e^{at}\cos(bt)\,dt\) por partes dos veces seguidas, reapa
 
 ### Tema 4: Integrales de potencias de seno y coseno · Básico · 25 min
 
+> 📖 Larson 8.3 (PDF 554–559). Estudia los **Ejemplos 8.3.1–8.3.3** (potencias de seno y coseno) y **8.3.8** (identidades producto-suma).
+
 **Fundamento teórico:** Para integrar productos \(\int \sin^m x \cos^n x\,dx\), la paridad de los exponentes dicta la estrategia: si al menos un exponente es **impar**, separas un factor para formar \(du\) y conviertes el resto con \(\sin^2 x + \cos^2 x = 1\). Si ambos exponentes son **pares**, usas identidades de ángulo mitad (\(\sin^2 x = \frac{1-\cos 2x}{2}\)) para reducir el grado.
 
 #### Problema de apertura
@@ -82,11 +92,15 @@ Si el exponente es impar (ej. \(\int \operatorname{sen}^3 x\,dx\)), apartamos un
 
 ### Tema 5: Sustitución trigonométrica · Intermedio · 30 min
 
+> 📖 Larson 8.4 (PDF 563–566). Estudia los **Ejemplos 8.4.1–8.4.4**.
+
 **Fundamento teórico:** Cuando aparecen raíces cuadradas como \(\sqrt{a^2-x^2}\), \(\sqrt{a^2+x^2}\) o \(\sqrt{x^2-a^2}\), ninguna sustitución algebraica simple elimina la raíz. Asociar la expresión al teorema de Pitágoras en un triángulo rectángulo (\(x = a\sin\theta\), \(a\tan\theta\) o \(a\sec\theta\)) convierte el binomio bajo el radical en un cuadrado perfecto y elimina la raíz.
 
 Para eliminar \(\sqrt{a^2 - x^2}\), aprovechamos \(1 - \operatorname{sen}^2\theta = \cos^2\theta\) haciendo \(x = a\operatorname{sen}\theta\), \(dx = a\cos\theta\,d\theta\). Para \(\sqrt{a^2 + x^2}\) usamos \(x = a\tan\theta\) (\(1+\tan^2\theta = \sec^2\theta\)).
 
 ### Tema 6: Fracciones parciales: factores lineales distintos (método de cubrimiento) · Intermedio · 35 min
+
+> 📖 Larson 8.5 (PDF 572–574). Estudia el **Ejemplo 8.5.1** (factores lineales distintos).
 
 #### Idea y método de Heaviside (cubrimiento)
 Si tenemos una fracción propia \(\frac{P(s)}{(s - p_1)(s - p_2)}\) con raíces distintas, siempre puede escribirse como \(\frac{A}{s - p_1} + \frac{B}{s - p_2}\). Para hallar \(A\) sin resolver sistemas largos, **multiplicamos ambos lados por \((s - p_1)\)** y evaluamos en \(s = p_1\):
@@ -117,6 +131,8 @@ Si el denominador tiene \((s + 1)^2\), no basta poner \(\frac{A}{s+1}\) porque a
 Y cuando un factor cuadrático \(s^2 + bs + c\) tiene discriminante \(b^2 - 4c < 0\), no tiene raíces reales; por eso su numerador debe ser lineal (\(Ms + N\)), y se resuelve completando el cuadrado ([Matemáticas Base, capítulo 5](/curso/matematicas-base/5)) para separar un término de tipo \(\ln\) y otro de tipo \(\arctan\).
 
 ### Tema 7: Factores repetidos y cuadráticos irreducibles · Intermedio · 30 min
+
+> 📖 Larson 8.5 (PDF 575–577). Estudia los **Ejemplos 8.5.2–8.5.4** (factores repetidos y cuadráticos).
 
 **Fundamento teórico:** Todo polinomio real se factoriza en factores lineales \((x-r)^k\) y cuadráticos irreducibles \((ax^2+bx+c)^m\). Un factor lineal repetido de multiplicidad \(k\) exige \(k\) fracciones con potencias crecientes desde \(1\) hasta \(k\); un cuadrático irreducible exige numerador lineal \(Ax+B\) porque su grado es 2.
 
@@ -377,3 +393,15 @@ Un alumno descompuso \(\frac{1}{(s+1)^2} = \frac{A}{s+1} + \frac{B}{s+1}\). Expl
 
 - Stewart, J. *Cálculo de una variable*, Cengage, Caps. 5.5 y 7.1.
 - Stewart, J. *Cálculo de una variable*, Cengage, Cap. 7.2–7.4.
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen la respuesta al final de cada libro.
+
+| Sección del libro | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 4.5 Integración por sustitución | 324 | 11–38 integral indefinida · 75–86 integral definida | 11–37 y 75–85 impares | 774 |
+| 8.2 Integración por partes | 551 | 1–10 elegir u y dv · 11–38 integrar · 61–66 método tabular | 1–37 y 61–65 impares | 799 |
+| 8.3 Integrales trigonométricas | 560 | 5–18 potencias de seno y coseno · 57–66 más integrales | 5–17 y 57–65 impares | 800 |
+| 8.4 Sustituciones trigonométricas | 569 | 1–16 elegir la sustitución · 21–42 integrar | 5–15 y 21–41 impares | 801 |
+| 8.5 Fracciones parciales | 579 | 1–6 forma de la descomposición · 7–28 integrar · 29–32 definidas | 1–31 impares | 801 |

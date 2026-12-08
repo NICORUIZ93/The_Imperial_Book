@@ -2,9 +2,13 @@
 
 Una función es una máquina que convierte una entrada en una salida: tiempo en tensión, temperatura en voltaje de un sensor, frecuencia en ganancia de un filtro. En este capítulo conoces las tres familias que más aparecen en ingeniería: la **recta** (sensores y calibración), la **exponencial** (carga, descarga y todo lo que crece o se apaga) y el **logaritmo** (decibeles). Cierra con el **Taller 6**: calibrar un sensor, cargar un condensador y sumar ganancias en dB.
 
+> 📖 **Lee en tu libro:** Zill & Dewar, capítulo 4, sección 4.3; capítulo 5, sección 5.1, y capítulo 7, secciones 7.1 a 7.4 (PDF 199–205, 216–223 y 334–364).
+
 ## Aprende construyendo
 
 ### Tema 1: Qué es una función y cómo se lee su gráfica · Básico · 30 min
+
+> 📖 Zill & Dewar 5.1 (PDF 216–223). Estudia los **Ejemplos 5.1.1–5.1.5** (dominio y rango) y **5.1.7** (intersecciones).
 
 **Para qué sirve:** en Control todo es una función: la entrada \(u(t)\), la salida \(y(t)\), la ganancia \(|G(j\omega)|\). Necesitas leerlas, evaluarlas y graficarlas con soltura.
 
@@ -37,6 +41,8 @@ Una función es una máquina que convierte una entrada en una salida: tiempo en 
 </details>
 
 ### Tema 2: La recta: pendiente y ecuación punto-pendiente · Básico · 40 min
+
+> 📖 Zill & Dewar 4.3 (PDF 199–205). Estudia los **Ejemplos 4.3.1–4.3.3** (pendiente y punto-pendiente) y **4.3.8–4.3.9** (paralelas y perpendiculares).
 
 **Para qué sirve:** la mayoría de sensores industriales (temperatura, presión, nivel) entregan una señal que es una **recta** de la magnitud medida. Calibrar un sensor es encontrar esa recta.
 
@@ -77,6 +83,8 @@ Si \(m = 0{,}01\ \text{V/°C}\), cada grado añade 10 mV. Pendiente positiva: su
 
 ### Tema 3: La función exponencial y el número e · Intermedio · 45 min
 
+> 📖 Zill & Dewar 7.1 (PDF 334–340). Estudia los **Ejemplos 7.1.2–7.1.5** (gráficas y desplazamientos) y, en 7.4, **7.4.2** (desintegración) y **7.4.5** (enfriamiento).
+
 **Para qué sirve:** la carga de un condensador, la descarga de una batería, el enfriamiento de un motor y la respuesta de casi cualquier sistema de primer orden siguen una exponencial. Las raíces negativas del Capítulo 5 significan exactamente esto: \(e^{-t}\).
 
 **Qué es.** En \(f(x) = a^x\) la variable está **en el exponente**. Cada vez que \(x\) aumenta 1, la salida se **multiplica** por \(a\) (no se le suma algo, como en la recta). Con \(a > 1\) crece cada vez más rápido; con \(0 < a < 1\) decae.
@@ -111,6 +119,8 @@ Regla de oficio: tras \(5\tau\) se considera que el proceso terminó.
 </details>
 
 ### Tema 4: Logaritmos y decibeles · Intermedio · 45 min
+
+> 📖 Zill & Dewar 7.2 y 7.3 (PDF 340–353). Estudia los **Ejemplos 7.2.2–7.2.4** (leyes de los logaritmos), **7.3.6** (solución extraña) y **7.3.9** (cambio de base). Los decibeles aparecen en el problema 52 de la sección 7.4.
 
 **Para qué sirve:** el logaritmo «deshace» la exponencial: te dice **cuánto tiempo** tarda un condensador en llegar a cierta tensión. Y los decibeles, que usan logaritmos, son la unidad de los diagramas de Bode de Control.
 
@@ -321,3 +331,16 @@ Detecta el error: «\(\log(100 + 100) = \log 100 + \log 100 = 4\)».
 2. Correcto: \(\log 200 = \log(2\cdot 100) = \log 2 + 2 \approx \mathbf{2{,}301}\).
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos: son la práctica en volumen que hace falta para que salga solo. Los impares tienen respuesta al final del libro.
+
+| Sección de Zill & Dewar | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 5.1 Funciones y gráficas | 222 | 1–8 evaluar · 11–26 dominio · 27–30 ¿es función? · 35–50 ceros e intersecciones | 1–7, 11–19 y 35–49 impares | 736 |
+| 4.3 Ecuaciones de rectas | 205 | 1–16 pendiente · 17–36 ecuación de la recta · 37–40 paralelas y perpendiculares | 1–15, 23–35 y 37–39 impares | 735 |
+| 7.1 Funciones exponenciales | 340 | 1–12 graficar · 13–24 deducir y usar la gráfica | 1–15 impares | 743 |
+| 7.2 Funciones logarítmicas | 346 | 1–22 pasar entre forma exponencial y logarítmica · 43–64 leyes de los logaritmos | 1–21 y 43–63 impares | 744 |
+| 7.3 Ecuaciones exponenciales y logarítmicas | 353 | 1–20 exponenciales · 21–40 logarítmicas · 41–50 con fórmula cuadrática | 1–39 impares | 744 |
+| 7.4 Modelos exponenciales y logarítmicos | 362 | aplicaciones: crecimiento, decaimiento, enfriamiento, pH; el 52 es de decibeles | 1–11 impares y el 52 | 744 |

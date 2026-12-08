@@ -2,9 +2,13 @@
 
 La geometría analítica describe formas con ecuaciones: una circunferencia es \(x^2 + y^2 = r^2\), una antena parabólica es \(y = \frac{x^2}{4p}\). En ingeniería la usas para posicionar un robot, saber si un punto está al alcance de un brazo, diseñar una antena o leer el diagrama de Lissajous de un osciloscopio. Es el último capítulo de Matemáticas Base y cierra con el **Taller 9**: el espacio de trabajo de un brazo robótico y el foco de una antena.
 
+> 📖 **Lee en tu libro:** Zill & Dewar, capítulo 4, secciones 4.1 a 4.3, y capítulo 11, secciones 11.1 a 11.3 (PDF 184–205 y 498–519).
+
 ## Aprende construyendo
 
 ### Tema 1: Distancia, punto medio y rectas paralelas y perpendiculares · Básico · 40 min
+
+> 📖 Zill & Dewar 4.1 y 4.3 (PDF 184–189 y 199–205). Estudia los **Ejemplos 4.1.4–4.1.6** (distancia y punto medio) y **4.3.8–4.3.9** (paralelas y perpendiculares).
 
 **Para qué sirve:** calcular la distancia entre dos posiciones (de una pieza, de un robot, de un sensor) y trazar trayectorias rectas.
 
@@ -41,6 +45,8 @@ m_1 = m_2 \;(\text{paralelas}), \qquad m_1\cdot m_2 = -1 \;(\text{perpendiculare
 
 ### Tema 2: La circunferencia · Básico · 40 min
 
+> 📖 Zill & Dewar 4.2 (PDF 190–198). Estudia los **Ejemplos 4.2.1–4.2.4** (centro, radio y completar el cuadrado).
+
 **Para qué sirve:** todo lo que gira o tiene alcance fijo: la zona de cobertura de una antena, el espacio de trabajo de un brazo, la trayectoria de un punto en un motor.
 
 **Ecuación.** Los puntos a distancia \(r\) del centro \((h, k)\) cumplen, por la fórmula de distancia:
@@ -73,6 +79,8 @@ m_1 = m_2 \;(\text{paralelas}), \qquad m_1\cdot m_2 = -1 \;(\text{perpendiculare
 </details>
 
 ### Tema 3: Parábola, elipse e hipérbola · Intermedio · 50 min
+
+> 📖 Zill & Dewar 11.1 a 11.3 (PDF 498–519). Estudia los **Ejemplos 11.1.2–11.1.4** (parábola), **11.2.1–11.2.3** (elipse) y **11.3.1–11.3.3** (hipérbola).
 
 **Para qué sirve:** la parábola concentra en su **foco** todo lo que llega paralelo (antenas, faros, hornos solares); la elipse aparece en órbitas y en el osciloscopio al comparar dos señales desfasadas; la hipérbola, en sistemas de localización como el GPS.
 
@@ -250,3 +258,16 @@ Detecta el error: «La perpendicular a \(y = 3x\) por el origen es \(y = -3x\)»
 2. Correcto: \(m = -\frac{1}{3}\), es decir \(\mathbf{y = -\frac{1}{3}x}\).
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos: son la práctica en volumen que hace falta para que salga solo. Los impares tienen respuesta al final del libro.
+
+| Sección de Zill & Dewar | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 4.1 Coordenadas rectangulares | 189 | 27–32 distancia · 33–36 triángulos rectángulos · 43–52 punto medio | 27–35 y 43–51 impares | 734 |
+| 4.2 Círculos y gráficas | 197 | 1–6 centro y radio · 7–14 completar el cuadrado · 15–24 deducir la ecuación | 1–23 impares | 734 |
+| 4.3 Ecuaciones de rectas | 205 | 17–36 ecuación de la recta · 37–40 paralelas y perpendiculares | 23–39 impares | 735 |
+| 11.1 La parábola | 504 | 1–24 vértice, foco y directriz · 25–44 deducir la ecuación | 1–11 y 25–35 impares | 752 |
+| 11.2 La elipse | 510 | 1–20 elementos · 21–40 deducir la ecuación | 1–11 y 21–31 impares | 753 |
+| 11.3 La hipérbola | 519 | 1–20 elementos y asíntotas · 21–44 deducir la ecuación | 1–11 y 21–31 impares | 754 |

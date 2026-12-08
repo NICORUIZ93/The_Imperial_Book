@@ -2,9 +2,13 @@
 
 Este capítulo responde una pregunta que en Control decide si un diseño es posible: **¿cuánta información independiente hay en un conjunto de vectores?** Si tienes tres sensores pero uno es la suma de los otros dos, en realidad tienes dos. Si tu actuador solo puede empujar en direcciones que no alcanzan a todo el estado, nunca podrás llevar el sistema a donde quieres. El **rango** lo mide. Cierra con el **Taller 4**: la prueba de controlabilidad de Ogata, aplicada a tres sistemas.
 
+> 📖 **Lee en tu libro:** Lay, capítulo 1, sección 1.7; capítulo 2, secciones 2.8 y 2.9, y capítulo 4, secciones 4.3, 4.4 y 4.6 (PDF 73–79, 164–177 y 226–256).
+
 ## Aprende construyendo
 
 ### Tema 1: Combinaciones lineales e independencia · Intermedio · 45 min
+
+> 📖 Lay 1.7 (PDF 73–79). Estudia los **Ejemplos 1.7.1–1.7.3** (dependencia por reducción de filas) y **1.7.5–1.7.6** (por inspección).
 
 **Para qué sirve:** saber si unas ecuaciones, sensores o actuadores aportan información nueva o repiten la que ya tienes.
 
@@ -34,6 +38,8 @@ A\mathbf{x} = \mathbf{b} \text{ tiene solución} \iff \mathbf{b} \text{ es combi
 </details>
 
 ### Tema 2: Rango, espacio columna y espacio nulo · Intermedio · 45 min
+
+> 📖 Lay 2.8 y 2.9 (PDF 164–177). Estudia los **Ejemplos 2.8.4–2.8.7** (espacio nulo y columna) y **2.9.3** (rango); en 4.6 (PDF 248–256), el **Ejemplo 4.6.2** y el teorema del rango.
 
 **Para qué sirve:** el rango es **el** número que mide la información independiente de una matriz, y es la base de las pruebas de controlabilidad y observabilidad.
 
@@ -67,6 +73,8 @@ La fila 3 es la suma de las filas 1 y 2: al eliminar queda una fila de ceros. **
 </details>
 
 ### Tema 3: Bases y coordenadas · Intermedio · 35 min
+
+> 📖 Lay 2.9 y 4.4 (PDF 171–173 y 234–239). Estudia los **Ejemplos 2.9.1** (coordenadas en una base) y **4.4.1–4.4.4** (sistemas de coordenadas).
 
 **Para qué sirve:** describir un vector con respecto a los ejes que más te convengan. En Control, elegir bien las variables de estado (la base) simplifica enormemente el sistema; el Capítulo 5 elige la base de los autovectores.
 
@@ -277,3 +285,16 @@ Detecta el error: «Tengo 3 vectores en \(\mathbb{R}^3\), así que forman una ba
 Además de ser 3, deben ser independientes. \((1, 2, 3)\), \((2, 4, 6)\), \((1, 0, 1)\) son 3 vectores de \(\mathbb{R}^3\) pero tienen rango 2: generan solo un plano, **no son base**.
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen respuesta al final del libro; los marcados [M] son para hacer con computadora (NumPy te sirve).
+
+| Sección de Lay | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 1.7 Independencia lineal | 78 | 1–8 ¿independientes? · 9–14 valores de h · 15–20 por inspección | 1–19 impares | 531 |
+| 2.8 Subespacios de Rⁿ | 169 | 1–4 ¿subespacio? · 5–14 Col A y Nul A · 15–20 bases | 1–19 impares | 539 |
+| 2.9 Dimensión y rango | 175 | 1–6 coordenadas · 9–16 bases, dimensión y rango | 1–15 impares | 539 |
+| 4.3 Conjuntos independientes; bases | 231 | 1–12 ¿es base? · 13–18 bases de espacios generados | 1–17 impares | 544 |
+| 4.4 Sistemas de coordenadas | 240 | 1–8 vectores de coordenadas · 9–12 cambio de coordenadas | 1–11 impares | 545 |
+| 4.6 Rango | 254 | 1–4 bases de fila, columna y nulo · 5–16 teorema del rango | 1–15 impares | 546 |

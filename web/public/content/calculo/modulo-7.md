@@ -10,9 +10,13 @@ Una ecuación diferencial relaciona una magnitud con su ritmo de cambio: es el l
 - Resolver los tres casos (sobreamortiguado, crítico y subamortiguado usando Euler).
 - Resolver EDO no homogéneas por coeficientes indeterminados.
 
+> 📖 **Lee en tu libro:** Larson, *Cálculo 1* (9.ª ed.), capítulo 6, secciones 6.2 a 6.4 (PDF 433–462), y Zill, *Ecuaciones diferenciales con aplicaciones de modelado* (9.ª ed.), capítulo 4, secciones 4.3 y 4.4 (PDF 149–165).
+
 ## Aprende construyendo
 
 ### Tema 1: Qué es una ecuación diferencial y ecuaciones separables · Básico · 30 min
+
+> 📖 Larson 6.3 (PDF 441–443) y Zill EDO 2.2 (PDF 60–65). Estudia los **Ejemplos 6.3.1–6.3.3** de Larson (separación de variables).
 
 **Fundamento teórico:** Una ecuación diferencial ordinaria (EDO) relaciona una función desconocida con sus derivadas. Una EDO de primer orden es *separable* si puedes factorizarla como \(y' = g(x)h(y)\), permitiendo agrupar todas las \(y\) con \(dy\) a un lado y las \(x\) con \(dx\) al otro antes de integrar.
 
@@ -22,6 +26,8 @@ En un circuito RC o un tanque térmico aparece \(\tau \frac{dx}{dt} + x = K\). �
 Una **ecuación diferencial ordinaria (EDO)** relaciona una función desconocida \(y(t)\) con sus derivadas. Si puede escribirse separando las variables a lados opuestos, \(g(y)\,dy = f(t)\,dt\), se resuelve integrando directamente ambos lados.
 
 ### Tema 2: EDO lineales: factor integrante deducido · Intermedio · 35 min
+
+> 📖 Larson 6.4 (PDF 452–454) y Zill EDO 2.3 (PDF 69–74). Estudia los **Ejemplos 6.4.1–6.4.3** de Larson (factor integrante).
 
 **Fundamento teórico:** En la EDO lineal \(y' + P(x)y = Q(x)\), el lado izquierdo casi parece la derivada de un producto. Multiplicar toda la ecuación por el **factor integrante** \(\mu(x) = e^{\int P(x)\,dx}\) convierte el lado izquierdo exactamente en \((\mu(x)y)'\), dejando lista la integración directa.
 
@@ -39,6 +45,8 @@ Para que coincida con \(\mu y' + \mu' y\), exigimos \(\mu' = \mu P(t) \implies \
 \]
 
 ### Tema 3: Deducción de x(t) = x(∞) + [x(0) - x(∞)] e^{-t/τ} · Intermedio · 35 min
+
+> 📖 Larson 6.4 (PDF 456) y 6.2 (PDF 437). Estudia los **Ejemplos 6.4.6** (un circuito eléctrico) y **6.2.6** (ley de enfriamiento de Newton); en Zill EDO 3.1 (PDF 104), el **Ejemplo 6** (circuito en serie).
 
 Todo sistema físico lineal de primer orden con constante de tiempo \(\tau > 0\) y entrada constante \(K\) obedece:
 
@@ -68,6 +76,8 @@ Observa que cuando \(t \to \infty\), \(e^{-t/\tau} \to 0\), por lo que \(K = x(\
 
 ### Tema 4: Ecuación homogénea y de dónde sale la ecuación característica · Básico · 30 min
 
+> 📖 Zill EDO 4.3 (PDF 149–151): ecuación auxiliar de una ED lineal homogénea con coeficientes constantes.
+
 **Fundamento teórico:** En una EDO lineal homogénea de coeficientes constantes \(ay'' + by' + cy = 0\), buscamos una función cuya forma no cambie al derivarse: la exponencial \(y = e^{rx}\). Al sustituir \(y' = re^{rx}\) y \(y'' = r^2 e^{rx}\) y factorizar \(e^{rx} \neq 0\), el problema diferencial se reduce al polinomio algebraico \(ar^2 + br + c = 0\) (ecuación característica).
 
 #### Problema de apertura
@@ -90,6 +100,8 @@ Como \(e^{rt} \neq 0\) siempre, la exponencial se cancela y queda la **ecuación
 
 ### Tema 5: Tres casos: raíces reales distintas, repetidas y complejas · Intermedio · 40 min
 
+> 📖 Zill EDO 4.3 (PDF 151–153). Estudia los **Ejemplos 4.3.1–4.3.2** (los tres casos y un problema con valores iniciales).
+
 **Fundamento teórico:** Las dos raíces de \(ar^2+br+c=0\) determinan la física completa del sistema: raíces reales distintas producen decaimiento exponencial puro (sobreamortiguado); raíz doble \(r\) requiere multiplicar por \(x\) (\(e^{rx}, x e^{rx}\)) para mantener independencia lineal (críticamente amortiguado); raíces complejas \(\alpha \pm j\beta\) generan oscilaciones amortiguadas \(e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)\).
 
 1. **Dos raíces reales distintas (\(r_1 \neq r_2\)) — Sobreamortiguado:**
@@ -109,6 +121,8 @@ Al sustituir \(e^{(\sigma \pm j\omega)t} = e^{\sigma t} e^{\pm j\omega t}\) y ap
 ![Tres casos de la EDO de 2.º orden](/content/figures/calculo/m13-edo-segundo-orden.svg)
 
 ### Tema 6: Ecuación no homogénea: coeficientes indeterminados · Intermedio · 30 min
+
+> 📖 Zill EDO 4.4 (PDF 156–163). Estudia los **Ejemplos 4.4.1–4.4.4** y **4.4.8**.
 
 **Fundamento teórico:** Por linealidad, la solución general de \(ay'' + by' + cy = g(x)\) es la suma \(y = y_h + y_p\), donde \(y_h\) describe la respuesta natural sin entrada y \(y_p\) es cualquier solución particular forzada por \(g(x)\). Si la entrada \(g(x)\) coincide con un modo ya presente en \(y_h\) (resonancia), debes multiplicar la propuesta de \(y_p\) por \(x\) (o \(x^2\)) hasta romper la duplicación.
 
@@ -422,3 +436,16 @@ Un alumno escribió la solución de \(y'' + 4y' + 4y = 0\) como \(C_1 e^{-2t} + 
 
 - Zill, D. *Ecuaciones diferenciales con aplicaciones de modelado*, Cengage, Cap. 2.
 - Zill, D. *Ecuaciones diferenciales*, Cengage, Cap. 4.
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos. Los impares tienen la respuesta al final de cada libro.
+
+| Sección del libro | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| Larson 6.3 Separación de variables | 449 | 1–14 solución general · 15–24 solución particular | 1–23 impares | 790 |
+| Larson 6.4 Lineales de primer orden | 458 | 5–14 resolver · 17–24 solución particular · circuitos y mezclas al final | 5–23 impares | 790 |
+| Zill EDO 2.3 Ecuaciones lineales | 76 | 1–24 solución general · 25–30 valor inicial | 1–29 impares | 404 |
+| Zill EDO 3.1 Modelos lineales | 105 | 29–34 circuitos en serie | 29–33 impares | 405 |
+| Zill EDO 4.3 Coeficientes constantes | 154 | 1–28 solución general · 29–40 valores iniciales | 1–39 impares | 406 |
+| Zill EDO 4.4 Coeficientes indeterminados | 164 | 1–26 resolver · 27–40 valores iniciales | 1–39 impares | 407 |

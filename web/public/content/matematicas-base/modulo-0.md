@@ -2,6 +2,8 @@
 
 > **Contrato del curso:** este curso es la base de toda la ruta de Ingeniería (de aquí a Ogata). No cubre cálculo (`calculo`), matrices (`algebra-lineal`) ni circuitos (`circuitos-i`), aunque los usa como ejemplos. Es el dueño de los números complejos (capítulos 5 y 7).
 
+> 📖 **Tu libro de texto:** Zill y Dewar, *Álgebra, trigonometría y geometría analítica* (3.ª ed.), en tu NAS (`53_Libros/Matemáticas/Álgebra`). Cada capítulo te dice qué sección leer, qué ejemplos resueltos estudiar y qué problemas resolver. Las páginas son las del **visor de PDF**: página del índice + 16. Las respuestas de los problemas impares están al final, desde la **página 726 del PDF**. Para operaciones con fracciones desde cero tienes también la *Aritmética* de Baldor en la misma carpeta.
+
 #### Puerta de entrada (diagnóstico de 10 preguntas)
 Antes de empezar, resuelve en tu cuaderno y sin calculadora: **(1)** `-7 + 3`; **(2)** `(-4)·(-5)`; **(3)** `1/2 + 1/3`; **(4)** `(2/3)/(4/5)`; **(5)** `2^3 · 2^4`; **(6)** `√16`; **(7)** `10^-3` como prefijo SI; **(8)** `3(x - 2)`; **(9)** despeja `x` en `2x + 4 = 10`; **(10)** grado de `x^2 + 3x + 2`.
 
@@ -16,9 +18,13 @@ Si fallaste 1–4, este capítulo es para ti: hazlo completo. Si fallaste 5–7,
 
 En este capítulo dominas las cuatro operaciones con números negativos y con fracciones. Parece aritmética de colegio, pero es donde se originan la mayoría de errores en circuitos y control: un signo cambiado invierte una corriente, y una fracción mal sumada da una resistencia equivocada. Cierra con el **Taller 0**: calcular tensiones de una malla y resistencias en paralelo.
 
+> 📖 **Lee en tu libro:** Zill & Dewar, capítulo 2, secciones 2.1, 2.2 y 2.8 (PDF 64–79 y 114–122).
+
 ## Aprende construyendo
 
 ### Tema 1: Números negativos y la recta real · Básico · 30 min
+
+> 📖 Zill & Dewar 2.1 y 2.2 (PDF 64–79). Estudia los **Ejemplos 2.2.1** (una desigualdad) y **2.2.2–2.2.6** (valor absoluto y distancia en la recta).
 
 **Para qué sirve:** en ingeniería casi toda magnitud tiene sentido o dirección. Una corriente que entra a un nodo es positiva y una que sale es negativa; una temperatura bajo cero, una caída de tensión, una deuda. El signo **es información**, no un adorno.
 
@@ -60,6 +66,8 @@ Negativos: \(-18 - 12 = -30\). Positivos: \(+25\). Como 30 > 25, el resultado es
 </details>
 
 ### Tema 2: Ley de signos en multiplicación, división y potencias · Básico · 30 min
+
+> 📖 Zill & Dewar 2.1 (PDF 64–73): propiedades de la suma y el producto de reales. Estudia los **Ejemplos 2.1.5–2.1.8** (inversos, propiedades y cancelación).
 
 **Para qué sirve:** la potencia eléctrica \(P = V \cdot I\) es negativa cuando un elemento **entrega** energía en lugar de consumirla. Un error de signo aquí te dice que una batería se está cargando cuando se está descargando.
 
@@ -103,6 +111,8 @@ Como \((-a)(b) = -ab\), queda \((-a)(-b) - ab = 0\), y entonces \((-a)(-b) = ab\
 </details>
 
 ### Tema 3: Fracciones: equivalencia, suma y resta · Básico · 40 min
+
+> 📖 Zill & Dewar 2.1 (PDF 70–72) para fracciones numéricas y 2.8 (PDF 114–118) para las mismas reglas con letras. Estudia los **Ejemplos 2.1.9–2.1.11** y **2.8.3** (mínimo común denominador).
 
 **Para qué sirve:** las resistencias en paralelo se combinan sumando fracciones: \(\dfrac{1}{R} = \dfrac{1}{R_1} + \dfrac{1}{R_2}\). Si no dominas la suma de fracciones, no puedes calcular un paralelo a mano.
 
@@ -149,6 +159,8 @@ MCM(4, 6) = 12. \(\dfrac{9}{12} - \dfrac{10}{12} = \mathbf{-\dfrac{1}{12}}\). El
 </details>
 
 ### Tema 4: Producto, división y fracciones compuestas · Básico · 40 min
+
+> 📖 Zill & Dewar 2.8 (PDF 118–121): fracciones compuestas. Estudia los **Ejemplos 2.8.7–2.8.11**.
 
 **Para qué sirve:** la fórmula de dos resistencias en paralelo, \(R = \dfrac{1}{\frac{1}{R_1} + \frac{1}{R_2}}\), es una **fracción compuesta** (fracción dentro de fracción). Simplificarla da la famosa regla «producto sobre suma».
 
@@ -354,3 +366,13 @@ Detecta el error: un compañero escribió \(-2^2 + (-3)^2 = 4 + 9 = 13\).
 3. Resultado correcto: \(-4 + 9 = \mathbf{5}\).
 
 </details>
+
+## Problemas de tu libro
+
+Resuélvelos en tu cuaderno **después** de los ejercicios propuestos: son la práctica en volumen que hace falta para que salga solo. Los impares tienen respuesta al final del libro.
+
+| Sección de Zill & Dewar | Página PDF | Qué practicas | Te recomiendo | Respuestas (PDF) |
+|---|---|---|---|---|
+| 2.1 Los números reales | 73 | 1–8 conjuntos · 17–44 propiedades de los reales · 45–50 simplificar · 53–68 verdadero/falso | 17–31 y 45–49 impares | 730 |
+| 2.2 La recta real | 79 | 1–22 ubicar y comparar · 23–56 valor absoluto · 57–72 distancia y punto medio | 23–43 y 57–63 impares | 730 |
+| 2.8 Expresiones racionales | 121 | 1–8 simplificar · 9–16 mínimo común denominador · 17–42 sumar y restar · 43–64 fracciones compuestas | 9, 13, 17–29 y 43–51 impares | 731 |
