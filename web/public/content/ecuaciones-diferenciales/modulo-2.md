@@ -70,11 +70,11 @@ paso: Con calculadora: \(e^{5} \approx 148{,}41\).
 ### Tema 2: Explicación · Básico · 30 min
 
 ```video
-id: jA8nVFz94eY
+id: _qfPVq9o_F0
 inicio: 0:00
-titulo: Ecuaciones diferenciales de variables separables | Introducción
-canal: Matemáticas profe Alex
-datos: 790 798 vistas · 16 750 me gusta · 23 min (datos de YouTube, 8 dic 2026)
+titulo: Variables separables: método para resolver ecuaciones diferenciales de primer orden. Ejemplos
+canal: Matemáticas sencillas
+datos: 281 636 vistas · 4107 me gusta · 19 min (datos de YouTube, 8 dic 2026). Elegido tras leer su transcripción: definición, cómo reconocerla y el ejemplo dy/dx = 2xy resuelto en pasos numerados, con la comprobación al final.
 ```
 
 **Definición** (Zill, Definición 2.2.1, [PDF 61](libro:zill-edo#61)): una ecuación de primer orden es **separable** si se puede escribir como
