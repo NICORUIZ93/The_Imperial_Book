@@ -4,18 +4,28 @@
 
 **Fuente:** Zill, *Ecuaciones diferenciales con aplicaciones de modelado* (9.ª ed.), sección 2.2 ([PDF 61–66](libro:zill-edo#61)), y la ecuación logística en la sección 3.2 ([PDF 110–111](libro:zill-edo#110)).
 
+**Cómo están escritos los pasos:** cada paso hace **una sola operación** y dice qué regla usa. Las reglas están en la tabla del Tema 1.
+
 ## Aprende construyendo
 
-### Tema 1: Antes necesitas · Básico · 10 min
+### Tema 1: Antes necesitas · Básico · 15 min
 
-Cuatro reglas que se usan en cada ejercicio. Si fallas alguna práctica de este tema, repasa la [integración directa](/curso/ecuaciones-diferenciales/1) antes de seguir.
+Estas son todas las reglas que usa el capítulo. Si fallas alguna práctica de este tema, repasa la [integración directa](/curso/ecuaciones-diferenciales/1) antes de seguir.
 
-| Regla | Qué dice |
-|---|---|
-| Integral de \(1/y\) | \(\displaystyle\int \frac{dy}{y} = \ln\lvert y\rvert + C\) |
-| Potencia | \(\displaystyle\int x^n\,dx = \frac{x^{n+1}}{n+1} + C\), si \(n \ne -1\) |
-| Deshacer un logaritmo | \(e^{\ln u} = u\): si \(\ln u = v\), entonces \(u = e^{v}\) |
-| Exponente con suma | \(e^{a + b} = e^{a}\,e^{b}\) |
+| # | Regla | Qué dice |
+|---|---|---|
+| R1 | Integral de \(1/u\) | \(\displaystyle\int \frac{du}{u} = \ln\lvert u\rvert + C\) |
+| R2 | Integral de una potencia | \(\displaystyle\int u^n\,du = \frac{u^{n+1}}{n+1} + C\), si \(n \ne -1\) |
+| R3 | Integral de una constante | \(\displaystyle\int k\,du = k\,u + C\) |
+| R4 | Integrales trigonométricas | \(\displaystyle\int \cos u\,du = \sin u + C\) y \(\displaystyle\int \sin u\,du = -\cos u + C\) |
+| R5 | Integral de \(e^{u}\) | \(\displaystyle\int e^{u}\,du = e^{u} + C\) |
+| R6 | Integral del arcotangente | \(\displaystyle\int \frac{du}{1 + u^2} = \arctan u + C\) |
+| R7 | \(e\) deshace a \(\ln\) | \(e^{\ln u} = u\) (para \(u > 0\)) |
+| R8 | \(\ln\) deshace a \(e\) | \(\ln\left(e^{u}\right) = u\) |
+| R9 | Exponente con suma | \(e^{a + b} = e^{a}\,e^{b}\) |
+| R10 | Resta de logaritmos | \(\ln a - \ln b = \ln\dfrac{a}{b}\) |
+| R11 | \(\tan\) deshace a \(\arctan\) | \(\tan(\arctan u) = u\) |
+| R12 | Valor absoluto | si \(\lvert u\rvert = c\) con \(c > 0\), entonces \(u = c\) o \(u = -c\); se escribe \(u = \pm c\) |
 
 ```practica
 id: edo2-pre1
@@ -25,10 +35,10 @@ pregunta: Calcula \(\displaystyle\int \frac{dy}{y}\) (para \(y > 0\)). Escribe l
 expresion: ln(y)
 variable: y
 constante: si
-pista: Busca la función cuya derivada es \(1/y\).
-paso: La derivada de \(\ln y\) es \(\dfrac{1}{y}\).
-paso: Entonces \(\ln y\) es una antiderivada de \(\dfrac{1}{y}\).
-paso: Se suma la constante de integración: \(\displaystyle\int \frac{dy}{y} = \ln y + C\).
+pista: Es la regla R1 con \(u = y\).
+paso: Se aplica la regla R1 con \(u = y\): \(\displaystyle\int \frac{dy}{y} = \ln\lvert y\rvert + C\).
+paso: Como \(y > 0\), el valor absoluto no cambia nada: \(\lvert y\rvert = y\).
+paso: Resultado: \(\ln y + C\).
 ```
 
 ```practica
@@ -37,10 +47,10 @@ tipo: gancho
 nivel: 1
 pregunta: Si \(\ln y = 3x\), ¿cuánto vale \(y\)?
 expresion: e^(3x)
-pista: Aplica \(e\) a los dos lados.
+pista: Eleva \(e\) a cada lado y usa la regla R7.
 paso: Se parte de \(\ln y = 3x\).
-paso: Se eleva \(e\) a cada lado: \(e^{\ln y} = e^{3x}\).
-paso: Por la regla \(e^{\ln u} = u\), el lado izquierdo es \(y\).
+paso: Se eleva \(e\) a cada lado de la igualdad: \(e^{\ln y} = e^{3x}\).
+paso: Se simplifica el lado izquierdo con la regla R7 (\(e^{\ln u} = u\)): \(e^{\ln y} = y\).
 paso: Resultado: \(y = e^{3x}\).
 ```
 
@@ -51,10 +61,10 @@ nivel: 1
 pregunta: Escribe \(e^{x^2 + 5}\) como un producto. ¿Por qué número queda multiplicado \(e^{x^2}\)? (Responde con el valor numérico, por ejemplo 148,4.)
 respuesta: 148.41
 tolerancia: 0.5%
-pista: \(e^{a+b} = e^{a}e^{b}\), con \(a = x^2\) y \(b = 5\).
-paso: Se aplica \(e^{a + b} = e^{a}e^{b}\) con \(a = x^2\) y \(b = 5\).
-paso: Queda \(e^{x^2 + 5} = e^{5}\,e^{x^2}\).
-paso: El número es \(e^{5} \approx 148{,}41\).
+pista: Regla R9 con \(a = x^2\) y \(b = 5\).
+paso: Se aplica la regla R9 (\(e^{a + b} = e^{a}e^{b}\)) con \(a = x^2\) y \(b = 5\): \(e^{x^2 + 5} = e^{x^2}\,e^{5}\).
+paso: El número que multiplica es \(e^{5}\).
+paso: Con calculadora: \(e^{5} \approx 148{,}41\).
 ```
 
 ### Tema 2: Explicación · Básico · 30 min
@@ -82,95 +92,139 @@ es decir, un factor que solo tiene \(x\) multiplicado por otro que solo tiene \(
 \]
 
 ```pasos
-titulo: Resolver \(\dfrac{dy}{dx} = x\,y\), paso por paso
+titulo: Resolver \(\dfrac{dy}{dx} = x\,y\)
 paso: **Reconocer.** El lado derecho es \(x\) multiplicado por \(y\). Entonces \(g(x) = x\) y \(h(y) = y\): es separable.
 paso: **Pasar \(dx\) a la derecha.** Se multiplican los dos lados por \(dx\): \(dy = x\,y\,dx\).
-paso: **Pasar \(y\) a la izquierda.** Se dividen los dos lados entre \(y\) (esto exige \(y \ne 0\); el caso \(y = 0\) se revisa al final): \(\dfrac{dy}{y} = x\,dx\).
+paso: **Pasar \(y\) a la izquierda.** Se dividen los dos lados entre \(y\): \(\dfrac{dy}{y} = x\,dx\). Dividir entre \(y\) solo se puede si \(y \ne 0\); el caso \(y = 0\) se revisa al final.
 paso: **Poner la integral a cada lado.** \(\displaystyle\int \frac{dy}{y} = \int x\,dx\).
-paso: **Integrar el lado izquierdo.** Por la regla de \(1/y\): \(\displaystyle\int \frac{dy}{y} = \ln\lvert y\rvert + C_1\).
-paso: **Integrar el lado derecho.** Por la regla de la potencia con \(n = 1\): \(\displaystyle\int x\,dx = \frac{x^2}{2} + C_2\).
-paso: **Juntar las constantes.** \(\ln\lvert y\rvert + C_1 = \dfrac{x^2}{2} + C_2\). Se pasa \(C_1\) a la derecha y se llama \(C = C_2 - C_1\): \(\ln\lvert y\rvert = \dfrac{x^2}{2} + C\). Por eso basta escribir una sola constante.
-paso: **Deshacer el logaritmo.** Se eleva \(e\) a cada lado: \(e^{\ln\lvert y\rvert} = e^{x^2/2 + C}\), es decir, \(\lvert y\rvert = e^{x^2/2 + C}\).
-paso: **Separar el exponente.** Por \(e^{a+b} = e^{a}e^{b}\): \(\lvert y\rvert = e^{C}\,e^{x^2/2}\).
-paso: **Quitar el valor absoluto.** \(y = \pm\,e^{C}\,e^{x^2/2}\). El número \(\pm e^{C}\) es una constante cualquiera distinta de cero; se llama \(A\): \(y = A\,e^{x^2/2}\).
-paso: **Revisar el caso \(y = 0\).** \(y = 0\) cumple la ecuación (\(0 = x\cdot 0\)) y corresponde a \(A = 0\). Así que la solución general es \(y = A\,e^{x^2/2}\) con \(A\) cualquier número.
-paso: **Comprobar derivando.** Por la regla de la cadena, \(y' = A\,e^{x^2/2}\cdot x = x\,\big(A\,e^{x^2/2}\big) = x\,y\). ✓
+paso: **Integrar el lado izquierdo** con la regla R1: \(\displaystyle\int \frac{dy}{y} = \ln\lvert y\rvert + C_1\).
+paso: **Integrar el lado derecho** con la regla R2 (\(n = 1\)): \(\displaystyle\int x\,dx = \frac{x^{2}}{2} + C_2\).
+paso: **Escribir la igualdad.** \(\ln\lvert y\rvert + C_1 = \dfrac{x^2}{2} + C_2\).
+paso: **Pasar \(C_1\) a la derecha.** Se resta \(C_1\) a los dos lados: \(\ln\lvert y\rvert = \dfrac{x^2}{2} + C_2 - C_1\).
+paso: **Juntar las constantes.** \(C_2 - C_1\) es una sola constante cualquiera; se llama \(C\): \(\ln\lvert y\rvert = \dfrac{x^2}{2} + C\). Por esto, desde ahora se escribe una sola constante.
+paso: **Elevar \(e\) a cada lado.** \(e^{\ln\lvert y\rvert} = e^{\frac{x^2}{2} + C}\).
+paso: **Simplificar la izquierda** con la regla R7 (\(e^{\ln u} = u\)): \(\lvert y\rvert = e^{\frac{x^2}{2} + C}\).
+paso: **Separar el exponente** con la regla R9 (\(e^{a+b} = e^{a}e^{b}\)): \(\lvert y\rvert = e^{C}\,e^{x^2/2}\).
+paso: **Quitar el valor absoluto** con la regla R12: \(y = \pm\,e^{C}\,e^{x^2/2}\).
+paso: **Renombrar la constante.** \(\pm e^{C}\) es un número fijo distinto de cero; se llama \(A\): \(y = A\,e^{x^2/2}\).
+paso: **Revisar el caso \(y = 0\).** Si \(y = 0\): el lado izquierdo es \(y' = 0\) y el derecho es \(x\cdot 0 = 0\). Cumple. Y \(y = 0\) es \(y = A\,e^{x^2/2}\) con \(A = 0\).
+paso: **Solución general.** \(y = A\,e^{x^2/2}\), con \(A\) cualquier número.
+paso: **Comprobar: derivar.** La derivada de \(e^{x^2/2}\) es \(e^{x^2/2}\) por la derivada del exponente (regla de la cadena), y la derivada de \(\frac{x^2}{2}\) es \(x\). Entonces \(y' = A\,e^{x^2/2}\cdot x\).
+paso: **Comprobar: comparar.** \(A\,e^{x^2/2}\cdot x = x\cdot\big(A\,e^{x^2/2}\big) = x\,y\). Es igual al lado derecho de la ecuación. ✓
 ```
 
-### Tema 3: Subir de nivel · Intermedio · 40 min
+### Tema 3: Subir de nivel · Intermedio · 45 min
 
-Cada nivel agrega **una sola** cosa nueva. Los pasos repetidos del tema anterior se escriben igual, completos.
+Cada nivel agrega **una sola** cosa nueva (marcada con «Lo nuevo»). Los pasos que se repiten se escriben completos.
 
 ```pasos
 titulo: Nivel 1 · \(y' = 2y\) — la constante dentro del exponencial
-paso: **Reconocer.** \(y' = 2\cdot y\): \(g(x) = 2\) y \(h(y) = y\).
-paso: **Separar.** Se multiplica por \(dx\) y se divide entre \(y\): \(\dfrac{dy}{y} = 2\,dx\).
-paso: **Integrar la izquierda.** \(\displaystyle\int \frac{dy}{y} = \ln\lvert y\rvert\).
-paso: **Integrar la derecha.** \(\displaystyle\int 2\,dx = 2x\).
-paso: **Una constante.** \(\ln\lvert y\rvert = 2x + C\).
-paso: **Deshacer el logaritmo.** \(\lvert y\rvert = e^{2x + C}\).
-paso: **Lo nuevo: separar el exponente.** \(e^{2x + C} = e^{C}\,e^{2x}\), así que \(\lvert y\rvert = e^{C}\,e^{2x}\).
-paso: **Quitar el valor absoluto y renombrar.** \(y = \pm e^{C}e^{2x}\); con \(A = \pm e^{C}\) (y \(A = 0\) para \(y = 0\)): \(y = A\,e^{2x}\).
-paso: **Comprobar.** \(y' = 2A\,e^{2x} = 2y\). ✓
+paso: **Reconocer.** \(y' = 2\cdot y\): \(g(x) = 2\) y \(h(y) = y\). Es separable.
+paso: **Cambiar \(y'\) por \(\dfrac{dy}{dx}\).** \(\dfrac{dy}{dx} = 2y\).
+paso: **Pasar \(dx\) a la derecha.** Se multiplica por \(dx\): \(dy = 2y\,dx\).
+paso: **Pasar \(y\) a la izquierda.** Se divide entre \(y\) (supone \(y \ne 0\)): \(\dfrac{dy}{y} = 2\,dx\).
+paso: **Poner la integral a cada lado.** \(\displaystyle\int \frac{dy}{y} = \int 2\,dx\).
+paso: **Integrar la izquierda** con R1: \(\ln\lvert y\rvert\).
+paso: **Integrar la derecha** con R3: \(2x\).
+paso: **Escribir la igualdad con una constante.** \(\ln\lvert y\rvert = 2x + C\).
+paso: **Elevar \(e\) a cada lado.** \(e^{\ln\lvert y\rvert} = e^{2x + C}\).
+paso: **Simplificar la izquierda** con R7: \(\lvert y\rvert = e^{2x + C}\).
+paso: **Lo nuevo: separar el exponente** con R9: \(e^{2x + C} = e^{C}\,e^{2x}\). Queda \(\lvert y\rvert = e^{C}\,e^{2x}\). La constante sale del exponente y pasa a multiplicar.
+paso: **Quitar el valor absoluto** con R12: \(y = \pm e^{C}\,e^{2x}\).
+paso: **Renombrar.** \(A = \pm e^{C}\). Con \(A = 0\) se incluye \(y = 0\), que también cumple (\(0 = 2\cdot 0\)): \(y = A\,e^{2x}\).
+paso: **Comprobar.** Derivar: \(y' = A\,e^{2x}\cdot 2 = 2\,\big(A\,e^{2x}\big) = 2y\). ✓
 ```
 
 ```pasos
 titulo: Nivel 2 · \(y' = \dfrac{x}{y}\) — la solución puede quedar implícita
-paso: **Reconocer.** \(\dfrac{x}{y} = x\cdot\dfrac{1}{y}\): \(g(x) = x\) y \(h(y) = \dfrac{1}{y}\).
-paso: **Separar.** Se multiplica por \(dx\) y por \(y\): \(y\,dy = x\,dx\).
-paso: **Integrar la izquierda.** Potencia con \(n = 1\): \(\displaystyle\int y\,dy = \frac{y^2}{2}\).
-paso: **Integrar la derecha.** \(\displaystyle\int x\,dx = \frac{x^2}{2}\).
-paso: **Una constante.** \(\dfrac{y^2}{2} = \dfrac{x^2}{2} + C\).
-paso: **Quitar fracciones.** Se multiplica todo por 2: \(y^2 = x^2 + 2C\). Como \(2C\) también es una constante cualquiera, se llama \(K\): \(y^2 = x^2 + K\).
-paso: **Lo nuevo:** no hace falta despejar \(y\). La relación \(y^2 = x^2 + K\) ya es la solución; se llama **solución implícita**.
-paso: **Comprobar derivando implícitamente.** \(2y\,y' = 2x\), así que \(y' = \dfrac{x}{y}\). ✓
+paso: **Reconocer.** \(\dfrac{x}{y} = x\cdot\dfrac{1}{y}\): \(g(x) = x\) y \(h(y) = \dfrac{1}{y}\). Es separable.
+paso: **Cambiar \(y'\) por \(\dfrac{dy}{dx}\).** \(\dfrac{dy}{dx} = \dfrac{x}{y}\).
+paso: **Pasar \(dx\) a la derecha.** \(dy = \dfrac{x}{y}\,dx\).
+paso: **Pasar \(y\) a la izquierda.** Se multiplican los dos lados por \(y\): \(y\,dy = x\,dx\).
+paso: **Poner la integral a cada lado.** \(\displaystyle\int y\,dy = \int x\,dx\).
+paso: **Integrar la izquierda** con R2 (\(n = 1\)): \(\dfrac{y^2}{2}\).
+paso: **Integrar la derecha** con R2 (\(n = 1\)): \(\dfrac{x^2}{2}\).
+paso: **Escribir la igualdad con una constante.** \(\dfrac{y^2}{2} = \dfrac{x^2}{2} + C\).
+paso: **Quitar los denominadores.** Se multiplican los dos lados por 2: \(y^2 = x^2 + 2C\).
+paso: **Renombrar.** \(2C\) es otra constante cualquiera; se llama \(K\): \(y^2 = x^2 + K\).
+paso: **Lo nuevo: no hace falta despejar \(y\).** La relación \(y^2 = x^2 + K\) ya es la solución. Se llama **solución implícita** porque \(y\) no quedó sola.
+paso: **Comprobar: derivar el lado izquierdo.** \(y\) depende de \(x\), así que la derivada de \(y^2\) es \(2y\) por la derivada de \(y\) (regla de la cadena): \(2y\,y'\).
+paso: **Comprobar: derivar el lado derecho.** La derivada de \(x^2 + K\) es \(2x\) (la constante \(K\) da cero).
+paso: **Comprobar: igualar y despejar.** \(2y\,y' = 2x\). Se divide entre \(2y\): \(y' = \dfrac{x}{y}\). Es la ecuación original. ✓
 ```
 
 ```pasos
 titulo: Nivel 3 · \(y' = y^2\) — una solución que se pierde al dividir
-paso: **Reconocer.** \(g(x) = 1\) y \(h(y) = y^2\).
-paso: **Separar.** Se multiplica por \(dx\) y se divide entre \(y^2\): \(\dfrac{dy}{y^2} = dx\). **Para dividir se supuso \(y \ne 0\).**
-paso: **Escribir como potencia.** \(\dfrac{1}{y^2} = y^{-2}\).
-paso: **Integrar la izquierda.** Potencia con \(n = -2\): \(\displaystyle\int y^{-2}\,dy = \frac{y^{-1}}{-1} = -\frac{1}{y}\).
-paso: **Integrar la derecha.** \(\displaystyle\int dx = x\).
-paso: **Una constante.** \(-\dfrac{1}{y} = x + C\).
-paso: **Despejar \(y\).** Se multiplica por \(-1\): \(\dfrac{1}{y} = -x - C\). Se invierten los dos lados: \(y = \dfrac{1}{-x - C} = \dfrac{-1}{x + C}\).
-paso: **Lo nuevo: revisar lo que se dividió.** \(y = 0\) cumple \(y' = y^2\) (\(0 = 0^2\)), pero ningún valor de \(C\) hace \(\dfrac{-1}{x + C} = 0\). Es una solución que se pierde al dividir. Zill la llama *pérdida de una solución* ([PDF 63](libro:zill-edo#63)).
+paso: **Reconocer.** \(y' = 1\cdot y^2\): \(g(x) = 1\) y \(h(y) = y^2\). Es separable.
+paso: **Cambiar \(y'\) por \(\dfrac{dy}{dx}\) y pasar \(dx\).** \(dy = y^2\,dx\).
+paso: **Pasar \(y^2\) a la izquierda.** Se divide entre \(y^2\): \(\dfrac{dy}{y^2} = dx\). **Esto supone \(y \ne 0\).**
+paso: **Escribir como potencia.** \(\dfrac{1}{y^2} = y^{-2}\), así que \(\displaystyle\int y^{-2}\,dy = \int dx\).
+paso: **Integrar la izquierda** con R2 (\(n = -2\)): \(\dfrac{y^{-2+1}}{-2+1} = \dfrac{y^{-1}}{-1}\).
+paso: **Simplificar.** \(\dfrac{y^{-1}}{-1} = -y^{-1} = -\dfrac{1}{y}\).
+paso: **Integrar la derecha** con R3 (\(k = 1\)): \(x\).
+paso: **Escribir la igualdad con una constante.** \(-\dfrac{1}{y} = x + C\).
+paso: **Cambiar el signo.** Se multiplican los dos lados por \(-1\): \(\dfrac{1}{y} = -x - C\).
+paso: **Invertir los dos lados.** Si \(\frac{1}{y} = w\), entonces \(y = \frac{1}{w}\): \(y = \dfrac{1}{-x - C}\).
+paso: **Sacar el signo del denominador.** \(-x - C = -(x + C)\), así que \(y = \dfrac{1}{-(x + C)} = \dfrac{-1}{x + C}\).
+paso: **Lo nuevo: revisar lo que se dividió.** Con \(y = 0\): \(y' = 0\) y \(y^2 = 0\). Cumple la ecuación.
+paso: **¿Sale de la fórmula?** \(\dfrac{-1}{x + C}\) nunca vale cero, porque el numerador es \(-1\). Ningún \(C\) da \(y = 0\): esa solución se perdió al dividir. Zill la llama *pérdida de una solución* ([PDF 63](libro:zill-edo#63)).
 paso: **Respuesta completa.** \(y = \dfrac{-1}{x + C}\), y además \(y = 0\).
 ```
 
 ```pasos
 titulo: Nivel 4 · \(y' = y\cos x\) con \(y(0) = 2\) — usar la condición inicial
-paso: **Reconocer.** \(g(x) = \cos x\) y \(h(y) = y\).
-paso: **Separar.** \(\dfrac{dy}{y} = \cos x\,dx\).
-paso: **Integrar la izquierda.** \(\ln\lvert y\rvert\).
-paso: **Integrar la derecha.** \(\displaystyle\int \cos x\,dx = \sin x\).
-paso: **Una constante.** \(\ln\lvert y\rvert = \sin x + C\).
-paso: **Deshacer el logaritmo y renombrar.** \(\lvert y\rvert = e^{C}e^{\sin x}\), así que \(y = A\,e^{\sin x}\).
-paso: **Lo nuevo: usar \(y(0) = 2\).** Se reemplaza \(x = 0\) y \(y = 2\): \(2 = A\,e^{\sin 0}\).
-paso: **Calcular.** \(\sin 0 = 0\) y \(e^{0} = 1\), así que \(2 = A\cdot 1\) y \(A = 2\).
+paso: **Reconocer.** \(g(x) = \cos x\) y \(h(y) = y\). Es separable.
+paso: **Separar.** Se multiplica por \(dx\) y se divide entre \(y\): \(\dfrac{dy}{y} = \cos x\,dx\).
+paso: **Poner la integral a cada lado.** \(\displaystyle\int \frac{dy}{y} = \int \cos x\,dx\).
+paso: **Integrar la izquierda** con R1: \(\ln\lvert y\rvert\).
+paso: **Integrar la derecha** con R4: \(\sin x\).
+paso: **Escribir la igualdad con una constante.** \(\ln\lvert y\rvert = \sin x + C\).
+paso: **Elevar \(e\) a cada lado.** \(e^{\ln\lvert y\rvert} = e^{\sin x + C}\).
+paso: **Simplificar la izquierda** con R7: \(\lvert y\rvert = e^{\sin x + C}\).
+paso: **Separar el exponente** con R9: \(\lvert y\rvert = e^{C}\,e^{\sin x}\).
+paso: **Quitar el valor absoluto** con R12: \(y = \pm e^{C}\,e^{\sin x}\).
+paso: **Renombrar.** \(A = \pm e^{C}\): \(y = A\,e^{\sin x}\).
+paso: **Lo nuevo: usar \(y(0) = 2\).** «\(y(0) = 2\)» significa: cuando \(x = 0\), \(y = 2\). Se reemplazan: \(2 = A\,e^{\sin 0}\).
+paso: **Calcular \(\sin 0\).** \(\sin 0 = 0\), así que \(2 = A\,e^{0}\).
+paso: **Calcular \(e^{0}\).** \(e^{0} = 1\), así que \(2 = A\cdot 1 = A\).
 paso: **Respuesta.** \(y = 2\,e^{\sin x}\). Zill resuelve un problema con valor inicial en el Ejemplo 4 ([PDF 63](libro:zill-edo#63)).
-paso: **Comprobar.** \(y(0) = 2e^{0} = 2\) ✓ y \(y' = 2e^{\sin x}\cos x = y\cos x\) ✓.
+paso: **Comprobar la condición.** \(y(0) = 2\,e^{\sin 0} = 2\,e^{0} = 2\). ✓
+paso: **Comprobar la ecuación.** \(y' = 2\,e^{\sin x}\cdot\cos x = \big(2\,e^{\sin x}\big)\cos x = y\cos x\). ✓
 ```
 
 ```pasos
 titulo: Nivel 5 · Ecuación logística \(P' = rP\left(1 - \dfrac{P}{K}\right)\) — un modelo real
-paso: **Qué modela.** Una población \(P(t)\) que crece y se frena al acercarse a la capacidad \(K\) del medio (Zill 3.2, [PDF 110](libro:zill-edo#110)). \(r\) es la tasa de crecimiento.
-paso: **Reconocer.** \(g(t) = r\) y \(h(P) = P\left(1 - \dfrac{P}{K}\right)\): es separable.
-paso: **Separar.** \(\dfrac{dP}{P\left(1 - \frac{P}{K}\right)} = r\,dt\).
-paso: **Simplificar el denominador.** \(P\left(1 - \dfrac{P}{K}\right) = \dfrac{P(K - P)}{K}\), así que el lado izquierdo es \(\dfrac{K\,dP}{P(K - P)}\).
-paso: **Lo nuevo: fracciones parciales.** \(\dfrac{K}{P(K - P)} = \dfrac{1}{P} + \dfrac{1}{K - P}\). Se comprueba sumando: \(\dfrac{(K - P) + P}{P(K - P)} = \dfrac{K}{P(K - P)}\). ✓
-paso: **Integrar la izquierda.** \(\displaystyle\int \frac{dP}{P} + \int \frac{dP}{K - P} = \ln P - \ln(K - P)\) (para \(0 < P < K\)).
-paso: **Integrar la derecha.** \(\displaystyle\int r\,dt = rt\).
-paso: **Una constante y unir logaritmos.** \(\ln\dfrac{P}{K - P} = rt + C\).
-paso: **Deshacer el logaritmo.** \(\dfrac{P}{K - P} = B\,e^{rt}\), con \(B = e^{C}\).
-paso: **Despejar \(P\).** \(P = B e^{rt}(K - P)\), así que \(P + B e^{rt}P = BKe^{rt}\), y \(P = \dfrac{BKe^{rt}}{1 + Be^{rt}}\).
-paso: **Dividir arriba y abajo entre \(Be^{rt}\).** \(P = \dfrac{K}{1 + \frac{1}{B}e^{-rt}}\). Con \(A = \frac{1}{B}\): \(P(t) = \dfrac{K}{1 + A\,e^{-rt}}\).
-paso: **Usar \(P(0) = P_0\).** \(P_0 = \dfrac{K}{1 + A}\), así que \(A = \dfrac{K - P_0}{P_0}\).
-paso: **Ejemplo.** \(K = 100\), \(r = 0{,}5\), \(P(0) = 10\): \(A = \dfrac{100 - 10}{10} = 9\) y \(P(t) = \dfrac{100}{1 + 9e^{-0{,}5t}}\).
+paso: **Qué modela.** Una población \(P(t)\) que crece y se frena al acercarse a la capacidad \(K\) del medio (Zill 3.2, [PDF 110](libro:zill-edo#110)). \(r\) es la tasa de crecimiento. Aquí la variable es \(t\) (tiempo), no \(x\).
+paso: **Reconocer.** \(g(t) = r\) y \(h(P) = P\left(1 - \dfrac{P}{K}\right)\). Es separable.
+paso: **Separar.** Se multiplica por \(dt\) y se divide entre \(h(P)\): \(\dfrac{dP}{P\left(1 - \frac{P}{K}\right)} = r\,dt\).
+paso: **Simplificar \(1 - \frac{P}{K}\).** Con denominador común: \(1 - \dfrac{P}{K} = \dfrac{K}{K} - \dfrac{P}{K} = \dfrac{K - P}{K}\).
+paso: **Reescribir el denominador.** \(P\left(1 - \frac{P}{K}\right) = P\cdot\dfrac{K - P}{K} = \dfrac{P(K - P)}{K}\).
+paso: **Reescribir la fracción.** Dividir entre \(\dfrac{P(K - P)}{K}\) es multiplicar por \(\dfrac{K}{P(K - P)}\): \(\dfrac{K\,dP}{P(K - P)} = r\,dt\).
+paso: **Lo nuevo: fracciones parciales.** Se separa en dos fracciones simples: \(\dfrac{K}{P(K - P)} = \dfrac{1}{P} + \dfrac{1}{K - P}\).
+paso: **Comprobar las fracciones parciales.** Se suman con denominador común: \(\dfrac{1}{P} + \dfrac{1}{K - P} = \dfrac{(K - P) + P}{P(K - P)} = \dfrac{K}{P(K - P)}\). ✓
+paso: **Poner la integral a cada lado.** \(\displaystyle\int \frac{dP}{P} + \int \frac{dP}{K - P} = \int r\,dt\).
+paso: **Primera integral** con R1: \(\displaystyle\int \frac{dP}{P} = \ln P\) (aquí \(P > 0\)).
+paso: **Segunda integral.** Con \(u = K - P\), \(du = -dP\): \(\displaystyle\int \frac{dP}{K - P} = -\int \frac{du}{u} = -\ln(K - P)\) (aquí \(P < K\)).
+paso: **Integral de la derecha** con R3: \(rt\).
+paso: **Escribir la igualdad con una constante.** \(\ln P - \ln(K - P) = rt + C\).
+paso: **Unir los logaritmos** con R10: \(\ln\dfrac{P}{K - P} = rt + C\).
+paso: **Elevar \(e\) a cada lado.** \(e^{\ln\frac{P}{K - P}} = e^{rt + C}\).
+paso: **Simplificar la izquierda** con R7: \(\dfrac{P}{K - P} = e^{rt + C}\).
+paso: **Separar el exponente** con R9: \(\dfrac{P}{K - P} = e^{C}\,e^{rt}\).
+paso: **Renombrar.** \(B = e^{C}\): \(\dfrac{P}{K - P} = B\,e^{rt}\).
+paso: **Quitar el denominador.** Se multiplican los dos lados por \(K - P\): \(P = B\,e^{rt}(K - P)\).
+paso: **Distribuir.** \(P = BK\,e^{rt} - B\,e^{rt}P\).
+paso: **Juntar los términos con \(P\).** Se suma \(B\,e^{rt}P\) a los dos lados: \(P + B\,e^{rt}P = BK\,e^{rt}\).
+paso: **Sacar \(P\) como factor común.** \(P\,(1 + B\,e^{rt}) = BK\,e^{rt}\).
+paso: **Despejar \(P\).** Se divide entre \(1 + B\,e^{rt}\): \(P = \dfrac{BK\,e^{rt}}{1 + B\,e^{rt}}\).
+paso: **Dividir arriba y abajo entre \(B\,e^{rt}\).** Arriba queda \(K\); abajo, \(\dfrac{1}{B\,e^{rt}} + 1 = \dfrac{1}{B}e^{-rt} + 1\). Así: \(P = \dfrac{K}{1 + \frac{1}{B}e^{-rt}}\).
+paso: **Renombrar.** \(A = \dfrac{1}{B}\): \(P(t) = \dfrac{K}{1 + A\,e^{-rt}}\).
+paso: **Usar \(P(0) = P_0\).** Con \(t = 0\): \(e^{0} = 1\), así que \(P_0 = \dfrac{K}{1 + A}\).
+paso: **Despejar \(A\).** Se multiplica por \(1 + A\): \(P_0(1 + A) = K\). Se divide entre \(P_0\): \(1 + A = \dfrac{K}{P_0}\). Se resta 1: \(A = \dfrac{K}{P_0} - 1 = \dfrac{K - P_0}{P_0}\).
+paso: **Ejemplo.** \(K = 100\), \(r = 0{,}5\), \(P(0) = 10\): \(A = \dfrac{100 - 10}{10} = 9\), y \(P(t) = \dfrac{100}{1 + 9e^{-0{,}5t}}\).
 ```
 
-### Tema 4: Tu práctica · Intermedio · 40 min
+### Tema 4: Tu práctica · Intermedio · 45 min
 
 Escribe funciones así: `2e^(3x)`, `sqrt(x^3 + 4)`, `ln(e^x + 1)`, `tan(sin(x))`. Si te rindes, la solución aparece paso por paso.
 
@@ -182,9 +236,18 @@ pregunta: Resuelve \(y' = 3y\) con \(y(0) = 2\).
 expresion: 2e^(3x)
 pista: Igual que el nivel 1, con 3 en lugar de 2. Al final usa \(y(0) = 2\).
 paso: Separar: \(\dfrac{dy}{y} = 3\,dx\).
-paso: Integrar los dos lados: \(\ln\lvert y\rvert = 3x + C\).
-paso: Deshacer el logaritmo: \(\lvert y\rvert = e^{C}e^{3x}\), así que \(y = A\,e^{3x}\).
-paso: Usar \(y(0) = 2\): \(2 = A\,e^{0} = A\).
+paso: Poner la integral a cada lado: \(\displaystyle\int \frac{dy}{y} = \int 3\,dx\).
+paso: Integrar la izquierda con R1: \(\ln\lvert y\rvert\).
+paso: Integrar la derecha con R3: \(3x\).
+paso: Igualdad con una constante: \(\ln\lvert y\rvert = 3x + C\).
+paso: Elevar \(e\) a cada lado: \(e^{\ln\lvert y\rvert} = e^{3x + C}\).
+paso: Simplificar la izquierda con R7: \(\lvert y\rvert = e^{3x + C}\).
+paso: Separar el exponente con R9: \(\lvert y\rvert = e^{C}\,e^{3x}\).
+paso: Quitar el valor absoluto con R12: \(y = \pm e^{C}\,e^{3x}\).
+paso: Renombrar \(A = \pm e^{C}\): \(y = A\,e^{3x}\).
+paso: Usar \(y(0) = 2\) (cuando \(x = 0\), \(y = 2\)): \(2 = A\,e^{3\cdot 0}\).
+paso: Calcular el exponente: \(3\cdot 0 = 0\), así que \(2 = A\,e^{0}\).
+paso: Calcular \(e^{0} = 1\): \(2 = A\).
 paso: Respuesta: \(y = 2e^{3x}\).
 ```
 
@@ -196,11 +259,17 @@ pregunta: Resuelve \(y' = -2xy\) con \(y(0) = 1\).
 expresion: e^(-x^2)
 pista: Separa: \(\dfrac{dy}{y} = -2x\,dx\).
 paso: Separar: \(\dfrac{dy}{y} = -2x\,dx\).
-paso: Integrar la izquierda: \(\ln\lvert y\rvert\).
-paso: Integrar la derecha: \(\displaystyle\int -2x\,dx = -x^2\).
-paso: Una constante: \(\ln\lvert y\rvert = -x^2 + C\).
-paso: Deshacer el logaritmo: \(y = A\,e^{-x^2}\).
-paso: Usar \(y(0) = 1\): \(1 = A\,e^{0} = A\).
+paso: Poner la integral a cada lado: \(\displaystyle\int \frac{dy}{y} = \int -2x\,dx\).
+paso: Integrar la izquierda con R1: \(\ln\lvert y\rvert\).
+paso: Integrar la derecha con R2 (\(n = 1\)): \(-2\cdot\dfrac{x^2}{2} = -x^2\).
+paso: Igualdad con una constante: \(\ln\lvert y\rvert = -x^2 + C\).
+paso: Elevar \(e\) a cada lado: \(e^{\ln\lvert y\rvert} = e^{-x^2 + C}\).
+paso: Simplificar la izquierda con R7: \(\lvert y\rvert = e^{-x^2 + C}\).
+paso: Separar el exponente con R9: \(\lvert y\rvert = e^{C}\,e^{-x^2}\).
+paso: Quitar el valor absoluto con R12: \(y = \pm e^{C}\,e^{-x^2}\).
+paso: Renombrar \(A = \pm e^{C}\): \(y = A\,e^{-x^2}\).
+paso: Usar \(y(0) = 1\): \(1 = A\,e^{-0^2}\).
+paso: Calcular: \(-0^2 = 0\) y \(e^{0} = 1\), así que \(1 = A\).
 paso: Respuesta: \(y = e^{-x^2}\).
 ```
 
@@ -211,10 +280,17 @@ nivel: 2
 pregunta: Resuelve \(y' = \dfrac{y}{x}\) con \(y(1) = 3\) (para \(x > 0\)).
 expresion: 3x
 pista: Separa: \(\dfrac{dy}{y} = \dfrac{dx}{x}\).
-paso: Separar: \(\dfrac{dy}{y} = \dfrac{dx}{x}\).
-paso: Integrar los dos lados: \(\ln\lvert y\rvert = \ln x + C\).
-paso: Deshacer el logaritmo: \(\lvert y\rvert = e^{\ln x + C} = e^{C}\,e^{\ln x} = e^{C}\,x\).
-paso: Renombrar: \(y = A\,x\).
+paso: Separar: se multiplica por \(dx\) y se divide entre \(y\): \(\dfrac{dy}{y} = \dfrac{dx}{x}\).
+paso: Poner la integral a cada lado: \(\displaystyle\int \frac{dy}{y} = \int \frac{dx}{x}\).
+paso: Integrar la izquierda con R1: \(\ln\lvert y\rvert\).
+paso: Integrar la derecha con R1: \(\ln x\) (como \(x > 0\), no hace falta el valor absoluto).
+paso: Igualdad con una constante: \(\ln\lvert y\rvert = \ln x + C\).
+paso: Elevar \(e\) a cada lado: \(e^{\ln\lvert y\rvert} = e^{\ln x + C}\).
+paso: Simplificar la izquierda con R7: \(\lvert y\rvert = e^{\ln x + C}\).
+paso: Separar el exponente con R9: \(\lvert y\rvert = e^{C}\,e^{\ln x}\).
+paso: Simplificar \(e^{\ln x}\) con R7: \(e^{\ln x} = x\), así que \(\lvert y\rvert = e^{C}\,x\).
+paso: Quitar el valor absoluto con R12: \(y = \pm e^{C}\,x\).
+paso: Renombrar \(A = \pm e^{C}\): \(y = A\,x\).
 paso: Usar \(y(1) = 3\): \(3 = A\cdot 1\), así que \(A = 3\).
 paso: Respuesta: \(y = 3x\).
 ```
@@ -226,13 +302,17 @@ nivel: 3
 pregunta: Resuelve \(y' = \dfrac{x^2}{y}\) con \(y(0) = 2\). Escribe \(y\) despejada.
 expresion: sqrt(2x^3/3 + 4)
 pista: Separa: \(y\,dy = x^2\,dx\). Como \(y(0) = 2\) es positivo, al final toma la raíz positiva.
-paso: Separar: \(y\,dy = x^2\,dx\).
-paso: Integrar la izquierda: \(\dfrac{y^2}{2}\).
-paso: Integrar la derecha: \(\dfrac{x^3}{3}\).
-paso: Una constante: \(\dfrac{y^2}{2} = \dfrac{x^3}{3} + C\).
-paso: Usar \(y(0) = 2\): \(\dfrac{4}{2} = 0 + C\), así que \(C = 2\).
-paso: Multiplicar por 2: \(y^2 = \dfrac{2x^3}{3} + 4\).
-paso: Sacar raíz. Como \(y(0) = 2 > 0\), se toma la positiva: \(y = \sqrt{\dfrac{2x^3}{3} + 4}\).
+paso: Separar: se multiplica por \(dx\) y por \(y\): \(y\,dy = x^2\,dx\).
+paso: Poner la integral a cada lado: \(\displaystyle\int y\,dy = \int x^2\,dx\).
+paso: Integrar la izquierda con R2 (\(n = 1\)): \(\dfrac{y^2}{2}\).
+paso: Integrar la derecha con R2 (\(n = 2\)): \(\dfrac{x^3}{3}\).
+paso: Igualdad con una constante: \(\dfrac{y^2}{2} = \dfrac{x^3}{3} + C\).
+paso: Usar \(y(0) = 2\), es decir \(x = 0\), \(y = 2\): \(\dfrac{2^2}{2} = \dfrac{0^3}{3} + C\).
+paso: Calcular: \(\dfrac{4}{2} = 0 + C\), así que \(C = 2\).
+paso: Reemplazar \(C\): \(\dfrac{y^2}{2} = \dfrac{x^3}{3} + 2\).
+paso: Multiplicar los dos lados por 2: \(y^2 = \dfrac{2x^3}{3} + 4\).
+paso: Sacar raíz cuadrada a los dos lados: \(y = \pm\sqrt{\dfrac{2x^3}{3} + 4}\).
+paso: Elegir el signo: en \(x = 0\) debe dar \(y = 2\), que es positivo. Con \(+\): \(\sqrt{4} = 2\). ✓ Entonces \(y = \sqrt{\dfrac{2x^3}{3} + 4}\).
 ```
 
 ```practica
@@ -241,13 +321,18 @@ tipo: escalon
 nivel: 3
 pregunta: Resuelve \(y' = e^{x - y}\) con \(y(0) = \ln 2\).
 expresion: ln(e^x + 1)
-pista: \(e^{x - y} = e^{x}\,e^{-y}\).
-paso: Escribir el exponente como producto: \(e^{x - y} = e^{x}\,e^{-y}\).
-paso: Separar: se multiplica por \(dx\) y por \(e^{y}\): \(e^{y}\,dy = e^{x}\,dx\).
-paso: Integrar los dos lados: \(e^{y} = e^{x} + C\).
-paso: Usar \(y(0) = \ln 2\): \(e^{\ln 2} = e^{0} + C\), es decir, \(2 = 1 + C\), así que \(C = 1\).
-paso: Queda \(e^{y} = e^{x} + 1\).
-paso: Aplicar \(\ln\) a los dos lados: \(y = \ln(e^{x} + 1)\).
+pista: Primero escribe \(e^{x - y}\) como producto con R9.
+paso: Escribir el exponente como suma: \(x - y = x + (-y)\).
+paso: Separar el exponente con R9: \(e^{x - y} = e^{x}\,e^{-y}\). Ahora la ecuación es \(\dfrac{dy}{dx} = e^{x}\,e^{-y}\): separable.
+paso: Pasar \(dx\) a la derecha: \(dy = e^{x}\,e^{-y}\,dx\).
+paso: Pasar \(e^{-y}\) a la izquierda: dividir entre \(e^{-y}\) es multiplicar por \(e^{y}\) (porque \(e^{-y}\,e^{y} = e^{0} = 1\)): \(e^{y}\,dy = e^{x}\,dx\).
+paso: Poner la integral a cada lado: \(\displaystyle\int e^{y}\,dy = \int e^{x}\,dx\).
+paso: Integrar los dos lados con R5: \(e^{y} = e^{x} + C\).
+paso: Usar \(y(0) = \ln 2\): \(e^{\ln 2} = e^{0} + C\).
+paso: Simplificar: \(e^{\ln 2} = 2\) por R7, y \(e^{0} = 1\). Queda \(2 = 1 + C\), así que \(C = 1\).
+paso: Reemplazar \(C\): \(e^{y} = e^{x} + 1\).
+paso: Aplicar \(\ln\) a los dos lados: \(\ln(e^{y}) = \ln(e^{x} + 1)\).
+paso: Simplificar la izquierda con R8 (\(\ln e^{u} = u\)): \(y = \ln(e^{x} + 1)\).
 ```
 
 ```practica
@@ -259,10 +344,11 @@ expresion: 1/(1 - x)
 intervalo: -2..0.8
 pista: Del nivel 3: \(y = \dfrac{-1}{x + C}\).
 paso: Del nivel 3, la solución general es \(y = \dfrac{-1}{x + C}\).
-paso: Usar \(y(0) = 1\): \(1 = \dfrac{-1}{0 + C} = -\dfrac{1}{C}\).
-paso: Despejar: \(C = -1\).
-paso: Reemplazar: \(y = \dfrac{-1}{x - 1} = \dfrac{1}{1 - x}\).
-paso: Ojo: en \(x = 1\) el denominador es cero. La solución vale para \(x < 1\).
+paso: Usar \(y(0) = 1\): \(1 = \dfrac{-1}{0 + C} = \dfrac{-1}{C}\).
+paso: Multiplicar los dos lados por \(C\): \(C = -1\).
+paso: Reemplazar \(C\): \(y = \dfrac{-1}{x + (-1)} = \dfrac{-1}{x - 1}\).
+paso: Multiplicar arriba y abajo por \(-1\) (no cambia el valor): \(y = \dfrac{1}{-x + 1} = \dfrac{1}{1 - x}\).
+paso: Ojo: en \(x = 1\) el denominador vale cero. La solución vale para \(x < 1\).
 ```
 
 ```practica
@@ -271,13 +357,18 @@ tipo: escalon
 nivel: 4
 pregunta: Resuelve \(y' = (1 + y^2)\cos x\) con \(y(0) = 0\).
 expresion: tan(sin(x))
-pista: \(\displaystyle\int \frac{dy}{1 + y^2} = \arctan y\).
-paso: Separar: \(\dfrac{dy}{1 + y^2} = \cos x\,dx\).
-paso: Integrar la izquierda: \(\arctan y\).
-paso: Integrar la derecha: \(\sin x\).
-paso: Una constante: \(\arctan y = \sin x + C\).
-paso: Usar \(y(0) = 0\): \(\arctan 0 = \sin 0 + C\), es decir, \(0 = 0 + C\), así que \(C = 0\).
-paso: Aplicar \(\tan\) a los dos lados: \(y = \tan(\sin x)\).
+pista: Separa y usa la regla R6 a la izquierda.
+paso: Reconocer: \(g(x) = \cos x\) y \(h(y) = 1 + y^2\).
+paso: Separar: se multiplica por \(dx\) y se divide entre \(1 + y^2\): \(\dfrac{dy}{1 + y^2} = \cos x\,dx\).
+paso: Poner la integral a cada lado: \(\displaystyle\int \frac{dy}{1 + y^2} = \int \cos x\,dx\).
+paso: Integrar la izquierda con R6: \(\arctan y\).
+paso: Integrar la derecha con R4: \(\sin x\).
+paso: Igualdad con una constante: \(\arctan y = \sin x + C\).
+paso: Usar \(y(0) = 0\): \(\arctan 0 = \sin 0 + C\).
+paso: Calcular: \(\arctan 0 = 0\) y \(\sin 0 = 0\), así que \(0 = 0 + C\) y \(C = 0\).
+paso: Queda \(\arctan y = \sin x\).
+paso: Aplicar \(\tan\) a los dos lados: \(\tan(\arctan y) = \tan(\sin x)\).
+paso: Simplificar la izquierda con R11: \(y = \tan(\sin x)\).
 ```
 
 ```practica
@@ -288,12 +379,14 @@ pregunta: Una población sigue \(P' = 0{,}2\,P\left(1 - \frac{P}{500}\right)\) c
 respuesta: 225.4
 tolerancia: 1%
 pista: Usa \(P(t) = \dfrac{K}{1 + Ae^{-rt}}\) del nivel 5.
-paso: Identificar: \(K = 500\), \(r = 0{,}2\), \(P_0 = 50\).
-paso: Calcular \(A = \dfrac{K - P_0}{P_0} = \dfrac{500 - 50}{50} = 9\).
+paso: Comparar con \(P' = rP\left(1 - \frac{P}{K}\right)\): \(r = 0{,}2\) y \(K = 500\). El dato inicial es \(P_0 = 50\).
+paso: Calcular \(A = \dfrac{K - P_0}{P_0} = \dfrac{500 - 50}{50} = \dfrac{450}{50} = 9\).
 paso: Escribir la solución: \(P(t) = \dfrac{500}{1 + 9e^{-0{,}2t}}\).
-paso: Evaluar en \(t = 10\): el exponente es \(-0{,}2\cdot 10 = -2\), y \(e^{-2} \approx 0{,}1353\).
-paso: \(9\cdot 0{,}1353 \approx 1{,}218\), así que el denominador es \(2{,}218\).
-paso: \(P(10) = \dfrac{500}{2{,}218} \approx 225{,}4\), unos 225 individuos.
+paso: Reemplazar \(t = 10\): el exponente es \(-0{,}2\cdot 10 = -2\), así que \(P(10) = \dfrac{500}{1 + 9e^{-2}}\).
+paso: Con calculadora: \(e^{-2} \approx 0{,}1353\).
+paso: Multiplicar: \(9\cdot 0{,}1353 \approx 1{,}218\).
+paso: Sumar: \(1 + 1{,}218 = 2{,}218\).
+paso: Dividir: \(\dfrac{500}{2{,}218} \approx 225{,}4\). Unos 225 individuos.
 ```
 
 ### Tema 5: ¿Qué método es? · Intermedio · 10 min
@@ -309,7 +402,7 @@ opciones:
 - Ninguno de los dos
 pista: ¿Aparece \(y\) a la derecha?
 paso: A la derecha solo hay \(x\): no aparece \(y\).
-paso: Entonces basta integrar: \(y = \displaystyle\int \cos x\,dx = \sin x + C\). Es integración directa.
+paso: Entonces basta integrar con R4: \(y = \displaystyle\int \cos x\,dx = \sin x + C\). Es integración directa.
 ```
 
 ```practica
@@ -322,9 +415,14 @@ opciones:
 - [x] Variables separables
 - Ninguno de los dos
 pista: ¿Es un producto de «solo \(x\)» por «solo \(y\)»?
-paso: El lado derecho es \(\sin x\) por \(y\): \(g(x) = \sin x\), \(h(y) = y\). Es separable.
-paso: Separar e integrar: \(\ln\lvert y\rvert = -\cos x + C\).
-paso: Deshacer el logaritmo: \(y = A\,e^{-\cos x}\).
+paso: A la derecha aparece \(y\): no es integración directa.
+paso: El lado derecho es \(\sin x\) por \(y\): \(g(x) = \sin x\) y \(h(y) = y\). Es separable.
+paso: Separar: \(\dfrac{dy}{y} = \sin x\,dx\).
+paso: Integrar la izquierda con R1 (\(\ln\lvert y\rvert\)) y la derecha con R4 (\(-\cos x\)): \(\ln\lvert y\rvert = -\cos x + C\).
+paso: Elevar \(e\) a cada lado: \(e^{\ln\lvert y\rvert} = e^{-\cos x + C}\).
+paso: Simplificar la izquierda con R7: \(\lvert y\rvert = e^{-\cos x + C}\).
+paso: Separar el exponente con R9: \(\lvert y\rvert = e^{C}\,e^{-\cos x}\).
+paso: Quitar el valor absoluto (R12) y renombrar \(A = \pm e^{C}\): \(y = A\,e^{-\cos x}\).
 ```
 
 ```practica
@@ -338,7 +436,7 @@ opciones:
 - [x] Ninguno de los dos
 pista: Una suma de \(x\) y \(y\), ¿se puede escribir como producto?
 paso: Aparece \(y\) a la derecha, así que no es integración directa.
-paso: \(x + y\) es una suma; no se puede escribir como \(g(x)\cdot h(y)\), así que no es separable.
+paso: \(x + y\) es una suma. No se puede escribir como \(g(x)\cdot h(y)\), así que no es separable.
 paso: Es una ecuación **lineal** de primer orden; se resuelve en el capítulo 5.
 ```
 
