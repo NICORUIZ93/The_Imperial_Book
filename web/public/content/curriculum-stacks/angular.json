@@ -746,48 +746,70 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "TestBed y componentes standalone",
+     "title": "Antes necesitas",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-testbed-y-componentes-standalone"
+      "fragment": "tema-1-antes-necesitas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Angular Testing Library",
+     "title": "Explicación",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-angular-testing-library"
+      "fragment": "tema-2-explicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Mockear HttpClient y el builder predeterminado basado en Vitest",
+     "title": "Subir de nivel",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-mockear-httpclient-y-el-builder-predeterminado-basado-en-vitest"
+      "fragment": "tema-3-subir-de-nivel"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Angular Material y CDK: componentes accesibles probados con harnesses",
+     "title": "Tu práctica",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 4,
-      "fragment": "tema-4-angular-material-y-cdk-componentes-accesibles-probados-con-harnesses"
+      "fragment": "tema-4-tu-practica"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "¿Qué método es?",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 5,
+      "fragment": "tema-5-que-metodo-es"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "De la documentación",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 6,
+      "fragment": "tema-6-de-la-documentacion"
      },
      "sources": [],
      "courseSources": []

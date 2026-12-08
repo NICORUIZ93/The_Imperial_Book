@@ -44,4 +44,7 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-rx-map': 'Angular: pipe y map, transformar cada valor',
   'ng-rx-debounce': 'Angular: debounceTime, esperar a que dejen de escribir',
   'ng-rx-inicial': 'Angular: el error de no dar initialValue',
+  'ng-estado': 'Angular: el estado en un servicio, solo él lo cambia',
+  'ng-estado-guardar': 'Angular: que el carrito sobreviva a recargar la página',
+  'ng-estado-solo-lectura': 'Angular: el error de cambiar el estado desde afuera',
 };

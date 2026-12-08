@@ -348,20 +348,28 @@
     ],
     "10": [
       {
-        "title": "TestBed y componentes standalone",
-        "fragment": "tema-1-testbed-y-componentes-standalone"
+        "title": "Antes necesitas",
+        "fragment": "tema-1-antes-necesitas"
       },
       {
-        "title": "Angular Testing Library",
-        "fragment": "tema-2-angular-testing-library"
+        "title": "Explicación",
+        "fragment": "tema-2-explicacion"
       },
       {
-        "title": "Mockear HttpClient y el builder predeterminado basado en Vitest",
-        "fragment": "tema-3-mockear-httpclient-y-el-builder-predeterminado-basado-en-vitest"
+        "title": "Subir de nivel",
+        "fragment": "tema-3-subir-de-nivel"
       },
       {
-        "title": "Angular Material y CDK: componentes accesibles probados con harnesses",
-        "fragment": "tema-4-angular-material-y-cdk-componentes-accesibles-probados-con-harnesses"
+        "title": "Tu práctica",
+        "fragment": "tema-4-tu-practica"
+      },
+      {
+        "title": "¿Qué método es?",
+        "fragment": "tema-5-que-metodo-es"
+      },
+      {
+        "title": "De la documentación",
+        "fragment": "tema-6-de-la-documentacion"
       }
     ],
     "11": [

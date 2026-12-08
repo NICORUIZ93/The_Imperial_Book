@@ -14,6 +14,7 @@ import { NG_INJECT_MAL, NG_SERVICIO, NG_SERVICIO_MAS, NG_SERVICIO_METODO } from 
 import { NG_PARAMETRO, NG_RUTAS, NG_RUTA_404 } from './codigo-vivo/angular-cap7';
 import { NG_HTTP, NG_HTTP_404, NG_HTTP_ESTADOS, NG_HTTP_SIGNAL } from './codigo-vivo/angular-cap8';
 import { NG_RX, NG_RX_DEBOUNCE, NG_RX_INICIAL, NG_RX_MAP } from './codigo-vivo/angular-cap9';
+import { NG_ESTADO, NG_ESTADO_GUARDAR, NG_ESTADO_SOLO_LECTURA } from './codigo-vivo/angular-cap10';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -67,4 +68,7 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-rx-map': { title: ANIMATION_TITLES['ng-rx-map'], component: CodigoVivoComponent, inputs: { config: NG_RX_MAP } },
   'ng-rx-debounce': { title: ANIMATION_TITLES['ng-rx-debounce'], component: CodigoVivoComponent, inputs: { config: NG_RX_DEBOUNCE } },
   'ng-rx-inicial': { title: ANIMATION_TITLES['ng-rx-inicial'], component: CodigoVivoComponent, inputs: { config: NG_RX_INICIAL } },
+  'ng-estado': { title: ANIMATION_TITLES['ng-estado'], component: CodigoVivoComponent, inputs: { config: NG_ESTADO } },
+  'ng-estado-guardar': { title: ANIMATION_TITLES['ng-estado-guardar'], component: CodigoVivoComponent, inputs: { config: NG_ESTADO_GUARDAR } },
+  'ng-estado-solo-lectura': { title: ANIMATION_TITLES['ng-estado-solo-lectura'], component: CodigoVivoComponent, inputs: { config: NG_ESTADO_SOLO_LECTURA } },
 };

@@ -32,7 +32,7 @@ export type LiveControl =
   | {
     kind: 'boton'; text: string;
     /** sumar/restar mueven el contador `paso` unidades; alternar lo cambia entre 0 y 1. */
-    op: 'sumar' | 'restar' | 'reiniciar' | 'alternar' | 'poner';
+    op: 'sumar' | 'restar' | 'reiniciar' | 'alternar' | 'poner' | 'nada';
     /** Para `poner`: el valor que toma el contador. */
     valor?: number;
     paso?: number; min?: number; max?: number;
@@ -173,6 +173,7 @@ export function applyControl(n: number, c: Extract<LiveControl, { kind: 'boton' 
     case 'restar': return Math.max(n - paso, min);
     case 'alternar': return n ? 0 : 1;
     case 'poner': return c.valor ?? 0;
+    case 'nada': return n;
     default: return 0;
   }
 }
