@@ -1,0 +1,68 @@
+<section class="sf-stage" [attr.aria-label]="config().title">
+  <header class="sf-head">
+    <p class="sf-kicker">Campo de direcciones</p>
+    <h3 class="sf-title">{{ config().equation }}</h3>
+    <p class="sf-hint">Toca un punto (o muévete con las flechas y pulsa Enter): se dibuja la solución que pasa por él.</p>
+  </header>
+
+  <div class="sf-plot" tabindex="0" role="group" (keydown)="onKey($event)"
+       [attr.aria-label]="'Plano de ' + config().equation + '. Cursor en ' + cursorText() + ', pendiente ' + cursorSlope() + '. Flechas para mover, Enter para dibujar la solución.'">
+    <svg #plot viewBox="0 0 320 320" (click)="pick($event)" aria-hidden="true">
+      <g class="sf-axes">
+        <line [attr.x1]="box.left" [attr.x2]="box.right" [attr.y1]="axes().y0" [attr.y2]="axes().y0" />
+        <line [attr.y1]="box.top" [attr.y2]="box.bottom" [attr.x1]="axes().x0" [attr.x2]="axes().x0" />
+        @for (t of ticks().xs; track t.v) {
+          <text [attr.x]="t.p" [attr.y]="axes().y0 + 12" text-anchor="middle">{{ t.v }}</text>
+        }
+        @for (t of ticks().ys; track t.v) {
+          <text [attr.x]="axes().x0 - 5" [attr.y]="t.p + 3" text-anchor="end">{{ t.v }}</text>
+        }
+        <text [attr.x]="box.right" [attr.y]="axes().y0 - 5" text-anchor="end" class="axis-name">x</text>
+        <text [attr.x]="axes().x0 + 5" [attr.y]="box.top + 9" class="axis-name">y</text>
+      </g>
+
+      <g class="sf-field">
+        @for (s of segments(); track $index) {
+          <line [attr.x1]="s.x1" [attr.y1]="s.y1" [attr.x2]="s.x2" [attr.y2]="s.y2" />
+        }
+      </g>
+
+      @if (showConstant()) {
+        @for (y of constantLines(); track $index) {
+          <line class="sf-constant" [attr.x1]="box.left" [attr.x2]="box.right" [attr.y1]="y" [attr.y2]="y" />
+        }
+      }
+
+      @for (curve of curves(); track curve.id) {
+        <g class="sf-curve" [style.--c]="curve.color">
+          @for (d of curve.paths; track $index) {
+            <path [attr.d]="d" pathLength="1" />
+          }
+        </g>
+      }
+
+      <g class="sf-cursor" [attr.transform]="'translate(' + cursorPoint().x + ',' + cursorPoint().y + ')'">
+        <circle r="5" />
+        <line x1="-9" x2="9" y1="0" y2="0" />
+        <line x1="0" x2="0" y1="-9" y2="9" />
+      </g>
+    </svg>
+  </div>
+
+  <dl class="sf-readouts">
+    <div><dt>Punto</dt><dd>{{ cursorText() }}</dd></div>
+    <div><dt>Pendiente ahí</dt><dd>{{ cursorSlope() }}</dd></div>
+    <div class="wide"><dt>Última solución</dt><dd>{{ lastCurve()?.text ?? 'Toca un punto para dibujarla' }}</dd></div>
+  </dl>
+  <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+
+  <div class="sf-controls" role="group" aria-label="Controles del campo de direcciones">
+    <button type="button" class="btn-main" (click)="draw()">Dibujar en el cursor</button>
+    <button type="button" (click)="examples()">Ver ejemplos</button>
+    <button type="button" (click)="clear()">Limpiar</button>
+    <button type="button" (click)="toggleConstant()" [attr.aria-pressed]="showConstant()">
+      {{ showConstant() ? 'Ocultar' : 'Mostrar' }} y = 0
+    </button>
+  </div>
+</section>
+<p class="sf-note">{{ config().source }} La línea punteada es la solución y = 0, que la fórmula solo da con A = 0.</p>

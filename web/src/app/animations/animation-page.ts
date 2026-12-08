@@ -15,7 +15,7 @@ import { ANIMATIONS } from './animations';
       <a routerLink="/" class="back">← Catálogo</a>
       @if (entry(); as e) {
         <h1 class="sr-only">{{ e.title }}</h1>
-        <ng-container *ngComponentOutlet="e.component" />
+        <ng-container *ngComponentOutlet="e.component; inputs: e.inputs ?? {}" />
       } @else {
         <h1>Esta animación no existe</h1>
         <p>Revisa la dirección.</p>

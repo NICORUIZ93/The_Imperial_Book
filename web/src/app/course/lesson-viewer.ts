@@ -2293,6 +2293,7 @@ export class LessonViewerComponent implements OnDestroy {
       const host = document.createElement('div');
       slot.replaceChildren(host);
       const ref = createComponent(entry.component, { environmentInjector: this.environmentInjector, hostElement: host });
+      for (const [key, value] of Object.entries(entry.inputs ?? {})) ref.setInput(key, value);
       this.appRef.attachView(ref.hostView);
       this.mountedAnimations.push(ref);
     });

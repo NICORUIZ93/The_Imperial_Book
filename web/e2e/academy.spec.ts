@@ -730,3 +730,15 @@ test('animación RC: una lección la inserta con un bloque ```animacion', async 
   await stage.getByRole('button', { name: /Cambiar a descarga/ }).click();
   await expect(stage.locator('.rc-readouts .status dd')).toHaveText('DESCARGANDO');
 });
+
+test('campo de direcciones: tocar un punto dibuja la solución que pasa por él', async ({ page }) => {
+  await page.goto('/curso/ecuaciones-diferenciales/2');
+  const stage = page.locator('.lesson-markdown .sf-stage');
+  await expect(stage).toHaveCount(1);
+  await expect(stage.locator('.sf-field line')).toHaveCount(169);
+  await stage.locator('.sf-plot').scrollIntoViewIfNeeded();
+  const box = await stage.locator('.sf-plot svg').boundingBox();
+  await page.mouse.click(box!.x + box!.width * 0.75, box!.y + box!.height * 0.3);
+  await expect(stage.locator('.sf-curve')).toHaveCount(1);
+  await expect(stage.locator('.sf-readouts .wide dd')).toContainText('y = A·e^(x²/2), con A =');
+});

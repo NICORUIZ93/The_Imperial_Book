@@ -113,6 +113,12 @@ paso: **Comprobar: derivar.** La derivada de \(e^{x^2/2}\) es \(e^{x^2/2}\) por 
 paso: **Comprobar: comparar.** \(A\,e^{x^2/2}\cdot x = x\cdot\big(A\,e^{x^2/2}\big) = x\,y\). Es igual al lado derecho de la ecuación. ✓
 ```
 
+**Verlo en el campo de direcciones** (Zill 2.1, [PDF 51–52](libro:zill-edo#51)). En cada punto \((x, y)\) se dibuja una rayita con la pendiente que dice la ecuación, \(x\,y\). Una solución es una curva que en cada punto sigue esa rayita. Toca un punto y mira la solución \(y = A\,e^{x^2/2}\) que pasa por él: cada punto elige su \(A\).
+
+```animacion
+campo-xy
+```
+
 ### Tema 3: Subir de nivel · Intermedio · 45 min
 
 Cada nivel agrega **una sola** cosa nueva (marcada con «Lo nuevo»). Los pasos que se repiten se escriben completos.
