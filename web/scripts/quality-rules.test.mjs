@@ -25,11 +25,17 @@ test('detecta temas fuera de orden', () => {
   assert.ok(revisarCapitulo(md).some(p => p.startsWith('los temas deben ser')));
 });
 
+test('en programación vale «De la documentación» con enlace oficial', () => {
+  const md = piloto.replace('### Tema 6: Del libro', '### Tema 6: De la documentación')
+    .replace(/(### Tema 6:[\s\S]*)$/, m => m.replace(/\]\(libro:[^)]*\)/g, '](https://angular.dev/)'));
+  assert.deepEqual(revisarCapitulo(md), []);
+});
+
 test('detecta la explicación sin fuente ni video', () => {
   const md = piloto.replace(/(### Tema 2:[\s\S]*?)(### Tema 3:)/, (_, explicacion, siguiente) =>
     explicacion.replace(/\]\(libro:[^)]*\)/g, '](#)').replace(/^```video[\s\S]*?^```\n/gm, '') + siguiente);
   const problemas = revisarCapitulo(md);
-  assert.ok(problemas.includes('«Explicación» no cita el libro con un enlace libro:<id>#<página>'));
+  assert.ok(problemas.includes('«Explicación» no cita su fuente (enlace libro:<id>#<página> o página oficial https)'));
   assert.ok(problemas.includes('«Explicación» no tiene video'));
 });
 

@@ -1698,3 +1698,4 @@
 .reading-options .reading-toolbar { margin-top: 10px; }
 .lesson-markdown ::ng-deep h2.heading-silent { display: none; }
 .lesson-markdown ::ng-deep h4.book-subsection::before { content: none; }
+.lesson-markdown ::ng-deep .practica-controls input.practica-input--code { font-family: $mono; font-size: 16px; }

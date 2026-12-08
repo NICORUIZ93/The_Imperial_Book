@@ -1,4 +1,4 @@
-import { checkNumericAnswer, parseNumber, parsePracticeBlock, renderPracticeHtml } from './practice-quiz';
+import { checkNumericAnswer, checkTextAnswer, parseNumber, parsePracticeBlock, renderPracticeHtml } from './practice-quiz';
 
 describe('practice-quiz', () => {
   const numeric = parsePracticeBlock(`id: ohm-1
@@ -51,6 +51,21 @@ solucion: 10/2000 = 5 mA.`)!;
     const whole = parsePracticeBlock('id: f2\npregunta: ¿?\nrespuesta: 2\nforma: fraccion')!;
     expect(checkNumericAnswer('2', whole)).toBe('correct');
     expect(checkNumericAnswer('4/2', whole)).toBe('simplify');
+  });
+
+  it('califica comandos: cualquiera de las opciones, sin importar espacios ni mayúsculas', () => {
+    const cmd = parsePracticeBlock('id: c1\npregunta: ¿?\ntexto: npm start\ntexto: ng serve')!;
+    expect(cmd.texts).toEqual(['npm start', 'ng serve']);
+    expect(checkTextAnswer('  ng   serve ', cmd.texts!)).toBe('correct');
+    expect(checkTextAnswer('NPM START', cmd.texts!)).toBe('correct');
+    expect(checkTextAnswer('`ng serve`', cmd.texts!)).toBe('correct');
+    expect(checkTextAnswer('ng build', cmd.texts!)).toBe('wrong');
+    expect(checkTextAnswer('   ', cmd.texts!)).toBe('invalid');
+    const pipe = parsePracticeBlock('id: c2\npregunta: ¿?\ntexto: {{ fecha | date }}')!;
+    expect(checkTextAnswer('{{fecha|date}}', pipe.texts!)).toBe('correct');
+    expect(checkTextAnswer('{{ fecha | time }}', pipe.texts!)).toBe('wrong');
+    expect(checkTextAnswer('ngserve', ['ng serve'])).toBe('wrong');
+    expect(checkTextAnswer('{{ fecha  |  date }}', pipe.texts!)).toBe('correct');
   });
 
   it('lee opción múltiple y exige una correcta', () => {

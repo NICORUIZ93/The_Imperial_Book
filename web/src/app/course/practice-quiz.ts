@@ -41,6 +41,16 @@ import { checkExpressionAnswer, cleanAnswer, compileExpression } from './math-ex
  *   constante: si        (opcional: acepta + C, para antiderivadas)
  *   ```
  *
+ * o con un comando o línea de código (una línea `texto:` por cada respuesta válida;
+ * no importan los espacios repetidos ni las mayúsculas):
+ *
+ *   ```practica
+ *   id: cli-1
+ *   pregunta: ¿Qué comando arranca el servidor de desarrollo?
+ *   texto: npm start
+ *   texto: ng serve
+ *   ```
+ *
  * o con respuesta en fracción («-3/4»); con `forma: fraccion` se exige la
  * fracción simplificada (no se acepta 0,75 ni 6/8):
  *
@@ -68,6 +78,8 @@ export interface PracticeSpec {
   upToConstant?: boolean;
   answer?: number;
   unit?: string;
+  /** Respuestas de texto válidas (comandos o código), ya normalizadas. */
+  texts?: string[];
   /** Exige escribir la respuesta como fracción simplificada (o entero). */
   fraction?: boolean;
   tolerance: number;
@@ -87,6 +99,7 @@ export function parsePracticeBlock(text: string): PracticeSpec | null {
   const fields: Record<string, string> = {};
   const options: { text: string; correct: boolean }[] = [];
   const steps: string[] = [];
+  const texts: string[] = [];
   let current = '';
   for (const raw of lines) {
     const line = raw.trimEnd();
@@ -100,6 +113,7 @@ export function parsePracticeBlock(text: string): PracticeSpec | null {
     if (field) {
       current = field[1].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
       if (current === 'paso') steps.push(field[2].trim());
+      else if (current === 'texto') texts.push(field[2].trim());
       else fields[current] = field[2].trim();
     } else if (current === 'paso' && steps.length) {
       steps[steps.length - 1] = `${steps[steps.length - 1]} ${line.trim()}`;
@@ -124,6 +138,9 @@ export function parsePracticeBlock(text: string): PracticeSpec | null {
   if (options.length) {
     if (!options.some(o => o.correct)) return null;
     spec.options = options;
+  } else if (texts.length) {
+    spec.texts = texts.map(normalizeText).filter(Boolean);
+    if (!spec.texts.length) return null;
   } else if (fields['expresion']) {
     spec.expression = fields['expresion'];
     spec.variable = (fields['variable'] || 'x').trim();
@@ -183,6 +200,20 @@ function unitFactor(unit: string): { base: string; factor: number } | null {
   return null;
 }
 
+/** Quita comillas invertidas, espacios sobrantes y mayúsculas para comparar comandos y código. */
+export function normalizeText(raw: string): string {
+  return raw.trim().replace(/^`+|`+$/g, '').replace(/\s+/g, ' ').replace(/\s*;\s*$/, '')
+    // Los espacios junto a signos no cambian el código: «{{ x }}» = «{{x}}», «<a />» = «<a/>».
+    .replace(/\s*([{}()[\]<>|=;,:'"\/])\s*/g, '$1')
+    .toLowerCase();
+}
+
+export function checkTextAnswer(input: string, texts: string[]): PracticeVerdict {
+  const given = normalizeText(input);
+  if (!given) return 'invalid';
+  return texts.includes(given) ? 'correct' : 'wrong';
+}
+
 export type PracticeVerdict = 'correct' | 'wrong' | 'unit' | 'invalid' | 'simplify' | 'fraction';
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
@@ -231,7 +262,7 @@ export function renderPracticeHtml(spec: PracticeSpec, inline: (md: string) => s
   const meta = escapeHtml(JSON.stringify({
     id: spec.id, answer: spec.answer, unit: spec.unit, tolerance: spec.tolerance,
     expression: spec.expression, variable: spec.variable, range: spec.range, upToConstant: spec.upToConstant,
-    kind: spec.kind, level: spec.level, fraction: spec.fraction,
+    kind: spec.kind, level: spec.level, fraction: spec.fraction, texts: spec.texts,
   }));
   const label = spec.kind === 'gancho' ? 'Para arrancar: este sale seguro'
     : spec.kind === 'mezcla' ? '¿Qué método es? Reconoce y resuelve'
@@ -275,7 +306,7 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
     card.dataset['ready'] = '1';
     let meta: {
       id: string; answer?: number; unit?: string; tolerance: number;
-      expression?: string; variable?: string; range?: [number, number]; upToConstant?: boolean; fraction?: boolean;
+      expression?: string; variable?: string; range?: [number, number]; upToConstant?: boolean; fraction?: boolean; texts?: string[];
     };
     try { meta = JSON.parse(card.querySelector('.practica-meta')?.textContent ?? '{}'); } catch { return; }
     const id = `practica-${meta.id || index + 1}`;
@@ -341,7 +372,9 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
       input.inputMode = 'text';
       input.autocomplete = 'off';
       input.spellcheck = false;
-      input.placeholder = meta.expression
+      if (meta.texts) input.classList.add('practica-input--code');
+      input.placeholder = meta.texts ? 'Escribe el comando o el código'
+        : meta.expression
         ? `Función de ${meta.variable ?? 'x'}, ej.: ${meta.variable ?? 'x'}^2 + 1`
         : meta.fraction ? 'Fracción simplificada, ej.: -3/4'
         : meta.unit ? `Respuesta en ${meta.unit}` : 'Tu respuesta';
@@ -352,7 +385,8 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
       check.textContent = 'Comprobar';
       const run = () => {
         if (!input.value.trim() || card.classList.contains('is-correct')) return;
-        const verdict: PracticeVerdict = meta.expression
+        const verdict: PracticeVerdict = meta.texts ? checkTextAnswer(input.value, meta.texts)
+          : meta.expression
           ? checkExpressionAnswer(input.value, meta.expression, {
             variable: meta.variable, from: meta.range?.[0], to: meta.range?.[1], upToConstant: meta.upToConstant,
           })
@@ -368,7 +402,7 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
       controls.append(input, unit, check);
       if (done) {
         input.disabled = true; check.disabled = true;
-        input.value = meta.expression ?? `${String(meta.answer).replace('.', ',')}`;
+        input.value = meta.texts?.[0] ?? meta.expression ?? `${String(meta.answer).replace('.', ',')}`;
       }
     }
 

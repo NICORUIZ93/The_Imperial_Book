@@ -3,6 +3,10 @@
 // capítulos viejos se irán convirtiendo y entonces quedarán cubiertos.
 
 export const PARTES = ['Antes necesitas', 'Explicación', 'Subir de nivel', 'Tu práctica', '¿Qué método es?', 'Del libro'];
+/** En los cursos de programación la fuente es la documentación oficial, no un libro. */
+const ULTIMA_PARTE = ['Del libro', 'De la documentación'];
+/** Una fuente es un libro de la biblioteca (libro:<id>#<página>) o una página oficial (https). */
+const FUENTE = /\]\((?:libro:|https:\/\/)/;
 
 /** Máximo de palabras de un párrafo de texto corrido: más que eso es texto inflado. */
 export const MAX_PALABRAS_PARRAFO = 90;
@@ -43,14 +47,18 @@ export function revisarCapitulo(md) {
   const problemas = [];
   const lista = temas(md);
   const nombres = lista.map(t => t.nombre);
-  if (nombres.join('|') !== PARTES.join('|')) {
-    problemas.push(`los temas deben ser, en orden: ${PARTES.join(', ')} (hay: ${nombres.join(', ')})`);
+  const ordenOk = nombres.length === PARTES.length
+    && nombres.slice(0, -1).join('|') === PARTES.slice(0, -1).join('|')
+    && ULTIMA_PARTE.includes(nombres.at(-1));
+  if (!ordenOk) {
+    problemas.push(`los temas deben ser, en orden: ${PARTES.slice(0, -1).join(', ')}, ${ULTIMA_PARTE.join(' o ')} (hay: ${nombres.join(', ')})`);
   }
   const tema = nombre => lista.find(t => t.nombre === nombre)?.cuerpo ?? '';
+  const ultima = lista.at(-1)?.cuerpo ?? '';
 
   const explicacion = tema('Explicación');
   if (!bloques(explicacion, 'video').length) problemas.push('«Explicación» no tiene video');
-  if (!/\]\(libro:/.test(explicacion)) problemas.push('«Explicación» no cita el libro con un enlace libro:<id>#<página>');
+  if (!FUENTE.test(explicacion)) problemas.push('«Explicación» no cita su fuente (enlace libro:<id>#<página> o página oficial https)');
   if (!bloques(explicacion, 'pasos').length) problemas.push('«Explicación» no tiene un ejemplo en bloque ```pasos');
 
   const niveles = bloques(tema('Subir de nivel'), 'pasos').length;
@@ -60,7 +68,7 @@ export function revisarCapitulo(md) {
   const mezclas = bloques(tema('¿Qué método es?'), 'practica');
   if (!mezclas.length) problemas.push('«¿Qué método es?» no tiene prácticas');
   if (mezclas.some(b => !/^tipo:\s*mezcla\s*$/m.test(b))) problemas.push('las prácticas de «¿Qué método es?» deben ser tipo: mezcla');
-  if (!/\]\(libro:/.test(tema('Del libro'))) problemas.push('«Del libro» no enlaza problemas del libro');
+  if (!FUENTE.test(ultima)) problemas.push(`«${lista.at(-1)?.nombre ?? 'Del libro'}» no enlaza sus ejercicios (libro o documentación oficial)`);
 
   bloques(md, 'practica').forEach(b => {
     const id = /^id:\s*(\S+)/m.exec(b)?.[1] ?? '(sin id)';
