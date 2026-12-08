@@ -107,7 +107,7 @@ test('ruta: presenta los niveles como orientación, no como certificación', asy
   await page.goto('/curso/java/overview');
 
   await expect(page.locator('.overview-page h1')).toContainText('fundamentos y temas avanzados');
-  await expect(page.locator('.module-section')).toContainText('De cero a máster, un paso a la vez');
+  await expect(page.locator('.module-section h2')).toHaveText('Contenido del curso');
   await expect(
     page.locator('.module-group .group-heading').filter({ hasText: '4 · Diagnóstico y decisión profesional' }),
   ).toHaveCount(1);

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CloudCog, Search, BookOpen, ArrowUpRight, LucideAngularModule, LucideIconData, Moon, Sun } from 'lucide-angular';
+import { CloudCog, Search, BookOpen, ArrowUpRight, LucideAngularModule, LucideIconData, Moon, Play, Sun } from 'lucide-angular';
 import { TRACKS, trackLogo } from '../course-data';
 import { TRACK_GUIDES } from '../track-guides';
 import { CommandPaletteService } from '../command-palette.service';
@@ -9,7 +9,7 @@ import { TRACK_ICONS, TRACK_MARKS } from '../icon-registry';
 import { ProgressService } from '../progress.service';
 import { ThemeService } from '../theme.service';
 import { TopicIndexService } from '../topic-index.service';
-import { ACADEMY_STAGES, LEARNING_ROUTES, TRACK_PREREQUISITES, academyTrackPosition, stageForTrack } from '../learning-paths';
+import { ACADEMY_STAGES, LEARNING_ROUTES, TRACK_PREREQUISITES, academyTrackPosition, stageCover, stageForTrack } from '../learning-paths';
 
 interface TrackCard {
   id: string;
@@ -45,7 +45,8 @@ interface TrackCard {
 })
 export class CourseCatalogComponent {
   readonly brandIcon = CloudCog;
-  readonly icons = { Sun, Moon, Search, BookOpen, ArrowUpRight };
+  readonly icons = { Sun, Moon, Search, BookOpen, ArrowUpRight, Play };
+  readonly stageCount = ACADEMY_STAGES.length;
   readonly palette = inject(CommandPaletteService);
   readonly query = signal('');
   readonly category = signal('all');
@@ -165,7 +166,7 @@ export class CourseCatalogComponent {
     if (!card.prerequisites.length) return 'nada';
     return card.prerequisites
       .map(id => this.cards().find(candidate => candidate.id === id)?.shortName ?? id)
-      .join(' · ');
+      .join(', ');
   }
 
   categoryCount(id: string): number { return this.cards().filter(card => id === 'all' || card.category === id).length; }
@@ -186,6 +187,31 @@ export class CourseCatalogComponent {
     const module = track.modules.find(module => !completed.includes(module.id));
     return module ? [{ trackId: track.id, name: track.shortName, module }] : [];
   }));
+
+  /** Color de portada por etapa: pocos tonos oscuros y apagados, uno por etapa. */
+  coverFor(trackId: string): string {
+    return stageCover(trackId);
+  }
+
+  /** Tarjeta grande de «Continúa aprendiendo» (o «Para empezar» si no hay avance). */
+  readonly resumeCard = computed(() => {
+    const next = this.resumableTracks()[0];
+    if (next) {
+      const card = this.cards().find(candidate => candidate.id === next.trackId);
+      return {
+        label: 'Sigue donde ibas', title: next.module.title, course: card?.name ?? next.name,
+        mark: card?.mark ?? '', percent: card?.percent ?? 0, cover: this.coverFor(next.trackId),
+        cta: 'Continuar', link: ['/curso', next.trackId, next.module.id],
+      };
+    }
+    const first = this.firstCourse();
+    if (!first) return null;
+    return {
+      label: 'Para empezar', title: first.name, course: `${first.moduleCount} capítulos, desde cero`,
+      mark: first.mark, percent: first.percent, cover: this.coverFor(first.id),
+      cta: 'Empezar', link: ['/curso', first.id, first.nextModuleId],
+    };
+  });
 
   private percentFor(trackId: string, totalModules: number): number {
     return this.progressService.percentComplete(trackId, totalModules);

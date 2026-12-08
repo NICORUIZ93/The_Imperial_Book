@@ -2,9 +2,8 @@ import { Injectable, signal } from '@angular/core';
 
 export type Theme = 'light' | 'dark' | 'sepia';
 
-const STORAGE_KEY = 'imperial-book-theme';
-/** Clave anterior: se sigue leyendo para no perder la preferencia guardada. */
-const LEGACY_KEY = 'academia-floci-theme';
+/** Clave nueva desde el rediseño de dic. 2026: las preferencias anteriores eran de otra paleta y se ignoran. */
+const STORAGE_KEY = 'imperial-book-theme-v2';
 
 /**
  * Tema claro/oscuro/sepia compartido por toda la app (catálogo, course-shell,
@@ -22,12 +21,12 @@ export class ThemeService {
 
   private loadInitial(): Theme {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY);
+      const saved = localStorage.getItem(STORAGE_KEY);
       if (saved === 'light' || saved === 'dark' || saved === 'sepia') return saved;
     } catch {
       // localStorage no disponible: se ignora
     }
-    return 'dark';
+    return 'light';
   }
 
   private apply(theme: Theme): void {

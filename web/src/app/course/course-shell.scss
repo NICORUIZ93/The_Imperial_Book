@@ -44,7 +44,7 @@
   text-decoration: none;
   color: $i3;
   background: $bg2;
-  font: 600 12.5px/1 $sans;
+  font: 600 14px/1 $sans;
   transition: color $transition, background $transition, border-color $transition;
 }
 .back-link:hover { color: $p; background: $pl; border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
@@ -67,12 +67,12 @@
 .shell-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; overflow: hidden; }
 .shell-title strong {
   color: $ink;
-  font: 700 15px/1.25 $display;
+  font: 700 16px/1.25 $sans;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.shell-progress-text { color: $p; font: 700 11.5px/1 $mono; flex-shrink: 0; }
+.shell-progress-text { color: $p; font: 600 13px/1 $sans; flex-shrink: 0; }
 .shell-progress {
   height: 5px;
   max-width: 260px;
@@ -101,12 +101,12 @@
   border-radius: 10px;
   color: $i3;
   background: $bg2;
-  font: 500 12.5px $sans;
+  font: 500 14px $sans;
   transition: border-color $transition, color $transition, background $transition;
 }
 .search-trigger:hover { border-color: $bd2; color: $ink; background: $wh; }
 .search-trigger lucide-icon { width: 14px; height: 14px; }
-.search-trigger kbd { color: $mu; font: 500 10.5px $mono; }
+.search-trigger kbd { color: $mu; font: 500 12px $sans; }
 
 .shell-body {
   flex: 1;
@@ -141,7 +141,7 @@
   border-radius: 10px;
   background: $bg2;
   color: $ink;
-  font: 600 12.5px/1.3 $sans;
+  font: 600 14px/1.3 $sans;
   text-decoration: none;
   transition: border-color $transition, color $transition, background $transition;
 }
@@ -154,7 +154,7 @@
   border-radius: 10px;
   background: $bg2;
   color: $i3;
-  font: 400 11.5px/1.5 $sans;
+  font: 400 13px/1.5 $sans;
 }
 .official-source a { color: $p; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
@@ -167,14 +167,14 @@
   border-radius: 10px;
   background: $bg2;
   color: $ink;
-  font: 600 12px/1.3 $sans;
+  font: 600 14px/1.3 $sans;
   text-align: left;
   transition: border-color $transition, color $transition;
 }
 .offline-button:hover:not(:disabled) { border-color: $p; color: $p; }
 .offline-button:disabled { cursor: progress; color: $mu; }
 .offline-button.saved { border-style: dashed; border-color: $g; color: $g; }
-.offline-save p { margin: 6px 2px 0; color: $mu; font: 400 11.5px/1.5 $sans; }
+.offline-save p { margin: 6px 2px 0; color: $mu; font: 400 13px/1.5 $sans; }
 
 .shell-main { flex: 1; min-width: 0; overflow-x: clip; }
 .shell-scrim { display: none; }

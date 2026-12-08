@@ -95,3 +95,10 @@ export const academyTrackPosition = (trackId: string): number => {
 
 export const stageForTrack = (trackId: string): AcademyStage | undefined =>
   ACADEMY_STAGES.find(stage => stage.trackIds.includes(trackId));
+
+/** Color de portada de cada curso: un tono oscuro y apagado por etapa (inicio y página del curso). */
+const STAGE_COVERS = ['#1f3a5f', '#2d4a3e', '#3b3561', '#24434f', '#4a3b2a', '#4a2f3a'];
+export function stageCover(trackId: string): string {
+  const index = ACADEMY_STAGES.findIndex(stage => stage.trackIds.includes(trackId));
+  return STAGE_COVERS[index < 0 ? 0 : index % STAGE_COVERS.length];
+}

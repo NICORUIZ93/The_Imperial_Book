@@ -93,7 +93,8 @@ describe('Sidebar TOC y temario completo', () => {
     const lists = el.querySelectorAll('.module-topic-list');
     expect(lists.length).toBeGreaterThan(0);
     expect(el.textContent).toContain('Filtrado con WHERE');
-    expect(el.querySelector('.methodology-section')).not.toBeNull();
-    expect(el.textContent).toContain('Origen del ejemplo');
+    expect(el.querySelectorAll('.module-row').length).toBeGreaterThan(0);
+    // El siguiente capítulo aparece abierto; los demás se abren con «Ver los N temas».
+    expect(el.querySelectorAll('details.module-topics[open]').length).toBe(1);
   });
 });

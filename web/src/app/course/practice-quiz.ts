@@ -1,3 +1,4 @@
+import { renderStepItem } from './lesson-blocks';
 import { checkExpressionAnswer, cleanAnswer, compileExpression } from './math-expr';
 
 /**
@@ -212,7 +213,7 @@ export function renderPracticeHtml(spec: PracticeSpec, inline: (md: string) => s
     + `<div class="practica-q">${inline(spec.question)}</div>${options}`
     + (spec.hint ? `<div class="practica-hint"><strong>Pista:</strong> ${inline(spec.hint)}</div>` : '')
     + (spec.steps
-      ? `<div class="practica-sol"><strong>Solución paso a paso</strong><div class="pasos-card pasos-card--sol"><ol class="pasos-list">${spec.steps.map(st => `<li class="paso">${inline(st)}</li>`).join('')}</ol></div>${spec.solution ? `<p>${inline(spec.solution)}</p>` : ''}</div>`
+      ? `<div class="practica-sol"><strong>Solución paso a paso</strong><div class="pasos-card pasos-card--sol"><ol class="pasos-list">${spec.steps.map(st => renderStepItem(st, inline)).join('')}</ol></div>${spec.solution ? `<p>${inline(spec.solution)}</p>` : ''}</div>`
       : spec.solution ? `<div class="practica-sol"><strong>Solución:</strong> ${inline(spec.solution)}</div>` : '')
     + `</div>`;
 }

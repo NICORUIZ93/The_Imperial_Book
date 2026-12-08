@@ -7,9 +7,9 @@
   display: block;
   margin: 0 0 8px;
   color: $mu;
-  font: 700 10.5px/1.3 $sans;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 13px/1.3 $sans;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .topic-search input {
   width: 100%;
@@ -19,13 +19,13 @@
   border-radius: 10px;
   background: $bg2;
   color: $ink;
-  font: 400 13px $sans;
+  font: 400 15px $sans;
   outline: none;
   transition: border-color $transition, box-shadow $transition, background $transition;
 }
 .topic-search input:focus { border-color: $p; background: $wh; box-shadow: $glow; }
 .topic-search input::placeholder { color: $mu; }
-.topic-search-empty { margin: 0 6px 14px; color: $mu; font: 400 12.5px/1.5 $sans; }
+.topic-search-empty { margin: 0 6px 14px; color: $mu; font: 400 14px/1.5 $sans; }
 
 .index-toolbar {
   display: flex;
@@ -38,7 +38,7 @@
   border-radius: 8px;
   background: $bg2;
   color: $i3;
-  font: 600 11.5px/1.2 $sans;
+  font: 600 14px/1.2 $sans;
   cursor: pointer;
   transition: border-color $transition, color $transition, background $transition;
 }
@@ -61,7 +61,7 @@
   border-radius: 7px;
   background: transparent;
   color: $i3;
-  font: 600 11.5px/1.2 $sans;
+  font: 600 14px/1.2 $sans;
   transition: all $transition;
 }
 .stack-filter button:hover { color: $ink; }
@@ -72,9 +72,9 @@
   white-space: nowrap;
   padding: 2px 6px;
   border-radius: $rpill;
-  font: 700 9.5px/1.2 $sans;
+  font: 600 12px/1.2 $sans;
   letter-spacing: 0.03em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .stack-mini.spring { background: var(--success-soft); color: $g; }
 .stack-mini.node { background: $pl; color: $p; }
@@ -88,9 +88,9 @@
   border-radius: $rs;
   background: $bg2;
   color: $mu;
-  font: 700 10.5px/1.3 $sans;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 13px/1.3 $sans;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .lesson-index-item {
@@ -103,7 +103,7 @@
   border: 1px solid transparent;
   border-radius: 10px;
   color: $i3;
-  font: 500 13px/1.35 $sans;
+  font: 500 15px/1.4 $sans;
   text-decoration: none;
   transition: background $transition, border-color $transition, color $transition;
 }
@@ -126,12 +126,12 @@
   border-radius: $rpill;
   background: $bg2;
   color: $mu;
-  font: 500 10.5px $mono;
+  font: 500 13px $sans;
   text-align: center;
 }
 .lesson-index-item.active .topic-count { color: $p; background: $wh; }
-.lesson-index-number { flex-shrink: 0; min-width: 20px; color: $mu; font: 500 10.5px $mono; }
-.topic-number { color: $mu; font: 500 10.5px $mono; }
+.lesson-index-number { flex-shrink: 0; min-width: 20px; color: $mu; font: 500 13px $sans; }
+.topic-number { margin-right: 6px; color: $mu; font: 500 13px $sans; }
 
 .module-entry { margin-bottom: 2px; }
 .module-row-head {
@@ -153,7 +153,7 @@
   border-radius: 7px;
   background: transparent;
   color: $mu;
-  font: 700 14px/1 $mono;
+  font: 700 15px/1 $sans;
   cursor: pointer;
   transition: border-color $transition, color $transition, background $transition;
 }
@@ -165,7 +165,7 @@
   border-left: 2px solid $bd;
   border-radius: 0 $rs $rs 0;
   color: $i3;
-  font: 400 12px/1.45 $sans;
+  font: 400 14px/1.45 $sans;
   text-decoration: none;
   transition: border-color $transition, color $transition, background $transition;
 }

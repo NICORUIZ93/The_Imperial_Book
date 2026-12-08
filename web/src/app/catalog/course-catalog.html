@@ -31,39 +31,50 @@
 
   <main id="main-content" class="catalog-main" tabindex="-1">
     <section class="today" aria-labelledby="catalog-title">
-      <h1 id="catalog-title">Tu ruta de estudio</h1>
-      <p class="today-sub">
-        {{ cards().length }} cursos en el orden en que se necesitan, cada uno con su libro.
-        <span class="topic-total">{{ topicIndex.totalTopics() || '—' }}</span> temas.
-      </p>
+      <div class="today-head">
+        <h1 id="catalog-title">Tu ruta de estudio</h1>
+        <p class="today-sub">
+          {{ cards().length }} cursos en el orden en que se necesitan, cada uno con su libro.
+          <span class="topic-total">{{ topicIndex.totalTopics() || '—' }}</span> temas.
+        </p>
+      </div>
 
-      @if (resumableTracks()[0]; as next) {
-        <a class="resume" [routerLink]="['/curso', next.trackId, next.module.id]">
-          <span class="resume-label">Sigue donde ibas</span>
-          <strong>{{ next.name }}: {{ next.module.title }}</strong>
-          <span class="resume-cta">Continuar</span>
-        </a>
-      } @else {
-        @if (firstCourse()) {
-          <a class="resume" [routerLink]="['/curso', firstCourse().id, firstCourse().nextModuleId]">
-            <span class="resume-label">Para empezar</span>
-            <strong>{{ firstCourse().name }}</strong>
-            <span class="resume-cta">Empezar</span>
+      <div class="today-row">
+        @if (resumeCard(); as next) {
+          <a class="resume" [routerLink]="next.link">
+            <span class="resume-cover" [style.--cover]="next.cover" aria-hidden="true">
+              <span class="resume-mark">{{ next.mark }}</span>
+              <span class="resume-play"><lucide-icon [img]="icons.Play" /></span>
+            </span>
+            <span class="resume-body">
+              <span class="resume-label">{{ next.label }}</span>
+              <strong class="resume-title">{{ next.title }}</strong>
+              <span class="resume-course">{{ next.course }}</span>
+              <span class="resume-bar">
+                <span class="bar" aria-hidden="true"><i [style.width.%]="next.percent"></i></span>
+                <span class="resume-percent">{{ next.percent }} %</span>
+              </span>
+              <span class="resume-cta">{{ next.cta }}</span>
+            </span>
           </a>
         }
-      }
 
-      @if (pendingReviews().length) {
-        <div class="review-box">
-          <p class="review-head"><strong>Repaso de hoy: {{ pendingReviews().length }}</strong> {{ pendingReviews().length === 1 ? 'práctica que fallaste' : 'prácticas que fallaste' }} vuelve{{ pendingReviews().length === 1 ? '' : 'n' }} hoy.</p>
-          <ul class="review-list">
-            <li *ngFor="let item of pendingReviews().slice(0, 3)">
-              <a [routerLink]="['/curso', item.trackId, item.moduleId]" [fragment]="item.exerciseId">{{ item.label }}</a>
-              <button type="button" aria-label="Quitar de repaso" (click)="dismissReview(item.trackId, item.moduleId, item.exerciseId)">×</button>
-            </li>
-          </ul>
+        <div class="review-box" [class.is-empty]="!pendingReviews().length">
+          <h2 class="review-head">Repaso de hoy</h2>
+          @if (pendingReviews().length) {
+            <p class="review-text">{{ pendingReviews().length }} {{ pendingReviews().length === 1 ? 'práctica que fallaste vuelve' : 'prácticas que fallaste vuelven' }} hoy.</p>
+            <ul class="review-list">
+              <li *ngFor="let item of pendingReviews().slice(0, 3)">
+                <a [routerLink]="['/curso', item.trackId, item.moduleId]" [fragment]="item.exerciseId">{{ item.label }}</a>
+                <button type="button" aria-label="Quitar de repaso" (click)="dismissReview(item.trackId, item.moduleId, item.exerciseId)">×</button>
+              </li>
+            </ul>
+          } @else {
+            <p class="review-text">No tienes prácticas pendientes. Las que falles volverán aquí para repasarlas.</p>
+          }
+          <a class="review-more" routerLink="/temario">Ver el temario completo</a>
         </div>
-      }
+      </div>
 
       <p *ngIf="topicIndex.loadError()" class="inline-error" role="alert">
         No se pudo cargar el índice de temas: {{ topicIndex.loadError() }}
@@ -81,28 +92,31 @@
         </label>
       </div>
 
-      <section class="stage" *ngFor="let group of trackGroups()" [attr.aria-labelledby]="'stage-' + group.title">
-        <h3 class="group-title" [id]="'stage-' + group.title">
-          <span *ngIf="group.number" class="stage-number">{{ +group.number }}</span>{{ group.title }}
-        </h3>
+      <section class="stage" *ngFor="let group of trackGroups(); let gi = index" [attr.aria-labelledby]="'stage-' + gi">
+        <div class="stage-head">
+          <h3 class="group-title" [id]="'stage-' + gi">{{ group.title }}</h3>
+          <span *ngIf="group.number" class="stage-number">Etapa {{ +group.number }} de {{ stageCount }}</span>
+        </div>
         <p class="stage-desc">{{ group.description }}</p>
         <ol class="trace">
           <li class="card" *ngFor="let card of group.cards" [class.is-started]="card.percent > 0" [class.is-done]="card.percent === 100">
-            <a class="node" [routerLink]="['/curso', card.id, card.nextModuleId]" [attr.aria-label]="(card.percent ? 'Continuar ' : 'Empezar ') + card.name + ', ' + card.percent + ' % completado'">
-              <span class="node-dot" aria-hidden="true"></span>
+            <a class="node" [routerLink]="['/curso', card.id]" [attr.aria-label]="card.name + ', ' + card.percent + ' % completado'">
+              <span class="node-cover" [style.--cover]="coverFor(card.id)" aria-hidden="true">
+                <span class="node-mark">{{ card.mark }}</span>
+                @if (card.percent === 100) { <span class="node-badge">Completado</span> }
+              </span>
               <span class="node-text">
                 <span class="node-name">{{ card.name }}</span>
-                <span class="node-meta">{{ card.moduleCount }} {{ card.moduleCount === 1 ? 'capítulo' : 'capítulos' }} · antes: {{ prerequisiteNames(card) }}</span>
+                <span class="node-meta">{{ card.moduleCount }} {{ card.moduleCount === 1 ? 'capítulo' : 'capítulos' }}. Antes: {{ prerequisiteNames(card) }}</span>
+                <span class="node-foot">
+                  <span class="node-progress bar" aria-hidden="true"><i [style.width.%]="card.percent"></i></span>
+                  <span class="node-percent">{{ card.percent }} %</span>
+                </span>
               </span>
-              <span class="node-progress" role="progressbar" aria-hidden="true"><i [style.width.%]="card.percent"></i></span>
-              <span class="node-percent">{{ card.percent }} %</span>
             </a>
-            <a class="node-map" [routerLink]="['/curso', card.id]" [attr.aria-label]="'Mapa de ' + card.name">Mapa</a>
           </li>
         </ol>
       </section>
-
-      <p class="temario-more"><a routerLink="/temario">Ver el temario completo</a>: todos los temas de todos los cursos.</p>
 
       <div class="no-results" *ngIf="!filteredCards().length">
         <h3>Ningún curso ni tema coincide con «{{ query() }}»</h3>

@@ -2,16 +2,15 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ArrowRight, BookOpen, Check, Clock3, LucideAngularModule, Play, Target } from 'lucide-angular';
+import { Check, LucideAngularModule } from 'lucide-angular';
 import { map } from 'rxjs';
 import { CourseModule, findTrack } from '../course-data';
 import { courseLevelLabel } from '../course-module.model';
 import { TRACK_GUIDES } from '../track-guides';
-import { projectFor } from '../learning-activities';
 import { ProgressService } from '../progress.service';
 import { IndexedTopic, TopicIndexService } from '../topic-index.service';
 import { TopicTitle, plainTitle } from '../topic-title';
-import { TRACK_PREREQUISITES } from '../learning-paths';
+import { TRACK_PREREQUISITES, stageCover } from '../learning-paths';
 
 type ModuleStatus = 'next' | 'in-progress' | 'done' | 'available';
 type StackFilter = 'all' | 'spring' | 'node';
@@ -28,7 +27,7 @@ interface ModuleGroup {
   styleUrl: './track-overview.scss',
 })
 export class TrackOverviewComponent {
-  readonly icons = { ArrowRight, BookOpen, Check, Clock3, Play, Target };
+  readonly icons = { Check };
   readonly levelLabel = courseLevelLabel;
   readonly topicIndex = inject(TopicIndexService);
   readonly progressService = inject(ProgressService);
@@ -40,7 +39,6 @@ export class TrackOverviewComponent {
   );
   readonly track = computed(() => findTrack(this.trackId()));
   readonly guide = computed(() => TRACK_GUIDES[this.trackId()]);
-  readonly project = computed(() => projectFor(this.trackId()));
   readonly prerequisites = computed(() => (TRACK_PREREQUISITES[this.trackId()] ?? [])
     .map(id => findTrack(id))
     .filter((track): track is NonNullable<typeof track> => Boolean(track)));
@@ -70,6 +68,18 @@ export class TrackOverviewComponent {
       .map(level => ({ level, modules: visible.filter(module => module.level === level).sort((a, b) => a.id - b.id) }))
       .filter(group => group.modules.length > 0);
   });
+
+  readonly completedCount = computed(() => {
+    const track = this.track();
+    return track ? track.modules.filter(module => this.progressService.isModuleComplete(track.id, module.id)).length : 0;
+  });
+
+  /** Mismo color de portada que la tarjeta del curso en el inicio. */
+  readonly cover = computed(() => stageCover(this.trackId()));
+
+  prerequisiteNames(): string {
+    return this.prerequisites().map(track => track.shortName).join(', ');
+  }
 
   setStackFilter(filter: StackFilter): void {
     this.stackFilter.set(filter);

@@ -1,151 +1,87 @@
 <ng-container *ngIf="track() as t; else missing">
-  <div class="overview-page" [style.--track-color]="t.color">
-    <header class="overview-hero">
-      <div class="overview-kicker"><lucide-icon [img]="icons.BookOpen" /> Mapa de la ruta <span>· {{ t.modules.length }} módulos</span></div>
-      <h1>{{ t.name }}</h1>
-      <p class="overview-tagline">{{ t.tagline }}</p>
-      <p class="overview-expansion-note" *ngIf="t.modules.length < 5">
-        Esta ruta está en fase de expansión hacia nivel profesional máster (actualmente {{ t.modules.length }} módulos verificados).
-      </p>
-      <div class="overview-actions">
-        <a class="primary-action" [routerLink]="['/curso', t.id, nextModuleId()]">
-          <lucide-icon [img]="icons.Play" />
-          {{ percent() ? 'Continuar ruta' : 'Comenzar desde el módulo 0' }}
-        </a>
-        <a class="secondary-action" [routerLink]="[]" fragment="module-list" (click)="scrollToModules($event)">Ver módulos <lucide-icon [img]="icons.ArrowRight" /></a>
+  <div class="overview-page">
+    <header class="overview-hero" [style.--cover]="cover()">
+      <div class="overview-hero-inner">
+        <div class="overview-intro">
+          <h1>{{ t.name }}</h1>
+          <p class="overview-tagline">{{ t.tagline }}</p>
+          <ul class="overview-facts">
+            <li>{{ t.modules.length }} {{ t.modules.length === 1 ? 'capítulo' : 'capítulos' }}</li>
+            <li>{{ totalTopics() || '—' }} temas</li>
+            <li>{{ prerequisites().length ? 'Antes: ' + prerequisiteNames() : 'Sin requisitos: empieza desde cero' }}</li>
+          </ul>
+        </div>
+        <div class="overview-progress-card">
+          <span class="progress-label">Tu avance</span>
+          <div class="progress-figure"><strong>{{ percent() }} %</strong><span>{{ completedCount() }} de {{ t.modules.length }} capítulos</span></div>
+          <span class="bar" aria-hidden="true"><i [style.width.%]="percent()"></i></span>
+          <div class="overview-actions">
+            <a class="primary-action" [routerLink]="['/curso', t.id, nextModuleId()]">
+              {{ percent() ? 'Continuar con el capítulo ' + nextModuleId() : 'Empezar el capítulo ' + nextModuleId() }}
+            </a>
+            <a class="secondary-action" [routerLink]="[]" fragment="module-list" (click)="scrollToModules($event)">Ver el contenido</a>
+          </div>
+        </div>
       </div>
-      <dl class="overview-stats" aria-label="Resumen de la ruta">
-        <div><dt>{{ t.modules.length }}</dt><dd>módulos</dd></div>
-        <div><dt>{{ totalTopics() || '—' }}</dt><dd>temas disponibles</dd></div>
-        <div><dt>{{ percent() }}%</dt><dd>marcado en este navegador</dd></div>
-      </dl>
     </header>
 
-    <section class="mastery-ladder" *ngIf="groups().length > 1" aria-label="Mapa visual de progreso de cero a máster">
-      <div class="ladder-step" *ngFor="let group of groups(); let gi = index" [class.stage-done]="groupPercent(group.modules) === 100">
-        <div class="ladder-step-head">
-          <small>{{ gi + 1 }}. {{ levelLabel(group.level) }}</small>
-          <span class="ladder-pct">{{ groupCompletedCount(group.modules) }}/{{ group.modules.length }} · {{ groupPercent(group.modules) }}%</span>
+    <div class="overview-body">
+      <section class="module-section" id="module-list" aria-labelledby="module-list-title">
+        <div class="section-heading">
+          <h2 id="module-list-title">Contenido del curso</h2>
+          <div class="overview-stack-filter" *ngIf="hasDualStack()" role="group" aria-label="Filtrar ruta por tecnología">
+            <button type="button" [class.active]="stackFilter() === 'all'" (click)="setStackFilter('all')">Todos ({{ track()?.modules?.length }})</button>
+            <button type="button" [class.active]="stackFilter() === 'spring'" (click)="setStackFilter('spring')">Ruta Spring</button>
+            <button type="button" [class.active]="stackFilter() === 'node'" (click)="setStackFilter('node')">Ruta Node</button>
+          </div>
         </div>
-        <div class="ladder-bar" aria-hidden="true"><span [style.width.%]="groupPercent(group.modules)"></span></div>
-        <div class="roadmap-nodes" role="list" [attr.aria-label]="'Módulos de ' + levelLabel(group.level)">
-          <a
-            *ngFor="let mod of group.modules"
-            class="roadmap-node"
-            [class.node-done]="status(mod.id) === 'done'"
-            [class.node-next]="status(mod.id) === 'next'"
-            [routerLink]="['/curso', t.id, mod.id]"
-            [title]="'Módulo ' + mod.id + ': ' + mod.shortTitle"
-          >{{ mod.id.toString().padStart(2, '0') }}</a>
-        </div>
-        <span class="ladder-hours">{{ moduleHours(group.modules) }} estimadas</span>
-      </div>
-    </section>
 
-    <section class="orientation-grid" aria-label="Orientación de la ruta">
-      <article class="orientation-card outcome-card">
-        <span class="card-label"><lucide-icon [img]="icons.Target" /> Resultado de la ruta</span>
-        <strong>{{ t.modules.at(-1)?.deliverable }}</strong>
-        <p>Avanza módulo a módulo y conserva el archivo, salida o explicación que demuestra cada incremento.</p>
-      </article>
-      <article class="orientation-card">
-        <span class="card-label"><lucide-icon [img]="icons.Clock3" /> Antes de comenzar</span>
-        <strong>{{ guide().entry }}</strong>
-        <ul><li *ngFor="let skill of guide().skills.slice(0, 3)">{{ skill }}</li></ul>
-      </article>
-      <article class="orientation-card prerequisite-card">
-        <span class="card-label">Ruta previa recomendada</span>
-        <ng-container *ngIf="prerequisites().length; else noPrerequisite">
-          <strong>Completa o valida estas bases</strong>
-          <ul><li *ngFor="let prerequisite of prerequisites()"><a [routerLink]="['/curso', prerequisite.id, 'overview']">{{ prerequisite.shortName }}</a></li></ul>
-        </ng-container>
-        <ng-template #noPrerequisite><strong>Puedes comenzar aquí</strong><p>Esta ruta enseña sus herramientas iniciales desde cero.</p></ng-template>
-      </article>
-      <article class="orientation-card project-card" *ngIf="project() as routeProject">
-        <span class="card-label"><lucide-icon [img]="icons.BookOpen" /> Proyecto conductor</span>
-        <strong>{{ routeProject.title }}</strong>
-        <p>{{ routeProject.problem }}</p>
-      </article>
-    </section>
-
-    <section class="methodology-section" aria-labelledby="methodology-title">
-      <div class="methodology-head">
-        <div>
-          <span class="section-kicker">Metodología académica</span>
-          <h2 id="methodology-title">Cómo funciona cada capítulo de cero a experto</h2>
-        </div>
-        <code class="methodology-workspace">~/labs/{{ t.id }}</code>
-      </div>
-      <ol class="methodology-steps">
-        <li>
-          <strong>1. De dónde venimos</strong>
-          <span>Cada capítulo enlaza explícitamente el concepto y el estado del proyecto que traes del módulo anterior.</span>
-        </li>
-        <li>
-          <strong>2. Concepto y guía</strong>
-          <span>Problema real, modelo mental, diagrama visual paso a paso y glosario breve sin asumir cursos externos.</span>
-        </li>
-        <li>
-          <strong>3. Origen del ejemplo y código</strong>
-          <span>Cada bloque práctico declara carpeta, archivo exacto y comando ejecutable antes de escribir una sola línea.</span>
-        </li>
-        <li>
-          <strong>4. Ponlo a prueba</strong>
-          <span>Ejercicio verificable con respuesta esperada, salida exacta y diagnóstico «Si algo falla».</span>
-        </li>
-        <li>
-          <strong>5. Hacia dónde vamos</strong>
-          <span>Cierre explícito indicando qué pieza queda lista para el siguiente módulo hasta completar el proyecto final.</span>
-        </li>
-      </ol>
-    </section>
-
-    <section class="module-section" id="module-list" aria-labelledby="module-list-title">
-      <div class="section-heading">
-        <div><span class="section-kicker">Secuencia de estudio</span><h2 id="module-list-title">Módulos de esta ruta</h2></div>
-        <div class="overview-stack-filter" *ngIf="hasDualStack()" role="group" aria-label="Filtrar ruta por tecnología">
-          <button type="button" [class.active]="stackFilter() === 'all'" (click)="setStackFilter('all')">Todos ({{ track()?.modules?.length }})</button>
-          <button type="button" [class.active]="stackFilter() === 'spring'" (click)="setStackFilter('spring')">Ruta Spring</button>
-          <button type="button" [class.active]="stackFilter() === 'node'" (click)="setStackFilter('node')">Ruta Node</button>
-        </div>
-        <span class="section-note" *ngIf="!hasDualStack()">De cero a máster, un paso a la vez</span>
-      </div>
-      <div class="module-groups">
         <section class="module-group" *ngFor="let group of groups()">
-          <div class="group-heading"><span>{{ levelLabel(group.level) }}</span><small>{{ group.modules.length }} {{ group.modules.length === 1 ? 'módulo' : 'módulos' }} · {{ moduleHours(group.modules) }}</small></div>
+          <h3 class="group-heading" *ngIf="groups().length > 1">{{ levelLabel(group.level) }}</h3>
           <ol class="module-list">
             <li *ngFor="let module of group.modules" class="module-row" [class.is-next]="status(module.id) === 'next'" [class.is-done]="status(module.id) === 'done'">
-              <div class="module-number" aria-hidden="true">{{ module.id.toString().padStart(2, '0') }}</div>
-              <div class="module-main">
-                <div class="module-title-line">
-                  <h3>{{ module.shortTitle }}</h3>
-                  <span class="module-stack-tag" *ngIf="stackLabel(module) as stack" [class.spring]="stack === 'Spring Boot'" [class.node]="stack === 'Node.js'">{{ stack }}</span>
-                  <span class="module-status" [class]="'status-' + status(module.id)"><lucide-icon [img]="status(module.id) === 'done' ? icons.Check : icons.Play" />{{ statusLabel(module.id) }}</span>
+              <div class="module-head">
+                <span class="module-number" aria-hidden="true">
+                  @if (status(module.id) === 'done') { <lucide-icon [img]="icons.Check" /> } @else { {{ module.id }} }
+                </span>
+                <div class="module-main">
+                  <a class="module-title" [routerLink]="['/curso', t.id, module.id]" [attr.aria-label]="'Abrir módulo ' + module.id + ': ' + module.shortTitle">{{ module.shortTitle }}</a>
+                  <span class="module-meta">{{ topicCount(module.id) || 'Sin' }} {{ topicCount(module.id) === 1 ? 'tema' : 'temas' }}<ng-container *ngIf="stackLabel(module) as stack">, {{ stack }}</ng-container></span>
                 </div>
-                <p>{{ module.description }}</p>
-                <div class="module-meta"><span>{{ topicCount(module.id) || '—' }} temas</span><span>{{ module.duration }}</span><span>{{ levelLabel(module.level) }}</span></div>
-                <ol class="module-topic-list" *ngIf="moduleTopics(module.id).length > 0">
-                  <li *ngFor="let topic of moduleTopics(module.id)">
+                <span class="module-status" [class]="'status-' + status(module.id)">{{ statusLabel(module.id) }}</span>
+              </div>
+              <details class="module-topics" *ngIf="moduleTopics(module.id).length > 0" [open]="status(module.id) === 'next'">
+                <summary>Ver los {{ moduleTopics(module.id).length }} temas</summary>
+                <ol class="module-topic-list">
+                  <li *ngFor="let topic of moduleTopics(module.id); let i = index">
                     <a [routerLink]="['/curso', t.id, module.id]" [fragment]="topic.fragment" [title]="plainTitle(topic.title)">
-                      <app-topic-title [title]="topic.title" />
+                      <span class="topic-n">{{ i + 1 }}</span><app-topic-title [title]="topic.title" />
                     </a>
                   </li>
                 </ol>
-              </div>
-              <a class="module-link" [routerLink]="['/curso', t.id, module.id]" [attr.aria-label]="'Abrir módulo ' + module.id + ': ' + module.shortTitle">Abrir <lucide-icon [img]="icons.ArrowRight" /></a>
+              </details>
             </li>
           </ol>
         </section>
-      </div>
-    </section>
+      </section>
 
-    <footer class="overview-footer" *ngIf="project() as routeProject">
-      <div><span class="section-kicker">Hilo conductor</span><h2>El proyecto crece contigo</h2><p>{{ routeProject.deliverable }}</p></div>
-      <a [routerLink]="['/curso', t.id, nextModuleId()]">Abrir el siguiente módulo <lucide-icon [img]="icons.ArrowRight" /></a>
-    </footer>
+      <aside class="overview-aside">
+        <article class="aside-card">
+          <h2>Antes de empezar</h2>
+          <p>{{ guide().entry }}</p>
+          <ul *ngIf="prerequisites().length">
+            <li *ngFor="let prerequisite of prerequisites()"><a [routerLink]="['/curso', prerequisite.id, 'overview']">{{ prerequisite.name }}</a></li>
+          </ul>
+        </article>
+        <article class="aside-card" *ngIf="guide().skills.length">
+          <h2>Lo que vas a poder hacer</h2>
+          <ul><li *ngFor="let skill of guide().skills.slice(0, 4)">{{ skill }}</li></ul>
+        </article>
+      </aside>
+    </div>
   </div>
 </ng-container>
 
 <ng-template #missing>
-  <div class="overview-missing"><p>No encontramos esta ruta.</p><a routerLink="/">Volver al catálogo</a></div>
+  <div class="overview-missing"><p>No encontramos este curso.</p><a routerLink="/">Volver al inicio</a></div>
 </ng-template>

@@ -60,7 +60,30 @@ export function renderStepsHtml(text: string, inline: (md: string) => string): s
   if (!steps.length) return null;
   const title = list.find(x => x.key === 'titulo')?.value;
   return `<div class="pasos-card">${title ? `<div class="pasos-title">${inline(title)}</div>` : ''}`
-    + `<ol class="pasos-list">${steps.map(s => `<li class="paso">${inline(s)}</li>`).join('')}</ol></div>`;
+    + `<ol class="pasos-list">${steps.map(s => renderStepItem(s, inline)).join('')}</ol></div>`;
+}
+
+export interface StepParts { text: string; rule: string | null; formula: string | null; }
+
+/**
+ * Separa un paso en sus tres partes para mostrarlo limpio:
+ * - la regla que usa (R1, R5b…), si el texto la nombra;
+ * - la fórmula final, si el paso termina en «…: \(fórmula\).», que se muestra en su recuadro;
+ * - el texto que explica la operación.
+ */
+export function splitStep(raw: string): StepParts {
+  const rule = /\bR\d+[a-z]?\b/.exec(raw)?.[0] ?? null;
+  const tail = /^([\s\S]*?)[:.]\s*\\\(((?:(?!\\\)|\\\()[\s\S])+)\\\)\s*\.?\s*$/.exec(raw.trim());
+  if (!tail || !tail[1].trim()) return { text: raw, rule, formula: null };
+  const formula = tail[2].replace(/^\s*\\displaystyle\s*/, '').trim();
+  return { text: `${tail[1].trim()}.`, rule, formula };
+}
+
+export function renderStepItem(raw: string, inline: (md: string) => string): string {
+  const { text, rule, formula } = splitStep(raw);
+  return `<li class="paso"><div class="paso-head"><span class="paso-text">${inline(text)}</span>`
+    + `${rule ? `<span class="paso-rule">Regla ${rule}</span>` : ''}</div>`
+    + `${formula ? `<div class="paso-formula">${inline(`\\[${formula}\\]`)}</div>` : ''}</li>`;
 }
 
 /** Crea los reproductores (no se pueden poner como HTML: Angular quita los iframe). */

@@ -1,8 +1,7 @@
 <div class="shell" *ngIf="track() as t; else missing" [class.overview-mode]="isOverview()" [class.book-shell]="bookReading()" [style.--track-color]="t.color">
   <header class="shell-topbar">
     <button #openSidebarButton class="icon-button mobile-only" [class.overview-only-hidden]="isOverview()" title="Abrir índice" aria-label="Abrir índice del curso" [attr.aria-expanded]="sidebarOpen()" (click)="sidebarOpen.set(true)"><lucide-icon [img]="icons.Menu" /></button>
-    <a class="back-link" routerLink="/" aria-label="Volver al catálogo"><lucide-icon [img]="icons.ArrowLeft" /><span>Catálogo</span></a>
-    <span class="shell-track-logo" *ngIf="trackLogo() as logo" aria-hidden="true"><img [src]="logo" alt="" /></span>
+    <a class="back-link" routerLink="/" aria-label="Volver al inicio"><lucide-icon [img]="icons.ArrowLeft" /><span>Inicio</span></a>
     <div class="shell-title">
       <div class="shell-title-row">
         <strong>{{ t.shortName }}</strong>
@@ -43,6 +42,6 @@
 <ng-template #missing>
   <div class="shell-missing">
     <p>No encontramos este curso.</p>
-    <a routerLink="/">Volver al catálogo</a>
+    <a routerLink="/">Volver al inicio</a>
   </div>
 </ng-template>

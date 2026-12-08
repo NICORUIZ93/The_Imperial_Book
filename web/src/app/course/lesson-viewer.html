@@ -22,7 +22,7 @@
       </nav>
       <header class="lesson-hero" [class.book-hidden]="bookActive() && bookPageKind() !== 'front'">
         <ng-container *ngIf="!bookActive()">
-          <div class="lesson-eyebrow">{{ track()?.name }} · Capítulo {{ m.id }} de {{ (track()?.modules?.length ?? 1) - 1 }}</div>
+          <div class="lesson-eyebrow">Capítulo {{ m.id }} de {{ (track()?.modules?.length ?? 1) - 1 }}</div>
           <h1>{{ m.title }}</h1>
           <p class="lesson-description">{{ m.description }}</p>
         </ng-container>
