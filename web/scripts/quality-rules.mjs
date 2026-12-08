@@ -59,10 +59,14 @@ export function revisarCapitulo(md) {
   const explicacion = tema('Explicación');
   if (!bloques(explicacion, 'video').length) problemas.push('«Explicación» no tiene video');
   if (!FUENTE.test(explicacion)) problemas.push('«Explicación» no cita su fuente (enlace libro:<id>#<página> o página oficial https)');
-  if (!bloques(explicacion, 'pasos').length) problemas.push('«Explicación» no tiene un ejemplo en bloque ```pasos');
+  if (!bloques(explicacion, 'pasos').length && !bloques(explicacion, 'animacion').length) {
+    problemas.push('«Explicación» no tiene un ejemplo (bloque ```pasos o ```animacion)');
+  }
 
-  const niveles = bloques(tema('Subir de nivel'), 'pasos').length;
-  if (niveles < 4 || niveles > 6) problemas.push(`«Subir de nivel» debe tener de 4 a 6 bloques \`\`\`pasos (tiene ${niveles})`);
+  // Un nivel es un ejemplo paso a paso o una animación (en programación, «código vivo»).
+  const subir = tema('Subir de nivel');
+  const niveles = bloques(subir, 'pasos').length + bloques(subir, 'animacion').length;
+  if (niveles < 4 || niveles > 6) problemas.push(`«Subir de nivel» debe tener de 4 a 6 niveles (bloques \`\`\`pasos o \`\`\`animacion; tiene ${niveles})`);
 
   if (!bloques(tema('Tu práctica'), 'practica').length) problemas.push('«Tu práctica» no tiene prácticas');
   const mezclas = bloques(tema('¿Qué método es?'), 'practica');

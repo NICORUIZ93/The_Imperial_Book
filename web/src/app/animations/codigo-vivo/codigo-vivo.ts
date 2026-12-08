@@ -1,0 +1,67 @@
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
+import { highlightCodeLine } from '../../course/code-highlight';
+import { LiveCodeConfig, TERMINAL, fillPreview, shownLines, tabs } from './codigo-vivo-model';
+import { NG_COMPONENTE } from './angular-ejemplos';
+
+/**
+ * Código vivo: los archivos a la izquierda, la página a la derecha y un paso a la vez.
+ * Lo que cambió se resalta; en los pasos «Tu turno» se escribe y la página cambia al instante.
+ */
+@Component({
+  selector: 'app-codigo-vivo',
+  templateUrl: './codigo-vivo.html',
+  styleUrl: './codigo-vivo.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'codigo-vivo' },
+})
+export class CodigoVivoComponent {
+  readonly config = input<LiveCodeConfig>(NG_COMPONENTE);
+
+  readonly index = signal(0);
+  readonly value = signal('');
+  readonly terminalName = TERMINAL;
+
+  readonly steps = computed(() => this.config().steps);
+  readonly step = computed(() => this.steps()[this.index()]);
+  readonly total = computed(() => this.steps().length);
+  readonly tabs = computed(() => tabs(this.step()));
+  readonly lines = computed(() => shownLines(this.steps(), this.index()).map(line => ({
+    ...line,
+    html: this.step().active === TERMINAL ? '' : highlightCodeLine(line.text),
+  })));
+  readonly preview = computed(() => {
+    const html = this.step().preview;
+    return html === undefined ? null : fillPreview(html, this.value());
+  });
+  readonly isTerminal = computed(() => this.step().active === TERMINAL);
+
+  constructor() {
+    // Al llegar a un paso con campo editable se empieza con su valor inicial.
+    effect(() => {
+      const edit = this.step().edit;
+      this.value.set(edit?.initial ?? '');
+    });
+  }
+
+  next(): void {
+    this.index.update(i => Math.min(i + 1, this.total() - 1));
+  }
+
+  previous(): void {
+    this.index.update(i => Math.max(i - 1, 0));
+  }
+
+  goTo(i: number): void {
+    this.index.set(Math.min(Math.max(i, 0), this.total() - 1));
+  }
+
+  onInput(event: Event): void {
+    this.value.set((event.target as HTMLInputElement).value);
+  }
+
+  onKey(event: KeyboardEvent): void {
+    if ((event.target as HTMLElement).tagName === 'INPUT') return;
+    if (event.key === 'ArrowRight') { event.preventDefault(); this.next(); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); this.previous(); }
+  }
+}

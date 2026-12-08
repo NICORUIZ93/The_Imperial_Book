@@ -46,6 +46,8 @@ export const YOUTUBE_ID = /^[\w-]{11}$/;
 
 export function renderVideoHtml(text: string, inline: (md: string) => string): string | null {
   const f = Object.fromEntries(fields(text).map(x => [x.key, x.value]));
+  // «id: pendiente»: el video aún se está eligiendo; no se muestra nada (el validador avisa).
+  if ((f['id'] ?? '').trim() === 'pendiente') return '';
   if (!YOUTUBE_ID.test(f['id'] ?? '')) return null;
   const meta = escapeHtml(JSON.stringify({ id: f['id'], start: parseStart(f['inicio']), title: f['titulo'] ?? 'Video' }));
   const caption = [f['titulo'] ? `<strong>${inline(f['titulo'])}</strong>` : '', f['canal'] ? escapeHtml(f['canal']) : '', parseStart(f['inicio']) > 0 ? `desde el minuto ${escapeHtml(f['inicio'])}` : '']

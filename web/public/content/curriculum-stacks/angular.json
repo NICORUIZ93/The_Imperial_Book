@@ -6,48 +6,70 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "El CLI ya no genera NgModules",
+     "title": "Antes necesitas",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-el-cli-ya-no-genera-ngmodules"
+      "fragment": "tema-1-antes-necesitas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Interpolación y property binding",
+     "title": "Explicación",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-interpolacion-y-property-binding"
+      "fragment": "tema-2-explicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "TypeScript a fondo: unknown, any, never y utility types",
+     "title": "Subir de nivel",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-typescript-a-fondo-unknown-any-never-y-utility-types"
+      "fragment": "tema-3-subir-de-nivel"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Compilador AOT frente a JIT",
+     "title": "Tu práctica",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 4,
-      "fragment": "tema-4-compilador-aot-frente-a-jit"
+      "fragment": "tema-4-tu-practica"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "¿Qué método es?",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 5,
+      "fragment": "tema-5-que-metodo-es"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "De la documentación",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 6,
+      "fragment": "tema-6-de-la-documentacion"
      },
      "sources": [],
      "courseSources": []

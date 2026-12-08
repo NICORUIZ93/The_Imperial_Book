@@ -1,18 +1,13 @@
 import { CourseModule, createModule as m } from '../course-module.model';
 
 export const ANGULAR_MODULES: CourseModule[] = [
-  m(0, 'Fundamentos y Angular CLI', 'Fundamentos', 'Fundamentos', '2 h', '#dd0031',
-    'Arranca con Angular moderno (standalone, signals y Vitest) y entiende qué genera realmente el CLI antes de tocar código.',['El CLI ya no genera NgModules', 'Interpolación y property binding', 'TypeScript a fondo — unknown, any, never y utility types', 'Compilador AOT frente a JIT'],
-    [
-      'Crea un proyecto con ng new mi-app y recorre la estructura generada: src/app, angular.json, tsconfig',
-      'Genera un componente con ng generate component tarjeta y observa que NO se crea ningún NgModule',
-      'Interpola una variable del componente en su template con {{ }} y enlaza un atributo con [property]',
-      'Levanta el dev server con ng serve y modifica el componente para ver hot-reload en acción',
-      'Ejecuta ng build y revisa los archivos generados en dist/ — identifica qué archivo es el bundle principal',
-    ],
-    ['¿Qué genera ng new que ya no formaba parte del Angular de hace unos años (NgModules)?', '¿Qué diferencia hay entre interpolación {{ }} y property binding [ ]?'],
+  m(0, 'Tu primera aplicación Angular', 'Primera aplicación', 'Fundamentos', '1 h 30 min', '#dd0031',
+    'Qué es un componente, cómo cambiarlo y ver el resultado, y cómo crear la aplicación en tu computador.',
+    ['Antes necesitas', 'Explicación', 'Subir de nivel', 'Tu práctica', '¿Qué método es?', 'De la documentación'],
+    ['Resuelve las prácticas del capítulo', 'Haz las lecciones 1 a 3 del tutorial oficial de angular.dev'],
+    [],
     ['Angular CLI'],
-    'Proyecto Angular nuevo con un componente propio renderizando datos dinámicos.'),
+    'Una aplicación Angular propia con un componente dentro de otro.'),
   m(1, 'Componentes, plantillas y data binding', 'Componentes', 'Fundamentos', '2 h 30 min', '#dd0031',
     'El componente es la unidad básica de Angular: input, output y la sintaxis de control de flujo moderna.',['input()/output() basados en signals', 'Control de flujo nativo — @if, @for, @switch', 'Content projection con ng-content', 'Ciclo de vida completo de un componente', 'Consultas signal y trabajo posterior al render', 'Directivas y pipes personalizados', 'Pipes puros e impuros, AsyncPipe y signals'],
     [

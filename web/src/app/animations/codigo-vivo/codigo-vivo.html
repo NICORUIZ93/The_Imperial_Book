@@ -1,0 +1,37 @@
+<section class="cv" [attr.aria-label]="config().title" (keydown)="onKey($event)">
+  <div class="cv-panes">
+    <div class="cv-editor" [class.is-terminal]="isTerminal()">
+      <div class="cv-tabs" role="list" aria-label="Archivos">
+        @for (name of tabs(); track name) {
+          <span class="cv-tab" role="listitem" [class.active]="name === step().active">{{ name }}</span>
+        }
+      </div>
+      <pre class="cv-code" [attr.aria-label]="'Contenido de ' + step().active"><code>@for (line of lines(); track $index) {<span class="cv-line" [class.changed]="line.changed"><span class="cv-n" aria-hidden="true">{{ isTerminal() ? '' : line.n }}</span>@if (line.edit) {<span class="cv-text">{{ line.edit.prefix }}<input class="cv-input" type="text" [value]="value()" (input)="onInput($event)" [attr.maxlength]="step().edit?.maxLength ?? 40" [attr.aria-label]="step().edit?.label" [style.width.ch]="value().length + 1" spellcheck="false" autocomplete="off" />{{ line.edit.suffix }}</span>} @else if (isTerminal()) {<span class="cv-text">{{ line.text }}</span>} @else {<span class="cv-text" [innerHTML]="line.html"></span>}</span>}</code></pre>
+    </div>
+
+    <div class="cv-browser" aria-label="Lo que se ve en el navegador">
+      <div class="cv-bar" aria-hidden="true"><span class="cv-dots"><i></i><i></i><i></i></span><span class="cv-url">localhost:4200</span></div>
+      @if (step().previewError; as error) {
+        <div class="cv-error" role="status"><strong>No se pudo construir la página</strong><span class="cv-err-text">{{ error }}</span></div>
+      } @else if (preview(); as html) {
+        <div class="cv-page" [innerHTML]="html"></div>
+      } @else {
+        <div class="cv-empty">Todavía no hay página: aún no se ha creado la aplicación.</div>
+      }
+    </div>
+  </div>
+
+  <p class="cv-caption" aria-live="polite">{{ step().caption }}</p>
+
+  <div class="cv-controls">
+    <button type="button" class="cv-btn" (click)="previous()" [disabled]="index() === 0">Anterior</button>
+    <div class="cv-dots-nav" role="group" aria-label="Pasos">
+      @for (s of steps(); track $index) {
+        <button type="button" class="cv-dot" [class.active]="$index === index()" [class.seen]="$index < index()"
+                (click)="goTo($index)" [attr.aria-label]="'Paso ' + ($index + 1)" [attr.aria-current]="$index === index() ? 'step' : null"></button>
+      }
+    </div>
+    <span class="cv-count">Paso {{ index() + 1 }} de {{ total() }}</span>
+    <button type="button" class="cv-btn cv-btn--next" (click)="next()" [disabled]="index() === total() - 1">Siguiente</button>
+  </div>
+</section>

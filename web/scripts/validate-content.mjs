@@ -154,6 +154,7 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
     }
     for (const vm of raw.matchAll(VIDEO_BLOCK_RE)) {
       const id = (/^id:\s*(\S+)/m.exec(vm[1]) ?? [])[1] ?? '';
+      if (id === 'pendiente') { warnings.push(`Video pendiente de elegir en ${entry.name}/${file}`); continue; }
       if (!/^[\w-]{11}$/.test(id)) errors.push(`Video de YouTube con id inválido en ${entry.name}/${file}: «${id}»`);
       if (!/^datos:\s*\S/m.test(vm[1])) errors.push(`Video sin sus datos de YouTube (vistas, me gusta, fecha) en ${entry.name}/${file}: ${id}`);
     }

@@ -291,9 +291,9 @@ test('aprendizaje: presenta el proyecto integrador sin evaluación generada', as
 });
 
 test('lector: avanza entre temas y explica términos técnicos', async ({ page }) => {
-  await page.goto('/curso/angular/0');
+  await page.goto('/curso/angular/1');
   const navigation = page.locator('.topic-step-navigation');
-  await expect(navigation).toHaveCount(4);
+  await expect(navigation).toHaveCount(7);
   await expect(navigation.locator('[data-topic-destination]').first()).toContainText('Siguiente');
   await expect(page.locator('.technical-term').first()).toHaveAttribute('aria-label', /.+: .+/);
 });
@@ -303,7 +303,7 @@ test('accesibilidad: la búsqueda se puede operar con teclado', async ({ page })
   const trigger = page.getByRole('button', { name: 'Buscar cursos, módulos y temas' });
   await trigger.click();
   const input = page.getByRole('textbox', { name: 'Buscar cursos, módulos y temas' });
-  await input.fill('TypeScript');
+  await input.fill('signals');
   await input.press('ArrowDown');
   await expect(input).toHaveAttribute('aria-activedescendant', /palette-result-\d+/);
   await input.press('Enter');
@@ -490,7 +490,7 @@ test('modo libro: portada, temas y cierre conservan todo el capítulo', async ({
   await expect(pagebar).toContainText('Portada');
   await expect(page.locator('.lesson-hero')).toBeVisible();
   const strip = page.locator('.chapter-topic-strip-list a');
-  await expect(strip).toHaveCount(4);
+  await expect(strip).toHaveCount(6);
   await expect(page.locator('.topic-card').first()).toBeHidden();
 
   const topicCount = await strip.count();
