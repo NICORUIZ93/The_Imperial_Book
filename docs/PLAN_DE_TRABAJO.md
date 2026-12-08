@@ -16,28 +16,67 @@ Fecha: 8 de diciembre de 2026. Pedido de Nicolás: quitar las preguntas de los e
 
 Se quitaron todas las preguntas de Angular; el validador ya no pide ejercicios y rechaza la sección «Ejercicios» en el formato de temas.
 
-## Fase 2 · Angular: temario completo y revisión técnica
+## Fase 2 · Angular: temario obligatorio (8 dic 2026, entregado por Nicolás)
 
-Temario armado con las guías oficiales de angular.dev (Signals, Componentes, Plantillas, Directivas, Inyección de dependencias, Rutas, Formularios, Cliente HTTP, Renderizado en servidor, Pruebas, Angular Aria, Internacionalización, Animaciones, Arrastrar y soltar), de cero a experto:
+Nombres de los temas: los oficiales de Angular (Componentes Standalone, Data Binding, Signals, linkedSignal…), con la explicación sencilla en el texto. Cada API se prueba en Angular 22.3 antes de escribirla; si algo del temario no existe o cambió en la versión 22, se enseña lo real y se avisa.
 
-- **Parte 0 · Antes de Angular:** HTML, CSS y TypeScript lo justo para empezar.
-- **Parte 1 · Maquetación:** cajas, Flexbox, Grid, diseño adaptable a celular, estilos de un componente (`:host`, encapsulamiento), variables CSS, Tailwind y Angular Material/CDK.
-- **Parte 2 · Componentes y plantillas:** componentes, enlaces, eventos, control de flujo, pipes, `@let`, `ng-content`, `ng-template`, ciclo de vida, `viewChild`.
-- **Parte 3 · Signals a fondo:** `signal`, `computed`, `effect`, `linkedSignal`, `resource`, `untracked`.
-- **Parte 4 · Directivas:** de atributo, propias, `host`, directivas compuestas.
-- **Parte 5 · Inyección de dependencias:** servicios, proveedores, tokens, jerarquía.
-- **Parte 6 · Rutas:** parámetros, consultas, rutas hijas, redirecciones, guardas, resolvers, títulos, carga perezosa.
-- **Parte 7 · Formularios:** Signal Forms completo, formularios reactivos, validación propia, listas dinámicas.
-- **Parte 8 · HTTP:** `httpResource`, `HttpClient`, POST/PUT/DELETE, interceptores, errores, autenticación con token.
-- **Parte 9 · RxJS esencial.**
-- **Parte 10 · Estado de la aplicación.**
-- **Parte 11 · Pruebas:** componentes, servicios, HTTP, rutas, E2E con Playwright.
-- **Parte 12 · Rendimiento:** `@defer`, imágenes, detección de cambios sin zone.js.
-- **Parte 13 · Accesibilidad (Angular Aria), internacionalización, animaciones y arrastrar y soltar.**
-- **Parte 14 · SSR, seguridad, publicación y actualización.**
-- **Parte 15 · Angular Native (opcional) y proyecto final.**
+**Fase 1 · Fundamentos del ecosistema**
+- Cap. 0 · Preparar el entorno: Node.js, Angular CLI y VS Code
+- Cap. 1 · JavaScript moderno (ES2022+): módulos ESM, destructuring, spread/rest, optional chaining, nullish coalescing, promesas y async/await
+- Cap. 2 · TypeScript para Angular: interface y type, genéricos, decoradores, async/await tipado y tipos utilitarios (Partial, Omit, Pick, Record)
+- Cap. 3 · Angular CLI y estructura del workspace standalone: ng new, ng generate, angular.json, main.ts, app.config.ts, bootstrapApplication (sin NgModules)
 
-Por cada capítulo: revisar cada término y cada explicación contra la documentación oficial, renombrar los temas y agregar visualización.
+**Fase 2 · Componentes y plantillas**
+- Cap. 4 · Componentes Standalone: @Component, selector, template, styles, imports, encapsulación de estilos y :host
+- Cap. 5 · Maquetación de componentes: modelo de caja, Flexbox, CSS Grid, diseño responsive y variables CSS
+- Cap. 6 · Plantillas y Data Binding: interpolación, property binding, attribute/class/style binding, event binding, two-way binding con signals, variables de plantilla, pipes y @let
+- Cap. 7 · Control de flujo nativo: @if/@else, @for con track, $index y @empty, @switch
+- Cap. 8 · Comunicación entre componentes: input(), input.required(), output(), model(), proyección de contenido (ng-content) y viewChild()
+- Cap. 9 · Ciclo de vida y @defer: ngOnInit, ngOnDestroy, DestroyRef, afterNextRender; @defer, disparadores, @placeholder y @loading
+
+**Fase 3 · Reactividad moderna (Signals)**
+- Cap. 10 · Signals básicos: signal(), computed(), effect(); leer, set() y update()
+- Cap. 11 · Signals avanzados: linkedSignal(), untracked(), afterRenderEffect(), resource()
+- Cap. 12 · Interoperabilidad RxJS ↔ Signals: Observables, operadores, toSignal(), toObservable() y cuándo usar cada uno
+- Cap. 13 · Change Detection y Zoneless: OnPush, Eager, provideZonelessChangeDetection() y por qué zone.js ya no hace falta
+
+**Fase 4 · Lógica de negocio y datos**
+- Cap. 14 · Inyección de dependencias moderna: inject(), InjectionToken, proveedores y jerarquía de inyectores
+- Cap. 15 · Servicios y estado compartido: @Service() (nuevo en 22) y @Injectable({ providedIn: 'root' }), servicios que exponen signals
+- Cap. 16 · HttpClient y httpResource: provideHttpClient(withFetch()), GET, POST, PUT, DELETE, httpResource() y manejo de errores
+- Cap. 17 · Interceptores funcionales: HttpInterceptorFn para autenticación, registro y errores centralizados
+
+**Fase 5 · Navegación y formularios**
+- Cap. 18 · Routing moderno: provideRouter, RouterOutlet, routerLink, parámetros de ruta y de query, rutas hijas y redirecciones
+- Cap. 19 · Lazy Loading y Guards: loadComponent, loadChildren, CanActivateFn, CanDeactivateFn y resolvers
+- Cap. 20 · Formularios reactivos: FormGroup, FormControl, FormArray y validadores tipados
+- Cap. 21 · Signal Forms: form(), schema(), validación síncrona y asíncrona, y el estado del formulario como signal
+
+**Fase 6 · Calidad y producción**
+- Cap. 22 · Testing con Vitest: TestBed, Angular Testing Library (consultas por rol), pruebas de signals y de HTTP
+- Cap. 23 · Testing E2E: Playwright (y Cypress) para login, compra y navegación
+- Cap. 24 · Autenticación: JWT, interceptor del token, guards y manejo de sesión
+- Cap. 25 · Despliegue y CI/CD: build de producción, entornos, GitHub Actions y actualización con ng update
+
+**Fase 7 · Arquitectura y nivel experto**
+- Cap. 26 · Gestión de estado global: NgRx (Store, Effects, Selectors) frente a servicios con signals
+- Cap. 27 · Arquitectura por features: core/, shared/, features/ y reglas de importación
+- Cap. 28 · Rendimiento avanzado: virtualización con @angular/cdk/scrolling, NgOptimizedImage y Angular DevTools
+- Cap. 29 · SSR e hidratación: hidratación incremental, event replay, TransferState y modos de render por ruta
+- Cap. 30 · Accesibilidad (a11y): foco en rutas y modales, aria-live, Angular Aria y pruebas con axe-core
+- Cap. 31 · Seguridad: DomSanitizer, CSP con ngCspNonce y Trusted Types
+- Cap. 32 · Monorepos y microfrontends: Nx y Native Federation
+- Cap. 33 · Angular Native (opcional)
+- Cap. 34 · Proyecto final
+
+### Cómo se hace cada capítulo
+
+1. Probar cada API del capítulo en un proyecto Angular 22.3 (y anotar lo que no exista o haya cambiado).
+2. Escribir los temas: explicación corta y ejemplos que suben de a un escalón, sin ejercicios.
+3. Visualización: animación de código vivo en cada tema; diagrama cuando haya estructura (árbol, flujo de datos, rutas); en maquetación, el CSS al lado de la caja que se mueve.
+4. Validador, pruebas de la página y publicación en `main`.
+
+El contenido actual de Angular (cap. 0–16) se reparte en este temario; lo que ya está probado se reutiliza.
 
 ## Fase 3 · Visualización y maquetación
 
@@ -57,5 +96,5 @@ El tema de hexagonal del capítulo 17 de Spring Boot se mueve a este curso para 
 ## Orden y entregas
 
 1. Fase 1 (quitar ejercicios) → publicar.
-2. Fase 2 y 3 juntas, parte por parte de Angular, publicando cada parte.
+2. Fase 2 y 3 juntas, capítulo por capítulo del temario obligatorio, publicando cada capítulo.
 3. Fase 4, capítulo por capítulo, publicando cada capítulo.
