@@ -21,6 +21,7 @@ const STACK_NAMES: Record<string, string> = {
   react: 'React',
   java: 'Java',
   'spring-boot': 'Spring Boot',
+  'clean-code': 'Clean Code',
   'kotlin-multiplatform': 'Kotlin Multiplatform',
   android: 'Android',
   ios: 'iOS',

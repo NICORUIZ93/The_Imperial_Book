@@ -30,6 +30,12 @@ export class CodigoVivoComponent {
     ...line,
     html: isConsoleLike(this.step().active) ? '' : highlightCodeLine(line.text),
   })));
+  /** Líneas de error en la terminal (JavaScript, TypeScript, Java y Gradle) se pintan en rojo. */
+  isErrorLine(l: string): boolean {
+    return /^(TypeError|ReferenceError|SyntaxError|Error|Exception in thread|Caused by:|FAILURE:|BUILD FAILED)/.test(l)
+      || /error TS\d|: error:|FAILED$|\[ERROR\]|✘/.test(l);
+  }
+
   readonly preview = computed(() => {
     const html = this.step().preview;
     if (html === undefined) return null;

@@ -15,6 +15,22 @@ import * as CAP11 from './angular-cap11';
 import * as CAP12 from './angular-cap12';
 import * as CAP13 from './angular-cap13';
 import * as CAP14 from './angular-cap14';
+import * as CAPclean_code_15 from './clean-code-15';
+import * as CAPclean_code_14 from './clean-code-14';
+import * as CAPclean_code_13 from './clean-code-13';
+import * as CAPclean_code_12 from './clean-code-12';
+import * as CAPclean_code_11 from './clean-code-11';
+import * as CAPclean_code_10 from './clean-code-10';
+import * as CAPclean_code_09 from './clean-code-09';
+import * as CAPclean_code_08 from './clean-code-08';
+import * as CAPclean_code_07 from './clean-code-07';
+import * as CAPclean_code_06 from './clean-code-06';
+import * as CAPclean_code_05 from './clean-code-05';
+import * as CAPclean_code_04 from './clean-code-04';
+import * as CAPclean_code_03 from './clean-code-03';
+import * as CAPclean_code_02 from './clean-code-02';
+import * as CAPclean_code_01 from './clean-code-01';
+import * as CAPclean_code_00 from './clean-code-00';
 import * as CAPa34 from './angular-a34';
 import * as CAPa33 from './angular-a33';
 import * as CAPa32 from './angular-a32';
@@ -52,7 +68,7 @@ import * as CAPjs from './angular-js';
 import { NG_COMPONER, NG_INTERPOLACION } from './angular-ejemplos';
 import { LiveCodeConfig } from './codigo-vivo-model';
 
-const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2), ...Object.values(CAP3), ...Object.values(CAP4), ...Object.values(CAP5), ...Object.values(CAP6), ...Object.values(CAP7), ...Object.values(CAP8), ...Object.values(CAP9), ...Object.values(CAP10), ...Object.values(CAP11), ...Object.values(CAP12), ...Object.values(CAP13), ...Object.values(CAP14), ...Object.values(CAPjs), ...Object.values(CAPts), ...Object.values(CAPfundamentos), ...Object.values(CAPa04), ...Object.values(CAPa05), ...Object.values(CAPa06), ...Object.values(CAPa07), ...Object.values(CAPa08), ...Object.values(CAPa09), ...Object.values(CAPa10), ...Object.values(CAPa11), ...Object.values(CAPa12), ...Object.values(CAPa13), ...Object.values(CAPa14), ...Object.values(CAPa15), ...Object.values(CAPa16), ...Object.values(CAPa17), ...Object.values(CAPa18), ...Object.values(CAPa19), ...Object.values(CAPa20), ...Object.values(CAPa21), ...Object.values(CAPa22), ...Object.values(CAPa23), ...Object.values(CAPa24), ...Object.values(CAPa25), ...Object.values(CAPa26), ...Object.values(CAPa27), ...Object.values(CAPa28), ...Object.values(CAPa29), ...Object.values(CAPa30), ...Object.values(CAPa31), ...Object.values(CAPa32), ...Object.values(CAPa33), ...Object.values(CAPa34)] as LiveCodeConfig[];
+const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2), ...Object.values(CAP3), ...Object.values(CAP4), ...Object.values(CAP5), ...Object.values(CAP6), ...Object.values(CAP7), ...Object.values(CAP8), ...Object.values(CAP9), ...Object.values(CAP10), ...Object.values(CAP11), ...Object.values(CAP12), ...Object.values(CAP13), ...Object.values(CAP14), ...Object.values(CAPjs), ...Object.values(CAPts), ...Object.values(CAPfundamentos), ...Object.values(CAPa04), ...Object.values(CAPa05), ...Object.values(CAPa06), ...Object.values(CAPa07), ...Object.values(CAPa08), ...Object.values(CAPa09), ...Object.values(CAPa10), ...Object.values(CAPa11), ...Object.values(CAPa12), ...Object.values(CAPa13), ...Object.values(CAPa14), ...Object.values(CAPa15), ...Object.values(CAPa16), ...Object.values(CAPa17), ...Object.values(CAPa18), ...Object.values(CAPa19), ...Object.values(CAPa20), ...Object.values(CAPa21), ...Object.values(CAPa22), ...Object.values(CAPa23), ...Object.values(CAPa24), ...Object.values(CAPa25), ...Object.values(CAPa26), ...Object.values(CAPa27), ...Object.values(CAPa28), ...Object.values(CAPa29), ...Object.values(CAPa30), ...Object.values(CAPa31), ...Object.values(CAPa32), ...Object.values(CAPa33), ...Object.values(CAPa34), ...Object.values(CAPclean_code_00), ...Object.values(CAPclean_code_01), ...Object.values(CAPclean_code_02), ...Object.values(CAPclean_code_03), ...Object.values(CAPclean_code_04), ...Object.values(CAPclean_code_05), ...Object.values(CAPclean_code_06), ...Object.values(CAPclean_code_07), ...Object.values(CAPclean_code_08), ...Object.values(CAPclean_code_09), ...Object.values(CAPclean_code_10), ...Object.values(CAPclean_code_11), ...Object.values(CAPclean_code_12), ...Object.values(CAPclean_code_13), ...Object.values(CAPclean_code_14), ...Object.values(CAPclean_code_15)] as LiveCodeConfig[];
 
 describe('código vivo: modelo', () => {
   it('resalta solo las líneas nuevas respecto al paso anterior', () => {

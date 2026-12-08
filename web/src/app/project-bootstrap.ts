@@ -126,6 +126,15 @@ const BOOTSTRAPS: Record<string, ProjectBootstrap> = {
     expected: 'Gradle compila con JDK 25 y todas las pruebas terminan correctamente.',
     recovery: ['Si javac no existe, instalaste un JRE y no un JDK.', 'Si JAVA_HOME apunta a otra versión, corrígelo y abre una terminal nueva.'],
   },
+  'clean-code': {
+    workspace: 'academia-labs/reparto',
+    prerequisites: ['JDK 25', 'curl o navegador', 'Git'],
+    createCommands: ['mkdir -p academia-labs && cd academia-labs', 'curl https://start.spring.io/starter.zip -d type=gradle-project -d language=java -d bootVersion=4.2.0 -d javaVersion=25 -d groupId=co.reparto -d artifactId=reparto -d packageName=co.reparto.pedidos -d dependencies=web,data-jpa,h2 -o reparto.zip', 'unzip -q reparto.zip -d reparto && cd reparto', 'git init'],
+    structure: ['domain/', 'application/', 'adapters/', 'settings.gradle', 'build.gradle'],
+    runCommand: './gradlew test  # Windows: .\\gradlew.bat test',
+    expected: 'Gradle compila los tres módulos con JDK 25 y las pruebas de cada capa pasan; ./gradlew bootRun deja el servicio en el puerto 8080.',
+    recovery: ['Si el dominio importa algo de Spring, el módulo domain no compila: esa es la regla funcionando.', 'Si el puerto 8080 está ocupado, detén el otro proceso o usa server.port en application.properties.'],
+  },
   'spring-boot': {
     workspace: 'academia-labs/spring-api',
     prerequisites: ['JDK 25', 'curl o navegador', 'Git'],

@@ -13,7 +13,7 @@
     <div class="cv-salida" aria-label="Lo que se ve en la terminal">
       <div class="cv-salida-bar" aria-hidden="true">Terminal</div>
       <pre class="cv-salida-text"><span class="cv-salida-cmd">$ {{ out.cmd }}</span>@for (l of out.lines; track $index) {
-<span [class.cv-salida-err]="l.startsWith('TypeError') || l.startsWith('ReferenceError') || l.startsWith('SyntaxError') || l.startsWith('Error') || l.includes('error TS')">{{ l }}</span>}</pre>
+<span [class.cv-salida-err]="isErrorLine(l)">{{ l }}</span>}</pre>
     </div>
     } @else {
     <div class="cv-browser" aria-label="Lo que se ve en el navegador">

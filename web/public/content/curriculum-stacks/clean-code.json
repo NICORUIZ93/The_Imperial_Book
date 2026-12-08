@@ -1,0 +1,1358 @@
+{
+ "schemaVersion": 1,
+ "stackId": "clean-code",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 6,
+   "topics": [
+    {
+     "title": "Código limpio (clean code)",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-codigo-limpio-clean-code"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El costo de leer frente a escribir",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-el-costo-de-leer-frente-a-escribir"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Deuda técnica",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 3,
+      "fragment": "tema-3-deuda-tecnica"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La regla del boy scout",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 4,
+      "fragment": "tema-4-la-regla-del-boy-scout"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Preparar el entorno: JDK 25 y el editor",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 5,
+      "fragment": "tema-5-preparar-el-entorno-jdk-25-y-el-editor"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: ejecutar el archivo equivocado",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 6,
+      "fragment": "tema-6-el-error-mas-comun-ejecutar-el-archivo-equivocado"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "Nombres que revelan intención",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-nombres-que-revelan-intencion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Nombres de métodos: verbos",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-nombres-de-metodos-verbos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Nombres de clases: sustantivos",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-nombres-de-clases-sustantivos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Evitar abreviaturas y codificaciones",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 4,
+      "fragment": "tema-4-evitar-abreviaturas-y-codificaciones"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Números mágicos y constantes con nombre",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 5,
+      "fragment": "tema-5-numeros-magicos-y-constantes-con-nombre"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Nombres de booleanos",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 6,
+      "fragment": "tema-6-nombres-de-booleanos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Convenciones de nombres en Java",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 7,
+      "fragment": "tema-7-convenciones-de-nombres-en-java"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: renombrar a mano",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-renombrar-a-mano"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "Funciones pequeñas",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-funciones-pequenas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Hacer una sola cosa",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-hacer-una-sola-cosa"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Un nivel de abstracción por función",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-un-nivel-de-abstraccion-por-funcion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pocos parámetros: objeto parámetro con record",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 4,
+      "fragment": "tema-4-pocos-parametros-objeto-parametro-con-record"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Sin efectos secundarios ocultos",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 5,
+      "fragment": "tema-5-sin-efectos-secundarios-ocultos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Separar comandos de consultas (CQS)",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 6,
+      "fragment": "tema-6-separar-comandos-de-consultas-cqs"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Extraer método (Extract Method)",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 7,
+      "fragment": "tema-7-extraer-metodo-extract-method"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: cambiar un parámetro dentro del método",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-cambiar-un-parametro-dentro-del-metodo"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "Cuándo un comentario sobra",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-cuando-un-comentario-sobra"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Comentarios que explican el porqué",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-comentarios-que-explican-el-porque"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Comentarios de advertencia y TODO",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-comentarios-de-advertencia-y-todo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Javadoc para la API pública",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 4,
+      "fragment": "tema-4-javadoc-para-la-api-publica"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Código comentado: se borra",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 5,
+      "fragment": "tema-5-codigo-comentado-se-borra"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Formato vertical",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 6,
+      "fragment": "tema-6-formato-vertical"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Formato horizontal",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 7,
+      "fragment": "tema-7-formato-horizontal"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Formateador automático",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 8,
+      "fragment": "tema-8-formateador-automatico"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Excepciones en vez de códigos de error",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-excepciones-en-vez-de-codigos-de-error"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Excepciones propias del dominio",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-excepciones-propias-del-dominio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "No devolver null: Optional",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-no-devolver-null-optional"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "No pasar null: Objects.requireNonNull",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 4,
+      "fragment": "tema-4-no-pasar-null-objects-requirenonnull"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "try-with-resources",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 5,
+      "fragment": "tema-5-try-with-resources"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Mensajes de error útiles",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 6,
+      "fragment": "tema-6-mensajes-de-error-utiles"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el catch vacío",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-el-catch-vacio"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "Clases pequeñas y cohesivas",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-clases-pequenas-y-cohesivas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Records y objetos de valor inmutables",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-records-y-objetos-de-valor-inmutables"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Principio de responsabilidad única (SRP)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-principio-de-responsabilidad-unica-srp"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Principio abierto/cerrado (OCP)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 4,
+      "fragment": "tema-4-principio-abierto-cerrado-ocp"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Principio de sustitución de Liskov (LSP)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 5,
+      "fragment": "tema-5-principio-de-sustitucion-de-liskov-lsp"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Principio de segregación de interfaces (ISP)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 6,
+      "fragment": "tema-6-principio-de-segregacion-de-interfaces-isp"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Principio de inversión de dependencias (DIP)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 7,
+      "fragment": "tema-7-principio-de-inversion-de-dependencias-dip"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Composición sobre herencia",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 8,
+      "fragment": "tema-8-composicion-sobre-herencia"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "Proyecto Gradle con JUnit 5 y AssertJ",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-proyecto-gradle-con-junit-5-y-assertj"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Estructura Arrange-Act-Assert (Dado-Cuando-Entonces)",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-estructura-arrange-act-assert-dado-cuando-entonces"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Nombres de pruebas y @DisplayName",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-nombres-de-pruebas-y-displayname"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Aserciones con AssertJ",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 4,
+      "fragment": "tema-4-aserciones-con-assertj"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas parametrizadas con @ParameterizedTest",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 5,
+      "fragment": "tema-5-pruebas-parametrizadas-con-parameterizedtest"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "TDD: rojo, verde, refactor",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 6,
+      "fragment": "tema-6-tdd-rojo-verde-refactor"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas que no se pisan",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 7,
+      "fragment": "tema-7-pruebas-que-no-se-pisan"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: build.gradle incompleto",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-build-gradle-incompleto"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "Olores de código: método largo y clase dios",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-olores-de-codigo-metodo-largo-y-clase-dios"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Olor: código duplicado",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-olor-codigo-duplicado"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Olor: obsesión por los primitivos",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-olor-obsesion-por-los-primitivos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Olor: condicionales repetidos",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 4,
+      "fragment": "tema-4-olor-condicionales-repetidos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Red de seguridad: pruebas de caracterización",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 5,
+      "fragment": "tema-5-red-de-seguridad-pruebas-de-caracterizacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Refactorizaciones seguras: renombrar, extraer método e introducir objeto parámetro",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 6,
+      "fragment": "tema-6-refactorizaciones-seguras-renombrar-extraer-metodo-e-introducir-objeto-parametro"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Reemplazar condicional por polimorfismo",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 7,
+      "fragment": "tema-7-reemplazar-condicional-por-polimorfismo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Refactor completo de una clase heredada de Reparto",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 8,
+      "fragment": "tema-8-refactor-completo-de-una-clase-heredada-de-reparto"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 5,
+   "topics": [
+    {
+     "title": "El controlador que lo hace todo",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-el-controlador-que-lo-hace-todo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Por qué duele cambiarlo y probarlo",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-por-que-duele-cambiarlo-y-probarlo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Acoplamiento y cohesión",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 3,
+      "fragment": "tema-3-acoplamiento-y-cohesion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Arquitectura en capas (layered architecture)",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 4,
+      "fragment": "tema-4-arquitectura-en-capas-layered-architecture"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Puertos y adaptadores (Alistair Cockburn)",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 5,
+      "fragment": "tema-5-puertos-y-adaptadores-alistair-cockburn"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Entidades (Entity)",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-entidades-entity"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Objetos de valor con records: Dinero",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-objetos-de-valor-con-records-dinero"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Objeto de valor: Dirección",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-objeto-de-valor-direccion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Invariantes: reglas de negocio dentro del dominio",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 4,
+      "fragment": "tema-4-invariantes-reglas-de-negocio-dentro-del-dominio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Excepciones del dominio",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 5,
+      "fragment": "tema-5-excepciones-del-dominio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas del dominio sin Spring (JUnit y AssertJ)",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 6,
+      "fragment": "tema-6-pruebas-del-dominio-sin-spring-junit-y-assertj"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el modelo de dominio anémico",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-el-modelo-de-dominio-anemico"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "kind": "current",
+   "title": null,
+   "topicCount": 6,
+   "topics": [
+    {
+     "title": "Puertos de entrada (casos de uso)",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 1,
+      "fragment": "tema-1-puertos-de-entrada-casos-de-uso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Comandos y resultados (Command y Result)",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 2,
+      "fragment": "tema-2-comandos-y-resultados-command-y-result"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Puertos de salida: el repositorio",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 3,
+      "fragment": "tema-3-puertos-de-salida-el-repositorio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Puertos de salida: el notificador",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 4,
+      "fragment": "tema-4-puertos-de-salida-el-notificador"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Servicios de aplicación (application services)",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 5,
+      "fragment": "tema-5-servicios-de-aplicacion-application-services"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La regla de dependencias (Dependency Rule)",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 6,
+      "fragment": "tema-6-la-regla-de-dependencias-dependency-rule"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Adaptador web con Spring Web (@RestController)",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 1,
+      "fragment": "tema-1-adaptador-web-con-spring-web-restcontroller"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "DTOs y mapeo en el adaptador web",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 2,
+      "fragment": "tema-2-dtos-y-mapeo-en-el-adaptador-web"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Excepciones del dominio a HTTP (@RestControllerAdvice y ProblemDetail)",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 3,
+      "fragment": "tema-3-excepciones-del-dominio-a-http-restcontrolleradvice-y-problemdetail"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Adaptador de persistencia con Spring Data JPA",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 4,
+      "fragment": "tema-4-adaptador-de-persistencia-con-spring-data-jpa"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Entidades JPA separadas del dominio y su mapeo",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 5,
+      "fragment": "tema-5-entidades-jpa-separadas-del-dominio-y-su-mapeo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Adaptador de un servicio externo con RestClient",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 6,
+      "fragment": "tema-6-adaptador-de-un-servicio-externo-con-restclient"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Adaptador falso en memoria para pruebas",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 7,
+      "fragment": "tema-7-adaptador-falso-en-memoria-para-pruebas"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "kind": "current",
+   "title": null,
+   "topicCount": 6,
+   "topics": [
+    {
+     "title": "Crear el proyecto con Spring Initializr (start.spring.io)",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 1,
+      "fragment": "tema-1-crear-el-proyecto-con-spring-initializr-start-spring-io"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Estructura de paquetes: domain, application, adapter",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 2,
+      "fragment": "tema-2-estructura-de-paquetes-domain-application-adapter"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Configuración con @Configuration y @Bean",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 3,
+      "fragment": "tema-3-configuracion-con-configuration-y-bean"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Gradle multimódulo",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 4,
+      "fragment": "tema-4-gradle-multimodulo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El compilador impide mezclar capas",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 5,
+      "fragment": "tema-5-el-compilador-impide-mezclar-capas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: falta un bean",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 6,
+      "fragment": "tema-6-el-error-mas-comun-falta-un-bean"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Pruebas del dominio con JUnit puro",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 1,
+      "fragment": "tema-1-pruebas-del-dominio-con-junit-puro"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Casos de uso con adaptadores falsos",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 2,
+      "fragment": "tema-2-casos-de-uso-con-adaptadores-falsos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Adaptador web con @WebMvcTest",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 3,
+      "fragment": "tema-3-adaptador-web-con-webmvctest"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Adaptador de persistencia con @DataJpaTest y H2",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 4,
+      "fragment": "tema-4-adaptador-de-persistencia-con-datajpatest-y-h2"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Adaptador externo con MockRestServiceServer",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 5,
+      "fragment": "tema-5-adaptador-externo-con-mockrestserviceserver"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Testcontainers (explicado, sin ejecutar)",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 6,
+      "fragment": "tema-6-testcontainers-explicado-sin-ejecutar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "ArchUnit para vigilar las reglas",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 7,
+      "fragment": "tema-7-archunit-para-vigilar-las-reglas"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "kind": "current",
+   "title": null,
+   "topicCount": 5,
+   "topics": [
+    {
+     "title": "La hexagonal de mentira: interfaces para todo",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 1,
+      "fragment": "tema-1-la-hexagonal-de-mentira-interfaces-para-todo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Capas vacías que solo pasan datos",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 2,
+      "fragment": "tema-2-capas-vacias-que-solo-pasan-datos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cuándo NO usar hexagonal",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 3,
+      "fragment": "tema-3-cuando-no-usar-hexagonal"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Atajo aceptable: el mapeo mínimo",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 4,
+      "fragment": "tema-4-atajo-aceptable-el-mapeo-minimo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Atajo aceptable: un solo módulo con ArchUnit",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 5,
+      "fragment": "tema-5-atajo-aceptable-un-solo-modulo-con-archunit"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Mapa del servicio de pedidos",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 1,
+      "fragment": "tema-1-mapa-del-servicio-de-pedidos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Caso de uso: crear pedido",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 2,
+      "fragment": "tema-2-caso-de-uso-crear-pedido"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Caso de uso: asignar conductor",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 3,
+      "fragment": "tema-3-caso-de-uso-asignar-conductor"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Caso de uso: marcar entregado",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 4,
+      "fragment": "tema-4-caso-de-uso-marcar-entregado"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas por capa y ArchUnit",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 5,
+      "fragment": "tema-5-pruebas-por-capa-y-archunit"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ejecutarlo: ./gradlew bootRun y peticiones con curl",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 6,
+      "fragment": "tema-6-ejecutarlo-gradlew-bootrun-y-peticiones-con-curl"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el puerto 8080 ocupado",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-el-puerto-8080-ocupado"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": []
+}

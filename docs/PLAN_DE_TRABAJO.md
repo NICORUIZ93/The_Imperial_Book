@@ -93,6 +93,12 @@ Parte 2 · Arquitectura hexagonal: el problema, el dominio en Java puro, puertos
 
 El tema de hexagonal del capítulo 17 de Spring Boot se mueve a este curso para no repetirlo.
 
+## Estado (8 dic 2026, noche)
+
+- Angular: los 35 capítulos del temario obligatorio están publicados (0–34).
+- Curso nuevo «Clean Code y Arquitectura Hexagonal con Java y Spring»: 16 capítulos publicados (`clean-code`).
+- Pendiente: el tema de Spring Modulith del capítulo 17 de Spring Boot sigue allá (no se movió).
+
 ## Orden y entregas
 
 1. Fase 1 (quitar ejercicios) → publicar.

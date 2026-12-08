@@ -1805,6 +1805,484 @@
       }
     ]
   },
+  "clean-code": {
+    "0": [
+      {
+        "title": "Código limpio (clean code)",
+        "fragment": "tema-1-codigo-limpio-clean-code"
+      },
+      {
+        "title": "El costo de leer frente a escribir",
+        "fragment": "tema-2-el-costo-de-leer-frente-a-escribir"
+      },
+      {
+        "title": "Deuda técnica",
+        "fragment": "tema-3-deuda-tecnica"
+      },
+      {
+        "title": "La regla del boy scout",
+        "fragment": "tema-4-la-regla-del-boy-scout"
+      },
+      {
+        "title": "Preparar el entorno: JDK 25 y el editor",
+        "fragment": "tema-5-preparar-el-entorno-jdk-25-y-el-editor"
+      },
+      {
+        "title": "El error más común: ejecutar el archivo equivocado",
+        "fragment": "tema-6-el-error-mas-comun-ejecutar-el-archivo-equivocado"
+      }
+    ],
+    "1": [
+      {
+        "title": "Nombres que revelan intención",
+        "fragment": "tema-1-nombres-que-revelan-intencion"
+      },
+      {
+        "title": "Nombres de métodos: verbos",
+        "fragment": "tema-2-nombres-de-metodos-verbos"
+      },
+      {
+        "title": "Nombres de clases: sustantivos",
+        "fragment": "tema-3-nombres-de-clases-sustantivos"
+      },
+      {
+        "title": "Evitar abreviaturas y codificaciones",
+        "fragment": "tema-4-evitar-abreviaturas-y-codificaciones"
+      },
+      {
+        "title": "Números mágicos y constantes con nombre",
+        "fragment": "tema-5-numeros-magicos-y-constantes-con-nombre"
+      },
+      {
+        "title": "Nombres de booleanos",
+        "fragment": "tema-6-nombres-de-booleanos"
+      },
+      {
+        "title": "Convenciones de nombres en Java",
+        "fragment": "tema-7-convenciones-de-nombres-en-java"
+      },
+      {
+        "title": "El error más común: renombrar a mano",
+        "fragment": "tema-8-el-error-mas-comun-renombrar-a-mano"
+      }
+    ],
+    "2": [
+      {
+        "title": "Funciones pequeñas",
+        "fragment": "tema-1-funciones-pequenas"
+      },
+      {
+        "title": "Hacer una sola cosa",
+        "fragment": "tema-2-hacer-una-sola-cosa"
+      },
+      {
+        "title": "Un nivel de abstracción por función",
+        "fragment": "tema-3-un-nivel-de-abstraccion-por-funcion"
+      },
+      {
+        "title": "Pocos parámetros: objeto parámetro con record",
+        "fragment": "tema-4-pocos-parametros-objeto-parametro-con-record"
+      },
+      {
+        "title": "Sin efectos secundarios ocultos",
+        "fragment": "tema-5-sin-efectos-secundarios-ocultos"
+      },
+      {
+        "title": "Separar comandos de consultas (CQS)",
+        "fragment": "tema-6-separar-comandos-de-consultas-cqs"
+      },
+      {
+        "title": "Extraer método (Extract Method)",
+        "fragment": "tema-7-extraer-metodo-extract-method"
+      },
+      {
+        "title": "El error más común: cambiar un parámetro dentro del método",
+        "fragment": "tema-8-el-error-mas-comun-cambiar-un-parametro-dentro-del-metodo"
+      }
+    ],
+    "3": [
+      {
+        "title": "Cuándo un comentario sobra",
+        "fragment": "tema-1-cuando-un-comentario-sobra"
+      },
+      {
+        "title": "Comentarios que explican el porqué",
+        "fragment": "tema-2-comentarios-que-explican-el-porque"
+      },
+      {
+        "title": "Comentarios de advertencia y TODO",
+        "fragment": "tema-3-comentarios-de-advertencia-y-todo"
+      },
+      {
+        "title": "Javadoc para la API pública",
+        "fragment": "tema-4-javadoc-para-la-api-publica"
+      },
+      {
+        "title": "Código comentado: se borra",
+        "fragment": "tema-5-codigo-comentado-se-borra"
+      },
+      {
+        "title": "Formato vertical",
+        "fragment": "tema-6-formato-vertical"
+      },
+      {
+        "title": "Formato horizontal",
+        "fragment": "tema-7-formato-horizontal"
+      },
+      {
+        "title": "Formateador automático",
+        "fragment": "tema-8-formateador-automatico"
+      }
+    ],
+    "4": [
+      {
+        "title": "Excepciones en vez de códigos de error",
+        "fragment": "tema-1-excepciones-en-vez-de-codigos-de-error"
+      },
+      {
+        "title": "Excepciones propias del dominio",
+        "fragment": "tema-2-excepciones-propias-del-dominio"
+      },
+      {
+        "title": "No devolver null: Optional",
+        "fragment": "tema-3-no-devolver-null-optional"
+      },
+      {
+        "title": "No pasar null: Objects.requireNonNull",
+        "fragment": "tema-4-no-pasar-null-objects-requirenonnull"
+      },
+      {
+        "title": "try-with-resources",
+        "fragment": "tema-5-try-with-resources"
+      },
+      {
+        "title": "Mensajes de error útiles",
+        "fragment": "tema-6-mensajes-de-error-utiles"
+      },
+      {
+        "title": "El error más común: el catch vacío",
+        "fragment": "tema-7-el-error-mas-comun-el-catch-vacio"
+      }
+    ],
+    "5": [
+      {
+        "title": "Clases pequeñas y cohesivas",
+        "fragment": "tema-1-clases-pequenas-y-cohesivas"
+      },
+      {
+        "title": "Records y objetos de valor inmutables",
+        "fragment": "tema-2-records-y-objetos-de-valor-inmutables"
+      },
+      {
+        "title": "Principio de responsabilidad única (SRP)",
+        "fragment": "tema-3-principio-de-responsabilidad-unica-srp"
+      },
+      {
+        "title": "Principio abierto/cerrado (OCP)",
+        "fragment": "tema-4-principio-abierto-cerrado-ocp"
+      },
+      {
+        "title": "Principio de sustitución de Liskov (LSP)",
+        "fragment": "tema-5-principio-de-sustitucion-de-liskov-lsp"
+      },
+      {
+        "title": "Principio de segregación de interfaces (ISP)",
+        "fragment": "tema-6-principio-de-segregacion-de-interfaces-isp"
+      },
+      {
+        "title": "Principio de inversión de dependencias (DIP)",
+        "fragment": "tema-7-principio-de-inversion-de-dependencias-dip"
+      },
+      {
+        "title": "Composición sobre herencia",
+        "fragment": "tema-8-composicion-sobre-herencia"
+      }
+    ],
+    "6": [
+      {
+        "title": "Proyecto Gradle con JUnit 5 y AssertJ",
+        "fragment": "tema-1-proyecto-gradle-con-junit-5-y-assertj"
+      },
+      {
+        "title": "Estructura Arrange-Act-Assert (Dado-Cuando-Entonces)",
+        "fragment": "tema-2-estructura-arrange-act-assert-dado-cuando-entonces"
+      },
+      {
+        "title": "Nombres de pruebas y @DisplayName",
+        "fragment": "tema-3-nombres-de-pruebas-y-displayname"
+      },
+      {
+        "title": "Aserciones con AssertJ",
+        "fragment": "tema-4-aserciones-con-assertj"
+      },
+      {
+        "title": "Pruebas parametrizadas con @ParameterizedTest",
+        "fragment": "tema-5-pruebas-parametrizadas-con-parameterizedtest"
+      },
+      {
+        "title": "TDD: rojo, verde, refactor",
+        "fragment": "tema-6-tdd-rojo-verde-refactor"
+      },
+      {
+        "title": "Pruebas que no se pisan",
+        "fragment": "tema-7-pruebas-que-no-se-pisan"
+      },
+      {
+        "title": "El error más común: build.gradle incompleto",
+        "fragment": "tema-8-el-error-mas-comun-build-gradle-incompleto"
+      }
+    ],
+    "7": [
+      {
+        "title": "Olores de código: método largo y clase dios",
+        "fragment": "tema-1-olores-de-codigo-metodo-largo-y-clase-dios"
+      },
+      {
+        "title": "Olor: código duplicado",
+        "fragment": "tema-2-olor-codigo-duplicado"
+      },
+      {
+        "title": "Olor: obsesión por los primitivos",
+        "fragment": "tema-3-olor-obsesion-por-los-primitivos"
+      },
+      {
+        "title": "Olor: condicionales repetidos",
+        "fragment": "tema-4-olor-condicionales-repetidos"
+      },
+      {
+        "title": "Red de seguridad: pruebas de caracterización",
+        "fragment": "tema-5-red-de-seguridad-pruebas-de-caracterizacion"
+      },
+      {
+        "title": "Refactorizaciones seguras: renombrar, extraer método e introducir objeto parámetro",
+        "fragment": "tema-6-refactorizaciones-seguras-renombrar-extraer-metodo-e-introducir-objeto-parametro"
+      },
+      {
+        "title": "Reemplazar condicional por polimorfismo",
+        "fragment": "tema-7-reemplazar-condicional-por-polimorfismo"
+      },
+      {
+        "title": "Refactor completo de una clase heredada de Reparto",
+        "fragment": "tema-8-refactor-completo-de-una-clase-heredada-de-reparto"
+      }
+    ],
+    "8": [
+      {
+        "title": "El controlador que lo hace todo",
+        "fragment": "tema-1-el-controlador-que-lo-hace-todo"
+      },
+      {
+        "title": "Por qué duele cambiarlo y probarlo",
+        "fragment": "tema-2-por-que-duele-cambiarlo-y-probarlo"
+      },
+      {
+        "title": "Acoplamiento y cohesión",
+        "fragment": "tema-3-acoplamiento-y-cohesion"
+      },
+      {
+        "title": "Arquitectura en capas (layered architecture)",
+        "fragment": "tema-4-arquitectura-en-capas-layered-architecture"
+      },
+      {
+        "title": "Puertos y adaptadores (Alistair Cockburn)",
+        "fragment": "tema-5-puertos-y-adaptadores-alistair-cockburn"
+      }
+    ],
+    "9": [
+      {
+        "title": "Entidades (Entity)",
+        "fragment": "tema-1-entidades-entity"
+      },
+      {
+        "title": "Objetos de valor con records: Dinero",
+        "fragment": "tema-2-objetos-de-valor-con-records-dinero"
+      },
+      {
+        "title": "Objeto de valor: Dirección",
+        "fragment": "tema-3-objeto-de-valor-direccion"
+      },
+      {
+        "title": "Invariantes: reglas de negocio dentro del dominio",
+        "fragment": "tema-4-invariantes-reglas-de-negocio-dentro-del-dominio"
+      },
+      {
+        "title": "Excepciones del dominio",
+        "fragment": "tema-5-excepciones-del-dominio"
+      },
+      {
+        "title": "Pruebas del dominio sin Spring (JUnit y AssertJ)",
+        "fragment": "tema-6-pruebas-del-dominio-sin-spring-junit-y-assertj"
+      },
+      {
+        "title": "El error más común: el modelo de dominio anémico",
+        "fragment": "tema-7-el-error-mas-comun-el-modelo-de-dominio-anemico"
+      }
+    ],
+    "10": [
+      {
+        "title": "Puertos de entrada (casos de uso)",
+        "fragment": "tema-1-puertos-de-entrada-casos-de-uso"
+      },
+      {
+        "title": "Comandos y resultados (Command y Result)",
+        "fragment": "tema-2-comandos-y-resultados-command-y-result"
+      },
+      {
+        "title": "Puertos de salida: el repositorio",
+        "fragment": "tema-3-puertos-de-salida-el-repositorio"
+      },
+      {
+        "title": "Puertos de salida: el notificador",
+        "fragment": "tema-4-puertos-de-salida-el-notificador"
+      },
+      {
+        "title": "Servicios de aplicación (application services)",
+        "fragment": "tema-5-servicios-de-aplicacion-application-services"
+      },
+      {
+        "title": "La regla de dependencias (Dependency Rule)",
+        "fragment": "tema-6-la-regla-de-dependencias-dependency-rule"
+      }
+    ],
+    "11": [
+      {
+        "title": "Adaptador web con Spring Web (@RestController)",
+        "fragment": "tema-1-adaptador-web-con-spring-web-restcontroller"
+      },
+      {
+        "title": "DTOs y mapeo en el adaptador web",
+        "fragment": "tema-2-dtos-y-mapeo-en-el-adaptador-web"
+      },
+      {
+        "title": "Excepciones del dominio a HTTP (@RestControllerAdvice y ProblemDetail)",
+        "fragment": "tema-3-excepciones-del-dominio-a-http-restcontrolleradvice-y-problemdetail"
+      },
+      {
+        "title": "Adaptador de persistencia con Spring Data JPA",
+        "fragment": "tema-4-adaptador-de-persistencia-con-spring-data-jpa"
+      },
+      {
+        "title": "Entidades JPA separadas del dominio y su mapeo",
+        "fragment": "tema-5-entidades-jpa-separadas-del-dominio-y-su-mapeo"
+      },
+      {
+        "title": "Adaptador de un servicio externo con RestClient",
+        "fragment": "tema-6-adaptador-de-un-servicio-externo-con-restclient"
+      },
+      {
+        "title": "Adaptador falso en memoria para pruebas",
+        "fragment": "tema-7-adaptador-falso-en-memoria-para-pruebas"
+      }
+    ],
+    "12": [
+      {
+        "title": "Crear el proyecto con Spring Initializr (start.spring.io)",
+        "fragment": "tema-1-crear-el-proyecto-con-spring-initializr-start-spring-io"
+      },
+      {
+        "title": "Estructura de paquetes: domain, application, adapter",
+        "fragment": "tema-2-estructura-de-paquetes-domain-application-adapter"
+      },
+      {
+        "title": "Configuración con @Configuration y @Bean",
+        "fragment": "tema-3-configuracion-con-configuration-y-bean"
+      },
+      {
+        "title": "Gradle multimódulo",
+        "fragment": "tema-4-gradle-multimodulo"
+      },
+      {
+        "title": "El compilador impide mezclar capas",
+        "fragment": "tema-5-el-compilador-impide-mezclar-capas"
+      },
+      {
+        "title": "El error más común: falta un bean",
+        "fragment": "tema-6-el-error-mas-comun-falta-un-bean"
+      }
+    ],
+    "13": [
+      {
+        "title": "Pruebas del dominio con JUnit puro",
+        "fragment": "tema-1-pruebas-del-dominio-con-junit-puro"
+      },
+      {
+        "title": "Casos de uso con adaptadores falsos",
+        "fragment": "tema-2-casos-de-uso-con-adaptadores-falsos"
+      },
+      {
+        "title": "Adaptador web con @WebMvcTest",
+        "fragment": "tema-3-adaptador-web-con-webmvctest"
+      },
+      {
+        "title": "Adaptador de persistencia con @DataJpaTest y H2",
+        "fragment": "tema-4-adaptador-de-persistencia-con-datajpatest-y-h2"
+      },
+      {
+        "title": "Adaptador externo con MockRestServiceServer",
+        "fragment": "tema-5-adaptador-externo-con-mockrestserviceserver"
+      },
+      {
+        "title": "Testcontainers (explicado, sin ejecutar)",
+        "fragment": "tema-6-testcontainers-explicado-sin-ejecutar"
+      },
+      {
+        "title": "ArchUnit para vigilar las reglas",
+        "fragment": "tema-7-archunit-para-vigilar-las-reglas"
+      }
+    ],
+    "14": [
+      {
+        "title": "La hexagonal de mentira: interfaces para todo",
+        "fragment": "tema-1-la-hexagonal-de-mentira-interfaces-para-todo"
+      },
+      {
+        "title": "Capas vacías que solo pasan datos",
+        "fragment": "tema-2-capas-vacias-que-solo-pasan-datos"
+      },
+      {
+        "title": "Cuándo NO usar hexagonal",
+        "fragment": "tema-3-cuando-no-usar-hexagonal"
+      },
+      {
+        "title": "Atajo aceptable: el mapeo mínimo",
+        "fragment": "tema-4-atajo-aceptable-el-mapeo-minimo"
+      },
+      {
+        "title": "Atajo aceptable: un solo módulo con ArchUnit",
+        "fragment": "tema-5-atajo-aceptable-un-solo-modulo-con-archunit"
+      }
+    ],
+    "15": [
+      {
+        "title": "Mapa del servicio de pedidos",
+        "fragment": "tema-1-mapa-del-servicio-de-pedidos"
+      },
+      {
+        "title": "Caso de uso: crear pedido",
+        "fragment": "tema-2-caso-de-uso-crear-pedido"
+      },
+      {
+        "title": "Caso de uso: asignar conductor",
+        "fragment": "tema-3-caso-de-uso-asignar-conductor"
+      },
+      {
+        "title": "Caso de uso: marcar entregado",
+        "fragment": "tema-4-caso-de-uso-marcar-entregado"
+      },
+      {
+        "title": "Pruebas por capa y ArchUnit",
+        "fragment": "tema-5-pruebas-por-capa-y-archunit"
+      },
+      {
+        "title": "Ejecutarlo: ./gradlew bootRun y peticiones con curl",
+        "fragment": "tema-6-ejecutarlo-gradlew-bootrun-y-peticiones-con-curl"
+      },
+      {
+        "title": "El error más común: el puerto 8080 ocupado",
+        "fragment": "tema-7-el-error-mas-comun-el-puerto-8080-ocupado"
+      }
+    ]
+  },
   "cloud": {
     "0": [
       {

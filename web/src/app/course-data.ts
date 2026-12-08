@@ -2,6 +2,7 @@ import { CourseModule, Track, createModule } from './course-module.model';
 import { ANGULAR_MODULES } from './tracks/angular.track';
 import { JAVA_MODULES } from './tracks/java.track';
 import { SPRING_BOOT_MODULES } from './tracks/spring-boot.track';
+import { CLEAN_CODE_MODULES } from './tracks/clean-code.track';
 import { IOS_MODULES } from './tracks/ios.track';
 import { FLUTTER_MODULES } from './tracks/flutter.track';
 import { CONTROL_1_MODULES } from './tracks/control-1.track';
@@ -124,6 +125,7 @@ export const TRACKS: Track[] = [
   { id: 'ios', name: 'iOS con SwiftUI', shortName: 'iOS', tagline: 'Apps iOS nativas con Swift, SwiftUI y concurrencia moderna.', color: '#334155', icon: 'apple', modules: IOS_MODULES },
   { id: 'flutter', name: 'Flutter', shortName: 'Flutter', tagline: 'Una base de código para Android, iOS y web con Dart.', color: '#1e40af', icon: 'wind', modules: FLUTTER_MODULES },
   // 04 · Arquitectura y Microservicios
+  { id: 'clean-code', name: 'Clean Code y Arquitectura Hexagonal con Java y Spring', shortName: 'Clean Code', tagline: 'Código limpio, SOLID, pruebas y arquitectura hexagonal con Java 25 y Spring Boot 4.2.', color: '#6d28d9', icon: 'leaf', modules: CLEAN_CODE_MODULES },
   { id: 'spring-microservices', name: 'Microservicios con Spring Boot — de cero a profesional', shortName: 'Microservicios Spring', tagline: 'De tu primer servicio Spring Boot a Outbox, Sagas, Gateway, Resilience4j y Kubernetes.', color: '#15803d', icon: 'leaf', modules: SPRING_MICROSERVICES_MODULES },
   // 05 · Infraestructura y Cloud
   { id: 'docker', name: 'Docker y contenedores', shortName: 'Docker', tagline: 'Imágenes, BuildKit, redes, volúmenes, Compose y seguridad de contenedores.', color: '#0369a1', icon: 'container', modules: DOCKER_MODULES },

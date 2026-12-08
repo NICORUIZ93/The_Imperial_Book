@@ -51,6 +51,7 @@ export const TRACK_MARKS: Record<string, string> = {
   'sql': 'DB',
   'java': 'J',
   'spring-boot': 'S',
+  'clean-code': 'CC',
   'angular': 'A',
   'flutter': 'F',
   'ios': '',
