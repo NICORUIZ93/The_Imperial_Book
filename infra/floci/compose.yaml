@@ -1,0 +1,43 @@
+# Nube local para los cursos de The Imperial Book: AWS, Azure y GCP con Floci.
+# Es la misma configuración que usa el curso de Cloud: cópiala a tu PC y ejecuta
+#   docker compose -f compose.yaml up -d
+# Puertos: AWS 4566 (consola web en http://HOST:4566/_floci/ui), Azure 4577, GCP 4588.
+# Los datos se guardan en ./data-* y sobreviven a reinicios (modo de almacenamiento "hybrid").
+name: floci
+
+services:
+  aws:
+    image: floci/floci:latest
+    container_name: floci-aws
+    restart: unless-stopped
+    user: root
+    ports:
+      - "4566:4566"
+    environment:
+      - FLOCI_STORAGE_MODE=hybrid
+      - FLOCI_STORAGE_PERSISTENT_PATH=/app/data
+      - FLOCI_SERVICES_UI_ENABLED=true
+      - FLOCI_SERVICES_UI_PORT=4500
+      - FLOCI_SERVICES_UI_BIND_ADDRESS=0.0.0.0
+    volumes:
+      - ./data-aws:/app/data
+      # Lambda, ECS y otros servicios crean contenedores reales con Docker.
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  azure:
+    image: floci/floci-az:latest
+    container_name: floci-azure
+    restart: unless-stopped
+    ports:
+      - "4577:4577"
+    volumes:
+      - ./data-azure:/app/data
+
+  gcp:
+    image: floci/floci-gcp:latest
+    container_name: floci-gcp
+    restart: unless-stopped
+    ports:
+      - "4588:4588"
+    volumes:
+      - ./data-gcp:/app/data
