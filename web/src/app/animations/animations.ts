@@ -10,6 +10,7 @@ import { NG_CLASE, NG_CONDICION, NG_ESTILO, NG_PROPIEDAD, NG_PROPIEDAD_MAL } fro
 import { NG_FOR, NG_IF, NG_SIN_TRACK, NG_SWITCH } from './codigo-vivo/angular-cap3';
 import { NG_INPUT, NG_INPUT_FALTA, NG_OUTPUT, NG_SIN_EVENT } from './codigo-vivo/angular-cap4';
 import { NG_EMAIL, NG_ENVIAR, NG_FORM, NG_REQUIRED, NG_SIN_FORMFIELD } from './codigo-vivo/angular-cap5';
+import { NG_INJECT_MAL, NG_SERVICIO, NG_SERVICIO_MAS, NG_SERVICIO_METODO } from './codigo-vivo/angular-cap6';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -48,4 +49,8 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-email': { title: ANIMATION_TITLES['ng-email'], component: CodigoVivoComponent, inputs: { config: NG_EMAIL } },
   'ng-enviar': { title: ANIMATION_TITLES['ng-enviar'], component: CodigoVivoComponent, inputs: { config: NG_ENVIAR } },
   'ng-sin-formfield': { title: ANIMATION_TITLES['ng-sin-formfield'], component: CodigoVivoComponent, inputs: { config: NG_SIN_FORMFIELD } },
+  'ng-servicio': { title: ANIMATION_TITLES['ng-servicio'], component: CodigoVivoComponent, inputs: { config: NG_SERVICIO } },
+  'ng-servicio-metodo': { title: ANIMATION_TITLES['ng-servicio-metodo'], component: CodigoVivoComponent, inputs: { config: NG_SERVICIO_METODO } },
+  'ng-servicio-mas': { title: ANIMATION_TITLES['ng-servicio-mas'], component: CodigoVivoComponent, inputs: { config: NG_SERVICIO_MAS } },
+  'ng-inject-mal': { title: ANIMATION_TITLES['ng-inject-mal'], component: CodigoVivoComponent, inputs: { config: NG_INJECT_MAL } },
 };

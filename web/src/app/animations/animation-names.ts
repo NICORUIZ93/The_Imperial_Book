@@ -29,4 +29,8 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-email': 'Angular: email, un correo con forma de correo',
   'ng-enviar': 'Angular: apagar el botón mientras el formulario no sirve',
   'ng-sin-formfield': 'Angular: el error de no importar FormField',
+  'ng-servicio': 'Angular: un servicio, un dato que comparten varios componentes',
+  'ng-servicio-metodo': 'Angular: por qué la lógica va en el servicio',
+  'ng-servicio-mas': 'Angular: un servicio con computed y otro método',
+  'ng-inject-mal': 'Angular: el error de llamar inject() dentro de un método',
 };

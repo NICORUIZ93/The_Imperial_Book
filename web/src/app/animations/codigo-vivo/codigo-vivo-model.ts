@@ -73,6 +73,9 @@ export interface ShownLine {
 }
 
 export const TERMINAL = 'Terminal';
+/** La consola del navegador (F12): ahí salen los errores que pasan con la página abierta. */
+export const CONSOLA = 'Consola (F12)';
+export const isConsoleLike = (name: string): boolean => name === TERMINAL || name === CONSOLA;
 
 /** La misma expresión que usa el validador email() de Angular 22 (@angular/forms/signals). */
 const EMAIL_REGEXP = /^(?=.{1,254}$)(?=.{1,64}@)[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;

@@ -244,20 +244,28 @@
     ],
     "6": [
       {
-        "title": "Observable frente a Promise",
-        "fragment": "tema-1-observable-frente-a-promise"
+        "title": "Antes necesitas",
+        "fragment": "tema-1-antes-necesitas"
       },
       {
-        "title": "Operadores clave — debounceTime, distinctUntilChanged, switchMap, combineLatest",
-        "fragment": "tema-2-operadores-clave-debouncetime-distinctuntilchanged-switchmap-combinelatest"
+        "title": "Explicación",
+        "fragment": "tema-2-explicacion"
       },
       {
-        "title": "Manejo de suscripciones sin fugas de memoria",
-        "fragment": "tema-3-manejo-de-suscripciones-sin-fugas-de-memoria"
+        "title": "Subir de nivel",
+        "fragment": "tema-3-subir-de-nivel"
       },
       {
-        "title": "Subjects y operadores de aplanamiento avanzados",
-        "fragment": "tema-4-subjects-y-operadores-de-aplanamiento-avanzados"
+        "title": "Tu práctica",
+        "fragment": "tema-4-tu-practica"
+      },
+      {
+        "title": "¿Qué método es?",
+        "fragment": "tema-5-que-metodo-es"
+      },
+      {
+        "title": "De la documentación",
+        "fragment": "tema-6-de-la-documentacion"
       }
     ],
     "7": [

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 import { highlightCodeLine } from '../../course/code-highlight';
-import { LiveCodeConfig, LiveControl, TERMINAL, applyControl, fillPreview, shownLines, tabs } from './codigo-vivo-model';
+import { LiveCodeConfig, LiveControl, TERMINAL, applyControl, isConsoleLike, fillPreview, shownLines, tabs } from './codigo-vivo-model';
 import { NG_COMPONENTE } from './angular-ejemplos';
 
 /**
@@ -28,7 +28,7 @@ export class CodigoVivoComponent {
   readonly tabs = computed(() => tabs(this.step()));
   readonly lines = computed(() => shownLines(this.steps(), this.index()).map(line => ({
     ...line,
-    html: this.step().active === TERMINAL ? '' : highlightCodeLine(line.text),
+    html: isConsoleLike(this.step().active) ? '' : highlightCodeLine(line.text),
   })));
   readonly preview = computed(() => {
     const html = this.step().preview;
@@ -37,7 +37,7 @@ export class CodigoVivoComponent {
     const [before, after = ''] = fillPreview(html, this.value(), this.count()).split('%controles%');
     return { before, after };
   });
-  readonly isTerminal = computed(() => this.step().active === TERMINAL);
+  readonly isTerminal = computed(() => isConsoleLike(this.step().active));
 
   constructor() {
     // Al llegar a un paso con campo editable se empieza con su valor inicial.
