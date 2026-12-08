@@ -55,3 +55,14 @@ Aprobado por Nicolás el 8 dic 2026 («así se deben hacer las cosas»):
    nombres de archivos, comandos, mensajes y salidas se copian de lo que dio la herramienta.
 6. **Se muestra publicado** en la página real, no en un borrador aparte.
 7. La última parte se llama «De la documentación» y enlaza la documentación oficial.
+
+## Formato definitivo (8 dic 2026): tema → explicación → ejemplos → ejercicios
+
+Decisión de Nicolás: cada tema tiene solo **Explicación**, **Ejemplos** y **Ejercicios** (`####`).
+
+- Todo está dentro de la página: el estudiante no tiene que salir y el curso funciona sin conexión.
+  No se ponen enlaces a lo que se puede explicar aquí; los externos solo van en una línea
+  `**Para ir más allá:**`.
+- Sin secciones de relleno (nada de «¿Qué método es?», «De la documentación», tablas de contexto).
+- Muchos ejemplos que suben de a un escalón, antes de los ejercicios.
+- El validador (`scripts/quality-rules.mjs`, `revisarTemas`) lo revisa en cada capítulo con `#### Explicación`.

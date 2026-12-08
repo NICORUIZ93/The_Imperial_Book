@@ -491,7 +491,7 @@ test('modo libro: portada, temas y cierre conservan todo el capítulo', async ({
   await expect(pagebar).toContainText('Portada');
   await expect(page.locator('.lesson-hero')).toBeVisible();
   const strip = page.locator('.chapter-topic-strip-list a');
-  await expect(strip).toHaveCount(6);
+  await expect(strip).toHaveCount(5);
   await expect(page.locator('.topic-card').first()).toBeHidden();
 
   const topicCount = await strip.count();

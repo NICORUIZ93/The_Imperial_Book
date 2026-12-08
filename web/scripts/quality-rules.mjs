@@ -19,6 +19,17 @@ export function esFormatoNuevo(md) {
   return /^### Tema 1:\s*Antes necesitas\b/m.test(md);
 }
 
+/**
+ * Formato «tema → explicación → ejemplos → ejercicios» (decidido el 8 dic 2026):
+ * cada tema tiene esas tres partes, todo se explica dentro de la página (funciona sin
+ * conexión) y los enlaces externos solo van en «Para ir más allá».
+ */
+export function esFormatoTemas(md) {
+  return /^#### Explicación\s*$/m.test(md);
+}
+
+const PARTES_TEMA = ['Explicación', 'Ejemplos', 'Ejercicios'];
+
 /** Divide el capítulo en temas: [{ nombre, cuerpo }]. */
 export function temas(md) {
   const partes = md.split(/^### Tema \d+:\s*/m).slice(1);
@@ -43,6 +54,7 @@ const palabras = texto => texto.replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g, ' 
 
 /** Devuelve la lista de problemas del capítulo (vacía si cumple el formato). */
 export function revisarCapitulo(md) {
+  if (esFormatoTemas(md)) return revisarTemas(md);
   if (!esFormatoNuevo(md)) return [];
   const problemas = [];
   const lista = temas(md);
@@ -95,5 +107,54 @@ export function revisarCapitulo(md) {
       vistos.set(clave, true);
     }
   });
+  return problemas;
+}
+
+/** Reglas comunes: soluciones paso a paso, una operación por paso, párrafos cortos y sin repetir. */
+function revisarComun(md, problemas) {
+  bloques(md, 'practica').forEach(b => {
+    const id = /^id:\s*(\S+)/m.exec(b)?.[1] ?? '(sin id)';
+    if ((b.match(/^paso:/gm) ?? []).length < 2) problemas.push(`la práctica ${id} no tiene solución paso a paso (mínimo 2 líneas paso:)`);
+  });
+  [...md.matchAll(/^paso:\s*(.+)$/gm)].map(m => m[1]).forEach(paso => {
+    const sinFormulas = paso.replace(/\\\([\s\S]*?\\\)/g, ' ');
+    if (DOBLE_OPERACION.test(sinFormulas)) problemas.push(`paso con dos operaciones a la vez: «${paso.slice(0, 80)}»`);
+  });
+  const vistos = new Map();
+  parrafos(md).forEach(p => {
+    const n = palabras(p);
+    if (n > MAX_PALABRAS_PARRAFO) problemas.push(`párrafo de ${n} palabras (máximo ${MAX_PALABRAS_PARRAFO}): «${p.slice(0, 60)}…»`);
+    const clave = p.toLowerCase().replace(/\s+/g, ' ');
+    if (clave.length > 60) {
+      if (vistos.has(clave)) problemas.push(`párrafo repetido: «${p.slice(0, 60)}…»`);
+      vistos.set(clave, true);
+    }
+  });
+}
+
+function revisarTemas(md) {
+  const problemas = [];
+  const lista = temas(md);
+  if (!lista.length) problemas.push('no tiene temas');
+  lista.forEach(({ nombre, cuerpo }) => {
+    const partes = [...cuerpo.matchAll(/^#### (.+?)\s*$/gm)].map(m => m[1]);
+    if (partes.join('|') !== PARTES_TEMA.join('|')) {
+      problemas.push(`el tema «${nombre}» debe tener, en orden: ${PARTES_TEMA.join(', ')} (tiene: ${partes.join(', ') || 'ninguna'})`);
+      return;
+    }
+    const parte = titulo => cuerpo.split(/^#### /m).find(x => x.startsWith(titulo))?.slice(titulo.length) ?? '';
+    const ejemplos = parte('Ejemplos');
+    if (!bloques(ejemplos, 'animacion').length && !bloques(ejemplos, 'pasos').length) {
+      problemas.push(`«${nombre}»: los ejemplos necesitan una animación o un bloque \`\`\`pasos`);
+    }
+    if (!bloques(parte('Ejercicios'), 'practica').length) problemas.push(`«${nombre}»: no tiene ejercicios`);
+  });
+  // Todo debe estar en la página (funciona sin conexión): enlaces externos solo para ir más allá.
+  md.split('\n').forEach(linea => {
+    if (/\]\(https?:\/\//.test(linea) && !/^\*\*Para ir más allá:\*\*/.test(linea.trim())) {
+      problemas.push(`enlace externo fuera de «Para ir más allá»: «${linea.trim().slice(0, 70)}»`);
+    }
+  });
+  revisarComun(md, problemas);
   return problemas;
 }

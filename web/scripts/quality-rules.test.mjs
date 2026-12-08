@@ -53,3 +53,37 @@ test('detecta una práctica sin solución paso a paso', () => {
     .replace(/(```practica\n(?:(?!```)[\s\S])*?)^paso:.*\n/gm, '$1');
   assert.ok(revisarCapitulo(md).some(p => p.includes('no tiene solución paso a paso')));
 });
+
+const tema = (extra = '') => `### Tema 1: Algo · Básico · 5 min
+
+#### Explicación
+
+Texto corto.${extra}
+
+#### Ejemplos
+
+\`\`\`animacion
+ng-componente
+\`\`\`
+
+#### Ejercicios
+
+\`\`\`practica
+id: t1
+pregunta: ¿?
+texto: a
+paso: uno.
+paso: dos.
+\`\`\`
+`;
+
+test('formato de temas: explicación, ejemplos y ejercicios en orden', () => {
+  assert.deepEqual(revisarCapitulo(tema()), []);
+  const sinEjercicios = tema().replace(/#### Ejercicios[\s\S]*$/, '');
+  assert.ok(revisarCapitulo(sinEjercicios).some(p => p.includes('debe tener, en orden')));
+});
+
+test('formato de temas: los enlaces externos solo van en «Para ir más allá»', () => {
+  assert.ok(revisarCapitulo(tema(' Ver [la guía](https://angular.dev).')).some(p => p.startsWith('enlace externo')));
+  assert.deepEqual(revisarCapitulo(tema('\n\n**Para ir más allá:** [la guía](https://angular.dev).')), []);
+});

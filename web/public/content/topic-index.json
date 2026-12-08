@@ -88,366 +88,226 @@
   "angular": {
     "0": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Prepara tu computador",
+        "fragment": "tema-1-prepara-tu-computador"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "Qué es un componente",
+        "fragment": "tema-2-que-es-un-componente"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
+        "title": "Mostrar un dato con {{ }}",
+        "fragment": "tema-3-mostrar-un-dato-con"
       },
       {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
+        "title": "Un componente dentro de otro",
+        "fragment": "tema-4-un-componente-dentro-de-otro"
       },
       {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "Leer un error",
+        "fragment": "tema-5-leer-un-error"
       }
     ],
     "1": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Un botón que cambia un dato",
+        "fragment": "tema-1-un-boton-que-cambia-un-dato"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "`set`",
+        "fragment": "tema-2-set"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
+        "title": "`computed`",
+        "fragment": "tema-3-computed"
       },
       {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "El error más común",
+        "fragment": "tema-4-el-error-mas-comun"
       }
     ],
     "2": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Enlazar una propiedad",
+        "fragment": "tema-1-enlazar-una-propiedad"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "Una clase",
+        "fragment": "tema-2-una-clase"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
+        "title": "Un estilo",
+        "fragment": "tema-3-un-estilo"
       },
       {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
+        "title": "Una condición",
+        "fragment": "tema-4-una-condicion"
       },
       {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "El error más común",
+        "fragment": "tema-5-el-error-mas-comun"
       }
     ],
     "3": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Mostrar u ocultar con @if",
+        "fragment": "tema-1-mostrar-u-ocultar-con-if"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "Repetir",
+        "fragment": "tema-2-repetir"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
+        "title": "Elegir entre varios",
+        "fragment": "tema-3-elegir-entre-varios"
       },
       {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "El error más común",
+        "fragment": "tema-4-el-error-mas-comun"
       }
     ],
     "4": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Inputs y outputs",
+        "fragment": "tema-1-inputs-y-outputs"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
-      },
-      {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
-      },
-      {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "El error de olvidar un input obligatorio",
+        "fragment": "tema-2-el-error-de-olvidar-un-input-obligatorio"
       }
     ],
     "5": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Un formulario",
+        "fragment": "tema-1-un-formulario"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "Un campo obligatorio",
+        "fragment": "tema-2-un-campo-obligatorio"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
-      },
-      {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "No dejar enviar",
+        "fragment": "tema-3-no-dejar-enviar"
       }
     ],
     "6": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Un servicio compartido",
+        "fragment": "tema-1-un-servicio-compartido"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
-      },
-      {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
-      },
-      {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "El error más común",
+        "fragment": "tema-2-el-error-mas-comun"
       }
     ],
     "7": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Páginas con rutas",
+        "fragment": "tema-1-paginas-con-rutas"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "Un dato en la dirección",
+        "fragment": "tema-2-un-dato-en-la-direccion"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
-      },
-      {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "El error más común",
+        "fragment": "tema-3-el-error-mas-comun"
       }
     ],
     "8": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Pedir datos con httpResource",
+        "fragment": "tema-1-pedir-datos-con-httpresource"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "Cargando y error",
+        "fragment": "tema-2-cargando-y-error"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
+        "title": "Pedir según un dato",
+        "fragment": "tema-3-pedir-segun-un-dato"
       },
       {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "El error más común",
+        "fragment": "tema-4-el-error-mas-comun"
       }
     ],
     "9": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Observables y toSignal",
+        "fragment": "tema-1-observables-y-tosignal"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "Transformar cada valor",
+        "fragment": "tema-2-transformar-cada-valor"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
+        "title": "Esperar antes de buscar",
+        "fragment": "tema-3-esperar-antes-de-buscar"
       },
       {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "El error más común",
+        "fragment": "tema-4-el-error-mas-comun"
       }
     ],
     "10": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "El estado en un servicio",
+        "fragment": "tema-1-el-estado-en-un-servicio"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "Guardar en el navegador",
+        "fragment": "tema-2-guardar-en-el-navegador"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
-      },
-      {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "El error más común",
+        "fragment": "tema-3-el-error-mas-comun"
       }
     ],
     "11": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Una prueba",
+        "fragment": "tema-1-una-prueba"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "Probar un componente",
+        "fragment": "tema-2-probar-un-componente"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
-      },
-      {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "El error más común",
+        "fragment": "tema-3-el-error-mas-comun"
       }
     ],
     "12": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Cargar después con @defer",
+        "fragment": "tema-1-cargar-despues-con-defer"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "Páginas que se cargan al visitarlas",
+        "fragment": "tema-2-paginas-que-se-cargan-al-visitarlas"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
+        "title": "El error que no avisa",
+        "fragment": "tema-3-el-error-que-no-avisa"
       },
       {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "SSR: la página armada desde el servidor",
+        "fragment": "tema-4-ssr-la-pagina-armada-desde-el-servidor"
       }
     ],
     "13": [
       {
-        "title": "Antes necesitas",
-        "fragment": "tema-1-antes-necesitas"
+        "title": "Construir con ng build",
+        "fragment": "tema-1-construir-con-ng-build"
       },
       {
-        "title": "Explicación",
-        "fragment": "tema-2-explicacion"
+        "title": "Seguridad",
+        "fragment": "tema-2-seguridad"
       },
       {
-        "title": "Subir de nivel",
-        "fragment": "tema-3-subir-de-nivel"
-      },
-      {
-        "title": "Tu práctica",
-        "fragment": "tema-4-tu-practica"
-      },
-      {
-        "title": "¿Qué método es?",
-        "fragment": "tema-5-que-metodo-es"
-      },
-      {
-        "title": "De la documentación",
-        "fragment": "tema-6-de-la-documentacion"
+        "title": "El error más común al publicar",
+        "fragment": "tema-3-el-error-mas-comun-al-publicar"
       }
     ],
     "14": [

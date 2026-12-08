@@ -6,70 +6,59 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Prepara tu computador",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-prepara-tu-computador"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Qué es un componente",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-que-es-un-componente"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "Mostrar un dato con {{ }}",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
+      "fragment": "tema-3-mostrar-un-dato-con"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu práctica",
+     "title": "Un componente dentro de otro",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 4,
-      "fragment": "tema-4-tu-practica"
+      "fragment": "tema-4-un-componente-dentro-de-otro"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "¿Qué método es?",
+     "title": "Leer un error",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-5-leer-un-error"
      },
      "sources": [],
      "courseSources": []
@@ -80,70 +69,48 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Un botón que cambia un dato",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-un-boton-que-cambia-un-dato"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "`set`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-set"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "`computed`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
+      "fragment": "tema-3-computed"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu práctica",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-4-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -154,70 +121,59 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Enlazar una propiedad",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-enlazar-una-propiedad"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Una clase",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-una-clase"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "Un estilo",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
+      "fragment": "tema-3-un-estilo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu práctica",
+     "title": "Una condición",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 4,
-      "fragment": "tema-4-tu-practica"
+      "fragment": "tema-4-una-condicion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "¿Qué método es?",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-5-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -228,70 +184,48 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Mostrar u ocultar con @if",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-mostrar-u-ocultar-con-if"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Repetir",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-repetir"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "Elegir entre varios",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
+      "fragment": "tema-3-elegir-entre-varios"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu práctica",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-4-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -302,70 +236,26 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Inputs y outputs",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-inputs-y-outputs"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "El error de olvidar un input obligatorio",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-explicacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Subir de nivel",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tu práctica",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-2-el-error-de-olvidar-un-input-obligatorio"
      },
      "sources": [],
      "courseSources": []
@@ -376,70 +266,37 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Un formulario",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-un-formulario"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Un campo obligatorio",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-un-campo-obligatorio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "No dejar enviar",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tu práctica",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-3-no-dejar-enviar"
      },
      "sources": [],
      "courseSources": []
@@ -450,70 +307,26 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Un servicio compartido",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-un-servicio-compartido"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-explicacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Subir de nivel",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tu práctica",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-2-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -524,70 +337,37 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Páginas con rutas",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-paginas-con-rutas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Un dato en la dirección",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-un-dato-en-la-direccion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tu práctica",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-3-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -598,70 +378,48 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Pedir datos con httpResource",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-pedir-datos-con-httpresource"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Cargando y error",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-cargando-y-error"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "Pedir según un dato",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
+      "fragment": "tema-3-pedir-segun-un-dato"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu práctica",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-4-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -672,70 +430,48 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Observables y toSignal",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-observables-y-tosignal"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Transformar cada valor",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-transformar-cada-valor"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "Esperar antes de buscar",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
+      "fragment": "tema-3-esperar-antes-de-buscar"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu práctica",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-4-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -746,70 +482,37 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "El estado en un servicio",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-el-estado-en-un-servicio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Guardar en el navegador",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-guardar-en-el-navegador"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tu práctica",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-3-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -820,70 +523,37 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Una prueba",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-una-prueba"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Probar un componente",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-probar-un-componente"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tu práctica",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-3-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -894,70 +564,48 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Cargar después con @defer",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-cargar-despues-con-defer"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Páginas que se cargan al visitarlas",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-paginas-que-se-cargan-al-visitarlas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "El error que no avisa",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
+      "fragment": "tema-3-el-error-que-no-avisa"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu práctica",
+     "title": "SSR: la página armada desde el servidor",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-4-ssr-la-pagina-armada-desde-el-servidor"
      },
      "sources": [],
      "courseSources": []
@@ -968,70 +616,37 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Construir con ng build",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-construir-con-ng-build"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Seguridad",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-seguridad"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "El error más común al publicar",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tu práctica",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 4,
-      "fragment": "tema-4-tu-practica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "¿Qué método es?",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 5,
-      "fragment": "tema-5-que-metodo-es"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De la documentación",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 6,
-      "fragment": "tema-6-de-la-documentacion"
+      "fragment": "tema-3-el-error-mas-comun-al-publicar"
      },
      "sources": [],
      "courseSources": []
