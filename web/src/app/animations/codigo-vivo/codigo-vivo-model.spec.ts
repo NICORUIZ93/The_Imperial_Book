@@ -4,10 +4,11 @@ import * as CAP0 from './angular-ejemplos';
 import * as CAP1 from './angular-cap1';
 import * as CAP2 from './angular-cap2';
 import * as CAP3 from './angular-cap3';
+import * as CAP4 from './angular-cap4';
 import { NG_COMPONER, NG_INTERPOLACION } from './angular-ejemplos';
 import { LiveCodeConfig } from './codigo-vivo-model';
 
-const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2), ...Object.values(CAP3)] as LiveCodeConfig[];
+const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2), ...Object.values(CAP3), ...Object.values(CAP4)] as LiveCodeConfig[];
 
 describe('código vivo: modelo', () => {
   it('resalta solo las líneas nuevas respecto al paso anterior', () => {

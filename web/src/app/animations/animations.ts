@@ -8,6 +8,7 @@ import { NG_COMPONENTE, NG_COMPONER, NG_INSTALAR, NG_INTERPOLACION } from './cod
 import { NG_CAMPO, NG_COMPUTED, NG_EVENTO, NG_OLVIDO, NG_SET } from './codigo-vivo/angular-cap1';
 import { NG_CLASE, NG_CONDICION, NG_ESTILO, NG_PROPIEDAD, NG_PROPIEDAD_MAL } from './codigo-vivo/angular-cap2';
 import { NG_FOR, NG_IF, NG_SIN_TRACK, NG_SWITCH } from './codigo-vivo/angular-cap3';
+import { NG_INPUT, NG_INPUT_FALTA, NG_OUTPUT, NG_SIN_EVENT } from './codigo-vivo/angular-cap4';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -37,4 +38,8 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-for': { title: ANIMATION_TITLES['ng-for'], component: CodigoVivoComponent, inputs: { config: NG_FOR } },
   'ng-switch': { title: ANIMATION_TITLES['ng-switch'], component: CodigoVivoComponent, inputs: { config: NG_SWITCH } },
   'ng-sin-track': { title: ANIMATION_TITLES['ng-sin-track'], component: CodigoVivoComponent, inputs: { config: NG_SIN_TRACK } },
+  'ng-input': { title: ANIMATION_TITLES['ng-input'], component: CodigoVivoComponent, inputs: { config: NG_INPUT } },
+  'ng-output': { title: ANIMATION_TITLES['ng-output'], component: CodigoVivoComponent, inputs: { config: NG_OUTPUT } },
+  'ng-input-falta': { title: ANIMATION_TITLES['ng-input-falta'], component: CodigoVivoComponent, inputs: { config: NG_INPUT_FALTA } },
+  'ng-sin-event': { title: ANIMATION_TITLES['ng-sin-event'], component: CodigoVivoComponent, inputs: { config: NG_SIN_EVENT } },
 };

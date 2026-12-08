@@ -20,4 +20,8 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-for': 'Angular: @for, repetir algo por cada elemento',
   'ng-switch': 'Angular: @switch, una cosa distinta para cada valor',
   'ng-sin-track': 'Angular: el error de olvidar track',
+  'ng-input': 'Angular: input(), datos que le llegan a un componente',
+  'ng-output': 'Angular: output(), avisarle algo al componente de afuera',
+  'ng-input-falta': 'Angular: el error de no pasar un input obligatorio',
+  'ng-sin-event': 'Angular: el error de no pasar $event',
 };

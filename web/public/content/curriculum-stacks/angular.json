@@ -305,67 +305,67 @@
    "topicCount": 6,
    "topics": [
     {
-     "title": "Router config con rutas standalone",
+     "title": "Antes necesitas",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-router-config-con-rutas-standalone"
+      "fragment": "tema-1-antes-necesitas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Guards funcionales",
+     "title": "Explicación",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-guards-funcionales"
+      "fragment": "tema-2-explicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Lazy loading con loadComponent",
+     "title": "Subir de nivel",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-lazy-loading-con-loadcomponent"
+      "fragment": "tema-3-subir-de-nivel"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Parámetros de ruta, query params y capacidades avanzadas de routing",
+     "title": "Tu práctica",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 4,
-      "fragment": "tema-4-parametros-de-ruta-query-params-y-capacidades-avanzadas-de-routing"
+      "fragment": "tema-4-tu-practica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "CanDeactivate: proteger un borrador sin confundir navegación con autorización",
+     "title": "¿Qué método es?",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 5,
-      "fragment": "tema-5-candeactivate-proteger-un-borrador-sin-confundir-navegacion-con-autorizacion"
+      "fragment": "tema-5-que-metodo-es"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Resolvers funcionales: datos listos antes de mostrar la ruta",
+     "title": "De la documentación",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 6,
-      "fragment": "tema-6-resolvers-funcionales-datos-listos-antes-de-mostrar-la-ruta"
+      "fragment": "tema-6-de-la-documentacion"
      },
      "sources": [],
      "courseSources": []
