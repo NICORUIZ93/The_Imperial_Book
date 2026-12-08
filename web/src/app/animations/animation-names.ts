@@ -16,4 +16,8 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-estilo': 'Angular: [style.propiedad], un estilo que sigue a un dato',
   'ng-condicion': 'Angular: una condición dentro del enlace',
   'ng-propiedad-mal': 'Angular: el error de escribir mal la propiedad',
+  'ng-if': 'Angular: @if, mostrar algo solo cuando se cumple una condición',
+  'ng-for': 'Angular: @for, repetir algo por cada elemento',
+  'ng-switch': 'Angular: @switch, una cosa distinta para cada valor',
+  'ng-sin-track': 'Angular: el error de olvidar track',
 };

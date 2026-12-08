@@ -228,48 +228,70 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "@Injectable y providedIn: root",
+     "title": "Antes necesitas",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-injectable-y-providedin-root"
+      "fragment": "tema-1-antes-necesitas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "inject() frente a inyección por constructor",
+     "title": "Explicación",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-inject-frente-a-inyeccion-por-constructor"
+      "fragment": "tema-2-explicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Jerarquía de inyectores",
+     "title": "Subir de nivel",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-jerarquia-de-inyectores"
+      "fragment": "tema-3-subir-de-nivel"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tokens de inyección y decoradores de resolución",
+     "title": "Tu práctica",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 4,
-      "fragment": "tema-4-tokens-de-inyeccion-y-decoradores-de-resolucion"
+      "fragment": "tema-4-tu-practica"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "¿Qué método es?",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 5,
+      "fragment": "tema-5-que-metodo-es"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "De la documentación",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 6,
+      "fragment": "tema-6-de-la-documentacion"
      },
      "sources": [],
      "courseSources": []

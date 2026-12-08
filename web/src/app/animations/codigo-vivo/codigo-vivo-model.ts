@@ -32,7 +32,9 @@ export type LiveControl =
   | {
     kind: 'boton'; text: string;
     /** sumar/restar mueven el contador `paso` unidades; alternar lo cambia entre 0 y 1. */
-    op: 'sumar' | 'restar' | 'reiniciar' | 'alternar';
+    op: 'sumar' | 'restar' | 'reiniciar' | 'alternar' | 'poner';
+    /** Para `poner`: el valor que toma el contador. */
+    valor?: number;
     paso?: number; min?: number; max?: number;
     /** El botón se desactiva cuando el contador llega a 0 (como [disabled] en el código). */
     desactivarEnCero?: boolean;
@@ -123,10 +125,14 @@ export function shownLines(steps: LiveStep[], index: number): ShownLine[] {
 export function fillPreview(html: string, value: string, n = 0): string {
   return html.split('%valor%').join(escapeHtml(value))
     // %n<2?clase%: pone «clase» solo si se cumple la condición sobre el contador.
-    .replace(/%n(<|>|===)(\d+)\?([\w-]+)%/g, (_, op: string, k: string, cls: string) => {
+    .replace(/%n(<|>|===|!==)(\d+)\?([\w-]+)%/g, (_, op: string, k: string, cls: string) => {
       const v = Number(k);
-      return (op === '<' ? n < v : op === '>' ? n > v : n === v) ? cls : '';
+      const ok = op === '<' ? n < v : op === '>' ? n > v : op === '===' ? n === v : n !== v;
+      return ok ? cls : '';
     })
+    // %items:Tarea%: n elementos <li> («Tarea 1», «Tarea 2»…), como los que pinta un @for.
+    .replace(/%items:([^%]+)%/g, (_, label: string) =>
+      Array.from({ length: n }, (__, i) => `<li>${escapeHtml(label)} ${i + 1}</li>`).join(''))
     .split('%n*2%').join(String(n * 2))
     .split('%n%').join(String(n))
     .replace(/<h1>/g, '<div class="cv-h1">').replace(/<\/h1>/g, '</div>');
@@ -146,6 +152,7 @@ export function applyControl(n: number, c: Extract<LiveControl, { kind: 'boton' 
     case 'sumar': return Math.min(n + paso, max);
     case 'restar': return Math.max(n - paso, min);
     case 'alternar': return n ? 0 : 1;
+    case 'poner': return c.valor ?? 0;
     default: return 0;
   }
 }

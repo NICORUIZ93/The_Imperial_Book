@@ -7,6 +7,7 @@ import { CodigoVivoComponent } from './codigo-vivo/codigo-vivo';
 import { NG_COMPONENTE, NG_COMPONER, NG_INSTALAR, NG_INTERPOLACION } from './codigo-vivo/angular-ejemplos';
 import { NG_CAMPO, NG_COMPUTED, NG_EVENTO, NG_OLVIDO, NG_SET } from './codigo-vivo/angular-cap1';
 import { NG_CLASE, NG_CONDICION, NG_ESTILO, NG_PROPIEDAD, NG_PROPIEDAD_MAL } from './codigo-vivo/angular-cap2';
+import { NG_FOR, NG_IF, NG_SIN_TRACK, NG_SWITCH } from './codigo-vivo/angular-cap3';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -32,4 +33,8 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-estilo': { title: ANIMATION_TITLES['ng-estilo'], component: CodigoVivoComponent, inputs: { config: NG_ESTILO } },
   'ng-condicion': { title: ANIMATION_TITLES['ng-condicion'], component: CodigoVivoComponent, inputs: { config: NG_CONDICION } },
   'ng-propiedad-mal': { title: ANIMATION_TITLES['ng-propiedad-mal'], component: CodigoVivoComponent, inputs: { config: NG_PROPIEDAD_MAL } },
+  'ng-if': { title: ANIMATION_TITLES['ng-if'], component: CodigoVivoComponent, inputs: { config: NG_IF } },
+  'ng-for': { title: ANIMATION_TITLES['ng-for'], component: CodigoVivoComponent, inputs: { config: NG_FOR } },
+  'ng-switch': { title: ANIMATION_TITLES['ng-switch'], component: CodigoVivoComponent, inputs: { config: NG_SWITCH } },
+  'ng-sin-track': { title: ANIMATION_TITLES['ng-sin-track'], component: CodigoVivoComponent, inputs: { config: NG_SIN_TRACK } },
 };

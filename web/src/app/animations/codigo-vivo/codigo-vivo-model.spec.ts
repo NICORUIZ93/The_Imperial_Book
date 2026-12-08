@@ -3,10 +3,11 @@ import { applyControl, changedLines, fillPreview, shownLines } from './codigo-vi
 import * as CAP0 from './angular-ejemplos';
 import * as CAP1 from './angular-cap1';
 import * as CAP2 from './angular-cap2';
+import * as CAP3 from './angular-cap3';
 import { NG_COMPONER, NG_INTERPOLACION } from './angular-ejemplos';
 import { LiveCodeConfig } from './codigo-vivo-model';
 
-const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2)] as LiveCodeConfig[];
+const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2), ...Object.values(CAP3)] as LiveCodeConfig[];
 
 describe('código vivo: modelo', () => {
   it('resalta solo las líneas nuevas respecto al paso anterior', () => {
@@ -23,6 +24,9 @@ describe('código vivo: modelo', () => {
     expect(fillPreview('<p class="%n<2?rojo%">x</p>', '', 1)).toBe('<p class="rojo">x</p>');
     expect(fillPreview('<p class="%n<2?rojo%">x</p>', '', 2)).toBe('<p class="">x</p>');
     expect(fillPreview('<p class="%n===1?on%">x</p>', '', 1)).toBe('<p class="on">x</p>');
+    expect(fillPreview('<p class="%n!==2?oculto%">x</p>', '', 2)).toBe('<p class="">x</p>');
+    expect(fillPreview('<ul>%items:Tarea <b>%</ul>', '', 2)).toBe('<ul><li>Tarea &lt;b&gt; 1</li><li>Tarea &lt;b&gt; 2</li></ul>');
+    expect(fillPreview('<ul>%items:Tarea%</ul>', '', 0)).toBe('<ul></ul>');
   });
 
   it('los botones de la página respetan el paso, el mínimo y el máximo', () => {
@@ -31,6 +35,7 @@ describe('código vivo: modelo', () => {
     expect(applyControl(0, { kind: 'boton', text: '-', op: 'restar' })).toBe(0);
     expect(applyControl(0, { kind: 'boton', text: 'x', op: 'alternar' })).toBe(1);
     expect(applyControl(1, { kind: 'boton', text: 'x', op: 'alternar' })).toBe(0);
+    expect(applyControl(0, { kind: 'boton', text: 'Listo', op: 'poner', valor: 2 })).toBe(2);
   });
 
   it('marca la línea editable con lo que va antes y después del campo', () => {

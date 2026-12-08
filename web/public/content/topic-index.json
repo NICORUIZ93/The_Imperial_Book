@@ -166,20 +166,28 @@
     ],
     "3": [
       {
-        "title": "@Injectable y providedIn: root",
-        "fragment": "tema-1-injectable-y-providedin-root"
+        "title": "Antes necesitas",
+        "fragment": "tema-1-antes-necesitas"
       },
       {
-        "title": "inject() frente a inyección por constructor",
-        "fragment": "tema-2-inject-frente-a-inyeccion-por-constructor"
+        "title": "Explicación",
+        "fragment": "tema-2-explicacion"
       },
       {
-        "title": "Jerarquía de inyectores",
-        "fragment": "tema-3-jerarquia-de-inyectores"
+        "title": "Subir de nivel",
+        "fragment": "tema-3-subir-de-nivel"
       },
       {
-        "title": "Tokens de inyección y decoradores de resolución",
-        "fragment": "tema-4-tokens-de-inyeccion-y-decoradores-de-resolucion"
+        "title": "Tu práctica",
+        "fragment": "tema-4-tu-practica"
+      },
+      {
+        "title": "¿Qué método es?",
+        "fragment": "tema-5-que-metodo-es"
+      },
+      {
+        "title": "De la documentación",
+        "fragment": "tema-6-de-la-documentacion"
       }
     ],
     "4": [

@@ -81,6 +81,9 @@
 .cv-live-btn:hover:not(:disabled) { background: #e9edf2; }
 .cv-live-btn:disabled { color: #9aa3b2; cursor: default; }
 // Clases que usan los ejemplos de [class.x] y [style.x] (el sanitizador quita los style en línea).
+.cv-page ::ng-deep .cv-oculto { display: none; }
+.cv-page ::ng-deep ul { margin: 0 0 8px; padding-left: 20px; }
+.cv-page ::ng-deep li { margin: 2px 0; }
 .cv-page ::ng-deep .cv-on { color: green; font-weight: bold; }
 .cv-page ::ng-deep .cv-peligro { color: #c0362c; font-weight: bold; }
 @for $px from 3 through 8 {
