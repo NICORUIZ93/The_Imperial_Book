@@ -18,6 +18,7 @@ import { NG_ESTADO, NG_ESTADO_GUARDAR, NG_ESTADO_SOLO_LECTURA } from './codigo-v
 import { NG_PRUEBA, NG_PRUEBA_COMPONENTE, NG_PRUEBA_FALLA } from './codigo-vivo/angular-cap11';
 import { NG_DEFER, NG_DEFER_ROTO, NG_RUTA_LAZY } from './codigo-vivo/angular-cap12';
 import { NG_BUILD, NG_SEGURIDAD, NG_SPA_404 } from './codigo-vivo/angular-cap13';
+import { NG_UPDATE, NG_UPDATE_SUCIO, NG_VERSION } from './codigo-vivo/angular-cap14';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -83,4 +84,7 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-build': { title: ANIMATION_TITLES['ng-build'], component: CodigoVivoComponent, inputs: { config: NG_BUILD } },
   'ng-seguridad': { title: ANIMATION_TITLES['ng-seguridad'], component: CodigoVivoComponent, inputs: { config: NG_SEGURIDAD } },
   'ng-spa-404': { title: ANIMATION_TITLES['ng-spa-404'], component: CodigoVivoComponent, inputs: { config: NG_SPA_404 } },
+  'ng-version': { title: ANIMATION_TITLES['ng-version'], component: CodigoVivoComponent, inputs: { config: NG_VERSION } },
+  'ng-update': { title: ANIMATION_TITLES['ng-update'], component: CodigoVivoComponent, inputs: { config: NG_UPDATE } },
+  'ng-update-sucio': { title: ANIMATION_TITLES['ng-update-sucio'], component: CodigoVivoComponent, inputs: { config: NG_UPDATE_SUCIO } },
 };

@@ -137,9 +137,9 @@ test('catalogo: informa si el índice de temas no está disponible', async ({ pa
   await expect(page.locator('.topic-total')).toHaveText(String(total));
 });
 
-test('diagramas: el módulo final de Angular no genera geometría SVG inválida', async ({ page }) => {
-  await page.goto('/curso/angular/16');
-  await expect(page.locator('.visual-diagram pre.mermaid svg')).toHaveCount(mermaidCount('angular', 16));
+test('diagramas: un capítulo con muchos diagramas no genera geometría SVG inválida', async ({ page }) => {
+  await page.goto('/curso/java/9');
+  await expect(page.locator('.visual-diagram pre.mermaid svg')).toHaveCount(mermaidCount('java', 9));
   await expect(page.locator('.visual-diagram [transform*="NaN"], .visual-diagram [transform*="undefined"]')).toHaveCount(0);
   await expect(page.locator('.lesson-error')).toHaveCount(0);
 });
@@ -165,8 +165,8 @@ test('diagramas: renderiza Mermaid en capítulos con etiquetas complejas', async
 });
 
 test('diagramas: la vista ampliada muestra el diagrama completo sin encogerlo', async ({ page }) => {
-  await page.goto('/curso/angular/16');
-  await expect(page.locator('.visual-diagram pre.mermaid svg')).toHaveCount(mermaidCount('angular', 16));
+  await page.goto('/curso/java/9');
+  await expect(page.locator('.visual-diagram pre.mermaid svg')).toHaveCount(mermaidCount('java', 9));
   const figures = page.locator('.visual-diagram');
   const count = await figures.count();
   let widestIndex = 0;

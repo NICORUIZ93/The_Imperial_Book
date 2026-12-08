@@ -24,15 +24,15 @@ Más ejemplos, de a un escalón:
 
 ```pasos
 titulo: Ejemplo 1 · Leer lo que dice ng build
-paso: **Initial total** es lo que descarga quien abre la página. En una aplicación pequeña, unos 280 kB, que viajan comprimidos (unos 77 kB).
+paso: **Initial total** es lo que descarga quien abre la página. En el ejemplo de arriba, 204,81 kB, que viajan comprimidos como 56,59 kB.
 paso: **Lazy chunk files** son las partes que se descargan después (capítulo 12).
 paso: Si «Initial total» crece mucho de un cambio a otro, revisa qué entró: ahí está lo que hace lenta la primera carga.
 ```
 
 ```pasos
 titulo: Ejemplo 2 · Por qué no se sube lo de npm start
-paso: `ng build --configuration development` construye sin achicar el código: la misma aplicación pesa 1,49 MB.
-paso: `ng build` (producción) la deja en unos 280 kB: quita espacios, acorta nombres y elimina lo que no se usa.
+paso: `ng build --configuration development` construye sin achicar el código. En una aplicación de prueba con los ejemplos de este curso, el código inicial pesa 1,49 MB.
+paso: `ng build` (producción) deja esa misma aplicación en 277 kB: quita espacios, acorta nombres y elimina lo que no se usa.
 paso: Al servidor siempre va lo de `ng build`.
 ```
 

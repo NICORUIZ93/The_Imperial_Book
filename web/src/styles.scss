@@ -132,6 +132,8 @@ h1, h2, h3, h4, .serif {
   color: var(--text);
 }
 code, kbd, samp, pre, .mono { font-family: var(--font-mono); }
+// El código se ve como se escribe: «=>», «!=» o «>=» sin convertirse en flechas o símbolos.
+code, kbd, samp, pre, .mono { font-variant-ligatures: none; }
 
 button, input, textarea, select { font: inherit; letter-spacing: 0; }
 button { cursor: pointer; }

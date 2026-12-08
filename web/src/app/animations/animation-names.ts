@@ -56,4 +56,7 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-build': 'Angular: ng build, la aplicación lista para subir',
   'ng-seguridad': 'Angular: seguridad, lo que escribe un usuario nunca se ejecuta',
   'ng-spa-404': 'Angular: el error de recargar una página en el servidor',
+  'ng-version': 'Angular: qué versión de Angular tienes',
+  'ng-update': 'Angular: ng update, actualizar y dejar que Angular arregle tu código',
+  'ng-update-sucio': 'Angular: el error de actualizar con cambios sin guardar',
 };

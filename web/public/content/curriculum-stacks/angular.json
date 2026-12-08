@@ -657,48 +657,37 @@
    "id": "14",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Pruebas de Signals",
+     "title": "Qué versión tienes",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-pruebas-de-signals"
+      "fragment": "tema-1-que-version-tienes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cypress y Playwright",
+     "title": "Actualizar con ng update",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-cypress-y-playwright"
+      "fragment": "tema-2-actualizar-con-ng-update"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Animaciones accesibles",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 3,
-      "fragment": "tema-3-animaciones-accesibles"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "SSR y TransferState",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 4,
-      "fragment": "tema-4-ssr-y-transferstate"
+      "fragment": "tema-3-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -709,59 +698,37 @@
    "id": "15",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Qué renderiza Angular Native y por qué no es un WebView",
+     "title": "Qué es y qué no es",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 1,
-      "fragment": "tema-1-que-renderiza-angular-native-y-por-que-no-es-un-webview"
+      "fragment": "tema-1-que-es-y-que-no-es"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Signals, estilos nativos compilados y el preset de Tailwind",
+     "title": "Tu primera aplicación",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 2,
-      "fragment": "tema-2-signals-estilos-nativos-compilados-y-el-preset-de-tailwind"
+      "fragment": "tema-2-tu-primera-aplicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Router nativo y servicios de Expo inyectados como servicios Angular",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 3,
-      "fragment": "tema-3-router-nativo-y-servicios-de-expo-inyectados-como-servicios-angular"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Evaluar la madurez de una tecnología alpha con criterio",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 4,
-      "fragment": "tema-4-evaluar-la-madurez-de-una-tecnologia-alpha-con-criterio"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Persistencia local en el teléfono, cálculo de rachas y feedback háptico (App de hábitos)",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 5,
-      "fragment": "tema-5-persistencia-local-en-el-telefono-calculo-de-rachas-y-feedback-haptico-app-de-habitos"
+      "fragment": "tema-3-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -772,37 +739,59 @@
    "id": "16",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Estructura del proyecto integrador",
+     "title": "Las páginas y el menú",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 1,
-      "fragment": "tema-1-estructura-del-proyecto-integrador"
+      "fragment": "tema-1-las-paginas-y-el-menu"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Integrando routing, store y formularios",
+     "title": "El catálogo",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 2,
-      "fragment": "tema-2-integrando-routing-store-y-formularios"
+      "fragment": "tema-2-el-catalogo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "TareasStore — combinando signals, computed y HttpClient",
+     "title": "El carrito",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 3,
-      "fragment": "tema-3-tareasstore-combinando-signals-computed-y-httpclient"
+      "fragment": "tema-3-el-carrito"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El pedido",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 4,
+      "fragment": "tema-4-el-pedido"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Probar y publicar",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 5,
+      "fragment": "tema-5-probar-y-publicar"
      },
      "sources": [],
      "courseSources": []
