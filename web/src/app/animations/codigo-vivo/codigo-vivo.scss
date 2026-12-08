@@ -78,7 +78,14 @@
 .cv-page ::ng-deep p { margin: 0 0 8px; color: #141a23; font-size: 16px; }
 .cv-live { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .cv-live-btn { min-height: 38px; padding: 0 14px; border: 1px solid #c9cfd8; border-radius: 6px; background: #f3f5f8; color: #141a23; font: 500 15px/1 var(--font-sans, sans-serif); }
-.cv-live-btn:hover { background: #e9edf2; }
+.cv-live-btn:hover:not(:disabled) { background: #e9edf2; }
+.cv-live-btn:disabled { color: #9aa3b2; cursor: default; }
+// Clases que usan los ejemplos de [class.x] y [style.x] (el sanitizador quita los style en línea).
+.cv-page ::ng-deep .cv-on { color: green; font-weight: bold; }
+.cv-page ::ng-deep .cv-peligro { color: #c0362c; font-weight: bold; }
+@for $px from 3 through 8 {
+  .cv-page ::ng-deep .cv-fs-#{$px * 4} { font-size: #{$px * 4}px; }
+}
 .cv-live-btn:focus-visible, .cv-live-input:focus-visible { outline: 2px solid var(--cv-green); outline-offset: 2px; }
 .cv-live-input { min-height: 38px; min-width: 0; flex: 1 1 160px; padding: 0 10px; border: 1px solid #c9cfd8; border-radius: 6px; font: 400 15px/1 var(--font-sans, sans-serif); }
 .cv-error { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #fdecea; color: #a1281f; font-size: 15px; }

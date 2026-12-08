@@ -157,67 +157,67 @@
    "topicCount": 6,
    "topics": [
     {
-     "title": "signal(), computed() y effect()",
+     "title": "Antes necesitas",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-signal-computed-y-effect"
+      "fragment": "tema-1-antes-necesitas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Mutación frente a actualización inmutable",
+     "title": "Explicación",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-mutacion-frente-a-actualizacion-inmutable"
+      "fragment": "tema-2-explicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Signals frente a Observables",
+     "title": "Subir de nivel",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-signals-frente-a-observables"
+      "fragment": "tema-3-subir-de-nivel"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Hacia zoneless change detection",
+     "title": "Tu práctica",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 4,
-      "fragment": "tema-4-hacia-zoneless-change-detection"
+      "fragment": "tema-4-tu-practica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "linkedSignal — estado derivado que el usuario puede sobrescribir",
+     "title": "¿Qué método es?",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 5,
-      "fragment": "tema-5-linkedsignal-estado-derivado-que-el-usuario-puede-sobrescribir"
+      "fragment": "tema-5-que-metodo-es"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "resource() y httpResource — datos asíncronos reactivos",
+     "title": "De la documentación",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 6,
-      "fragment": "tema-6-resource-y-httpresource-datos-asincronos-reactivos"
+      "fragment": "tema-6-de-la-documentacion"
      },
      "sources": [],
      "courseSources": []

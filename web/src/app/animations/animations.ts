@@ -6,6 +6,7 @@ import { CAMPO_XY } from './slope-field/slope-field-model';
 import { CodigoVivoComponent } from './codigo-vivo/codigo-vivo';
 import { NG_COMPONENTE, NG_COMPONER, NG_INSTALAR, NG_INTERPOLACION } from './codigo-vivo/angular-ejemplos';
 import { NG_CAMPO, NG_COMPUTED, NG_EVENTO, NG_OLVIDO, NG_SET } from './codigo-vivo/angular-cap1';
+import { NG_CLASE, NG_CONDICION, NG_ESTILO, NG_PROPIEDAD, NG_PROPIEDAD_MAL } from './codigo-vivo/angular-cap2';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -26,4 +27,9 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-computed': { title: ANIMATION_TITLES['ng-computed'], component: CodigoVivoComponent, inputs: { config: NG_COMPUTED } },
   'ng-campo': { title: ANIMATION_TITLES['ng-campo'], component: CodigoVivoComponent, inputs: { config: NG_CAMPO } },
   'ng-olvido': { title: ANIMATION_TITLES['ng-olvido'], component: CodigoVivoComponent, inputs: { config: NG_OLVIDO } },
+  'ng-propiedad': { title: ANIMATION_TITLES['ng-propiedad'], component: CodigoVivoComponent, inputs: { config: NG_PROPIEDAD } },
+  'ng-clase': { title: ANIMATION_TITLES['ng-clase'], component: CodigoVivoComponent, inputs: { config: NG_CLASE } },
+  'ng-estilo': { title: ANIMATION_TITLES['ng-estilo'], component: CodigoVivoComponent, inputs: { config: NG_ESTILO } },
+  'ng-condicion': { title: ANIMATION_TITLES['ng-condicion'], component: CodigoVivoComponent, inputs: { config: NG_CONDICION } },
+  'ng-propiedad-mal': { title: ANIMATION_TITLES['ng-propiedad-mal'], component: CodigoVivoComponent, inputs: { config: NG_PROPIEDAD_MAL } },
 };

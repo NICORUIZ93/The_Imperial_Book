@@ -29,7 +29,14 @@ export interface LiveEdit {
  * o un campo de texto cuyo valor aparece donde dice %valor%.
  */
 export type LiveControl =
-  | { kind: 'boton'; text: string; op: 'sumar' | 'reiniciar' }
+  | {
+    kind: 'boton'; text: string;
+    /** sumar/restar mueven el contador `paso` unidades; alternar lo cambia entre 0 y 1. */
+    op: 'sumar' | 'restar' | 'reiniciar' | 'alternar';
+    paso?: number; min?: number; max?: number;
+    /** El botón se desactiva cuando el contador llega a 0 (como [disabled] en el código). */
+    desactivarEnCero?: boolean;
+  }
   | { kind: 'campo'; label: string; placeholder?: string };
 
 export interface LiveStep {
@@ -108,12 +115,18 @@ export function shownLines(steps: LiveStep[], index: number): ShownLine[] {
 }
 
 /**
- * HTML de la página con el valor escrito y el contador %n% (y su doble, %n*2%) (escapado: nunca se inyecta HTML del estudiante).
+ * HTML de la página con el valor escrito, el contador %n% (y su doble, %n*2%) y
+ * clases que dependen del contador (%n<2?clase%) (escapado: nunca se inyecta HTML del estudiante).
  * Los <h1> de la página de ejemplo se dibujan como <div class="cv-h1">: la lección ya
  * tiene su propio h1 y un lector de pantalla no debe encontrar varios títulos principales.
  */
 export function fillPreview(html: string, value: string, n = 0): string {
   return html.split('%valor%').join(escapeHtml(value))
+    // %n<2?clase%: pone «clase» solo si se cumple la condición sobre el contador.
+    .replace(/%n(<|>|===)(\d+)\?([\w-]+)%/g, (_, op: string, k: string, cls: string) => {
+      const v = Number(k);
+      return (op === '<' ? n < v : op === '>' ? n > v : n === v) ? cls : '';
+    })
     .split('%n*2%').join(String(n * 2))
     .split('%n%').join(String(n))
     .replace(/<h1>/g, '<div class="cv-h1">').replace(/<\/h1>/g, '</div>');
@@ -122,4 +135,17 @@ export function fillPreview(html: string, value: string, n = 0): string {
 /** Pestañas: los archivos del paso, en el orden en que aparecen. */
 export function tabs(step: LiveStep): string[] {
   return step.files.map(f => f.name);
+}
+
+/** Nuevo valor del contador al tocar un botón de la página. */
+export function applyControl(n: number, c: Extract<LiveControl, { kind: 'boton' }>): number {
+  const paso = c.paso ?? 1;
+  const min = c.min ?? 0;
+  const max = c.max ?? Number.POSITIVE_INFINITY;
+  switch (c.op) {
+    case 'sumar': return Math.min(n + paso, max);
+    case 'restar': return Math.max(n - paso, min);
+    case 'alternar': return n ? 0 : 1;
+    default: return 0;
+  }
 }

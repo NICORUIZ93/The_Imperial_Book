@@ -20,7 +20,7 @@
             <div class="cv-live">
               @for (c of controls; track $index) {
                 @if (c.kind === 'boton') {
-                  <button type="button" class="cv-live-btn" (click)="press(c.op)">{{ c.text }}</button>
+                  <button type="button" class="cv-live-btn" (click)="press(c)" [disabled]="c.desactivarEnCero && count() === 0">{{ c.text }}</button>
                 } @else {
                   <input class="cv-live-input" type="text" [value]="value()" (input)="onInput($event)" [attr.aria-label]="c.label" [attr.placeholder]="c.placeholder ?? ''" autocomplete="off" />
                 }

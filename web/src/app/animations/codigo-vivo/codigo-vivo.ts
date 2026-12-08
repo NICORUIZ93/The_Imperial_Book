@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 import { highlightCodeLine } from '../../course/code-highlight';
-import { LiveCodeConfig, TERMINAL, fillPreview, shownLines, tabs } from './codigo-vivo-model';
+import { LiveCodeConfig, LiveControl, TERMINAL, applyControl, fillPreview, shownLines, tabs } from './codigo-vivo-model';
 import { NG_COMPONENTE } from './angular-ejemplos';
 
 /**
@@ -57,9 +57,8 @@ export class CodigoVivoComponent {
     this.index.set(Math.min(Math.max(i, 0), this.total() - 1));
   }
 
-  press(op: 'sumar' | 'reiniciar'): void {
-    if (op === 'sumar') this.count.update(n => n + 1);
-    else this.count.set(0);
+  press(control: Extract<LiveControl, { kind: 'boton' }>): void {
+    this.count.update(n => applyControl(n, control));
   }
 
   onInput(event: Event): void {

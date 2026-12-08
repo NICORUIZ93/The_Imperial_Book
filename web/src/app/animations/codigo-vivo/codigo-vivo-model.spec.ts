@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { changedLines, fillPreview, shownLines } from './codigo-vivo-model';
+import { applyControl, changedLines, fillPreview, shownLines } from './codigo-vivo-model';
 import * as CAP0 from './angular-ejemplos';
 import * as CAP1 from './angular-cap1';
+import * as CAP2 from './angular-cap2';
 import { NG_COMPONER, NG_INTERPOLACION } from './angular-ejemplos';
 import { LiveCodeConfig } from './codigo-vivo-model';
 
-const ALL = [...Object.values(CAP0), ...Object.values(CAP1)] as LiveCodeConfig[];
+const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2)] as LiveCodeConfig[];
 
 describe('código vivo: modelo', () => {
   it('resalta solo las líneas nuevas respecto al paso anterior', () => {
@@ -19,6 +20,17 @@ describe('código vivo: modelo', () => {
     expect(fillPreview('<h1>%valor%</h1>', '<img src=x onerror=alert(1)>')).toBe('<div class="cv-h1">&lt;img src=x onerror=alert(1)&gt;</div>');
     expect(fillPreview('<p>%valor% y %valor%</p>', 'Ana')).toBe('<p>Ana y Ana</p>');
     expect(fillPreview('<p>%n% y %n*2%</p>', '', 3)).toBe('<p>3 y 6</p>');
+    expect(fillPreview('<p class="%n<2?rojo%">x</p>', '', 1)).toBe('<p class="rojo">x</p>');
+    expect(fillPreview('<p class="%n<2?rojo%">x</p>', '', 2)).toBe('<p class="">x</p>');
+    expect(fillPreview('<p class="%n===1?on%">x</p>', '', 1)).toBe('<p class="on">x</p>');
+  });
+
+  it('los botones de la página respetan el paso, el mínimo y el máximo', () => {
+    expect(applyControl(16, { kind: 'boton', text: 'A+', op: 'sumar', paso: 4, max: 32 })).toBe(20);
+    expect(applyControl(32, { kind: 'boton', text: 'A+', op: 'sumar', paso: 4, max: 32 })).toBe(32);
+    expect(applyControl(0, { kind: 'boton', text: '-', op: 'restar' })).toBe(0);
+    expect(applyControl(0, { kind: 'boton', text: 'x', op: 'alternar' })).toBe(1);
+    expect(applyControl(1, { kind: 'boton', text: 'x', op: 'alternar' })).toBe(0);
   });
 
   it('marca la línea editable con lo que va antes y después del campo', () => {
