@@ -34,6 +34,25 @@ solucion: 10/2000 = 5 mA.`)!;
     expect(checkNumericAnswer('cinco', numeric)).toBe('invalid');
   });
 
+  it('acepta fracciones y, con forma: fraccion, exige la fracción simplificada', () => {
+    expect(parseNumber('-3/4')).toBe(-0.75);
+    expect(parseNumber('1/0')).toBeNull();
+    const plain = parsePracticeBlock('id: f0\npregunta: ¿?\nrespuesta: 5/6')!;
+    expect(plain.answer).toBeCloseTo(5 / 6);
+    expect(checkNumericAnswer('10/12', plain)).toBe('correct');
+    const frac = parsePracticeBlock('id: f1\npregunta: ¿?\nrespuesta: -3/4\nforma: fraccion')!;
+    expect(frac.fraction).toBe(true);
+    expect(checkNumericAnswer('-3/4', frac)).toBe('correct');
+    expect(checkNumericAnswer('−3/4', frac)).toBe('correct');
+    expect(checkNumericAnswer('-6/8', frac)).toBe('simplify');
+    expect(checkNumericAnswer('3/-4', frac)).toBe('simplify');
+    expect(checkNumericAnswer('-0,75', frac)).toBe('fraction');
+    expect(checkNumericAnswer('3/4', frac)).toBe('wrong');
+    const whole = parsePracticeBlock('id: f2\npregunta: ¿?\nrespuesta: 2\nforma: fraccion')!;
+    expect(checkNumericAnswer('2', whole)).toBe('correct');
+    expect(checkNumericAnswer('4/2', whole)).toBe('simplify');
+  });
+
   it('lee opción múltiple y exige una correcta', () => {
     const quiz = parsePracticeBlock(`pregunta: ¿Cómo están conectadas?
 opciones:

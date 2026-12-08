@@ -41,6 +41,16 @@ import { checkExpressionAnswer, cleanAnswer, compileExpression } from './math-ex
  *   constante: si        (opcional: acepta + C, para antiderivadas)
  *   ```
  *
+ * o con respuesta en fracción («-3/4»); con `forma: fraccion` se exige la
+ * fracción simplificada (no se acepta 0,75 ni 6/8):
+ *
+ *   ```practica
+ *   id: frac-1
+ *   pregunta: Suma \(\tfrac12 + \tfrac14\).
+ *   respuesta: 3/4
+ *   forma: fraccion
+ *   ```
+ *
  * content.service convierte el bloque en HTML con solo clases (Angular sanitiza
  * los data-* y los id del [innerHTML]); lesson-viewer añade los controles.
  */
@@ -58,6 +68,8 @@ export interface PracticeSpec {
   upToConstant?: boolean;
   answer?: number;
   unit?: string;
+  /** Exige escribir la respuesta como fracción simplificada (o entero). */
+  fraction?: boolean;
   tolerance: number;
   options?: { text: string; correct: boolean }[];
   hint?: string;
@@ -124,6 +136,7 @@ export function parsePracticeBlock(text: string): PracticeSpec | null {
     if (answer === null) return null;
     spec.answer = answer;
     spec.unit = fields['unidad'] || undefined;
+    if (/^fracci[oó]n$/i.test((fields['forma'] ?? '').trim())) spec.fraction = true;
   }
   return spec;
 }
@@ -143,6 +156,8 @@ export function parseNumber(raw: string): number | null {
   s = s.replace(/[x×·]10\^?(-?\d+)/i, 'e$1');
   if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
   else s = s.replace(',', '.');
+  const frac = /^(-?\d+)\/(-?\d+)$/.exec(s);
+  if (frac) return Number(frac[2]) === 0 ? null : Number(frac[1]) / Number(frac[2]);
   if (!/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(s)) return null;
   const n = Number(s);
   return Number.isFinite(n) ? n : null;
@@ -150,7 +165,7 @@ export function parseNumber(raw: string): number | null {
 
 /** Separa «4,7 kΩ» en número y unidad; acepta que el estudiante no escriba la unidad. */
 export function splitValueAndUnit(raw: string): { value: number | null; unit: string } {
-  const m = /^\s*([-−–]?[\d.,]+(?:\s*(?:e|[x×·]10\^?)\s*-?\d+)?)\s*(.*)$/i.exec(raw.trim());
+  const m = /^\s*([-−–]?\d+\s*\/\s*[-−–]?\d+|[-−–]?[\d.,]+(?:\s*(?:e|[x×·]10\^?)\s*-?\d+)?)\s*(.*)$/i.exec(raw.trim());
   if (!m) return { value: null, unit: '' };
   return { value: parseNumber(m[1]), unit: m[2].trim() };
 }
@@ -168,7 +183,20 @@ function unitFactor(unit: string): { base: string; factor: number } | null {
   return null;
 }
 
-export type PracticeVerdict = 'correct' | 'wrong' | 'unit' | 'invalid';
+export type PracticeVerdict = 'correct' | 'wrong' | 'unit' | 'invalid' | 'simplify' | 'fraction';
+
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+
+/** Revisa que la respuesta esté escrita como entero o fracción simplificada. */
+function fractionForm(input: string): 'ok' | 'simplify' | 'fraction' {
+  const s = input.trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
+  if (/^-?\d+$/.test(s)) return 'ok';
+  const m = /^(-?\d+)\/(-?\d+)$/.exec(s);
+  if (!m) return 'fraction';
+  const [num, den] = [Number(m[1]), Number(m[2])];
+  if (den < 0 || den === 1 || gcd(Math.abs(num), den) !== 1) return 'simplify';
+  return 'ok';
+}
 
 /** Compara la respuesta del estudiante con la esperada (tolerancia relativa, prefijos SI). */
 export function checkNumericAnswer(input: string, spec: PracticeSpec): PracticeVerdict {
@@ -184,7 +212,12 @@ export function checkNumericAnswer(input: string, spec: PracticeSpec): PracticeV
   }
   const target = spec.answer;
   const tol = Math.max(Math.abs(target) * spec.tolerance, 1e-12);
-  return Math.abs(scaled - target) <= tol ? 'correct' : 'wrong';
+  if (Math.abs(scaled - target) > tol) return 'wrong';
+  if (spec.fraction) {
+    const form = fractionForm(input);
+    if (form !== 'ok') return form;
+  }
+  return 'correct';
 }
 
 const escapeHtml = (value: string): string =>
@@ -198,7 +231,7 @@ export function renderPracticeHtml(spec: PracticeSpec, inline: (md: string) => s
   const meta = escapeHtml(JSON.stringify({
     id: spec.id, answer: spec.answer, unit: spec.unit, tolerance: spec.tolerance,
     expression: spec.expression, variable: spec.variable, range: spec.range, upToConstant: spec.upToConstant,
-    kind: spec.kind, level: spec.level,
+    kind: spec.kind, level: spec.level, fraction: spec.fraction,
   }));
   const label = spec.kind === 'gancho' ? 'Para arrancar: este sale seguro'
     : spec.kind === 'mezcla' ? '¿Qué método es? Reconoce y resuelve'
@@ -228,7 +261,9 @@ const FEEDBACK: Record<PracticeVerdict, string> = {
   correct: '¡Correcto!',
   wrong: 'Todavía no. Revisa el planteamiento; si te atascas, pide una pista.',
   unit: 'La unidad no corresponde a lo que se pide. Revisa qué magnitud estás calculando.',
-  invalid: 'Escribe un número (puedes usar coma decimal y unidad, por ejemplo 4,7 kΩ).',
+  invalid: 'Escribe un número (puedes usar coma decimal, una fracción como -3/4 o una unidad, por ejemplo 4,7 kΩ).',
+  simplify: 'El valor es correcto, pero falta simplificar: divide arriba y abajo por el mismo número hasta que no se pueda más (y deja el signo arriba).',
+  fraction: 'El valor es correcto, pero escríbelo como fracción, por ejemplo -3/4.',
 };
 
 const EXPRESSION_INVALID = 'No pude leer la expresión. Escribe por ejemplo x^3/3 + 2x, e^(2x), 3sen(x) o ln|x|.';
@@ -240,7 +275,7 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
     card.dataset['ready'] = '1';
     let meta: {
       id: string; answer?: number; unit?: string; tolerance: number;
-      expression?: string; variable?: string; range?: [number, number]; upToConstant?: boolean;
+      expression?: string; variable?: string; range?: [number, number]; upToConstant?: boolean; fraction?: boolean;
     };
     try { meta = JSON.parse(card.querySelector('.practica-meta')?.textContent ?? '{}'); } catch { return; }
     const id = `practica-${meta.id || index + 1}`;
@@ -302,11 +337,13 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
     } else {
       const input = document.createElement('input');
       input.type = 'text';
-      input.inputMode = meta.expression ? 'text' : 'decimal';
+      // Teclado de texto: el decimal del celular no trae «−» ni «/», necesarios para -3/4.
+      input.inputMode = 'text';
       input.autocomplete = 'off';
       input.spellcheck = false;
       input.placeholder = meta.expression
         ? `Función de ${meta.variable ?? 'x'}, ej.: ${meta.variable ?? 'x'}^2 + 1`
+        : meta.fraction ? 'Fracción simplificada, ej.: -3/4'
         : meta.unit ? `Respuesta en ${meta.unit}` : 'Tu respuesta';
       input.setAttribute('aria-label', 'Tu respuesta');
       const check = document.createElement('button');
@@ -319,8 +356,8 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
           ? checkExpressionAnswer(input.value, meta.expression, {
             variable: meta.variable, from: meta.range?.[0], to: meta.range?.[1], upToConstant: meta.upToConstant,
           })
-          : checkNumericAnswer(input.value, { id, question: '', answer: meta.answer, unit: meta.unit, tolerance: meta.tolerance ?? 0.01 });
-        if (verdict !== 'invalid' && verdict !== 'unit') attempts += 1;
+          : checkNumericAnswer(input.value, { id, question: '', answer: meta.answer, unit: meta.unit, tolerance: meta.tolerance ?? 0.01, fraction: meta.fraction });
+        if (verdict === 'correct' || verdict === 'wrong') attempts += 1;
         finish(verdict);
       };
       check.addEventListener('click', run);
