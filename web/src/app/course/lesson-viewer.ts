@@ -19,6 +19,7 @@ import { TopicTitle } from '../topic-title';
 import { escapeHtml, highlightCodeLine } from './code-highlight';
 import { animateFlowDiagrams, enhanceSolutionCards, numberBookExhibits, prepareAnatomyFigures, prepareAnimatedFigures, prepareArchifyVisuals, prepareLazyVideos, prepareLivePreviews, prepareMermaidDiagrams } from './lesson-diagrams';
 import { renderMathInContainer } from './lesson-math';
+import { enhancePracticeCards } from './practice-quiz';
 import { clipSentence, isExactMatchExercise, normalizeExerciseAnswer, pageFromParam, scrollBehaviorFor, cleanTopicTitle, slugify, slugSource, splitExerciseAnswers, TOPIC_META, type BookPageKind } from './lesson-text';
 
 
@@ -490,6 +491,7 @@ export class LessonViewerComponent implements OnDestroy {
     const hasPractice = this.markChapterPractice(container);
     this.applyTopicFocus(container);
     this.enhanceVerifiableExercises(container);
+    this.enhancePractice(container);
     this.enhanceTemplateBlocks(container);
     enhanceSolutionCards(container);
     this.annotateModuleGlossary(container);
@@ -1276,6 +1278,60 @@ export class LessonViewerComponent implements OnDestroy {
       }
       card.appendChild(controls);
     });
+  }
+
+  /** Prácticas que se califican solas (bloques ```practica): puntos, repaso espaciado e insignia del capítulo. */
+  private enhancePractice(container: HTMLElement): void {
+    const trackId = this.trackId();
+    const moduleId = this.moduleId();
+    const prefix = `${this.track()?.shortName ?? trackId} · Cap. ${moduleId}`;
+    const updateSummary = () => {
+      const summary = container.querySelector<HTMLElement>('.practica-summary');
+      if (!summary) return;
+      const total = container.querySelectorAll('.practica-card').length;
+      const done = container.querySelectorAll('.practica-card.is-correct').length;
+      const info = this.progressService.levelInfo();
+      const count = summary.querySelector('.practica-count');
+      const level = summary.querySelector('.practica-level');
+      if (count) count.textContent = `Llevas ${done} de ${total}.`;
+      if (level) level.textContent = `Nivel ${info.level} · ${info.name} · ${info.xp} puntos`;
+    };
+    const checkBadge = () => {
+      const cards = Array.from(container.querySelectorAll<HTMLElement>('.practica-card'));
+      if (!cards.length || !cards.every(card => card.classList.contains('is-correct'))) return;
+      const title = this.module()?.title ?? `Capítulo ${moduleId}`;
+      if (this.progressService.awardBadge(trackId, moduleId, title)) this.showBadgeBanner(container, title, cards.length);
+    };
+    enhancePracticeCards(container, {
+      isDone: id => !this.progressService.isPracticeOpen(trackId, moduleId, id),
+      onCorrect: (id, _label, firstTry) => {
+        this.progressService.answerPractice(trackId, moduleId, id, firstTry);
+        updateSummary();
+        checkBadge();
+      },
+      onWrong: (id, label) => this.progressService.recordFailedExercise(trackId, moduleId, id, `${prefix}: ${label}`),
+    });
+    const total = container.querySelectorAll('.practica-card').length;
+    if (total && !container.querySelector('.practica-summary')) {
+      const done = container.querySelectorAll('.practica-card.is-correct').length;
+      const info = this.progressService.levelInfo();
+      const summary = document.createElement('aside');
+      summary.className = 'practica-summary';
+      summary.innerHTML = `<strong>Este capítulo tiene ${total} prácticas que se califican solas.</strong> `
+        + `<span class="practica-count">Llevas ${done} de ${total}.</span> Resolverlas todas te da la insignia del capítulo. `
+        + `<span class="practica-level">Nivel ${info.level} · ${escapeHtml(info.name)} · ${info.xp} puntos</span>`;
+      const first = container.querySelector('.topic-card, h3, h2');
+      first?.parentElement?.insertBefore(summary, first);
+    }
+  }
+
+  private showBadgeBanner(container: HTMLElement, title: string, count: number): void {
+    const banner = document.createElement('div');
+    banner.className = 'practica-badge-banner';
+    banner.setAttribute('role', 'status');
+    banner.innerHTML = `<span aria-hidden="true">🏅</span><div><strong>¡Insignia ganada!</strong> «${escapeHtml(title)}»: resolviste las ${count} prácticas del capítulo. +25 puntos.</div>`;
+    container.querySelector('.practica-summary')?.replaceWith(banner);
+    if (!banner.isConnected) container.prepend(banner);
   }
 
   private findExerciseAnswer(heading: HTMLHeadingElement): HTMLParagraphElement | null {

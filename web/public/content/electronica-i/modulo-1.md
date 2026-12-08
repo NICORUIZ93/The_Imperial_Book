@@ -1,7 +1,7 @@
 # Módulo 1: Amplificador operacional ideal
 
-**Vienes de:** [Circuitos, módulo 8](/curso/circuitos-i/9) — ya dominas Thévenin y análisis nodal.
-**Necesitas:** Análisis nodal ([Módulo 5](/curso/circuitos-i/6)).
+**Vienes de:** [Circuitos, capítulo 3](/curso/circuitos-i/3) — ya dominas Thévenin y análisis nodal.
+**Necesitas:** Análisis nodal ([capítulo 2](/curso/circuitos-i/2)).
 **Al terminar podrás:**
 - Justificar las dos reglas de oro del op-amp ideal con realimentación negativa (\(v_+ = v_-\) e \(i_+ = i_- = 0\)).
 - Deducir las ganancias del inversor, no inversor, sumador y seguidor.

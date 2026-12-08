@@ -134,6 +134,9 @@ export class CourseCatalogComponent {
   readonly totalTopicsDone = computed(() => this.progressService.totalCompletedTopics());
   readonly totalExercisesDone = computed(() => this.progressService.totalCompletedExercises());
   readonly pendingReviews = computed(() => this.progressService.pendingReviews());
+  readonly levelInfo = computed(() => this.progressService.levelInfo());
+  readonly badges = computed(() => this.progressService.earnedBadges());
+  readonly upcomingReviews = computed(() => this.progressService.scheduledReviews().length - this.pendingReviews().length);
 
   dismissReview(trackId: string, moduleId: number, exerciseId: string): void {
     this.progressService.dismissReview(trackId, moduleId, exerciseId);

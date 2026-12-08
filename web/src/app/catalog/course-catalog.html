@@ -153,10 +153,22 @@
             <small>Más</small>
           </div>
 
+          <div class="level-box" [attr.aria-label]="'Nivel ' + levelInfo().level + ', ' + levelInfo().xp + ' puntos'">
+            <div class="level-head">
+              <strong>Nivel {{ levelInfo().level }} · {{ levelInfo().name }}</strong>
+              <small>{{ levelInfo().xp }} puntos · {{ badges().length }} insignias</small>
+            </div>
+            <div class="level-bar"><i [style.width.%]="(levelInfo().into / levelInfo().span) * 100"></i></div>
+            <small class="level-next">{{ levelInfo().span - levelInfo().into }} puntos para el nivel {{ levelInfo().level + 1 }}. Práctica correcta a la primera: 10 · con errores: 5 · repaso: 3 · capítulo dominado: 25.</small>
+            <ul class="badge-list" *ngIf="badges().length">
+              <li *ngFor="let badge of badges().slice(-6)" [title]="badge.title">🏅 {{ badge.title }}</li>
+            </ul>
+          </div>
+
           <div class="review-box" *ngIf="pendingReviews().length; else reviewEmpty">
             <div class="review-head">
               <strong>Repaso activo pendiente ({{ pendingReviews().length }})</strong>
-              <small>Ejercicios para afianzar</small>
+              <small>Te toca hoy · {{ upcomingReviews() }} programados para los próximos días</small>
             </div>
             <ul class="review-list">
               <li *ngFor="let item of pendingReviews().slice(0, 3)">
@@ -166,7 +178,7 @@
             </ul>
           </div>
           <ng-template #reviewEmpty>
-            <p class="review-tip">Cada tema leído o ejercicio verificado ilumina tu calendario aquí. Si fallas un ejercicio, aparecerá en tu cola de repaso rápido.</p>
+            <p class="review-tip">Cada tema leído o ejercicio verificado ilumina tu calendario aquí. Si fallas una práctica, volverá a tu repaso al día siguiente, a los 3 y a los 7 días.<ng-container *ngIf="upcomingReviews() > 0"> Tienes {{ upcomingReviews() }} repasos programados para los próximos días.</ng-container></p>
           </ng-template>
         </article>
       </div>

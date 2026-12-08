@@ -1,0 +1,293 @@
+/**
+ * Práctica que se califica sola (corrección inmediata + pista + solución).
+ *
+ * En el Markdown de una lección se escribe así:
+ *
+ *   ```practica
+ *   id: ohm-1
+ *   pregunta: Una resistencia de \(2\ \text{k}\Omega\) tiene 10 V. ¿Qué corriente circula?
+ *   respuesta: 5
+ *   unidad: mA
+ *   tolerancia: 2%
+ *   pista: Usa \(I = V/R\) y pasa los kΩ a Ω.
+ *   solucion: \(I = 10/2000 = 0{,}005\ \text{A} = 5\ \text{mA}\).
+ *   ```
+ *
+ * o, con opción múltiple (la correcta lleva [x]):
+ *
+ *   ```practica
+ *   id: serie-1
+ *   pregunta: ¿Cómo están conectadas?
+ *   opciones:
+ *   - En serie
+ *   - [x] En paralelo
+ *   pista: ...
+ *   solucion: ...
+ *   ```
+ *
+ * content.service convierte el bloque en HTML con solo clases (Angular sanitiza
+ * los data-* y los id del [innerHTML]); lesson-viewer añade los controles.
+ */
+
+export interface PracticeSpec {
+  id: string;
+  question: string;
+  answer?: number;
+  unit?: string;
+  tolerance: number;
+  options?: { text: string; correct: boolean }[];
+  hint?: string;
+  solution?: string;
+}
+
+const PREFIX: Record<string, number> = { p: 1e-12, n: 1e-9, 'µ': 1e-6, 'μ': 1e-6, u: 1e-6, m: 1e-3, '': 1, k: 1e3, K: 1e3, M: 1e6, G: 1e9 };
+const BASE_UNITS = ['Ω', 'ohm', 'ohms', 'V', 'A', 'W', 'F', 'H', 'Hz', 's', 'J', 'C', 'S', 'VA', 'var', 'rad/s', 'rad', 'dB', '°', 'm', 'g', 'N', 'T', 'Wb', 'Pa', '%'];
+
+/** Lee el texto del bloque ```practica. Devuelve null si le falta lo esencial. */
+export function parsePracticeBlock(text: string): PracticeSpec | null {
+  const lines = text.replace(/\r/g, '').split('\n');
+  const fields: Record<string, string> = {};
+  const options: { text: string; correct: boolean }[] = [];
+  let current = '';
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    if (!line.trim()) continue;
+    const option = /^\s*-\s+(\[x\]\s*)?(.+)$/i.exec(line);
+    if (current === 'opciones' && option) {
+      options.push({ text: option[2].trim(), correct: Boolean(option[1]) });
+      continue;
+    }
+    const field = /^([a-záéíóúñ]+):\s?(.*)$/i.exec(line);
+    if (field) {
+      current = field[1].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      fields[current] = field[2].trim();
+    } else if (current) {
+      fields[current] = `${fields[current]} ${line.trim()}`.trim();
+    }
+  }
+  const question = fields['pregunta'];
+  if (!question) return null;
+  const spec: PracticeSpec = {
+    id: (fields['id'] || question.slice(0, 40)).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, ''),
+    question,
+    tolerance: parseTolerance(fields['tolerancia']),
+    hint: fields['pista'] || undefined,
+    solution: fields['solucion'] || undefined,
+  };
+  if (options.length) {
+    if (!options.some(o => o.correct)) return null;
+    spec.options = options;
+  } else {
+    const answer = parseNumber(fields['respuesta'] ?? '');
+    if (answer === null) return null;
+    spec.answer = answer;
+    spec.unit = fields['unidad'] || undefined;
+  }
+  return spec;
+}
+
+function parseTolerance(raw: string | undefined): number {
+  if (!raw) return 0.01;
+  const pct = /^([\d.,]+)\s*%$/.exec(raw.trim());
+  if (pct) return Number(pct[1].replace(',', '.')) / 100;
+  const n = Number(raw.replace(',', '.'));
+  return Number.isFinite(n) && n >= 0 ? n : 0.01;
+}
+
+/** Número en notación española o inglesa: «0,005», «5e-3», «−2,5», «1.000,5». */
+export function parseNumber(raw: string): number | null {
+  let s = raw.trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
+  if (!s) return null;
+  s = s.replace(/[x×·]10\^?(-?\d+)/i, 'e$1');
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+  else s = s.replace(',', '.');
+  if (!/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(s)) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Separa «4,7 kΩ» en número y unidad; acepta que el estudiante no escriba la unidad. */
+export function splitValueAndUnit(raw: string): { value: number | null; unit: string } {
+  const m = /^\s*([-−–]?[\d.,]+(?:\s*(?:e|[x×·]10\^?)\s*-?\d+)?)\s*(.*)$/i.exec(raw.trim());
+  if (!m) return { value: null, unit: '' };
+  return { value: parseNumber(m[1]), unit: m[2].trim() };
+}
+
+function unitFactor(unit: string): { base: string; factor: number } | null {
+  const u = unit.trim();
+  if (!u) return { base: '', factor: 1 };
+  for (const base of [...BASE_UNITS].sort((a, b) => b.length - a.length)) {
+    if (u === base) return { base, factor: 1 };
+    if (u.endsWith(base)) {
+      const prefix = u.slice(0, u.length - base.length);
+      if (prefix in PREFIX) return { base, factor: PREFIX[prefix] };
+    }
+  }
+  return null;
+}
+
+export type PracticeVerdict = 'correct' | 'wrong' | 'unit' | 'invalid';
+
+/** Compara la respuesta del estudiante con la esperada (tolerancia relativa, prefijos SI). */
+export function checkNumericAnswer(input: string, spec: PracticeSpec): PracticeVerdict {
+  if (spec.answer === undefined) return 'invalid';
+  const { value, unit } = splitValueAndUnit(input);
+  if (value === null) return 'invalid';
+  let scaled = value;
+  if (unit && spec.unit) {
+    const given = unitFactor(unit);
+    const expected = unitFactor(spec.unit);
+    if (!given || !expected || given.base.toLowerCase() !== expected.base.toLowerCase()) return 'unit';
+    scaled = value * given.factor / expected.factor;
+  }
+  const target = spec.answer;
+  const tol = Math.max(Math.abs(target) * spec.tolerance, 1e-12);
+  return Math.abs(scaled - target) <= tol ? 'correct' : 'wrong';
+}
+
+const escapeHtml = (value: string): string =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * HTML del bloque. Los datos para calificar viajan como JSON en un <span> oculto,
+ * porque el sanitizador de Angular elimina los atributos data-*.
+ */
+export function renderPracticeHtml(spec: PracticeSpec, inline: (md: string) => string): string {
+  const meta = escapeHtml(JSON.stringify({ id: spec.id, answer: spec.answer, unit: spec.unit, tolerance: spec.tolerance }));
+  const options = spec.options
+    ? `<ol class="practica-options">${spec.options.map(o => `<li class="practica-opt${o.correct ? ' practica-opt--ok' : ''}">${inline(o.text)}</li>`).join('')}</ol>`
+    : '';
+  return `<div class="practica-card"><span class="practica-meta">${meta}</span>`
+    + `<div class="practica-label">Practica y comprueba</div>`
+    + `<div class="practica-q">${inline(spec.question)}</div>${options}`
+    + (spec.hint ? `<div class="practica-hint"><strong>Pista:</strong> ${inline(spec.hint)}</div>` : '')
+    + (spec.solution ? `<div class="practica-sol"><strong>Solución:</strong> ${inline(spec.solution)}</div>` : '')
+    + `</div>`;
+}
+
+export interface PracticeContext {
+  isDone(id: string): boolean;
+  onCorrect(id: string, label: string, firstTry: boolean): void;
+  onWrong(id: string, label: string): void;
+}
+
+const FEEDBACK: Record<PracticeVerdict, string> = {
+  correct: '¡Correcto!',
+  wrong: 'Todavía no. Revisa el planteamiento; si te atascas, pide una pista.',
+  unit: 'La unidad no corresponde a lo que se pide. Revisa qué magnitud estás calculando.',
+  invalid: 'Escribe un número (puedes usar coma decimal y unidad, por ejemplo 4,7 kΩ).',
+};
+
+/** Añade los controles a cada tarjeta ya renderizada (y con KaTeX aplicado). */
+export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContext): void {
+  container.querySelectorAll<HTMLElement>('.practica-card').forEach((card, index) => {
+    if (card.dataset['ready']) return;
+    card.dataset['ready'] = '1';
+    let meta: { id: string; answer?: number; unit?: string; tolerance: number };
+    try { meta = JSON.parse(card.querySelector('.practica-meta')?.textContent ?? '{}'); } catch { return; }
+    const id = `practica-${meta.id || index + 1}`;
+    card.id = id;
+    const label = (card.querySelector('.practica-q')?.textContent ?? 'Práctica').trim().slice(0, 80);
+    const hint = card.querySelector<HTMLElement>('.practica-hint');
+    const sol = card.querySelector<HTMLElement>('.practica-sol');
+    const optionItems = Array.from(card.querySelectorAll<HTMLLIElement>('.practica-opt'));
+    let attempts = 0;
+    const done = ctx.isDone(id);
+    hint && (hint.hidden = true);
+    sol && (sol.hidden = !done);
+
+    const controls = document.createElement('div');
+    controls.className = 'practica-controls';
+    const feedback = document.createElement('p');
+    feedback.className = 'practica-feedback';
+    feedback.setAttribute('role', 'status');
+    feedback.setAttribute('aria-live', 'polite');
+
+    const extra = document.createElement('div');
+    extra.className = 'practica-extra';
+    const finish = (verdict: PracticeVerdict) => {
+      card.classList.remove('is-wrong');
+      if (verdict === 'correct') {
+        card.classList.add('is-correct');
+        feedback.textContent = attempts === 1 ? '¡Correcto a la primera! +10 puntos' : '¡Correcto! +5 puntos';
+        ctx.onCorrect(id, label, attempts === 1);
+        if (sol) sol.hidden = false;
+        extra.remove();
+        controls.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button.practica-check').forEach(el => (el.disabled = true));
+      } else {
+        card.classList.add('is-wrong');
+        feedback.textContent = FEEDBACK[verdict];
+        if (verdict === 'wrong' && attempts === 1) ctx.onWrong(id, label);
+        if (verdict === 'wrong' && attempts >= 2 && hint) hint.hidden = false;
+      }
+    };
+
+    if (optionItems.length) {
+      optionItems.forEach((li, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'practica-choice';
+        btn.innerHTML = `<span class="practica-letter">${String.fromCharCode(65 + i)}</span>`;
+        btn.append(...Array.from(li.childNodes));
+        li.replaceChildren(btn);
+        if (done) { btn.disabled = true; if (li.classList.contains('practica-opt--ok')) li.classList.add('chosen'); return; }
+        btn.addEventListener('click', () => {
+          if (card.classList.contains('is-correct')) return;
+          attempts += 1;
+          const ok = li.classList.contains('practica-opt--ok');
+          li.classList.add(ok ? 'chosen' : 'discarded');
+          if (!ok) btn.disabled = true;
+          finish(ok ? 'correct' : 'wrong');
+          if (ok) optionItems.forEach(o => o.querySelector('button')!.disabled = true);
+        });
+      });
+    } else {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.inputMode = 'decimal';
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.placeholder = meta.unit ? `Respuesta en ${meta.unit}` : 'Tu respuesta';
+      input.setAttribute('aria-label', 'Tu respuesta');
+      const check = document.createElement('button');
+      check.type = 'button';
+      check.className = 'practica-check';
+      check.textContent = 'Comprobar';
+      const run = () => {
+        if (!input.value.trim() || card.classList.contains('is-correct')) return;
+        const verdict = checkNumericAnswer(input.value, { id, question: '', answer: meta.answer, unit: meta.unit, tolerance: meta.tolerance ?? 0.01 });
+        if (verdict !== 'invalid' && verdict !== 'unit') attempts += 1;
+        finish(verdict);
+      };
+      check.addEventListener('click', run);
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+      const unit = document.createElement('span');
+      unit.className = 'practica-unit';
+      unit.textContent = meta.unit ?? '';
+      controls.append(input, unit, check);
+      if (done) { input.disabled = true; check.disabled = true; input.value = `${String(meta.answer).replace('.', ',')}`; }
+    }
+
+    if (hint) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'practica-link'; b.textContent = 'Ver pista';
+      b.addEventListener('click', () => { hint.hidden = false; b.remove(); });
+      if (!done) extra.append(b);
+    }
+    if (sol) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'practica-link'; b.textContent = 'Me rindo: ver solución';
+      b.addEventListener('click', () => {
+        sol.hidden = false; b.remove();
+        if (!card.classList.contains('is-correct')) { ctx.onWrong(id, label); feedback.textContent = 'Estudia la solución: esta práctica volverá en tu repaso.'; }
+      });
+      if (!done) extra.append(b);
+    }
+    if (done) { card.classList.add('is-correct'); feedback.textContent = 'Resuelta. Está guardada en tu progreso.'; }
+
+    const anchor = card.querySelector('.practica-options') ?? card.querySelector('.practica-q');
+    anchor?.insertAdjacentElement('afterend', controls);
+    controls.insertAdjacentElement('afterend', feedback);
+    feedback.insertAdjacentElement('afterend', extra);
+  });
+}

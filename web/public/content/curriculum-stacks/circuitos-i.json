@@ -6,15 +6,59 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Puerta de entrada (Diagnóstico de 10 preguntas)",
+     "title": "Sistemas de unidades y prefijos",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-puerta-de-entrada-diagnostico-de-10-preguntas"
+      "fragment": "tema-1-sistemas-de-unidades-y-prefijos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Carga y corriente",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-carga-y-corriente"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tensión",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 3,
+      "fragment": "tema-3-tension"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Potencia, energía y la convención pasiva de signos",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 4,
+      "fragment": "tema-4-potencia-energia-y-la-convencion-pasiva-de-signos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Elementos de circuito y fuentes",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 5,
+      "fragment": "tema-5-elementos-de-circuito-y-fuentes"
      },
      "sources": [],
      "courseSources": []
@@ -28,56 +72,56 @@
    "topicCount": 5,
    "topics": [
     {
-     "title": "Carga eléctrica y corriente i = dq/dt",
+     "title": "La ley de Ohm",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-carga-electrica-y-corriente-i-dq-dt"
+      "fragment": "tema-1-la-ley-de-ohm"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Voltaje como energía por unidad de carga",
+     "title": "Nodos, ramas y lazos",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-voltaje-como-energia-por-unidad-de-carga"
+      "fragment": "tema-2-nodos-ramas-y-lazos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Potencia p = v·i deducida y convención pasiva de signos",
+     "title": "Las leyes de Kirchhoff",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-potencia-p-vi-deducida-y-convencion-pasiva-de-signos"
+      "fragment": "tema-3-las-leyes-de-kirchhoff"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Energía y balance de potencia en un circuito",
+     "title": "Serie, paralelo y divisores",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 4,
-      "fragment": "tema-4-energia-y-balance-de-potencia-en-un-circuito"
+      "fragment": "tema-4-serie-paralelo-y-divisores"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos",
+     "title": "Reducción de redes y transformación estrella-delta",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 5,
-      "fragment": "tema-5-ejercicios-propuestos"
+      "fragment": "tema-5-reduccion-de-redes-y-transformacion-estrella-delta"
      },
      "sources": [],
      "courseSources": []
@@ -91,56 +135,56 @@
    "topicCount": 5,
    "topics": [
     {
-     "title": "Resistencia y resistividad: R = ρL/A",
+     "title": "Análisis nodal",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-resistencia-y-resistividad-r-l-a"
+      "fragment": "tema-1-analisis-nodal"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ley de Ohm y potencia disipada (P = I²R = V²/R deducidas)",
+     "title": "Fuentes de tensión entre nodos: el supernodo",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-ley-de-ohm-y-potencia-disipada-p-i-r-v-r-deducidas"
+      "fragment": "tema-2-fuentes-de-tension-entre-nodos-el-supernodo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Fuentes independientes y dependientes",
+     "title": "Análisis de mallas",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-fuentes-independientes-y-dependientes"
+      "fragment": "tema-3-analisis-de-mallas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Nodos, ramas y lazos",
+     "title": "Fuentes de corriente y la supermalla",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 4,
-      "fragment": "tema-4-nodos-ramas-y-lazos"
+      "fragment": "tema-4-fuentes-de-corriente-y-la-supermalla"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos",
+     "title": "Por inspección, y cómo elegir el método",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 5,
-      "fragment": "tema-5-ejercicios-propuestos"
+      "fragment": "tema-5-por-inspeccion-y-como-elegir-el-metodo"
      },
      "sources": [],
      "courseSources": []
@@ -151,349 +195,59 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
-   "topics": [
-    {
-     "title": "Por qué en serie la corriente es la misma",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 1,
-      "fragment": "tema-1-por-que-en-serie-la-corriente-es-la-misma"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Resistencia equivalente en serie deducida",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 2,
-      "fragment": "tema-2-resistencia-equivalente-en-serie-deducida"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Divisor de voltaje deducido",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 3,
-      "fragment": "tema-3-divisor-de-voltaje-deducido"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 4,
-      "fragment": "tema-4-ejercicios-propuestos"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "4",
-   "kind": "current",
-   "title": null,
    "topicCount": 5,
    "topics": [
     {
-     "title": "Por qué en paralelo el voltaje es el mismo",
+     "title": "Linealidad y superposición",
      "status": "actual",
      "current": {
-      "module": "4",
+      "module": "3",
       "order": 1,
-      "fragment": "tema-1-por-que-en-paralelo-el-voltaje-es-el-mismo"
+      "fragment": "tema-1-linealidad-y-superposicion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Resistencia equivalente en paralelo y atajo producto/suma",
+     "title": "Transformación de fuentes",
      "status": "actual",
      "current": {
-      "module": "4",
+      "module": "3",
       "order": 2,
-      "fragment": "tema-2-resistencia-equivalente-en-paralelo-y-atajo-producto-suma"
+      "fragment": "tema-2-transformacion-de-fuentes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Divisor de corriente deducido",
+     "title": "Teorema de Thévenin",
      "status": "actual",
      "current": {
-      "module": "4",
+      "module": "3",
       "order": 3,
-      "fragment": "tema-3-divisor-de-corriente-deducido"
+      "fragment": "tema-3-teorema-de-thevenin"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Reducción de redes mixtas y transformación Y–Δ",
+     "title": "Teorema de Norton",
      "status": "actual",
      "current": {
-      "module": "4",
+      "module": "3",
       "order": 4,
-      "fragment": "tema-4-reduccion-de-redes-mixtas-y-transformacion-y"
+      "fragment": "tema-4-teorema-de-norton"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejercicios propuestos",
+     "title": "Máxima transferencia de potencia",
      "status": "actual",
      "current": {
-      "module": "4",
+      "module": "3",
       "order": 5,
-      "fragment": "tema-5-ejercicios-propuestos"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "5",
-   "kind": "current",
-   "title": null,
-   "topicCount": 4,
-   "topics": [
-    {
-     "title": "Ley de corrientes (LKC) desde la conservación de la carga",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 1,
-      "fragment": "tema-1-ley-de-corrientes-lkc-desde-la-conservacion-de-la-carga"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ley de voltajes (LKV) desde la conservación de la energía",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 2,
-      "fragment": "tema-2-ley-de-voltajes-lkv-desde-la-conservacion-de-la-energia"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Aplicar LKC y LKV con signos sin errores",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 3,
-      "fragment": "tema-3-aplicar-lkc-y-lkv-con-signos-sin-errores"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 4,
-      "fragment": "tema-4-ejercicios-propuestos"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "6",
-   "kind": "current",
-   "title": null,
-   "topicCount": 4,
-   "topics": [
-    {
-     "title": "Método de nodos paso a paso",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 1,
-      "fragment": "tema-1-metodo-de-nodos-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Supernodo (fuente de voltaje entre dos nodos)",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 2,
-      "fragment": "tema-2-supernodo-fuente-de-voltaje-entre-dos-nodos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Nodos con fuentes dependientes",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 3,
-      "fragment": "tema-3-nodos-con-fuentes-dependientes"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 4,
-      "fragment": "tema-4-ejercicios-propuestos"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "7",
-   "kind": "current",
-   "title": null,
-   "topicCount": 4,
-   "topics": [
-    {
-     "title": "Corrientes de malla y método paso a paso",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 1,
-      "fragment": "tema-1-corrientes-de-malla-y-metodo-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Mallas con fuentes de corriente: supermalla",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 2,
-      "fragment": "tema-2-mallas-con-fuentes-de-corriente-supermalla"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Nodos o mallas: cómo elegir",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 3,
-      "fragment": "tema-3-nodos-o-mallas-como-elegir"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 4,
-      "fragment": "tema-4-ejercicios-propuestos"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "8",
-   "kind": "current",
-   "title": null,
-   "topicCount": 3,
-   "topics": [
-    {
-     "title": "Principio de superposición paso a paso",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 1,
-      "fragment": "tema-1-principio-de-superposicion-paso-a-paso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Transformación de fuentes deducida",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 2,
-      "fragment": "tema-2-transformacion-de-fuentes-deducida"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "9",
-   "kind": "current",
-   "title": null,
-   "topicCount": 3,
-   "topics": [
-    {
-     "title": "Teorema de Thévenin y Norton",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 1,
-      "fragment": "tema-1-teorema-de-thevenin-y-norton"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Thévenin con fuentes dependientes y máxima transferencia de potencia",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 2,
-      "fragment": "tema-2-thevenin-con-fuentes-dependientes-y-maxima-transferencia-de-potencia"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicios propuestos",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 3,
-      "fragment": "tema-3-ejercicios-propuestos"
+      "fragment": "tema-5-maxima-transferencia-de-potencia"
      },
      "sources": [],
      "courseSources": []

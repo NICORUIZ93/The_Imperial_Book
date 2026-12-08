@@ -527,3 +527,12 @@ h1 span {
   .category-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; }
   .category-tabs button { white-space: nowrap; }
 }
+
+.level-box { margin-bottom: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--accent-soft); }
+.level-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.level-head strong { color: var(--text); font-size: 14px; }
+.level-head small, .level-next { color: var(--text-secondary); font-size: 12px; }
+.level-bar { height: 8px; margin: 8px 0 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.level-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.badge-list li { padding: 3px 8px; border-radius: 999px; background: var(--success-soft); color: var(--text); font-size: 12px; }

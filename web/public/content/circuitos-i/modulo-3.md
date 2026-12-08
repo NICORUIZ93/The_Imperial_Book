@@ -1,176 +1,261 @@
-# Módulo 3: Resistencias en serie y divisor de voltaje
+# Módulo 3: Teoremas de circuitos: superposición, Thévenin, Norton y máxima potencia
 
-**Vienes de:** [Circuitos, módulo 1](/curso/circuitos-i/2) — ya dominas Ley de Ohm y potencia.
-**Necesitas:** Ley de Ohm ([Módulo 1](/curso/circuitos-i/2)).
+Los métodos del capítulo 2 resuelven todo, pero a veces solo interesa una parte del circuito: lo que «ve» una carga, un sensor o un amplificador conectado en dos terminales. Los teoremas de este capítulo permiten separar las fuentes (superposición), cambiar unas fuentes por otras (transformación) y reemplazar una red entera por una fuente y una resistencia (Thévenin y Norton). Cierra con el **Taller 3**: obtener el equivalente de Thévenin, comprobar que da lo mismo que la red completa y encontrar la carga que recibe la máxima potencia.
+
+> 📖 **Lee en tu libro:** Alexander y Sadiku, capítulo 4, «Teoremas de circuitos» (PDF 129–157).
+
+**Necesitas:** el [capítulo 2](/curso/circuitos-i/2) (análisis nodal y de mallas) y derivar para encontrar un máximo ([Cálculo, capítulo 2](/curso/calculo/2)).
+
 **Al terminar podrás:**
-- Justificar por qué en elementos en serie circula exactamente la misma corriente.
-- Deducir la resistencia equivalente en serie y la fórmula del divisor de voltaje.
+- Usar la linealidad y la superposición para separar el efecto de cada fuente.
+- Transformar una fuente de tensión con resistencia en serie en una de corriente con resistencia en paralelo, y al revés.
+- Obtener los equivalentes de Thévenin y de Norton, incluso con fuentes dependientes.
+- Calcular la carga que recibe la máxima potencia y cuánta potencia es.
 
-### Tema 1: Por qué en serie la corriente es la misma · Básico · 20 min
+## Aprende construyendo
 
-**Fundamento teórico:** Dos o más elementos están en **serie** únicamente si comparten un nodo exclusivo sin ninguna tercera rama conectada en medio. Por conservación de carga (LKC en ese nodo interno), toda la carga que sale de un elemento entra íntegramente al siguiente, garantizando que compartan exactamente la misma corriente \(i\).
+### Tema 1: Linealidad y superposición · Intermedio · 45 min
 
-#### Problema de apertura
-Tienes una fuente de \(12\,\text{V}\) pero tu sensor solo soporta \(8\,\text{V}\). ¿Cómo divides exactamente el voltaje usando dos resistores en serie?
+> 📖 Alexander y Sadiku 4.2 y 4.3 (PDF 130–135). Estudia los **Ejemplos 4.1** (linealidad) y **4.3 a 4.5** (superposición), en PDF 131–135.
 
-Dos elementos están en **serie** cuando comparten un único nodo y no hay ningún otro cable conectado a ese nodo intermedio. Como la carga eléctrica no puede acumularse ni desaparecer en un nodo (conservación de la carga), toda carga que sale del primer elemento entra al segundo: **la corriente \(I\) es idéntica en todos los elementos en serie**.
+**Para qué sirve:** cuando hay varias fuentes, ver el efecto de cada una por separado simplifica el análisis. Además, la linealidad es la base de casi todo lo que verás en Señales y en Control.
 
-### Tema 2: Resistencia equivalente en serie deducida · Básico · 25 min
+**Linealidad:** en un circuito de resistencias y fuentes, si multiplicas todas las fuentes por \(k\), todas las tensiones y corrientes se multiplican por \(k\). Si la entrada se duplica, la salida se duplica.
 
-Aplicando la Ley de Ohm a cada resistor en serie, la suma de las caídas de voltaje debe igualar al voltaje total \(V_i\) entregado por la fuente:
+**Superposición:** la respuesta a varias fuentes **independientes** es la **suma** de las respuestas a cada una actuando sola. Para dejar una sola fuente, las demás se **apagan**:
+- Fuente de **tensión** apagada → **cortocircuito** (0 V).
+- Fuente de **corriente** apagada → **circuito abierto** (0 A).
+- Las fuentes **dependientes no se apagan**.
+
+![Superposición: fuente de 12 V, resistores de 6 Ω y 3 Ω, fuente de 2 A](/content/figures/circuitos/c07-superposicion.svg)
+
+**Ejemplo con la figura:**
+- Solo la de 12 V (la de 2 A abierta): divisor de tensión, \(v_x' = 12 \cdot \frac{3}{9} = 4\ \text{V}\).
+- Solo la de 2 A (la de 12 V en corto): los 2 A ven 6 Ω en paralelo con 3 Ω, \(v_x'' = 2 \cdot 2 = 4\ \text{V}\).
+- Total: \(v_x = 4 + 4 = 8\ \text{V}\).
+
+> **Error común:** aplicar superposición a la **potencia**. La potencia no es lineal (\(p = i^2R\)): primero suma las corrientes y después calcula la potencia.
+
+```practica
+id: superposicion-1
+pregunta: Con una fuente sola, una corriente vale \(0{,}5\ \text{A}\). Con la otra sola, \(-0{,}2\ \text{A}\). ¿Cuánto vale con las dos?
+respuesta: 0,3
+unidad: A
+pista: Superposición: suma las respuestas con su signo.
+solucion: \(0{,}5 + (-0{,}2) = 0{,}3\ \text{A}\).
+```
+
+```practica
+id: superposicion-potencia
+pregunta: En una resistencia de \(10\ \Omega\), cada fuente sola produce 1 A en el mismo sentido. ¿Qué potencia disipa con las dos?
+respuesta: 40
+unidad: W
+pista: Primero suma las corrientes (2 A) y después calcula \(i^2R\).
+solucion: \(2^2 \cdot 10 = 40\ \text{W}\), no \(10 + 10 = 20\ \text{W}\). La potencia no se superpone.
+```
+
+### Tema 2: Transformación de fuentes · Intermedio · 30 min
+
+> 📖 Alexander y Sadiku 4.4 (PDF 136–138). Estudia los **Ejemplos 4.6 y 4.7** (PDF 137–138).
+
+**Para qué sirve:** convertir fuentes para que un circuito quede todo en serie (cómodo para mallas) o todo en paralelo (cómodo para nodos).
+
+**La regla:** una fuente de tensión \(v_s\) en **serie** con \(R\) equivale, vista desde sus terminales, a una fuente de corriente \(i_s\) en **paralelo** con la misma \(R\), con
 
 \[
-\begin{aligned}
-V_i &= V_1 + V_2 + \dots + V_n \\
-    &= I R_1 + I R_2 + \dots + I R_n = I\,(R_1 + R_2 + \dots + R_n)
-\end{aligned}
+\boxed{v_s = i_s\,R}
 \]
 
-Para que un solo resistor equivalente \(R_{\text{eq}}\) absorba la misma corriente \(I = V_i / R_{\text{eq}}\):
+La flecha de la fuente de corriente apunta hacia el terminal **+** de la fuente de tensión. Una fuente ideal sola (sin \(R\)) no se puede transformar.
+
+```practica
+id: transformacion-1
+pregunta: Una fuente de \(12\ \text{V}\) en serie con \(4\ \Omega\) se transforma en una fuente de corriente en paralelo con \(4\ \Omega\). ¿Cuántos amperios tiene?
+respuesta: 3
+unidad: A
+pista: \(i_s = v_s / R\).
+solucion: \(12/4 = 3\ \text{A}\), en paralelo con 4 Ω.
+```
+
+### Tema 3: Teorema de Thévenin · Intermedio · 50 min
+
+> 📖 Alexander y Sadiku 4.5 (PDF 139–143). Estudia los **Ejemplos 4.8 a 4.10** (PDF 140–143). El 4.9 tiene fuente dependiente.
+
+**Para qué sirve:** cuando a dos terminales se conectan distintas cargas (un parlante, un motor, la entrada de un amplificador), no hace falta resolver todo el circuito cada vez. Se reemplaza por una fuente \(V_{Th}\) en serie con \(R_{Th}\) y listo.
+
+**El teorema:** cualquier red lineal vista desde dos terminales a-b equivale a una fuente \(V_{Th}\) en serie con una resistencia \(R_{Th}\):
+- \(V_{Th}\) es la **tensión en circuito abierto** entre a y b.
+- \(R_{Th}\) es la resistencia vista desde a-b con las fuentes **independientes apagadas**.
+
+**Si hay fuentes dependientes** no se pueden apagar, y \(R_{Th}\) se obtiene conectando una fuente de prueba: \(R_{Th} = \frac{v_o}{i_o}\). También sirve \(R_{Th} = \frac{V_{Th}}{i_{cc}}\), con la corriente de cortocircuito.
+
+![Red original: 15 V, 6 Ω, 3 Ω y 2 Ω hacia los terminales a-b](/content/figures/circuitos/c08-thevenin.svg)
+
+**Ejemplo con la figura:**
+- \(V_{Th}\) (a-b abierto, por el 2 Ω no pasa corriente): divisor, \(15 \cdot \frac{3}{9} = 5\ \text{V}\).
+- \(R_{Th}\) (fuente en corto): \(6 \parallel 3 + 2 = 2 + 2 = 4\ \Omega\).
+
+![Equivalente de Thévenin: 5 V en serie con 4 Ω](/content/figures/circuitos/c08-thevenin-eq.svg)
+
+> **Error común:** calcular \(V_{Th}\) con la carga conectada. La tensión de Thévenin es siempre la de los terminales **abiertos**.
+
+```practica
+id: thevenin-1
+pregunta: Con el equivalente de Thévenin de la figura (\(5\ \text{V}\), \(4\ \Omega\)), ¿qué corriente pasa por una carga de \(6\ \Omega\)?
+respuesta: 0,5
+unidad: A
+pista: \(i = \frac{V_{Th}}{R_{Th} + R_L}\).
+solucion: \(5/(4 + 6) = 0{,}5\ \text{A}\).
+```
+
+### Tema 4: Teorema de Norton · Intermedio · 30 min
+
+> 📖 Alexander y Sadiku 4.6 y 4.7 (PDF 144–147). Estudia los **Ejemplos 4.11 y 4.12** (PDF 145–146).
+
+**El teorema:** la misma red equivale también a una fuente de corriente \(I_N\) en **paralelo** con \(R_N\), donde
 
 \[
-\boxed{\,R_{\text{eq}} = R_1 + R_2 + \dots + R_n\,}
+I_N = i_{cc} \ \text{(corriente de cortocircuito entre a y b)}, \qquad R_N = R_{Th}, \qquad V_{Th} = I_N\,R_N
 \]
 
-### Tema 3: Divisor de voltaje deducido · Básico · 30 min
+Es la transformación de fuentes aplicada al equivalente de Thévenin. Con la figura: \(I_N = 5/4 = 1{,}25\ \text{A}\) en paralelo con 4 Ω.
 
-En dos resistores en serie \(R_1\) y \(R_2\) alimentados por \(V_i\), la corriente única es \(I = \frac{V_i}{R_1 + R_2}\). Por Ley de Ohm, el voltaje sobre \(R_2\) vale:
+**Una regla práctica:** basta conocer dos de estos tres datos, \(V_{Th}\) (abierto), \(I_N\) (corto) y \(R_{Th}\); el tercero sale de \(V_{Th} = I_N R_{Th}\). Así se mide en el laboratorio la resistencia interna de una fuente o de un sensor.
+
+```practica
+id: norton-1
+pregunta: En unos terminales se miden \(9\ \text{V}\) en circuito abierto y \(3\ \text{A}\) en cortocircuito. ¿Cuánto vale \(R_{Th}\)?
+respuesta: 3
+unidad: Ω
+pista: \(R_{Th} = V_{Th}/I_N\).
+solucion: \(9/3 = 3\ \Omega\).
+```
+
+### Tema 5: Máxima transferencia de potencia · Intermedio · 35 min
+
+> 📖 Alexander y Sadiku 4.8 (PDF 148–149). Estudia el **Ejemplo 4.13** (PDF 149).
+
+**Para qué sirve:** en comunicaciones y audio interesa entregar a la carga la mayor potencia posible: una antena al receptor, un amplificador al parlante.
+
+**La idea:** con el equivalente de Thévenin, la potencia en la carga es
 
 \[
-\boxed{\,V_o = I R_2 = V_i\,\frac{R_2}{R_1 + R_2}\,}
+p = i^2 R_L = \left(\frac{V_{Th}}{R_{Th} + R_L}\right)^2 R_L
 \]
 
-![Divisor de voltaje con R1 y R2 en serie](/content/figures/circuitos/c02-divisor-voltaje.svg)
+Si \(R_L\) es muy pequeña, casi no hay tensión; si es muy grande, casi no hay corriente. En medio hay un máximo. Derivando e igualando a cero:
 
-### Tema 4: Ejercicios propuestos · Aplicación · 60 min
+\[
+\boxed{R_L = R_{Th}} \qquad \boxed{p_{\max} = \frac{V_{Th}^2}{4R_{Th}}}
+\]
 
-#### Ejercicio 1 (Nivel 1 · Básico)
+En ese punto, la mitad de la potencia se pierde en \(R_{Th}\): la eficiencia es del 50 %. Por eso **las redes eléctricas no trabajan en máxima transferencia** (perderían la mitad de la energía); en cambio, las señales débiles sí.
 
-![Divisor de voltaje básico](/content/figures/circuitos/ex02-1.svg)
+> **Error común:** pensar que «máxima transferencia» es lo mismo que «máxima eficiencia». Son objetivos distintos.
 
-Calcula \(R_{\text{eq}}\), la corriente \(I\) y el voltaje de salida \(V_o\) sobre \(R_2 = 4\,\text{k}\Omega\).
+```practica
+id: maxpot-1
+pregunta: Para el equivalente de la figura (\(5\ \text{V}\), \(4\ \Omega\)), ¿cuál es la máxima potencia que puede recibir una carga?
+respuesta: 1,5625
+unidad: W
+tolerancia: 1%
+pista: \(p_{\max} = V_{Th}^2 / (4R_{Th})\), con la carga de 4 Ω.
+solucion: \(25/16 = 1{,}5625\ \text{W}\), con \(R_L = 4\ \Omega\).
+```
 
-<details>
-<summary>Ver solución paso a paso</summary>
+## Taller 3: El equivalente que lo resume todo
 
-- **Paso 2 · Planteamiento y cálculo:** \[R_{\text{eq}} = 2 + 4 = \mathbf{6\,\text{k}\Omega}, \qquad I = \frac{12}{6\,\text{k}} = \mathbf{2\,\text{mA}}, \qquad V_o = 12\cdot\frac{4}{2+4} = \mathbf{8\,\text{V}}\]
+> **Qué vas a hacer:** comprobar la superposición contra el análisis nodal, obtener el Thévenin y el Norton de la red de la figura, verificar con tres cargas distintas que la red completa y su equivalente dan la misma corriente, y encontrar numéricamente la carga de máxima potencia.
+> **Tiempo:** 60 min · **Probado con:** Python 3 y NumPy. Las salidas son reales.
 
-</details>
+### Paso 1. Superposición contra nodal (a mano)
 
-#### Ejercicio 2 (Nivel 1 · Básico)
+Ya tienes \(v_x = 4 + 4 = 8\ \text{V}\). Por nodos: \(\frac{v_x - 12}{6} + \frac{v_x}{3} = 2\), de donde \(v_x = 8\ \text{V}\). Coinciden.
 
-![Tres resistencias en serie](/content/figures/circuitos/ex02-2.svg)
+### Paso 2. Thévenin y Norton (a mano)
 
-Halla \(R_{\text{eq}}\) y el voltaje sobre la resistencia de \(5\,\Omega\) si \(V_s = 24\,\text{V}\), \(R_1 = 3\,\Omega\), \(R_2 = 5\,\Omega\), \(R_3 = 4\,\Omega\).
+\(V_{Th} = 5\ \text{V}\), \(R_{Th} = 4\ \Omega\), \(I_N = 1{,}25\ \text{A}\).
 
-<details>
-<summary>Ver solución paso a paso</summary>
+### Paso 3. Máxima potencia (a mano)
 
-- **Desarrollo paso a paso:** \(R_{\text{eq}} = 3+5+4 = \mathbf{12\,\Omega}\). \(V_{R2} = 24\cdot\frac{5}{12} = \mathbf{10\,\text{V}}\).
+Con \(R_L = 4\ \Omega\): \(i = 5/8\ \text{A}\) y \(p = (5/8)^2 \cdot 4 = 1{,}5625\ \text{W}\).
 
-</details>
+### Paso 4. Comprueba con Python
 
-#### Ejercicio 3 (Nivel 1 · Básico)
+**Archivo:** `taller3.py`
 
-![Diseño de divisor para 3.3 V](/content/figures/circuitos/ex02-3.svg)
+```python
+# Taller 3 · Circuitos I: superposición, Thévenin, Norton y máxima transferencia
+import numpy as np
+par = lambda a, b: a*b/(a+b)
 
-Con \(V_i = 12\,\text{V}\) y \(R_2 = 3.3\,\text{k}\Omega\), ¿qué valor debe tener \(R_1\) para obtener \(V_o = 3.3\,\text{V}\)?
+# 1) Superposición (figura): 12 V –6 Ω– Vx, 3 Ω de Vx a tierra, 2 A entra a Vx
+vx_v = 12*3/(6+3)            # solo la fuente de tensión (fuente de corriente abierta)
+vx_i = 2*par(6, 3)           # solo la fuente de corriente (fuente de tensión en corto)
+vx_nodal = (12/6 + 2)/(1/6 + 1/3)
+print(f"1) Vx por la fuente de 12 V = {vx_v:.2f} V | por la de 2 A = {vx_i:.2f} V | suma = {vx_v+vx_i:.2f} V | nodal = {vx_nodal:.2f} V")
 
-<details>
-<summary>Ver solución paso a paso</summary>
+# 2) Thévenin (figura): 15 V –6 Ω– nodo –2 Ω– a ; 3 Ω de nodo a b (tierra)
+Vth = 15*3/(6+3)
+Rth = par(6, 3) + 2
+In = Vth/Rth
+print(f"2) Vth = {Vth:.2f} V | Rth = {Rth:.2f} Ω | Norton: In = {In:.3f} A en paralelo con {Rth:.2f} Ω")
 
-- **Desarrollo paso a paso:** \[3.3 = 12\cdot\frac{3.3\,\text{k}}{R_1 + 3.3\,\text{k}} \implies R_1 + 3.3\,\text{k} = 12\,\text{k} \implies \mathbf{R_1 = 8.7\,\text{k}\Omega}\]
+# 3) Comprobación: la red original y su Thévenin dan la misma corriente a cualquier carga
+for RL in (1, 4, 10):
+    # red original por nodos: nodo n con incógnita Vn, carga RL de a a tierra
+    Vn = (15/6) / (1/6 + 1/3 + 1/(2+RL))
+    iL_red = Vn/(2+RL)
+    iL_th = Vth/(Rth+RL)
+    print(f"   RL = {RL:>2} Ω: i (red completa) = {iL_red:.4f} A | i (Thévenin) = {iL_th:.4f} A")
 
-</details>
+# 4) Máxima transferencia de potencia: P(RL) = Vth² RL / (Rth + RL)²
+RL = np.linspace(0.1, 20, 20000)
+P = Vth**2*RL/(Rth+RL)**2
+k = P.argmax()
+print(f"4) Máximo numérico en RL = {RL[k]:.2f} Ω con P = {P[k]:.4f} W | teoría: RL = Rth = {Rth:.0f} Ω, Pmax = Vth²/(4Rth) = {Vth**2/(4*Rth):.4f} W")
+```
 
-#### Ejercicio 4 (Nivel 2 · Intermedio)
+```bash
+python3 taller3.py
+```
 
-![Divisor de potencia en serie](/content/figures/circuitos/ex02-4.svg)
+**Salida real:**
+```text
+1) Vx por la fuente de 12 V = 4.00 V | por la de 2 A = 4.00 V | suma = 8.00 V | nodal = 8.00 V
+2) Vth = 5.00 V | Rth = 4.00 Ω | Norton: In = 1.250 A en paralelo con 4.00 Ω
+   RL =  1 Ω: i (red completa) = 1.0000 A | i (Thévenin) = 1.0000 A
+   RL =  4 Ω: i (red completa) = 0.6250 A | i (Thévenin) = 0.6250 A
+   RL = 10 Ω: i (red completa) = 0.3571 A | i (Thévenin) = 0.3571 A
+4) Máximo numérico en RL = 4.00 Ω con P = 1.5625 W | teoría: RL = Rth = 4 Ω, Pmax = Vth²/(4Rth) = 1.5625 W
+```
 
-En el divisor \(V_i = 15\,\text{V}\), \(R_1 = 2\,\Omega\), \(R_2 = 3\,\Omega\), halla la potencia disipada en cada resistor y comprueba el total.
+Con las tres cargas, la red completa (resuelta por nodos) y el equivalente de Thévenin dan exactamente la misma corriente: eso es lo que afirma el teorema. La búsqueda numérica encuentra el máximo justo en \(R_L = R_{Th}\).
 
-<details>
-<summary>Ver solución paso a paso</summary>
+### Si algo falla
 
-- **Desarrollo paso a paso:** \(I = 15/5 = 3\,\text{A}\). \(P_1 = 3^2(2) = \mathbf{18\,\text{W}}\), \(P_2 = 3^2(3) = \mathbf{27\,\text{W}}\). Total \(45\,\text{W} = 15(3)\).
-
-</details>
-
-#### Ejercicio 5 (Nivel 2 · Intermedio)
-
-![Potenciómetro como divisor](/content/figures/circuitos/ex02-5.svg)
-
-Un potenciómetro total de \(10\,\text{k}\Omega\) se alimenta con \(10\,\text{V}\) y su cursor está al \(30\%\) desde tierra. ¿Cuál es \(V_o\)?
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Desarrollo paso a paso:** \(R_2 = 3\,\text{k}\Omega\), \(R_1 = 7\,\text{k}\Omega \implies V_o = 10\cdot\frac{3}{10} = \mathbf{3\,\text{V}}\).
-
-</details>
-
-#### Ejercicio 6 (Nivel 2 · Intermedio)
-
-![Divisor con punto de referencia negativo](/content/figures/circuitos/ex02-6.svg)
-
-La fuente inferior vale \(-5\,\text{V}\) respecto a la superior de \(+5\,\text{V}\) (total \(10\,\text{V}\) sobre \(2\,\text{k}\Omega + 8\,\text{k}\Omega\)). Halla el voltaje del nodo medio \(V_o\).
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Desarrollo paso a paso:** \(I = \frac{5 - (-5)}{10\,\text{k}} = 1\,\text{mA}\). \(V_o = 5 - 1\,\text{mA}(2\,\text{k}\Omega) = \mathbf{+3\,\text{V}}\).
-
-</details>
-
-#### Ejercicio 7 (Nivel 3 · Examen)
-
-![Divisor cargado (anticipando paralelo)](/content/figures/circuitos/ex02-7.svg)
-
-Si al nodo \(V_o\) del divisor \(V_i = 12\,\text{V}, R_1 = 2\,\text{k}\Omega, R_2 = 2\,\text{k}\Omega\) se le conecta una carga \(R_L = 2\,\text{k}\Omega\) a tierra, la resistencia inferior pasa a ser \(1\,\text{k}\Omega\). ¿Cuánto cae \(V_o\)?
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta — TE DAN:** Si al nodo \(V_o\) del divisor \(V_i = 12\,\text{V}, R_1 = 2\,\text{k}\Omega, R_2 = 2\,\text{k}\Omega\) se le conecta una carga \(R_L = 2\,\text{k}\Omega\) a tierra, la resistencia inferior pasa a ser \(1\,\text{k}\Omega\). ¿Cuánto cae \(V_o\)?
-- **Desarrollo paso a paso:** Sin carga: \(V_o = 6\,\text{V}\). Con carga (\(R_{2\parallel L} = 1\,\text{k}\Omega\)): \(V_o = 12\cdot\frac{1}{2+1} = 4\,\text{V}\), por lo que \(V_o\) cae \(\mathbf{2\,\text{V}}\) (de \(6\,\text{V}\) a \(\mathbf{4\,\text{V}}\)).
-
-</details>
-
-#### Ejercicio 8 (Nivel 3 · Examen)
-
-![Cadena de 3 resistores para 3 voltajes](/content/figures/circuitos/ex02-8.svg)
-
-Diseña \(R_1, R_2, R_3\) en serie con \(V_i = 12\,\text{V}\) para que la corriente sea \(1\,\text{mA}\) y los nodos intermedios entreguen \(9\,\text{V}\) y \(3\,\text{V}\).
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Regla aplicada y por qué (teoría):** En una cadena de resistores en serie circula exactamente la misma corriente \(I\), y por Ley de Ohm cada caída de tensión vale \(\Delta V_k = I R_k\). La resistencia total es la suma de las resistencias individuales.
-- **Mapa de la pregunta — TE DAN:** Diseña \(R_1, R_2, R_3\) en serie con \(V_i = 12\,\text{V}\) para que la corriente sea \(1\,\text{mA}\) y los nodos intermedios entreguen \(9\,\text{V}\) y \(3\,\text{V}\).
-- **Desarrollo paso a paso:** \(R_{\text{tot}} = 12\,\text{V}/1\,\text{mA} = 12\,\text{k}\Omega\). Caídas: \(3\,\text{V}\) en \(R_1\), \(6\,\text{V}\) en \(R_2\), \(3\,\text{V}\) en \(R_3\) \(\implies \mathbf{R_1 = 3\,\text{k}\Omega,\; R_2 = 6\,\text{k}\Omega,\; R_3 = 3\,\text{k}\Omega}\).
-- **Comprobación:** Verifica que \(R_1 + R_2 + R_3 = 12\,\text{k}\Omega\), que las caídas sumen \(12\,\text{V}\) y que las unidades sean consistentes (V, mA, kΩ).
-
-</details>
-
-#### Práctica guiada (predice antes de desplegar)
-Predice sobre cuál resistor cae más voltaje: ¿el mayor o el menor?
-
-<details>
-<summary>Comprobar predicción</summary>
-
-Sobre el mayor (\(V_k = I R_k\) con la misma \(I\)).
-
-</details>
-
-#### Detecta el error
-Un alumno usó \(V_o = V_i \frac{R_1}{R_1+R_2}\) poniendo la resistencia superior en el numerador. Corrige la fórmula.
-
-## Resumen de fórmulas
-
-| Fórmula | Significado | Dónde se dedujo |
+| Síntoma | Causa | Solución |
 |---|---|---|
-| \(R_{\text{eq}} = \sum R_k\) | Resistencias en serie suman | Tema 2 |
-| \(V_o = V_i \frac{R_2}{R_1 + R_2}\) | Divisor de voltaje | Tema 3 |
+| \(R_{Th} = 11\ \Omega\) | No apagaste la fuente: sumaste 6 + 3 + 2 | Fuente de tensión apagada = corto; queda \(6 \parallel 3 + 2\). |
+| \(V_{Th} = 15\ \text{V}\) | Ignoraste el divisor | Con a-b abierto, sobre el 3 Ω hay \(15 \cdot 3/9\). |
+| Superposición da 12 V | Apagaste la fuente de corriente como corto | Fuente de corriente apagada = circuito **abierto**. |
 
-## Bibliografía
-- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 2.5.
+### Retos para afianzar
+
+1. Calcula el Thévenin visto desde la resistencia de 3 Ω de la figura de superposición.
+2. Grafica la potencia contra \(R_L\) y la eficiencia \(R_L/(R_L + R_{Th})\) en la misma figura.
+3. Mide en casa (con un multímetro) la tensión en circuito abierto de una pila AA y la tensión con una carga conocida; con eso estima su resistencia interna.
+
+## Problemas de tu libro
+
+Alexander y Sadiku, capítulo 4: problemas desde la **página 158 del PDF**. Respuestas de los impares desde la **829**.
+
+| Sección | Problemas | Te recomiendo |
+|---|---|---|
+| 4.2 Linealidad | 4.1–4.7 | 4.1, 4.3, 4.5 |
+| 4.3 Superposición | 4.8–4.19 | 4.9, 4.11, 4.13, 4.17 |
+| 4.4 Transformación de fuentes | 4.20–4.32 | 4.21, 4.23, 4.27 |
+| 4.5 y 4.6 Thévenin y Norton | 4.33–4.65 | 4.35, 4.39, 4.43, 4.47, 4.53, 4.57 |
+| 4.8 Máxima transferencia | 4.66–4.75 | 4.67, 4.69, 4.71 |
+| 4.9 Con PSpice | 4.76–4.81 | 4.77 |
+| 4.10 Aplicaciones | 4.82 en adelante | 4.83, 4.85 |

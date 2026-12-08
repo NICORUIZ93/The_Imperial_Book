@@ -1,7 +1,7 @@
 # Módulo 6: Semiconductores y diodos
 
 **Vienes de:** [Circuitos, módulo 18](/curso/circuitos-ii/5) — ya dominas circuitos lineales DC, AC y filtros pasivos.
-**Necesitas:** Leyes de Kirchhoff ([Módulo 4](/curso/circuitos-i/5)) y Thévenin ([Módulo 8](/curso/circuitos-i/9)).
+**Necesitas:** Leyes de Kirchhoff ([capítulo 1](/curso/circuitos-i/1)) y Thévenin ([capítulo 3](/curso/circuitos-i/3)).
 **Al terminar podrás:**
 - Explicar la unión PN y la ecuación exponencial de Shockley del diodo.
 - Resolver circuitos con diodos usando el modelo de caída constante (\(V_\gamma \approx 0.7\,\text{V}\)).

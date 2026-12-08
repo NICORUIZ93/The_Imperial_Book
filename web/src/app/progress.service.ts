@@ -14,7 +14,31 @@ export interface ReviewItem {
   exerciseId: string;
   label: string;
   recordedAt: string;
+  /** Repaso espaciado: 0 = falló (toca ya); cada acierto sube un escalón y aplaza 1, 3 y 7 días. */
+  box?: number;
+  dueAt?: string;
 }
+
+export interface Badge {
+  trackId: string;
+  moduleId: number;
+  title: string;
+  earnedAt: string;
+}
+
+export interface LevelInfo {
+  level: number;
+  name: string;
+  xp: number;
+  /** Puntos dentro del nivel actual y puntos que pide el nivel. */
+  into: number;
+  span: number;
+}
+
+/** Días hasta el siguiente repaso según el escalón alcanzado. */
+const REVIEW_INTERVALS_DAYS = [1, 3, 7];
+const LEVEL_NAMES = ['Aprendiz', 'Practicante', 'Técnico', 'Analista', 'Diseñador', 'Ingeniero', 'Especialista', 'Experto', 'Maestro'];
+const XP_PER_LEVEL = 150;
 
 export interface ActivityDay {
   date: string;
@@ -32,6 +56,8 @@ const EMPTY_TRACK_PROGRESS: TrackProgress = {
 const STORAGE_KEY = 'academia-progress-v2';
 const ACTIVITY_KEY = 'academia-activity-v1';
 const REVIEW_KEY = 'academia-review-v1';
+const XP_KEY = 'academia-xp-v1';
+const BADGES_KEY = 'academia-badges-v1';
 const LEGACY_CLOUD_KEY = 'cloud-local-academy-progress';
 const BACKUP_FORMAT = 'imperial-book-progress';
 /** Formato de las copias exportadas antes del cambio de nombre: se siguen aceptando. */
@@ -44,6 +70,22 @@ export class ProgressService {
   private state = signal<ProgressState>(this.loadInitialState());
   private activity = signal<Record<string, number>>(this.loadActivity());
   private reviews = signal<ReviewItem[]>(this.loadReviews());
+  private xp = signal<number>(this.loadNumber(XP_KEY));
+  private badges = signal<Badge[]>(this.loadList<Badge>(BADGES_KEY));
+
+  private loadNumber(key: string): number {
+    try {
+      const n = Number(localStorage.getItem(key) ?? 0);
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+    } catch { return 0; }
+  }
+
+  private loadList<T>(key: string): T[] {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) ?? '[]');
+      return Array.isArray(parsed) ? parsed as T[] : [];
+    } catch { return []; }
+  }
 
   private loadActivity(): Record<string, number> {
     try {
@@ -142,6 +184,7 @@ export class ProgressService {
       exportedAt: new Date().toISOString(),
       renumberingVersion: latestRenumberingVersion(),
       tracks: this.state(),
+      gamification: { xp: this.xp(), badges: this.badges(), reviews: this.reviews() },
     }, null, 2);
   }
 
@@ -166,6 +209,28 @@ export class ProgressService {
     }
     this.safeWriteStorage(RENUMBERING_VERSION_KEY, String(latestRenumberingVersion()));
     this.state.set(progress);
+    this.importGamification((parsed as { gamification?: unknown }).gamification);
+  }
+
+  /** Puntos, insignias y repasos de la copia, si los trae; los datos raros se ignoran. */
+  private importGamification(raw: unknown): void {
+    if (!raw || typeof raw !== 'object') return;
+    const g = raw as { xp?: unknown; badges?: unknown; reviews?: unknown };
+    if (typeof g.xp === 'number' && Number.isFinite(g.xp) && g.xp >= 0) {
+      this.xp.set(Math.floor(g.xp));
+      this.safeWriteStorage(XP_KEY, String(this.xp()));
+    }
+    const okString = (v: unknown, max = 200) => typeof v === 'string' && v.length <= max;
+    if (Array.isArray(g.badges)) {
+      const badges = g.badges.filter((b): b is Badge => !!b && okString(b.trackId, 80) && Number.isSafeInteger(b.moduleId) && okString(b.title) && okString(b.earnedAt, 40)).slice(0, 500);
+      this.badges.set(badges);
+      this.safeWriteStorage(BADGES_KEY, JSON.stringify(badges));
+    }
+    if (Array.isArray(g.reviews)) {
+      const reviews = g.reviews.filter((r): r is ReviewItem => !!r && okString(r.trackId, 80) && Number.isSafeInteger(r.moduleId) && okString(r.exerciseId) && okString(r.label) && okString(r.recordedAt, 40)).slice(0, 200);
+      this.reviews.set(reviews);
+      this.safeWriteStorage(REVIEW_KEY, JSON.stringify(reviews));
+    }
   }
 
   /** Clave `módulo:identificador` usada por ejercicios y temas completados. */
@@ -320,7 +385,8 @@ export class ProgressService {
       const filtered = list.filter(
         item => !(item.trackId === trackId && item.moduleId === moduleId && item.exerciseId === exerciseId),
       );
-      const next = [{ trackId, moduleId, exerciseId, label, recordedAt: new Date().toISOString() }, ...filtered].slice(0, 12);
+      const now = new Date();
+      const next = [{ trackId, moduleId, exerciseId, label, recordedAt: now.toISOString(), box: 0, dueAt: now.toISOString() }, ...filtered].slice(0, 200);
       this.safeWriteStorage(REVIEW_KEY, JSON.stringify(next));
       return next;
     });
@@ -336,8 +402,95 @@ export class ProgressService {
     });
   }
 
+  /** Repasos que ya tocan (los antiguos, sin fecha, tocan siempre). */
   pendingReviews(): ReviewItem[] {
+    const now = Date.now();
+    return this.reviews().filter(item => !item.dueAt || Date.parse(item.dueAt) <= now);
+  }
+
+  /** Todos los repasos programados, toquen hoy o no. */
+  scheduledReviews(): ReviewItem[] {
     return this.reviews();
+  }
+
+  private addDays(from: Date, days: number): string {
+    const d = new Date(from);
+    d.setDate(d.getDate() + days);
+    d.setHours(0, 0, 0, 0);
+    return d.toISOString();
+  }
+
+  private findReview(trackId: string, moduleId: number, exerciseId: string): ReviewItem | undefined {
+    return this.reviews().find(item => item.trackId === trackId && item.moduleId === moduleId && item.exerciseId === exerciseId);
+  }
+
+  /** Una práctica que toca repasar se puede volver a responder aunque ya esté resuelta. */
+  isPracticeOpen(trackId: string, moduleId: number, exerciseId: string): boolean {
+    const review = this.findReview(trackId, moduleId, exerciseId);
+    if (review && (!review.dueAt || Date.parse(review.dueAt) <= Date.now())) return true;
+    return !this.isExerciseComplete(trackId, moduleId, exerciseId);
+  }
+
+  /**
+   * Respuesta correcta en una práctica: primera vez da 10 puntos (5 si hubo errores);
+   * en repaso da 3. Cada acierto aplaza el repaso 1, 3 y 7 días; el siguiente acierto lo saca del repaso.
+   */
+  answerPractice(trackId: string, moduleId: number, exerciseId: string, firstTry: boolean): number {
+    const key = `${moduleId}:${exerciseId}`;
+    const current = this.trackProgress(trackId);
+    const review = this.findReview(trackId, moduleId, exerciseId);
+    let points = 0;
+    if (!current.completedExercises.includes(key)) {
+      points = firstTry ? 10 : 5;
+      this.state.update(state => ({ ...state, [trackId]: { ...current, completedExercises: [...current.completedExercises, key] } }));
+      this.persist();
+    } else if (review) {
+      points = 3;
+    }
+    if (review) {
+      const box = (review.box ?? 0) + 1;
+      this.reviews.update(list => {
+        const next = box > REVIEW_INTERVALS_DAYS.length
+          ? list.filter(item => item !== review)
+          : list.map(item => item === review ? { ...item, box, dueAt: this.addDays(new Date(), REVIEW_INTERVALS_DAYS[box - 1]) } : item);
+        this.safeWriteStorage(REVIEW_KEY, JSON.stringify(next));
+        return next;
+      });
+    }
+    if (points) this.addXp(points);
+    this.bumpActivity();
+    return points;
+  }
+
+  addXp(points: number): void {
+    this.xp.update(v => v + points);
+    this.safeWriteStorage(XP_KEY, String(this.xp()));
+  }
+
+  levelInfo(): LevelInfo {
+    const xp = this.xp();
+    const level = Math.floor(xp / XP_PER_LEVEL) + 1;
+    return { level, name: LEVEL_NAMES[Math.min(level - 1, LEVEL_NAMES.length - 1)], xp, into: xp % XP_PER_LEVEL, span: XP_PER_LEVEL };
+  }
+
+  earnedBadges(): Badge[] {
+    return this.badges();
+  }
+
+  hasBadge(trackId: string, moduleId: number): boolean {
+    return this.badges().some(b => b.trackId === trackId && b.moduleId === moduleId);
+  }
+
+  /** Insignia de capítulo dominado (todas sus prácticas resueltas). Da 25 puntos una sola vez. */
+  awardBadge(trackId: string, moduleId: number, title: string): boolean {
+    if (this.hasBadge(trackId, moduleId)) return false;
+    this.badges.update(list => {
+      const next = [...list, { trackId, moduleId, title, earnedAt: new Date().toISOString() }];
+      this.safeWriteStorage(BADGES_KEY, JSON.stringify(next));
+      return next;
+    });
+    this.addXp(25);
+    return true;
   }
 
   activityDays(days = 56): ActivityDay[] {

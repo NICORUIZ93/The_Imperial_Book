@@ -1,7 +1,7 @@
 # Módulo 7: Transistor BJT: polarización en DC
 
 **Vienes de:** [Circuitos, módulo 19](/curso/electronica-i/6) — ya dominas uniones PN y diodos.
-**Necesitas:** Leyes de Kirchhoff ([Módulo 4](/curso/circuitos-i/5)) y Thévenin ([Módulo 8](/curso/circuitos-i/9)).
+**Necesitas:** Leyes de Kirchhoff ([capítulo 1](/curso/circuitos-i/1)) y Thévenin ([capítulo 3](/curso/circuitos-i/3)).
 **Al terminar podrás:**
 - Analizar las regiones de operación (corte, activa y saturación) y trazar la recta de carga DC.
 - Resolver polarizaciones fija, por emisor, por divisor de voltaje, realimentación de colector y par Darlington/Sziklai.

@@ -7,7 +7,7 @@ Un sistema de orden alto se convierte en varias ecuaciones de primer orden escri
 - Escribir sistemas lineales en forma de espacio de estados \(\dot{\mathbf{x}} = A\mathbf{x} + B u\).
 - Resolver sistemas \(2 \times 2\) homogéneos usando autovalores y autovectores.
 - Resolver con agilidad problemas de examen de límites, derivación, optimización, integración y EDO.
-- Pasar directamente a [Circuitos Eléctricos I](/curso/circuitos-i/1).
+- Pasar directamente a [Circuitos Eléctricos I](/curso/circuitos-i/0).
 
 > 📖 **Lee en tu libro:** Zill, *Ecuaciones diferenciales con aplicaciones de modelado* (9.ª ed.), capítulo 8, secciones 8.1 y 8.2 (PDF 320–341), y el RLC de la sección 5.1 (PDF 208–209).
 

@@ -1396,3 +1396,67 @@
   tr[data-q-index="3"] td:first-child { color: #fbbf24; }
   tr[data-q-index="4"] td:first-child { color: #4ade80; }
 }
+
+// Prácticas que se califican solas (bloques ```practica)
+.lesson-markdown ::ng-deep .practica-card {
+  margin: 22px 0;
+  padding: 18px 20px;
+  border: 1px solid $bd;
+  border-left: 4px solid $p;
+  border-radius: $rr;
+  background: $bg2;
+  font-family: $sans;
+  transition: border-color $transition;
+}
+.lesson-markdown ::ng-deep .practica-card.is-correct { border-left-color: $g; }
+.lesson-markdown ::ng-deep .practica-card.is-wrong { border-left-color: $r; }
+.lesson-markdown ::ng-deep .practica-meta { display: none; }
+.lesson-markdown ::ng-deep .practica-label { margin-bottom: 8px; color: $p; font: 700 11.5px/1 $sans; letter-spacing: 0.06em; text-transform: uppercase; }
+.lesson-markdown ::ng-deep .practica-q { color: $ink; font: 500 15px/1.6 $sans; }
+.lesson-markdown ::ng-deep .practica-options { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.lesson-markdown ::ng-deep .practica-choice {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 42px; padding: 8px 12px;
+  border: 1px solid $bd2; border-radius: $rs;
+  color: $ink; background: $wh; text-align: left;
+  font: 400 14.5px/1.45 $sans; cursor: pointer;
+  transition: border-color $transition, background $transition;
+}
+.lesson-markdown ::ng-deep .practica-choice:hover:not(:disabled) { border-color: $p; }
+.lesson-markdown ::ng-deep .practica-choice:disabled { cursor: default; }
+.lesson-markdown ::ng-deep .practica-letter {
+  display: inline-grid; place-items: center; flex: 0 0 24px; height: 24px;
+  border: 1px solid $bd2; border-radius: 50%; font: 700 12px/1 $sans; color: $i3;
+}
+.lesson-markdown ::ng-deep .practica-opt.chosen .practica-choice { border-color: $g; background: var(--success-soft); }
+.lesson-markdown ::ng-deep .practica-opt.discarded .practica-choice { border-color: $r; opacity: 0.6; text-decoration: line-through; }
+.lesson-markdown ::ng-deep .practica-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.lesson-markdown ::ng-deep .practica-controls input {
+  flex: 1 1 180px; max-width: 260px; min-height: 40px; padding: 0 12px;
+  border: 1px solid $bd2; border-radius: $rs; color: $ink; background: $wh; font: 400 15px/1.4 $sans;
+}
+.lesson-markdown ::ng-deep .practica-controls input:focus-visible { border-color: $p; box-shadow: $glow; outline: none; }
+.lesson-markdown ::ng-deep .practica-unit { color: $i3; font: 600 14px/1 $sans; }
+.lesson-markdown ::ng-deep .practica-check {
+  min-height: 40px; padding: 0 16px; border: 1px solid $p; border-radius: $rs;
+  color: var(--accent-contrast); background: $p; font: 600 13px/1 $sans; cursor: pointer;
+}
+.lesson-markdown ::ng-deep .practica-check:disabled { opacity: 0.55; cursor: default; }
+.lesson-markdown ::ng-deep .practica-feedback { margin: 8px 0 0; min-height: 1.2em; color: $i3; font: 600 13.5px/1.5 $sans; }
+.lesson-markdown ::ng-deep .practica-card.is-correct .practica-feedback { color: $g; }
+.lesson-markdown ::ng-deep .practica-card.is-wrong .practica-feedback { color: $r; }
+.lesson-markdown ::ng-deep .practica-extra { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
+.lesson-markdown ::ng-deep .practica-link { padding: 0; border: 0; background: none; color: $p; font: 600 13px/1.6 $sans; cursor: pointer; text-decoration: underline; }
+.lesson-markdown ::ng-deep .practica-hint,
+.lesson-markdown ::ng-deep .practica-sol { margin-top: 10px; padding: 10px 12px; border-radius: $rs; font: 400 14px/1.6 $sans; color: $ink; }
+.lesson-markdown ::ng-deep .practica-hint { background: var(--accent-soft); }
+.lesson-markdown ::ng-deep .practica-sol { background: var(--success-soft); }
+.lesson-markdown ::ng-deep .practica-summary,
+.lesson-markdown ::ng-deep .practica-badge-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin: 0 0 20px; padding: 12px 16px; border: 1px solid $bd; border-radius: $rr;
+  background: $bg2; color: $ink; font: 400 14px/1.55 $sans;
+}
+.lesson-markdown ::ng-deep .practica-level { color: $p; font-weight: 700; }
+.lesson-markdown ::ng-deep .practica-badge-banner { border-color: $g; background: var(--success-soft); }
+.lesson-markdown ::ng-deep .practica-badge-banner > span { font-size: 26px; }

@@ -1,7 +1,7 @@
 # Módulo 2: Análisis de circuitos AC en estado estacionario
 
 **Vienes de:** [Circuitos, módulo 14](/curso/circuitos-ii/1) — ya dominas fasores e impedancias.
-**Necesitas:** Nodos, mallas, superposición y Thévenin ([Módulos 5–8](/curso/circuitos-i/6)) con números complejos.
+**Necesitas:** Nodos, mallas, superposición y Thévenin ([capítulo 2](/curso/circuitos-i/2)) con números complejos.
 **Al terminar podrás:**
 - Aplicar nodos, mallas, Thévenin y op-amps directamente sobre impedancias complejas \(Z(j\omega)\).
 - Usar superposición correctamente cuando hay fuentes a distintas frecuencias.

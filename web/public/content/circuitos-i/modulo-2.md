@@ -1,184 +1,270 @@
-# Módulo 2: Elementos de circuito: resistencia, Ley de Ohm y fuentes
+# Módulo 2: Métodos de análisis: nodos y mallas
 
-**Vienes de:** [Circuitos, módulo 0](/curso/circuitos-i/1) — ya dominas corriente, voltaje y potencia.
-**Necesitas:** Despejes básicos ([Matemáticas Base, capítulo 3](/curso/matematicas-base/3)).
+Reducir redes funciona en circuitos sencillos, pero con varias fuentes deja de alcanzar. Los métodos de nodos y de mallas son recetas sistemáticas que funcionan siempre: escribes una ecuación por nodo (o por malla), queda un sistema lineal y lo resuelves con matrices. Así trabajan por dentro los simuladores como SPICE. Cierra con el **Taller 2**: resolver con NumPy el mismo circuito por los dos métodos y comprobar que coinciden.
+
+> 📖 **Lee en tu libro:** Alexander y Sadiku, capítulo 3, «Métodos de análisis» (PDF 89–115).
+
+**Necesitas:** el [capítulo 1](/curso/circuitos-i/1) (Ohm y Kirchhoff), y sistemas de ecuaciones ([Matemáticas Base, capítulo 4](/curso/matematicas-base/4)) o eliminación de Gauss ([Álgebra Lineal, capítulo 2](/curso/algebra-lineal/2)).
+
 **Al terminar podrás:**
-- Calcular resistencias a partir de su geometría (\(R = \rho\ell/A\)) y aplicar la Ley de Ohm.
-- Deducir \(P = I^2 R = V^2/R\) y distinguir fuentes independientes de dependientes.
-- Identificar nodos, ramas y lazos en cualquier diagrama eléctrico.
+- Aplicar el análisis nodal, incluso con fuentes de tensión entre nodos (supernodo).
+- Aplicar el análisis de mallas, incluso con fuentes de corriente (supermalla).
+- Escribir directamente la matriz de conductancias o de resistencias «por inspección».
+- Elegir el método que da menos ecuaciones y resolverlo con matrices.
 
-### Tema 1: Resistencia y resistividad: R = ρL/A · Básico · 20 min
+## Aprende construyendo
 
-**Fundamento teórico:** Todo material opone resistencia al paso de portadores debido a colisiones con la red cristalina. La resistencia física \(R = \rho\frac{\ell}{A}\) crece linealmente con la longitud \(\ell\) (más camino de choques) y disminuye con el área transversal \(A\) (más carriles en paralelo), siendo \(\rho\) la resistividad intrínseca del material.
+### Tema 1: Análisis nodal · Intermedio · 50 min
 
-#### Problema de apertura
-Necesitas alimentar una carga de \(8\,\Omega\) desde \(24\,\text{V}\) y saber cuánta potencia se disipa en calor sin quemar el resistor.
+> 📖 Alexander y Sadiku 3.2 (PDF 90–95). Estudia los **Ejemplos 3.1 y 3.2** (PDF 92–93).
 
-Todo material real opone resistencia al paso de los electrones: cuanto más largo es el cable (\(\ell\)) más colisiones sufren, y cuanto mayor es su área transversal (\(A\)) más espacio hay para circular. La constante del material es su **resistividad** \(\rho\):
+**Para qué sirve:** es el método más usado. Las tensiones de nodo son justo lo que mides con un multímetro respecto a tierra.
+
+**La receta:**
+1. Elige un **nodo de referencia** (tierra), normalmente el que tiene más conexiones. Su tensión es 0.
+2. Nombra las tensiones de los demás nodos: \(v_1, v_2, \ldots\). Son las incógnitas.
+3. Escribe la **LKC en cada nodo** que no sea tierra, expresando cada corriente con Ohm: la corriente de \(v_a\) hacia \(v_b\) por una resistencia \(R\) es \(\frac{v_a - v_b}{R}\).
+4. Resuelve el sistema.
+
+Con \(n\) nodos salen \(n - 1\) ecuaciones.
+
+![Análisis nodal: fuentes de 3 A y 2 A, resistores de 4 Ω, 2 Ω y 6 Ω](/content/figures/circuitos/c05-nodal.svg)
+
+**Ejemplo con la figura** (corrientes que salen = corrientes que entran):
 
 \[
-\boxed{\,R = \rho\frac{\ell}{A} \quad [\Omega]\,}
+\text{Nodo 1:}\ \frac{v_1}{4} + \frac{v_1 - v_2}{2} = 3 \qquad \text{Nodo 2:}\ \frac{v_2}{6} + \frac{v_2 - v_1}{2} = 2
 \]
 
-### Tema 2: Ley de Ohm y potencia disipada (P = I²R = V²/R deducidas) · Básico · 30 min
-
-**Fundamento teórico:** En un resistor lineal óhmico, la tensión entre sus bornes es proporcional a la corriente que lo atraviesa: \(v = iR\). Sustituyendo la Ley de Ohm en \(p = vi\) obtienes \(p = i^2 R = \frac{v^2}{R}\), lo cual demuestra que un resistor ideal **siempre absorbe** potencia (nunca entrega energía), disipándola como calor por efecto Joule.
-
-Georg Ohm comprobó que en un resistor lineal el voltaje entre sus extremos es directamente proporcional a la corriente: \(V = I\,R\). Combinando esta relación con \(P = V I\) ([Módulo 0](/curso/circuitos-i/1)):
+En forma de matriz, \(G\,\mathbf{v} = \mathbf{i}\):
 
 \[
-\begin{aligned}
-P &= (I R)\cdot I = \boxed{\,I^2 R\,} && \text{(sustituyendo } V = IR\text{)} \\
-P &= V \cdot \left(\frac{V}{R}\right) = \boxed{\,\frac{V^2}{R}\,} && \text{(sustituyendo } I = V/R\text{)}
-\end{aligned}
+\begin{bmatrix} \tfrac14 + \tfrac12 & -\tfrac12 \\ -\tfrac12 & \tfrac16 + \tfrac12 \end{bmatrix}
+\begin{bmatrix} v_1 \\ v_2 \end{bmatrix} = \begin{bmatrix} 3 \\ 2 \end{bmatrix}
 \]
 
-Como \(R > 0\) y \(I^2 \ge 0\), un resistor **siempre absorbe potencia** y la disipa en calor.
+La solución da \(v_1 = v_2 = 12\ \text{V}\): por la resistencia de 2 Ω no pasa corriente. Es una casualidad de estos valores, y el taller la comprueba.
 
-### Tema 3: Fuentes independientes y dependientes · Básico · 25 min
+> **Error común:** olvidar el término de la resistencia que va a tierra, o escribir \(v_2 - v_1\) en el nodo 1. En la ecuación del nodo \(k\), siempre va **\(v_k\) menos el otro nodo**.
 
-**Fundamento teórico:** Una fuente **independiente** fija su voltaje (o su corriente) sin importar qué red conectes a sus bornes (mientras no viole las leyes de Kirchhoff, como cortocircuitar una fuente ideal de voltaje). Una fuente **dependiente** (representada con rombo) modela amplificadores o transistores, pues su salida es controlada por otra tensión o corriente del circuito.
+```practica
+id: nodal-1
+pregunta: Un nodo \(v\) recibe \(2\ \text{A}\) de una fuente y tiene dos resistencias a tierra, de \(10\ \Omega\) y \(10\ \Omega\). ¿Cuánto vale \(v\)?
+respuesta: 10
+unidad: V
+pista: LKC: \(\frac{v}{10} + \frac{v}{10} = 2\).
+solucion: \(\frac{v}{5} = 2\), así que \(v = 10\ \text{V}\).
+```
 
-- **Fuente independiente** (círculo): fija su voltaje \(V_s\) (o corriente \(I_s\)) sin importar qué se conecte.
-- **Fuente dependiente** (rombo): su valor depende de otra variable del circuito (\(k V_x\) o \(k I_x\)); modela transistores y amplificadores.
+### Tema 2: Fuentes de tensión entre nodos: el supernodo · Intermedio · 40 min
 
-![Circuito con fuente independiente y fuente dependiente VCVS](/content/figures/circuitos/c01-fuentes.svg)
+> 📖 Alexander y Sadiku 3.3 (PDF 96–98). Estudia los **Ejemplos 3.3 y 3.4** (PDF 97).
 
-### Tema 4: Nodos, ramas y lazos · Básico · 15 min
+**El problema:** la corriente de una fuente de tensión no se puede escribir con Ohm, porque una fuente de tensión deja pasar la corriente que sea.
 
-**Fundamento teórico:** La topología de circuitos reduce cualquier plano físico a tres objetos abstractos: una **rama** es un único elemento de dos terminales; un **nodo** es el punto de conexión equipotencial donde se unen dos o más ramas (todo cable ideal continuo forma un único nodo); y un **lazo** es cualquier trayectoria cerrada que vuelve al nodo de partida sin repetir nodos intermedios.
+**La solución:**
+- Si la fuente va de un nodo a **tierra**, ese nodo ya está resuelto: su tensión es la de la fuente.
+- Si va **entre dos nodos**, se encierran los dos en un **supernodo**: se aplica la LKC a todo el conjunto (las corrientes que salen del supernodo) y se añade la ecuación de la fuente, \(v_a - v_b = V_s\).
 
-- **Rama:** cualquier elemento único de dos terminales.
-- **Nodo:** punto de conexión entre dos o más ramas (todo cable ideal sin elementos es el mismo nodo).
-- **Lazo:** cualquier trayectoria cerrada que vuelve al nodo de partida sin repetir nodos intermedios.
+**Ejemplo:** una fuente de 5 V con el + en \(v_a\) y el − en \(v_b\); 10 Ω de \(v_a\) a tierra; 5 Ω de \(v_b\) a tierra; 3 A que entran a \(v_a\).
 
-### Tema 5: Ejercicios propuestos · Aplicación · 60 min
+\[
+v_a - v_b = 5, \qquad \frac{v_a}{10} + \frac{v_b}{5} = 3 \;\Rightarrow\; v_a \approx 13{,}33\ \text{V},\; v_b \approx 8{,}33\ \text{V}
+\]
 
-#### Ejercicio 1 (Nivel 1 · Básico)
+> **Error común:** escribir la LKC en cada nodo del supernodo por separado. La corriente de la fuente es desconocida; por eso se suman los dos nodos y ese término desaparece.
 
-![Ley de Ohm directa](/content/figures/circuitos/ex01-1.svg)
+```practica
+id: supernodo-1
+pregunta: En el ejemplo del supernodo, ¿cuánta corriente baja por la resistencia de \(5\ \Omega\)?
+respuesta: 1,6667
+unidad: A
+tolerancia: 1%
+pista: \(i = v_b / 5\) con \(v_b \approx 8{,}33\ \text{V}\).
+solucion: \(8{,}333/5 \approx 1{,}667\ \text{A}\). Por la de 10 Ω bajan 1,333 A, y entre las dos suman los 3 A que entran.
+```
 
-Calcula la corriente \(I\) y la potencia disipada si \(V = 18\,\text{V}\) y \(R = 6\,\Omega\).
+### Tema 3: Análisis de mallas · Intermedio · 50 min
 
-<details>
-<summary>Ver solución paso a paso</summary>
+> 📖 Alexander y Sadiku 3.4 (PDF 99–102). Estudia los **Ejemplos 3.5 y 3.6** (PDF 101–102).
 
-- **Desarrollo paso a paso:** \[I = \frac{18}{6} = \mathbf{3\,\text{A}}, \qquad P = I^2 R = 9(6) = \mathbf{54\,\text{W}}\]
+**Para qué sirve:** es el método dual del nodal. Conviene cuando el circuito tiene muchas fuentes de tensión o elementos en serie.
 
-</details>
+**La receta** (solo para circuitos **planos**, que se dibujan sin cruces):
+1. Asigna una **corriente de malla** a cada «ventana» del circuito, todas en el mismo sentido (horario).
+2. Escribe la **LKV en cada malla**. Por una resistencia compartida entre dos mallas pasa la **diferencia** de las dos corrientes.
+3. Resuelve el sistema.
 
-#### Ejercicio 2 (Nivel 1 · Básico)
+![Análisis de mallas: fuentes de 20 V y 10 V, resistores de 2 Ω, 4 Ω y 6 Ω](/content/figures/circuitos/c06-mallas.svg)
 
-![Resistividad de un cable](/content/figures/circuitos/ex01-2.svg)
+**Ejemplo con la figura:**
 
-Un cable de cobre (\(\rho = 1.72\times 10^{-8}\,\Omega\cdot\text{m}\)) mide \(\ell = 100\,\text{m}\) y tiene área transversal \(A = 2\,\text{mm}^2 = 2\times 10^{-6}\,\text{m}^2\). Halla su resistencia \(R\).
+\[
+\text{Malla 1:}\ -20 + 2i_1 + 4(i_1 - i_2) = 0 \qquad \text{Malla 2:}\ 4(i_2 - i_1) + 6i_2 + 10 = 0
+\]
 
-<details>
-<summary>Ver solución paso a paso</summary>
+\[
+\begin{bmatrix} 6 & -4 \\ -4 & 10 \end{bmatrix}\begin{bmatrix} i_1 \\ i_2 \end{bmatrix} = \begin{bmatrix} 20 \\ -10 \end{bmatrix}
+\;\Rightarrow\; i_1 \approx 3{,}636\ \text{A},\; i_2 \approx 0{,}455\ \text{A}
+\]
 
-- **Desarrollo paso a paso:** \[R = \rho\frac{\ell}{A} = \frac{1.72\times 10^{-8}\cdot 100}{2\times 10^{-6}} = \mathbf{0.86\,\Omega}\]
+Por la resistencia de 4 Ω pasa \(i_1 - i_2 \approx 3{,}18\ \text{A}\).
 
-</details>
+> **Error común:** pensar que una corriente de malla es la corriente «de un cable». Es una variable auxiliar: la corriente real de una rama compartida es la diferencia de dos corrientes de malla.
 
-#### Ejercicio 3 (Nivel 1 · Básico)
+```practica
+id: malla-1
+pregunta: Una sola malla tiene una fuente de \(12\ \text{V}\) y resistencias de \(1\ \Omega\), \(2\ \Omega\) y \(3\ \Omega\) en serie. ¿Cuánto vale la corriente de malla?
+respuesta: 2
+unidad: A
+pista: LKV: \(-12 + (1 + 2 + 3)\,i = 0\).
+solucion: \(i = 12/6 = 2\ \text{A}\).
+```
 
-![Conductancia G = 1/R](/content/figures/circuitos/ex01-3.svg)
+### Tema 4: Fuentes de corriente y la supermalla · Intermedio · 35 min
 
-Si \(R = 250\,\Omega\) recibe \(V = 10\,\text{V}\), halla su conductancia \(G\) en siemens (\(\text{S}\)) y la corriente \(I = G V\).
+> 📖 Alexander y Sadiku 3.5 (PDF 103–104). Estudia el **Ejemplo 3.7** (PDF 104).
 
-<details>
-<summary>Ver solución paso a paso</summary>
+**El problema:** la tensión de una fuente de corriente es desconocida, así que no se puede poner en la LKV.
 
-- **Desarrollo paso a paso:** \[G = \frac{1}{250} = \mathbf{4\,\text{mS}}, \qquad I = (4\times 10^{-3})(10) = \mathbf{40\,\text{mA}}\]
+**La solución (el dual del supernodo):**
+- Si la fuente está en una rama que pertenece a **una sola malla**, esa corriente de malla ya está resuelta: es la de la fuente.
+- Si está **entre dos mallas**, se forma una **supermalla**: se escribe la LKV por el contorno que rodea a las dos (evitando la fuente) y se añade \(i_a - i_b = I_s\).
 
-</details>
+```practica
+id: supermalla-1
+pregunta: Una fuente de corriente de \(2\ \text{A}\) está entre dos mallas, con el sentido de \(i_1\). Si \(i_2 = 3\ \text{A}\), ¿cuánto vale \(i_1\)?
+respuesta: 5
+unidad: A
+pista: La fuente impone \(i_1 - i_2 = 2\).
+solucion: \(i_1 = 2 + 3 = 5\ \text{A}\).
+```
 
-#### Ejercicio 4 (Nivel 2 · Intermedio)
+### Tema 5: Por inspección, y cómo elegir el método · Intermedio · 30 min
 
-![Fuente dependiente VCVS](/content/figures/circuitos/circuitos-i-m2-fig2-139.svg)
+> 📖 Alexander y Sadiku 3.6 y 3.7 (PDF 105–109). Estudia los **Ejemplos 3.8 y 3.9** (PDF 106–107).
 
-En el circuito de la figura, \(V_x\) es el voltaje sobre el resistor de \(8\,\Omega\). Si la fuente controlada vale \(2V_x\) y se mide \(V_x = 12\,\text{V}\), halla la corriente y potencia de la fuente dependiente si por ella bajan \(1.5\,\text{A}\).
+**Por inspección:** si el circuito solo tiene fuentes **independientes de corriente** (para nodos) o **de tensión** (para mallas), la matriz se escribe sin plantear ecuaciones:
+- En la **diagonal**: la suma de las conductancias conectadas a ese nodo (o de las resistencias de esa malla).
+- **Fuera de la diagonal**: menos la conductancia (o resistencia) compartida entre los dos nodos (o mallas).
+- El resultado es una matriz **simétrica**. Compárala con las del Tema 1 y el Tema 3.
 
-<details>
-<summary>Ver solución paso a paso</summary>
+**¿Nodos o mallas?** Elige el que dé **menos ecuaciones**:
+- Nodal: \(n - 1\) ecuaciones, menos una por cada fuente de tensión.
+- Mallas: \(b - n + 1\) ecuaciones, menos una por cada fuente de corriente.
+- Si buscas una **tensión**, suele convenir nodal; si buscas una **corriente**, mallas.
 
-- **Desarrollo paso a paso:** \(2V_x = 24\,\text{V}\). Con \(1.5\,\text{A}\) entrando por el terminal superior \(+\): \(P = +24(1.5) = \mathbf{36\,\text{W}}\) (absorbe).
+> **Error común:** usar «por inspección» con fuentes dependientes. La matriz deja de ser simétrica y hay que plantear las ecuaciones normalmente.
 
-</details>
+```practica
+id: metodo-1
+pregunta: Un circuito tiene 4 nodos y 7 ramas, sin fuentes especiales. ¿Qué método da menos ecuaciones?
+opciones:
+- Mallas
+- [x] Nodal
+- Dan las mismas
+pista: Nodal: \(n - 1\). Mallas: \(b - n + 1\).
+solucion: Nodal da \(4 - 1 = 3\) ecuaciones; mallas, \(7 - 4 + 1 = 4\). Gana el nodal.
+```
 
-#### Ejercicio 5 (Nivel 2 · Intermedio)
+## Taller 2: Un circuito, dos métodos, una matriz
 
-![Cálculo de R desde potencia](/content/figures/circuitos/ex01-5.svg)
+> **Qué vas a hacer:** escribir las matrices de conductancias y de resistencias de los ejemplos del capítulo, resolverlas con NumPy y comprobar que el método de nodos y el de mallas dan la misma corriente. Al final, resolver un supernodo.
+> **Tiempo:** 50 min · **Probado con:** Python 3 y NumPy. Las salidas son reales.
 
-Un calentador conectado a \(120\,\text{V}\) disipa \(1440\,\text{W}\). Halla su resistencia \(R\) y corriente \(I\).
+### Paso 1. Escribe las matrices (a mano)
 
-<details>
-<summary>Ver solución paso a paso</summary>
+Nodal (Tema 1): \(G = \begin{bmatrix} 0{,}75 & -0{,}5 \\ -0{,}5 & 0{,}667 \end{bmatrix}\), \(\mathbf{i} = [3,\ 2]\). Mallas (Tema 3): \(R = \begin{bmatrix} 6 & -4 \\ -4 & 10 \end{bmatrix}\), \(\mathbf{e} = [20,\ -10]\).
 
-- **Desarrollo paso a paso:** \[P = \frac{V^2}{R} \implies R = \frac{120^2}{1440} = \mathbf{10\,\Omega}, \qquad I = \frac{120}{10} = \mathbf{12\,\text{A}}\]
+### Paso 2. La misma red de mallas por nodos (a mano)
 
-</details>
+La red del Tema 3 tiene un solo nodo desconocido (el central, \(v_c\)):
 
-#### Ejercicio 6 (Nivel 2 · Intermedio)
+\[
+\frac{v_c - 20}{2} + \frac{v_c}{4} + \frac{v_c - 10}{6} = 0 \;\Rightarrow\; v_c \approx 12{,}73\ \text{V}
+\]
 
-![Efecto de duplicar el diámetro](/content/figures/circuitos/ex01-6.svg)
+Por la de 4 Ω: \(12{,}73/4 \approx 3{,}18\ \text{A}\), lo mismo que con mallas, pero con **una** ecuación en vez de dos.
 
-Un alambre cilíndrico tiene resistencia \(R_1 = 8\,\Omega\). Si se reemplaza por otro del mismo material y longitud pero **doble diámetro**, ¿cuál es su nueva resistencia \(R_2\)?
+### Paso 3. Comprueba con Python
 
-<details>
-<summary>Ver solución paso a paso</summary>
+**Archivo:** `taller2.py`
 
-- **Desarrollo paso a paso:** El área \(A = \pi d^2/4\) crece por \(2^2 = 4\), luego \(R_2 = R_1 / 4 = \mathbf{2\,\Omega}\).
+```python
+# Taller 2 · Circuitos I: análisis nodal y de mallas con matrices (NumPy)
+import numpy as np
 
-</details>
+# 1) Nodal (figura): 3 A entra a V1, 4 Ω de V1 a tierra, 2 Ω entre V1 y V2,
+#    6 Ω de V2 a tierra, 2 A entra a V2.   G · v = i
+G = np.array([[1/4 + 1/2, -1/2],
+              [-1/2, 1/6 + 1/2]])
+i = np.array([3, 2])
+V1, V2 = np.linalg.solve(G, i)
+print("1) Matriz de conductancias G =\n", np.round(G, 4))
+print(f"   V1 = {V1:.4f} V | V2 = {V2:.4f} V | I(2 Ω) = {(V1-V2)/2:.4f} A")
 
-#### Ejercicio 7 (Nivel 3 · Examen)
+# 2) Mallas (figura): 20 V –2 Ω– nodo –6 Ω– 10 V, con 4 Ω al centro.
+#    Malla 1: -20 + 2 i1 + 4 (i1 - i2) = 0 ;  Malla 2: 4 (i2 - i1) + 6 i2 + 10 = 0
+R = np.array([[2 + 4, -4],
+              [-4, 4 + 6]])
+e = np.array([20, -10])
+i1, i2 = np.linalg.solve(R, e)
+print("2) Matriz de resistencias R =\n", R)
+print(f"   i1 = {i1:.4f} A | i2 = {i2:.4f} A | I(4 Ω) = i1 - i2 = {i1-i2:.4f} A (hacia abajo)")
 
-![Fuente dependiente de corriente](/content/figures/circuitos/ex01-7.svg)
+# 3) La misma red por nodos: un solo nodo central Vc
+Vc = (20/2 + 10/6) / (1/2 + 1/4 + 1/6)
+print(f"3) Por nodos: Vc = {Vc:.4f} V → I(4 Ω) = {Vc/4:.4f} A  (coincide con mallas)")
 
-En el lazo simple, la fuente dependiente vale \(3I_x\) y alimenta \(R = 6\,\Omega\) en serie con una fuente de \(12\,\text{V}\). Si \(I_x\) circula en sentido horario y vale \(I_x = 4\,\text{A}\), verifica la igualdad de voltajes.
+# 4) Supernodo: fuente de 5 V entre Va (+) y Vb; 10 Ω de Va a tierra, 5 Ω de Vb a tierra, 3 A entra a Va
+#    Restricción Va - Vb = 5 ; LKC al supernodo: Va/10 + Vb/5 = 3
+A = np.array([[1, -1], [1/10, 1/5]])
+Va, Vb = np.linalg.solve(A, [5, 3])
+print(f"4) Supernodo: Va = {Va:.4f} V | Vb = {Vb:.4f} V | comprobación LKC = {Va/10 + Vb/5:.4f} A")
+```
 
-<details>
-<summary>Ver solución paso a paso</summary>
+```bash
+python3 taller2.py
+```
 
-- **Mapa de la pregunta — TE DAN:** En el lazo simple, la fuente dependiente vale \(3I_x\) y alimenta \(R = 6\,\Omega\) en serie con una fuente de \(12\,\text{V}\). Si \(I_x\) circula en sentido horario y vale \(I_x = 4\,\text{A}\), verifica la igualdad de voltajes.
-- **Desarrollo paso a paso:** Si \(12 + 3I_x = 6I_x \implies 3I_x = 12 \implies I_x = \mathbf{4\,\text{A}}\) (coherente; voltaje en \(R\) es \(24\,\text{V}\)).
+**Salida real:**
+```text
+1) Matriz de conductancias G =
+ [[ 0.75   -0.5   ]
+ [-0.5     0.6667]]
+   V1 = 12.0000 V | V2 = 12.0000 V | I(2 Ω) = 0.0000 A
+2) Matriz de resistencias R =
+ [[ 6 -4]
+ [-4 10]]
+   i1 = 3.6364 A | i2 = 0.4545 A | I(4 Ω) = i1 - i2 = 3.1818 A (hacia abajo)
+3) Por nodos: Vc = 12.7273 V → I(4 Ω) = 3.1818 A  (coincide con mallas)
+4) Supernodo: Va = 13.3333 V | Vb = 8.3333 V | comprobación LKC = 3.0000 A
+```
 
-</details>
+`np.linalg.solve(G, i)` resuelve \(G\,\mathbf{v} = \mathbf{i}\) con eliminación de Gauss, exactamente el método del capítulo 2 de Álgebra Lineal. Los simuladores de circuitos hacen esto mismo con matrices de miles de nodos.
 
-#### Ejercicio 8 (Nivel 3 · Examen)
+### Si algo falla
 
-![Cortocircuito vs circuito abierto](/content/figures/circuitos/ex01-8.svg)
-
-En el divisor mostrado, ¿qué corriente pasa por \(R_2\) si se abre el lazo antes de \(R_2\)? ¿Y qué voltaje hay en un cortocircuito ideal?
-
-<details>
-<summary>Ver solución paso a paso</summary>
-
-- **Mapa de la pregunta — TE DAN:** En el divisor mostrado, ¿qué corriente pasa por \(R_2\) si se abre el lazo antes de \(R_2\)? ¿Y qué voltaje hay en un cortocircuito ideal?
-En circuito abierto \(I = \mathbf{0\,\text{A}}\) (toda la fuente cae en la abertura). En un cortocircuito ideal \(R = 0 \implies V = I\cdot 0 = \mathbf{0\,\text{V}}\).
-
-</details>
-
-#### Práctica guiada (predice antes de desplegar)
-Predice qué pasa con la corriente si duplicas la resistencia manteniendo el mismo voltaje.
-
-<details>
-<summary>Comprobar predicción</summary>
-
-Se reduce a la mitad (\(I = V/R\)).
-
-</details>
-
-#### Detecta el error
-Un compañero usó \(P = V^2/R\) olvidando elevar \(V\) al cuadrado. Compruébalo numéricamente.
-
-## Resumen de fórmulas
-
-| Fórmula | Significado | Dónde se dedujo |
+| Síntoma | Causa | Solución |
 |---|---|---|
-| \(V = IR\) | Ley de Ohm | Tema 2 |
-| \(P = I^2R = V^2/R\) | Potencia disipada en un resistor | Tema 2 |
+| `LinAlgError: Singular matrix` | Falta la referencia a tierra o un nodo quedó flotando | Toda red necesita un nodo de referencia conectado al resto. |
+| Mallas y nodos no coinciden | Signo de la fuente de 10 V | Recorriendo la malla 2 en sentido horario entras por su +: \(+10\). |
+| La matriz no es simétrica | Hay una fuente dependiente o un error de signo | Sin dependientes, la matriz es siempre simétrica: revisa los términos fuera de la diagonal. |
 
-## Bibliografía
-- Sadiku, M. *Fundamentos de circuitos eléctricos*, McGraw-Hill, Cap. 2.1–2.3.
+### Retos para afianzar
+
+1. Cambia la fuente de 2 A de la red nodal por 4 A: ¿sigue sin pasar corriente por la de 2 Ω? ¿Por qué no?
+2. Resuelve la red nodal también por mallas (transformando las fuentes de corriente, que verás en el capítulo 3).
+3. Agrega una fuente dependiente \(2\,i_x\) y comprueba que la matriz deja de ser simétrica.
+
+## Problemas de tu libro
+
+Alexander y Sadiku, capítulo 3: problemas desde la **página 116 del PDF**. Respuestas de los impares desde la **829**.
+
+| Sección | Problemas | Te recomiendo |
+|---|---|---|
+| 3.2 y 3.3 Análisis nodal y supernodo | 3.1–3.32 | 3.1, 3.3, 3.7, 3.11, 3.17, 3.23 |
+| 3.4 y 3.5 Mallas y supermalla | 3.33–3.66 | 3.37, 3.41, 3.45, 3.49, 3.53 |
+| 3.6 Por inspección | 3.67–3.74 | 3.67, 3.69, 3.71 |
+| 3.8 Con PSpice | 3.75–3.83 | 3.75, 3.77 |
+| 3.9 Aplicaciones | 3.84 en adelante | 3.85 |

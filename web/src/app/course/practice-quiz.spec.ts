@@ -1,0 +1,55 @@
+import { checkNumericAnswer, parseNumber, parsePracticeBlock, renderPracticeHtml } from './practice-quiz';
+
+describe('practice-quiz', () => {
+  const numeric = parsePracticeBlock(`id: ohm-1
+pregunta: Una resistencia de 2 kΩ tiene 10 V. ¿Qué corriente circula?
+respuesta: 5
+unidad: mA
+tolerancia: 2%
+pista: Usa I = V/R.
+solucion: 10/2000 = 5 mA.`)!;
+
+  it('lee un bloque numérico', () => {
+    expect(numeric.id).toBe('ohm-1');
+    expect(numeric.answer).toBe(5);
+    expect(numeric.unit).toBe('mA');
+    expect(numeric.tolerance).toBeCloseTo(0.02);
+  });
+
+  it('acepta coma decimal, notación científica y separador de miles', () => {
+    expect(parseNumber('0,005')).toBe(0.005);
+    expect(parseNumber('5e-3')).toBe(0.005);
+    expect(parseNumber('−2,5')).toBe(-2.5);
+    expect(parseNumber('1.000,5')).toBe(1000.5);
+    expect(parseNumber('abc')).toBeNull();
+  });
+
+  it('califica con tolerancia y convierte prefijos SI', () => {
+    expect(checkNumericAnswer('5', numeric)).toBe('correct');
+    expect(checkNumericAnswer('5,05 mA', numeric)).toBe('correct');
+    expect(checkNumericAnswer('0,005 A', numeric)).toBe('correct');
+    expect(checkNumericAnswer('5000 µA', numeric)).toBe('correct');
+    expect(checkNumericAnswer('6', numeric)).toBe('wrong');
+    expect(checkNumericAnswer('5 V', numeric)).toBe('unit');
+    expect(checkNumericAnswer('cinco', numeric)).toBe('invalid');
+  });
+
+  it('lee opción múltiple y exige una correcta', () => {
+    const quiz = parsePracticeBlock(`pregunta: ¿Cómo están conectadas?
+opciones:
+- En serie
+- [x] En paralelo`)!;
+    expect(quiz.options?.map(o => o.correct)).toEqual([false, true]);
+    expect(parsePracticeBlock(`pregunta: ¿Sin correcta?
+opciones:
+- A
+- B`)).toBeNull();
+  });
+
+  it('genera HTML solo con clases y los datos en un span', () => {
+    const html = renderPracticeHtml(numeric, md => md);
+    expect(html).toContain('class="practica-card"');
+    expect(html).toContain('practica-meta');
+    expect(html).not.toMatch(/data-|\sid=/);
+  });
+});

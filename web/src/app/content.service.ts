@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { marked } from 'marked';
+import { parsePracticeBlock, renderPracticeHtml } from './course/practice-quiz';
 
 // marked renderiza los bloques ```mermaid como <pre><code class="language-mermaid">.
 // mermaid.run() (ver lesson-viewer.ts) busca <pre class="mermaid">, así que se
@@ -19,6 +20,10 @@ const CONTENT_FIGURE_ATTR = /(<(?:img|source|a)\b[^>]*(?:src|href)=["'])content\
 // mermaid.run() se llama fuera del binding de Angular).
 const ANATOMY_BLOCK = /<pre><code class="language-anatomy">([\s\S]*?)<\/code><\/pre>/g;
 const PREVIEW_BLOCK = /<pre><code class="language-preview">([\s\S]*?)<\/code><\/pre>/g;
+const PRACTICA_BLOCK = /<pre><code class="language-practica">([\s\S]*?)<\/code><\/pre>/g;
+const unescapeHtml = (value: string): string => value
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+const renderInline = (md: string): string => marked.parseInline(md, { async: false }) as string;
 const slugPattern = /^[a-z0-9-]+$/;
 export const ANATOMY_SLUG_CLASS_PREFIX = 'anatomy-figure--';
 
@@ -85,6 +90,10 @@ export class ContentService {
     const withoutRepeatedTitle = raw.replace(/^#{1,2}\s+[^\n]*\n+/, '');
     const html = (marked.parse(withoutRepeatedTitle, { async: false }) as string)
       .replace(MERMAID_BLOCK, '<pre class="mermaid">$1</pre>')
+      .replace(PRACTICA_BLOCK, (match, body: string) => {
+        const spec = parsePracticeBlock(unescapeHtml(body));
+        return spec ? renderPracticeHtml(spec, renderInline) : match;
+      })
       .replace(PREVIEW_BLOCK, '<div class="live-preview-block"><pre class="live-preview-source"><code class="language-html">$1</code></pre></div>')
       .replace(ANATOMY_BLOCK, (match, figureName) => {
         const slug = figureName.trim();

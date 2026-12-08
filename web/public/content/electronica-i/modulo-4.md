@@ -1,7 +1,7 @@
 # Módulo 4: Circuitos de primer orden RC y RL
 
 **Vienes de:** [Circuitos, módulo 11](/curso/electronica-i/3) — ya conoces las ecuaciones de \(C\) y \(L\) y su continuidad.
-**Necesitas:** EDO de primer orden ([Cálculo, capítulo 7](/curso/calculo/7)) y Thévenin ([Módulo 8](/curso/circuitos-i/9)).
+**Necesitas:** EDO de primer orden ([Cálculo, capítulo 7](/curso/calculo/7)) y Thévenin ([capítulo 3](/curso/circuitos-i/3)).
 **Al terminar podrás:**
 - Plantear la EDO de un circuito RC o RL desde Kirchhoff y deducir \(\tau = R_{\text{th}} C\) y \(\tau = L / R_{\text{th}}\).
 - Deducir la respuesta completa \(x(t) = x(\infty) + [x(0^+) - x(\infty)]e^{-t/\tau}\).
