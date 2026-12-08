@@ -686,7 +686,7 @@ test('libros: los enlaces a la biblioteca abren el PDF del NAS en la página exa
 test('formato nuevo: video embebido y explicación paso a paso', async ({ page }) => {
   await page.goto('/curso/ecuaciones-diferenciales/2');
   await expect(page.locator('.video-frame iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?start=\d+/);
-  const pasos = page.locator('.pasos-card').first();
+  const pasos = page.locator('.pasos-card:not(.pasos-card--sol)').first();
   await expect(pasos.locator('.paso:visible')).toHaveCount(1);
   await pasos.locator('.pasos-next').click();
   await expect(pasos.locator('.paso:visible')).toHaveCount(2);
