@@ -8,7 +8,24 @@
 
 ### Tema 1: Antes necesitas · Básico · 5 min
 
-Solo saber que una página web se escribe con **etiquetas HTML**: `<h1>Título</h1>` es un título y `<p>Texto</p>` es un párrafo. Nada más: lo demás se aprende aquí.
+Antes de empezar, prepara tu computador. Se hace una sola vez. El código **no** se escribe en el Bloc de notas: se escribe en un editor de código.
+
+```pasos
+titulo: Prepara tu computador (una sola vez)
+paso: **Instala el editor.** Descarga **Visual Studio Code** de [code.visualstudio.com](https://code.visualstudio.com) e instálalo como cualquier programa. Ahí vas a escribir todo el código.
+paso: **Instala Node.js.** Descarga la versión **LTS** de [nodejs.org](https://nodejs.org/es/download) e instálala. Trae `npm`, que Angular necesita.
+paso: **Abre la terminal dentro del editor.** En Visual Studio Code, menú **Terminal → New Terminal**. Abajo aparece un recuadro: ahí se escriben los comandos y se ejecutan con Enter. (Fuera del editor también sirve: en **Windows** es PowerShell; en **macOS** y **Linux**, la app Terminal).
+paso: **Revisa Node.** Escribe `node -v` y Enter. Debe salir `v22.22.3` o un número mayor.
+paso: **Instala Angular.** Escribe `npm install -g @angular/cli` y Enter. Espera a que termine.
+paso: **Crea tu aplicación.** Escribe `ng new mi-primera-app` y Enter. A las preguntas que haga, solo Enter.
+paso: **Ábrela en el editor.** Menú **File → Open Folder** (en Mac, **File → Open Folder…**) y elige la carpeta `mi-primera-app`. A la izquierda verás sus archivos.
+paso: **Arráncala.** Abre una terminal nueva (**Terminal → New Terminal**), escribe `npm start` y Enter. Cuando diga `Local: http://localhost:4200/`, abre esa dirección en el navegador: sale «Hello, mi-primera-app».
+paso: **Listo.** Los archivos de los ejemplos están en la carpeta `src/app` (a la izquierda del editor). Cada vez que guardes (**Cmd + S** en Mac, **Ctrl + S** en Windows) la página se actualiza sola. No cierres la terminal de `npm start` mientras trabajas.
+```
+
+Si algo sale distinto a lo que dice un paso, toma una captura y búscalo en la sección de problemas comunes de la [guía de instalación](https://angular.dev/installation).
+
+Del HTML solo necesitas esto: `<h1>Título</h1>` es un título y `<p>Texto</p>` es un párrafo.
 
 ```practica
 id: ng0-pre1
@@ -59,7 +76,17 @@ paso: **Dónde mirar.** En los `imports` del componente donde escribiste `<app-s
 paso: **Arreglarlo.** Agregar `Saludo` a esa lista y guardar. El error desaparece solo.
 ```
 
-**Nivel 4 · En tu computador.** Lo mismo, de verdad. Antes instala **Node.js** desde [nodejs.org](https://nodejs.org/es/download) y abre la terminal: en **Windows**, PowerShell; en **macOS** y **Linux**, la app Terminal. En tu `app.ts` verás además `RouterOutlet` y `title`: déjalos, se usan más adelante; `Saludo` se agrega a la lista que ya está: `imports: [RouterOutlet, Saludo]`.
+**Nivel 4 · Hazlo en tu computador.** Con la aplicación del Tema 1 abierta en Visual Studio Code y `npm start` corriendo:
+
+```pasos
+titulo: Lo mismo de los niveles, en tus archivos
+paso: **Nivel 1.** Abre `src/app/app.html`. Borra todo menos la última línea, `<router-outlet />`, y arriba escribe `<h1>Hola, Angular</h1>`. Guarda: la página cambia.
+paso: **Nivel 2.** Abre `src/app/app.ts`. Dentro de `export class App { … }`, debajo de la línea de `title`, escribe `nombre = 'Nicolás';`. En `app.html` cambia el título por `<h1>Hola, {{ nombre }}</h1>`. Guarda los dos.
+paso: **Nivel 3.** En una terminal nueva escribe `ng g c saludo`. A la izquierda aparece la carpeta `src/app/saludo`.
+paso: **Nivel 4.** En `app.ts` agrega `import { Saludo } from './saludo/saludo';` y cambia `imports: [RouterOutlet]` por `imports: [RouterOutlet, Saludo]`. En `app.html`, debajo del título, escribe `<app-saludo />`. Guarda: aparece «saludo works!».
+```
+
+El último ejemplo muestra lo que hiciste en el Tema 1, paso por paso en la terminal:
 
 ```animacion
 ng-instalar
