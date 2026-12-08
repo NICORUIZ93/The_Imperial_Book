@@ -355,13 +355,13 @@ for (const { courseId, ids } of trackEntries) {
     if (!fs.existsSync(mp)) return false;
     const raw = fs.readFileSync(mp, 'utf8');
     return /\/visuals\/temas\/[a-z0-9-]+\/[a-z0-9-]+\.html/i.test(raw)
-      || /```(?:anatomy|preview)\b/i.test(raw)
+      || /```(?:anatomy|preview|animacion)\b/i.test(raw)
       || /!\[[^\]]*\]\([^)]+\.(?:svg|png|webp|jpg)\)/i.test(raw);
   });
   if (hasVisual) {
     coursesWithVisuals += 1;
   } else {
-    errors.push(`Falta ayuda visual real (SVG, preview o simulador) en el curso "${courseId}"`);
+    errors.push(`Falta ayuda visual real (SVG, preview, simulador o animación) en el curso "${courseId}"`);
   }
 }
 console.log(`Cobertura (${trackEntries.length} cursos): M00_SO=${coursesWithOsGuide}/${osEligibleCourses} (software), VisualesReales=${coursesWithVisuals}/${trackEntries.length}.`);

@@ -376,59 +376,70 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Reactive Forms — FormGroup y FormControl",
+     "title": "Antes necesitas",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-reactive-forms-formgroup-y-formcontrol"
+      "fragment": "tema-1-antes-necesitas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Validadores asíncronos",
+     "title": "Explicación",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-validadores-asincronos"
+      "fragment": "tema-2-explicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "FormArray para campos dinámicos",
+     "title": "Subir de nivel",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-formarray-para-campos-dinamicos"
+      "fragment": "tema-3-subir-de-nivel"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Template-driven forms — cuándo siguen siendo válidos",
+     "title": "Tu práctica",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 4,
-      "fragment": "tema-4-template-driven-forms-cuando-siguen-siendo-validos"
+      "fragment": "tema-4-tu-practica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Signal Forms: formularios basados en signals (Angular 22)",
+     "title": "¿Qué método es?",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 5,
-      "fragment": "tema-5-signal-forms-formularios-basados-en-signals-angular-22"
+      "fragment": "tema-5-que-metodo-es"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "De la documentación",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 6,
+      "fragment": "tema-6-de-la-documentacion"
      },
      "sources": [],
      "courseSources": []

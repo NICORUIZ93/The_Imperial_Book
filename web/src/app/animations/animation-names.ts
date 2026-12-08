@@ -24,4 +24,9 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-output': 'Angular: output(), avisarle algo al componente de afuera',
   'ng-input-falta': 'Angular: el error de no pasar un input obligatorio',
   'ng-sin-event': 'Angular: el error de no pasar $event',
+  'ng-form': 'Angular: un formulario, el dato, el form y el campo',
+  'ng-required': 'Angular: required, un campo que no puede quedar vacío',
+  'ng-email': 'Angular: email, un correo con forma de correo',
+  'ng-enviar': 'Angular: apagar el botón mientras el formulario no sirve',
+  'ng-sin-formfield': 'Angular: el error de no importar FormField',
 };

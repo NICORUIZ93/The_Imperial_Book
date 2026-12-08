@@ -32,7 +32,10 @@ export class CodigoVivoComponent {
   })));
   readonly preview = computed(() => {
     const html = this.step().preview;
-    return html === undefined ? null : fillPreview(html, this.value(), this.count());
+    if (html === undefined) return null;
+    // %controles% marca dónde van los controles (por defecto, al final), como en el HTML real.
+    const [before, after = ''] = fillPreview(html, this.value(), this.count()).split('%controles%');
+    return { before, after };
   });
   readonly isTerminal = computed(() => this.step().active === TERMINAL);
 

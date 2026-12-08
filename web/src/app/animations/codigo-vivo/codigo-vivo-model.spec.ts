@@ -5,10 +5,11 @@ import * as CAP1 from './angular-cap1';
 import * as CAP2 from './angular-cap2';
 import * as CAP3 from './angular-cap3';
 import * as CAP4 from './angular-cap4';
+import * as CAP5 from './angular-cap5';
 import { NG_COMPONER, NG_INTERPOLACION } from './angular-ejemplos';
 import { LiveCodeConfig } from './codigo-vivo-model';
 
-const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2), ...Object.values(CAP3), ...Object.values(CAP4)] as LiveCodeConfig[];
+const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2), ...Object.values(CAP3), ...Object.values(CAP4), ...Object.values(CAP5)] as LiveCodeConfig[];
 
 describe('código vivo: modelo', () => {
   it('resalta solo las líneas nuevas respecto al paso anterior', () => {
@@ -28,6 +29,11 @@ describe('código vivo: modelo', () => {
     expect(fillPreview('<p class="%n!==2?oculto%">x</p>', '', 2)).toBe('<p class="">x</p>');
     expect(fillPreview('<ul>%items:Tarea <b>%</ul>', '', 2)).toBe('<ul><li>Tarea &lt;b&gt; 1</li><li>Tarea &lt;b&gt; 2</li></ul>');
     expect(fillPreview('<ul>%items:Tarea%</ul>', '', 0)).toBe('<ul></ul>');
+    expect(fillPreview('<p class="%vacio?x%">a</p>', '')).toBe('<p class="x">a</p>');
+    expect(fillPreview('<p class="%lleno?x%">a</p>', '')).toBe('<p class="">a</p>');
+    expect(fillPreview('<p class="%email-mal?x%">a</p>', 'ana@')).toBe('<p class="x">a</p>');
+    expect(fillPreview('<p class="%email-mal?x%">a</p>', 'ana@correo.com')).toBe('<p class="">a</p>');
+    expect(fillPreview('<p class="%email-mal?x%">a</p>', '')).toBe('<p class="">a</p>');
   });
 
   it('los botones de la página respetan el paso, el mínimo y el máximo', () => {

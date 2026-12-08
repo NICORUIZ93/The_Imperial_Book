@@ -74,6 +74,14 @@ export interface ShownLine {
 
 export const TERMINAL = 'Terminal';
 
+/** La misma expresión que usa el validador email() de Angular 22 (@angular/forms/signals). */
+const EMAIL_REGEXP = /^(?=.{1,254}$)(?=.{1,64}@)[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+
+/** Como Angular: un correo vacío no es inválido para email() (para eso está required). */
+export function emailInvalido(value: string): boolean {
+  return value !== '' && !EMAIL_REGEXP.test(value);
+}
+
 const escapeHtml = (text: string): string =>
   text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -123,7 +131,14 @@ export function shownLines(steps: LiveStep[], index: number): ShownLine[] {
  * tiene su propio h1 y un lector de pantalla no debe encontrar varios títulos principales.
  */
 export function fillPreview(html: string, value: string, n = 0): string {
-  return html.split('%valor%').join(escapeHtml(value))
+  return html
+    // %vacio?clase%, %lleno?clase%, %email-mal?clase% y %email-bien?clase%: según lo escrito.
+    .replace(/%(vacio|lleno|email-mal|email-bien)\?([\w-]+)%/g, (_, cond: string, cls: string) => {
+      const ok = cond === 'vacio' ? value === '' : cond === 'lleno' ? value !== ''
+        : cond === 'email-mal' ? emailInvalido(value) : !emailInvalido(value);
+      return ok ? cls : '';
+    })
+    .split('%valor%').join(escapeHtml(value))
     // %n<2?clase%: pone «clase» solo si se cumple la condición sobre el contador.
     .replace(/%n(<|>|===|!==)(\d+)\?([\w-]+)%/g, (_, op: string, k: string, cls: string) => {
       const v = Number(k);

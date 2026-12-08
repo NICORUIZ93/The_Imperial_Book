@@ -15,7 +15,7 @@
         <div class="cv-error" role="status"><strong>No se pudo construir la página</strong><span class="cv-err-text">{{ error }}</span></div>
       } @else if (preview(); as html) {
         <div class="cv-page">
-          <div [innerHTML]="html"></div>
+          <div [innerHTML]="html.before"></div>
           @if (step().controls; as controls) {
             <div class="cv-live">
               @for (c of controls; track $index) {
@@ -27,6 +27,7 @@
               }
             </div>
           }
+          @if (html.after) { <div [innerHTML]="html.after"></div> }
         </div>
       } @else {
         <div class="cv-empty">Todavía no hay página: aún no se ha creado la aplicación.</div>

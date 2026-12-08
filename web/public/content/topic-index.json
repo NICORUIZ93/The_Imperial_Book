@@ -218,24 +218,28 @@
     ],
     "5": [
       {
-        "title": "Reactive Forms — FormGroup y FormControl",
-        "fragment": "tema-1-reactive-forms-formgroup-y-formcontrol"
+        "title": "Antes necesitas",
+        "fragment": "tema-1-antes-necesitas"
       },
       {
-        "title": "Validadores asíncronos",
-        "fragment": "tema-2-validadores-asincronos"
+        "title": "Explicación",
+        "fragment": "tema-2-explicacion"
       },
       {
-        "title": "FormArray para campos dinámicos",
-        "fragment": "tema-3-formarray-para-campos-dinamicos"
+        "title": "Subir de nivel",
+        "fragment": "tema-3-subir-de-nivel"
       },
       {
-        "title": "Template-driven forms — cuándo siguen siendo válidos",
-        "fragment": "tema-4-template-driven-forms-cuando-siguen-siendo-validos"
+        "title": "Tu práctica",
+        "fragment": "tema-4-tu-practica"
       },
       {
-        "title": "Signal Forms: formularios basados en signals (Angular 22)",
-        "fragment": "tema-5-signal-forms-formularios-basados-en-signals-angular-22"
+        "title": "¿Qué método es?",
+        "fragment": "tema-5-que-metodo-es"
+      },
+      {
+        "title": "De la documentación",
+        "fragment": "tema-6-de-la-documentacion"
       }
     ],
     "6": [
