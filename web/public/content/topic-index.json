@@ -322,16 +322,28 @@
     ],
     "9": [
       {
-        "title": "Store propio con signals",
-        "fragment": "tema-1-store-propio-con-signals"
+        "title": "Antes necesitas",
+        "fragment": "tema-1-antes-necesitas"
       },
       {
-        "title": "NgRx — actions, reducers y selectors",
-        "fragment": "tema-2-ngrx-actions-reducers-y-selectors"
+        "title": "Explicación",
+        "fragment": "tema-2-explicacion"
       },
       {
-        "title": "Cuándo NgRx justifica su complejidad",
-        "fragment": "tema-3-cuando-ngrx-justifica-su-complejidad"
+        "title": "Subir de nivel",
+        "fragment": "tema-3-subir-de-nivel"
+      },
+      {
+        "title": "Tu práctica",
+        "fragment": "tema-4-tu-practica"
+      },
+      {
+        "title": "¿Qué método es?",
+        "fragment": "tema-5-que-metodo-es"
+      },
+      {
+        "title": "De la documentación",
+        "fragment": "tema-6-de-la-documentacion"
       }
     ],
     "10": [

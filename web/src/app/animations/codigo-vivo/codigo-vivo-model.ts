@@ -153,7 +153,7 @@ export function fillPreview(html: string, value: string, n = 0): string {
     // %items:Tarea%: n elementos <li> («Tarea 1», «Tarea 2»…), como los que pinta un @for.
     .replace(/%items:([^%]+)%/g, (_, label: string) =>
       Array.from({ length: n }, (__, i) => `<li>${escapeHtml(label)} ${i + 1}</li>`).join(''))
-    .split('%n*2%').join(String(n * 2))
+    .replace(/%n\*(\d+)%/g, (_, k: string) => String(n * Number(k)))
     .split('%n%').join(String(n))
     .replace(/<h1>/g, '<div class="cv-h1">').replace(/<\/h1>/g, '</div>');
 }

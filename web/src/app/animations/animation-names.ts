@@ -40,4 +40,8 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-http-estados': 'Angular: mientras carga, cuando llega y si falla',
   'ng-http-signal': 'Angular: una dirección que depende de un signal',
   'ng-http-404': 'Angular: el error de pedir una dirección que no existe',
+  'ng-rx': 'Angular: un Observable, datos que llegan uno tras otro',
+  'ng-rx-map': 'Angular: pipe y map, transformar cada valor',
+  'ng-rx-debounce': 'Angular: debounceTime, esperar a que dejen de escribir',
+  'ng-rx-inicial': 'Angular: el error de no dar initialValue',
 };

@@ -1,356 +1,184 @@
-# Módulo 9: Gestión de estado
+# Módulo 9: RxJS esencial
+
+**Objetivo:** entender los Observables (datos que llegan en el tiempo), transformarlos con `pipe` y `map`, esperar con `debounceTime` y llevarlos a signals con `toSignal`.
+
+**Fuente:** documentación oficial de Angular 22 ([Signals y RxJS](https://angular.dev/ecosystem/rxjs-interop)) y de [RxJS](https://rxjs.dev/guide/overview). Probado con Angular CLI 22.3.
 
 ## Aprende construyendo
 
-### Tema 1: Store propio con signals · Avanzado · 45 min
+### Tema 1: Antes necesitas · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+Los capítulos [1](/curso/angular/1) (signals) y [8](/curso/angular/8) (datos de un servidor).
 
-#### Objetivos
-Al finalizar este tema podrás:
-- encapsular estado compartido en un servicio singleton con `signal()` privado y proyecciones de solo lectura mediante `.asReadonly()`;
-- derivar totales o vistas calculadas sin duplicar estado usando `computed()`;
-- verificar con `TestBed` tanto la identidad singleton del store como su encapsulación real en tiempo de ejecución.
-
-**Problema real:** Dos componentes hermanos (el catálogo y la barra superior del carrito) mantienen sus propios arreglos locales o exponen un `BehaviorSubject` público al que cualquiera llama `.next(...)` sin validación. Cuando cambia el precio o se elimina un ítem, el contador de la barra queda desincronizado respecto al resumen de compra.
-
-**Modelo mental:** Un store con signals es una caja fuerte con ventanilla de vidrio transparente: cualquier componente inyecta el mismo servicio raíz (`providedIn: 'root'`), lee al instante la vista de solo lectura (`lista = this.items.asReadonly()`) y el estado derivado (`total = computed(...)`), pero nadie desde fuera puede meter la mano para reescribir el contenido directamente porque la única puerta de escritura son métodos explícitos (`agregar()`, `quitar()`).
-
-#### Conceptos clave
-- **asReadonly():** Método de `WritableSignal<T>` que devuelve una vista `Signal<T>` desprovista de los métodos mutadores `.set()` y `.update()` tanto en tipos como en el objeto en tiempo de ejecución.
-- **computed():** Primitiva reactiva de `@angular/core` que define un signal derivado memorizado y perezoso, recalculado automáticamente solo cuando alguno de los signals leídos dentro de su función cambia.
-
-#### CÓMO FUNCIONA
-
-Al registrar `CarritoStore` con `@Injectable({ providedIn: 'root' })`, Angular entrega la misma instancia en toda la aplicación. Como `lista` nace de `this.items.asReadonly()`, las propiedades `.set` y `.update` literalmente no existen sobre `store.lista` en JavaScript (`undefined`), garantizando una frontera de escritura inquebrantable incluso en tiempo de ejecución.
-
-#### LA IDEA EN UNA FRASE
-**Al finalizar podrás confirmar, con TestBed real, dos garantías concretas de un store de signals: que es un singleton compartido (dos inyecciones ven el mismo estado) y que su encapsulación es real en tiempo de ejecución (no solo una restricción de tipos de TypeScript que desaparece al compilar).**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```
-┌─────────────────────────────┐
-│ CarritoStore (providedIn: root) │
-│  private items = signal([])     │
-│  readonly lista (solo lectura)  │──▶ componente A (lee)
-│  agregar()/quitar() (unica via  │──▶ componente B (lee el MISMO estado)
-│  de escritura permitida)        │
-└─────────────────────────────┘
+```practica
+id: ng9-pre1
+tipo: gancho
+nivel: 1
+pregunta: ¿Qué escribes en el HTML para mostrar el signal `total`?
+texto: {{ total() }}
+pista: Capítulo 1.
+paso: Un signal se lee con paréntesis.
+paso: Respuesta: `{{ total() }}`.
 ```
 
-```ts
-@Injectable({ providedIn: 'root' })
-export class CarritoStore {
-  private items = signal<Item[]>([]);
-  readonly lista = this.items.asReadonly();
-  readonly total = computed(() => this.items().reduce((s, i) => s + i.precio, 0));
+### Tema 2: Explicación · Básico · 15 min
 
-  agregar(item: Item) { this.items.update(l => [...l, item]); }
-  quitar(id: string) { this.items.update(l => l.filter(i => i.id !== id)); }
-}
+```video
+id: pendiente
 ```
 
-```bash
-npx -y @angular/cli@22 new demo-store --standalone --skip-git --defaults
-cd demo-store
-mkdir -p src/app
+Un signal tiene un valor ahora. Un **Observable** es distinto: entrega valores a lo largo del tiempo, como los segundos de un reloj o lo que escribe alguien. Angular los convierte en signals con `toSignal` ([Signals y RxJS](https://angular.dev/ecosystem/rxjs-interop)).
+
+```animacion
+ng-rx
 ```
 
-```ts
-// src/app/carrito.store.ts
-import { Injectable, computed, signal } from '@angular/core';
+### Tema 3: Subir de nivel · Intermedio · 35 min
 
-export interface Item {
-  id: string;
-  precio: number;
-}
+**Nivel 1 · Transformar cada valor.**
 
-@Injectable({ providedIn: 'root' })
-export class CarritoStore {
-  private items = signal<Item[]>([]);
-  readonly lista = this.items.asReadonly();
-  readonly total = computed(() => this.items().reduce((s, i) => s + i.precio, 0));
-
-  agregar(item: Item) {
-    this.items.update((l) => [...l, item]);
-  }
-
-  quitar(id: string) {
-    this.items.update((l) => l.filter((i) => i.id !== id));
-  }
-}
+```animacion
+ng-rx-map
 ```
 
-```ts
-// src/app/carrito.store.spec.ts
-import { TestBed } from '@angular/core/testing';
-import { CarritoStore } from './carrito.store';
+**Nivel 2 · Esperar antes de buscar.** Es el uso más común de RxJS en una aplicación Angular.
 
-describe('CarritoStore es singleton y encapsula su estado en tiempo de ejecucion', () => {
-  beforeEach(() => TestBed.configureTestingModule({}));
-
-  it('dos inyecciones independientes reciben la MISMA instancia con el MISMO estado', () => {
-    const storeA = TestBed.inject(CarritoStore);
-    const storeB = TestBed.inject(CarritoStore);
-
-    storeA.agregar({ id: '1', precio: 10 });
-
-    expect(storeB.lista()).toEqual([{ id: '1', precio: 10 }]);
-    expect(storeB.total()).toBe(10);
-  });
-
-  it('lista NO tiene metodo set/update en tiempo de ejecucion (encapsulacion real, no solo de tipos)', () => {
-    const store = TestBed.inject(CarritoStore);
-
-    expect((store.lista as any).set).toBeUndefined();
-    expect((store.lista as any).update).toBeUndefined();
-  });
-});
+```animacion
+ng-rx-debounce
 ```
 
-```bash
-npx ng test --watch=false
+**Nivel 3 · El error más común.** Olvidar `initialValue`.
+
+```animacion
+ng-rx-inicial
 ```
 
-> **Trampa común:** Registrar `CarritoStore` de nuevo en el arreglo `providers: [CarritoStore]` de un componente individual crea una instancia aislada para ese subárbol y rompe el estado compartido global con el resto de la aplicación.
+**Nivel 4 · Donde vas a ver Observables.** `HttpClient`, la forma anterior a `httpResource` de pedir datos, devuelve Observables. Lo vas a encontrar en proyectos que ya existen.
 
-#### Ejercicio verificable 1
-Básico. ¿Qué método debes llamar sobre un `signal` privado (`this.items`) para exponer `readonly lista` impidiendo que cualquier consumidor llame a `.set()` o `.update()` incluso en JavaScript en tiempo de ejecución?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`this.items.asReadonly()` devuelve un `Signal` de solo lectura que carece de los métodos `.set` y `.update` en runtime, protegiendo el invariante de que solo los métodos del store muten el estado.
-
-</details>
-
-**Respuesta esperada:** asReadonly()
-
-</details>
-
-### Tema 2: NgRx — actions, reducers y selectors · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- modelar eventos de dominio explícitos con `createAction` y `props` en lugar de mutaciones directas;
-- escribir un *reducer* puro con `createReducer` y `on()` que devuelva un nuevo estado inmutable sin alterar el objeto recibido;
-- proyectar valores derivados memorizados mediante `createSelector` y verificar su pureza con pruebas unitarias directas.
-
-**Problema real:** En una aplicación empresarial con decenas de pantallas y múltiples equipos, un servicio mutable permite que cinco componentes modifiquen el carrito desde puntos dispersos. Ante un bug de precios inconsistentes, nadie puede reconstruir qué evento ocurrió primero ni en qué orden se alteró el objeto original.
-
-**Modelo mental:** NgRx separa en tres piezas estrictas el «qué pasó», el «cómo cambia la foto» y el «cómo se lee»: una `Action` es un registro inmutable de intención (`[Carrito] Agregar`), el `Reducer` es una función pura que recibe la foto actual + la acción y devuelve una foto nueva sin rayar la anterior, y el `Selector` es una lupa memorizada que calcula datos derivados solo cuando cambia la porción de estado que observa.
-
-#### Conceptos clave
-- **Action (`createAction`):** Objeto plano tipado con una propiedad discriminante `type` (y carga útil opcional mediante `props<T>()`) que describe un evento ocurrido en la aplicación sin contener lógica de transición.
-- **Reducer puro (`createReducer`):** Función determinista `(estadoActual, accion) => nuevoEstado` que nunca realiza efectos secundarios ni muta el objeto `estadoActual` recibido.
-- **Selector (`createSelector`):** Función pura memorizada que extrae una porción del store global y deriva un resultado cacheado por igualdad referencial de sus entradas.
-
-#### CÓMO FUNCIONA
-
-Al despachar `agregarItem({ item })`, el store invoca `carritoReducer(estadoOriginal, action)`. Gracias al operador spread (`{ ...estado, items: [...estado.items, item] }`), `estadoNuevo !== estadoOriginal` y `estadoOriginal.items` permanece intacto, permitiendo que `selectTotal` recalcule exactamente cuando la referencia de `carrito` cambia y habilitando trazabilidad temporal (*time-travel debugging*).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```
-┌────────┐   dispatch   ┌─────────┐   nuevo estado   ┌───────────┐
-│ action  │─────────────▶│ reducer  │──────────────────▶│ selectors  │──▶ vista
-│ (plana) │              │ (puro)   │                    │ (memoizados)│
-└────────┘              └─────────┘                    └───────────┘
+```pasos
+titulo: Los productos con HttpClient y toSignal
+paso: **Pedir HttpClient.** En la clase: `private http = inject(HttpClient);` (con su `import` desde `@angular/common/http`).
+paso: **Pedir los datos.** `this.http.get<Producto[]>('/productos.json')` devuelve un Observable que entrega la lista una vez.
+paso: **Volverlo signal.** `productos = toSignal(this.http.get<Producto[]>('/productos.json'), { initialValue: [] });`. Mientras llega, la lista está vacía.
+paso: **Usarlo.** `@for (p of productos(); track p.id)`, igual que en el capítulo 8. En código nuevo, `httpResource` hace lo mismo y además da cargando y error.
 ```
 
-```ts
-const agregarItem = createAction('[Carrito] Agregar', props<{ item: Item }>());
+### Tema 4: Tu práctica · Intermedio · 20 min
 
-const carritoReducer = createReducer(estadoInicial,
-  on(agregarItem, (estado, { item }) => ({ ...estado, items: [...estado.items, item] }))
-);
+Escribe el código tal cual; no importan los espacios ni las mayúsculas.
 
-const selectTotal = createSelector(selectCarrito, (estado) =>
-  estado.items.reduce((s, i) => s + i.precio, 0)
-);
+```practica
+id: ng9-e1
+tipo: escalon
+nivel: 1
+pregunta: Escribe el campo `reloj` que convierte `interval(1000)` en signal y empieza en 0.
+texto: reloj = toSignal(interval(1000), { initialValue: 0 });
+texto: reloj = toSignal(interval(1000), {initialValue: 0});
+pista: Como `segundos` en la explicación.
+paso: `toSignal(observable, { initialValue: ... })`.
+paso: Respuesta: `reloj = toSignal(interval(1000), { initialValue: 0 });`.
 ```
 
-```bash
-npm install @ngrx/store --save
-mkdir -p src/app
+```practica
+id: ng9-e2
+tipo: escalon
+nivel: 2
+pregunta: Escribe solo el `pipe` que convierte cada número `n` en `n * 2`.
+texto: .pipe(map(n => n * 2))
+texto: pipe(map(n => n * 2))
+texto: .pipe(map((n) => n * 2))
+pista: Nivel 1.
+paso: Dentro de `pipe`, `map` recibe cada valor y devuelve el nuevo.
+paso: Respuesta: `.pipe(map(n => n * 2))`.
 ```
 
-```ts
-// src/app/carrito.reducer.ts
-import { createAction, createReducer, createSelector, on, props } from '@ngrx/store';
-import { Item } from './carrito.store';
-
-export interface EstadoCarrito {
-  items: Item[];
-}
-
-export const agregarItem = createAction('[Carrito] Agregar', props<{ item: Item }>());
-
-const estadoInicial: EstadoCarrito = { items: [] };
-
-export const carritoReducer = createReducer(
-  estadoInicial,
-  on(agregarItem, (estado, { item }) => ({ ...estado, items: [...estado.items, item] }))
-);
-
-export const selectCarrito = (estado: { carrito: EstadoCarrito }) => estado.carrito;
-export const selectTotal = createSelector(selectCarrito, (estado) =>
-  estado.items.reduce((s, i) => s + i.precio, 0)
-);
+```practica
+id: ng9-e3
+tipo: escalon
+nivel: 3
+pregunta: Escribe el `pipe` que deja pasar el texto solo cuando pasan 500 ms sin escribir.
+texto: .pipe(debounceTime(500))
+texto: pipe(debounceTime(500))
+pista: Nivel 2, con 500 en vez de 300.
+paso: `debounceTime(ms)` espera ese tiempo sin valores nuevos.
+paso: Respuesta: `.pipe(debounceTime(500))`.
 ```
 
-```ts
-// src/app/carrito.reducer.spec.ts
-import { EstadoCarrito, agregarItem, carritoReducer, selectTotal } from './carrito.reducer';
-
-describe('carritoReducer es una funcion pura que nunca muta el estado original', () => {
-  it('produce un NUEVO objeto de estado sin modificar el original', () => {
-    const estadoOriginal: EstadoCarrito = { items: [] };
-
-    const estadoNuevo = carritoReducer(estadoOriginal, agregarItem({ item: { id: '1', precio: 10 } }));
-
-    expect(estadoOriginal.items).toEqual([]);
-    expect(estadoNuevo.items).toEqual([{ id: '1', precio: 10 }]);
-    expect(estadoNuevo).not.toBe(estadoOriginal);
-  });
-
-  it('selectTotal calcula el total derivado del estado', () => {
-    const estado = { carrito: { items: [{ id: '1', precio: 10 }, { id: '2', precio: 5 }] } };
-    expect(selectTotal(estado)).toBe(15);
-  });
-});
+```practica
+id: ng9-e4
+tipo: escalon
+nivel: 4
+pregunta: `filtro` es un signal. Escribe la expresión que lo convierte en Observable.
+texto: toObservable(this.filtro)
+texto: toObservable(filtro)
+pista: Nivel 2: lo contrario de `toSignal`.
+paso: De signal a Observable es `toObservable`.
+paso: Respuesta: `toObservable(this.filtro)`.
 ```
 
-```bash
-npx ng test --watch=false
+```practica
+id: ng9-e5
+tipo: escalon
+nivel: 5
+pregunta: Sale `TS2532: Object is possibly 'undefined'.` en `{{ reloj() + 1 }}`. ¿Qué falta?
+opciones:
+- Importar `map`
+- [x] Darle `initialValue` al `toSignal`
+- Cambiar `interval` por `signal`
+pista: Nivel 3.
+paso: Sin `initialValue`, antes del primer dato `reloj()` es `undefined`.
+paso: Con `{ initialValue: 0 }` siempre es un número.
 ```
 
-> **Trampa común:** Usar métodos mutadores de arreglo como `.push()`, `.splice()` o `.sort()` directamente sobre `estado.items` dentro de un bloque `on(...)` del reducer: rompe la inmutabilidad, impide que `expect(estadoNuevo).not.toBe(estadoOriginal)` se cumpla y deja congelados los `createSelector`.
+### Tema 5: ¿Qué método es? · Intermedio · 5 min
 
-#### Ejercicio verificable 2
-Intermedio. En `carrito.reducer.spec.ts`, si dentro de `on(agregarItem, ...)` alguien escribiera `estado.items.push(item); return estado;` en lugar de crear copias inmutables, ¿qué aserción de la prueba unitaria fallaría primero y por qué?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Fallaría `expect(estadoOriginal.items).toEqual([])` (porque `push` mutó el arreglo dentro de `estadoOriginal`) y también fallaría `expect(estadoNuevo).not.toBe(estadoOriginal)` (porque el reducer devolvió exactamente la misma referencia de objeto en memoria).
-
-</details>
-
-**Respuesta esperada:** estadoOriginal.items fue mutado y estadoNuevo es la misma referencia que estadoOriginal
-
-</details>
-
-### Tema 3: Cuándo NgRx justifica su complejidad · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- contrastar en código que un store de signals y un reducer NgRx equivalentes alcanzan idéntico resultado ante las mismas transacciones;
-- identificar el costo de ceremonia (acciones, reducers, selectors, effects) frente a la simplicidad de un store con signals;
-- decidir arquitectónicamente cuándo basta un store de signals por feature y cuándo NgRx aporta valor real.
-
-**Problema real:** Un equipo adopta NgRx globalmente para toda la aplicación, incluso para almacenar un booleano de modal abierto o los filtros locales de una tabla sencilla. Cada pequeño cambio obliga a tocar cuatro archivos distintos, ralentizando entregas sin aprovechar ni DevTools ni orquestación compleja.
-
-**Modelo mental:** Un store con signals y NgRx no compiten en capacidad de cálculo sino en nivel de formalidad y trazabilidad. Para la mayoría de features con estado local o compartido moderado, un store con signals logra el mismo estado derivado en una fracción de líneas; NgRx cobra sentido cuando varios equipos comparten un grafo de estado complejo que exige auditoría exacta de cada acción, historial inspeccionable (*time-travel*) o coordinación declarativa de efectos asíncronos cruzados.
-
-#### Conceptos clave
-- **Ceremonia arquitectónica:** Cantidad de código estructural y archivos intermedios (acciones, reducers, selectores, efectos) requeridos por un patrón para expresar una transición de estado.
-- **Estado local de feature vs Estado global coordinado:** Distinción entre estado acotado a un flujo de pantalla o servicio puntual y estado transversal compartido por múltiples dominios que reaccionan a los mismos eventos de negocio.
-
-#### CÓMO FUNCIONA
-
-La prueba `comparacion-store.spec.ts` ejecuta exactamente la misma secuencia de dos inserciones (`10` y `5`) sobre `CarritoStore` y sobre `carritoReducer`, verificando que `store.total()` y `selectTotal({ carrito: estadoNgrx })` convergen en `15`. Demostrada la equivalencia funcional, la decisión pasa a depender exclusivamente de la necesidad de trazabilidad, tamaño del equipo y complejidad asíncrona.
-
-#### LA IDEA EN UNA FRASE
-**Al finalizar podrás confirmar, en código, que un store de signals (Tema 1) y un reducer de NgRx equivalente (Tema 2) alcanzan exactamente el mismo estado final ante la misma secuencia de operaciones — la base concreta para decidir cuál ceremonia realmente se justifica en cada caso.**
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```
-┌────────────────┬───────────────────────────────────────────┐
-│ Store de signals │ menos ceremonia, ideal para la mayoria     │
-│                   │ de features                                │
-├────────────────┼───────────────────────────────────────────┤
-│ NgRx              │ mas ceremonia, justificado con historial   │
-│                   │ inspeccionable, equipos grandes, o         │
-│                   │ side-effects asincronos complejos          │
-└────────────────┴───────────────────────────────────────────┘
+```practica
+id: ng9-mix1
+tipo: mezcla
+nivel: 2
+pregunta: Un buscador no debe pedir al servidor en cada letra. ¿Qué usas?
+opciones:
+- `map`
+- [x] `debounceTime`
+- `initialValue`
+pista: Esperar.
+paso: Hay que esperar a que la persona deje de escribir.
+paso: Eso es `debounceTime`.
 ```
 
-```bash
-mkdir -p src/app
+```practica
+id: ng9-mix2
+tipo: mezcla
+nivel: 3
+pregunta: Los precios llegan en dólares y debes mostrarlos en pesos. ¿Qué usas en el `pipe`?
+opciones:
+- [x] `map`
+- `debounceTime`
+- `toObservable`
+pista: Cambiar cada valor.
+paso: Cada valor se transforma en otro.
+paso: Eso es `map`.
 ```
 
-```ts
-// src/app/comparacion-store.spec.ts
-import { TestBed } from '@angular/core/testing';
-import { CarritoStore } from './carrito.store';
-import { EstadoCarrito, agregarItem, carritoReducer, selectTotal } from './carrito.reducer';
-
-describe('store de signals y NgRx alcanzan el mismo estado final ante la misma secuencia', () => {
-  beforeEach(() => TestBed.configureTestingModule({}));
-
-  it('agregar los mismos 2 items produce el mismo total en ambos enfoques', () => {
-    const store = TestBed.inject(CarritoStore);
-    store.agregar({ id: '1', precio: 10 });
-    store.agregar({ id: '2', precio: 5 });
-
-    let estadoNgrx: EstadoCarrito = { items: [] };
-    estadoNgrx = carritoReducer(estadoNgrx, agregarItem({ item: { id: '1', precio: 10 } }));
-    estadoNgrx = carritoReducer(estadoNgrx, agregarItem({ item: { id: '2', precio: 5 } }));
-
-    expect(store.total()).toBe(selectTotal({ carrito: estadoNgrx }));
-  });
-});
+```practica
+id: ng9-mix3
+tipo: mezcla
+nivel: 3
+pregunta: Tienes un Observable y quieres usarlo en el HTML como los demás datos. ¿Qué usas?
+opciones:
+- `toObservable`
+- [x] `toSignal`
+- `subscribe` en el HTML
+pista: Al revés que `toObservable`.
+paso: En la plantilla se leen signals.
+paso: `toSignal` convierte el Observable en signal.
 ```
 
-```bash
-npx ng test --watch=false
-```
+### Tema 6: De la documentación · Intermedio · 10 min
 
-```ts
-expect(store.____()).toBe(selectTotal({ carrito: estadoNgrx }));
-```
+En [Signals y RxJS](https://angular.dev/ecosystem/rxjs-interop) (en inglés) vas a reconocer:
 
-**Trampa común:** Volcar estado efímero de formularios o controles visuales (como el texto en progreso de un filtro o si un acordeón está abierto) dentro de un store NgRx global en lugar de dejarlo en signals locales del componente o un servicio acotado a la ruta.
+- `counterObservable = interval(1000);` y `counter = toSignal(this.counterObservable, {initialValue: 0});`: la explicación.
+- `const obs$ = toObservable(mySignal);`: el nivel 2.
 
-#### Ejercicio verificable 3
-Básico. En la última línea de `comparacion-store.spec.ts` (`expect(store.____()).toBe(selectTotal({ carrito: estadoNgrx }))`), ¿qué señal derivada de `CarritoStore` invocas para comparar su resultado (`15`) con el de `selectTotal`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`store.total()` es el `computed()` de `CarritoStore` equivalente al selector `selectTotal` de NgRx: ambos suman los precios de los ítems agregados y devuelven `15`.
-
-</details>
-
-**Respuesta esperada:** total
-
-</details>
-
-#### Detecta el error
-En una plantilla `@for (item of items; track $index)` eliminas el primer elemento y el estado interno de los hijos queda desfasado. ¿Por qué debes usar `track item.id` en lugar de `$index`?
-
+En la [guía de RxJS](https://rxjs.dev/guide/overview) está todo lo demás que trae la librería.

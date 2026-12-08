@@ -13,6 +13,7 @@ import { NG_EMAIL, NG_ENVIAR, NG_FORM, NG_REQUIRED, NG_SIN_FORMFIELD } from './c
 import { NG_INJECT_MAL, NG_SERVICIO, NG_SERVICIO_MAS, NG_SERVICIO_METODO } from './codigo-vivo/angular-cap6';
 import { NG_PARAMETRO, NG_RUTAS, NG_RUTA_404 } from './codigo-vivo/angular-cap7';
 import { NG_HTTP, NG_HTTP_404, NG_HTTP_ESTADOS, NG_HTTP_SIGNAL } from './codigo-vivo/angular-cap8';
+import { NG_RX, NG_RX_DEBOUNCE, NG_RX_INICIAL, NG_RX_MAP } from './codigo-vivo/angular-cap9';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -62,4 +63,8 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-http-estados': { title: ANIMATION_TITLES['ng-http-estados'], component: CodigoVivoComponent, inputs: { config: NG_HTTP_ESTADOS } },
   'ng-http-signal': { title: ANIMATION_TITLES['ng-http-signal'], component: CodigoVivoComponent, inputs: { config: NG_HTTP_SIGNAL } },
   'ng-http-404': { title: ANIMATION_TITLES['ng-http-404'], component: CodigoVivoComponent, inputs: { config: NG_HTTP_404 } },
+  'ng-rx': { title: ANIMATION_TITLES['ng-rx'], component: CodigoVivoComponent, inputs: { config: NG_RX } },
+  'ng-rx-map': { title: ANIMATION_TITLES['ng-rx-map'], component: CodigoVivoComponent, inputs: { config: NG_RX_MAP } },
+  'ng-rx-debounce': { title: ANIMATION_TITLES['ng-rx-debounce'], component: CodigoVivoComponent, inputs: { config: NG_RX_DEBOUNCE } },
+  'ng-rx-inicial': { title: ANIMATION_TITLES['ng-rx-inicial'], component: CodigoVivoComponent, inputs: { config: NG_RX_INICIAL } },
 };

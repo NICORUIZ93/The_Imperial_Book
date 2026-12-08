@@ -9,10 +9,11 @@ import * as CAP5 from './angular-cap5';
 import * as CAP6 from './angular-cap6';
 import * as CAP7 from './angular-cap7';
 import * as CAP8 from './angular-cap8';
+import * as CAP9 from './angular-cap9';
 import { NG_COMPONER, NG_INTERPOLACION } from './angular-ejemplos';
 import { LiveCodeConfig } from './codigo-vivo-model';
 
-const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2), ...Object.values(CAP3), ...Object.values(CAP4), ...Object.values(CAP5), ...Object.values(CAP6), ...Object.values(CAP7), ...Object.values(CAP8)] as LiveCodeConfig[];
+const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2), ...Object.values(CAP3), ...Object.values(CAP4), ...Object.values(CAP5), ...Object.values(CAP6), ...Object.values(CAP7), ...Object.values(CAP8), ...Object.values(CAP9)] as LiveCodeConfig[];
 
 describe('código vivo: modelo', () => {
   it('resalta solo las líneas nuevas respecto al paso anterior', () => {
@@ -26,6 +27,7 @@ describe('código vivo: modelo', () => {
     expect(fillPreview('<h1>%valor%</h1>', '<img src=x onerror=alert(1)>')).toBe('<div class="cv-h1">&lt;img src=x onerror=alert(1)&gt;</div>');
     expect(fillPreview('<p>%valor% y %valor%</p>', 'Ana')).toBe('<p>Ana y Ana</p>');
     expect(fillPreview('<p>%n% y %n*2%</p>', '', 3)).toBe('<p>3 y 6</p>');
+    expect(fillPreview('<p>%n*10%</p>', '', 4)).toBe('<p>40</p>');
     expect(fillPreview('<p class="%n<2?rojo%">x</p>', '', 1)).toBe('<p class="rojo">x</p>');
     expect(fillPreview('<p class="%n<2?rojo%">x</p>', '', 2)).toBe('<p class="">x</p>');
     expect(fillPreview('<p class="%n===1?on%">x</p>', '', 1)).toBe('<p class="on">x</p>');
