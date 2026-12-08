@@ -50,4 +50,7 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-prueba': 'Angular: una prueba, el código comprueba al código',
   'ng-prueba-componente': 'Angular: probar un componente como lo usaría una persona',
   'ng-prueba-falla': 'Angular: el error de revisar antes de que la página cambie',
+  'ng-defer': 'Angular: @defer, cargar una parte solo cuando hace falta',
+  'ng-ruta-lazy': 'Angular: loadComponent, una página que se carga al visitarla',
+  'ng-defer-roto': 'Angular: el error que no avisa, usar el componente también afuera',
 };

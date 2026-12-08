@@ -894,37 +894,70 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Reconocer la versión y la arquitectura de un proyecto",
+     "title": "Antes necesitas",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-reconocer-la-version-y-la-arquitectura-de-un-proyecto"
+      "fragment": "tema-1-antes-necesitas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Leer la guía de actualización antes de modificar archivos",
+     "title": "Explicación",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-leer-la-guia-de-actualizacion-antes-de-modificar-archivos"
+      "fragment": "tema-2-explicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Migrar una versión mayor a la vez y verificar cada salto",
+     "title": "Subir de nivel",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-migrar-una-version-mayor-a-la-vez-y-verificar-cada-salto"
+      "fragment": "tema-3-subir-de-nivel"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tu práctica",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 4,
+      "fragment": "tema-4-tu-practica"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "¿Qué método es?",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 5,
+      "fragment": "tema-5-que-metodo-es"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "De la documentación",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 6,
+      "fragment": "tema-6-de-la-documentacion"
      },
      "sources": [],
      "courseSources": []

@@ -16,6 +16,7 @@ import { NG_HTTP, NG_HTTP_404, NG_HTTP_ESTADOS, NG_HTTP_SIGNAL } from './codigo-
 import { NG_RX, NG_RX_DEBOUNCE, NG_RX_INICIAL, NG_RX_MAP } from './codigo-vivo/angular-cap9';
 import { NG_ESTADO, NG_ESTADO_GUARDAR, NG_ESTADO_SOLO_LECTURA } from './codigo-vivo/angular-cap10';
 import { NG_PRUEBA, NG_PRUEBA_COMPONENTE, NG_PRUEBA_FALLA } from './codigo-vivo/angular-cap11';
+import { NG_DEFER, NG_DEFER_ROTO, NG_RUTA_LAZY } from './codigo-vivo/angular-cap12';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -75,4 +76,7 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-prueba': { title: ANIMATION_TITLES['ng-prueba'], component: CodigoVivoComponent, inputs: { config: NG_PRUEBA } },
   'ng-prueba-componente': { title: ANIMATION_TITLES['ng-prueba-componente'], component: CodigoVivoComponent, inputs: { config: NG_PRUEBA_COMPONENTE } },
   'ng-prueba-falla': { title: ANIMATION_TITLES['ng-prueba-falla'], component: CodigoVivoComponent, inputs: { config: NG_PRUEBA_FALLA } },
+  'ng-defer': { title: ANIMATION_TITLES['ng-defer'], component: CodigoVivoComponent, inputs: { config: NG_DEFER } },
+  'ng-ruta-lazy': { title: ANIMATION_TITLES['ng-ruta-lazy'], component: CodigoVivoComponent, inputs: { config: NG_RUTA_LAZY } },
+  'ng-defer-roto': { title: ANIMATION_TITLES['ng-defer-roto'], component: CodigoVivoComponent, inputs: { config: NG_DEFER_ROTO } },
 };

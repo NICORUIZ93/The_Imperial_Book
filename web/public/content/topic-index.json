@@ -400,16 +400,28 @@
     ],
     "12": [
       {
-        "title": "Reconocer la versión y la arquitectura de un proyecto",
-        "fragment": "tema-1-reconocer-la-version-y-la-arquitectura-de-un-proyecto"
+        "title": "Antes necesitas",
+        "fragment": "tema-1-antes-necesitas"
       },
       {
-        "title": "Leer la guía de actualización antes de modificar archivos",
-        "fragment": "tema-2-leer-la-guia-de-actualizacion-antes-de-modificar-archivos"
+        "title": "Explicación",
+        "fragment": "tema-2-explicacion"
       },
       {
-        "title": "Migrar una versión mayor a la vez y verificar cada salto",
-        "fragment": "tema-3-migrar-una-version-mayor-a-la-vez-y-verificar-cada-salto"
+        "title": "Subir de nivel",
+        "fragment": "tema-3-subir-de-nivel"
+      },
+      {
+        "title": "Tu práctica",
+        "fragment": "tema-4-tu-practica"
+      },
+      {
+        "title": "¿Qué método es?",
+        "fragment": "tema-5-que-metodo-es"
+      },
+      {
+        "title": "De la documentación",
+        "fragment": "tema-6-de-la-documentacion"
       }
     ],
     "13": [

@@ -1,222 +1,184 @@
-# Módulo 12: Versiones, compatibilidad y migraciones de Angular
+# Módulo 12: Rendimiento y SSR
 
-Este capítulo enseña a reconocer la época de un proyecto, comprobar compatibilidad y migrar con evidencia. A julio de 2026, Angular 22 está en soporte activo; Angular 21 y 20 permanecen en LTS. No memorices este dato: aprende a comprobarlo en la tabla oficial antes de iniciar una migración.
+**Objetivo:** que la aplicación abra rápido: cargar después lo que no se ve al principio, separar páginas en trozos y, si hace falta, que el servidor entregue la página ya armada.
+
+**Fuente:** documentación oficial de Angular 22 ([@defer](https://angular.dev/guide/templates/defer), [SSR](https://angular.dev/guide/ssr)). Probado con Angular CLI 22.3; los tamaños son los que dio `ng build` en el proyecto de prueba.
 
 ## Aprende construyendo
 
-### Tema 1: Reconocer la versión y la arquitectura de un proyecto · Avanzado · 40 min
+### Tema 1: Antes necesitas · Intermedio · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+Los capítulos [3](/curso/angular/3) (`@if`, `@placeholder` se le parece) y [7](/curso/angular/7) (rutas).
 
-#### Objetivos
-Al finalizar este tema podrás:
-- inspeccionar en un repositorio real las versiones efectivas de `@angular/core`, `@angular/cli`, Node.js y TypeScript;
-- contrastar esas versiones frente a la tabla oficial de compatibilidad de Angular antes de tocar dependencias;
-- distinguir patrones heredados (`NgModule`, directivas estructurales clásicas, inyección por constructor) de prácticas vigentes (`standalone`, `@if`/`@for`, `inject()`).
-
-**Problema real:** Entras a mantener un proyecto Angular existente y `ng build` falla con errores crípticos de compilación o de ESM porque alguien actualizó Node.js o TypeScript en local sin comprobar qué rango soporta realmente la versión de `@angular/core` instalada en el repositorio.
-
-**Modelo mental:** `@angular/core`, `@angular/cli`, Node.js y TypeScript funcionan como un engranaje acoplado: antes de diagnosticar errores o migrar código, levantas una radiografía exacta del entorno y la cruzas contra la matriz oficial de compatibilidad.
-
-#### Conceptos clave
-- **LTS (Long-Term Support):** Ventana de soporte extendido de 18 meses por cada versión mayor de Angular (6 meses de soporte activo y 12 meses de parches críticos y de seguridad).
-- **Matriz de compatibilidad:** Tabla oficial mantenida por el equipo de Angular que especifica los rangos exactos de Node.js, TypeScript y RxJS soportados por cada versión mayor del framework.
-- **ng version:** Comando de Angular CLI que reporta las versiones reales resueltas en el workspace de `@angular/cli`, `@angular/core`, paquetes `@angular/*`, Node.js y gestor de paquetes.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-  P["package.json: core y CLI"] --> M["tabla de compatibilidad"]
-  N["node --version"] --> M
-  T["TypeScript"] --> M
-  M --> D{"¿soportada?"}
-  D -->|"sí"| OK["continuar"]
-  D -->|"no"| FIX["actualizar la incompatible"]
+```practica
+id: ng12-pre1
+tipo: gancho
+nivel: 1
+pregunta: Escribe la ruta que muestra `Productos` en `/productos`.
+texto: { path: 'productos', component: Productos },
+texto: { path: 'productos', component: Productos }
+pista: Capítulo 7.
+paso: Cada ruta tiene `path` y `component`.
+paso: Respuesta: `{ path: 'productos', component: Productos },`.
 ```
 
-1. **Inventario de las tres piezas del entorno:** Recoges las versiones exactas de `@angular/core` y `@angular/cli` desde `package.json` (o `ng version`), la versión activa de Node.js (`node --version`) y la versión de TypeScript instalada.
-2. **Cruce contra la matriz oficial:** Comparas ese trío contra la tabla de compatibilidad de Angular, ya que el compilador, los paquetes ESM y los tipos de Angular exigen rangos específicos de Node y TypeScript.
-3. **Corrección focalizada antes de depurar código:** Si la combinación es soportada puedes avanzar; si alguna pieza queda fuera de rango, actualizas primero la herramienta incompatible en vez de perseguir errores falsos en tu código fuente.
+### Tema 2: Explicación · Intermedio · 15 min
 
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-mkdir ejemplo-version-angular
-cd ejemplo-version-angular
-npm init -y
-npm install --save-dev @angular/cli@22
-npx ng version
+```video
+id: pendiente
 ```
 
-```javascript
-// La función clasifica la línea mayor; no intenta adivinar compatibilidad.
-export function estadoAngular(mayor) {
-  if (mayor === 22) return 'activo en julio de 2026';
-  if (mayor === 21 || mayor === 20) return 'LTS en julio de 2026';
-  return 'consultar tabla oficial: el estado cambia con el tiempo';
-}
+Al abrir la aplicación, el navegador descarga su código. Entre menos código haga falta al principio, antes se ve la página. `@defer` deja para después lo que no se ve de entrada ([@defer](https://angular.dev/guide/templates/defer)).
 
-console.log(estadoAngular(22));
+```animacion
+ng-defer
 ```
 
-```bash
-node clasificar-version.mjs
+### Tema 3: Subir de nivel · Avanzado · 35 min
+
+**Nivel 1 · Páginas que se cargan al visitarlas.**
+
+```animacion
+ng-ruta-lazy
 ```
 
-> **Trampa común:** Ejecutar `ng version` de forma global fuera de la carpeta del proyecto o mirar únicamente `package.json` sin comprobar el lockfile oculta desajustes entre la CLI global y el `@angular/core` local.
+**Nivel 2 · El error que no avisa.** La documentación lo dice: lo que se usa fuera del `@defer` se carga desde el principio.
 
-#### Ejercicio verificable 1
-Avanzado. ¿Qué comando local de Angular CLI ejecuta la inspección completa de versiones efectivas (`@angular/cli`, `@angular/core`, Node.js y TypeScript) dentro de un workspace sin depender de una instalación global?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`npx ng version` invoca el binario local de `@angular/cli` instalado en `node_modules` y muestra las versiones reales resueltas del framework, Node.js, TypeScript y el gestor de paquetes, evitando falsas lecturas de una CLI global desactualizada.
-
-</details>
-
-**Respuesta esperada:** npx ng version
-
-</details>
-
-### Tema 2: Leer la guía de actualización antes de modificar archivos · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- generar un inventario de migración previo consultando la guía oficial de actualización entre tu versión origen y destino;
-- ejecutar `ng update --dry-run` sobre un árbol Git limpio para previsualizar qué paquetes y schematics se aplicarán;
-- distinguir los refactors automáticos ejecutados por `ng update` de los cambios de arquitectura que requieren decisión manual.
-
-**Problema real:** Un desarrollador sube las versiones de `@angular/*` editando `package.json` a mano y corriendo `npm install`; la app parece instalar bien, pero al omitir los schematics de `ng update` quedan configuraciones obsoletas en `angular.json` y llamadas a APIs eliminadas que rompen la compilación o el runtime.
-
-**Modelo mental:** `ng update` es mucho más que actualizar versiones en `package.json`: es un asistente de migración que inspecciona tu árbol AST y reescribe configuraciones y código siguiendo la guía oficial, siempre que empieces con un commit limpio y simules primero con `--dry-run`.
-
-#### Conceptos clave
-- **Angular Update Guide:** Herramienta oficial interactiva (`angular.dev/update-guide`) que genera la lista exacta de pasos previos, migraciones automáticas y cambios manuales según versión origen, versión destino y complejidad de la app.
-- **ng update --dry-run:** Opción de simulación de `ng update` que calcula el grafo de paquetes y lista las transformaciones de schematics que se ejecutarían sin escribir ningún archivo en disco.
-- **Migration schematic:** Transformación automatizada basada en análisis sintáctico (AST) que `ng update` ejecuta sobre el código y la configuración del proyecto para adaptarlos a la nueva versión mayor.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-npx @angular/cli@21 new ejemplo-update --standalone --routing --style=scss --skip-git
-cd ejemplo-update
-npx ng build
-git init
-git add .
-git commit -m "linea base Angular 21"
-npx ng update @angular/core@22 @angular/cli@22 --dry-run
+```animacion
+ng-defer-roto
 ```
 
-> **Trampa común:** Editar manualmente las versiones de `@angular/core` en `package.json` y ejecutar `npm install` salta los migration schematics de `ng update`, dejando APIs deprecadas y ajustes de `angular.json` sin transformar.
+**Nivel 3 · Cuándo cargar.** `on viewport` no es la única opción.
 
-#### Ejercicio verificable 2
-Avanzado. ¿Qué bandera de `ng update` simula el proceso de actualización y muestra los cambios sin modificar archivos en disco, y qué requisito de Git protege esa operación antes de aplicarla?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-La bandera `--dry-run` previsualiza actualizaciones de dependencias y schematics sin escribir en el sistema de archivos. Además, `ng update` exige tener un working tree limpio en Git (cambios previamente commiteados) para poder revisar el diff o revertir limpiamente si algo falla.
-
-</details>
-
-**Respuesta esperada:** --dry-run (con working tree limpio en Git)
-
-</details>
-
-### Tema 3: Migrar una versión mayor a la vez y verificar cada salto · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- dividir una actualización de varias versiones mayores en saltos consecutivos de una versión a la vez (`N → N+1`);
-- validar cada frontera con compilación y suite de tests antes de consolidar el commit de avance;
-- revertir un salto problemático en Git de manera limpia sin perder el trabajo ya validado en saltos previos.
-
-**Problema real:** Un equipo intenta saltar de Angular 18 a Angular 22 en un único pull request; se acumulan cuatro ciclos de APIs eliminadas, conflictos de TypeScript y librerías de UI rotas, haciendo imposible aislar qué versión introdujo cada fallo.
-
-**Modelo mental:** Migrar varias versiones mayores es cruzar un río apoyándote en cada piedra intermedia: cada salto `N → N+1` ejecuta los schematics propios de esa transición y sella un punto seguro (`ng build` + `ng test` + commit) al que puedes volver al instante.
-
-#### Conceptos clave
-- **Salto incremental (N → N+1):** Estrategia de migración secuencial donde `ng update` se ejecuta estrictamente de una versión mayor a la siguiente para garantizar que todos los schematics intermedios se apliquen en orden.
-- **Frontera de verificación:** Puerta de calidad obligatoria entre dos saltos mayores que exige compilación de producción, ejecución de pruebas y revisión de advertencias antes de pasar al siguiente salto.
-- **Rollback controlado:** Reversión atómica de la rama de trabajo al commit verificado de la versión anterior cuando un salto revela bloqueos incompatibles.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  V18["Angular 18"] -->|"build + test"| V19["Angular 19"]
-  V19 -->|"build + test"| V20["Angular 20"]
-  V20 -->|"build + test"| V21["Angular 21"]
-  V21 -->|"build + test"| V22["Angular 22"]
+```pasos
+titulo: Los momentos más usados de @defer
+paso: **`@defer (on viewport)`:** cuando la parte aparece en pantalla. Para lo que está abajo.
+paso: **`@defer (on interaction)`:** cuando la persona toca el `@placeholder`. Para un mapa o un video que no todos abren.
+paso: **`@defer (on idle)`:** cuando el navegador no está ocupado. Es lo que pasa si no se escribe nada.
+paso: **`@loading`:** un bloque opcional que se ve mientras se descarga, después del `@placeholder`.
 ```
 
-1. **Avance de un único salto mayor por etapa (`N → N+1`):** Pasas de Angular 18 a 19, luego a 20, 21 y finalmente 22 ejecutando `ng update` en cada escalón para que corran sus *schematics* automáticos de migración.
-2. **Compuerta obligatoria `build + test` entre versiones:** No avanzas a la versión siguiente hasta que la aplicación compile limpiamente, pasen las pruebas y quede un commit verificado que sirve como punto de *rollback*.
-3. **Aislamiento de regresiones:** Si un cambio de API o dependencia rompe algo en el salto `20 → 21`, sabes con certeza qué versión introdujo el fallo en lugar de depurar cuatro ciclos de cambios acumulados a la vez.
+**Nivel 4 · SSR: la página armada desde el servidor.** Sin SSR, el navegador recibe una página vacía y la arma con JavaScript. Con SSR, el servidor manda el HTML ya listo ([SSR](https://angular.dev/guide/ssr)).
 
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-mkdir plan-migracion
-cd plan-migracion
-npm init -y
-mkdir src
+```pasos
+titulo: Crear una aplicación con SSR
+paso: **Nueva:** `ng new tienda --ssr`. Para una que ya existe: `ng add @angular/ssr`.
+paso: **Archivos que aparecen:** `src/server.ts` (el servidor), `src/main.server.ts`, `src/app/app.config.server.ts` y `src/app/app.routes.server.ts`.
+paso: **`app.routes.server.ts`** dice cómo se arma cada ruta. Por defecto, `{ path: '**', renderMode: RenderMode.Prerender }`: todas las páginas se arman una vez, al construir.
+paso: **Probar:** `ng build` y después `npm run serve:ssr:tienda`, que arranca `node dist/tienda/server/server.mjs`.
 ```
 
-```javascript
-// Devuelve cada salto consecutivo para poder validarlo por separado.
-export function crearPlan(origen, destino) {
-  if (!Number.isInteger(origen) || !Number.isInteger(destino) || destino <= origen) {
-    throw new Error('El destino debe ser una versión mayor entera');
-  }
-  return Array.from({ length: destino - origen }, (_, i) => [origen + i, origen + i + 1]);
-}
+### Tema 4: Tu práctica · Avanzado · 20 min
 
-console.log(crearPlan(18, 22).map(([a, b]) => `${a}→${b}`).join(', '));
+Escribe el código tal cual; no importan los espacios ni las mayúsculas.
+
+```practica
+id: ng12-e1
+tipo: escalon
+nivel: 1
+pregunta: Escribe la línea que abre un `@defer` que carga cuando la parte aparece en pantalla.
+texto: @defer (on viewport) {
+pista: Explicación.
+paso: El momento va entre paréntesis después de `@defer`.
+paso: Respuesta: `@defer (on viewport) {`.
 ```
 
-```bash
-node src/plan.mjs
+```practica
+id: ng12-e2
+tipo: escalon
+nivel: 2
+pregunta: Escribe el bloque que se ve mientras tanto (solo la línea que lo abre, cerrando el `@defer` anterior).
+texto: } @placeholder {
+texto: @placeholder {
+pista: Explicación.
+paso: Lo que se ve antes de cargar es `@placeholder`.
+paso: Respuesta: `} @placeholder {`.
 ```
 
-**Trampa común:** Usar `--force` o `--legacy-peer-deps` para silenciar errores de peer dependencies durante un salto oculta incompatibilidades reales de compilación que estallan después en `ng build` o en el navegador.
+```practica
+id: ng12-e3
+tipo: escalon
+nivel: 3
+pregunta: Escribe la ruta `/admin` que carga el componente `Admin` de `./admin/admin` solo al visitarla.
+texto: { path: 'admin', loadComponent: () => import('./admin/admin').then(m => m.Admin) },
+texto: { path: 'admin', loadComponent: () => import('./admin/admin').then(m => m.Admin) }
+pista: Nivel 1.
+paso: `loadComponent` recibe una función que hace `import()` y devuelve la clase.
+paso: Respuesta: `{ path: 'admin', loadComponent: () => import('./admin/admin').then(m => m.Admin) },`.
+```
 
-#### Ejercicio verificable 3
-Avanzado. Si un proyecto parte en Angular 18 y su objetivo es Angular 22, ¿qué secuencia de saltos debe generar tu plan de migración y qué debes validar en cada frontera antes de continuar?
+```practica
+id: ng12-e4
+tipo: escalon
+nivel: 4
+pregunta: ¿Qué comando agrega SSR a una aplicación que ya existe?
+texto: ng add @angular/ssr
+pista: Nivel 4.
+paso: Para una aplicación nueva es `ng new --ssr`.
+paso: Para una existente: `ng add @angular/ssr`.
+```
 
-<details>
-<summary>Ver solución comentada</summary>
+```practica
+id: ng12-e5
+tipo: escalon
+nivel: 5
+pregunta: Pusiste `@defer` a un componente, pero `ng build` no lo muestra en «Lazy chunk files». ¿Qué revisas?
+opciones:
+- Que la ruta tenga `loadComponent`
+- [x] Que ese componente no se use también fuera del `@defer` en la misma plantilla
+- Que el proyecto tenga SSR
+pista: Nivel 2.
+paso: Si se usa también afuera, Angular tiene que cargarlo desde el principio.
+paso: No sale error ni aviso: hay que mirar la salida de `ng build`.
+```
 
-La secuencia correcta es `18→19`, `19→20`, `20→21` y `21→22`, ejecutando `ng update` de a una versión mayor por vez para aplicar cada schematic puente y validando en cada frontera `build` y `test` antes de hacer commit y pasar al siguiente salto.
+### Tema 5: ¿Qué método es? · Avanzado · 5 min
 
-</details>
+```practica
+id: ng12-mix1
+tipo: mezcla
+nivel: 2
+pregunta: Un mapa pesado al final de la página de contacto. ¿Qué usas?
+opciones:
+- [x] `@defer (on viewport)` o `(on interaction)`
+- `loadComponent`
+- SSR
+pista: Es una parte de la página.
+paso: Es una parte de una página que no se ve al principio.
+paso: Eso es `@defer`.
+```
 
-**Respuesta esperada:** 18→19, 19→20, 20→21, 21→22 (validando build y tests en cada salto)
+```practica
+id: ng12-mix2
+tipo: mezcla
+nivel: 3
+pregunta: La página de administración solo la abre el dueño de la tienda. ¿Qué usas?
+opciones:
+- `@defer`
+- [x] Una ruta con `loadComponent`
+- `@if`
+pista: Es una página entera.
+paso: Es una página completa que casi nadie visita.
+paso: Con `loadComponent` solo la descarga quien entra.
+```
 
-</details>
+```practica
+id: ng12-mix3
+tipo: mezcla
+nivel: 3
+pregunta: Quieres que Google lea el texto de tus productos sin ejecutar JavaScript. ¿Qué usas?
+opciones:
+- `@defer`
+- `loadComponent`
+- [x] SSR
+pista: Nivel 4.
+paso: Sin SSR, la página llega vacía y se arma con JavaScript.
+paso: Con SSR el servidor manda el HTML ya armado.
+```
 
-#### Detecta el error
-En una plantilla `@for (item of items; track $index)` eliminas el primer elemento y el estado interno de los hijos queda desfasado. ¿Por qué debes usar `track item.id` en lugar de `$index`?
+### Tema 6: De la documentación · Avanzado · 10 min
 
+En la documentación oficial (en inglés) vas a reconocer:
+
+- [@defer](https://angular.dev/guide/templates/defer): `@defer (on viewport) {` con `<large-cmp />` y `} @placeholder {`; y la regla de que lo diferido no puede usarse fuera del `@defer` en el mismo archivo (nivel 2).
+- [SSR](https://angular.dev/guide/ssr): `ng new --ssr` y `ng add @angular/ssr` (nivel 4).
