@@ -213,8 +213,8 @@ const BOOTSTRAPS: Record<string, ProjectBootstrap> = {
     createCommands: ['mkdir -p ~/labs/senales-sistemas/aurora-sig/{src,scripts,docs}', 'cd ~/labs/senales-sistemas/aurora-sig', 'python3 --version'],
     structure: ['src/', 'scripts/', 'docs/bitacora-senales.md', 'README.md'],
     runCommand: 'python3 scripts/verificar_senales_sistemas.py',
-    expected: 'Las comprobaciones de convolución, Laplace, muestreo, filtro Z, 4–20 mA, GRAFCET y PLC pasan.',
-    recovery: ['Verifica que los polos discretos cumplan |z| < 1 antes de simular.', 'Comprueba el escalado 4–20 mA recordando que el span es 16 mA.'],
+    expected: 'Las comprobaciones de convolución, Laplace, muestreo, filtro Z y modelado físico pasan.',
+    recovery: ['Verifica que los polos discretos cumplan |z| < 1 antes de simular.', 'Comprueba las unidades de cada parámetro físico antes de armar la función de transferencia.'],
   },
 };
 

@@ -204,7 +204,7 @@ El sensor marca \(0{,}85\ \text{V}\). ¿Qué temperatura hay? Despeja \(T\):
 T = \frac{V - 0{,}5}{0{,}01} = \frac{0{,}85 - 0{,}5}{0{,}01} = \frac{0{,}35}{0{,}01} = \mathbf{35\ °C}
 \]
 
-Esto es literalmente lo que hace el programa de un PLC o un microcontrolador cuando lee un sensor.
+Esto es literalmente lo que hace el programa de un microcontrolador cuando lee un sensor.
 
 ### Paso 3. Carga del condensador
 

@@ -1295,6 +1295,7 @@ export class LessonViewerComponent implements OnDestroy {
       const level = summary.querySelector('.practica-level');
       if (count) count.textContent = `Llevas ${done} de ${total}.`;
       if (level) level.textContent = `Nivel ${info.level} · ${info.name} · ${info.xp} puntos`;
+      this.paintLadder(container);
     };
     const checkBadge = () => {
       const cards = Array.from(container.querySelectorAll<HTMLElement>('.practica-card'));
@@ -1311,7 +1312,12 @@ export class LessonViewerComponent implements OnDestroy {
       },
       onWrong: (id, label) => this.progressService.recordFailedExercise(trackId, moduleId, id, `${prefix}: ${label}`),
     });
-    const total = container.querySelectorAll('.practica-card').length;
+    const cards = Array.from(container.querySelectorAll<HTMLElement>('.practica-card'));
+    cards.forEach((card, i) => {
+      const step = card.querySelector('.practica-step');
+      if (step) step.textContent = `Escalón ${i + 1} de ${cards.length} · `;
+    });
+    const total = cards.length;
     if (total && !container.querySelector('.practica-summary')) {
       const done = container.querySelectorAll('.practica-card.is-correct').length;
       const info = this.progressService.levelInfo();
@@ -1319,10 +1325,32 @@ export class LessonViewerComponent implements OnDestroy {
       summary.className = 'practica-summary';
       summary.innerHTML = `<strong>Este capítulo tiene ${total} prácticas que se califican solas.</strong> `
         + `<span class="practica-count">Llevas ${done} de ${total}.</span> Resolverlas todas te da la insignia del capítulo. `
-        + `<span class="practica-level">Nivel ${info.level} · ${escapeHtml(info.name)} · ${info.xp} puntos</span>`;
+        + `<span class="practica-level">Nivel ${info.level} · ${escapeHtml(info.name)} · ${info.xp} puntos</span>`
+        + `<div class="practica-ladder" aria-hidden="true"></div>`;
       const first = container.querySelector('.topic-card, h3, h2');
       first?.parentElement?.insertBefore(summary, first);
+      this.paintLadder(container);
     }
+  }
+
+  /** Barra de escalones: un segmento por práctica, lleno cuando está resuelta; clic para ir a ella. */
+  private paintLadder(container: HTMLElement): void {
+    const ladder = container.querySelector<HTMLElement>('.practica-ladder');
+    if (!ladder) return;
+    const cards = Array.from(container.querySelectorAll<HTMLElement>('.practica-card'));
+    ladder.replaceChildren(...cards.map((card, i) => {
+      const seg = document.createElement('button');
+      seg.type = 'button';
+      seg.className = 'practica-rung' + (card.classList.contains('is-correct') ? ' is-done' : '')
+        + (card.classList.contains('practica-card--gancho') ? ' is-hook' : '')
+        + (card.classList.contains('practica-card--mezcla') ? ' is-mix' : '');
+      seg.title = `Escalón ${i + 1}`;
+      seg.addEventListener('click', () => card.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      return seg;
+    }));
+    ladder.removeAttribute('aria-hidden');
+    ladder.setAttribute('role', 'group');
+    ladder.setAttribute('aria-label', `Escalera: ${cards.filter(c => c.classList.contains('is-correct')).length} de ${cards.length} escalones subidos`);
   }
 
   private showBadgeBanner(container: HTMLElement, title: string, count: number): void {

@@ -1,3 +1,5 @@
+import { checkExpressionAnswer, cleanAnswer, compileExpression } from './math-expr';
+
 /**
  * Práctica que se califica sola (corrección inmediata + pista + solución).
  *
@@ -25,13 +27,34 @@
  *   solucion: ...
  *   ```
  *
+ * o con respuesta simbólica (se compara evaluando en varios puntos):
+ *
+ *   ```practica
+ *   id: edo-1
+ *   tipo: escalon        (gancho | escalon | mezcla)
+ *   nivel: 2             (1 a 5: lo difícil que es el escalón)
+ *   pregunta: Resuelve \(y' = 3x^2\) con \(y(0)=1\).
+ *   expresion: x^3 + 1
+ *   variable: x
+ *   intervalo: 0.5..3    (opcional: dónde se evalúa)
+ *   constante: si        (opcional: acepta + C, para antiderivadas)
+ *   ```
+ *
  * content.service convierte el bloque en HTML con solo clases (Angular sanitiza
  * los data-* y los id del [innerHTML]); lesson-viewer añade los controles.
  */
 
+export type PracticeKind = 'gancho' | 'escalon' | 'mezcla';
+
 export interface PracticeSpec {
   id: string;
   question: string;
+  kind?: PracticeKind;
+  level?: number;
+  expression?: string;
+  variable?: string;
+  range?: [number, number];
+  upToConstant?: boolean;
   answer?: number;
   unit?: string;
   tolerance: number;
@@ -74,9 +97,20 @@ export function parsePracticeBlock(text: string): PracticeSpec | null {
     hint: fields['pista'] || undefined,
     solution: fields['solucion'] || undefined,
   };
+  const kind = (fields['tipo'] ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (kind === 'gancho' || kind === 'escalon' || kind === 'mezcla') spec.kind = kind;
+  const level = Number(fields['nivel']);
+  if (Number.isInteger(level) && level >= 1 && level <= 5) spec.level = level;
   if (options.length) {
     if (!options.some(o => o.correct)) return null;
     spec.options = options;
+  } else if (fields['expresion']) {
+    spec.expression = fields['expresion'];
+    spec.variable = (fields['variable'] || 'x').trim();
+    const range = /^\s*(-?[\d.,]+)\s*\.\.\s*(-?[\d.,]+)\s*$/.exec(fields['intervalo'] ?? '');
+    if (range) spec.range = [Number(range[1].replace(',', '.')), Number(range[2].replace(',', '.'))];
+    spec.upToConstant = /^(si|sí|true|1)$/i.test((fields['constante'] ?? '').trim());
+    try { compileExpression(cleanAnswer(spec.expression), [spec.variable]); } catch { return null; }
   } else {
     const answer = parseNumber(fields['respuesta'] ?? '');
     if (answer === null) return null;
@@ -153,12 +187,21 @@ const escapeHtml = (value: string): string =>
  * porque el sanitizador de Angular elimina los atributos data-*.
  */
 export function renderPracticeHtml(spec: PracticeSpec, inline: (md: string) => string): string {
-  const meta = escapeHtml(JSON.stringify({ id: spec.id, answer: spec.answer, unit: spec.unit, tolerance: spec.tolerance }));
+  const meta = escapeHtml(JSON.stringify({
+    id: spec.id, answer: spec.answer, unit: spec.unit, tolerance: spec.tolerance,
+    expression: spec.expression, variable: spec.variable, range: spec.range, upToConstant: spec.upToConstant,
+    kind: spec.kind, level: spec.level,
+  }));
+  const label = spec.kind === 'gancho' ? 'Para arrancar: este sale seguro'
+    : spec.kind === 'mezcla' ? '¿Qué método es? Reconoce y resuelve'
+    : 'Practica y comprueba';
+  const stars = spec.level ? `<span class="practica-stars" aria-label="Dificultad ${spec.level} de 5">${'●'.repeat(spec.level)}${'○'.repeat(5 - spec.level)}</span>` : '';
   const options = spec.options
     ? `<ol class="practica-options">${spec.options.map(o => `<li class="practica-opt${o.correct ? ' practica-opt--ok' : ''}">${inline(o.text)}</li>`).join('')}</ol>`
     : '';
-  return `<div class="practica-card"><span class="practica-meta">${meta}</span>`
-    + `<div class="practica-label">Practica y comprueba</div>`
+  const kindClass = spec.kind ? ` practica-card--${spec.kind}` : '';
+  return `<div class="practica-card${kindClass}"><span class="practica-meta">${meta}</span>`
+    + `<div class="practica-label"><span class="practica-step"></span>${label}${stars}</div>`
     + `<div class="practica-q">${inline(spec.question)}</div>${options}`
     + (spec.hint ? `<div class="practica-hint"><strong>Pista:</strong> ${inline(spec.hint)}</div>` : '')
     + (spec.solution ? `<div class="practica-sol"><strong>Solución:</strong> ${inline(spec.solution)}</div>` : '')
@@ -178,12 +221,17 @@ const FEEDBACK: Record<PracticeVerdict, string> = {
   invalid: 'Escribe un número (puedes usar coma decimal y unidad, por ejemplo 4,7 kΩ).',
 };
 
+const EXPRESSION_INVALID = 'No pude leer la expresión. Escribe por ejemplo x^3/3 + 2x, e^(2x), 3sen(x) o ln|x|.';
+
 /** Añade los controles a cada tarjeta ya renderizada (y con KaTeX aplicado). */
 export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContext): void {
   container.querySelectorAll<HTMLElement>('.practica-card').forEach((card, index) => {
     if (card.dataset['ready']) return;
     card.dataset['ready'] = '1';
-    let meta: { id: string; answer?: number; unit?: string; tolerance: number };
+    let meta: {
+      id: string; answer?: number; unit?: string; tolerance: number;
+      expression?: string; variable?: string; range?: [number, number]; upToConstant?: boolean;
+    };
     try { meta = JSON.parse(card.querySelector('.practica-meta')?.textContent ?? '{}'); } catch { return; }
     const id = `practica-${meta.id || index + 1}`;
     card.id = id;
@@ -216,7 +264,7 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
         controls.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button.practica-check').forEach(el => (el.disabled = true));
       } else {
         card.classList.add('is-wrong');
-        feedback.textContent = FEEDBACK[verdict];
+        feedback.textContent = verdict === 'invalid' && meta.expression ? EXPRESSION_INVALID : FEEDBACK[verdict];
         if (verdict === 'wrong' && attempts === 1) ctx.onWrong(id, label);
         if (verdict === 'wrong' && attempts >= 2 && hint) hint.hidden = false;
       }
@@ -244,10 +292,12 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
     } else {
       const input = document.createElement('input');
       input.type = 'text';
-      input.inputMode = 'decimal';
+      input.inputMode = meta.expression ? 'text' : 'decimal';
       input.autocomplete = 'off';
       input.spellcheck = false;
-      input.placeholder = meta.unit ? `Respuesta en ${meta.unit}` : 'Tu respuesta';
+      input.placeholder = meta.expression
+        ? `Escribe la función de ${meta.variable ?? 'x'}, p. ej. ${meta.variable ?? 'x'}^2 + 1`
+        : meta.unit ? `Respuesta en ${meta.unit}` : 'Tu respuesta';
       input.setAttribute('aria-label', 'Tu respuesta');
       const check = document.createElement('button');
       check.type = 'button';
@@ -255,7 +305,11 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
       check.textContent = 'Comprobar';
       const run = () => {
         if (!input.value.trim() || card.classList.contains('is-correct')) return;
-        const verdict = checkNumericAnswer(input.value, { id, question: '', answer: meta.answer, unit: meta.unit, tolerance: meta.tolerance ?? 0.01 });
+        const verdict: PracticeVerdict = meta.expression
+          ? checkExpressionAnswer(input.value, meta.expression, {
+            variable: meta.variable, from: meta.range?.[0], to: meta.range?.[1], upToConstant: meta.upToConstant,
+          })
+          : checkNumericAnswer(input.value, { id, question: '', answer: meta.answer, unit: meta.unit, tolerance: meta.tolerance ?? 0.01 });
         if (verdict !== 'invalid' && verdict !== 'unit') attempts += 1;
         finish(verdict);
       };
@@ -265,7 +319,10 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
       unit.className = 'practica-unit';
       unit.textContent = meta.unit ?? '';
       controls.append(input, unit, check);
-      if (done) { input.disabled = true; check.disabled = true; input.value = `${String(meta.answer).replace('.', ',')}`; }
+      if (done) {
+        input.disabled = true; check.disabled = true;
+        input.value = meta.expression ?? `${String(meta.answer).replace('.', ',')}`;
+      }
     }
 
     if (hint) {

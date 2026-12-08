@@ -1460,3 +1460,17 @@
 .lesson-markdown ::ng-deep .practica-level { color: $p; font-weight: 700; }
 .lesson-markdown ::ng-deep .practica-badge-banner { border-color: $g; background: var(--success-soft); }
 .lesson-markdown ::ng-deep .practica-badge-banner > span { font-size: 26px; }
+// Método escalera: gancho, escalones con dificultad y mezcla final.
+.lesson-markdown ::ng-deep .practica-card--gancho { border-left-color: $g; }
+.lesson-markdown ::ng-deep .practica-card--mezcla { border-left-style: double; border-left-width: 6px; }
+.lesson-markdown ::ng-deep .practica-step { color: $i3; }
+.lesson-markdown ::ng-deep .practica-stars { margin-left: 8px; color: $p; letter-spacing: 0.12em; font-size: 10px; }
+.lesson-markdown ::ng-deep .practica-ladder { display: flex; gap: 4px; flex: 1 1 100%; min-width: 0; }
+.lesson-markdown ::ng-deep .practica-rung {
+  flex: 1 1 0; min-width: 8px; height: 10px; padding: 0;
+  border: 1px solid $bd2; border-radius: 3px; background: $wh; cursor: pointer;
+  transition: background $transition, border-color $transition;
+}
+.lesson-markdown ::ng-deep .practica-rung.is-done { border-color: $g; background: $g; }
+.lesson-markdown ::ng-deep .practica-rung.is-mix { border-style: dashed; }
+.lesson-markdown ::ng-deep .practica-rung:focus-visible { outline: 2px solid $p; outline-offset: 2px; }

@@ -16,7 +16,7 @@ Estos dos parciales integran el recorrido completo de Control 1: identificación
 
 #### Ejercicio 1 (Nivel 3 · Tipo Parcial) — Elementos del lazo
 
-**Enunciado.** Un tanque se llena por una válvula motorizada. Un sensor de presión mide el nivel y un PLC compara con la consigna de \(1.5\,\text{m}\). Describe los elementos del lazo y explica por qué es de lazo cerrado.
+**Enunciado.** Un tanque se llena por una válvula motorizada. Un sensor de presión mide el nivel y un controlador digital compara con la consigna de \(1.5\,\text{m}\). Describe los elementos del lazo y explica por qué es de lazo cerrado.
 
 ![Lazo cerrado: referencia, comparador, controlador, planta y sensor](/content/figures/control-1/lazo-cerrado.svg)
 
@@ -24,18 +24,18 @@ Estos dos parciales integran el recorrido completo de Control 1: identificación
 <summary>Ver solución paso a paso</summary>
 
 - **Regla aplicada y por qué (teoría):** Estructura funcional de un lazo de control realimentado.
-- **Mapa de la pregunta — TE DAN:** Un tanque se llena por una válvula motorizada, un sensor de presión mide el nivel y un PLC compara con la consigna de \(1.5\,\text{m}\).
+- **Mapa de la pregunta — TE DAN:** Un tanque se llena por una válvula motorizada, un sensor de presión mide el nivel y un controlador digital compara con la consigna de \(1.5\,\text{m}\).
 - **Mapa de la pregunta — TE PIDEN:** Describir los elementos del lazo y explicar por qué es de lazo cerrado.
 - **Referencia \(r\):** nivel deseado, \(1.5\,\text{m}\).
 - **Sensor \(H\):** transductor de presión que entrega una señal proporcional al nivel.
-- **Comparador:** resta \(e=r-y\) en el PLC.
+- **Comparador:** resta \(e=r-y\) en el controlador.
 - **Controlador \(C\):** algoritmo PI/PID que decide la apertura.
 - **Actuador:** motor de la válvula.
 - **Planta \(G_p\):** tanque, tubería y válvula.
 - **Perturbación:** fuga o cambio de demanda aguas abajo.
 
 Es lazo cerrado porque la salida medida \(y\) se resta de la referencia y el resultado modifica la acción. Sin el sensor sería lazo abierto: la válvula se abriría siempre lo mismo.
-- **Comprobación:** Sin realimentación del sensor de presión hacia el PLC, la apertura de la válvula no reaccionaría ante fugas ni variaciones de demanda. \(\checkmark\)
+- **Comprobación:** Sin realimentación del sensor de presión hacia el controlador, la apertura de la válvula no reaccionaría ante fugas ni variaciones de demanda. \(\checkmark\)
 
 </details>
 

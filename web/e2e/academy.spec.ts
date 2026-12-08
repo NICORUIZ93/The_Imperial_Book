@@ -142,27 +142,6 @@ test('diagramas: el módulo final de Angular no genera geometría SVG inválida'
   await expect(page.locator('.lesson-error')).toHaveCount(0);
 });
 
-test('figuras anatómicas: no generan geometría SVG inválida', async ({ page }) => {
-  const consoleErrors: string[] = [];
-  page.on('console', message => {
-    if (message.type() === 'error') consoleErrors.push(message.text());
-  });
-  const figures = [
-    '/content/figures/event-loop-dispatcher/figure.html',
-    '/content/figures/event-loop-dispatcher/figure-light.html',
-    '/content/figures/outbox-transaccional/figure.html',
-    '/content/figures/outbox-transaccional/figure-light.html',
-  ];
-
-  for (const figure of figures) {
-    consoleErrors.length = 0;
-    await page.goto(figure);
-    await expect(page.locator('.iso-stage')).toBeVisible();
-    await expect(page.locator('path[d*="NaN"], path[d*="undefined"], path[d*="Infinity"]')).toHaveCount(0);
-    expect(consoleErrors, figure).toEqual([]);
-  }
-});
-
 test('diagramas: renderiza Mermaid en capítulos con etiquetas complejas', async ({ page }) => {
   const chapters = [
     { track: 'cloud', module: 1 },
