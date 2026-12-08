@@ -246,7 +246,7 @@ Documentación final de aurora-ms lista
 **Trampa común:** Presentar una arquitectura compleja sin saber justificar por qué cada componente existe y qué costo operativo introduce.
 
 **Si algo falla:**
-- **Duda sobre siguiente paso:** Puedes profundizar en [Kubernetes](/curso/kubernetes/0), [Observabilidad](/curso/observabilidad/0) o comparar con la Ruta Node de este mismo curso.
+- **Duda sobre siguiente paso:** Puedes profundizar en [Kubernetes](/curso/kubernetes/0), Observabilidad o comparar con la Ruta Node de este mismo curso.
 
 #### Ejercicio verificable 3
 ¿Qué tres elementos en tu repositorio demuestran madurez real en microservicios más allá de que el código compile?

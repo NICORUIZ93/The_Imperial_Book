@@ -105,7 +105,7 @@ describe('LessonViewerComponent — lectura lineal tipo libro sin "Capa 1 / Capa
 
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/curso/git/0');
+    await router.navigateByUrl('/curso/linux/0');
     fixture.detectChanges();
     await new Promise(resolve => setTimeout(resolve, 120));
     fixture.detectChanges();

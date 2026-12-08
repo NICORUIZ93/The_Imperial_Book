@@ -247,7 +247,7 @@ Proyecto final Docker completo
 **Trampa común:** Dejar contraseñas reales en el repositorio al subir tu proyecto de portafolio.
 
 **Si algo falla:**
-- **Siguientes cursos recomendados:** Continúa con [Kubernetes](/curso/kubernetes/0), [CI/CD](/curso/cicd/0) o [Observabilidad](/curso/observabilidad/0).
+- **Siguientes cursos recomendados:** Continúa con [Kubernetes](/curso/kubernetes/0), CI/CD o Observabilidad.
 
 #### Ejercicio verificable 3
 ¿Qué tres controles de seguridad en `compose.master.yaml` demuestran madurez profesional en Docker?

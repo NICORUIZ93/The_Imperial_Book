@@ -138,7 +138,7 @@ Plataforma aurora-k8s verificada: ...
 > **Trampa común:** Saltarse el PRR por prisa de lanzamiento: los incidentes posteriores siempre cuestan 10x más tiempo.
 
 **Si algo falla:**
-- **Siguientes cursos recomendados:** [Infraestructura como Código (IaC)](/curso/iac/0), [Observabilidad](/curso/observabilidad/0) y [CI/CD](/curso/cicd/0).
+- **Siguientes cursos recomendados:** Infraestructura como Código (IaC), Observabilidad y CI/CD.
 
 #### Ejercicio verificable 2
 ¿Qué 3 recursos juntos garantizan alta disponibilidad y escalado de `aurora-api` durante picos de tráfico y upgrades de nodos?

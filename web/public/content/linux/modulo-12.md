@@ -144,7 +144,7 @@ Cierras el curso con un proyecto operativo real, probado y 100 % reproducible.
 > **Trampa común:** Dejar secretos reales (`datos/secreto.env`) si subes este proyecto a un repositorio público: exclúyelo siempre en `.gitignore`.
 
 **Si algo falla:**
-- **Siguientes cursos recomendados:** [Docker](/curso/docker/0), [Kubernetes](/curso/kubernetes/0) y [Seguridad](/curso/seguridad/0).
+- **Siguientes cursos recomendados:** [Docker](/curso/docker/0), [Kubernetes](/curso/kubernetes/0) y Seguridad.
 
 #### Ejercicio verificable 2
 ¿Qué elementos clave debe incluir un Runbook operativo profesional de Linux?

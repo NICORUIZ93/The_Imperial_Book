@@ -61,17 +61,17 @@ test('temario: solo publica temas con lección real, sin candidatos ni rutas pri
   await expect(page.locator('.stack-row')).toHaveCount(Object.keys(topicIndex).length);
   await expect(page.locator('body')).not.toContainText('candidato');
 
-  await page.goto('/temario/foundations');
-  await expect(page.getByRole('heading', { name: 'Fundamentos de Ingeniería de Software' })).toBeVisible();
+  await page.goto('/temario/java');
+  await expect(page.getByRole('heading', { name: 'Java: fundamentos y temas avanzados' })).toBeVisible();
   const rows = page.locator('.topic-list .topic-row');
   await expect(rows.first()).toBeVisible();
   await expect(page.getByRole('link', { name: /Abrir lección/ })).toHaveCount(await rows.count());
   await expect(page.locator('body')).not.toContainText('/Volumes/');
   await page.getByRole('link', { name: /Abrir lección/ }).first().click();
   // El visor espera un índice 1-based: `tema-N` daba NaN y no enfocaba el tema (specs/025 C1).
-  await expect(page).toHaveURL(/\/curso\/foundations\/0\/tema\/1$/);
-  await expect(page.locator('.topic-card').first()).toContainText('Computador, sistema operativo, programa y proceso');
-  await expect(page.locator('.topic-focus-banner')).toContainText('Computador, sistema operativo, programa y proceso');
+  await expect(page).toHaveURL(/\/curso\/java\/0\/tema\/1$/);
+  await expect(page.locator('.topic-card').first()).toContainText(topicIndex['java']['0'][0].title);
+  await expect(page.locator('.topic-focus-banner')).toContainText(topicIndex['java']['0'][0].title);
 });
 
 test('temario de una ruta sin lecciones no existe: no hay stacks propuestos (specs/006 I1)', async ({ page }) => {
@@ -79,64 +79,14 @@ test('temario de una ruta sin lecciones no existe: no hay stacks propuestos (spe
   await expect(page.getByRole('heading', { name: 'No se pudo abrir esta ruta' })).toBeVisible();
 });
 
-test('Fundamentos módulo 1: muestra los estados inválidos y bytes UTF-8 en la lección', async ({ page }) => {
-  await page.goto('/curso/foundations/1');
-
-  const topics = page.locator('.topic-card');
-  await expect(topics).toHaveCount(topicCount('foundations', 1));
-  await expect(topics.nth(0)).toContainText("envío 1: estado no admitido 'perdido'");
-  // Lectura lineal: todos los temas se muestran abiertos, sin acordeones que abrir.
-  await expect(topics.nth(4)).toHaveClass(/expanded/);
-  await expect(topics.nth(4)).toContainText('4 bytes');
-});
-
-test('Fundamentos módulo 2: renderiza algoritmos, estructuras y grafos en la lección', async ({ page }) => {
-  await page.goto('/curso/foundations/2');
-
-  const topic = page.locator('.topic-card').first();
-  await expect(page.locator('.topic-card')).toHaveCount(topicCount('foundations', 2));
-  await expect(topic).toContainText('Elegir estructuras según las operaciones');
-});
-
-test('Fundamentos módulo 3: muestra HTTP, sitio accesible y servidor local seguro', async ({ page }) => {
-  await page.goto('/curso/foundations/3');
-
-  const topics = page.locator('.topic-card');
-  await expect(topics).toHaveCount(topicCount('foundations', 3));
-  await expect(topics.nth(0)).toContainText('127.0.0.1');
-  await expect(topics.nth(0)).toContainText('HTTP/1.1 200 OK');
-
-  await expect(topics.nth(3)).toContainText('accesibilidad');
-  await expect(topics.nth(4)).toContainText('Proyecto integrador');
-});
-
-test('Fundamentos módulo 4: muestra cada tema del capítulo con su título', async ({ page }) => {
-  await page.goto('/curso/foundations/4');
-
-  const topics = page.locator('.topic-card');
-  await expect(topics).toHaveCount(topicCount('foundations', 4));
-  await expect(topics.nth(2)).toContainText(topicIndex['foundations']['4'][2].title);
-});
-
-test('Fundamentos módulo 5: depuración con evidencia y regresiones reproducibles', async ({ page }) => {
-  await page.goto('/curso/foundations/5');
-
-  const topics = page.locator('.topic-card');
-  await expect(topics).toHaveCount(topicCount('foundations', 5));
-  await expect(topics.nth(0)).toContainText('Depurar con evidencia');
-  await expect(topics.nth(0)).toContainText('AssertionError');
-  await expect(page.locator('.lesson-error[role="alert"]')).toHaveCount(0);
-});
-
-test('Node módulo 0: renderiza configuración explícita y eventos no durables', async ({ page }) => {
-  await page.goto('/curso/node/0');
-
-  const topics = page.locator('.topic-card');
-  await expect(topics).toHaveCount(topicCount('node', 0));
-  for (const index of [2, 3]) {
-    await expect(topics.nth(index).locator('.visual-diagram pre.mermaid svg')).toHaveCount(mermaidEnTema('node', 0, index));
+test('Java módulos 0–2: cada capítulo muestra todos sus temas sin errores', async ({ page }) => {
+  for (const modulo of [0, 1, 2]) {
+    await page.goto(`/curso/java/${modulo}`);
+    const topics = page.locator('.topic-card');
+    await expect(topics).toHaveCount(topicCount('java', modulo));
+    await expect(topics.first()).toContainText(topicIndex['java'][String(modulo)][0].title);
+    await expect(page.locator('.lesson-error[role="alert"]')).toHaveCount(0);
   }
-  await expect(page.locator('.lesson-error[role="alert"]')).toHaveCount(0);
 });
 
 test('Flutter módulo 0: renderiza sus diagramas y temas sin errores', async ({ page }) => {
@@ -152,7 +102,7 @@ test('Flutter módulo 0: renderiza sus diagramas y temas sin errores', async ({ 
 });
 
 test('ruta: presenta los niveles como orientación, no como certificación', async ({ page }) => {
-  await page.goto('/curso/javascript/overview');
+  await page.goto('/curso/java/overview');
 
   await expect(page.locator('.overview-page h1')).toContainText('fundamentos y temas avanzados');
   await expect(page.locator('.module-section')).toContainText('De cero a máster, un paso a la vez');
@@ -161,7 +111,7 @@ test('ruta: presenta los niveles como orientación, no como certificación', asy
   ).toHaveCount(1);
   await expect(page.locator('.overview-page')).not.toContainText('Experto');
 
-  await page.goto('/curso/javascript/13');
+  await page.goto('/curso/java/7');
   const eyebrow = page.locator('.lesson-eyebrow');
   await expect(eyebrow).toContainText('4 · Diagnóstico y decisión profesional');
   await expect(eyebrow).not.toContainText('Experto');
@@ -215,21 +165,14 @@ test('figuras anatómicas: no generan geometría SVG inválida', async ({ page }
 
 test('diagramas: renderiza Mermaid en capítulos con etiquetas complejas', async ({ page }) => {
   const chapters = [
-    { track: 'android', module: 17 },
     { track: 'cloud', module: 1 },
     { track: 'cloud', module: 2 },
     { track: 'cloud', module: 4 },
     { track: 'kubernetes', module: 1 },
-    { track: 'iac', module: 0 },
     { track: 'linux', module: 1 },
-    { track: 'arquitectura', module: 3 },
-    { track: 'arquitectura', module: 4 },
-    { track: 'mensajeria', module: 0 },
     { track: 'flutter', module: 5 },
-    { track: 'foundations', module: 8 },
     { track: 'ios', module: 12 },
     { track: 'ios', module: 14 },
-    { track: 'react', module: 6 },
     { track: 'spring-boot', module: 3 },
   ];
 
@@ -400,10 +343,9 @@ test('accesibilidad móvil: Escape cierra el índice y devuelve el foco', async 
 });
 
 test('lector: muestra recuadros editoriales y presentación de Floci', async ({ page }) => {
-  await page.goto('/curso/foundations/1');
-  const firstTopic = page.locator('.topic-card').first();
+  await page.goto('/curso/ios/0');
   // «**Error común.** …» se ve como recuadro aunque el Markdown no lo escriba con «>».
-  await expect(firstTopic.locator('.callout-error').first()).toBeVisible();
+  await expect(page.locator('.topic-card .callout-error').first()).toBeVisible();
 
   await page.goto('/curso/cloud/0');
   await expect(page.locator('.floci-overview')).toBeVisible();
@@ -411,15 +353,13 @@ test('lector: muestra recuadros editoriales y presentación de Floci', async ({ 
 });
 
 test('estructura: cada Tema se muestra como una tarjeta separada, no anidado en otro', async ({ page }) => {
-  // foundations/4 tuvo un bloque ``` desbalanceado que atrapaba los temas 2-4
-  // dentro del tema 1. Este caso fija que sus siete temas (incluidos SQL avanzado,
-  // PL/pgSQL y Excel) se ven como
-  // topic-card independientes y que ninguna anida a otra.
-  await page.goto('/curso/foundations/4');
-  await expect(page.locator('.topic-card')).toHaveCount(topicCount('foundations', 4));
+  // Un bloque ``` desbalanceado llegó a atrapar varios temas dentro del primero.
+  // Este caso fija que los temas se ven como topic-card independientes.
+  await page.goto('/curso/java/1');
+  await expect(page.locator('.topic-card')).toHaveCount(topicCount('java', 1));
   await expect(page.locator('.topic-card .topic-card')).toHaveCount(0);
   // Lectura lineal tipo libro: todos los temas abiertos.
-  await expect(page.locator('.topic-card.expanded')).toHaveCount(topicCount('foundations', 4));
+  await expect(page.locator('.topic-card.expanded')).toHaveCount(topicCount('java', 1));
   await expect(page.locator('.lesson-error')).toHaveCount(0);
 });
 
@@ -471,15 +411,15 @@ test('inicio desde cero: mapa Archify y lectura responsive sin errores', async (
 
 test('biblioteca: filtra por área y encuentra temas reales sin perder accesos', async ({ page }) => {
   await page.locator('.category-tabs').getByRole('button', { name: /^Aplicaciones móviles\b/ }).click();
-  await expect(page.locator('.card')).toHaveCount(5);
+  await expect(page.locator('.card')).toHaveCount(2);
   const query = page.getByRole('searchbox', { name: 'Filtrar cursos y temas' });
   await query.fill('no-existe-este-curso');
   await expect(page.locator('.no-results')).toBeVisible();
   await page.getByRole('button', { name: 'Mostrar todos los cursos', exact: true }).click();
   await expect(page.locator('.card')).toHaveCount(Object.keys(topicIndex).length);
-  await query.fill('Tiempo determinista');
+  await query.fill('Anatomía de memoria JVM');
   await expect(page.locator('.card')).toHaveCount(1);
-  await expect(page.locator('.card')).toContainText('Kotlin MP');
+  await expect(page.locator('.card')).toContainText('Java');
   await page.locator('.card-topics summary').click();
   await expect(page.locator('.card-topics')).toContainText('Antes de empezar');
   await expect(page.locator('.card-topics')).toContainText('Resultado');
@@ -525,7 +465,7 @@ test('lector: marca un tema como leído y lo conserva al recargar', async ({ pag
 });
 
 test('lector: el código largo se ajusta dentro del bloque', async ({ page }) => {
-  await page.goto('/curso/foundations/1');
+  await page.goto('/curso/java/0');
   const example = page.locator('.lesson-markdown .code-example').first();
   await example.waitFor();
   const toggle = example.locator('[data-wrap-code]');

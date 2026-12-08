@@ -50,13 +50,13 @@ describe('App', () => {
     const text = harness.routeNativeElement?.textContent ?? '';
     expect(text).toContain('The Imperial Book');
     expect(text).toContain('Academia técnica en español');
-    expect(TRACKS.length).toBeGreaterThanOrEqual(29);
-    expect(harness.routeNativeElement?.querySelectorAll('.card').length).toBeGreaterThanOrEqual(29);
+    expect(TRACKS.length).toBeGreaterThanOrEqual(20);
+    expect(harness.routeNativeElement?.querySelectorAll('.card').length).toBeGreaterThanOrEqual(20);
     expect(harness.routeNativeElement?.querySelectorAll('.card-icon img').length).toBeGreaterThanOrEqual(12);
-    expect(text).toContain('Fundamentos de Ingeniería de Software');
+    expect(text).toContain('Java: fundamentos y temas avanzados');
     expect(text).toContain('Cloud Local — AWS, Azure y GCP');
     expect(text).toContain('Microservicios con Spring Boot');
-    expect(text).toContain('Microservicios con Node.js');
+    expect(text).toContain('Circuitos Eléctricos I (DC)');
     expect(text).toContain('Cursos en orden para un objetivo');
   });
 
@@ -105,7 +105,7 @@ Construye y verifica el ejemplo.
 
     try {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/curso/foundations/0');
+      await harness.navigateByUrl('/curso/java/0');
       await harness.fixture.whenStable();
       harness.detectChanges();
       await harness.fixture.whenStable();
@@ -182,8 +182,8 @@ Construye y verifica el ejemplo.
       .mockImplementation((_track, module) => module === 0 ? oldLesson : Promise.resolve('<p>Contenido vigente</p>'));
     try {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/curso/foundations/0');
-      await harness.navigateByUrl('/curso/foundations/1');
+      await harness.navigateByUrl('/curso/java/0');
+      await harness.navigateByUrl('/curso/java/1');
       await harness.fixture.whenStable();
       if (outcome === 'success') resolveOld('<p>Contenido anterior</p>');
       else rejectOld(new Error('Error anterior'));
@@ -221,7 +221,7 @@ Contenido dos.
 **Respuesta esperada:** 4`;
 
   const navigationTopics = JSON.stringify({
-    foundations: {
+    java: {
       '0': [
         { title: 'Primero', fragment: 'tema-1-primero' },
         { title: 'Segundo', fragment: 'tema-2-segundo' },
@@ -252,7 +252,7 @@ Contenido dos.
   async function openNavigationLesson(): Promise<RouterTestingHarness> {
     mockNavigationLesson();
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/curso/foundations/0');
+    await harness.navigateByUrl('/curso/java/0');
     await settle(harness);
     return harness;
   }
@@ -279,9 +279,9 @@ Contenido dos.
     nextChapter!.click();
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(router.url).toBe('/curso/foundations/1');
+    expect(router.url).toBe('/curso/java/1');
 
-    await harness.navigateByUrl('/curso/foundations/0');
+    await harness.navigateByUrl('/curso/java/0');
     await settle(harness);
     const restoredPage = harness.fixture.nativeElement as HTMLElement;
     expect(restoredPage.querySelector('.topic-complete')?.getAttribute('aria-pressed')).toBe('true');
@@ -297,18 +297,18 @@ Contenido dos.
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'j' }));
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(router.url).toBe('/curso/foundations/1');
+    expect(router.url).toBe('/curso/java/1');
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k' }));
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(router.url).toBe('/curso/foundations/0');
+    expect(router.url).toBe('/curso/java/0');
 
     const input = document.createElement('input');
     document.body.appendChild(input);
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', bubbles: true }));
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', metaKey: true }));
-    expect(router.url).toBe('/curso/foundations/0');
+    expect(router.url).toBe('/curso/java/0');
     input.remove();
   });
 
@@ -322,7 +322,7 @@ Contenido dos.
 
     page.querySelector<HTMLAnchorElement>('[data-practice-link]')!.click();
     await harness.fixture.whenStable();
-    expect(router.url).toBe('/curso/foundations/0#practica-del-capitulo');
+    expect(router.url).toBe('/curso/java/0#practica-del-capitulo');
   });
 
   it('navega por SPA en enlaces internos Markdown, abre externos en pestaña nueva y no expulsa en anclas locales', async () => {

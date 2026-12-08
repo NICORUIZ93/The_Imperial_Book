@@ -1,56 +1,27 @@
 import { CourseModule, Track, createModule } from './course-module.model';
-import { JAVASCRIPT_MODULES } from './tracks/javascript.track';
-import { NODE_MODULES } from './tracks/node.track';
 import { ANGULAR_MODULES } from './tracks/angular.track';
-import { REACT_MODULES } from './tracks/react.track';
 import { JAVA_MODULES } from './tracks/java.track';
 import { SPRING_BOOT_MODULES } from './tracks/spring-boot.track';
-import { KOTLIN_MULTIPLATFORM_MODULES } from './tracks/kotlin-multiplatform.track';
-import { ANDROID_MODULES } from './tracks/android.track';
 import { IOS_MODULES } from './tracks/ios.track';
 import { FLUTTER_MODULES } from './tracks/flutter.track';
-import { FOUNDATIONS_MODULES } from './tracks/foundations.track';
 import { CONTROL_1_MODULES } from './tracks/control-1.track';
 import { CIRCUITOS_I_MODULES } from './tracks/circuitos-i.track';
 import { CIRCUITOS_II_MODULES } from './tracks/circuitos-ii.track';
 import { ELECTRONICA_I_MODULES } from './tracks/electronica-i.track';
 import { CONTROL_2_MODULES } from './tracks/control-2.track';
-import { ELECTRONICA_ANALOGICA_MODULES } from './tracks/electronica-analogica.track';
 import { ELECTRONICA_POTENCIA_MODULES } from './tracks/electronica-potencia.track';
-import { MAQUINAS_ELECTRICAS_MODULES } from './tracks/maquinas-electricas.track';
-import { ACCIONAMIENTOS_ELECTRICOS_MODULES } from './tracks/accionamientos-electricos.track';
-import { INSTRUMENTACION_INDUSTRIAL_MODULES } from './tracks/instrumentacion-industrial.track';
-import { AUTOMATIZACION_INDUSTRIAL_MODULES } from './tracks/automatizacion-industrial.track';
-import { REDES_INDUSTRIALES_MODULES } from './tracks/redes-industriales.track';
-import { SCADA_HMI_MODULES } from './tracks/scada-hmi.track';
 import { CALCULO_MODULES } from './tracks/calculo.track';
 import { MATEMATICAS_BASE_MODULES } from './tracks/matematicas-base.track';
 import { SENALES_SISTEMAS_MODULES } from './tracks/senales-sistemas.track';
-import { GIT_MODULES } from './tracks/git.track';
 import { LINUX_MODULES } from './tracks/linux.track';
 import { SQL_MODULES } from './tracks/sql.track';
-import { ARQUITECTURA_MODULES } from './tracks/arquitectura.track';
-import { SEGURIDAD_MODULES } from './tracks/seguridad.track';
 import { CIBERSEGURIDAD_MODULES } from './tracks/ciberseguridad.track';
-import { TYPESCRIPT_MODULES } from './tracks/typescript.track';
-import { KOTLIN_MODULES } from './tracks/kotlin.track';
 import { DOCKER_MODULES } from './tracks/docker.track';
 import { KUBERNETES_MODULES } from './tracks/kubernetes.track';
-import { CICD_MODULES } from './tracks/cicd.track';
-import { IAC_MODULES } from './tracks/iac.track';
-import { OBSERVABILIDAD_MODULES } from './tracks/observabilidad.track';
-import { MENSAJERIA_MODULES } from './tracks/mensajeria.track';
 import { SPRING_MICROSERVICES_MODULES } from './tracks/spring-microservices.track';
-import { NODE_MICROSERVICES_MODULES } from './tracks/node-microservices.track';
 import { CLOUD_MODULES } from './tracks/cloud.track';
 import { ALGEBRA_LINEAL_MODULES } from './tracks/algebra-lineal.track';
-import { PYTHON_MODULES } from './tracks/python.track';
 import { FISICA_EM_MODULES } from './tracks/fisica-em.track';
-import { METODOS_NUMERICOS_MODULES } from './tracks/metodos-numericos.track';
-import { REDES_MODULES } from './tracks/redes.track';
-import { ESTRUCTURAS_DATOS_MODULES } from './tracks/estructuras-datos.track';
-import { ANALISIS_DATOS_MODULES } from './tracks/analisis-datos.track';
-import { DISENO_DIGITAL_MODULES } from './tracks/diseno-digital.track';
 
 export type { CourseModule, Track };
 export { createModule };
@@ -142,39 +113,22 @@ export const GCP_GROUPS: AltCloudGroup[] = [
 export const TRACKS: Track[] = [
   // Orden académico limpio por etapas (01 Bases → 07 Ingeniería)
   // 01 · Bases
-  { id: 'foundations', name: 'Fundamentos de Ingeniería de Software', shortName: 'Fundamentos', tagline: 'Punto de entrada: computador, terminal, programación y bases web desde cero.', color: '#b45309', icon: 'book-open', modules: FOUNDATIONS_MODULES },
-  { id: 'python', name: 'Python Práctico para Ingeniería, Datos y Seguridad', shortName: 'Python', tagline: 'Sintaxis limpia, estructuras de datos, automatización CLI, archivos, HTTP y testing con pytest.', color: '#2563eb', icon: 'terminal', modules: PYTHON_MODULES },
-  { id: 'git', name: 'Git y control de versiones', shortName: 'Git', tagline: 'Historial, ramas, colaboración y recuperación de errores con Git.', color: '#c2410c', icon: 'git-branch', modules: GIT_MODULES },
   { id: 'linux', name: 'Linux y terminal', shortName: 'Linux', tagline: 'Shell, procesos, permisos, scripts y un servidor propio endurecido.', color: '#44403c', icon: 'terminal', modules: LINUX_MODULES },
   { id: 'sql', name: 'Bases de datos y SQL', shortName: 'SQL', tagline: 'Modelado, consultas, índices, transacciones y persistencia con PostgreSQL.', color: '#0e7490', icon: 'database', modules: SQL_MODULES },
   // 02 · Lenguajes
   { id: 'java', name: 'Java: fundamentos y temas avanzados', shortName: 'Java', tagline: 'POO, colecciones, concurrencia y JVM moderna hasta Java 25 LTS.', color: '#92400e', icon: 'coffee', modules: JAVA_MODULES },
-  { id: 'javascript', name: 'JavaScript: fundamentos y temas avanzados', shortName: 'JavaScript', tagline: 'El lenguaje base de la web: sintaxis, maquetación, DOM, APIs y asincronía.', color: '#a16207', icon: 'braces', modules: JAVASCRIPT_MODULES },
-  { id: 'typescript', name: 'TypeScript', shortName: 'TypeScript', tagline: 'Tipos estáticos para JavaScript: contratos, genéricos y configuración del compilador.', color: '#1d4ed8', icon: 'braces', modules: TYPESCRIPT_MODULES },
-  { id: 'kotlin', name: 'Kotlin', shortName: 'Kotlin', tagline: 'El lenguaje de Android y KMP: null safety, funciones, colecciones y coroutines.', color: '#7c3aed', icon: 'layers', modules: KOTLIN_MODULES },
   // 03 · Aplicaciones (Backend, Web y Móvil)
   { id: 'spring-boot', name: 'Spring Boot', shortName: 'Spring Boot', tagline: 'APIs, datos, seguridad, mensajería y arquitectura limpia con Spring Boot 4.', color: '#4d7c0f', icon: 'leaf', modules: SPRING_BOOT_MODULES },
-  { id: 'node', name: 'Node.js: fundamentos de backend', shortName: 'Node.js', tagline: 'Backend en JavaScript: APIs, bases de datos y operación de servicios.', color: '#4d7c0f', icon: 'server', modules: NODE_MODULES },
   { id: 'angular', name: 'Angular — última versión y migraciones', shortName: 'Angular', tagline: 'Componentes standalone, maquetación moderna, signals y arquitectura sin NgModules.', color: '#be123c', icon: 'shield', modules: ANGULAR_MODULES },
-  { id: 'react', name: 'React: fundamentos y aplicaciones', shortName: 'React', tagline: 'Hooks, maquetación accesible, estado, datos y frameworks full-stack con React.', color: '#1d6a6a', icon: 'atom', modules: REACT_MODULES },
-  { id: 'android', name: 'Android con Jetpack Compose', shortName: 'Android', tagline: 'Apps Android nativas modernas con Compose y Kotlin.', color: '#15803d', icon: 'smartphone', modules: ANDROID_MODULES },
   { id: 'ios', name: 'iOS con SwiftUI', shortName: 'iOS', tagline: 'Apps iOS nativas con Swift, SwiftUI y concurrencia moderna.', color: '#334155', icon: 'apple', modules: IOS_MODULES },
   { id: 'flutter', name: 'Flutter', shortName: 'Flutter', tagline: 'Una base de código para Android, iOS y web con Dart.', color: '#1e40af', icon: 'wind', modules: FLUTTER_MODULES },
-  { id: 'kotlin-multiplatform', name: 'Kotlin Multiplatform', shortName: 'Kotlin MP', tagline: 'Lógica compartida entre Android e iOS con Kotlin.', color: '#7c3aed', icon: 'layers', modules: KOTLIN_MULTIPLATFORM_MODULES },
   // 04 · Arquitectura y Microservicios
-  { id: 'arquitectura', name: 'Arquitectura y diseño de sistemas', shortName: 'Arquitectura', tagline: 'Límites, DDD, consistencia, resiliencia y diseño de sistemas distribuidos.', color: '#6d28d9', icon: 'network', modules: ARQUITECTURA_MODULES },
-  { id: 'mensajeria', name: 'Mensajería y eventos', shortName: 'Mensajería', tagline: 'Eventos de dominio, colas, Kafka, outbox, idempotencia y sagas.', color: '#be185d', icon: 'messages', modules: MENSAJERIA_MODULES },
   { id: 'spring-microservices', name: 'Microservicios con Spring Boot — de cero a profesional', shortName: 'Microservicios Spring', tagline: 'De tu primer servicio Spring Boot a Outbox, Sagas, Gateway, Resilience4j y Kubernetes.', color: '#15803d', icon: 'leaf', modules: SPRING_MICROSERVICES_MODULES },
-  { id: 'node-microservices', name: 'Microservicios con Node.js — de cero a profesional', shortName: 'Microservicios Node', tagline: 'De tu primer servidor Node HTTP a Redis, gRPC, Outbox, BFF, Event Loop y Kubernetes.', color: '#3c873a', icon: 'server', modules: NODE_MICROSERVICES_MODULES },
   // 05 · Infraestructura y Cloud
   { id: 'docker', name: 'Docker y contenedores', shortName: 'Docker', tagline: 'Imágenes, BuildKit, redes, volúmenes, Compose y seguridad de contenedores.', color: '#0369a1', icon: 'container', modules: DOCKER_MODULES },
   { id: 'kubernetes', name: 'Kubernetes', shortName: 'Kubernetes', tagline: 'Pods, servicios, estrategias de despliegue, Helm, Ingress y operación del clúster.', color: '#1e3a8a', icon: 'ship', modules: KUBERNETES_MODULES },
-  { id: 'cicd', name: 'CI/CD y entrega continua', shortName: 'CI/CD', tagline: 'Pipelines, estrategias de despliegue, rollback y automatización de pruebas.', color: '#15803d', icon: 'workflow', modules: CICD_MODULES },
-  { id: 'iac', name: 'Infraestructura como código', shortName: 'IaC', tagline: 'Terraform y OpenTofu: infraestructura versionada, revisable y reproducible.', color: '#7e22ce', icon: 'file-code', modules: IAC_MODULES },
-  { id: 'observabilidad', name: 'Observabilidad y SRE', shortName: 'Observabilidad', tagline: 'Métricas, logs, trazas, SLO e incidentes con Prometheus, Grafana y OpenTelemetry.', color: '#b45309', icon: 'gauge', modules: OBSERVABILIDAD_MODULES },
   { id: 'cloud', name: 'Cloud Local — AWS, Azure y GCP', shortName: 'Cloud', tagline: 'Servicios cloud reales en local con Floci, sin pagar ni crear cuentas, más laboratorios DevOps.', color: '#3f6212', icon: 'cloud-cog', modules: CLOUD_MODULES },
   // 06 · Seguridad y Ciberseguridad
-  { id: 'seguridad', name: 'Seguridad de aplicaciones (AppSec)', shortName: 'AppSec', tagline: 'Modelado de amenazas, OWASP, identidad, secretos y DevSecOps para desarrolladores.', color: '#b91c1c', icon: 'shield-check', modules: SEGURIDAD_MODULES },
   { id: 'ciberseguridad', name: 'Ciberseguridad — Red Team y Blue Team desde cero', shortName: 'Ciberseguridad', tagline: 'Redes, laboratorio aislado, pentesting ético, Nmap, logs SOC, SIEM, MITRE ATT&CK, hardening y forense.', color: '#0f766e', icon: 'shield', modules: CIBERSEGURIDAD_MODULES },
   // 07 · Ingeniería: De cero a Ogata
   { id: 'matematicas-base', name: 'Matemáticas Base para Ingeniería', shortName: 'Matemáticas Base', tagline: 'De signos y fracciones a complejos, exponenciales, fasores, identidades y cónicas, aplicados a circuitos y control.', color: '#0284c7', icon: 'activity', modules: MATEMATICAS_BASE_MODULES },
@@ -183,23 +137,11 @@ export const TRACKS: Track[] = [
   { id: 'senales-sistemas', name: 'Señales, Sistemas y Automatización', shortName: 'Señales y PLC', tagline: 'Sistemas LTI, Laplace, Fourier, muestreo, Transformada Z, modelado físico, GRAFCET, PLC y SCADA/DCS.', color: '#4f46e5', icon: 'workflow', modules: SENALES_SISTEMAS_MODULES },
   { id: 'control-1', name: 'Control 1 — Sistemas de control desde cero', shortName: 'Control 1', tagline: 'Laplace, funciones de transferencia, respuesta temporal, estabilidad, PID y diseño, con cada fórmula demostrada.', color: '#1d4ed8', icon: 'activity', modules: CONTROL_1_MODULES },
   { id: 'fisica-em', name: 'Física: Electricidad y Magnetismo para Circuitos', shortName: 'Física E&M', tagline: 'Siguiendo a Serway & Jewett: campo eléctrico, Gauss, potencial, capacitancia, circuitos CD, magnetismo, inducción, corriente alterna y ondas.', color: '#0f766e', icon: 'gauge', modules: FISICA_EM_MODULES },
-  { id: 'metodos-numericos', name: 'Métodos Numéricos y Simulación para Ingeniería', shortName: 'Métodos Numéricos', tagline: 'Error de redondeo, bisección, Newton-Raphson, integración numérica (Simpson) y EDOs (Euler y RK4).', color: '#2563eb', icon: 'activity', modules: METODOS_NUMERICOS_MODULES },
-  { id: 'redes', name: 'Redes de Computadores y Protocolos desde Cero', shortName: 'Redes', tagline: 'TCP/IP, subredes, DNS, HTTP/HTTPS, TLS, puertos, firewalls y diagnóstico con herramientas reales.', color: '#0e7490', icon: 'network', modules: REDES_MODULES },
-  { id: 'estructuras-datos', name: 'Estructuras de Datos y Algoritmos', shortName: 'Estructuras y Algoritmos', tagline: 'Notación Big-O, arreglos dinámicos, pilas, colas, tablas hash, árboles binarios, grafos y algoritmos clásicos.', color: '#92400e', icon: 'layers', modules: ESTRUCTURAS_DATOS_MODULES },
-  { id: 'analisis-datos', name: 'Análisis de Datos Práctico con Python', shortName: 'Análisis de Datos', tagline: 'Tablas (DataFrames), limpieza de datos sucios, agregaciones, series temporales y visualización clara.', color: '#0284c7', icon: 'gauge', modules: ANALISIS_DATOS_MODULES },
-  { id: 'diseno-digital', name: 'Diseño Digital y Álgebra de Boole desde Cero', shortName: 'Diseño Digital', tagline: 'Binario/hexadecimal, puertas lógicas, Álgebra de Boole, Mapas de Karnaugh, combinacional, flip-flops y FSM.', color: '#4f46e5', icon: 'workflow', modules: DISENO_DIGITAL_MODULES },
   { id: 'circuitos-i', name: 'Circuitos Eléctricos I (DC)', shortName: 'Circuitos I', tagline: 'Siguiendo a Alexander y Sadiku: magnitudes, Ohm y Kirchhoff, divisores, nodos y mallas, superposición, Thévenin/Norton y máxima potencia, con prácticas que se califican solas.', color: '#0f766e', icon: 'gauge', modules: CIRCUITOS_I_MODULES },
   { id: 'circuitos-ii', name: 'Circuitos Eléctricos II (AC y Potencia)', shortName: 'Circuitos II', tagline: 'Senoides, fasores, impedancias AC, potencia P/Q/S, trifásica, resonancia y filtros pasivos.', color: '#0284c7', icon: 'gauge', modules: CIRCUITOS_II_MODULES },
   { id: 'electronica-i', name: 'Electrónica I: Transitorios, Op-Amps y Semiconductores', shortName: 'Electrónica I', tagline: 'Op-Amp ideal, capacitores, inductores, RC/RL/RLC, diodos, BJT y MOSFET.', color: '#0f766e', icon: 'gauge', modules: ELECTRONICA_I_MODULES },
   { id: 'control-2', name: 'Control 2 — Control Digital y Moderno', shortName: 'Control 2', tagline: 'Muestreo ZOH, plano z, Jury, PID digital, espacio de estados, LQR y Filtro de Kalman.', color: '#4338ca', icon: 'activity', modules: CONTROL_2_MODULES },
-  { id: 'electronica-analogica', name: 'Electrónica Analógica Avanzada', shortName: 'Electrónica Analógica', tagline: 'Op-amps reales (GBWP, slew rate, offset), respuesta en frecuencia de BJT/MOSFET, realimentación, osciladores y reguladores lineales.', color: '#0f766e', icon: 'gauge', modules: ELECTRONICA_ANALOGICA_MODULES },
   { id: 'electronica-potencia', name: 'Electrónica de Potencia y Conversión', shortName: 'Potencia', tagline: 'Interruptores de potencia (MOSFET/IGBT/SiC), rectificadores, convertidores DC-DC (Buck, Boost, Buck-Boost), PWM e inversores.', color: '#b45309', icon: 'gauge', modules: ELECTRONICA_POTENCIA_MODULES },
-  { id: 'maquinas-electricas', name: 'Máquinas Eléctricas y Transformadores', shortName: 'Máquinas Eléc.', tagline: 'Circuitos magnéticos, transformadores monofásicos/trifásicos, máquinas DC, motor de inducción y máquina síncrona.', color: '#0e7490', icon: 'gauge', modules: MAQUINAS_ELECTRICAS_MODULES },
-  { id: 'accionamientos-electricos', name: 'Accionamientos Eléctricos (VFD, Servo y Stepper)', shortName: 'Accionamientos', tagline: 'Dinámica de carga mecánica, control escalar V/f en VFD, control vectorial FOC, motores paso a paso y servomotores.', color: '#1d4ed8', icon: 'gauge', modules: ACCIONAMIENTOS_ELECTRICOS_MODULES },
-  { id: 'instrumentacion-industrial', name: 'Instrumentación Industrial y Lazos 4-20 mA', shortName: 'Instrumentación Ind.', tagline: 'Transmisores de presión/nivel/flujo/temperatura (RTD/Termopares), lazos 4-20 mA, HART, calibración y P&ID.', color: '#0f766e', icon: 'gauge', modules: INSTRUMENTACION_INDUSTRIAL_MODULES },
-  { id: 'automatizacion-industrial', name: 'Automatización Industrial con PLC (IEC 61131-3)', shortName: 'PLC y Autom.', tagline: 'Arquitectura de PLC, ciclo de scan, Ladder (LD), Texto Estructurado (ST), GRAFCET, contadores, analógicas y PID en PLC.', color: '#2563eb', icon: 'gauge', modules: AUTOMATIZACION_INDUSTRIAL_MODULES },
-  { id: 'redes-industriales', name: 'Redes Industriales y Buses de Campo', shortName: 'Redes Ind.', tagline: 'Capa física RS-485, Modbus RTU/TCP, Profinet, EtherCAT, CAN/CANopen y OPC-UA para interoperabilidad.', color: '#0e7490', icon: 'gauge', modules: REDES_INDUSTRIALES_MODULES },
-  { id: 'scada-hmi', name: 'SCADA, HMI e Historiadores de Planta', shortName: 'SCADA / HMI', tagline: 'Diseño ergonómico de pantallas HMI (ISA-101), gestión de alarmas (ISA-18.2), historiadores, OEE y conexión con MES.', color: '#6d28d9', icon: 'gauge', modules: SCADA_HMI_MODULES },
 ];
 
 export const findTrack = (trackId: string): Track | undefined => TRACKS.find(t => t.id === trackId);

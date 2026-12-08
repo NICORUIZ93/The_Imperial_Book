@@ -1,7 +1,7 @@
 # Módulo 0: Orientación y Puerta de Entrada
 
 > **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Qué NO cubre (Fuente Única de Verdad):** No cubre máquinas rotativas ([Máquinas Eléctricas](/curso/maquinas-electricas/0)) ni control vectorial FOC ([Accionamientos Eléctricos](/curso/accionamientos-electricos/0)).
+> - **Qué NO cubre (Fuente Única de Verdad):** No cubre máquinas rotativas (Máquinas Eléctricas) ni control vectorial FOC (Accionamientos Eléctricos).
 
 **Objetivo:** Ubicar la arquitectura completa de la electrónica de potencia y verificar mediante 10 problemas numéricos que dominas las bases de circuitos AC/DC, inductores, capacitores y semiconductores antes de diseñar convertidores reales.
 
@@ -173,7 +173,7 @@ Un diodo rectificador de silicio con tensión umbral \(V_{F0} = 0{,}8\ \text{V}\
   3. Potencia media considerando el ciclo útil \(D = 0{,}5\):
      $$P_D = D \cdot P_{\text{inst}} = 0{,}5 \times 13{,}2 = 6{,}60\ \text{W}$$
 - **Comprobación física:** También equivale a \(V_{F0} \cdot I_{\text{avg}} + r_d \cdot I_{\text{rms}}^2 = 0{,}8(6) + 0{,}025(12\sqrt{0{,}5})^2 = 4{,}8 + 1{,}8 = 6{,}60\ \text{W}\).
-- **Ruta de retorno:** Si fallaste el modelo lineal por tramos del diodo, repasa [Electrónica Analógica](/curso/electronica-analogica/0).
+- **Ruta de retorno:** Si fallaste el modelo lineal por tramos del diodo, repasa Electrónica Analógica.
 
 </details>
 
@@ -192,7 +192,7 @@ Un MOSFET de potencia tiene \(R_{DS(\text{on})} = 18\ \text{m}\Omega\) (a \(T_J 
   3. Pérdida de conducción:
      $$P_{\text{cond}} = I_{D,\text{rms}}^2 \cdot R_{DS(\text{on})} = D \cdot I_D^2 \cdot R_{DS(\text{on})} = 0{,}40 \times 15^2 \times 0{,}018 = 1{,}62\ \text{W}$$
 - **Comprobación física:** \(V_{DS(\text{on})} = 0{,}27\ \text{V}\) es mucho menor que \(V_{GS} - V_{th}\) (típicamente \(10 - 3 = 7\ \text{V}\)), confirmando que el MOSFET permanece en zona óhmica y no entra en saturación lineal.
-- **Ruta de retorno:** Si confundiste las regiones del MOSFET, repasa [Electrónica Analógica](/curso/electronica-analogica/0).
+- **Ruta de retorno:** Si confundiste las regiones del MOSFET, repasa Electrónica Analógica.
 
 </details>
 
@@ -238,4 +238,4 @@ Un filtro pasa-bajos LC de salida en un convertidor Buck tiene \(L = 47\ \mu\tex
 
 - **8–10 aciertos:** Dominas las bases de circuitos y semiconductores. Avanza al [Módulo 1: Semiconductores de potencia](/curso/electronica-potencia/1).
 - **5–7 aciertos:** Repasa las preguntas falladas con las rutas de retorno indicadas antes de iniciar el Módulo 1.
-- **0–4 aciertos:** Refuerza primero [Circuitos II](/curso/circuitos-ii/0) y [Electrónica Analógica](/curso/electronica-analogica/0).
+- **0–4 aciertos:** Refuerza primero [Circuitos II](/curso/circuitos-ii/0) y Electrónica Analógica.

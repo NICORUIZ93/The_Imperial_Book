@@ -17,10 +17,10 @@ describe('academy learning sequence', () => {
   });
 
   it('keeps frameworks and distributed systems in explicit stages', () => {
-    expect(stageForTrack('angular')?.id).toBe('applications');
-    expect(stageForTrack('spring-microservices')?.id).toBe('systems');
-    expect(stageForTrack('node-microservices')?.id).toBe('systems');
-    expect(stageForTrack('kubernetes')?.id).toBe('platform');
+    expect(stageForTrack('angular')?.id).toBe('apps');
+    expect(stageForTrack('spring-microservices')?.id).toBe('backend');
+    expect(stageForTrack('kubernetes')?.id).toBe('backend');
+    expect(stageForTrack('control-1')?.id).toBe('engineering-ctrl');
     expect(stageForTrack('devops')).toBeUndefined();
   });
 
