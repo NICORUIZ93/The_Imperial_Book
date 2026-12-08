@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1074,
+  "currentTopics": 1257,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1074,
+  "provisionalTopics": 1257,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -66,12 +66,12 @@
    "id": "angular",
    "asset": "content/curriculum-stacks/angular.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 89,
+   "currentTopicCount": 272,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 89,
-   "moduleCount": 21,
+   "topicCount": 272,
+   "moduleCount": 35,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -104,103 +104,187 @@
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 4
+     "topicCount": 8
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 5
+     "topicCount": 8
     },
     {
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 6
+     "topicCount": 11
     },
     {
      "id": "7",
      "kind": "current",
      "title": null,
-     "topicCount": 5
+     "topicCount": 7
     },
     {
      "id": "8",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 8
     },
     {
      "id": "9",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 8
     },
     {
      "id": "10",
      "kind": "current",
      "title": null,
-     "topicCount": 2
+     "topicCount": 8
     },
     {
      "id": "11",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 7
     },
     {
      "id": "12",
      "kind": "current",
      "title": null,
-     "topicCount": 4
+     "topicCount": 9
     },
     {
      "id": "13",
      "kind": "current",
      "title": null,
-     "topicCount": 4
+     "topicCount": 6
     },
     {
      "id": "14",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 8
     },
     {
      "id": "15",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 7
     },
     {
      "id": "16",
      "kind": "current",
      "title": null,
-     "topicCount": 4
+     "topicCount": 7
     },
     {
      "id": "17",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 8
     },
     {
      "id": "18",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 9
     },
     {
      "id": "19",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 9
     },
     {
      "id": "20",
      "kind": "current",
      "title": null,
-     "topicCount": 5
+     "topicCount": 8
+    },
+    {
+     "id": "21",
+     "kind": "current",
+     "title": null,
+     "topicCount": 9
+    },
+    {
+     "id": "22",
+     "kind": "current",
+     "title": null,
+     "topicCount": 9
+    },
+    {
+     "id": "23",
+     "kind": "current",
+     "title": null,
+     "topicCount": 6
+    },
+    {
+     "id": "24",
+     "kind": "current",
+     "title": null,
+     "topicCount": 7
+    },
+    {
+     "id": "25",
+     "kind": "current",
+     "title": null,
+     "topicCount": 8
+    },
+    {
+     "id": "26",
+     "kind": "current",
+     "title": null,
+     "topicCount": 9
+    },
+    {
+     "id": "27",
+     "kind": "current",
+     "title": null,
+     "topicCount": 7
+    },
+    {
+     "id": "28",
+     "kind": "current",
+     "title": null,
+     "topicCount": 7
+    },
+    {
+     "id": "29",
+     "kind": "current",
+     "title": null,
+     "topicCount": 8
+    },
+    {
+     "id": "30",
+     "kind": "current",
+     "title": null,
+     "topicCount": 8
+    },
+    {
+     "id": "31",
+     "kind": "current",
+     "title": null,
+     "topicCount": 8
+    },
+    {
+     "id": "32",
+     "kind": "current",
+     "title": null,
+     "topicCount": 7
+    },
+    {
+     "id": "33",
+     "kind": "current",
+     "title": null,
+     "topicCount": 8
+    },
+    {
+     "id": "34",
+     "kind": "current",
+     "title": null,
+     "topicCount": 9
     }
    ]
   },

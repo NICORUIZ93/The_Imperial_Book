@@ -140,3 +140,85 @@
 .cv-code ::ng-deep .tok-number { color: #f7a76c; }
 .cv-code ::ng-deep .tok-fn { color: #82aaff; }
 .cv-code ::ng-deep .tok-comment { color: #6b7a90; font-style: italic; }
+// Clases para las vistas previas de los capítulos 4 a 7 de Angular (anim-cap04.ts … anim-cap07.ts).
+// Van al final de src/app/animations/codigo-vivo/codigo-vivo.scss. Llevan ::ng-deep como las
+// demás clases de ese archivo: la página de ejemplo se pinta con [innerHTML] y el sanitizador
+// de Angular quita los atributos style, así que cada valor de CSS que se ve es una clase.
+// Las que terminan en un número o en un valor de CSS (cv-pad-16, cv-jc-center, cv-c-blue…)
+// existen para que el estudiante escriba el valor en el código y la caja cambie.
+
+$cv-pan: tan;
+$cv-crema: cornsilk;
+$cv-colores: ("red": red, "green": green, "blue": blue, "brown": brown, "purple": purple, "orange": orange, "gray": gray, "black": black);
+
+.cv-page ::ng-deep {
+  // Colores de texto (cap. 4: styles, encapsulación) y color de marca (cap. 5: variables CSS).
+  @each $nombre, $color in $cv-colores {
+    .cv-c-#{$nombre} { color: $color; }
+    .cv-marca-#{$nombre} { --cv-marca: #{$color}; }
+  }
+  .cv-h2 { margin: 0 0 6px; font: 700 20px/1.2 var(--font-sans, system-ui, sans-serif); color: inherit; }
+
+  // Tarjeta de producto (cap. 4: :host y :host(.destacado)).
+  .cv-tarjeta { display: block; margin-bottom: 12px; padding: 12px; border: 2px solid $cv-pan; border-radius: 8px; }
+  .cv-destacado { background: $cv-crema; }
+
+  // Modelo de caja (cap. 5). El ancho es el del contenido (box-sizing: content-box).
+  .cv-caja { box-sizing: content-box; width: 200px; background: $cv-crema; border: 0 solid $cv-pan; }
+  @for $i from 0 through 48 {
+    .cv-pad-#{$i} { padding: #{$i}px; }
+    .cv-mar-#{$i} { margin: #{$i}px; }
+  }
+  @for $i from 0 through 12 {
+    .cv-borde-#{$i} { border-width: #{$i}px; }
+  }
+
+  // Flexbox y Grid (cap. 5). cv-contenedor muestra el borde del contenedor con una línea punteada.
+  .cv-contenedor { outline: 1px dashed #9aa3b2; outline-offset: 2px; }
+  .cv-prod { padding: 8px; border: 2px solid $cv-pan; font-size: 15px; }
+  .cv-flex { display: flex; }
+  .cv-grid { display: grid; outline: 1px dashed #9aa3b2; outline-offset: 2px; }
+  @for $i from 0 through 40 {
+    .cv-gap-#{$i} { gap: #{$i}px; }
+  }
+  @each $v in row, column, row-reverse, column-reverse {
+    .cv-fd-#{$v} { flex-direction: $v; }
+  }
+  @each $v in flex-start, flex-end, center, space-between, space-around, space-evenly, start, end {
+    .cv-jc-#{$v} { justify-content: $v; }
+  }
+  @each $v in flex-start, flex-end, center, stretch, start, end, baseline {
+    .cv-ai-#{$v} { align-items: $v; }
+  }
+  .cv-alto-120 { height: 120px; }
+  @for $i from 1 through 6 {
+    .cv-cols-#{$i} { grid-template-columns: repeat($i, 1fr); }
+  }
+  .cv-cols-2-1 { grid-template-columns: 2fr 1fr; }
+
+  // Unidades (cap. 5).
+  .cv-aviso { background: $cv-crema; }
+  .cv-w200 { width: 200px; }
+  @for $i from 0 through 100 {
+    .cv-w-#{$i} { width: #{$i}%; }
+  }
+
+  // Media queries (cap. 5): un celular de mentira, angosto, para la misma página.
+  .cv-celular { max-width: 190px; margin: 0 auto; padding: 14px 8px; border: 3px solid #141a23; border-radius: 18px; }
+  .cv-celular .cv-prod { padding: 6px 4px; font-size: 13px; overflow-wrap: anywhere; }
+
+  // Variables CSS (cap. 5).
+  .cv-tarjeta-var { display: block; padding: 12px; border: 2px solid var(--cv-marca, saddlebrown); }
+  .cv-tarjeta-var .cv-h2 { color: var(--cv-marca, saddlebrown); }
+
+  // :host sin display: block (cap. 5): un elemento inline con hijos de bloque, como el real.
+  .cv-inline { display: inline; width: 200px; padding: 8px; border: 2px solid $cv-pan; }
+  .cv-bloque { display: block; width: 200px; padding: 8px; border: 2px solid $cv-pan; }
+
+  // Tabla (cap. 6: attribute binding con colspan).
+  .cv-tabla { border-collapse: collapse; margin: 0 0 8px; }
+  .cv-tabla td { padding: 6px 10px; border: 1px solid #c9cfd8; text-align: center; }
+
+  // Filas alternas (cap. 7: $even y $odd).
+  .cv-par { background: whitesmoke; }
+}

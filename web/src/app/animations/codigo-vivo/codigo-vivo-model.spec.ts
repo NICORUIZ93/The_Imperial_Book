@@ -15,13 +15,44 @@ import * as CAP11 from './angular-cap11';
 import * as CAP12 from './angular-cap12';
 import * as CAP13 from './angular-cap13';
 import * as CAP14 from './angular-cap14';
+import * as CAPa34 from './angular-a34';
+import * as CAPa33 from './angular-a33';
+import * as CAPa32 from './angular-a32';
+import * as CAPa31 from './angular-a31';
+import * as CAPa30 from './angular-a30';
+import * as CAPa29 from './angular-a29';
+import * as CAPa28 from './angular-a28';
+import * as CAPa27 from './angular-a27';
+import * as CAPa26 from './angular-a26';
+import * as CAPa25 from './angular-a25';
+import * as CAPa24 from './angular-a24';
+import * as CAPa23 from './angular-a23';
+import * as CAPa22 from './angular-a22';
+import * as CAPa21 from './angular-a21';
+import * as CAPa20 from './angular-a20';
+import * as CAPa19 from './angular-a19';
+import * as CAPa18 from './angular-a18';
+import * as CAPa17 from './angular-a17';
+import * as CAPa16 from './angular-a16';
+import * as CAPa15 from './angular-a15';
+import * as CAPa14 from './angular-a14';
+import * as CAPa13 from './angular-a13';
+import * as CAPa12 from './angular-a12';
+import * as CAPa11 from './angular-a11';
+import * as CAPa10 from './angular-a10';
+import * as CAPa09 from './angular-a09';
+import * as CAPa08 from './angular-a08';
+import * as CAPa07 from './angular-a07';
+import * as CAPa06 from './angular-a06';
+import * as CAPa05 from './angular-a05';
+import * as CAPa04 from './angular-a04';
 import * as CAPfundamentos from './angular-fundamentos';
 import * as CAPts from './angular-ts';
 import * as CAPjs from './angular-js';
 import { NG_COMPONER, NG_INTERPOLACION } from './angular-ejemplos';
 import { LiveCodeConfig } from './codigo-vivo-model';
 
-const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2), ...Object.values(CAP3), ...Object.values(CAP4), ...Object.values(CAP5), ...Object.values(CAP6), ...Object.values(CAP7), ...Object.values(CAP8), ...Object.values(CAP9), ...Object.values(CAP10), ...Object.values(CAP11), ...Object.values(CAP12), ...Object.values(CAP13), ...Object.values(CAP14), ...Object.values(CAPjs), ...Object.values(CAPts), ...Object.values(CAPfundamentos)] as LiveCodeConfig[];
+const ALL = [...Object.values(CAP0), ...Object.values(CAP1), ...Object.values(CAP2), ...Object.values(CAP3), ...Object.values(CAP4), ...Object.values(CAP5), ...Object.values(CAP6), ...Object.values(CAP7), ...Object.values(CAP8), ...Object.values(CAP9), ...Object.values(CAP10), ...Object.values(CAP11), ...Object.values(CAP12), ...Object.values(CAP13), ...Object.values(CAP14), ...Object.values(CAPjs), ...Object.values(CAPts), ...Object.values(CAPfundamentos), ...Object.values(CAPa04), ...Object.values(CAPa05), ...Object.values(CAPa06), ...Object.values(CAPa07), ...Object.values(CAPa08), ...Object.values(CAPa09), ...Object.values(CAPa10), ...Object.values(CAPa11), ...Object.values(CAPa12), ...Object.values(CAPa13), ...Object.values(CAPa14), ...Object.values(CAPa15), ...Object.values(CAPa16), ...Object.values(CAPa17), ...Object.values(CAPa18), ...Object.values(CAPa19), ...Object.values(CAPa20), ...Object.values(CAPa21), ...Object.values(CAPa22), ...Object.values(CAPa23), ...Object.values(CAPa24), ...Object.values(CAPa25), ...Object.values(CAPa26), ...Object.values(CAPa27), ...Object.values(CAPa28), ...Object.values(CAPa29), ...Object.values(CAPa30), ...Object.values(CAPa31), ...Object.values(CAPa32), ...Object.values(CAPa33), ...Object.values(CAPa34)] as LiveCodeConfig[];
 
 describe('código vivo: modelo', () => {
   it('resalta solo las líneas nuevas respecto al paso anterior', () => {

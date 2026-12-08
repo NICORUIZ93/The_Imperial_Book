@@ -649,6 +649,12 @@ export const RENUMBERING_STEPS: RenumberingStep[] = [
     version: 9,
     tracks: { angular: { 0: 4, 1: 5, 2: 6, 3: 7, 4: 8, 5: 9, 6: 10, 7: 11, 8: 12, 9: 13, 10: 14, 11: 15, 12: 16, 13: 17, 14: 18, 15: 19, 16: 20 } },
   },
+  {
+    // Angular con el temario obligatorio completo (35 capítulos): cada capítulo anterior pasa al
+    // capítulo nuevo que cubre su tema.
+    version: 10,
+    tracks: { angular: { 5: 10, 9: 21, 10: 15, 11: 18, 12: 16, 13: 12, 14: 15, 15: 22, 16: 9, 17: 25, 18: 25, 19: 33, 20: 34 } },
+  },
 ];
 
 export const RENUMBERING_VERSION_KEY = 'imperial-book-renumbering-version';

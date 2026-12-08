@@ -324,48 +324,92 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Qué es un componente",
+     "title": "@Component",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-que-es-un-componente"
+      "fragment": "tema-1-component"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Mostrar un dato con {{ }}",
+     "title": "template y templateUrl",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-mostrar-un-dato-con"
+      "fragment": "tema-2-template-y-templateurl"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un componente dentro de otro",
+     "title": "styles y styleUrl",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-un-componente-dentro-de-otro"
+      "fragment": "tema-3-styles-y-styleurl"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Leer un error",
+     "title": "selector",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 4,
-      "fragment": "tema-4-leer-un-error"
+      "fragment": "tema-4-selector"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "imports",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 5,
+      "fragment": "tema-5-imports"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Encapsulación de estilos (ViewEncapsulation)",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 6,
+      "fragment": "tema-6-encapsulacion-de-estilos-viewencapsulation"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": ":host",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 7,
+      "fragment": "tema-7-host"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -376,48 +420,81 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Un botón que cambia un dato",
+     "title": "Modelo de caja (box model)",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-un-boton-que-cambia-un-dato"
+      "fragment": "tema-1-modelo-de-caja-box-model"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`set`",
+     "title": "Flexbox: display: flex y flex-direction",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-set"
+      "fragment": "tema-2-flexbox-display-flex-y-flex-direction"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`computed`",
+     "title": "Flexbox: justify-content y align-items",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-computed"
+      "fragment": "tema-3-flexbox-justify-content-y-align-items"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "La tecla Enter",
+     "title": "CSS Grid",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 4,
-      "fragment": "tema-4-la-tecla-enter"
+      "fragment": "tema-4-css-grid"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Unidades: px, %, rem y vw",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 5,
+      "fragment": "tema-5-unidades-px-rem-y-vw"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Media queries (diseño responsive)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 6,
+      "fragment": "tema-6-media-queries-diseno-responsive"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Variables CSS (custom properties)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 7,
+      "fragment": "tema-7-variables-css-custom-properties"
      },
      "sources": [],
      "courseSources": []
@@ -427,8 +504,8 @@
      "status": "actual",
      "current": {
       "module": "5",
-      "order": 5,
-      "fragment": "tema-5-el-error-mas-comun"
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -439,59 +516,114 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 11,
    "topics": [
     {
-     "title": "Enlazar una propiedad",
+     "title": "Interpolación",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-enlazar-una-propiedad"
+      "fragment": "tema-1-interpolacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Una clase",
+     "title": "Event binding",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-una-clase"
+      "fragment": "tema-2-event-binding"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un estilo",
+     "title": "Property binding",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-un-estilo"
+      "fragment": "tema-3-property-binding"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Una condición",
+     "title": "Attribute binding",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 4,
-      "fragment": "tema-4-una-condicion"
+      "fragment": "tema-4-attribute-binding"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Dar formato con pipes",
+     "title": "Class binding",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 5,
-      "fragment": "tema-5-dar-formato-con-pipes"
+      "fragment": "tema-5-class-binding"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Style binding",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 6,
+      "fragment": "tema-6-style-binding"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Two-way binding con signals",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 7,
+      "fragment": "tema-7-two-way-binding-con-signals"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Variables de plantilla (#ref)",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 8,
+      "fragment": "tema-8-variables-de-plantilla-ref"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pipes",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 9,
+      "fragment": "tema-9-pipes"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@let",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 10,
+      "fragment": "tema-10-let"
      },
      "sources": [],
      "courseSources": []
@@ -501,8 +633,8 @@
      "status": "actual",
      "current": {
       "module": "6",
-      "order": 6,
-      "fragment": "tema-6-el-error-mas-comun"
+      "order": 11,
+      "fragment": "tema-11-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -513,48 +645,70 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Mostrar u ocultar con @if",
+     "title": "@if y @else",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-mostrar-u-ocultar-con-if"
+      "fragment": "tema-1-if-y-else"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Repetir",
+     "title": "@else if",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-repetir"
+      "fragment": "tema-2-else-if"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Elegir entre varios",
+     "title": "@for con track",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-elegir-entre-varios"
+      "fragment": "tema-3-for-con-track"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Guardar un valor en el HTML con @let",
+     "title": "$index, $first, $last, $even, $odd y $count",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 4,
-      "fragment": "tema-4-guardar-un-valor-en-el-html-con-let"
+      "fragment": "tema-4-index-first-last-even-odd-y-count"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@empty",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 5,
+      "fragment": "tema-5-empty"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@switch, @case y @default",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 6,
+      "fragment": "tema-6-switch-case-y-default"
      },
      "sources": [],
      "courseSources": []
@@ -564,8 +718,8 @@
      "status": "actual",
      "current": {
       "module": "7",
-      "order": 5,
-      "fragment": "tema-5-el-error-mas-comun"
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -576,37 +730,92 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Inputs y outputs",
+     "title": "input()",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-inputs-y-outputs"
+      "fragment": "tema-1-input"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un dato que va y vuelve con model()",
+     "title": "input.required()",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-un-dato-que-va-y-vuelve-con-model"
+      "fragment": "tema-2-input-required"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error de olvidar un input obligatorio",
+     "title": "output()",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-el-error-de-olvidar-un-input-obligatorio"
+      "fragment": "tema-3-output"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "model() y two-way binding",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 4,
+      "fragment": "tema-4-model-y-two-way-binding"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Proyección de contenido con ng-content",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 5,
+      "fragment": "tema-5-proyeccion-de-contenido-con-ng-content"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "ng-content con select",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 6,
+      "fragment": "tema-6-ng-content-con-select"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "viewChild()",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 7,
+      "fragment": "tema-7-viewchild"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: olvidar un input obligatorio",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-olvidar-un-input-obligatorio"
      },
      "sources": [],
      "courseSources": []
@@ -617,37 +826,92 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Un formulario",
+     "title": "ngOnInit",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-un-formulario"
+      "fragment": "tema-1-ngoninit"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un campo obligatorio",
+     "title": "ngOnDestroy",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-un-campo-obligatorio"
+      "fragment": "tema-2-ngondestroy"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "No dejar enviar",
+     "title": "DestroyRef",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-no-dejar-enviar"
+      "fragment": "tema-3-destroyref"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "afterNextRender y afterEveryRender",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 4,
+      "fragment": "tema-4-afternextrender-y-aftereveryrender"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@defer",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 5,
+      "fragment": "tema-5-defer"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Disparadores de @defer",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 6,
+      "fragment": "tema-6-disparadores-de-defer"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@placeholder, @loading y @error",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 7,
+      "fragment": "tema-7-placeholder-loading-y-error"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: @defer sin @placeholder",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-defer-sin-placeholder"
      },
      "sources": [],
      "courseSources": []
@@ -658,26 +922,92 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Un servicio compartido",
+     "title": "signal()",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-un-servicio-compartido"
+      "fragment": "tema-1-signal"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "Leer un signal con ()",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-el-error-mas-comun"
+      "fragment": "tema-2-leer-un-signal-con"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "set()",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 3,
+      "fragment": "tema-3-set"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "update()",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 4,
+      "fragment": "tema-4-update"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "computed()",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 5,
+      "fragment": "tema-5-computed"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "effect()",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 6,
+      "fragment": "tema-6-effect"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cuándo no usar effect()",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 7,
+      "fragment": "tema-7-cuando-no-usar-effect"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: olvidar los paréntesis o mutar un arreglo",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-olvidar-los-parentesis-o-mutar-un-arreglo"
      },
      "sources": [],
      "courseSources": []
@@ -688,37 +1018,81 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Páginas con rutas",
+     "title": "linkedSignal()",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-paginas-con-rutas"
+      "fragment": "tema-1-linkedsignal"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un dato en la dirección",
+     "title": "untracked()",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-un-dato-en-la-direccion"
+      "fragment": "tema-2-untracked"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "afterRenderEffect()",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-el-error-mas-comun"
+      "fragment": "tema-3-afterrendereffect"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "resource()",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 4,
+      "fragment": "tema-4-resource"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Estados de resource(): value(), isLoading(), error(), status() y reload()",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 5,
+      "fragment": "tema-5-estados-de-resource-value-isloading-error-status-y-reload"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "asReadonly()",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 6,
+      "fragment": "tema-6-asreadonly"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: leer value() con el resource en error",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-leer-value-con-el-resource-en-error"
      },
      "sources": [],
      "courseSources": []
@@ -729,48 +1103,103 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 9,
    "topics": [
     {
-     "title": "Pedir datos con httpResource",
+     "title": "Observable y subscribe()",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-pedir-datos-con-httpresource"
+      "fragment": "tema-1-observable-y-subscribe"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cargando y error",
+     "title": "Operadores: pipe(), map() y filter()",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-cargando-y-error"
+      "fragment": "tema-2-operadores-pipe-map-y-filter"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pedir según un dato",
+     "title": "debounceTime() y distinctUntilChanged()",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-pedir-segun-un-dato"
+      "fragment": "tema-3-debouncetime-y-distinctuntilchanged"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "switchMap()",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 4,
-      "fragment": "tema-4-el-error-mas-comun"
+      "fragment": "tema-4-switchmap"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "toSignal()",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 5,
+      "fragment": "tema-5-tosignal"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "toObservable()",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 6,
+      "fragment": "tema-6-toobservable"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "takeUntilDestroyed()",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 7,
+      "fragment": "tema-7-takeuntildestroyed"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "RxJS para flujos, signals para estado",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 8,
+      "fragment": "tema-8-rxjs-para-flujos-signals-para-estado"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: toSignal() sin initialValue",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 9,
+      "fragment": "tema-9-el-error-mas-comun-tosignal-sin-initialvalue"
      },
      "sources": [],
      "courseSources": []
@@ -781,48 +1210,70 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Observables y toSignal",
+     "title": "Detección de cambios (change detection)",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-observables-y-tosignal"
+      "fragment": "tema-1-deteccion-de-cambios-change-detection"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Transformar cada valor",
+     "title": "ChangeDetectionStrategy.OnPush",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-transformar-cada-valor"
+      "fragment": "tema-2-changedetectionstrategy-onpush"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Esperar antes de buscar",
+     "title": "ChangeDetectionStrategy.Eager",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-esperar-antes-de-buscar"
+      "fragment": "tema-3-changedetectionstrategy-eager"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "Zoneless: provideZonelessChangeDetection()",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 4,
-      "fragment": "tema-4-el-error-mas-comun"
+      "fragment": "tema-4-zoneless-providezonelesschangedetection"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Por qué zone.js ya no hace falta",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 5,
+      "fragment": "tema-5-por-que-zone-js-ya-no-hace-falta"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: la página no se actualiza",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 6,
+      "fragment": "tema-6-el-error-mas-comun-la-pagina-no-se-actualiza"
      },
      "sources": [],
      "courseSources": []
@@ -833,37 +1284,92 @@
    "id": "14",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "El estado en un servicio",
+     "title": "Inyección de dependencias (DI)",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-el-estado-en-un-servicio"
+      "fragment": "tema-1-inyeccion-de-dependencias-di"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Guardar en el navegador",
+     "title": "inject()",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-guardar-en-el-navegador"
+      "fragment": "tema-2-inject"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "Proveedores: useClass",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 3,
-      "fragment": "tema-3-el-error-mas-comun"
+      "fragment": "tema-3-proveedores-useclass"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "InjectionToken y useValue",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 4,
+      "fragment": "tema-4-injectiontoken-y-usevalue"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "useFactory",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 5,
+      "fragment": "tema-5-usefactory"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Jerarquía de inyectores",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 6,
+      "fragment": "tema-6-jerarquia-de-inyectores"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Inyección por constructor",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 7,
+      "fragment": "tema-7-inyeccion-por-constructor"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: NG0203",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-ng0203"
      },
      "sources": [],
      "courseSources": []
@@ -874,37 +1380,81 @@
    "id": "15",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Una prueba",
+     "title": "@Service() y ng generate service",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 1,
-      "fragment": "tema-1-una-prueba"
+      "fragment": "tema-1-service-y-ng-generate-service"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Probar un componente",
+     "title": "@Injectable({ providedIn: 'root' })",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 2,
-      "fragment": "tema-2-probar-un-componente"
+      "fragment": "tema-2-injectable-providedin-root"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "Estado privado con asReadonly()",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 3,
-      "fragment": "tema-3-el-error-mas-comun"
+      "fragment": "tema-3-estado-privado-con-asreadonly"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "computed() en el servicio",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 4,
+      "fragment": "tema-4-computed-en-el-servicio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Métodos que cambian el estado",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 5,
+      "fragment": "tema-5-metodos-que-cambian-el-estado"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Guardar en localStorage con effect()",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 6,
+      "fragment": "tema-6-guardar-en-localstorage-con-effect"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: cambiar el estado desde afuera",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-cambiar-el-estado-desde-afuera"
      },
      "sources": [],
      "courseSources": []
@@ -915,48 +1465,81 @@
    "id": "16",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Cargar después con @defer",
+     "title": "provideHttpClient y withFetch()",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 1,
-      "fragment": "tema-1-cargar-despues-con-defer"
+      "fragment": "tema-1-providehttpclient-y-withfetch"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Páginas que se cargan al visitarlas",
+     "title": "GET con HttpClient y toSignal",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 2,
-      "fragment": "tema-2-paginas-que-se-cargan-al-visitarlas"
+      "fragment": "tema-2-get-con-httpclient-y-tosignal"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error que no avisa",
+     "title": "POST, PUT y DELETE",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 3,
-      "fragment": "tema-3-el-error-que-no-avisa"
+      "fragment": "tema-3-post-put-y-delete"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "SSR: la página armada desde el servidor",
+     "title": "httpResource()",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 4,
-      "fragment": "tema-4-ssr-la-pagina-armada-desde-el-servidor"
+      "fragment": "tema-4-httpresource"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "httpResource que depende de un signal",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 5,
+      "fragment": "tema-5-httpresource-que-depende-de-un-signal"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Manejo de errores: HttpErrorResponse",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 6,
+      "fragment": "tema-6-manejo-de-errores-httperrorresponse"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: una dirección mal escrita",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-una-direccion-mal-escrita"
      },
      "sources": [],
      "courseSources": []
@@ -967,37 +1550,92 @@
    "id": "17",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Construir con ng build",
+     "title": "Qué es un interceptor",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 1,
-      "fragment": "tema-1-construir-con-ng-build"
+      "fragment": "tema-1-que-es-un-interceptor"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Seguridad",
+     "title": "ng g interceptor",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 2,
-      "fragment": "tema-2-seguridad"
+      "fragment": "tema-2-ng-g-interceptor"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común al publicar",
+     "title": "HttpInterceptorFn y withInterceptors",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 3,
-      "fragment": "tema-3-el-error-mas-comun-al-publicar"
+      "fragment": "tema-3-httpinterceptorfn-y-withinterceptors"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Interceptor de autenticación: el encabezado Authorization",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 4,
+      "fragment": "tema-4-interceptor-de-autenticacion-el-encabezado-authorization"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Interceptor de registro (logging)",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 5,
+      "fragment": "tema-5-interceptor-de-registro-logging"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Errores centralizados: catchError y el status 401",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 6,
+      "fragment": "tema-6-errores-centralizados-catcherror-y-el-status-401"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El orden de los interceptores",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 7,
+      "fragment": "tema-7-el-orden-de-los-interceptores"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: cambiar la petición sin clone",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-cambiar-la-peticion-sin-clone"
      },
      "sources": [],
      "courseSources": []
@@ -1008,37 +1646,103 @@
    "id": "18",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 9,
    "topics": [
     {
-     "title": "Qué versión tienes",
+     "title": "provideRouter y Routes",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 1,
-      "fragment": "tema-1-que-version-tienes"
+      "fragment": "tema-1-providerouter-y-routes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Actualizar con ng update",
+     "title": "RouterOutlet",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 2,
-      "fragment": "tema-2-actualizar-con-ng-update"
+      "fragment": "tema-2-routeroutlet"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "routerLink y routerLinkActive",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 3,
-      "fragment": "tema-3-el-error-mas-comun"
+      "fragment": "tema-3-routerlink-y-routerlinkactive"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Parámetros de ruta: :id con withComponentInputBinding",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 4,
+      "fragment": "tema-4-parametros-de-ruta-id-con-withcomponentinputbinding"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Parámetros de query (?q=pan)",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 5,
+      "fragment": "tema-5-parametros-de-query-q-pan"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Navegar desde código: Router.navigate y navigateByUrl",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 6,
+      "fragment": "tema-6-navegar-desde-codigo-router-navigate-y-navigatebyurl"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Rutas hijas (children)",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 7,
+      "fragment": "tema-7-rutas-hijas-children"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Redirecciones: redirectTo y pathMatch: 'full'",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 8,
+      "fragment": "tema-8-redirecciones-redirectto-y-pathmatch-full"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: una ruta que no existe ('**' y NG04002)",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 9,
+      "fragment": "tema-9-el-error-mas-comun-una-ruta-que-no-existe-y-ng04002"
      },
      "sources": [],
      "courseSources": []
@@ -1049,37 +1753,103 @@
    "id": "19",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 9,
    "topics": [
     {
-     "title": "Qué es y qué no es",
+     "title": "loadComponent",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 1,
-      "fragment": "tema-1-que-es-y-que-no-es"
+      "fragment": "tema-1-loadcomponent"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu primera aplicación",
+     "title": "loadChildren con un archivo de rutas",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 2,
-      "fragment": "tema-2-tu-primera-aplicacion"
+      "fragment": "tema-2-loadchildren-con-un-archivo-de-rutas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "Los Lazy chunks en ng build",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 3,
-      "fragment": "tema-3-el-error-mas-comun"
+      "fragment": "tema-3-los-lazy-chunks-en-ng-build"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Guards funcionales: CanActivateFn",
+     "status": "actual",
+     "current": {
+      "module": "19",
+      "order": 4,
+      "fragment": "tema-4-guards-funcionales-canactivatefn"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "CanDeactivateFn",
+     "status": "actual",
+     "current": {
+      "module": "19",
+      "order": 5,
+      "fragment": "tema-5-candeactivatefn"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "CanMatchFn",
+     "status": "actual",
+     "current": {
+      "module": "19",
+      "order": 6,
+      "fragment": "tema-6-canmatchfn"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Resolvers: ResolveFn",
+     "status": "actual",
+     "current": {
+      "module": "19",
+      "order": 7,
+      "fragment": "tema-7-resolvers-resolvefn"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "ng g guard y ng g resolver",
+     "status": "actual",
+     "current": {
+      "module": "19",
+      "order": 8,
+      "fragment": "tema-8-ng-g-guard-y-ng-g-resolver"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: importar arriba la página perezosa",
+     "status": "actual",
+     "current": {
+      "module": "19",
+      "order": 9,
+      "fragment": "tema-9-el-error-mas-comun-importar-arriba-la-pagina-perezosa"
      },
      "sources": [],
      "courseSources": []
@@ -1090,59 +1860,1414 @@
    "id": "20",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Las páginas y el menú",
+     "title": "ReactiveFormsModule y FormControl",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 1,
-      "fragment": "tema-1-las-paginas-y-el-menu"
+      "fragment": "tema-1-reactiveformsmodule-y-formcontrol"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El catálogo",
+     "title": "FormGroup",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 2,
-      "fragment": "tema-2-el-catalogo"
+      "fragment": "tema-2-formgroup"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El carrito",
+     "title": "FormBuilder y NonNullableFormBuilder",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 3,
-      "fragment": "tema-3-el-carrito"
+      "fragment": "tema-3-formbuilder-y-nonnullableformbuilder"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El pedido",
+     "title": "Validators",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 4,
-      "fragment": "tema-4-el-pedido"
+      "fragment": "tema-4-validators"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Probar y publicar",
+     "title": "Mostrar errores: touched, invalid y hasError",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 5,
-      "fragment": "tema-5-probar-y-publicar"
+      "fragment": "tema-5-mostrar-errores-touched-invalid-y-haserror"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "FormArray",
+     "status": "actual",
+     "current": {
+      "module": "20",
+      "order": 6,
+      "fragment": "tema-6-formarray"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Validadores propios tipados: ValidatorFn",
+     "status": "actual",
+     "current": {
+      "module": "20",
+      "order": 7,
+      "fragment": "tema-7-validadores-propios-tipados-validatorfn"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: olvidar ReactiveFormsModule",
+     "status": "actual",
+     "current": {
+      "module": "20",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-olvidar-reactiveformsmodule"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "21",
+   "kind": "current",
+   "title": null,
+   "topicCount": 9,
+   "topics": [
+    {
+     "title": "form()",
+     "status": "actual",
+     "current": {
+      "module": "21",
+      "order": 1,
+      "fragment": "tema-1-form"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "[formField] y FormField",
+     "status": "actual",
+     "current": {
+      "module": "21",
+      "order": 2,
+      "fragment": "tema-2-formfield-y-formfield"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Reglas: required, email, min, minLength y pattern",
+     "status": "actual",
+     "current": {
+      "module": "21",
+      "order": 3,
+      "fragment": "tema-3-reglas-required-email-min-minlength-y-pattern"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "schema()",
+     "status": "actual",
+     "current": {
+      "module": "21",
+      "order": 4,
+      "fragment": "tema-4-schema"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "validate()",
+     "status": "actual",
+     "current": {
+      "module": "21",
+      "order": 5,
+      "fragment": "tema-5-validate"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "validateAsync()",
+     "status": "actual",
+     "current": {
+      "module": "21",
+      "order": 6,
+      "fragment": "tema-6-validateasync"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El estado del formulario como signal",
+     "status": "actual",
+     "current": {
+      "module": "21",
+      "order": 7,
+      "fragment": "tema-7-el-estado-del-formulario-como-signal"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Enviar y limpiar",
+     "status": "actual",
+     "current": {
+      "module": "21",
+      "order": 8,
+      "fragment": "tema-8-enviar-y-limpiar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: olvidar FormField",
+     "status": "actual",
+     "current": {
+      "module": "21",
+      "order": 9,
+      "fragment": "tema-9-el-error-mas-comun-olvidar-formfield"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "22",
+   "kind": "current",
+   "title": null,
+   "topicCount": 9,
+   "topics": [
+    {
+     "title": "Vitest, el runner por defecto",
+     "status": "actual",
+     "current": {
+      "module": "22",
+      "order": 1,
+      "fragment": "tema-1-vitest-el-runner-por-defecto"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "describe, it y expect",
+     "status": "actual",
+     "current": {
+      "module": "22",
+      "order": 2,
+      "fragment": "tema-2-describe-it-y-expect"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "TestBed y TestBed.inject",
+     "status": "actual",
+     "current": {
+      "module": "22",
+      "order": 3,
+      "fragment": "tema-3-testbed-y-testbed-inject"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "ComponentFixture y whenStable",
+     "status": "actual",
+     "current": {
+      "module": "22",
+      "order": 4,
+      "fragment": "tema-4-componentfixture-y-whenstable"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Angular Testing Library",
+     "status": "actual",
+     "current": {
+      "module": "22",
+      "order": 5,
+      "fragment": "tema-5-angular-testing-library"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas de signals y computed",
+     "status": "actual",
+     "current": {
+      "module": "22",
+      "order": 6,
+      "fragment": "tema-6-pruebas-de-signals-y-computed"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas de HTTP: provideHttpClientTesting y HttpTestingController",
+     "status": "actual",
+     "current": {
+      "module": "22",
+      "order": 7,
+      "fragment": "tema-7-pruebas-de-http-providehttpclienttesting-y-httptestingcontroller"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas de HTTP con httpResource",
+     "status": "actual",
+     "current": {
+      "module": "22",
+      "order": 8,
+      "fragment": "tema-8-pruebas-de-http-con-httpresource"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: revisar antes de whenStable",
+     "status": "actual",
+     "current": {
+      "module": "22",
+      "order": 9,
+      "fragment": "tema-9-el-error-mas-comun-revisar-antes-de-whenstable"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "23",
+   "kind": "current",
+   "title": null,
+   "topicCount": 6,
+   "topics": [
+    {
+     "title": "Qué es una prueba E2E",
+     "status": "actual",
+     "current": {
+      "module": "23",
+      "order": 1,
+      "fragment": "tema-1-que-es-una-prueba-e2e"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Playwright",
+     "status": "actual",
+     "current": {
+      "module": "23",
+      "order": 2,
+      "fragment": "tema-2-playwright"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Selectores por rol: getByRole",
+     "status": "actual",
+     "current": {
+      "module": "23",
+      "order": 3,
+      "fragment": "tema-3-selectores-por-rol-getbyrole"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Esperar sin sleeps",
+     "status": "actual",
+     "current": {
+      "module": "23",
+      "order": 4,
+      "fragment": "tema-4-esperar-sin-sleeps"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cypress",
+     "status": "actual",
+     "current": {
+      "module": "23",
+      "order": 5,
+      "fragment": "tema-5-cypress"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: un selector frágil",
+     "status": "actual",
+     "current": {
+      "module": "23",
+      "order": 6,
+      "fragment": "tema-6-el-error-mas-comun-un-selector-fragil"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "24",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Qué es un JWT",
+     "status": "actual",
+     "current": {
+      "module": "24",
+      "order": 1,
+      "fragment": "tema-1-que-es-un-jwt"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Login contra un servidor local",
+     "status": "actual",
+     "current": {
+      "module": "24",
+      "order": 2,
+      "fragment": "tema-2-login-contra-un-servidor-local"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Guardar la sesión en un servicio con signals",
+     "status": "actual",
+     "current": {
+      "module": "24",
+      "order": 3,
+      "fragment": "tema-3-guardar-la-sesion-en-un-servicio-con-signals"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Interceptor que agrega Authorization: Bearer",
+     "status": "actual",
+     "current": {
+      "module": "24",
+      "order": 4,
+      "fragment": "tema-4-interceptor-que-agrega-authorization-bearer"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Guard que protege rutas",
+     "status": "actual",
+     "current": {
+      "module": "24",
+      "order": 5,
+      "fragment": "tema-5-guard-que-protege-rutas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cerrar sesión y manejar 401 / token vencido",
+     "status": "actual",
+     "current": {
+      "module": "24",
+      "order": 6,
+      "fragment": "tema-6-cerrar-sesion-y-manejar-401-token-vencido"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: no registrar el interceptor",
+     "status": "actual",
+     "current": {
+      "module": "24",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-no-registrar-el-interceptor"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "25",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "ng build y la carpeta dist/<app>/browser",
+     "status": "actual",
+     "current": {
+      "module": "25",
+      "order": 1,
+      "fragment": "tema-1-ng-build-y-la-carpeta-dist-app-browser"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Initial chunk files y Lazy chunk files",
+     "status": "actual",
+     "current": {
+      "module": "25",
+      "order": 2,
+      "fragment": "tema-2-initial-chunk-files-y-lazy-chunk-files"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Budgets",
+     "status": "actual",
+     "current": {
+      "module": "25",
+      "order": 3,
+      "fragment": "tema-3-budgets"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Entornos: ng g environments y fileReplacements",
+     "status": "actual",
+     "current": {
+      "module": "25",
+      "order": 4,
+      "fragment": "tema-4-entornos-ng-g-environments-y-filereplacements"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Servir con Nginx: try_files y el respaldo a index.html",
+     "status": "actual",
+     "current": {
+      "module": "25",
+      "order": 5,
+      "fragment": "tema-5-servir-con-nginx-try-files-y-el-respaldo-a-index-html"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "GitHub Actions: un pipeline de CI",
+     "status": "actual",
+     "current": {
+      "module": "25",
+      "order": 6,
+      "fragment": "tema-6-github-actions-un-pipeline-de-ci"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Actualizar con ng update",
+     "status": "actual",
+     "current": {
+      "module": "25",
+      "order": 7,
+      "fragment": "tema-7-actualizar-con-ng-update"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: bundle initial exceeded maximum budget",
+     "status": "actual",
+     "current": {
+      "module": "25",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-bundle-initial-exceeded-maximum-budget"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "26",
+   "kind": "current",
+   "title": null,
+   "topicCount": 9,
+   "topics": [
+    {
+     "title": "El problema del estado compartido",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 1,
+      "fragment": "tema-1-el-problema-del-estado-compartido"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Un servicio con signals como store",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 2,
+      "fragment": "tema-2-un-servicio-con-signals-como-store"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "NgRx Store: createAction y props",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 3,
+      "fragment": "tema-3-ngrx-store-createaction-y-props"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "NgRx Store: createReducer y on",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 4,
+      "fragment": "tema-4-ngrx-store-createreducer-y-on"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "provideStore, createSelector y selectSignal",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 5,
+      "fragment": "tema-5-providestore-createselector-y-selectsignal"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "NgRx Effects: createEffect y provideEffects",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 6,
+      "fragment": "tema-6-ngrx-effects-createeffect-y-provideeffects"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "NgRx SignalStore",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 7,
+      "fragment": "tema-7-ngrx-signalstore"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cuándo se justifica NgRx",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 8,
+      "fragment": "tema-8-cuando-se-justifica-ngrx"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: mutar el estado",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 9,
+      "fragment": "tema-9-el-error-mas-comun-mutar-el-estado"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "27",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Las carpetas core, shared y features",
+     "status": "actual",
+     "current": {
+      "module": "27",
+      "order": 1,
+      "fragment": "tema-1-las-carpetas-core-shared-y-features"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Qué va en cada carpeta",
+     "status": "actual",
+     "current": {
+      "module": "27",
+      "order": 2,
+      "fragment": "tema-2-que-va-en-cada-carpeta"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Rutas por feature con loadChildren",
+     "status": "actual",
+     "current": {
+      "module": "27",
+      "order": 3,
+      "fragment": "tema-3-rutas-por-feature-con-loadchildren"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Reglas de importación",
+     "status": "actual",
+     "current": {
+      "module": "27",
+      "order": 4,
+      "fragment": "tema-4-reglas-de-importacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Alias de rutas en tsconfig (paths)",
+     "status": "actual",
+     "current": {
+      "module": "27",
+      "order": 5,
+      "fragment": "tema-5-alias-de-rutas-en-tsconfig-paths"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Dependencias circulares",
+     "status": "actual",
+     "current": {
+      "module": "27",
+      "order": 6,
+      "fragment": "tema-6-dependencias-circulares"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Un componente, una responsabilidad",
+     "status": "actual",
+     "current": {
+      "module": "27",
+      "order": 7,
+      "fragment": "tema-7-un-componente-una-responsabilidad"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "28",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Virtualización con CdkVirtualScrollViewport",
+     "status": "actual",
+     "current": {
+      "module": "28",
+      "order": 1,
+      "fragment": "tema-1-virtualizacion-con-cdkvirtualscrollviewport"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "NgOptimizedImage",
+     "status": "actual",
+     "current": {
+      "module": "28",
+      "order": 2,
+      "fragment": "tema-2-ngoptimizedimage"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@defer",
+     "status": "actual",
+     "current": {
+      "module": "28",
+      "order": 3,
+      "fragment": "tema-3-defer"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "track en @for",
+     "status": "actual",
+     "current": {
+      "module": "28",
+      "order": 4,
+      "fragment": "tema-4-track-en-for"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Angular DevTools",
+     "status": "actual",
+     "current": {
+      "module": "28",
+      "order": 5,
+      "fragment": "tema-5-angular-devtools"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Medir con ng build",
+     "status": "actual",
+     "current": {
+      "module": "28",
+      "order": 6,
+      "fragment": "tema-6-medir-con-ng-build"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: itemSize sin CdkFixedSizeVirtualScroll",
+     "status": "actual",
+     "current": {
+      "module": "28",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-itemsize-sin-cdkfixedsizevirtualscroll"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "29",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "ng new --ssr y ng add @angular/ssr",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 1,
+      "fragment": "tema-1-ng-new-ssr-y-ng-add-angular-ssr"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Construir y servir con SSR",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 2,
+      "fragment": "tema-2-construir-y-servir-con-ssr"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "provideClientHydration",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 3,
+      "fragment": "tema-3-provideclienthydration"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@defer (hydrate on ...)",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 4,
+      "fragment": "tema-4-defer-hydrate-on"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Caché de transferencia de HttpClient",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 5,
+      "fragment": "tema-5-cache-de-transferencia-de-httpclient"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "TransferState",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 6,
+      "fragment": "tema-6-transferstate"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Modos de render por ruta: RenderMode",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 7,
+      "fragment": "tema-7-modos-de-render-por-ruta-rendermode"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: localStorage y window en el servidor",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-localstorage-y-window-en-el-servidor"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "30",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "HTML semántico: button, label y alt",
+     "status": "actual",
+     "current": {
+      "module": "30",
+      "order": 1,
+      "fragment": "tema-1-html-semantico-button-label-y-alt"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Gestión del foco al cambiar de ruta",
+     "status": "actual",
+     "current": {
+      "module": "30",
+      "order": 2,
+      "fragment": "tema-2-gestion-del-foco-al-cambiar-de-ruta"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "cdkTrapFocus en modales",
+     "status": "actual",
+     "current": {
+      "module": "30",
+      "order": 3,
+      "fragment": "tema-3-cdktrapfocus-en-modales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "aria-live y LiveAnnouncer",
+     "status": "actual",
+     "current": {
+      "module": "30",
+      "order": 4,
+      "fragment": "tema-4-aria-live-y-liveannouncer"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Angular Aria",
+     "status": "actual",
+     "current": {
+      "module": "30",
+      "order": 5,
+      "fragment": "tema-5-angular-aria"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas con axe-core",
+     "status": "actual",
+     "current": {
+      "module": "30",
+      "order": 6,
+      "fragment": "tema-6-pruebas-con-axe-core"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Navegación solo con teclado",
+     "status": "actual",
+     "current": {
+      "module": "30",
+      "order": 7,
+      "fragment": "tema-7-navegacion-solo-con-teclado"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "30",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "31",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "XSS e interpolación {{ }}",
+     "status": "actual",
+     "current": {
+      "module": "31",
+      "order": 1,
+      "fragment": "tema-1-xss-e-interpolacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "[innerHTML] y el sanitizador",
+     "status": "actual",
+     "current": {
+      "module": "31",
+      "order": 2,
+      "fragment": "tema-2-innerhtml-y-el-sanitizador"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "URLs peligrosas: unsafe:javascript:",
+     "status": "actual",
+     "current": {
+      "module": "31",
+      "order": 3,
+      "fragment": "tema-3-urls-peligrosas-unsafe-javascript"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "DomSanitizer y bypassSecurityTrust…",
+     "status": "actual",
+     "current": {
+      "module": "31",
+      "order": 4,
+      "fragment": "tema-4-domsanitizer-y-bypasssecuritytrust"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Content Security Policy con ngCspNonce y CSP_NONCE",
+     "status": "actual",
+     "current": {
+      "module": "31",
+      "order": 5,
+      "fragment": "tema-5-content-security-policy-con-ngcspnonce-y-csp-nonce"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Trusted Types",
+     "status": "actual",
+     "current": {
+      "module": "31",
+      "order": 6,
+      "fragment": "tema-6-trusted-types"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "CSRF/XSRF con HttpClient",
+     "status": "actual",
+     "current": {
+      "module": "31",
+      "order": 7,
+      "fragment": "tema-7-csrf-xsrf-con-httpclient"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "31",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "32",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Monorepo",
+     "status": "actual",
+     "current": {
+      "module": "32",
+      "order": 1,
+      "fragment": "tema-1-monorepo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "ng generate application",
+     "status": "actual",
+     "current": {
+      "module": "32",
+      "order": 2,
+      "fragment": "tema-2-ng-generate-application"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "ng generate library",
+     "status": "actual",
+     "current": {
+      "module": "32",
+      "order": 3,
+      "fragment": "tema-3-ng-generate-library"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Importar una librería del workspace",
+     "status": "actual",
+     "current": {
+      "module": "32",
+      "order": 4,
+      "fragment": "tema-4-importar-una-libreria-del-workspace"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Nx",
+     "status": "actual",
+     "current": {
+      "module": "32",
+      "order": 5,
+      "fragment": "tema-5-nx"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Microfrontends y Native Federation",
+     "status": "actual",
+     "current": {
+      "module": "32",
+      "order": 6,
+      "fragment": "tema-6-microfrontends-y-native-federation"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "32",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "33",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "Qué es Angular Native",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 1,
+      "fragment": "tema-1-que-es-angular-native"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Crear el proyecto con @ng-native/template",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 2,
+      "fragment": "tema-2-crear-el-proyecto-con-ng-native-template"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Componentes nativos: view, text y pressable",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 3,
+      "fragment": "tema-3-componentes-nativos-view-text-y-pressable"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Eventos nativos: (press) y (changeText)",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 4,
+      "fragment": "tema-4-eventos-nativos-press-y-changetext"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Estilos con CSS",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 5,
+      "fragment": "tema-5-estilos-con-css"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Accesibilidad: accessibilityRole y accessibilityLabel",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 6,
+      "fragment": "tema-6-accesibilidad-accessibilityrole-y-accessibilitylabel"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas con @ng-native/testing",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 7,
+      "fragment": "tema-7-pruebas-con-ng-native-testing"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "34",
+   "kind": "current",
+   "title": null,
+   "topicCount": 9,
+   "topics": [
+    {
+     "title": "Rutas con loadComponent",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 1,
+      "fragment": "tema-1-rutas-con-loadcomponent"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Maquetación responsive con Flexbox y CSS Grid",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 2,
+      "fragment": "tema-2-maquetacion-responsive-con-flexbox-y-css-grid"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "httpResource",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 3,
+      "fragment": "tema-3-httpresource"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Servicios que exponen signals",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 4,
+      "fragment": "tema-4-servicios-que-exponen-signals"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Guards funcionales: CanActivateFn",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 5,
+      "fragment": "tema-5-guards-funcionales-canactivatefn"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Signal Forms",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 6,
+      "fragment": "tema-6-signal-forms"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Interceptores funcionales: HttpInterceptorFn",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 7,
+      "fragment": "tema-7-interceptores-funcionales-httpinterceptorfn"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas y ng build",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 8,
+      "fragment": "tema-8-pruebas-y-ng-build"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 9,
+      "fragment": "tema-9-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []

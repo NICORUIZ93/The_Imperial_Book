@@ -1,115 +1,158 @@
-# Módulo 13: RxJS esencial
+# Módulo 13: Change Detection y Zoneless
 
-**Objetivo:** entender los Observables (datos que llegan en el tiempo), transformarlos con `pipe` y `map`, esperar con `debounceTime` y llevarlos a signals con `toSignal`.
+**Objetivo:** entender cómo decide Angular cuándo actualizar la página, reconocer OnPush (el modo por defecto en Angular 22) y Eager, saber por qué ya no se usa zone.js y arreglar una página que no se actualiza.
 
-**Fuente:** documentación oficial de Angular 22 y de RxJS. Probado con Angular CLI 22.3.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: componentes sin `changeDetection`, con `OnPush`, con `Eager` y con `Default`; un dato normal cambiado en `setTimeout`; los arreglos con `signal` y `markForCheck()`; `provideZonelessChangeDetection()`; y `provideZoneChangeDetection()` sin zone.js (error NG0908).
 
 En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
 
-### Tema 1: Observables y toSignal · Básico · 15 min
+### Tema 1: Detección de cambios (change detection) · Básico · 15 min
 
 #### Explicación
 
-Un signal tiene un valor ahora. Un **Observable** es distinto: entrega valores a lo largo del tiempo, como los segundos de un reloj o lo que escribe alguien. Angular los convierte en signals con `toSignal`.
+Cambiar un dato en la clase no cambia la página por sí solo. La **detección de cambios** (change detection) es el trabajo de Angular de revisar las plantillas, comparar cada `{{ }}` con su valor actual y escribir en la página lo que cambió. La pregunta de este capítulo es: ¿cuándo decide Angular revisar un componente?
 
 #### Ejemplos
 
 ```animacion
-ng-rx
+a13-deteccion
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Más rápido
-paso: `medios = toSignal(interval(500), { initialValue: 0 });`.
-paso: En el HTML: `<p>{{ medios() }}</p>`.
-paso: Sube dos veces por segundo: a los 3 segundos va en 5 o 6.
+titulo: Ejemplo 1 · Un segundo botón
+paso: En `Contador`, agrega un método: `restar() { this.clics--; }`.
+paso: En la plantilla, debajo de Sumar: `<button (click)="restar()">Restar</button>`.
+paso: Cada clic en cualquiera de los dos botones hace que Angular revise el componente: el número sube o baja al instante.
 ```
 
-```pasos
-titulo: Ejemplo 2 · Empezar sin esperar
-paso: `interval(1000)` espera un segundo antes de entregar el primer 0.
-paso: `timer(0, 1000)` entrega el 0 enseguida y después uno por segundo: `ya = toSignal(timer(0, 1000), { initialValue: 0 });`.
-paso: Se importa igual que `interval`: `import { interval, timer } from 'rxjs';`.
-```
-
-### Tema 2: Transformar cada valor · Básico · 15 min
+### Tema 2: ChangeDetectionStrategy.OnPush · Intermedio · 20 min
 
 #### Explicación
 
-Un Observable entrega valores uno tras otro. Con `pipe` se ponen pasos en el camino, y `map` cambia cada valor antes de que llegue: lo multiplica, le da formato, saca una parte.
+La **estrategia de detección de cambios** (`ChangeDetectionStrategy`) dice cuándo se revisa un componente. Con **OnPush**, Angular lo revisa solo si hubo un evento en su plantilla (un clic), si cambió un signal que su plantilla lee, si cambió uno de sus inputs o si alguien llamó `markForCheck()`. En Angular 22.3 un componente sin `changeDetection` ya se comporta así: OnPush es el modo por defecto (lo comprobamos en las pruebas).
 
 #### Ejemplos
 
 ```animacion
-ng-rx-map
+a13-onpush
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Convertir en texto
-paso: `texto = toSignal(interval(1000).pipe(map(n => 'Van ' + n + ' segundos')), { initialValue: 'Van 0 segundos' });`.
-paso: `map` puede devolver otro tipo: entra un número y sale un texto.
-paso: En el HTML: `<p>{{ texto() }}</p>`.
+titulo: Ejemplo 1 · Escribirlo explícito
+paso: En `aviso.ts`, agrega `ChangeDetectionStrategy` al `import` de `@angular/core`.
+paso: En `@Component`, debajo del `selector`: `changeDetection: ChangeDetectionStrategy.OnPush,`.
+paso: Guarda y espera 2 segundos: igual que antes, sigue en «Cargando…» hasta que toques Sumar. Escribirlo o no da lo mismo en Angular 22.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Dejar pasar solo algunos
-paso: `filter` deja pasar un valor solo si cumple la condición: `pares = toSignal(interval(1000).pipe(filter(n => n % 2 === 0)), { initialValue: 0 });`.
-paso: `n % 2 === 0` es «n es par». El 1, el 3, el 5 no pasan.
-paso: Se ve 0, 2, 4…, uno cada dos segundos. `filter` se importa de `rxjs`, como `map`.
+titulo: Ejemplo 2 · Un input también hace revisar
+paso: Crea un componente `Precio` con `precio = input(0);` y la plantilla `<p>Precio: {{ precio() }}</p>`.
+paso: En el padre: `p = signal(0);` y `<app-precio [precio]="p()" />`.
+paso: En el padre, un botón: `<button (click)="p.set(p() + 2500)">Pan de bono</button>`.
+paso: Al tocarlo, el hijo muestra «Precio: 2500»: cambió su input, así que Angular lo revisó.
 ```
 
-### Tema 3: Esperar antes de buscar · Básico · 15 min
+### Tema 3: ChangeDetectionStrategy.Eager · Intermedio · 15 min
 
 #### Explicación
 
-Es el uso más común de RxJS en una aplicación Angular.
+Con **Eager** (ansioso), Angular revisa el componente cada vez que revisa la página, aunque ese componente no haya cambiado: es el comportamiento de las versiones anteriores a la 22. Se escribe `changeDetection: ChangeDetectionStrategy.Eager`. Revisar de más gasta trabajo, por eso en código nuevo se deja el modo por defecto y se usan signals.
 
 #### Ejemplos
 
 ```animacion
-ng-rx-debounce
+a13-eager
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Esperar más
-paso: Cambia `debounceTime(300)` por `debounceTime(800)`.
-paso: Escribe «pan» seguido: mientras escribes, «Buscando» no cambia.
-paso: 800 ms después de la última letra aparece «pan». Más tiempo, menos pedidos; menos tiempo, respuesta más rápida.
+titulo: Ejemplo 1 · Lo que agrega ng update
+paso: Al actualizar un proyecto de Angular 21 a 22, `ng update` agrega `changeDetection: ChangeDetectionStrategy.Eager` a cada componente.
+paso: Lo hace para que el proyecto se siga comportando como antes y nada deje de actualizarse.
+paso: Si ves esa línea en todos los componentes de un proyecto, viene de esa migración. Puedes quitarla de un componente cuando su plantilla use solo signals.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · No buscar lo mismo dos veces
-paso: Agrega otro paso: `toObservable(this.texto).pipe(debounceTime(800), distinctUntilChanged())`.
-paso: Si escribes «pan», borras una letra y la vuelves a poner, después de esperar el texto es otra vez «pan».
-paso: `distinctUntilChanged()` no lo deja pasar porque es igual al anterior: no se repite la búsqueda.
+titulo: Ejemplo 2 · El nombre viejo: Default
+paso: En código anterior verás `changeDetection: ChangeDetectionStrategy.Default`.
+paso: En Angular 22 `Default` vale lo mismo que `Eager` y está marcado como obsoleto (deprecated): se quitará en una versión futura.
+paso: Compila y se comporta igual que `Eager`; en código nuevo escribe `Eager`.
 ```
 
-### Tema 4: El error más común · Básico · 15 min
+### Tema 4: Zoneless: provideZonelessChangeDetection() · Básico · 10 min
 
 #### Explicación
 
-Olvidar `initialValue`.
-
-**Donde vas a ver Observables.** `HttpClient`, la forma anterior a `httpResource` de pedir datos, devuelve Observables. Lo vas a encontrar en proyectos que ya existen.
+**Zoneless** (sin zona) significa que Angular funciona sin la librería **zone.js**. Desde Angular 21 es el modo por defecto, y `ng new` en 22.3 ya no instala zone.js. `provideZonelessChangeDetection()` todavía existe y se pone en `app.config.ts`, pero en un proyecto nuevo no hace falta: lo verás en proyectos que lo activaron cuando era opcional.
 
 #### Ejemplos
 
 ```animacion
-ng-rx-inicial
+a13-zoneless
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Agregarlo no cambia nada
+paso: En `app.config.ts`, agrega `provideZonelessChangeDetection` al `import` de `@angular/core`.
+paso: En `providers`, una línea más: `provideZonelessChangeDetection(),`.
+paso: `ng build` compila sin errores y la página se comporta exactamente igual: ya era zoneless.
+```
+
+### Tema 5: Por qué zone.js ya no hace falta · Básico · 10 min
+
+#### Explicación
+
+zone.js envolvía cada clic, `setTimeout` y respuesta del servidor. Tras cada uno avisaba a Angular, que revisaba toda la página por si algo había cambiado. Funcionaba, pero revisaba de más y agregaba peso a la aplicación. Con signals, eventos de plantilla y `markForCheck()`, Angular ya sabe qué componente cambió, así que el vigilante sobra.
+
+#### Ejemplos
+
+```animacion
+a13-zonejs
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Volver a la normalidad
+paso: Si pusiste `provideZoneChangeDetection()` en `app.config.ts`, la página queda en blanco con `RuntimeError: NG0908: In this configuration Angular requires Zone.js` en la consola.
+paso: Borra esa línea de `providers`.
+paso: Quita también `provideZoneChangeDetection` del `import`. La página vuelve a aparecer.
+```
+
+### Tema 6: El error más común: la página no se actualiza · Intermedio · 15 min
+
+#### Explicación
+
+Un dato normal (no signal) que se cambia dentro de un `setTimeout`, un `subscribe()` o una promesa no hace revisar el componente: el dato cambia, pero la página no. No sale ningún error, lo que lo hace difícil de encontrar. El arreglo recomendado es usar un signal; en código viejo verás `markForCheck()`.
+
+#### Ejemplos
+
+```animacion
+a13-no-actualiza
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · El arreglo con markForCheck()
+paso: Agrega `ChangeDetectorRef` e `inject` al `import` de `@angular/core`.
+paso: En la clase: `private cdr = inject(ChangeDetectorRef);`.
+paso: Dentro del `setTimeout`, después de `this.mensaje = 'Listo';`, escribe `this.cdr.markForCheck();`.
+paso: Al segundo, la página muestra «Pedido: Listo».
 ```
 
 ```pasos
-titulo: Los productos con HttpClient y toSignal
-paso: **Pedir HttpClient.** En la clase: `private http = inject(HttpClient);` (con su `import` desde `@angular/common/http`).
-paso: **Pedir los datos.** `this.http.get<Producto[]>('/productos.json')` devuelve un Observable que entrega la lista una vez.
-paso: **Volverlo signal.** `productos = toSignal(this.http.get<Producto[]>('/productos.json'), { initialValue: [] });`. Mientras llega, la lista está vacía.
-paso: **Usarlo.** `@for (p of productos(); track p.id)`, igual que en el capítulo 12. En código nuevo, `httpResource` hace lo mismo y además da cargando y error.
+titulo: Ejemplo 2 · Cómo reconocer el error
+paso: La página no cambia, pero en la consola (F12) no hay nada rojo.
+paso: Pon `console.log(this.mensaje)` dentro del `setTimeout`, justo después de cambiarlo: la consola sí muestra «Listo».
+paso: Si el dato cambió y la página no, es este error: vuelve el dato un signal.
 ```
