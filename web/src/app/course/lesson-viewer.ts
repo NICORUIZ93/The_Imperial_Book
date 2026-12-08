@@ -736,7 +736,7 @@ export class LessonViewerComponent implements OnDestroy {
       if (label.startsWith('Margen:')) paragraph.classList.add('margin-note');
     });
 
-    container.querySelectorAll<HTMLElement>('pre:not(.mermaid)').forEach((pre, index) => {
+    container.querySelectorAll<HTMLElement>('pre:not(.mermaid):not(.sal-text)').forEach((pre, index) => {
       if (pre.parentElement?.classList.contains('code-example')) return;
       const code = pre.querySelector('code');
       const languageClass = Array.from(code?.classList ?? []).find(name => name.startsWith('language-'));
@@ -767,6 +767,8 @@ export class LessonViewerComponent implements OnDestroy {
       wrapper.innerHTML = `<div class="code-example-bar"><span class="code-example-label">${escapeHtml(label)}</span>${showLanguage ? `<span class="code-example-language">${escapeHtml(languageLabel)}</span>` : ''}<button type="button" data-wrap-code aria-pressed="${wrapped}" aria-label="Ajustar líneas de ${escapeHtml(label)}">${wrapped ? 'Sin ajuste' : 'Ajustar'}</button><button type="button" data-copy-code="${index}" aria-label="Copiar ${escapeHtml(label)}">Copiar</button></div>`;
       pre.parentNode?.insertBefore(wrapper, pre);
       wrapper.appendChild(pre);
+      // «`src/app/app.ts`» solo en su línea, justo antes del código, ya es el título del bloque: no se repite.
+      if (path && previous && previousText === path) previous.remove();
       // Guardar el código original ANTES de decorar: decorateCodeLines añade
       // números de línea por tema, y queremos copiar solo el código.
       pre.dataset['rawCode'] = code?.textContent ?? '';

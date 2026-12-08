@@ -22,12 +22,66 @@ a10-signal
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un signal que guarda una lista
-paso: En `app.ts`: `carrito = signal<string[]>([]);`. Empieza con una lista vacía.
-paso: `<string[]>` dice que es una lista de textos. Con la lista vacía, TypeScript no puede adivinarlo solo.
-paso: Sin el tipo, `signal([])` es una lista de nada. Al agregarle `'Pan de bono'`, `ng build` da `TS2322: Type 'string' is not assignable to type 'never'.`
+**Ejemplo 1 · Un signal que guarda una lista**
+
+Un carrito que empieza vacío y muestra cuántos productos tiene.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  carrito = signal<string[]>([]);
+}
 ```
+
+`src/app/app.html`
+
+```html
+<p>Productos en el carrito: {{ carrito().length }}</p>
+```
+
+```resultado
+<p>Productos en el carrito: 0</p>
+```
+
+`<string[]>` dice que es una lista de textos. Con la lista vacía, TypeScript no puede adivinarlo solo.
+
+**Ejemplo 2 · El error de no decir el tipo**
+
+El mismo carrito sin `<string[]>`, y un método que le agrega un pan.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  carrito = signal([]);
+
+  agregar() {
+    this.carrito.update(lista => [...lista, 'Pan de bono']);
+  }
+}
+```
+
+```salida
+$ ng build
+✘ [ERROR] TS2322: Type 'string' is not assignable to type 'never'.
+    src/app/app.ts:11:44:
+      11 │     this.carrito.update(lista => [...lista, 'Pan de bono']);
+```
+
+`never` es «una lista donde no cabe nada». Se arregla escribiendo el tipo: `signal<string[]>([])`.
 
 ### Tema 2: Leer un signal con () · Básico · 10 min
 

@@ -65,6 +65,42 @@ export function renderStepsHtml(text: string, inline: (md: string) => string): s
     + `<ol class="pasos-list">${steps.map(s => renderStepItem(s, inline)).join('')}</ol></div>`;
 }
 
+/**
+ * Bloques de resultado de un ejemplo completo:
+ * ```resultado  → el HTML de la página que produce el código, dibujado en un navegador.
+ * ```salida     → lo que imprime la terminal; la primera línea que empieza con «$» es el comando.
+ * Angular quita del [innerHTML] los botones, campos y atributos de eventos, así que se dibujan
+ * con clases propias; los h1 pasan a div para no romper los títulos de la lección.
+ */
+export function resultadoSeguro(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/\s(on\w+)="[^"]*"/gi, '')
+    .replace(/<button[^>]*>([\s\S]*?)<\/button>/gi, '<span class="res-btn">$1</span>')
+    .replace(/<input[^>]*type="checkbox"[^>]*checked[^>]*>/gi, '<span class="res-check is-on"></span>')
+    .replace(/<input[^>]*type="checkbox"[^>]*>/gi, '<span class="res-check"></span>')
+    .replace(/<input[^>]*?(?:value|placeholder)="([^"]*)"[^>]*>/gi, '<span class="res-input">$1</span>')
+    .replace(/<input[^>]*>/gi, '<span class="res-input"></span>')
+    .replace(/<select[^>]*>[\s\S]*?<option[^>]*>([\s\S]*?)<\/option>[\s\S]*?<\/select>/gi, '<span class="res-input">$1 ▾</span>')
+    .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '<div class="res-h1">$1</div>');
+}
+
+export function renderResultadoHtml(html: string, url = 'localhost:4200'): string {
+  return `<figure class="res-card"><figcaption class="res-label">Así se ve</figcaption>`
+    + `<div class="res-browser"><div class="res-bar"><i></i><i></i><i></i><span>${escapeHtml(url)}</span></div>`
+    + `<div class="res-page">${resultadoSeguro(html.trim())}</div></div></figure>`;
+}
+
+export function renderSalidaHtml(text: string): string {
+  const lines = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
+  const body = lines.map(l => {
+    const cls = /^\$ /.test(l) ? 'sal-cmd'
+      : /^(TypeError|ReferenceError|SyntaxError|Error|Exception in thread|Caused by:|FAILURE:|BUILD FAILED)|error TS\d|: error:|\[ERROR\]|✘/.test(l) ? 'sal-err' : '';
+    return `<span class="sal-line${cls ? ` ${cls}` : ''}">${escapeHtml(l) || ' '}</span>`;
+  }).join('');
+  return `<figure class="sal-card"><figcaption class="sal-label">Terminal</figcaption><pre class="sal-text">${body}</pre></figure>`;
+}
+
 export interface StepParts { text: string; rule: string | null; formula: string | null; }
 
 /**

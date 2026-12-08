@@ -145,9 +145,12 @@ function revisarTemas(md) {
     }
     const parte = titulo => cuerpo.split(/^#### /m).find(x => x.startsWith(titulo))?.slice(titulo.length) ?? '';
     const ejemplos = parte('Ejemplos');
-    if (!bloques(ejemplos, 'animacion').length && !bloques(ejemplos, 'pasos').length) {
-      problemas.push(`«${nombre}»: los ejemplos necesitan una animación o un bloque \`\`\`pasos`);
-    }
+    if (!bloques(ejemplos, 'animacion').length) problemas.push(`«${nombre}»: los ejemplos necesitan una animación de código vivo`);
+    // Cada ejemplo escrito muestra el código completo y su resultado (```resultado o ```salida), no pedazos sueltos.
+    if (bloques(ejemplos, 'pasos').length) problemas.push(`«${nombre}»: los ejemplos van con el código completo y su resultado, no en bloques \`\`\`pasos`);
+    const codigos = [...ejemplos.matchAll(/^```([a-z]+)\s*$/gm)].map(m => m[1]).filter(l => !['animacion', 'resultado', 'salida', 'mermaid'].includes(l));
+    const resultados = bloques(ejemplos, 'resultado').length + bloques(ejemplos, 'salida').length;
+    if (codigos.length && !resultados) problemas.push(`«${nombre}»: los ejemplos con código necesitan su \`\`\`resultado o \`\`\`salida`);
   });
   // Todo debe estar en la página (funciona sin conexión): enlaces externos solo para ir más allá.
   md.split('\n').forEach(linea => {

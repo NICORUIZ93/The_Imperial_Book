@@ -1699,3 +1699,26 @@
 .lesson-markdown ::ng-deep h2.heading-silent { display: none; }
 .lesson-markdown ::ng-deep h4.book-subsection::before { content: none; }
 .lesson-markdown ::ng-deep .practica-controls input.practica-input--code { font-family: $mono; font-size: 16px; }
+
+// Resultado de un ejemplo completo: la página que produce el código (```resultado)
+// o lo que imprime la terminal (```salida), justo debajo del código.
+.lesson-markdown ::ng-deep .res-card,
+.lesson-markdown ::ng-deep .sal-card { margin: 4px 0 24px; }
+.lesson-markdown ::ng-deep .res-label,
+.lesson-markdown ::ng-deep .sal-label { margin: 0 0 6px; color: $i3; font: 600 13px/1.3 $sans; }
+.lesson-markdown ::ng-deep .res-browser { border: 1px solid $bd; border-radius: 12px; overflow: hidden; background: #fff; }
+.lesson-markdown ::ng-deep .res-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #e5e8ee; background: #f3f5f8; }
+.lesson-markdown ::ng-deep .res-bar i { width: 9px; height: 9px; border-radius: 50%; background: #d4d9e1; }
+.lesson-markdown ::ng-deep .res-bar span { margin-left: 8px; padding: 2px 10px; border-radius: 99px; background: #fff; color: #5b6475; font: 400 12px/1.4 $sans; }
+.lesson-markdown ::ng-deep .res-page { padding: 16px 18px; color: #141a23; font: 400 16px/1.5 $sans; }
+.lesson-markdown ::ng-deep .res-page p { margin: 6px 0; }
+.lesson-markdown ::ng-deep .res-page ul { margin: 6px 0; padding-left: 20px; }
+.lesson-markdown ::ng-deep .res-h1 { margin: 0 0 8px; font: 700 26px/1.25 $sans; }
+.lesson-markdown ::ng-deep .res-btn { display: inline-block; margin: 4px 6px 4px 0; padding: 6px 14px; border: 1px solid #c3cad6; border-radius: 8px; background: #f6f8fb; font: 500 15px/1.3 $sans; }
+.lesson-markdown ::ng-deep .res-input { display: inline-block; min-width: 160px; margin: 4px 6px 4px 0; padding: 6px 10px; border: 1px solid #c3cad6; border-radius: 6px; background: #fff; color: #5b6475; font: 400 15px/1.3 $sans; vertical-align: middle; }
+.lesson-markdown ::ng-deep .res-check { display: inline-block; width: 16px; height: 16px; border: 1px solid #8892a3; border-radius: 3px; vertical-align: middle; }
+.lesson-markdown ::ng-deep .res-check.is-on { background: var(--accent-strong); border-color: var(--accent-strong); }
+.lesson-markdown ::ng-deep .sal-text { margin: 0; padding: 14px 16px; border-radius: 12px; background: #0f1520; color: #e6ebf3; font: 400 14px/1.6 $mono; font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lesson-markdown ::ng-deep .sal-line { display: block; }
+.lesson-markdown ::ng-deep .sal-cmd { color: #7ee0b0; }
+.lesson-markdown ::ng-deep .sal-err { color: #ff8f8f; }

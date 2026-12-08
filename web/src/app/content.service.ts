@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { marked } from 'marked';
 import { urlLibro } from './libros';
 import { ANIMATION_TITLES } from './animations/animation-names';
-import { renderStepsHtml, renderVideoHtml } from './course/lesson-blocks';
+import { renderResultadoHtml, renderSalidaHtml, renderStepsHtml, renderVideoHtml } from './course/lesson-blocks';
 import { parsePracticeBlock, renderPracticeHtml } from './course/practice-quiz';
 
 // marked renderiza los bloques ```mermaid como <pre><code class="language-mermaid">.
@@ -26,6 +26,8 @@ const PREVIEW_BLOCK = /<pre><code class="language-preview">([\s\S]*?)<\/code><\/
 // Enlaces a la biblioteca del NAS: [texto](libro:zill-edo#60).
 const LIBRO_LINK = /<a href="libro:([a-z0-9-]+)(?:#(\d+))?">/g;
 const VIDEO_BLOCK = /<pre><code class="language-video">([\s\S]*?)<\/code><\/pre>/g;
+const RESULTADO_BLOCK = /<pre><code class="language-resultado">([\s\S]*?)<\/code><\/pre>/g;
+const SALIDA_BLOCK = /<pre><code class="language-salida">([\s\S]*?)<\/code><\/pre>/g;
 const PASOS_BLOCK = /<pre><code class="language-pasos">([\s\S]*?)<\/code><\/pre>/g;
 const ANIMACION_BLOCK = /<pre><code class="language-animacion">\s*([a-z0-9-]+)\s*<\/code><\/pre>/g;
 const PRACTICA_BLOCK = /<pre><code class="language-practica">([\s\S]*?)<\/code><\/pre>/g;
@@ -104,6 +106,8 @@ export class ContentService {
       })
       .replace(ANIMACION_BLOCK, (match, name: string) => (name in ANIMATION_TITLES ? `<div class="animacion-slot animacion--${name}"></div>` : match))
       .replace(VIDEO_BLOCK, (match, body: string) => renderVideoHtml(unescapeHtml(body), renderInline) ?? match)
+      .replace(RESULTADO_BLOCK, (_m, body: string) => renderResultadoHtml(unescapeHtml(body)))
+      .replace(SALIDA_BLOCK, (_m, body: string) => renderSalidaHtml(unescapeHtml(body)))
       .replace(PASOS_BLOCK, (match, body: string) => renderStepsHtml(unescapeHtml(body), renderInline) ?? match)
       .replace(PREVIEW_BLOCK, '<div class="live-preview-block"><pre class="live-preview-source"><code class="language-html">$1</code></pre></div>')
       .replace(ANATOMY_BLOCK, (match, figureName) => {
