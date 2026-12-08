@@ -5,6 +5,7 @@ import { SlopeFieldComponent } from './slope-field/slope-field';
 import { CAMPO_XY } from './slope-field/slope-field-model';
 import { CodigoVivoComponent } from './codigo-vivo/codigo-vivo';
 import { NG_COMPONENTE, NG_COMPONER, NG_INSTALAR, NG_INTERPOLACION } from './codigo-vivo/angular-ejemplos';
+import { NG_CAMPO, NG_COMPUTED, NG_EVENTO, NG_OLVIDO, NG_SET } from './codigo-vivo/angular-cap1';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -20,4 +21,9 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-interpolacion': { title: ANIMATION_TITLES['ng-interpolacion'], component: CodigoVivoComponent, inputs: { config: NG_INTERPOLACION } },
   'ng-componer': { title: ANIMATION_TITLES['ng-componer'], component: CodigoVivoComponent, inputs: { config: NG_COMPONER } },
   'ng-instalar': { title: ANIMATION_TITLES['ng-instalar'], component: CodigoVivoComponent, inputs: { config: NG_INSTALAR } },
+  'ng-evento': { title: ANIMATION_TITLES['ng-evento'], component: CodigoVivoComponent, inputs: { config: NG_EVENTO } },
+  'ng-set': { title: ANIMATION_TITLES['ng-set'], component: CodigoVivoComponent, inputs: { config: NG_SET } },
+  'ng-computed': { title: ANIMATION_TITLES['ng-computed'], component: CodigoVivoComponent, inputs: { config: NG_COMPUTED } },
+  'ng-campo': { title: ANIMATION_TITLES['ng-campo'], component: CodigoVivoComponent, inputs: { config: NG_CAMPO } },
+  'ng-olvido': { title: ANIMATION_TITLES['ng-olvido'], component: CodigoVivoComponent, inputs: { config: NG_OLVIDO } },
 };

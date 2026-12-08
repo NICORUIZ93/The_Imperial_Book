@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { changedLines, fillPreview, shownLines } from './codigo-vivo-model';
-import { NG_COMPONENTE, NG_COMPONER, NG_INSTALAR, NG_INTERPOLACION } from './angular-ejemplos';
+import * as CAP0 from './angular-ejemplos';
+import * as CAP1 from './angular-cap1';
+import { NG_COMPONER, NG_INTERPOLACION } from './angular-ejemplos';
+import { LiveCodeConfig } from './codigo-vivo-model';
+
+const ALL = [...Object.values(CAP0), ...Object.values(CAP1)] as LiveCodeConfig[];
 
 describe('código vivo: modelo', () => {
   it('resalta solo las líneas nuevas respecto al paso anterior', () => {
@@ -13,6 +18,7 @@ describe('código vivo: modelo', () => {
   it('escapa lo que escribe el estudiante antes de ponerlo en la página', () => {
     expect(fillPreview('<h1>%valor%</h1>', '<img src=x onerror=alert(1)>')).toBe('<div class="cv-h1">&lt;img src=x onerror=alert(1)&gt;</div>');
     expect(fillPreview('<p>%valor% y %valor%</p>', 'Ana')).toBe('<p>Ana y Ana</p>');
+    expect(fillPreview('<p>%n% y %n*2%</p>', '', 3)).toBe('<p>3 y 6</p>');
   });
 
   it('marca la línea editable con lo que va antes y después del campo', () => {
@@ -25,7 +31,7 @@ describe('código vivo: modelo', () => {
   });
 
   it('en cada ejemplo el archivo activo existe y lo resaltado está dentro del archivo', () => {
-    for (const config of [NG_COMPONENTE, NG_INTERPOLACION, NG_COMPONER, NG_INSTALAR]) {
+    for (const config of ALL) {
       config.steps.forEach((step, i) => {
         const file = step.files.find(f => f.name === step.active);
         expect(file, `${config.title}, paso ${i + 1}`).toBeTruthy();

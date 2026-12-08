@@ -40,3 +40,18 @@ gráficas que se trazan, circuitos que cargan, fasores que giran, respuestas al 
 - una práctica no trae solución con al menos dos líneas `paso:`;
 - un paso hace dos operaciones («se despeja y se integra»);
 - un párrafo pasa de 90 palabras o se repite.
+
+## Cursos de programación: así se hacen (modelo: Angular, capítulo 0)
+
+Aprobado por Nicolás el 8 dic 2026 («así se deben hacer las cosas»):
+
+1. **Ver y tocar primero, instalar al final.** El capítulo arranca con algo funcionando dentro de la página.
+2. **«Código vivo»** (`src/app/animations/codigo-vivo/`): archivo a la izquierda con la línea que cambió
+   resaltada, la página a la derecha, un paso a la vez. Los pasos «Tu turno» dejan escribir y la página
+   cambia al instante. Cada nivel de «Subir de nivel» es, de preferencia, un código vivo.
+3. **Casi sin texto:** una o dos frases por idea, junto a su animación. Sin tablas de reglas.
+4. **El error real:** el error más común se muestra tal cual sale (código y mensaje) y cómo se arregla.
+5. **Todo probado de verdad** con la versión actual (por ejemplo, `ng new` y `ng build` con Angular 22):
+   nombres de archivos, comandos, mensajes y salidas se copian de lo que dio la herramienta.
+6. **Se muestra publicado** en la página real, no en un borrador aparte.
+7. La última parte se llama «De la documentación» y enlaza la documentación oficial.

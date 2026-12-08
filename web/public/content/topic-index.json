@@ -114,32 +114,28 @@
     ],
     "1": [
       {
-        "title": "input()/output() basados en signals",
-        "fragment": "tema-1-input-output-basados-en-signals"
+        "title": "Antes necesitas",
+        "fragment": "tema-1-antes-necesitas"
       },
       {
-        "title": "Control de flujo nativo — @if, @for, @switch",
-        "fragment": "tema-2-control-de-flujo-nativo-if-for-switch"
+        "title": "Explicación",
+        "fragment": "tema-2-explicacion"
       },
       {
-        "title": "Content projection con ng-content",
-        "fragment": "tema-3-content-projection-con-ng-content"
+        "title": "Subir de nivel",
+        "fragment": "tema-3-subir-de-nivel"
       },
       {
-        "title": "Ciclo de vida completo de un componente",
-        "fragment": "tema-4-ciclo-de-vida-completo-de-un-componente"
+        "title": "Tu práctica",
+        "fragment": "tema-4-tu-practica"
       },
       {
-        "title": "Consultas signal y trabajo posterior al render",
-        "fragment": "tema-5-consultas-signal-y-trabajo-posterior-al-render"
+        "title": "¿Qué método es?",
+        "fragment": "tema-5-que-metodo-es"
       },
       {
-        "title": "Directivas y pipes personalizados",
-        "fragment": "tema-6-directivas-y-pipes-personalizados"
-      },
-      {
-        "title": "Pipes puros e impuros, AsyncPipe y signals",
-        "fragment": "tema-7-pipes-puros-e-impuros-asyncpipe-y-signals"
+        "title": "De la documentación",
+        "fragment": "tema-6-de-la-documentacion"
       }
     ],
     "2": [

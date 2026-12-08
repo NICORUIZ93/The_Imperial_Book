@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { CodigoVivoComponent } from './codigo-vivo';
 import { NG_COMPONENTE, NG_COMPONER } from './angular-ejemplos';
+import { NG_CAMPO, NG_COMPUTED } from './angular-cap1';
 
 function setup(config = NG_COMPONENTE) {
   const fixture = TestBed.createComponent(CodigoVivoComponent);
@@ -53,5 +54,27 @@ describe('CodigoVivoComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('.cv-error')).toBeNull();
     expect(el.querySelector('.cv-page p')!.textContent).toBe('Bienvenido a mi primera aplicación');
+  });
+
+  it('los botones de la página suman y el dato calculado sigue al contador', () => {
+    const { fixture, comp, el } = setup(NG_COMPUTED);
+    comp.goTo(2);
+    fixture.detectChanges();
+    const sumar = el.querySelector<HTMLButtonElement>('.cv-live-btn')!;
+    sumar.click(); sumar.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.cv-page')!.textContent).toContain('Clics: 2');
+    expect(el.querySelector('.cv-page')!.textContent).toContain('El doble: 4');
+  });
+
+  it('el campo de la página muestra lo que se escribe', () => {
+    const { fixture, comp, el } = setup(NG_CAMPO);
+    comp.goTo(3);
+    fixture.detectChanges();
+    const input = el.querySelector<HTMLInputElement>('.cv-live-input')!;
+    input.value = 'Nicolás';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el.querySelector('.cv-page')!.textContent).toContain('Hola, Nicolás');
   });
 });

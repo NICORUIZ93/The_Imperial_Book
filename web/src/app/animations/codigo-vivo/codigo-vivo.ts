@@ -19,6 +19,7 @@ export class CodigoVivoComponent {
 
   readonly index = signal(0);
   readonly value = signal('');
+  readonly count = signal(0);
   readonly terminalName = TERMINAL;
 
   readonly steps = computed(() => this.config().steps);
@@ -31,15 +32,16 @@ export class CodigoVivoComponent {
   })));
   readonly preview = computed(() => {
     const html = this.step().preview;
-    return html === undefined ? null : fillPreview(html, this.value());
+    return html === undefined ? null : fillPreview(html, this.value(), this.count());
   });
   readonly isTerminal = computed(() => this.step().active === TERMINAL);
 
   constructor() {
     // Al llegar a un paso con campo editable se empieza con su valor inicial.
     effect(() => {
-      const edit = this.step().edit;
-      this.value.set(edit?.initial ?? '');
+      const step = this.step();
+      this.value.set(step.edit?.initial ?? '');
+      this.count.set(step.start ?? 0);
     });
   }
 
@@ -53,6 +55,11 @@ export class CodigoVivoComponent {
 
   goTo(i: number): void {
     this.index.set(Math.min(Math.max(i, 0), this.total() - 1));
+  }
+
+  press(op: 'sumar' | 'reiniciar'): void {
+    if (op === 'sumar') this.count.update(n => n + 1);
+    else this.count.set(0);
   }
 
   onInput(event: Event): void {

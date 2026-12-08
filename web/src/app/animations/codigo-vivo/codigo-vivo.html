@@ -14,7 +14,20 @@
       @if (step().previewError; as error) {
         <div class="cv-error" role="status"><strong>No se pudo construir la página</strong><span class="cv-err-text">{{ error }}</span></div>
       } @else if (preview(); as html) {
-        <div class="cv-page" [innerHTML]="html"></div>
+        <div class="cv-page">
+          <div [innerHTML]="html"></div>
+          @if (step().controls; as controls) {
+            <div class="cv-live">
+              @for (c of controls; track $index) {
+                @if (c.kind === 'boton') {
+                  <button type="button" class="cv-live-btn" (click)="press(c.op)">{{ c.text }}</button>
+                } @else {
+                  <input class="cv-live-input" type="text" [value]="value()" (input)="onInput($event)" [attr.aria-label]="c.label" [attr.placeholder]="c.placeholder ?? ''" autocomplete="off" />
+                }
+              }
+            </div>
+          }
+        </div>
       } @else {
         <div class="cv-empty">Todavía no hay página: aún no se ha creado la aplicación.</div>
       }

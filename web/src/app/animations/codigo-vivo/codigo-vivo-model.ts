@@ -23,6 +23,15 @@ export interface LiveEdit {
   maxLength?: number;
 }
 
+/**
+ * Controles que funcionan dentro de la página de ejemplo, para que el estudiante
+ * pruebe lo que hace el código: un botón que suma o reinicia el contador (%n%),
+ * o un campo de texto cuyo valor aparece donde dice %valor%.
+ */
+export type LiveControl =
+  | { kind: 'boton'; text: string; op: 'sumar' | 'reiniciar' }
+  | { kind: 'campo'; label: string; placeholder?: string };
+
 export interface LiveStep {
   /** Una o dos frases: qué cambió y qué produce. */
   caption: string;
@@ -36,6 +45,9 @@ export interface LiveStep {
   /** La página no se pudo construir (hay un error): se muestra así. */
   previewError?: string;
   edit?: LiveEdit;
+  controls?: LiveControl[];
+  /** Valor inicial del contador %n% (0 si no se da). */
+  start?: number;
 }
 
 export interface LiveCodeConfig {
@@ -96,12 +108,14 @@ export function shownLines(steps: LiveStep[], index: number): ShownLine[] {
 }
 
 /**
- * HTML de la página con el valor escrito (escapado: nunca se inyecta HTML del estudiante).
+ * HTML de la página con el valor escrito y el contador %n% (y su doble, %n*2%) (escapado: nunca se inyecta HTML del estudiante).
  * Los <h1> de la página de ejemplo se dibujan como <div class="cv-h1">: la lección ya
  * tiene su propio h1 y un lector de pantalla no debe encontrar varios títulos principales.
  */
-export function fillPreview(html: string, value: string): string {
+export function fillPreview(html: string, value: string, n = 0): string {
   return html.split('%valor%').join(escapeHtml(value))
+    .split('%n*2%').join(String(n * 2))
+    .split('%n%').join(String(n))
     .replace(/<h1>/g, '<div class="cv-h1">').replace(/<\/h1>/g, '</div>');
 }
 

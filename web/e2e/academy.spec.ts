@@ -291,10 +291,11 @@ test('aprendizaje: presenta el proyecto integrador sin evaluación generada', as
 });
 
 test('lector: avanza entre temas y explica términos técnicos', async ({ page }) => {
-  await page.goto('/curso/angular/1');
+  await page.goto('/curso/cloud/1');
   const navigation = page.locator('.topic-step-navigation');
-  await expect(navigation).toHaveCount(7);
+  await expect(navigation).toHaveCount(4);
   await expect(navigation.locator('[data-topic-destination]').first()).toContainText('Siguiente');
+  await page.goto('/curso/java/1');
   await expect(page.locator('.technical-term').first()).toHaveAttribute('aria-label', /.+: .+/);
 });
 
@@ -525,7 +526,7 @@ test('modo libro: portada, temas y cierre conservan todo el capítulo', async ({
 
 test('modo libro: el objetivo viene del texto ya escrito y las flechas cambian de página', async ({ page }) => {
   await enableBookMode(page);
-  await page.goto('/curso/angular/1');
+  await page.goto('/curso/cloud/1');
   await expect(page.locator('.chapter-topic-strip-list a').first()).toBeVisible();
 
   await page.locator('.chapter-topic-strip-list a').first().click();

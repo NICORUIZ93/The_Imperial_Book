@@ -6,4 +6,9 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-interpolacion': 'Angular: mostrar un dato con {{ }}',
   'ng-componer': 'Angular: crear un componente y ponerlo dentro de otro',
   'ng-instalar': 'Angular: crear la aplicación en tu computador',
+  'ng-evento': 'Angular: un botón que cambia un dato',
+  'ng-set': 'Angular: set, poner un valor directo',
+  'ng-computed': 'Angular: computed, un dato que se calcula de otro',
+  'ng-campo': 'Angular: leer lo que se escribe en un campo',
+  'ng-olvido': 'Angular: el error de olvidar los paréntesis',
 };
