@@ -126,7 +126,7 @@ export const NG_SERVICIO_MAS: LiveCodeConfig = {
   title: 'Un servicio con más cosas: computed y otro método',
   steps: [
     {
-      caption: 'Un servicio puede tener todo lo del capítulo 1: computed y varios métodos.',
+      caption: 'Un servicio puede tener todo lo del capítulo 5: computed y varios métodos.',
       files: [VACIAR],
       active: 'carrito.ts',
       highlight: [5, 11, 12, 13],

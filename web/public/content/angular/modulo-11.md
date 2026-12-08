@@ -1,94 +1,97 @@
-# Módulo 11: Pruebas
+# Módulo 11: Rutas
 
-**Objetivo:** escribir pruebas que revisan solas que el carrito suma bien y que la página cambia al tocar un botón, y entender qué dicen cuando fallan.
+**Objetivo:** que la aplicación tenga varias páginas, cada una con su dirección, y pasar de una a otra sin recargar.
 
-**Fuente:** documentación oficial de Angular 22. Los proyectos nuevos traen **Vitest**. Probado con Angular CLI 22.3.
+**Fuente:** documentación oficial de Angular 22. Probado con Angular CLI 22.3.
 
 En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
 
-### Tema 1: Una prueba · Básico · 15 min
+### Tema 1: Páginas con rutas · Básico · 15 min
 
 #### Explicación
 
-Probar a mano cada cambio es lento y se olvidan cosas. Una **prueba** es código que usa tu código y revisa el resultado; corre en segundos cada vez que quieras.
+Una aplicación Angular es una sola página que cambia lo que muestra según la dirección. Las **rutas** dicen qué componente va con cada dirección.
 
 #### Ejemplos
 
 ```animacion
-ng-prueba
+ng-rutas
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Probar el contador del capítulo 6
-paso: En `contador.spec.ts`: `const contador = TestBed.inject(Contador);` y `contador.sumar();`.
-paso: La revisión: `expect(contador.doble()).toBe(2);`.
-paso: `ng test`: pasa. Si cambias el `computed` a `* 3`, falla y dice qué esperaba y qué llegó.
+titulo: Ejemplo 1 · Una página más
+paso: `ng g c contacto`.
+paso: En `app.routes.ts`: `{ path: 'contacto', component: Contacto }`, con su `import`.
+paso: En `app.html`: `<a routerLink="/contacto">Contacto</a>`. Al tocarlo, la dirección es `/contacto` y se ve la página nueva.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Comparar una lista
-paso: `carrito.agregar({ nombre: 'Pan', precio: 2500 });` y `expect(carrito.items()).toBe([{ nombre: 'Pan', precio: 2500 }]);`.
-paso: Falla: «Compared values have no visual difference». Se ven iguales, pero `toBe` pregunta si son el mismo objeto, y son dos listas distintas.
-paso: Para listas y objetos se usa `toEqual`, que compara el contenido: `expect(carrito.items()).toEqual([{ nombre: 'Pan', precio: 2500 }]);`. Pasa.
+titulo: Ejemplo 2 · Marcar el enlace de la página abierta
+paso: Agrega `RouterLinkActive` a los `imports` del componente que tiene los enlaces.
+paso: En el enlace: `<a routerLink="/contacto" routerLinkActive="activo">Contacto</a>`.
+paso: En el CSS: `.activo { font-weight: bold; }`. Mientras estás en `/contacto`, ese enlace tiene la clase `activo` y se ve en negrita.
 ```
 
-### Tema 2: Probar un componente · Básico · 15 min
+### Tema 2: Un dato en la dirección · Básico · 15 min
 
 #### Explicación
 
-Probar una función es fácil: se llama y se revisa lo que devuelve. Un componente tiene HTML, así que la prueba lo crea, lo toca como lo haría una persona y revisa el texto que se ve.
+Muchas páginas son iguales y solo cambia el dato: el producto 7, el producto 12. En vez de una ruta por producto se escribe una sola con un hueco, `productos/:id`, y el componente lee ese hueco como un `input()`.
 
 #### Ejemplos
 
 ```animacion
-ng-prueba-componente
+ng-parametro
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Dos clics
-paso: `const pagina: HTMLElement = fixture.nativeElement;` y dos veces `pagina.querySelector('button')!.click();`.
-paso: `await fixture.whenStable();` antes de revisar.
-paso: `expect(pagina.textContent).toContain('Valor: 2');`. El `!` le dice a TypeScript que el botón sí existe.
+titulo: Ejemplo 1 · Mostrar el dato
+paso: En `Detalle`: `id = input();`.
+paso: En su HTML: `<h2>Producto {{ id() }}</h2>`.
+paso: En `/productos/7` dice «Producto 7»; en `/productos/12`, «Producto 12». Una sola ruta, muchas páginas.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Darle inputs al componente
-paso: Para `Detalle` del capítulo 7, que recibe `cat` e `id`: `const fixture = TestBed.createComponent(Detalle);`.
-paso: `fixture.componentRef.setInput('cat', 'pan');` y `fixture.componentRef.setInput('id', '7');`: hace lo que haría la ruta.
-paso: `await fixture.whenStable();` y `expect(fixture.nativeElement.textContent).toContain('Categoría pan, producto 7');`.
+titulo: Ejemplo 2 · Dos datos en la dirección
+paso: La ruta: `{ path: 'categorias/:cat/productos/:id', component: Detalle }`.
+paso: En `Detalle`, un input por cada hueco, con el mismo nombre: `cat = input();` y `id = input();`.
+paso: En el HTML: `<h2>Categoría {{ cat() }}, producto {{ id() }}</h2>`. En `/categorias/pan/productos/7` dice «Categoría pan, producto 7».
 ```
 
 ### Tema 3: El error más común · Básico · 15 min
 
 #### Explicación
 
-Revisar antes de que Angular actualice la página.
+Ir a una dirección que no está en las rutas.
 
-**Pruebas que no se pisan.** El carrito del capítulo 10 guarda en `localStorage`; si una prueba deja productos, la siguiente empieza con ellos.
+**El orden importa.** Angular revisa las rutas de arriba hacia abajo y se queda con la primera que coincide.
+
+**En tu computador.** `ng new` ya deja listo `app.routes.ts` (vacío), `provideRouter(routes)` en `app.config.ts` y `<router-outlet />` en `app.html`. Solo agregas las rutas, `withComponentInputBinding()` si vas a leer `:id` con `input()`, y `RouterLink` en los `imports` de cada componente que tenga enlaces.
 
 #### Ejemplos
 
 ```animacion
-ng-prueba-falla
+ng-ruta-404
 ```
 
 ```pasos
-titulo: Elegir las pruebas que valen la pena
-paso: **Lo que hace el usuario:** tocar un botón, llenar un formulario, y que se vea el resultado correcto.
-paso: **Las cuentas:** totales, descuentos, lo que se calcula con `computed`.
-paso: **Los casos borde:** carrito vacío, un producto con precio 0, un formulario incompleto.
-paso: **No hace falta probar Angular:** que `@for` repite o que `signal` guarda un valor ya lo prueba Angular.
+titulo: Por qué '**' va al final
+paso: **Las rutas** son `''`, `'productos'`, `'productos/:id'` y `'**'`, en ese orden.
+paso: **Para /productos/7** revisa `''` (no), `'productos'` (no: sobra el 7) y `'productos/:id'` (sí). Muestra Detalle.
+paso: **Si `'**'` estuviera primero,** coincidiría con todo y ninguna otra página se vería nunca.
+paso: **La regla.** Primero las rutas exactas, después las que tienen `:dato` y al final `'**'`.
 ```
 
 ```pasos
-titulo: Empezar cada prueba limpia
-paso: **El problema.** La primera prueba agrega pan; la segunda espera un carrito vacío y encuentra el pan de la anterior.
-paso: **beforeEach** corre antes de cada `it`: `beforeEach(() => localStorage.clear());`.
-paso: **Resultado.** Cada prueba empieza desde cero y no depende del orden.
+titulo: Agregar las rutas en tu aplicación
+paso: **Crear las páginas.** `ng g c inicio` y `ng g c productos`.
+paso: **Escribir las rutas** en `app.routes.ts`: `{ path: '', component: Inicio }` y `{ path: 'productos', component: Productos }`, con sus `import`.
+paso: **Agregar los enlaces** en `app.html`: `<a routerLink="/productos">Productos</a>`, y `RouterLink` en `imports` de `app.ts`.
+paso: **Probar.** Con `npm start`, toca el enlace: la dirección cambia a `/productos` y el componente también.
 ```

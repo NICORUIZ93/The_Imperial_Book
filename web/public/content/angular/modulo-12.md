@@ -1,89 +1,101 @@
-# Módulo 12: Rendimiento y SSR
+# Módulo 12: Datos de un servidor
 
-**Objetivo:** que la aplicación abra rápido: cargar después lo que no se ve al principio, separar páginas en trozos y, si hace falta, que el servidor entregue la página ya armada.
+**Objetivo:** traer datos de un servidor, mostrar «Cargando…» mientras llegan y un mensaje si fallan.
 
-**Fuente:** documentación oficial de Angular 22. Probado con Angular CLI 22.3; los tamaños son los que dio `ng build` en el proyecto de prueba.
+**Fuente:** documentación oficial de Angular 22. Se usa `httpResource`, que en Angular 22 es parte estable y no necesita configuración. Probado con Angular CLI 22.3.
 
 En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
 
-### Tema 1: Cargar después con @defer · Básico · 15 min
+### Tema 1: Pedir datos con httpResource · Básico · 15 min
 
 #### Explicación
 
-Al abrir la aplicación, el navegador descarga su código. Entre menos código haga falta al principio, antes se ve la página. `@defer` deja para después lo que no se ve de entrada.
+Los datos de verdad (productos, usuarios, pedidos) viven en un servidor. `httpResource` los pide y avisa cuando llegan.
 
 #### Ejemplos
 
 ```animacion
-ng-defer
+ng-http
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Esperar un tiempo
-paso: `@defer (on timer(2s)) { <app-ayuda /> } @placeholder { <p>Cargando ayuda…</p> }`.
-paso: Al abrir se ve «Cargando ayuda…»; a los 2 segundos aparece la ayuda.
-paso: `ng build` muestra `ayuda` en «Lazy chunk files»: su código llegó aparte.
+titulo: Ejemplo 1 · Cuántos llegaron
+paso: Con la lista de productos ya pedida: `<p>{{ productos.value()?.length }} productos</p>`.
+paso: `?.` es porque al principio todavía no hay lista (`undefined`): no se rompe, solo no muestra nada.
+paso: Cuando llega `productos.json` con 2 productos, dice «2 productos».
 ```
 
-### Tema 2: Páginas que se cargan al visitarlas · Básico · 15 min
+```pasos
+titulo: Ejemplo 2 · Un solo dato, no una lista
+paso: En `public/tienda.json`: `{ "nombre": "Panadería La Espiga" }`.
+paso: En la clase: `tienda = httpResource<{ nombre: string }>(() => '/tienda.json');`.
+paso: En el HTML: `@if (tienda.hasValue()) { <h2>{{ tienda.value().nombre }}</h2> }`. Dentro del `@if` ya hay dato y no hace falta `?.`.
+```
+
+### Tema 2: Cargando y error · Básico · 15 min
 
 #### Explicación
 
-Con `@defer` se deja para después una parte de una página. Con las rutas se puede dejar para después una página completa: su código se descarga la primera vez que alguien entra a ella.
+Siempre se muestran: un pedido tarda y puede fallar. Además, leer `value()` cuando el pedido falló rompe la página; por eso `error()` se revisa antes.
 
 #### Ejemplos
 
 ```animacion
-ng-ruta-lazy
+ng-http-estados
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Otra página que se carga al visitarla
-paso: `ng g c contacto`. En `app.routes.ts`, sin `import` arriba: `{ path: 'contacto', loadComponent: () => import('./contacto/contacto').then(m => m.Contacto) }`.
-paso: `m.Contacto` es el nombre de la clase que está en `contacto.ts`.
-paso: `ng build`: en «Lazy chunk files» aparecen `productos` y `contacto`, cada una por su lado.
+titulo: Ejemplo 1 · Un botón para reintentar
+paso: Dentro del bloque del error: `<button (click)="productos.reload()">Reintentar</button>`.
+paso: `reload()` hace el mismo pedido otra vez.
+paso: Sirve cuando falló la conexión. Si la dirección está mal escrita, vuelve a fallar: eso se arregla en el código (tema 4).
 ```
 
-### Tema 3: El error que no avisa · Básico · 15 min
+### Tema 3: Pedir según un dato · Básico · 15 min
 
 #### Explicación
 
-La documentación lo dice: lo que se usa fuera del `@defer` se carga desde el principio.
-
-**Cuándo cargar.** `on viewport` no es la única opción.
+A veces lo que se pide depende de algo que elige la persona: qué producto ver, qué página de resultados. Si la dirección de `httpResource` usa un signal, cada vez que el signal cambia se vuelve a pedir solo.
 
 #### Ejemplos
 
 ```animacion
-ng-defer-roto
+ng-http-signal
 ```
+
+Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Los momentos más usados de @defer
-paso: **`@defer (on viewport)`:** cuando la parte aparece en pantalla. Para lo que está abajo.
-paso: **`@defer (on interaction)`:** cuando la persona toca el `@placeholder`. Para un mapa o un video que no todos abren.
-paso: **`@defer (on idle)`:** cuando el navegador no está ocupado. Es lo que pasa si no se escribe nada.
-paso: **`@loading`:** un bloque opcional que se ve mientras se descarga, después del `@placeholder`.
+titulo: Ejemplo 1 · Anterior y siguiente
+paso: Con `id = signal(1);` y el `httpResource` que usa `id()`, agrega `<button (click)="id.set(id() + 1)">Siguiente</button>`.
+paso: Y `<button (click)="id.set(id() - 1)" [disabled]="id() === 1">Anterior</button>`: en el primero no deja bajar a 0.
+paso: Al tocar Siguiente, `id` pasa a 2 y se pide `/productos/2.json` sin escribir nada más.
 ```
 
-### Tema 4: SSR: la página armada desde el servidor · Básico · 15 min
+### Tema 4: El error más común · Básico · 15 min
 
 #### Explicación
 
-Sin SSR, el navegador recibe una página vacía y la arma con JavaScript. Con SSR, el servidor manda el HTML ya listo.
+Una dirección mal escrita.
+
+**Un servidor de verdad.** Lo único que cambia es la dirección.
 
 #### Ejemplos
 
+```animacion
+ng-http-404
+```
+
 ```pasos
-titulo: Crear una aplicación con SSR
-paso: **Nueva:** `ng new tienda --ssr`. Para una que ya existe: `ng add @angular/ssr`.
-paso: **Archivos que aparecen:** `src/server.ts` (el servidor), `src/main.server.ts`, `src/app/app.config.server.ts` y `src/app/app.routes.server.ts`.
-paso: **`app.routes.server.ts`** dice cómo se arma cada ruta. Por defecto, `{ path: '**', renderMode: RenderMode.Prerender }`: todas las páginas se arman una vez, al construir.
-paso: **Probar:** `ng build` y después `npm run serve:ssr:tienda`, que arranca `node dist/tienda/server/server.mjs`.
+titulo: De un archivo de prueba a una API
+paso: **Con el archivo de prueba:** `httpResource<Producto[]>(() => '/productos.json')`.
+paso: **Con una API**, por ejemplo la de Spring Boot del curso de microservicios: `httpResource<Producto[]>(() => 'http://localhost:8080/api/productos')`.
+paso: **Si el navegador bloquea el pedido** y la consola dice CORS, es el servidor el que debe permitir la dirección `http://localhost:4200`. Se arregla en el servidor, no en Angular.
+paso: **Lo demás no cambia:** `isLoading()`, `error()` y `value()` funcionan igual.
 ```

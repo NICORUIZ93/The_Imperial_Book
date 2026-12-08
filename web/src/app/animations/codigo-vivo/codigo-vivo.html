@@ -9,6 +9,13 @@
       <pre class="cv-code" [attr.aria-label]="'Contenido de ' + step().active"><code>@for (line of lines(); track $index) {<span class="cv-line" [class.changed]="line.changed"><span class="cv-n" aria-hidden="true">{{ isTerminal() ? '' : line.n }}</span>@if (line.edit) {<span class="cv-text">{{ line.edit.prefix }}<input class="cv-input" type="text" [value]="value()" (input)="onInput($event)" [attr.maxlength]="step().edit?.maxLength ?? 40" [attr.aria-label]="step().edit?.label" [style.width.ch]="value().length + 1" spellcheck="false" autocomplete="off" />{{ line.edit.suffix }}</span>} @else if (isTerminal()) {<span class="cv-text">{{ line.text }}</span>} @else {<span class="cv-text" [innerHTML]="line.html"></span>}</span>}</code></pre>
     </div>
 
+    @if (step().output; as out) {
+    <div class="cv-salida" aria-label="Lo que se ve en la terminal">
+      <div class="cv-salida-bar" aria-hidden="true">Terminal</div>
+      <pre class="cv-salida-text"><span class="cv-salida-cmd">$ {{ out.cmd }}</span>@for (l of out.lines; track $index) {
+<span [class.cv-salida-err]="l.startsWith('TypeError') || l.startsWith('ReferenceError') || l.startsWith('SyntaxError') || l.startsWith('Error') || l.includes('error TS')">{{ l }}</span>}</pre>
+    </div>
+    } @else {
     <div class="cv-browser" aria-label="Lo que se ve en el navegador">
       <div class="cv-bar" aria-hidden="true"><span class="cv-dots"><i></i><i></i><i></i></span><span class="cv-url">{{ url() }}</span></div>
       @if (step().previewError; as error) {
@@ -33,6 +40,7 @@
         <div class="cv-empty">Todavía no hay página: aún no se ha creado la aplicación.</div>
       }
     </div>
+    }
   </div>
 
   <p class="cv-caption" aria-live="polite">{{ step().caption }}</p>

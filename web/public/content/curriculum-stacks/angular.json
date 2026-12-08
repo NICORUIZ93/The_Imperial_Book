@@ -6,59 +6,48 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Prepara tu computador",
+     "title": "Node.js y npm",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-prepara-tu-computador"
+      "fragment": "tema-1-node-js-y-npm"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Qué es un componente",
+     "title": "Visual Studio Code y su terminal",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-que-es-un-componente"
+      "fragment": "tema-2-visual-studio-code-y-su-terminal"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Mostrar un dato con {{ }}",
+     "title": "Angular CLI",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-mostrar-un-dato-con"
+      "fragment": "tema-3-angular-cli"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un componente dentro de otro",
+     "title": "Crear y arrancar tu aplicación",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 4,
-      "fragment": "tema-4-un-componente-dentro-de-otro"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Leer un error",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-leer-un-error"
+      "fragment": "tema-4-crear-y-arrancar-tu-aplicacion"
      },
      "sources": [],
      "courseSources": []
@@ -69,59 +58,103 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 9,
    "topics": [
     {
-     "title": "Un botón que cambia un dato",
+     "title": "Variables: let y const",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-un-boton-que-cambia-un-dato"
+      "fragment": "tema-1-variables-let-y-const"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`set`",
+     "title": "Template literals",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-set"
+      "fragment": "tema-2-template-literals"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`computed`",
+     "title": "Funciones flecha (arrow functions)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-computed"
+      "fragment": "tema-3-funciones-flecha-arrow-functions"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "La tecla Enter",
+     "title": "Métodos de arreglos: map, filter, find y reduce",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 4,
-      "fragment": "tema-4-la-tecla-enter"
+      "fragment": "tema-4-metodos-de-arreglos-map-filter-find-y-reduce"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "Destructuring",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 5,
-      "fragment": "tema-5-el-error-mas-comun"
+      "fragment": "tema-5-destructuring"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Spread y rest (...)",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 6,
+      "fragment": "tema-6-spread-y-rest"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Optional chaining (?.) y nullish coalescing (??)",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 7,
+      "fragment": "tema-7-optional-chaining-y-nullish-coalescing"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Módulos ESM: import y export",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 8,
+      "fragment": "tema-8-modulos-esm-import-y-export"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Promesas y async/await",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 9,
+      "fragment": "tema-9-promesas-y-async-await"
      },
      "sources": [],
      "courseSources": []
@@ -132,70 +165,92 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Enlazar una propiedad",
+     "title": "Tipos básicos e inferencia",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-enlazar-una-propiedad"
+      "fragment": "tema-1-tipos-basicos-e-inferencia"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Una clase",
+     "title": "interface y type",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-una-clase"
+      "fragment": "tema-2-interface-y-type"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un estilo",
+     "title": "Tipos unión y tipos literales",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-un-estilo"
+      "fragment": "tema-3-tipos-union-y-tipos-literales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Una condición",
+     "title": "Clases",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 4,
-      "fragment": "tema-4-una-condicion"
+      "fragment": "tema-4-clases"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Dar formato con pipes",
+     "title": "Genéricos",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 5,
-      "fragment": "tema-5-dar-formato-con-pipes"
+      "fragment": "tema-5-genericos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "Tipos utilitarios: Partial, Pick, Omit y Record",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 6,
-      "fragment": "tema-6-el-error-mas-comun"
+      "fragment": "tema-6-tipos-utilitarios-partial-pick-omit-y-record"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Decoradores",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 7,
+      "fragment": "tema-7-decoradores"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "async/await con tipos: Promise<T>",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 8,
+      "fragment": "tema-8-async-await-con-tipos-promise-t"
      },
      "sources": [],
      "courseSources": []
@@ -209,56 +264,56 @@
    "topicCount": 5,
    "topics": [
     {
-     "title": "Mostrar u ocultar con @if",
+     "title": "Anatomía del workspace",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-mostrar-u-ocultar-con-if"
+      "fragment": "tema-1-anatomia-del-workspace"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Repetir",
+     "title": "index.html, main.ts y bootstrapApplication",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-repetir"
+      "fragment": "tema-2-index-html-main-ts-y-bootstrapapplication"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Elegir entre varios",
+     "title": "app.config.ts y los providers",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-elegir-entre-varios"
+      "fragment": "tema-3-app-config-ts-y-los-providers"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Guardar un valor en el HTML con @let",
+     "title": "ng generate",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 4,
-      "fragment": "tema-4-guardar-un-valor-en-el-html-con-let"
+      "fragment": "tema-4-ng-generate"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común",
+     "title": "Standalone, sin NgModules",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 5,
-      "fragment": "tema-5-el-error-mas-comun"
+      "fragment": "tema-5-standalone-sin-ngmodules"
      },
      "sources": [],
      "courseSources": []
@@ -269,37 +324,48 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Inputs y outputs",
+     "title": "Qué es un componente",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-inputs-y-outputs"
+      "fragment": "tema-1-que-es-un-componente"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un dato que va y vuelve con model()",
+     "title": "Mostrar un dato con {{ }}",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-un-dato-que-va-y-vuelve-con-model"
+      "fragment": "tema-2-mostrar-un-dato-con"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error de olvidar un input obligatorio",
+     "title": "Un componente dentro de otro",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-el-error-de-olvidar-un-input-obligatorio"
+      "fragment": "tema-3-un-componente-dentro-de-otro"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Leer un error",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 4,
+      "fragment": "tema-4-leer-un-error"
      },
      "sources": [],
      "courseSources": []
@@ -310,37 +376,59 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Un formulario",
+     "title": "Un botón que cambia un dato",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-un-formulario"
+      "fragment": "tema-1-un-boton-que-cambia-un-dato"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un campo obligatorio",
+     "title": "`set`",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-un-campo-obligatorio"
+      "fragment": "tema-2-set"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "No dejar enviar",
+     "title": "`computed`",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-no-dejar-enviar"
+      "fragment": "tema-3-computed"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La tecla Enter",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 4,
+      "fragment": "tema-4-la-tecla-enter"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 5,
+      "fragment": "tema-5-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -351,15 +439,59 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Un servicio compartido",
+     "title": "Enlazar una propiedad",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-un-servicio-compartido"
+      "fragment": "tema-1-enlazar-una-propiedad"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Una clase",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-una-clase"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Un estilo",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-un-estilo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Una condición",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 4,
+      "fragment": "tema-4-una-condicion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Dar formato con pipes",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 5,
+      "fragment": "tema-5-dar-formato-con-pipes"
      },
      "sources": [],
      "courseSources": []
@@ -369,8 +501,8 @@
      "status": "actual",
      "current": {
       "module": "6",
-      "order": 2,
-      "fragment": "tema-2-el-error-mas-comun"
+      "order": 6,
+      "fragment": "tema-6-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -381,26 +513,48 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Páginas con rutas",
+     "title": "Mostrar u ocultar con @if",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-paginas-con-rutas"
+      "fragment": "tema-1-mostrar-u-ocultar-con-if"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un dato en la dirección",
+     "title": "Repetir",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-un-dato-en-la-direccion"
+      "fragment": "tema-2-repetir"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Elegir entre varios",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-elegir-entre-varios"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Guardar un valor en el HTML con @let",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 4,
+      "fragment": "tema-4-guardar-un-valor-en-el-html-con-let"
      },
      "sources": [],
      "courseSources": []
@@ -410,8 +564,8 @@
      "status": "actual",
      "current": {
       "module": "7",
-      "order": 3,
-      "fragment": "tema-3-el-error-mas-comun"
+      "order": 5,
+      "fragment": "tema-5-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -422,48 +576,37 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Pedir datos con httpResource",
+     "title": "Inputs y outputs",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-pedir-datos-con-httpresource"
+      "fragment": "tema-1-inputs-y-outputs"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cargando y error",
+     "title": "Un dato que va y vuelve con model()",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-cargando-y-error"
+      "fragment": "tema-2-un-dato-que-va-y-vuelve-con-model"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pedir según un dato",
+     "title": "El error de olvidar un input obligatorio",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-pedir-segun-un-dato"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "El error más común",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 4,
-      "fragment": "tema-4-el-error-mas-comun"
+      "fragment": "tema-3-el-error-de-olvidar-un-input-obligatorio"
      },
      "sources": [],
      "courseSources": []
@@ -474,48 +617,37 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Observables y toSignal",
+     "title": "Un formulario",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-observables-y-tosignal"
+      "fragment": "tema-1-un-formulario"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Transformar cada valor",
+     "title": "Un campo obligatorio",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-transformar-cada-valor"
+      "fragment": "tema-2-un-campo-obligatorio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Esperar antes de buscar",
+     "title": "No dejar enviar",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-esperar-antes-de-buscar"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "El error más común",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 4,
-      "fragment": "tema-4-el-error-mas-comun"
+      "fragment": "tema-3-no-dejar-enviar"
      },
      "sources": [],
      "courseSources": []
@@ -526,26 +658,15 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 2,
    "topics": [
     {
-     "title": "El estado en un servicio",
+     "title": "Un servicio compartido",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-el-estado-en-un-servicio"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Guardar en el navegador",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 2,
-      "fragment": "tema-2-guardar-en-el-navegador"
+      "fragment": "tema-1-un-servicio-compartido"
      },
      "sources": [],
      "courseSources": []
@@ -555,8 +676,8 @@
      "status": "actual",
      "current": {
       "module": "10",
-      "order": 3,
-      "fragment": "tema-3-el-error-mas-comun"
+      "order": 2,
+      "fragment": "tema-2-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -570,23 +691,23 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Una prueba",
+     "title": "Páginas con rutas",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-una-prueba"
+      "fragment": "tema-1-paginas-con-rutas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Probar un componente",
+     "title": "Un dato en la dirección",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-probar-un-componente"
+      "fragment": "tema-2-un-dato-en-la-direccion"
      },
      "sources": [],
      "courseSources": []
@@ -611,45 +732,45 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Cargar después con @defer",
+     "title": "Pedir datos con httpResource",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-cargar-despues-con-defer"
+      "fragment": "tema-1-pedir-datos-con-httpresource"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Páginas que se cargan al visitarlas",
+     "title": "Cargando y error",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-paginas-que-se-cargan-al-visitarlas"
+      "fragment": "tema-2-cargando-y-error"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error que no avisa",
+     "title": "Pedir según un dato",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-el-error-que-no-avisa"
+      "fragment": "tema-3-pedir-segun-un-dato"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "SSR: la página armada desde el servidor",
+     "title": "El error más común",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 4,
-      "fragment": "tema-4-ssr-la-pagina-armada-desde-el-servidor"
+      "fragment": "tema-4-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -660,37 +781,48 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Construir con ng build",
+     "title": "Observables y toSignal",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-construir-con-ng-build"
+      "fragment": "tema-1-observables-y-tosignal"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Seguridad",
+     "title": "Transformar cada valor",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-seguridad"
+      "fragment": "tema-2-transformar-cada-valor"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común al publicar",
+     "title": "Esperar antes de buscar",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-el-error-mas-comun-al-publicar"
+      "fragment": "tema-3-esperar-antes-de-buscar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 4,
+      "fragment": "tema-4-el-error-mas-comun"
      },
      "sources": [],
      "courseSources": []
@@ -704,23 +836,23 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Qué versión tienes",
+     "title": "El estado en un servicio",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-que-version-tienes"
+      "fragment": "tema-1-el-estado-en-un-servicio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Actualizar con ng update",
+     "title": "Guardar en el navegador",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-actualizar-con-ng-update"
+      "fragment": "tema-2-guardar-en-el-navegador"
      },
      "sources": [],
      "courseSources": []
@@ -745,23 +877,23 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Qué es y qué no es",
+     "title": "Una prueba",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 1,
-      "fragment": "tema-1-que-es-y-que-no-es"
+      "fragment": "tema-1-una-prueba"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu primera aplicación",
+     "title": "Probar un componente",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 2,
-      "fragment": "tema-2-tu-primera-aplicacion"
+      "fragment": "tema-2-probar-un-componente"
      },
      "sources": [],
      "courseSources": []
@@ -783,13 +915,188 @@
    "id": "16",
    "kind": "current",
    "title": null,
+   "topicCount": 4,
+   "topics": [
+    {
+     "title": "Cargar después con @defer",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 1,
+      "fragment": "tema-1-cargar-despues-con-defer"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Páginas que se cargan al visitarlas",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 2,
+      "fragment": "tema-2-paginas-que-se-cargan-al-visitarlas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error que no avisa",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 3,
+      "fragment": "tema-3-el-error-que-no-avisa"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "SSR: la página armada desde el servidor",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 4,
+      "fragment": "tema-4-ssr-la-pagina-armada-desde-el-servidor"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "17",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Construir con ng build",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 1,
+      "fragment": "tema-1-construir-con-ng-build"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Seguridad",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 2,
+      "fragment": "tema-2-seguridad"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común al publicar",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 3,
+      "fragment": "tema-3-el-error-mas-comun-al-publicar"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "18",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Qué versión tienes",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 1,
+      "fragment": "tema-1-que-version-tienes"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Actualizar con ng update",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 2,
+      "fragment": "tema-2-actualizar-con-ng-update"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 3,
+      "fragment": "tema-3-el-error-mas-comun"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "19",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Qué es y qué no es",
+     "status": "actual",
+     "current": {
+      "module": "19",
+      "order": 1,
+      "fragment": "tema-1-que-es-y-que-no-es"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tu primera aplicación",
+     "status": "actual",
+     "current": {
+      "module": "19",
+      "order": 2,
+      "fragment": "tema-2-tu-primera-aplicacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común",
+     "status": "actual",
+     "current": {
+      "module": "19",
+      "order": 3,
+      "fragment": "tema-3-el-error-mas-comun"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "20",
+   "kind": "current",
+   "title": null,
    "topicCount": 5,
    "topics": [
     {
      "title": "Las páginas y el menú",
      "status": "actual",
      "current": {
-      "module": "16",
+      "module": "20",
       "order": 1,
       "fragment": "tema-1-las-paginas-y-el-menu"
      },
@@ -800,7 +1107,7 @@
      "title": "El catálogo",
      "status": "actual",
      "current": {
-      "module": "16",
+      "module": "20",
       "order": 2,
       "fragment": "tema-2-el-catalogo"
      },
@@ -811,7 +1118,7 @@
      "title": "El carrito",
      "status": "actual",
      "current": {
-      "module": "16",
+      "module": "20",
       "order": 3,
       "fragment": "tema-3-el-carrito"
      },
@@ -822,7 +1129,7 @@
      "title": "El pedido",
      "status": "actual",
      "current": {
-      "module": "16",
+      "module": "20",
       "order": 4,
       "fragment": "tema-4-el-pedido"
      },
@@ -833,7 +1140,7 @@
      "title": "Probar y publicar",
      "status": "actual",
      "current": {
-      "module": "16",
+      "module": "20",
       "order": 5,
       "fragment": "tema-5-probar-y-publicar"
      },

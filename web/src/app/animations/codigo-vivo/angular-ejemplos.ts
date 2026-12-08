@@ -1,6 +1,6 @@
 import { LiveCodeConfig, LiveFile, TERMINAL } from './codigo-vivo-model';
 
-// Ejemplos del capítulo 0 de Angular. Todo se probó con Angular CLI 22.3 (8 dic 2026):
+// Ejemplos del capítulo 4 de Angular. Todo se probó con Angular CLI 22.3 (8 dic 2026):
 // nombres de archivos, el selector `app-saludo`, la clase `Saludo` y el error NG8001.
 // Los archivos están recortados a lo que importa en cada paso; el capítulo lo dice.
 

@@ -643,6 +643,12 @@ export const RENUMBERING_STEPS: RenumberingStep[] = [
       { fromTrack: 'microservicios', fromModule: 30, toTrack: 'node-microservices', toModule: 15 },
     ],
   },
+  {
+    // Angular: se agregan al principio los Fundamentos del ecosistema (0 Entorno, 1 JavaScript,
+    // 2 TypeScript, 3 CLI y estructura); los capítulos anteriores 0–16 pasan a 4–20.
+    version: 9,
+    tracks: { angular: { 0: 4, 1: 5, 2: 6, 3: 7, 4: 8, 5: 9, 6: 10, 7: 11, 8: 12, 9: 13, 10: 14, 11: 15, 12: 16, 13: 17, 14: 18, 15: 19, 16: 20 } },
+  },
 ];
 
 export const RENUMBERING_VERSION_KEY = 'imperial-book-renumbering-version';

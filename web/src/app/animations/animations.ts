@@ -19,6 +19,9 @@ import { NG_PRUEBA, NG_PRUEBA_COMPONENTE, NG_PRUEBA_FALLA } from './codigo-vivo/
 import { NG_DEFER, NG_DEFER_ROTO, NG_RUTA_LAZY } from './codigo-vivo/angular-cap12';
 import { NG_BUILD, NG_SEGURIDAD, NG_SPA_404 } from './codigo-vivo/angular-cap13';
 import { NG_UPDATE, NG_UPDATE_SUCIO, NG_VERSION } from './codigo-vivo/angular-cap14';
+import { NG_ARRANQUE, NG_ESTRUCTURA, NG_GENERATE, NG_NEW_PREGUNTAS, NG_NODE, NG_STANDALONE } from './codigo-vivo/angular-fundamentos';
+import { TS_ASYNC, TS_CLASES, TS_DECORADORES, TS_GENERICOS, TS_INTERFACE, TS_TIPOS, TS_UNION, TS_UTILITARIOS } from './codigo-vivo/angular-ts';
+import { JS_ARREGLOS, JS_ARROW, JS_ASYNC, JS_DESTRUCTURING, JS_LET_CONST, JS_MODULOS, JS_OPTIONAL, JS_SPREAD, JS_TEMPLATE } from './codigo-vivo/angular-js';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -87,4 +90,27 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-version': { title: ANIMATION_TITLES['ng-version'], component: CodigoVivoComponent, inputs: { config: NG_VERSION } },
   'ng-update': { title: ANIMATION_TITLES['ng-update'], component: CodigoVivoComponent, inputs: { config: NG_UPDATE } },
   'ng-update-sucio': { title: ANIMATION_TITLES['ng-update-sucio'], component: CodigoVivoComponent, inputs: { config: NG_UPDATE_SUCIO } },
+  'js-let-const': { title: ANIMATION_TITLES['js-let-const'], component: CodigoVivoComponent, inputs: { config: JS_LET_CONST } },
+  'js-template-literals': { title: ANIMATION_TITLES['js-template-literals'], component: CodigoVivoComponent, inputs: { config: JS_TEMPLATE } },
+  'js-arrow': { title: ANIMATION_TITLES['js-arrow'], component: CodigoVivoComponent, inputs: { config: JS_ARROW } },
+  'js-arreglos': { title: ANIMATION_TITLES['js-arreglos'], component: CodigoVivoComponent, inputs: { config: JS_ARREGLOS } },
+  'js-destructuring': { title: ANIMATION_TITLES['js-destructuring'], component: CodigoVivoComponent, inputs: { config: JS_DESTRUCTURING } },
+  'js-spread': { title: ANIMATION_TITLES['js-spread'], component: CodigoVivoComponent, inputs: { config: JS_SPREAD } },
+  'js-optional': { title: ANIMATION_TITLES['js-optional'], component: CodigoVivoComponent, inputs: { config: JS_OPTIONAL } },
+  'js-modulos': { title: ANIMATION_TITLES['js-modulos'], component: CodigoVivoComponent, inputs: { config: JS_MODULOS } },
+  'js-async': { title: ANIMATION_TITLES['js-async'], component: CodigoVivoComponent, inputs: { config: JS_ASYNC } },
+  'ts-tipos': { title: ANIMATION_TITLES['ts-tipos'], component: CodigoVivoComponent, inputs: { config: TS_TIPOS } },
+  'ts-interface': { title: ANIMATION_TITLES['ts-interface'], component: CodigoVivoComponent, inputs: { config: TS_INTERFACE } },
+  'ts-union': { title: ANIMATION_TITLES['ts-union'], component: CodigoVivoComponent, inputs: { config: TS_UNION } },
+  'ts-clases': { title: ANIMATION_TITLES['ts-clases'], component: CodigoVivoComponent, inputs: { config: TS_CLASES } },
+  'ts-genericos': { title: ANIMATION_TITLES['ts-genericos'], component: CodigoVivoComponent, inputs: { config: TS_GENERICOS } },
+  'ts-utilitarios': { title: ANIMATION_TITLES['ts-utilitarios'], component: CodigoVivoComponent, inputs: { config: TS_UTILITARIOS } },
+  'ts-decoradores': { title: ANIMATION_TITLES['ts-decoradores'], component: CodigoVivoComponent, inputs: { config: TS_DECORADORES } },
+  'ts-async': { title: ANIMATION_TITLES['ts-async'], component: CodigoVivoComponent, inputs: { config: TS_ASYNC } },
+  'ng-node': { title: ANIMATION_TITLES['ng-node'], component: CodigoVivoComponent, inputs: { config: NG_NODE } },
+  'ng-new-preguntas': { title: ANIMATION_TITLES['ng-new-preguntas'], component: CodigoVivoComponent, inputs: { config: NG_NEW_PREGUNTAS } },
+  'ng-estructura': { title: ANIMATION_TITLES['ng-estructura'], component: CodigoVivoComponent, inputs: { config: NG_ESTRUCTURA } },
+  'ng-arranque': { title: ANIMATION_TITLES['ng-arranque'], component: CodigoVivoComponent, inputs: { config: NG_ARRANQUE } },
+  'ng-generate': { title: ANIMATION_TITLES['ng-generate'], component: CodigoVivoComponent, inputs: { config: NG_GENERATE } },
+  'ng-standalone': { title: ANIMATION_TITLES['ng-standalone'], component: CodigoVivoComponent, inputs: { config: NG_STANDALONE } },
 };

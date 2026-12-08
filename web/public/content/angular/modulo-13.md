@@ -1,95 +1,115 @@
-# Módulo 13: Llevarla a producción
+# Módulo 13: RxJS esencial
 
-**Objetivo:** construir la aplicación para publicarla, entender por qué Angular protege de código malicioso, hacerla usable con teclado y configurar el servidor para que las rutas no den 404.
+**Objetivo:** entender los Observables (datos que llegan en el tiempo), transformarlos con `pipe` y `map`, esperar con `debounceTime` y llevarlos a signals con `toSignal`.
 
-**Fuente:** documentación oficial de Angular 22. Probado con Angular CLI 22.3. La configuración de Nginx es la de esta misma academia.
+**Fuente:** documentación oficial de Angular 22 y de RxJS. Probado con Angular CLI 22.3.
 
 En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
 
-### Tema 1: Construir con ng build · Básico · 15 min
+### Tema 1: Observables y toSignal · Básico · 15 min
 
 #### Explicación
 
-Con `npm start` la aplicación corre en tu computador. Para que otros la usen se **construye** y se sube a un servidor.
+Un signal tiene un valor ahora. Un **Observable** es distinto: entrega valores a lo largo del tiempo, como los segundos de un reloj o lo que escribe alguien. Angular los convierte en signals con `toSignal`.
 
 #### Ejemplos
 
 ```animacion
-ng-build
+ng-rx
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Leer lo que dice ng build
-paso: **Initial total** es lo que descarga quien abre la página. En el ejemplo de arriba, 204,81 kB, que viajan comprimidos como 56,59 kB.
-paso: **Lazy chunk files** son las partes que se descargan después (capítulo 12).
-paso: Si «Initial total» crece mucho de un cambio a otro, revisa qué entró: ahí está lo que hace lenta la primera carga.
+titulo: Ejemplo 1 · Más rápido
+paso: `medios = toSignal(interval(500), { initialValue: 0 });`.
+paso: En el HTML: `<p>{{ medios() }}</p>`.
+paso: Sube dos veces por segundo: a los 3 segundos va en 5 o 6.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Por qué no se sube lo de npm start
-paso: `ng build --configuration development` construye sin achicar el código. En una aplicación de prueba con los ejemplos de este curso, el código inicial pesa 1,49 MB.
-paso: `ng build` (producción) deja esa misma aplicación en 277 kB: quita espacios, acorta nombres y elimina lo que no se usa.
-paso: Al servidor siempre va lo de `ng build`.
+titulo: Ejemplo 2 · Empezar sin esperar
+paso: `interval(1000)` espera un segundo antes de entregar el primer 0.
+paso: `timer(0, 1000)` entrega el 0 enseguida y después uno por segundo: `ya = toSignal(timer(0, 1000), { initialValue: 0 });`.
+paso: Se importa igual que `interval`: `import { interval, timer } from 'rxjs';`.
 ```
 
-### Tema 2: Seguridad · Básico · 15 min
+### Tema 2: Transformar cada valor · Básico · 15 min
 
 #### Explicación
 
-Todo lo que viene de usuarios (comentarios, nombres) puede traer código escondido.
+Un Observable entrega valores uno tras otro. Con `pipe` se ponen pasos en el camino, y `map` cambia cada valor antes de que llegue: lo multiplica, le da formato, saca una parte.
 
 #### Ejemplos
 
 ```animacion
-ng-seguridad
+ng-rx-map
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Un nombre con etiquetas
-paso: `nombre = signal('<i>Ana</i><script>alert(1)</script>');`.
-paso: Con `{{ nombre() }}` se ve el texto tal cual, con los signos `<` y `>`: nada se ejecuta.
-paso: Con `[innerHTML]="nombre()"` se ve «Ana» en cursiva y el `<script>` desaparece.
+titulo: Ejemplo 1 · Convertir en texto
+paso: `texto = toSignal(interval(1000).pipe(map(n => 'Van ' + n + ' segundos')), { initialValue: 'Van 0 segundos' });`.
+paso: `map` puede devolver otro tipo: entra un número y sale un texto.
+paso: En el HTML: `<p>{{ texto() }}</p>`.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Un enlace peligroso
-paso: `enlace = signal('javascript:alert(1)');` y `<a [href]="enlace()">Ver</a>`.
-paso: Angular cambia la dirección por `unsafe:javascript:alert(1)`: al tocar el enlace no se ejecuta nada.
-paso: Las direcciones normales (`https://…`, `/productos`) pasan sin cambios.
+titulo: Ejemplo 2 · Dejar pasar solo algunos
+paso: `filter` deja pasar un valor solo si cumple la condición: `pares = toSignal(interval(1000).pipe(filter(n => n % 2 === 0)), { initialValue: 0 });`.
+paso: `n % 2 === 0` es «n es par». El 1, el 3, el 5 no pasan.
+paso: Se ve 0, 2, 4…, uno cada dos segundos. `filter` se importa de `rxjs`, como `map`.
 ```
 
-### Tema 3: El error más común al publicar · Básico · 15 min
+### Tema 3: Esperar antes de buscar · Básico · 15 min
 
 #### Explicación
 
-Recargar una ruta y que el servidor responda 404.
-
-**Accesibilidad.** Que se pueda usar con teclado y con lector de pantalla.
+Es el uso más común de RxJS en una aplicación Angular.
 
 #### Ejemplos
 
 ```animacion
-ng-spa-404
+ng-rx-debounce
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Esperar más
+paso: Cambia `debounceTime(300)` por `debounceTime(800)`.
+paso: Escribe «pan» seguido: mientras escribes, «Buscando» no cambia.
+paso: 800 ms después de la última letra aparece «pan». Más tiempo, menos pedidos; menos tiempo, respuesta más rápida.
 ```
 
 ```pasos
-titulo: Tres cambios que hacen la diferencia
-paso: **Botones de verdad.** `<button (click)="comprar()">` y no `<div (click)="comprar()">`: el `div` no se alcanza con la tecla Tab ni se activa con Enter.
-paso: **Imágenes con texto.** `<img src="pan.jpg" alt="Pan de bono recién horneado" />`: el lector de pantalla lee el `alt`.
-paso: **Campos con etiqueta.** `<label>Correo <input [formField]="registro.correo" /></label>`: así se sabe qué pide cada campo.
-paso: **Probarlo:** desconecta el mouse y recorre la página solo con Tab y Enter.
+titulo: Ejemplo 2 · No buscar lo mismo dos veces
+paso: Agrega otro paso: `toObservable(this.texto).pipe(debounceTime(800), distinctUntilChanged())`.
+paso: Si escribes «pan», borras una letra y la vuelves a poner, después de esperar el texto es otra vez «pan».
+paso: `distinctUntilChanged()` no lo deja pasar porque es igual al anterior: no se repite la búsqueda.
+```
+
+### Tema 4: El error más común · Básico · 15 min
+
+#### Explicación
+
+Olvidar `initialValue`.
+
+**Donde vas a ver Observables.** `HttpClient`, la forma anterior a `httpResource` de pedir datos, devuelve Observables. Lo vas a encontrar en proyectos que ya existen.
+
+#### Ejemplos
+
+```animacion
+ng-rx-inicial
 ```
 
 ```pasos
-titulo: Publicar la carpeta browser
-paso: **Construir:** `ng build`. Queda en `dist/mi-primera-app/browser`.
-paso: **Copiar** el contenido de `browser` a la carpeta del servidor (en Nginx, por ejemplo `/usr/share/nginx/html`).
-paso: **Configurar el respaldo a `index.html`** con `try_files $uri $uri/ /index.html;`, como en el ejemplo de este tema.
-paso: **Probar** abriendo una ruta interna, recargando y compartiendo el enlace: debe abrir siempre.
+titulo: Los productos con HttpClient y toSignal
+paso: **Pedir HttpClient.** En la clase: `private http = inject(HttpClient);` (con su `import` desde `@angular/common/http`).
+paso: **Pedir los datos.** `this.http.get<Producto[]>('/productos.json')` devuelve un Observable que entrega la lista una vez.
+paso: **Volverlo signal.** `productos = toSignal(this.http.get<Producto[]>('/productos.json'), { initialValue: [] });`. Mientras llega, la lista está vacía.
+paso: **Usarlo.** `@for (p of productos(); track p.id)`, igual que en el capítulo 12. En código nuevo, `httpResource` hace lo mismo y además da cargando y error.
 ```

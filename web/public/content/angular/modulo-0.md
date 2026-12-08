@@ -1,141 +1,106 @@
-# Módulo 0: Tu primera aplicación Angular
+# Módulo 0: Preparar el entorno: Node.js, Angular CLI y VS Code
 
-**Objetivo:** preparar tu computador, crear una aplicación Angular, entender qué es un componente y armar el primero.
+**Objetivo:** dejar listo tu computador para programar en Angular: Node.js y npm, Visual Studio Code con su terminal, la Angular CLI y tu primera aplicación funcionando en el navegador.
 
-**Fuente:** documentación oficial de Angular 22. Todo se probó con Angular CLI 22.3.
+**Fuente:** documentación oficial de Angular 22 (requisitos y `ng new`). Probado el 8 de diciembre de 2026 con Node.js 22.23.5, npm 10.9.9 y Angular CLI 22.3: las preguntas y mensajes que ves son los reales.
 
 ## Aprende construyendo
 
-### Tema 1: Prepara tu computador · Básico · 20 min
+### Tema 1: Node.js y npm · Básico · 15 min
 
 #### Explicación
 
-Se programa con tres cosas: un **editor de código** (donde escribes, no el Bloc de notas), **Node.js** (lo que ejecuta las herramientas de Angular) y la **terminal** (donde escribes comandos). Se instalan una sola vez.
+**Node.js** ejecuta JavaScript fuera del navegador; las herramientas de Angular funcionan sobre él. **npm** (Node Package Manager) viene incluido y descarga **paquetes**, que son programas ya hechos, como Angular. Se instala la versión **LTS** (soporte de largo plazo), la más estable.
+
+#### Ejemplos
+
+```animacion
+ng-node
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Instalar Node.js
+paso: Entra a nodejs.org y descarga la versión marcada **LTS** para tu sistema (Windows, macOS o Linux).
+paso: Instálala como cualquier programa: siguiente, siguiente, finalizar. npm se instala con ella.
+paso: Abre una terminal nueva (si ya tenías una abierta, ciérrala) y escribe `node -v`. Debe salir un número como `v22.23.5`.
+```
+
+```pasos
+titulo: Ejemplo 2 · Si dice que no reconoce el comando
+paso: Mensaje en Windows: «El término 'node' no se reconoce como nombre de un cmdlet…». En macOS o Linux: `command not found: node`.
+paso: Casi siempre es porque la terminal se abrió antes de instalar Node: no sabe que existe.
+paso: Cierra la terminal y el editor, ábrelos de nuevo y repite `node -v`. Si sigue igual, reinstala Node.js.
+```
+
+### Tema 2: Visual Studio Code y su terminal · Básico · 10 min
+
+#### Explicación
+
+Un **editor de código** es un programa para escribir código con colores, ayudas y avisos de errores; no se usa el Bloc de notas. **Visual Studio Code** (VS Code) es el más usado con Angular y trae una **terminal integrada**: el recuadro donde se escriben comandos.
 
 #### Ejemplos
 
 ```pasos
-titulo: Prepara tu computador (una sola vez)
-paso: **Instala el editor.** Descarga **Visual Studio Code** de code.visualstudio.com e instálalo como cualquier programa.
-paso: **Instala Node.js.** Descarga la versión **LTS** de nodejs.org e instálala. Trae `npm`, que Angular necesita.
-paso: **Abre la terminal dentro del editor.** En Visual Studio Code, menú **Terminal → New Terminal**. Abajo aparece un recuadro: ahí se escriben los comandos y se ejecutan con Enter. Fuera del editor también sirve: en **Windows** es PowerShell; en **macOS** y **Linux**, la app Terminal.
-paso: **Revisa Node.** Escribe `node -v` y Enter. Debe salir `v22.22.3` o un número mayor. Si sale «no se reconoce el comando», cierra y vuelve a abrir el editor después de instalar Node.
-paso: **Instala Angular.** Escribe `npm install -g @angular/cli` y Enter. Espera a que termine. Esto instala el comando `ng`.
-paso: **Crea tu aplicación.** Escribe `ng new mi-primera-app` y Enter. A las preguntas que haga, solo Enter: acepta lo que viene por defecto.
-paso: **Ábrela en el editor.** Menú **File → Open Folder** (en Mac, **File → Open Folder…**) y elige la carpeta `mi-primera-app`. A la izquierda verás sus archivos.
-paso: **Arráncala.** Abre una terminal nueva (**Terminal → New Terminal**), escribe `npm start` y Enter. Cuando diga `Local: http://localhost:4200/`, abre esa dirección en el navegador: sale «Hello, mi-primera-app».
-paso: **Dónde trabajar.** Los archivos de los ejemplos están en `src/app`. Cada vez que guardes (**Cmd + S** en Mac, **Ctrl + S** en Windows) la página se actualiza sola. No cierres la terminal de `npm start` mientras trabajas; **Ctrl + C** en esa terminal la detiene.
+titulo: Ejemplo 1 · Instalar VS Code y abrir su terminal
+paso: Descarga Visual Studio Code de code.visualstudio.com e instálalo.
+paso: Ábrelo y usa el menú **Terminal → New Terminal**. Abajo aparece la terminal: en Windows es PowerShell; en macOS y Linux, la terminal del sistema.
+paso: Escribe `node -v` y Enter dentro de esa terminal: debe salir la versión de Node.
 ```
 
-Lo mismo, como se ve en la terminal:
+```pasos
+titulo: Ejemplo 2 · La extensión de Angular
+paso: Una **extensión** agrega funciones a VS Code. La de Angular es **Angular Language Service** (identificador `angular.ng-template`).
+paso: Cuando abras un proyecto Angular, VS Code te la sugiere solo: el proyecto trae el archivo `.vscode/extensions.json` que la recomienda.
+paso: Con ella, VS Code completa el HTML de tus componentes y subraya en rojo los errores antes de guardar.
+```
+
+### Tema 3: Angular CLI · Básico · 10 min
+
+#### Explicación
+
+La **Angular CLI** (interfaz de línea de comandos) es el comando `ng`: crea proyectos, genera piezas, arranca el servidor de desarrollo y construye para publicar. Se instala una vez por computador con npm, de forma **global** (`-g`), para usarla desde cualquier carpeta.
+
+#### Ejemplos
 
 ```animacion
 ng-instalar
 ```
 
-### Tema 2: Qué es un componente · Básico · 15 min
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Comprobar la instalación
+paso: Escribe `ng version`. Muestra la versión de la CLI, la de Node y la de npm.
+paso: Si en Windows sale «ng.ps1 no se puede cargar porque la ejecución de scripts está deshabilitada en este sistema», PowerShell está bloqueando el comando.
+paso: Ese bloqueo se quita en PowerShell con `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`; después, cierra y abre la terminal.
+```
+
+### Tema 4: Crear y arrancar tu aplicación · Básico · 20 min
 
 #### Explicación
 
-Una página Angular se arma con **componentes**: piezas con su propio HTML. Un componente es una clase con `@Component` encima; `templateUrl` dice dónde está su HTML. Lo que escribes en ese HTML es lo que se ve.
+`ng new` crea un **proyecto** (también llamado **workspace**): una carpeta con todos los archivos de una aplicación Angular y sus paquetes. Antes hace tres preguntas. `npm start` arranca el **servidor de desarrollo** en `http://localhost:4200`, que recarga la página cada vez que guardas.
 
 #### Ejemplos
 
 ```animacion
-ng-componente
-```
-
-```pasos
-titulo: Hazlo en tu computador
-paso: Abre `src/app/app.html`. Todo lo que tiene es la página de bienvenida.
-paso: Borra todo menos la última línea, `<router-outlet />` (se usa más adelante para las páginas).
-paso: Arriba de esa línea escribe `<h1>Hola, Angular</h1>`.
-paso: Guarda. El navegador muestra «Hola, Angular».
-```
-
-### Tema 3: Mostrar un dato con {{ }} · Básico · 15 min
-
-#### Explicación
-
-La clase del componente guarda datos. En el HTML, lo que va entre `{{ }}` se reemplaza por el valor de ese dato. Si el dato cambia, la página cambia.
-
-#### Ejemplos
-
-```animacion
-ng-interpolacion
-```
-
-```pasos
-titulo: Hazlo en tu computador
-paso: Abre `src/app/app.ts`. Dentro de `export class App { … }`, debajo de la línea de `title`, escribe `nombre = 'Nicolás';` (con tu nombre).
-paso: En `app.html` cambia el título por `<h1>Hola, {{ nombre }}</h1>`.
-paso: Guarda los dos archivos. La página muestra «Hola, Nicolás».
+ng-new-preguntas
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Un número y una cuenta
-paso: En `app.ts`, debajo de `nombre`: `edad = 30;`.
-paso: En `app.html`: `<p>El próximo año tendrás {{ edad + 1 }}</p>`.
-paso: Dentro de `{{ }}` también van cuentas: se ve «El próximo año tendrás 31».
+titulo: Ejemplo 1 · De cero a la página en el navegador
+paso: En la terminal: `ng new mi-primera-app`. A las tres preguntas, Enter: CSS, sin SSR y sin herramientas de IA.
+paso: Abre la carpeta en VS Code: **File → Open Folder** y elige `mi-primera-app`.
+paso: En una terminal nueva: `npm start`. Cuando aparezca `Local: http://localhost:4200/`, abre esa dirección en el navegador: sale «Hello, mi-primera-app».
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Unir textos
-paso: En `app.html`: `<p>{{ 'Hola, ' + nombre }}</p>`.
-paso: El texto entre comillas se pega con el dato: «Hola, Nicolás».
-paso: Es lo mismo que `<p>Hola, {{ nombre }}</p>`; usa la forma que te resulte más clara.
-```
-
-### Tema 4: Un componente dentro de otro · Básico · 20 min
-
-#### Explicación
-
-`ng generate component` (corto: `ng g c`) crea un componente nuevo en su propia carpeta. Para usarlo dentro de otro hacen falta tres cosas: importarlo, agregarlo a `imports` y escribir su etiqueta, que es su `selector`.
-
-#### Ejemplos
-
-```animacion
-ng-componer
-```
-
-```pasos
-titulo: Hazlo en tu computador
-paso: En una terminal nueva escribe `ng g c saludo` y Enter. A la izquierda aparece la carpeta `src/app/saludo`.
-paso: En `app.ts`, debajo de los otros `import`, escribe `import { Saludo } from './saludo/saludo';`.
-paso: En el mismo archivo cambia `imports: [RouterOutlet]` por `imports: [RouterOutlet, Saludo]`.
-paso: En `app.html`, debajo del título, escribe `<app-saludo />`. Guarda: aparece «saludo works!».
-```
-
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · El mismo componente dos veces
-paso: En `app.html`: `<app-saludo />` y debajo otra vez `<app-saludo />`.
-paso: Guarda: el saludo se ve dos veces.
-paso: Un componente se escribe una vez y se usa todas las que quieras.
-```
-
-```pasos
-titulo: Ejemplo 2 · Un segundo componente
-paso: `ng g c despedida`. En `despedida/despedida.html` cambia el texto por `<p>¡Hasta pronto!</p>`.
-paso: En `app.ts`: `import { Despedida } from './despedida/despedida';` y agrégalo a `imports`, junto a `Saludo`.
-paso: En `app.html`, al final: `<app-despedida />`. Guarda: el saludo arriba, la despedida abajo.
-```
-
-### Tema 5: Leer un error · Básico · 10 min
-
-#### Explicación
-
-Si escribes la etiqueta de un componente pero no lo agregas a `imports`, la página no se construye. La terminal de `npm start` muestra el error **NG8001**: «`app-saludo` no es un elemento conocido».
-
-#### Ejemplos
-
-```pasos
-titulo: Provocar el error y arreglarlo
-paso: En `app.ts`, quita `Saludo` de `imports: [RouterOutlet, Saludo]` y guarda.
-paso: Mira la terminal de `npm start`: sale `NG8001: 'app-saludo' is not a known element`.
-paso: El error dice que `App` no conoce la etiqueta. Su primera sugerencia es revisar los `imports`.
-paso: Vuelve a poner `Saludo` en `imports` y guarda. El error desaparece.
+titulo: Ejemplo 2 · Trabajar con el servidor encendido
+paso: Abre `src/app/app.html`, cambia algo del texto y guarda (**Ctrl + S** en Windows y Linux, **Cmd + S** en Mac).
+paso: El navegador se actualiza solo con el cambio.
+paso: Para apagar el servidor, en esa terminal presiona **Ctrl + C**. Para volver a encenderlo, `npm start`.
 ```

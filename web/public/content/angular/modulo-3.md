@@ -1,139 +1,128 @@
-# Módulo 3: Mostrar, ocultar y repetir
+# Módulo 3: Angular CLI y estructura del workspace standalone
 
-**Objetivo:** mostrar algo solo cuando hace falta, repetir un elemento por cada dato de una lista y elegir qué mostrar según un valor.
+**Objetivo:** reconocer cada archivo que crea `ng new`, entender cómo arranca la aplicación (de `index.html` a `main.ts`, `app.config.ts` y el componente `App`), generar piezas con `ng generate` y saber qué significa que todo sea standalone, sin NgModules.
 
-**Fuente:** documentación oficial de Angular 22. Probado con Angular CLI 22.3.
-
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+**Fuente:** documentación oficial de Angular 22. Los archivos y mensajes son los que crea Angular CLI 22.3 con `ng new mi-primera-app` (8 de diciembre de 2026).
 
 ## Aprende construyendo
 
-### Tema 1: Mostrar u ocultar con @if · Básico · 15 min
+### Tema 1: Anatomía del workspace · Básico · 15 min
 
 #### Explicación
 
-Con `@if` una parte del HTML existe solo cuando su condición es `true`.
+El **workspace** es la carpeta del proyecto. En la raíz están los archivos de configuración: `package.json` (paquetes y scripts), `angular.json` (cómo se construye) y los `tsconfig` (opciones de TypeScript). El código de la aplicación vive en `src/`, y en `public/` van las imágenes y archivos que se copian tal cual.
 
 #### Ejemplos
 
 ```animacion
-ng-if
+ng-estructura
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Solo cuando está vacío
-paso: En la clase: `cantidad = signal(0);`.
-paso: En el HTML: `@if (cantidad() === 0) {` `<p>Tu carrito está vacío</p>` `}`.
-paso: Mientras la cantidad sea 0 se ve el mensaje; con 1 o más, desaparece.
+titulo: Ejemplo 1 · Qué carpeta abrir para cada cosa
+paso: **Para escribir componentes:** `src/app/`. Ahí trabajarás casi siempre.
+paso: **Para estilos de toda la aplicación:** `src/styles.css`. **Para imágenes o un JSON de prueba:** `public/` (se sirven desde la raíz: `public/logo.png` se pide como `/logo.png`).
+paso: **No se toca:** `node_modules/`, que es la carpeta de paquetes que instaló npm. Si se daña, se borra y se recrea con `npm install`.
 ```
 
-```pasos
-titulo: Ejemplo 2 · Tres casos con @else if
-paso: En la clase: `nota = signal(3.5);`.
-paso: Primer caso: `@if (nota() >= 4) {` `<p>Aprobado</p>`.
-paso: Segundo caso: `} @else if (nota() >= 3) {` `<p>Casi</p>`.
-paso: Lo demás: `} @else {` `<p>Reprobado</p>` `}`. Con 3.5 se ve «Casi»: se queda con el primero que se cumple.
-```
-
-### Tema 2: Repetir · Básico · 15 min
+### Tema 2: index.html, main.ts y bootstrapApplication · Básico · 15 min
 
 #### Explicación
 
-`@for` escribe su contenido una vez por cada elemento de la lista.
+El navegador abre `index.html`, que tiene una etiqueta vacía `<app-root>`. Luego se ejecuta `main.ts`, el **punto de entrada**: `bootstrapApplication` arranca el **componente raíz** `App`, que Angular dibuja dentro de `<app-root>` porque ese es su **selector**.
+
+```mermaid
+flowchart LR
+  A[index.html<br/>etiqueta app-root] --> B[main.ts<br/>bootstrapApplication]
+  B --> C[app.config.ts<br/>providers]
+  B --> D[App<br/>selector app-root]
+  D --> E[app.html<br/>lo que se ve]
+```
 
 #### Ejemplos
 
 ```animacion
-ng-for
+ng-arranque
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Una lista de textos
-paso: En la clase: `frutas = signal(['Mango', 'Lulo', 'Guayaba']);`.
-paso: En el HTML: `<ul>` `@for (fruta of frutas(); track fruta) {` `<li>{{ fruta }}</li>` `}` `</ul>`.
-paso: Se ven tres elementos: Mango, Lulo y Guayaba.
+titulo: Ejemplo 1 · Cambiar el título de la pestaña
+paso: En `src/index.html`, la línea `<title>MiPrimeraApp</title>`.
+paso: Cámbiala por `<title>Mi tienda</title>` y guarda.
+paso: La pestaña del navegador ahora dice «Mi tienda». `index.html` es la única página HTML real: lo demás lo dibuja Angular dentro de `<app-root>`.
 ```
 
-```pasos
-titulo: Ejemplo 2 · Numerar con $index
-paso: `$index` es la posición, empezando en 0.
-paso: En el HTML: `@for (fruta of frutas(); track fruta; let i = $index) {` `<li>{{ i + 1 }}. {{ fruta }}</li>` `}`.
-paso: Se ve «1. Mango», «2. Lulo», «3. Guayaba».
-```
-
-```pasos
-titulo: Ejemplo 3 · Quitar un elemento
-paso: En la clase, un método: `quitar(fruta: string) { this.frutas.update(lista => lista.filter(f => f !== fruta)); }`.
-paso: `filter` deja solo las que no son la elegida.
-paso: En el HTML, dentro del `@for`: `<li>{{ fruta }} <button (click)="quitar(fruta)">Quitar</button></li>`.
-paso: Cada botón quita su fruta y la lista se vuelve a dibujar.
-```
-
-### Tema 3: Elegir entre varios · Básico · 15 min
+### Tema 3: app.config.ts y los providers · Básico · 10 min
 
 #### Explicación
 
-Cuando hay más de dos casos, `@switch` es más claro que varios `@if`.
+`app.config.ts` guarda la **configuración de la aplicación**: una lista de **providers** (proveedores), que son servicios y funciones disponibles en toda la aplicación. `ng new` trae dos: `provideBrowserGlobalErrorListeners()`, que reporta los errores del navegador, y `provideRouter(routes)`, que activa las rutas.
+
+#### Ejemplos
+
+```pasos
+titulo: Ejemplo 1 · Leer el archivo que trae ng new
+paso: `export const appConfig: ApplicationConfig = { providers: [ … ] };` es un objeto con una lista de providers.
+paso: `provideRouter(routes)` usa la lista `routes` de `app.routes.ts`, que empieza vacía: `export const routes: Routes = [];`.
+paso: `main.ts` le pasa este objeto a `bootstrapApplication(App, appConfig)`. Todo lo que agregues aquí estará disponible en toda la aplicación.
+```
+
+```pasos
+titulo: Ejemplo 2 · Lo que irás agregando
+paso: En el capítulo de HTTP, `provideHttpClient()` para pedir datos a un servidor.
+paso: En el capítulo de pipes, la configuración de idioma para mostrar precios al estilo de Colombia.
+paso: Cada provider nuevo es una línea más dentro de `providers`, separada por coma.
+```
+
+### Tema 4: ng generate · Básico · 15 min
+
+#### Explicación
+
+`ng generate` (corto: `ng g`) crea piezas de Angular con su estructura lista: componentes, servicios, interfaces, pipes, guards y más. Cada tipo de pieza es un **esquema** (schematic). La opción `--dry-run` muestra qué crearía sin crear nada.
 
 #### Ejemplos
 
 ```animacion
-ng-switch
+ng-generate
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Un @switch con números
-paso: En la clase: `nivel = signal(2);`.
-paso: En el HTML: `@switch (nivel()) {` `@case (1) { <p>Fácil</p> }` `@case (2) { <p>Medio</p> }` `@default { <p>Difícil</p> }` `}`.
-paso: Con 2 se ve «Medio». Con 5 no coincide ningún caso y se ve «Difícil».
-```
-
-### Tema 4: Guardar un valor en el HTML con @let · Básico · 15 min
-
-#### Explicación
-
-A veces una cuenta se usa varias veces en el HTML. `@let` le pone nombre dentro del HTML, como una variable: se escribe una vez y se usa donde haga falta.
-
-#### Ejemplos
-
-```pasos
-titulo: Ejemplo 1 · Un total
-paso: En la clase: `precio = 2500;` y `cantidad = signal(2);`.
-paso: En el HTML: `@let total = precio * cantidad();`. Termina en `;`.
-paso: Después: `<p>Total: {{ total }}</p>`. Se ve «Total: 5000», y si `cantidad` cambia a 3, «Total: 7500».
+titulo: Ejemplo 1 · Generar dentro de una carpeta
+paso: `ng g c paginas/inicio` crea el componente en `src/app/paginas/inicio/`.
+paso: La barra `/` indica la carpeta; si no existe, la crea.
+paso: Así se ordenan los proyectos grandes: una carpeta por grupo de pantallas (capítulo de arquitectura por features).
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Usarlo en un @if
-paso: Debajo del `@let`: `@if (total > 10000) { <p>Envío gratis</p> }`.
-paso: El mismo `total` sirve para mostrar y para decidir: no se repite la cuenta.
-paso: Si la cuenta sirve a varios componentes o es larga, va en la clase con `computed` (capítulo 1); `@let` es para lo corto que solo usa este HTML.
+titulo: Ejemplo 2 · Ver todos los esquemas
+paso: `ng g --help` lista todo lo que se puede generar.
+paso: Entre otros: `component`, `service`, `interface`, `pipe`, `directive`, `guard`, `interceptor`, `resolver`, `environments`.
+paso: Si escribes mal el esquema, por ejemplo `ng g componente inicio`, la CLI responde con un error y no crea nada.
 ```
 
-### Tema 5: El error más común · Básico · 15 min
+### Tema 5: Standalone, sin NgModules · Básico · 10 min
 
 #### Explicación
 
-Olvidar `track` en el `@for`.
-
-**Todo junto.** Un `@if` dentro de un `@for`: solo las tareas hechas llevan ✓.
+Un **componente standalone** (independiente) declara en su propio `imports` lo que usa. Antes, los componentes se registraban en un **NgModule**, un archivo aparte que agrupaba piezas. Desde Angular 17, `ng new` crea todo standalone, y en Angular 22 ya ni hace falta escribir `standalone: true`: es lo normal.
 
 #### Ejemplos
 
 ```animacion
-ng-sin-track
+ng-standalone
 ```
 
+Más ejemplos, de a un escalón:
+
 ```pasos
-titulo: Marcar las tareas hechas
-paso: **El dato.** En la clase: `tareas = signal([{ texto: 'Comprar pan', hecha: true }, { texto: 'Estudiar', hecha: false }]);`. Cada tarea tiene un texto y si está hecha.
-paso: **Repetir.** `@for (tarea of tareas(); track tarea.texto) {` … `}`. Ahora `track` usa `tarea.texto`, porque cada tarea es un objeto.
-paso: **Dentro, el texto.** `<li>{{ tarea.texto }}`
-paso: **Dentro, la condición.** `@if (tarea.hecha) { ✓ }` y se cierra el `</li>`. Resultado: «Comprar pan ✓» y «Estudiar».
+titulo: Ejemplo 1 · Reconocer un proyecto viejo
+paso: Si un proyecto tiene `app.module.ts` con `@NgModule`, usa la forma antigua.
+paso: Su `main.ts` dice `platformBrowserDynamic().bootstrapModule(AppModule)` en vez de `bootstrapApplication(App, appConfig)`.
+paso: Sigue funcionando en Angular 22, así que lo verás en empresas; los proyectos nuevos se hacen standalone.
 ```

@@ -1,83 +1,94 @@
-# Módulo 15 (opcional): Angular en el teléfono con Angular Native
+# Módulo 15: Pruebas
 
-**Objetivo:** conocer Angular Native, un proyecto que dibuja componentes Angular como vistas nativas de iOS y Android, crear una aplicación con su plantilla y saber en qué se diferencia de Angular en el navegador.
+**Objetivo:** escribir pruebas que revisan solas que el carrito suma bien y que la página cambia al tocar un botón, y entender qué dicen cuando fallan.
 
-**Fuente:** la plantilla oficial `@ng-native/template` versión 0.33.0 (diciembre de 2026) y su documentación. Los archivos y comandos de este capítulo están copiados de esa plantilla. **No se probó en un teléfono** al escribir este capítulo: si algo no sale igual, manda lo que dice la documentación del proyecto.
+**Fuente:** documentación oficial de Angular 22. Los proyectos nuevos traen **Vitest**. Probado con Angular CLI 22.3.
 
-Este capítulo es opcional. Angular Native está en **alfa**: sus propios autores avisan que su forma de uso puede cambiar entre versiones 0.x. No es de Google ni del equipo de Angular.
+En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
 
-### Tema 1: Qué es y qué no es · Avanzado · 15 min
+### Tema 1: Una prueba · Básico · 15 min
 
 #### Explicación
 
-En el navegador, Angular dibuja HTML. Angular Native dibuja **vistas nativas**: un `<view>` se vuelve una vista de iOS o de Android, como en una aplicación hecha con las herramientas del teléfono. Escribes componentes, signals y rutas como en este curso; lo que cambia son las etiquetas.
+Probar a mano cada cambio es lento y se olvidan cosas. Una **prueba** es código que usa tu código y revisa el resultado; corre en segundos cada vez que quieras.
 
 #### Ejemplos
 
+```animacion
+ng-prueba
+```
+
+Más ejemplos, de a un escalón:
+
 ```pasos
-titulo: Ejemplo 1 · Tres formas de llevar Angular al teléfono
-paso: **Una página web dentro de la aplicación** (Capacitor o Ionic): la aplicación es un navegador escondido que muestra tu Angular de siempre. Usa el mismo HTML.
-paso: **Vistas nativas con Angular Native:** no hay navegador ni HTML; cada etiqueta se vuelve una pieza nativa del teléfono, sobre el motor de dibujo de React Native.
-paso: **La diferencia que se nota:** con vistas nativas, las listas, los botones y el desplazamiento se comportan como en las demás aplicaciones del teléfono.
+titulo: Ejemplo 1 · Probar el contador del capítulo 10
+paso: En `contador.spec.ts`: `const contador = TestBed.inject(Contador);` y `contador.sumar();`.
+paso: La revisión: `expect(contador.doble()).toBe(2);`.
+paso: `ng test`: pasa. Si cambias el `computed` a `* 3`, falla y dice qué esperaba y qué llegó.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Lo que pide la plantilla 0.33.0
-paso: Angular 22 (el de este curso) y TypeScript 6.
-paso: Expo 58 y React Native 0.88: Expo es la herramienta que crea, arranca y empaqueta la aplicación.
-paso: Para probar en tu teléfono basta la aplicación **Expo Go** (App Store o Google Play). No hace falta Xcode ni Android Studio para empezar.
+titulo: Ejemplo 2 · Comparar una lista
+paso: `carrito.agregar({ nombre: 'Pan', precio: 2500 });` y `expect(carrito.items()).toBe([{ nombre: 'Pan', precio: 2500 }]);`.
+paso: Falla: «Compared values have no visual difference». Se ven iguales, pero `toBe` pregunta si son el mismo objeto, y son dos listas distintas.
+paso: Para listas y objetos se usa `toEqual`, que compara el contenido: `expect(carrito.items()).toEqual([{ nombre: 'Pan', precio: 2500 }]);`. Pasa.
 ```
 
-### Tema 2: Tu primera aplicación · Avanzado · 25 min
+### Tema 2: Probar un componente · Básico · 15 min
 
 #### Explicación
 
-La plantilla crea un proyecto con un componente `App` que cuenta toques. Se abre en el teléfono escaneando un código QR con Expo Go.
+Probar una función es fácil: se llama y se revisa lo que devuelve. Un componente tiene HTML, así que la prueba lo crea, lo toca como lo haría una persona y revisa el texto que se ve.
 
 #### Ejemplos
 
+```animacion
+ng-prueba-componente
+```
+
+Más ejemplos, de a un escalón:
+
 ```pasos
-titulo: Ejemplo 1 · Crear y abrir el proyecto
-paso: En la terminal: `npx create-expo-app@latest mi-app --template @ng-native/template`.
-paso: Después: `cd mi-app` y `npm start`.
-paso: En la terminal aparece un código QR: escanéalo con Expo Go en tu teléfono (en la misma red Wi-Fi que el computador). La aplicación abre con el texto «Angular, natively» y un botón azul.
+titulo: Ejemplo 1 · Dos clics
+paso: `const pagina: HTMLElement = fixture.nativeElement;` y dos veces `pagina.querySelector('button')!.click();`.
+paso: `await fixture.whenStable();` antes de revisar.
+paso: `expect(pagina.textContent).toContain('Valor: 2');`. El `!` le dice a TypeScript que el botón sí existe.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · El componente que trae la plantilla
-paso: En `src/app/app.ts`, los elementos se importan como componentes: `imports: [Pressable, SafeAreaProvider, SafeAreaView, Text, View]`, desde `@ng-native/components`.
-paso: El botón: `<pressable accessibilityRole="button" class="button" (press)="count.set(count() + 1)"> <text class="label">Tapped {{ count() }} times</text> </pressable>`.
-paso: `count = signal(0)` y `{{ count() }}` son los del capítulo 1. Toca el botón: «Tapped 1 times».
+titulo: Ejemplo 2 · Darle inputs al componente
+paso: Para `Detalle` del capítulo 11, que recibe `cat` e `id`: `const fixture = TestBed.createComponent(Detalle);`.
+paso: `fixture.componentRef.setInput('cat', 'pan');` y `fixture.componentRef.setInput('id', '7');`: hace lo que haría la ruta.
+paso: `await fixture.whenStable();` y `expect(fixture.nativeElement.textContent).toContain('Categoría pan, producto 7');`.
 ```
 
-```pasos
-titulo: Ejemplo 3 · Cambiarlo a tu gusto
-paso: Cambia `Angular, natively` por `Panadería La Espiga` y guarda: el teléfono se actualiza solo.
-paso: Cambia el texto del botón por `Pedidos: {{ count() }}`.
-paso: Los estilos van en `styles`, con CSS: `.button { background-color: #3b6ef5; border-radius: 10px; }`. También entiende `@media (prefers-color-scheme: dark)` para el modo oscuro.
-```
-
-### Tema 3: El error más común · Avanzado · 15 min
+### Tema 3: El error más común · Básico · 15 min
 
 #### Explicación
 
-Escribir como en el navegador. En Angular Native no hay HTML del navegador: no existen `<button>`, `<input>`, `<a>` ni `(click)`.
+Revisar antes de que Angular actualice la página.
+
+**Pruebas que no se pisan.** El carrito del capítulo 14 guarda en `localStorage`; si una prueba deja productos, la siguiente empieza con ellos.
 
 #### Ejemplos
 
-```pasos
-titulo: Lo que cambia respecto al navegador
-paso: **Etiquetas en minúscula e importadas.** `<view>`, `<text>`, `<pressable>`, `<text-input>`, `<image>`, cada una en `imports`. La plantilla avisa: `<View>` en mayúscula no coincide con ningún componente y la construcción falla.
-paso: **Si olvidas el import,** la etiqueta se dibuja como una vista vacía, sin avisar.
-paso: **Eventos del teléfono:** `(press)` en vez de `(click)`, y `(changeText)` en un `<text-input>` en vez de `(input)`.
-paso: **El texto va dentro de `<text>`.** No hay `document` ni `window`: lo del capítulo 10 con `localStorage` no está; para guardar datos se usan los módulos de Expo.
+```animacion
+ng-prueba-falla
 ```
 
 ```pasos
-titulo: Probar sin teléfono
-paso: La plantilla trae una prueba en `src/app/app.test.ts`: dibuja `App`, toca el botón «Tapped 0 times» y revisa que diga «Tapped 1 times».
-paso: Se corre con `npm test`, en Node, contra un teléfono simulado: no hace falta abrir nada.
-paso: Es la misma idea del capítulo 11: tocar como una persona y revisar el texto.
+titulo: Elegir las pruebas que valen la pena
+paso: **Lo que hace el usuario:** tocar un botón, llenar un formulario, y que se vea el resultado correcto.
+paso: **Las cuentas:** totales, descuentos, lo que se calcula con `computed`.
+paso: **Los casos borde:** carrito vacío, un producto con precio 0, un formulario incompleto.
+paso: **No hace falta probar Angular:** que `@for` repite o que `signal` guarda un valor ya lo prueba Angular.
+```
+
+```pasos
+titulo: Empezar cada prueba limpia
+paso: **El problema.** La primera prueba agrega pan; la segunda espera un carrito vacío y encuentra el pan de la anterior.
+paso: **beforeEach** corre antes de cada `it`: `beforeEach(() => localStorage.clear());`.
+paso: **Resultado.** Cada prueba empieza desde cero y no depende del orden.
 ```

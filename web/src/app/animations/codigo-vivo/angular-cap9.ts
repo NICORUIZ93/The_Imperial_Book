@@ -32,7 +32,7 @@ export const NG_RX: LiveCodeConfig = {
       highlight: [2],
     },
     {
-      caption: 'toSignal lo convierte en un signal, como los del capítulo 1. initialValue es lo que vale antes del primer dato.',
+      caption: 'toSignal lo convierte en un signal, como los del capítulo 5. initialValue es lo que vale antes del primer dato.',
       files: [app([], ['toSignal'], ['interval'], SEG)],
       active: 'app.ts',
       highlight: [1, 9],

@@ -1,84 +1,94 @@
-# Módulo 14: Actualizar a una versión nueva
+# Módulo 14: El estado de la aplicación
 
-**Objetivo:** saber qué versión de Angular usa un proyecto, actualizarlo a la siguiente con `ng update` y entender qué cambia en tu código.
+**Objetivo:** guardar lo que la aplicación recuerda (el carrito, el usuario) en un servicio que solo él puede cambiar, y que sobreviva a recargar la página.
 
-**Fuente:** documentación oficial de Angular 22 (`ng update`). Probado el 8 de diciembre de 2026: un proyecto creado con Angular CLI 21.2 se actualizó a Angular 22.3.2; la salida de los comandos que ves aquí es la real.
+**Fuente:** documentación oficial de Angular 22: `asReadonly()` y `effect()`. Probado con Angular CLI 22.3.
 
-En cada ejemplo, el último paso tiene lo que debes escribir en la terminal de VS Code (capítulo 0), dentro de la carpeta de tu proyecto.
+En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
 
-### Tema 1: Qué versión tienes · Básico · 15 min
+### Tema 1: El estado en un servicio · Básico · 15 min
 
 #### Explicación
 
-Angular saca una versión mayor cada seis meses (21, 22, 23…). Un proyecto se queda en la versión con la que se creó hasta que alguien lo actualiza. Antes de actualizar hay que saber en cuál está.
+Si cualquier componente puede cambiar el carrito, cuando algo sale mal no se sabe quién fue. La regla: **solo el servicio cambia el estado**; los componentes lo leen y le piden cambios.
 
 #### Ejemplos
 
 ```animacion
-ng-version
+ng-estado
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Leer la versión en package.json
-paso: Abre `package.json`, en la raíz del proyecto.
-paso: Busca `"@angular/core": "^21.2.0"`. El `^` quiere decir «esta versión o una más nueva, sin pasar a la 22».
-paso: Por eso `npm install` puede instalar la 21.2.27, pero nunca la 22: el salto a otra versión mayor se hace a propósito, con `ng update`.
+titulo: Ejemplo 1 · Vaciar el carrito
+paso: En el servicio: `vaciar() { this._items.set([]); }`.
+paso: En el componente: `<button (click)="carrito.vaciar()">Vaciar</button>`.
+paso: El componente no toca la lista: le pide al servicio que la vacíe.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · La versión de Node que pide Angular 22
-paso: En la terminal: `node -v`.
-paso: Angular 22 pide Node 22.22.3 o más nuevo dentro de la 22, o 24.15 o más nuevo dentro de la 24 (está en su `package.json`, en `engines`).
-paso: Si tu Node es más viejo, instala la versión LTS de nodejs.org antes de actualizar Angular, como en el capítulo 0.
+titulo: Ejemplo 2 · Quitar un producto
+paso: En el servicio: `quitar(nombre: string) { this._items.update(lista => lista.filter(item => item.nombre !== nombre)); }`.
+paso: `filter` deja los que no se llaman así: si había dos panes, quita los dos. La lista vieja no se cambia: se crea una nueva.
+paso: En el componente: `<button (click)="carrito.quitar('Pan')">Quitar pan</button>`. El total baja solo (con dos panes, a 0), porque es un `computed`.
 ```
 
-### Tema 2: Actualizar con ng update · Básico · 20 min
+### Tema 2: Guardar en el navegador · Básico · 15 min
 
 #### Explicación
 
-`ng update` hace dos cosas: cambia las versiones en `package.json` e instala, y después corre **migraciones**, que son cambios automáticos a tu código para que siga funcionando igual. Por eso no se actualiza editando `package.json` a mano: te saltarías las migraciones.
+`localStorage` es un espacio del navegador que no se borra al recargar. `effect()` sirve justo para esto: llevar un signal a algo que no es de Angular.
 
 #### Ejemplos
 
 ```animacion
-ng-update
+ng-estado-guardar
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Revisar qué cambió
-paso: Después de `ng update`, en la terminal: `git status`.
-paso: En la actualización de prueba cambiaron 4 archivos: `package.json`, `package-lock.json`, `src/app/app.ts` y `tsconfig.app.json`.
-paso: `git diff src/app/app.ts` muestra la línea que agregó la migración. Lee cada cambio antes de guardarlo en git.
+titulo: Ejemplo 1 · Recordar el modo oscuro
+paso: `oscuro = signal(localStorage.getItem('oscuro') === 'si');`: al empezar, lee lo guardado.
+paso: En el constructor: `effect(() => localStorage.setItem('oscuro', this.oscuro() ? 'si' : 'no'));`.
+paso: Un botón: `<button (click)="oscuro.set(!oscuro())">Modo oscuro: {{ oscuro() ? 'sí' : 'no' }}</button>`. Lo activas, recargas y sigue en «sí».
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Si estás varias versiones atrás
-paso: Cada versión trae las migraciones para venir desde la anterior, no desde más atrás. Por eso se actualiza de a una versión mayor.
-paso: De la 20 a la 22: primero `ng update @angular/core@21 @angular/cli@21`, revisas y guardas en git.
-paso: Después `ng update @angular/core@22 @angular/cli@22`. Al terminar, `ng update` solo dice: «everything seems to be in order».
+titulo: Ejemplo 2 · El título de la pestaña
+paso: `visitas = signal(0);` y un botón que la suba.
+paso: En el constructor: `effect(() => { document.title = 'Visitas: ' + this.visitas(); });`.
+paso: El título de la pestaña del navegador cambia cada vez. Es otra cosa que no es de Angular, como `localStorage`.
 ```
 
-### Tema 3: El error más común · Básico · 10 min
+### Tema 3: El error más común · Básico · 15 min
 
 #### Explicación
 
-Correr `ng update` con cambios sin guardar en git.
+Querer cambiar el estado desde un componente.
+
+**`effect()` solo para lo de afuera.** La documentación recomienda `computed` para calcular y deja `effect()` para hablar con cosas que no son signals: `localStorage`, el título de la pestaña, un registro en la consola.
 
 #### Ejemplos
 
 ```animacion
-ng-update-sucio
+ng-estado-solo-lectura
 ```
 
 ```pasos
-titulo: Una actualización sin sustos
-paso: **Antes:** `git add -A` y `git commit`. Si algo sale mal, `git checkout .` y después `npm install` dejan todo como estaba.
-paso: **Durante:** lee la lista de migraciones. Las que dicen «1 file modified» cambiaron tu código.
-paso: **Después:** `ng build` y `ng test`. Si los dos pasan, guarda en git con un mensaje como «Angular 22».
+titulo: Decidir dónde va cada dato
+paso: **En el servicio:** lo que varios componentes comparten o lo que debe sobrevivir a cambiar de página: el carrito, el usuario que inició sesión.
+paso: **En el componente:** lo que solo le importa a él: si un menú está abierto, lo que se está escribiendo en un campo.
+paso: **Calculado (`computed`):** lo que sale de otros datos: el total, la cantidad de productos. Nunca se guarda aparte.
+paso: **La prueba:** si al cerrar el componente el dato se puede perder sin problema, no va en el servicio.
+```
+
+```pasos
+titulo: computed o effect
+paso: **¿Calculas un dato a partir de otro?** `computed`. Ejemplo: el total.
+paso: **¿Llevas un dato a algo que no es de Angular?** `effect`. Ejemplo: `localStorage`.
+paso: **No uses `effect` para cambiar otro signal:** eso es un `computed` escrito de la forma difícil.
 ```

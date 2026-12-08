@@ -1,97 +1,114 @@
-# Módulo 4: Componentes que se comunican
+# Módulo 4: Tu primera aplicación Angular
 
-**Objetivo:** pasarle datos a un componente para reusarlo con otros valores, y que el componente avise cuando pasa algo.
+**Objetivo:** entender qué es un componente, mostrar datos en él y armar uno dentro de otro, en la aplicación que creaste en el capítulo 0.
 
-**Fuente:** documentación oficial de Angular 22. Probado con Angular CLI 22.3.
-
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+**Fuente:** documentación oficial de Angular 22. Todo se probó con Angular CLI 22.3.
 
 ## Aprende construyendo
 
-### Tema 1: Inputs y outputs · Básico · 15 min
+### Tema 1: Qué es un componente · Básico · 15 min
 
 #### Explicación
 
-Un componente sirve para muchas cosas si los datos le llegan de afuera. Eso es un **input**.
-
-**Avisar hacia afuera.** Un **output** es lo contrario: el componente avisa y el de afuera decide qué hacer.
+Una página Angular se arma con **componentes**: piezas con su propio HTML. Un componente es una clase con `@Component` encima; `templateUrl` dice dónde está su HTML. Lo que escribes en ese HTML es lo que se ve.
 
 #### Ejemplos
 
 ```animacion
-ng-input
+ng-componente
 ```
 
+```pasos
+titulo: Hazlo en tu computador
+paso: Abre `src/app/app.html`. Todo lo que tiene es la página de bienvenida.
+paso: Borra todo menos la última línea, `<router-outlet />` (se usa más adelante para las páginas).
+paso: Arriba de esa línea escribe `<h1>Hola, Angular</h1>`.
+paso: Guarda. El navegador muestra «Hola, Angular».
+```
+
+### Tema 2: Mostrar un dato con {{ }} · Básico · 15 min
+
+#### Explicación
+
+La clase del componente guarda datos. En el HTML, lo que va entre `{{ }}` se reemplaza por el valor de ese dato. Si el dato cambia, la página cambia.
+
+#### Ejemplos
+
 ```animacion
-ng-output
+ng-interpolacion
+```
+
+```pasos
+titulo: Hazlo en tu computador
+paso: Abre `src/app/app.ts`. Dentro de `export class App { … }`, debajo de la línea de `title`, escribe `nombre = 'Nicolás';` (con tu nombre).
+paso: En `app.html` cambia el título por `<h1>Hola, {{ nombre }}</h1>`.
+paso: Guarda los dos archivos. La página muestra «Hola, Nicolás».
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Un input con valor por defecto
-paso: En el componente `Estrellas`: `cantidad = input(5);` y en su HTML `<p>{{ cantidad() }} estrellas</p>`.
-paso: Usado con dato: `<app-estrellas [cantidad]="3" />` muestra «3 estrellas».
-paso: Usado sin dato: `<app-estrellas />` muestra «5 estrellas», el valor por defecto.
+titulo: Ejemplo 1 · Un número y una cuenta
+paso: En `app.ts`, debajo de `nombre`: `edad = 30;`.
+paso: En `app.html`: `<p>El próximo año tendrás {{ edad + 1 }}</p>`.
+paso: Dentro de `{{ }}` también van cuentas: se ve «El próximo año tendrás 31».
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Un input que se usa en un computed
-paso: En `Producto`: `precio = input(0);` y `conIva = computed(() => this.precio() * 1.19);`.
-paso: En su HTML: `<p>Con IVA: {{ conIva() }}</p>`.
-paso: Usado con `<app-producto nombre="Pan" [precio]="1000" />` muestra «Con IVA: 1190». Un input es un signal: sirve en un computed.
+titulo: Ejemplo 2 · Unir textos
+paso: En `app.html`: `<p>{{ 'Hola, ' + nombre }}</p>`.
+paso: El texto entre comillas se pega con el dato: «Hola, Nicolás».
+paso: Es lo mismo que `<p>Hola, {{ nombre }}</p>`; usa la forma que te resulte más clara.
 ```
 
-```pasos
-titulo: Ejemplo 3 · Un output que manda un número
-paso: En `Estrellas`: `elegir = output<number>();`.
-paso: En su HTML: `<button (click)="elegir.emit(4)">Cuatro</button>`.
-paso: Afuera, en `App`: `calificacion = signal(0);` y `<app-estrellas (elegir)="calificacion.set($event)" />`.
-paso: Al tocar «Cuatro», `$event` vale 4 y la calificación queda en 4.
-```
-
-### Tema 2: Un dato que va y vuelve con model() · Intermedio · 20 min
+### Tema 3: Un componente dentro de otro · Básico · 20 min
 
 #### Explicación
 
-Un `input()` solo baja del padre al hijo, y un `output()` solo sube. Cuando el hijo debe poder **cambiar** el dato del padre (un selector de cantidad, un interruptor), se usa `model()`: es un input que el hijo también puede cambiar con `set`.
-
-#### Ejemplos
-
-```pasos
-titulo: Ejemplo 1 · Un selector de cantidad
-paso: `ng g c cantidad`. En la clase: `valor = model(1);` (con `model` en el `import` de `@angular/core`).
-paso: En `cantidad.html`: `<button (click)="valor.set(valor() - 1)">-</button> {{ valor() }} <button (click)="valor.set(valor() + 1)">+</button>`.
-paso: Sin padre, empieza en 1 y los botones lo cambian.
-```
-
-```pasos
-titulo: Ejemplo 2 · Unido al padre con [( )]
-paso: En el padre: `cantidad = signal(2);` y `Cantidad` en `imports`.
-paso: En su HTML: `<app-cantidad [(valor)]="cantidad" />`. Los dos signos `[( )]` dicen «baja y vuelve».
-paso: Debajo: `<p>Pides {{ cantidad() }}</p>`. Empieza en 2; al tocar + en el hijo, el padre dice «Pides 3».
-```
-
-### Tema 3: El error de olvidar un input obligatorio · Básico · 15 min
-
-#### Explicación
-
-**Todo junto con `@for`.** Los productos salen de una lista y cada uno avisa al carrito.
+`ng generate component` (corto: `ng g c`) crea un componente nuevo en su propia carpeta. Para usarlo dentro de otro hacen falta tres cosas: importarlo, agregarlo a `imports` y escribir su etiqueta, que es su `selector`.
 
 #### Ejemplos
 
 ```animacion
-ng-input-falta
-```
-
-```animacion
-ng-sin-event
+ng-componer
 ```
 
 ```pasos
-titulo: Una tienda con una lista de productos
-paso: **La lista.** En `app.ts`: `productos = signal([{ nombre: 'Pan', precio: 2500 }, { nombre: 'Leche', precio: 4200 }]);`.
-paso: **Repetir.** En `app.html`: `@for (p of productos(); track p.nombre) {` … `}`.
-paso: **Pasar los datos.** Dentro: `<app-producto [nombre]="p.nombre" [precio]="p.precio" (agregar)="sumar($event)" />`. Ahora `nombre` va entre corchetes porque es una expresión (`p.nombre`), no un texto fijo.
-paso: **Resultado.** Dos productos y un carrito que suma con cualquiera de los dos botones.
+titulo: Hazlo en tu computador
+paso: En una terminal nueva escribe `ng g c saludo` y Enter. A la izquierda aparece la carpeta `src/app/saludo`.
+paso: En `app.ts`, debajo de los otros `import`, escribe `import { Saludo } from './saludo/saludo';`.
+paso: En el mismo archivo cambia `imports: [RouterOutlet]` por `imports: [RouterOutlet, Saludo]`.
+paso: En `app.html`, debajo del título, escribe `<app-saludo />`. Guarda: aparece «saludo works!».
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · El mismo componente dos veces
+paso: En `app.html`: `<app-saludo />` y debajo otra vez `<app-saludo />`.
+paso: Guarda: el saludo se ve dos veces.
+paso: Un componente se escribe una vez y se usa todas las que quieras.
+```
+
+```pasos
+titulo: Ejemplo 2 · Un segundo componente
+paso: `ng g c despedida`. En `despedida/despedida.html` cambia el texto por `<p>¡Hasta pronto!</p>`.
+paso: En `app.ts`: `import { Despedida } from './despedida/despedida';` y agrégalo a `imports`, junto a `Saludo`.
+paso: En `app.html`, al final: `<app-despedida />`. Guarda: el saludo arriba, la despedida abajo.
+```
+
+### Tema 4: Leer un error · Básico · 10 min
+
+#### Explicación
+
+Si escribes la etiqueta de un componente pero no lo agregas a `imports`, la página no se construye. La terminal de `npm start` muestra el error **NG8001**: «`app-saludo` no es un elemento conocido».
+
+#### Ejemplos
+
+```pasos
+titulo: Provocar el error y arreglarlo
+paso: En `app.ts`, quita `Saludo` de `imports: [RouterOutlet, Saludo]` y guarda.
+paso: Mira la terminal de `npm start`: sale `NG8001: 'app-saludo' is not a known element`.
+paso: El error dice que `App` no conoce la etiqueta. Su primera sugerencia es revisar los `imports`.
+paso: Vuelve a poner `Saludo` en `imports` y guarda. El error desaparece.
 ```

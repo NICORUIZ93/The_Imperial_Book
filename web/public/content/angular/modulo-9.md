@@ -1,115 +1,103 @@
-# Módulo 9: RxJS esencial
+# Módulo 9: Formularios
 
-**Objetivo:** entender los Observables (datos que llegan en el tiempo), transformarlos con `pipe` y `map`, esperar con `debounceTime` y llevarlos a signals con `toSignal`.
+**Objetivo:** un formulario cuyos campos llenan un dato solos, con reglas (obligatorio, correo válido) y un botón que no deja enviar mientras algo esté mal.
 
-**Fuente:** documentación oficial de Angular 22 y de RxJS. Probado con Angular CLI 22.3.
+**Fuente:** documentación oficial de Angular 22. Se usa **Signal Forms** (`@angular/forms/signals`), que en Angular 22 es parte estable del framework. Probado con Angular CLI 22.3.
 
 En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
 
-### Tema 1: Observables y toSignal · Básico · 15 min
+### Tema 1: Un formulario · Básico · 15 min
 
 #### Explicación
 
-Un signal tiene un valor ahora. Un **Observable** es distinto: entrega valores a lo largo del tiempo, como los segundos de un reloj o lo que escribe alguien. Angular los convierte en signals con `toSignal`.
+En el capítulo 5 el campo se copiaba a mano con `(input)`. Con un formulario, el campo y el dato quedan unidos solos.
 
 #### Ejemplos
 
 ```animacion
-ng-rx
+ng-form
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Más rápido
-paso: `medios = toSignal(interval(500), { initialValue: 0 });`.
-paso: En el HTML: `<p>{{ medios() }}</p>`.
-paso: Sube dos veces por segundo: a los 3 segundos va en 5 o 6.
+titulo: Ejemplo 1 · Un número
+paso: En el modelo: `modelo = signal({ nombre: '', edad: 0 });`.
+paso: En el HTML: `<input type="number" [formField]="registro.edad" />`. Con `type="number"` el campo guarda un número, no un texto.
+paso: Para verlo: `<p>{{ modelo().nombre }} tiene {{ modelo().edad }} años</p>`.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Empezar sin esperar
-paso: `interval(1000)` espera un segundo antes de entregar el primer 0.
-paso: `timer(0, 1000)` entrega el 0 enseguida y después uno por segundo: `ya = toSignal(timer(0, 1000), { initialValue: 0 });`.
-paso: Se importa igual que `interval`: `import { interval, timer } from 'rxjs';`.
+titulo: Ejemplo 2 · Una casilla
+paso: En el modelo: `acepta: false`.
+paso: En el HTML: `<input type="checkbox" [formField]="registro.acepta" />`.
+paso: Al marcarla, `modelo().acepta` pasa a `true`.
 ```
 
-### Tema 2: Transformar cada valor · Básico · 15 min
+### Tema 2: Un campo obligatorio · Básico · 15 min
 
 #### Explicación
 
-Un Observable entrega valores uno tras otro. Con `pipe` se ponen pasos en el camino, y `map` cambia cada valor antes de que llegue: lo multiplica, le da formato, saca una parte.
+Un formulario casi siempre tiene reglas: el nombre no puede quedar vacío, la edad debe ser un número válido. Las reglas van en la segunda parte de `form()`, y cada campo responde `invalid()` cuando incumple alguna.
 
 #### Ejemplos
 
 ```animacion
-ng-rx-map
+ng-required
+```
+
+```animacion
+ng-email
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Convertir en texto
-paso: `texto = toSignal(interval(1000).pipe(map(n => 'Van ' + n + ' segundos')), { initialValue: 'Van 0 segundos' });`.
-paso: `map` puede devolver otro tipo: entra un número y sale un texto.
-paso: En el HTML: `<p>{{ texto() }}</p>`.
+titulo: Ejemplo 1 · Una edad mínima
+paso: Importa `min` junto a los demás: `import { form, FormField, min } from '@angular/forms/signals';`.
+paso: En las reglas: `min(campo.edad, 18);`.
+paso: En el HTML: `@if (registro.edad().invalid()) { <p>Debes ser mayor de edad</p> }`. Con 17 o menos se ve el mensaje.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Dejar pasar solo algunos
-paso: `filter` deja pasar un valor solo si cumple la condición: `pares = toSignal(interval(1000).pipe(filter(n => n % 2 === 0)), { initialValue: 0 });`.
-paso: `n % 2 === 0` es «n es par». El 1, el 3, el 5 no pasan.
-paso: Se ve 0, 2, 4…, uno cada dos segundos. `filter` se importa de `rxjs`, como `map`.
+titulo: Ejemplo 2 · Una contraseña de al menos 8 caracteres
+paso: Importa `minLength` y en las reglas escribe `minLength(campo.clave, 8);`.
+paso: En el HTML: `<input type="password" [formField]="registro.clave" />` y `@if (registro.clave().invalid()) { <p>Mínimo 8 caracteres</p> }`.
+paso: Vacía no se queja (igual que `email`); con 1 a 7 caracteres, sí. Para que tampoco pueda quedar vacía, agrega `required(campo.clave);`.
 ```
 
-### Tema 3: Esperar antes de buscar · Básico · 15 min
+### Tema 3: No dejar enviar · Básico · 15 min
 
 #### Explicación
 
-Es el uso más común de RxJS en una aplicación Angular.
+El formulario completo también responde `invalid()`.
+
+**El error más común.** Olvidar `FormField` en `imports`.
 
 #### Ejemplos
 
 ```animacion
-ng-rx-debounce
+ng-enviar
+```
+
+```animacion
+ng-sin-formfield
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Esperar más
-paso: Cambia `debounceTime(300)` por `debounceTime(800)`.
-paso: Escribe «pan» seguido: mientras escribes, «Buscando» no cambia.
-paso: 800 ms después de la última letra aparece «pan». Más tiempo, menos pedidos; menos tiempo, respuesta más rápida.
+titulo: Ejemplo 1 · Enviar
+paso: En la clase: `mensaje = signal('');` y un método `enviar() { this.mensaje.set('Registrado: ' + this.modelo().nombre); }`.
+paso: El botón: `<button [disabled]="registro().invalid()" (click)="enviar()">Enviar</button>`.
+paso: Debajo: `<p>{{ mensaje() }}</p>`. Al enviar dice «Registrado: Ana».
 ```
 
 ```pasos
-titulo: Ejemplo 2 · No buscar lo mismo dos veces
-paso: Agrega otro paso: `toObservable(this.texto).pipe(debounceTime(800), distinctUntilChanged())`.
-paso: Si escribes «pan», borras una letra y la vuelves a poner, después de esperar el texto es otra vez «pan».
-paso: `distinctUntilChanged()` no lo deja pasar porque es igual al anterior: no se repite la búsqueda.
-```
-
-### Tema 4: El error más común · Básico · 15 min
-
-#### Explicación
-
-Olvidar `initialValue`.
-
-**Donde vas a ver Observables.** `HttpClient`, la forma anterior a `httpResource` de pedir datos, devuelve Observables. Lo vas a encontrar en proyectos que ya existen.
-
-#### Ejemplos
-
-```animacion
-ng-rx-inicial
-```
-
-```pasos
-titulo: Los productos con HttpClient y toSignal
-paso: **Pedir HttpClient.** En la clase: `private http = inject(HttpClient);` (con su `import` desde `@angular/common/http`).
-paso: **Pedir los datos.** `this.http.get<Producto[]>('/productos.json')` devuelve un Observable que entrega la lista una vez.
-paso: **Volverlo signal.** `productos = toSignal(this.http.get<Producto[]>('/productos.json'), { initialValue: [] });`. Mientras llega, la lista está vacía.
-paso: **Usarlo.** `@for (p of productos(); track p.id)`, igual que en el capítulo 8. En código nuevo, `httpResource` hace lo mismo y además da cargando y error.
+titulo: Ejemplo 2 · Limpiar después de enviar
+paso: Dentro de `enviar()`, al final: `this.modelo.set({ nombre: '', edad: 0 });`.
+paso: Los campos quedan vacíos solos: el formulario sigue al modelo.
+paso: El botón vuelve a apagarse, porque los campos vacíos no cumplen las reglas.
 ```

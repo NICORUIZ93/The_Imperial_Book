@@ -1,178 +1,191 @@
-# Módulo 2: Propiedades, clases y estilos
+# Módulo 2: TypeScript para Angular
 
-**Objetivo:** que un botón se apague solo, que un texto cambie de color o de tamaño según un dato.
+**Objetivo:** escribir el TypeScript de Angular: tipos e inferencia, `interface` y `type`, uniones, clases, genéricos, tipos utilitarios (`Partial`, `Pick`, `Omit`, `Record`), decoradores y `async`/`await` con `Promise<T>`.
 
-**Fuente:** documentación oficial de Angular 22. Probado con Angular CLI 22.3.
+**Fuente:** manual oficial de TypeScript (typescriptlang.org). Probado con TypeScript 6.0.3 y Node.js 22: la terminal muestra la salida real de cada ejemplo.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+**Para practicar:** en una carpeta nueva abierta en VS Code, ejecuta `npm init -y` y luego `npm install typescript`. Escribe el código en `ejemplo.ts`. Con `node ejemplo.ts` se ejecuta (Node 22.18 o más nuevo quita los tipos solo) y con `npx tsc --noEmit ejemplo.ts` se revisan los tipos sin ejecutar.
 
 ## Aprende construyendo
 
-### Tema 1: Enlazar una propiedad · Básico · 15 min
+### Tema 1: Tipos básicos e inferencia · Básico · 15 min
 
 #### Explicación
 
-Entre corchetes, `[propiedad]="expresión"`, Angular mantiene esa propiedad del elemento igual al valor de la expresión, y la actualiza cada vez que el dato cambia.
+**TypeScript** es JavaScript con **tipos**: después de los dos puntos se dice qué clase de dato guarda cada variable (`string` texto, `number` número, `boolean` verdadero o falso). El revisor de tipos, `tsc`, encuentra los errores antes de ejecutar. Con **inferencia**, TypeScript deduce el tipo del valor inicial.
 
 #### Ejemplos
 
 ```animacion
-ng-propiedad
+ts-tipos
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Una imagen que sigue a un dato
-paso: En la clase: `foto = signal('pan.jpg');` y `descripcion = signal('Pan recién horneado');`.
-paso: En el HTML: `<img [src]="foto()" [alt]="descripcion()" />`.
-paso: Si `foto` cambia, la imagen cambia. El archivo `pan.jpg` va en la carpeta `public`.
+titulo: Ejemplo 1 · Tipos en una función
+paso: Los parámetros llevan tipo y, después del paréntesis, el tipo que devuelve: `const conIva = (precio: number): number => precio * 1.19;`.
+paso: `conIva(2500)` está bien; `conIva('2500')` es un error en `tsc`, porque `'2500'` es un texto.
+paso: En Angular los tipos te avisan en VS Code, mientras escribes, subrayando en rojo.
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un campo con un valor
-paso: En la clase: `ciudad = signal('Bogotá');`.
-paso: En el HTML: `<input [value]="ciudad()" />`. El campo aparece con «Bogotá» escrito.
-```
-
-```pasos
-titulo: Ejemplo 3 · Un botón que se enciende al aceptar
-paso: En la clase: `acepto = signal(false);`.
-paso: Un botón para aceptar: `<button (click)="acepto.set(true)">Acepto las condiciones</button>`.
-paso: El botón que depende: `<button [disabled]="!acepto()">Continuar</button>`. `!` es «no»: apagado mientras no acepte.
-paso: Al tocar «Acepto», Continuar se enciende.
-```
-
-### Tema 2: Una clase · Básico · 15 min
+### Tema 2: interface y type · Básico · 15 min
 
 #### Explicación
 
-`[class.nombre]` pone la clase cuando el valor es `true` y la quita cuando es `false`.
+Una **interface** describe la **forma** de un objeto: qué datos tiene y de qué tipo. Un **alias de tipo** (`type`) hace lo mismo y, además, puede nombrar uniones. Con `?` un dato es opcional. Los modelos de datos de una aplicación Angular se escriben así.
 
 #### Ejemplos
 
 ```animacion
-ng-clase
+ts-interface
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Tachar una tarea hecha
-paso: En el CSS: `.tachado { text-decoration: line-through; }`.
-paso: En la clase: `hecha = signal(false);`.
-paso: En el HTML: `<p [class.tachado]="hecha()" (click)="hecha.set(!hecha())">Comprar pan</p>`.
-paso: Cada toque tacha o destacha el texto.
+titulo: Ejemplo 1 · Una función que recibe una lista de productos
+paso: `interface Producto { id: number; nombre: string; precio: number; }`.
+paso: `const total = (lista: Producto[]): number => lista.reduce((s, p) => s + p.precio, 0);`.
+paso: Con pan (2500) y leche (4200), `total(...)` da `6700`, y dentro de `reduce` VS Code ya sabe que `p` tiene `precio`.
 ```
 
-```pasos
-titulo: Ejemplo 2 · Dos clases a la vez
-paso: En el CSS: `.grande { font-size: 24px; }` y `.rojo { color: red; }`.
-paso: En la clase: `grande = signal(true);` y `rojo = signal(false);`.
-paso: En el HTML: `<p [class.grande]="grande()" [class.rojo]="rojo()">Aviso</p>`. Cada clase se pone sola, según su dato.
-```
-
-### Tema 3: Un estilo · Básico · 15 min
+### Tema 3: Tipos unión y tipos literales · Básico · 15 min
 
 #### Explicación
 
-`[style.propiedad.unidad]` pone un estilo con el valor del dato.
+Un **tipo unión** acepta uno de varios tipos; `|` se lee «o». Un **tipo literal** es un valor exacto usado como tipo, como `'pendiente'`. Juntos limitan un dato a una lista cerrada de opciones, y TypeScript avisa si escribes una que no existe.
 
 #### Ejemplos
 
 ```animacion
-ng-estilo
+ts-union
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Un color que sigue a un dato
-paso: En la clase: `color = signal('green');`.
-paso: En el HTML: `<p [style.color]="color()">Hola</p>`. Sin unidad: un color no la necesita.
-paso: Con un botón `<button (click)="color.set('red')">Rojo</button>` el texto cambia de color.
+titulo: Ejemplo 1 · Un rol de usuario
+paso: `type Rol = 'admin' | 'cliente';` y `interface Usuario { nombre: string; rol: Rol; }`.
+paso: `const u: Usuario = { nombre: 'Ana', rol: 'cliente' };`.
+paso: `u.rol === 'admin' ? 'Puede editar' : 'Solo mira'` da `Solo mira`. `? :` es un if en una línea: condición, valor si sí, valor si no.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Una barra de progreso
-paso: En el CSS: `.barra { height: 10px; background: green; }`.
-paso: En la clase: `progreso = signal(30);`.
-paso: En el HTML: `<div class="barra" [style.width.%]="progreso()"></div>`. Mide el 30 % del ancho.
-paso: Con `<button (click)="progreso.update(n => n + 10)">Avanzar</button>` crece de a 10 %.
+titulo: Ejemplo 2 · Una respuesta que puede salir bien o mal
+paso: `type Resultado = { ok: true; datos: string[] } | { ok: false; error: string };`.
+paso: `` const mostrar = (r: Resultado) => r.ok ? r.datos.join(', ') : `Error: ${r.error}`; ``. Al revisar `r.ok`, TypeScript sabe cuál de las dos formas tiene.
+paso: Con `{ ok: true, datos: ['Pan'] }` da `Pan`; con `{ ok: false, error: '404' }` da `Error: 404`.
 ```
 
-### Tema 4: Una condición · Básico · 15 min
+### Tema 4: Clases · Básico · 20 min
 
 #### Explicación
 
-Entre las comillas cabe cualquier expresión que dé `true` o `false`.
+Una **clase** es un molde que junta **propiedades** (datos) y **métodos** (funciones). `new` crea un **objeto** con ese molde y `this` se refiere a ese objeto. Los componentes y servicios de Angular son clases. `private` y `readonly` protegen los datos.
 
 #### Ejemplos
 
 ```animacion
-ng-condicion
+ts-clases
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Un máximo
-paso: En la clase: `cantidad = signal(8);`.
-paso: En el HTML: `<button [disabled]="cantidad() >= 10" (click)="cantidad.update(n => n + 1)">Agregar</button>`.
-paso: `>=` es «mayor o igual». Al llegar a 10 el botón se apaga.
+titulo: Ejemplo 1 · Un contador que solo se cambia por su método
+paso: `class Contador { private valor = 0; sumar() { this.valor++; return this.valor; } }`. `++` suma 1.
+paso: `const c = new Contador();`, luego `c.sumar();` y `console.log(c.sumar());`.
+paso: Muestra `2`. Desde afuera no se puede escribir `c.valor = 100`: es `private`.
 ```
 
-```pasos
-titulo: Ejemplo 2 · Agotado
-paso: En el CSS: `.agotado { color: gray; }`.
-paso: En la clase: `stock = signal(0);`.
-paso: En el HTML: `<p [class.agotado]="stock() === 0">Pan</p>`. `===` es «igual a»: con 0 unidades se ve gris.
-```
-
-```pasos
-titulo: Ejemplo 3 · Un valor u otro según la condición
-paso: En la clase: `saldo = signal(-5000);`.
-paso: En el HTML: `<p [style.color]="saldo() < 0 ? 'red' : 'green'">Saldo: {{ saldo() }}</p>`.
-paso: `condición ? A : B`: rojo si el saldo es negativo, verde si no.
-```
-
-### Tema 5: Dar formato con pipes · Básico · 20 min
+### Tema 5: Genéricos · Intermedio · 20 min
 
 #### Explicación
 
-Un **pipe** cambia cómo se ve un dato sin cambiar el dato: `{{ precio | currency }}` muestra 2500 como precio. Se escribe con la barra `|` dentro de `{{ }}`, y cada pipe se agrega a `imports` del componente, desde `@angular/common`.
-
-#### Ejemplos
-
-```pasos
-titulo: Ejemplo 1 · Mayúsculas y fechas
-paso: En la clase: `nombre = 'pan de bono';` y `hoy = new Date();`. En `imports`: `UpperCasePipe, DatePipe`.
-paso: `{{ nombre | uppercase }}` muestra «PAN DE BONO».
-paso: `{{ hoy | date: 'dd/MM/yyyy' }}` muestra la fecha de hoy, por ejemplo «08/12/2026». Lo que va después de `:` le dice al pipe cómo hacerlo.
-```
-
-```pasos
-titulo: Ejemplo 2 · Precios en pesos colombianos
-paso: Con `precio = 2500;` y `CurrencyPipe` en `imports`: `{{ precio | currency: 'COP' }}` muestra «COP2,500.00», con comas y puntos al estilo de Estados Unidos.
-paso: Para el formato de Colombia, en `app.config.ts`: `import { registerLocaleData } from '@angular/common';`, `import localeEsCo from '@angular/common/locales/es-CO';`, la línea `registerLocaleData(localeEsCo);` y en `providers`: `{ provide: LOCALE_ID, useValue: 'es-CO' }` (`LOCALE_ID` viene de `@angular/core`).
-paso: Ahora el mismo `{{ precio | currency: 'COP' }}` muestra «$ 2.500,00», y `{{ precio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}` muestra «$ 2.500», sin decimales.
-```
-
-```pasos
-titulo: Ejemplo 3 · El error de olvidar registerLocaleData
-paso: Si pones `LOCALE_ID` en `'es-CO'` pero no escribes `registerLocaleData(localeEsCo);`, los precios no aparecen.
-paso: En la consola (F12) sale un error con el código `NG02100`: Angular no tiene los datos de Colombia (cómo escribir los números y las fechas).
-paso: Se arregla con las dos líneas del ejemplo 2: el `import` de `localeEsCo` y `registerLocaleData(localeEsCo);`.
-```
-
-### Tema 6: El error más común · Básico · 15 min
-
-#### Explicación
-
-Escribir mal el nombre de la propiedad.
+Un **genérico** es un tipo que se escoge al usar la función o la clase, escrito entre `< >`, por costumbre `T`. Así una misma función sirve para números, textos o productos sin perder el tipo. Angular lo usa en `signal<T>`, `input<T>` y `httpResource<T>`.
 
 #### Ejemplos
 
 ```animacion
-ng-propiedad-mal
+ts-genericos
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Una clase genérica
+paso: `class Caja<T> { private items: T[] = []; agregar(x: T) { this.items.push(x); } cantidad() { return this.items.length; } }`.
+paso: `const caja = new Caja<string>();` crea una caja solo de textos.
+paso: `caja.agregar('Pan');` y `caja.cantidad()` da `1`. `caja.agregar(5)` sería un error: la caja es de textos.
+```
+
+### Tema 6: Tipos utilitarios: Partial, Pick, Omit y Record · Intermedio · 20 min
+
+#### Explicación
+
+Los **tipos utilitarios** crean tipos nuevos a partir de otros: `Partial<T>` vuelve todo opcional, `Pick<T, K>` toma algunos datos, `Omit<T, K>` quita algunos y `Record<K, V>` describe un objeto de claves y valores. Evitan escribir la misma interface varias veces.
+
+#### Ejemplos
+
+```animacion
+ts-utilitarios
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Actualizar un producto con lo que cambió
+paso: `const actualizar = (p: Producto, cambios: Partial<Producto>): Producto => ({ ...p, ...cambios });`.
+paso: `actualizar({ id: 1, nombre: 'Pan', precio: 2500 }, { precio: 2700 })` da `{ id: 1, nombre: 'Pan', precio: 2700 }`.
+paso: Es spread (capítulo 1) con tipos: los cambios pueden traer cualquier dato del producto, o ninguno.
+```
+
+```pasos
+titulo: Ejemplo 2 · Record con claves fijas
+paso: `const stock: Record<'pan' | 'leche', number> = { pan: 10, leche: 4 };`.
+paso: Si falta una clave, `tsc` dice `Property 'leche' is missing in type '{ pan: number; }'`.
+paso: Así ningún producto de la lista se queda sin su cantidad.
+```
+
+### Tema 7: Decoradores · Intermedio · 15 min
+
+#### Explicación
+
+Un **decorador** es una función que se escribe con `@` encima de una clase (o de un método o una propiedad) y le agrega comportamiento. Angular usa `@Component` para decir que una clase es un componente. En el día a día no se escriben decoradores propios: se usan los de Angular.
+
+#### Ejemplos
+
+```animacion
+ts-decoradores
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Leer un decorador de Angular
+paso: `@Component({ selector: 'app-saludo', template: '<p>Hola</p>' })` va justo encima de `export class Saludo {}`.
+paso: Lo de adentro es un objeto (capítulo 1) con la configuración: el nombre de la etiqueta y su HTML.
+paso: Angular lee ese objeto y sabe dónde y cómo dibujar la clase. Lo verás en el capítulo 4.
+```
+
+### Tema 8: async/await con tipos: Promise<T> · Intermedio · 15 min
+
+#### Explicación
+
+Una función `async` siempre devuelve una **promesa**; en TypeScript se escribe `Promise<T>`, donde `T` es el tipo del dato que llegará. `Promise<void>` significa que no trae dato, solo avisa cuando termina. Con el tipo, `await` entrega un valor que VS Code ya conoce.
+
+#### Ejemplos
+
+```animacion
+ts-async
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Una espera sin dato
+paso: `const esperar = (ms: number): Promise<void> => new Promise(r => setTimeout(r, ms));`.
+paso: `await esperar(1000);` espera un segundo; no devuelve nada que guardar.
+paso: Después de la espera, `console.log('listo')` muestra `listo`.
 ```

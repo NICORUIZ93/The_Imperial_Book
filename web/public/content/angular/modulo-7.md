@@ -1,6 +1,6 @@
-# Módulo 7: Rutas
+# Módulo 7: Mostrar, ocultar y repetir
 
-**Objetivo:** que la aplicación tenga varias páginas, cada una con su dirección, y pasar de una a otra sin recargar.
+**Objetivo:** mostrar algo solo cuando hace falta, repetir un elemento por cada dato de una lista y elegir qué mostrar según un valor.
 
 **Fuente:** documentación oficial de Angular 22. Probado con Angular CLI 22.3.
 
@@ -8,90 +8,132 @@ En cada ejemplo, el último paso tiene el código completo: escríbelo en tu apl
 
 ## Aprende construyendo
 
-### Tema 1: Páginas con rutas · Básico · 15 min
+### Tema 1: Mostrar u ocultar con @if · Básico · 15 min
 
 #### Explicación
 
-Una aplicación Angular es una sola página que cambia lo que muestra según la dirección. Las **rutas** dicen qué componente va con cada dirección.
+Con `@if` una parte del HTML existe solo cuando su condición es `true`.
 
 #### Ejemplos
 
 ```animacion
-ng-rutas
+ng-if
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Una página más
-paso: `ng g c contacto`.
-paso: En `app.routes.ts`: `{ path: 'contacto', component: Contacto }`, con su `import`.
-paso: En `app.html`: `<a routerLink="/contacto">Contacto</a>`. Al tocarlo, la dirección es `/contacto` y se ve la página nueva.
+titulo: Ejemplo 1 · Solo cuando está vacío
+paso: En la clase: `cantidad = signal(0);`.
+paso: En el HTML: `@if (cantidad() === 0) {` `<p>Tu carrito está vacío</p>` `}`.
+paso: Mientras la cantidad sea 0 se ve el mensaje; con 1 o más, desaparece.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Marcar el enlace de la página abierta
-paso: Agrega `RouterLinkActive` a los `imports` del componente que tiene los enlaces.
-paso: En el enlace: `<a routerLink="/contacto" routerLinkActive="activo">Contacto</a>`.
-paso: En el CSS: `.activo { font-weight: bold; }`. Mientras estás en `/contacto`, ese enlace tiene la clase `activo` y se ve en negrita.
+titulo: Ejemplo 2 · Tres casos con @else if
+paso: En la clase: `nota = signal(3.5);`.
+paso: Primer caso: `@if (nota() >= 4) {` `<p>Aprobado</p>`.
+paso: Segundo caso: `} @else if (nota() >= 3) {` `<p>Casi</p>`.
+paso: Lo demás: `} @else {` `<p>Reprobado</p>` `}`. Con 3.5 se ve «Casi»: se queda con el primero que se cumple.
 ```
 
-### Tema 2: Un dato en la dirección · Básico · 15 min
+### Tema 2: Repetir · Básico · 15 min
 
 #### Explicación
 
-Muchas páginas son iguales y solo cambia el dato: el producto 7, el producto 12. En vez de una ruta por producto se escribe una sola con un hueco, `productos/:id`, y el componente lee ese hueco como un `input()`.
+`@for` escribe su contenido una vez por cada elemento de la lista.
 
 #### Ejemplos
 
 ```animacion
-ng-parametro
+ng-for
 ```
 
 Más ejemplos, de a un escalón:
 
 ```pasos
-titulo: Ejemplo 1 · Mostrar el dato
-paso: En `Detalle`: `id = input();`.
-paso: En su HTML: `<h2>Producto {{ id() }}</h2>`.
-paso: En `/productos/7` dice «Producto 7»; en `/productos/12`, «Producto 12». Una sola ruta, muchas páginas.
+titulo: Ejemplo 1 · Una lista de textos
+paso: En la clase: `frutas = signal(['Mango', 'Lulo', 'Guayaba']);`.
+paso: En el HTML: `<ul>` `@for (fruta of frutas(); track fruta) {` `<li>{{ fruta }}</li>` `}` `</ul>`.
+paso: Se ven tres elementos: Mango, Lulo y Guayaba.
 ```
 
 ```pasos
-titulo: Ejemplo 2 · Dos datos en la dirección
-paso: La ruta: `{ path: 'categorias/:cat/productos/:id', component: Detalle }`.
-paso: En `Detalle`, un input por cada hueco, con el mismo nombre: `cat = input();` y `id = input();`.
-paso: En el HTML: `<h2>Categoría {{ cat() }}, producto {{ id() }}</h2>`. En `/categorias/pan/productos/7` dice «Categoría pan, producto 7».
+titulo: Ejemplo 2 · Numerar con $index
+paso: `$index` es la posición, empezando en 0.
+paso: En el HTML: `@for (fruta of frutas(); track fruta; let i = $index) {` `<li>{{ i + 1 }}. {{ fruta }}</li>` `}`.
+paso: Se ve «1. Mango», «2. Lulo», «3. Guayaba».
 ```
 
-### Tema 3: El error más común · Básico · 15 min
+```pasos
+titulo: Ejemplo 3 · Quitar un elemento
+paso: En la clase, un método: `quitar(fruta: string) { this.frutas.update(lista => lista.filter(f => f !== fruta)); }`.
+paso: `filter` deja solo las que no son la elegida.
+paso: En el HTML, dentro del `@for`: `<li>{{ fruta }} <button (click)="quitar(fruta)">Quitar</button></li>`.
+paso: Cada botón quita su fruta y la lista se vuelve a dibujar.
+```
+
+### Tema 3: Elegir entre varios · Básico · 15 min
 
 #### Explicación
 
-Ir a una dirección que no está en las rutas.
-
-**El orden importa.** Angular revisa las rutas de arriba hacia abajo y se queda con la primera que coincide.
-
-**En tu computador.** `ng new` ya deja listo `app.routes.ts` (vacío), `provideRouter(routes)` en `app.config.ts` y `<router-outlet />` en `app.html`. Solo agregas las rutas, `withComponentInputBinding()` si vas a leer `:id` con `input()`, y `RouterLink` en los `imports` de cada componente que tenga enlaces.
+Cuando hay más de dos casos, `@switch` es más claro que varios `@if`.
 
 #### Ejemplos
 
 ```animacion
-ng-ruta-404
+ng-switch
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Un @switch con números
+paso: En la clase: `nivel = signal(2);`.
+paso: En el HTML: `@switch (nivel()) {` `@case (1) { <p>Fácil</p> }` `@case (2) { <p>Medio</p> }` `@default { <p>Difícil</p> }` `}`.
+paso: Con 2 se ve «Medio». Con 5 no coincide ningún caso y se ve «Difícil».
+```
+
+### Tema 4: Guardar un valor en el HTML con @let · Básico · 15 min
+
+#### Explicación
+
+A veces una cuenta se usa varias veces en el HTML. `@let` le pone nombre dentro del HTML, como una variable: se escribe una vez y se usa donde haga falta.
+
+#### Ejemplos
+
+```pasos
+titulo: Ejemplo 1 · Un total
+paso: En la clase: `precio = 2500;` y `cantidad = signal(2);`.
+paso: En el HTML: `@let total = precio * cantidad();`. Termina en `;`.
+paso: Después: `<p>Total: {{ total }}</p>`. Se ve «Total: 5000», y si `cantidad` cambia a 3, «Total: 7500».
 ```
 
 ```pasos
-titulo: Por qué '**' va al final
-paso: **Las rutas** son `''`, `'productos'`, `'productos/:id'` y `'**'`, en ese orden.
-paso: **Para /productos/7** revisa `''` (no), `'productos'` (no: sobra el 7) y `'productos/:id'` (sí). Muestra Detalle.
-paso: **Si `'**'` estuviera primero,** coincidiría con todo y ninguna otra página se vería nunca.
-paso: **La regla.** Primero las rutas exactas, después las que tienen `:dato` y al final `'**'`.
+titulo: Ejemplo 2 · Usarlo en un @if
+paso: Debajo del `@let`: `@if (total > 10000) { <p>Envío gratis</p> }`.
+paso: El mismo `total` sirve para mostrar y para decidir: no se repite la cuenta.
+paso: Si la cuenta sirve a varios componentes o es larga, va en la clase con `computed` (capítulo 5); `@let` es para lo corto que solo usa este HTML.
+```
+
+### Tema 5: El error más común · Básico · 15 min
+
+#### Explicación
+
+Olvidar `track` en el `@for`.
+
+**Todo junto.** Un `@if` dentro de un `@for`: solo las tareas hechas llevan ✓.
+
+#### Ejemplos
+
+```animacion
+ng-sin-track
 ```
 
 ```pasos
-titulo: Agregar las rutas en tu aplicación
-paso: **Crear las páginas.** `ng g c inicio` y `ng g c productos`.
-paso: **Escribir las rutas** en `app.routes.ts`: `{ path: '', component: Inicio }` y `{ path: 'productos', component: Productos }`, con sus `import`.
-paso: **Agregar los enlaces** en `app.html`: `<a routerLink="/productos">Productos</a>`, y `RouterLink` en `imports` de `app.ts`.
-paso: **Probar.** Con `npm start`, toca el enlace: la dirección cambia a `/productos` y el componente también.
+titulo: Marcar las tareas hechas
+paso: **El dato.** En la clase: `tareas = signal([{ texto: 'Comprar pan', hecha: true }, { texto: 'Estudiar', hecha: false }]);`. Cada tarea tiene un texto y si está hecha.
+paso: **Repetir.** `@for (tarea of tareas(); track tarea.texto) {` … `}`. Ahora `track` usa `tarea.texto`, porque cada tarea es un objeto.
+paso: **Dentro, el texto.** `<li>{{ tarea.texto }}`
+paso: **Dentro, la condición.** `@if (tarea.hecha) { ✓ }` y se cierra el `</li>`. Resultado: «Comprar pan ✓» y «Estudiar».
 ```

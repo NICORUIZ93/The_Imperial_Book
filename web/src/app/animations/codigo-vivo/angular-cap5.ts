@@ -141,7 +141,7 @@ export const NG_SIN_FORMFIELD: LiveCodeConfig = {
       previewError: "NG8002: Can't bind to 'formField' since it isn't a known property of 'input'",
     },
     {
-      caption: 'Es el mismo NG8002 del capítulo 2: Angular no conoce formField. Se arregla agregando FormField a imports.',
+      caption: 'Es el mismo NG8002 del capítulo 6: Angular no conoce formField. Se arregla agregando FormField a imports.',
       files: [app([], [], MODELO_N), html(IN_NOMBRE)],
       active: 'app.ts',
       highlight: [5],

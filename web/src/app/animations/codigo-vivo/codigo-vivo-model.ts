@@ -59,6 +59,11 @@ export interface LiveStep {
   urls?: string[];
   /** Valor inicial del contador %n% (0 si no se da). */
   start?: number;
+  /**
+   * Programas que no son una página (JavaScript o TypeScript con Node): a la derecha se ve
+   * la terminal con el comando y lo que imprimió, en vez del navegador.
+   */
+  output?: { cmd: string; lines: string[] };
 }
 
 export interface LiveCodeConfig {
