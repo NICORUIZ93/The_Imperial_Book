@@ -20,6 +20,22 @@ Si cualquier componente puede cambiar el carrito, cuando algo sale mal no se sab
 ng-estado
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Vaciar el carrito
+paso: En el servicio: `vaciar() { this._items.set([]); }`.
+paso: En el componente: `<button (click)="carrito.vaciar()">Vaciar</button>`.
+paso: El componente no toca la lista: le pide al servicio que la vacíe.
+```
+
+```pasos
+titulo: Ejemplo 2 · Quitar un producto
+paso: En el servicio: `quitar(nombre: string) { this._items.update(lista => lista.filter(item => item.nombre !== nombre)); }`.
+paso: `filter` deja los que no se llaman así: si había dos panes, quita los dos. La lista vieja no se cambia: se crea una nueva.
+paso: En el componente: `<button (click)="carrito.quitar('Pan')">Quitar pan</button>`. El total baja solo (con dos panes, a 0), porque es un `computed`.
+```
+
 #### Ejercicios
 
 ```practica
@@ -72,6 +88,22 @@ paso: Respuesta: `readonly logueado = computed(() => this._usuario() !== '');`.
 ng-estado-guardar
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Recordar el modo oscuro
+paso: `oscuro = signal(localStorage.getItem('oscuro') === 'si');`: al empezar, lee lo guardado.
+paso: En el constructor: `effect(() => localStorage.setItem('oscuro', this.oscuro() ? 'si' : 'no'));`.
+paso: Un botón: `<button (click)="oscuro.set(!oscuro())">Modo oscuro: {{ oscuro() ? 'sí' : 'no' }}</button>`. Lo activas, recargas y sigue en «sí».
+```
+
+```pasos
+titulo: Ejemplo 2 · El título de la pestaña
+paso: `visitas = signal(0);` y un botón que la suba.
+paso: En el constructor: `effect(() => { document.title = 'Visitas: ' + this.visitas(); });`.
+paso: El título de la pestaña del navegador cambia cada vez. Es otra cosa que no es de Angular, como `localStorage`.
+```
+
 #### Ejercicios
 
 ```practica
@@ -91,8 +123,6 @@ paso: Respuesta: `effect(() => localStorage.setItem('usuario', this._usuario()))
 #### Explicación
 
 Querer cambiar el estado desde un componente.
-
-**Qué va en el estado y qué no.** 
 
 **`effect()` solo para lo de afuera.** La documentación recomienda `computed` para calcular y deja `effect()` para hablar con cosas que no son signals: `localStorage`, el título de la pestaña, un registro en la consola.
 

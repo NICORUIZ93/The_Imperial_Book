@@ -20,6 +20,22 @@ Con `npm start` la aplicación corre en tu computador. Para que otros la usen se
 ng-build
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Leer lo que dice ng build
+paso: **Initial total** es lo que descarga quien abre la página. En una aplicación pequeña, unos 280 kB, que viajan comprimidos (unos 77 kB).
+paso: **Lazy chunk files** son las partes que se descargan después (capítulo 12).
+paso: Si «Initial total» crece mucho de un cambio a otro, revisa qué entró: ahí está lo que hace lenta la primera carga.
+```
+
+```pasos
+titulo: Ejemplo 2 · Por qué no se sube lo de npm start
+paso: `ng build --configuration development` construye sin achicar el código: la misma aplicación pesa 1,49 MB.
+paso: `ng build` (producción) la deja en unos 280 kB: quita espacios, acorta nombres y elimina lo que no se usa.
+paso: Al servidor siempre va lo de `ng build`.
+```
+
 #### Ejercicios
 
 ```practica
@@ -58,6 +74,22 @@ Todo lo que viene de usuarios (comentarios, nombres) puede traer código escondi
 ng-seguridad
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Un nombre con etiquetas
+paso: `nombre = signal('<i>Ana</i><script>alert(1)</script>');`.
+paso: Con `{{ nombre() }}` se ve el texto tal cual, con los signos `<` y `>`: nada se ejecuta.
+paso: Con `[innerHTML]="nombre()"` se ve «Ana» en cursiva y el `<script>` desaparece.
+```
+
+```pasos
+titulo: Ejemplo 2 · Un enlace peligroso
+paso: `enlace = signal('javascript:alert(1)');` y `<a [href]="enlace()">Ver</a>`.
+paso: Angular cambia la dirección por `unsafe:javascript:alert(1)`: al tocar el enlace no se ejecuta nada.
+paso: Las direcciones normales (`https://…`, `/productos`) pasan sin cambios.
+```
+
 #### Ejercicios
 
 ```practica
@@ -82,8 +114,6 @@ Recargar una ruta y que el servidor responda 404.
 
 **Accesibilidad.** Que se pueda usar con teclado y con lector de pantalla.
 
-**Subirla a un servidor.**
-
 #### Ejemplos
 
 ```animacion
@@ -102,7 +132,7 @@ paso: **Probarlo:** desconecta el mouse y recorre la página solo con Tab y Ente
 titulo: Publicar la carpeta browser
 paso: **Construir:** `ng build`. Queda en `dist/mi-primera-app/browser`.
 paso: **Copiar** el contenido de `browser` a la carpeta del servidor (en Nginx, por ejemplo `/usr/share/nginx/html`).
-paso: **Configurar el respaldo a `index.html`** con `try_files $uri $uri/ /index.html;`, como en el nivel 2.
+paso: **Configurar el respaldo a `index.html`** con `try_files $uri $uri/ /index.html;`, como en el ejemplo de este tema.
 paso: **Probar** abriendo una ruta interna, recargando y compartiendo el enlace: debe abrir siempre.
 ```
 

@@ -26,6 +26,30 @@ ng-input
 ng-output
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Un input con valor por defecto
+paso: En el componente `Estrellas`: `cantidad = input(5);` y en su HTML `<p>{{ cantidad() }} estrellas</p>`.
+paso: Usado con dato: `<app-estrellas [cantidad]="3" />` muestra «3 estrellas».
+paso: Usado sin dato: `<app-estrellas />` muestra «5 estrellas», el valor por defecto.
+```
+
+```pasos
+titulo: Ejemplo 2 · Un input que se usa en un computed
+paso: En `Producto`: `precio = input(0);` y `conIva = computed(() => this.precio() * 1.19);`.
+paso: En su HTML: `<p>Con IVA: {{ conIva() }}</p>`.
+paso: Usado con `<app-producto nombre="Pan" [precio]="1000" />` muestra «Con IVA: 1190». Un input es un signal: sirve en un computed.
+```
+
+```pasos
+titulo: Ejemplo 3 · Un output que manda un número
+paso: En `Estrellas`: `elegir = output<number>();`.
+paso: En su HTML: `<button (click)="elegir.emit(4)">Cuatro</button>`.
+paso: Afuera, en `App`: `calificacion = signal(0);` y `<app-estrellas (elegir)="calificacion.set($event)" />`.
+paso: Al tocar «Cuatro», `$event` vale 4 y la calificación queda en 4.
+```
+
 #### Ejercicios
 
 ```practica
@@ -91,8 +115,6 @@ paso: Respuesta: `<app-tarjeta titulo="Hola" (borrar)="quitar($event)" />`.
 ### Tema 2: El error de olvidar un input obligatorio · Básico · 15 min
 
 #### Explicación
-
-**El error de olvidar `$event`.** 
 
 **Todo junto con `@for`.** Los productos salen de una lista y cada uno avisa al carrito.
 

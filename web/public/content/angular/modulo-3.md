@@ -20,6 +20,23 @@ Con `@if` una parte del HTML existe solo cuando su condición es `true`.
 ng-if
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Solo cuando está vacío
+paso: En la clase: `cantidad = signal(0);`.
+paso: En el HTML: `@if (cantidad() === 0) {` `<p>Tu carrito está vacío</p>` `}`.
+paso: Mientras la cantidad sea 0 se ve el mensaje; con 1 o más, desaparece.
+```
+
+```pasos
+titulo: Ejemplo 2 · Tres casos con @else if
+paso: En la clase: `nota = signal(3.5);`.
+paso: Primer caso: `@if (nota() >= 4) {` `<p>Aprobado</p>`.
+paso: Segundo caso: `} @else if (nota() >= 3) {` `<p>Casi</p>`.
+paso: Lo demás: `} @else {` `<p>Reprobado</p>` `}`. Con 3.5 se ve «Casi»: se queda con el primero que se cumple.
+```
+
 #### Ejercicios
 
 ```practica
@@ -43,6 +60,30 @@ paso: Respuesta: `@if (logueado()) {`.
 
 ```animacion
 ng-for
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Una lista de textos
+paso: En la clase: `frutas = signal(['Mango', 'Lulo', 'Guayaba']);`.
+paso: En el HTML: `<ul>` `@for (fruta of frutas(); track fruta) {` `<li>{{ fruta }}</li>` `}` `</ul>`.
+paso: Se ven tres elementos: Mango, Lulo y Guayaba.
+```
+
+```pasos
+titulo: Ejemplo 2 · Numerar con $index
+paso: `$index` es la posición, empezando en 0.
+paso: En el HTML: `@for (fruta of frutas(); track fruta; let i = $index) {` `<li>{{ i + 1 }}. {{ fruta }}</li>` `}`.
+paso: Se ve «1. Mango», «2. Lulo», «3. Guayaba».
+```
+
+```pasos
+titulo: Ejemplo 3 · Quitar un elemento
+paso: En la clase, un método: `quitar(fruta: string) { this.frutas.update(lista => lista.filter(f => f !== fruta)); }`.
+paso: `filter` deja solo las que no son la elegida.
+paso: En el HTML, dentro del `@for`: `<li>{{ fruta }} <button (click)="quitar(fruta)">Quitar</button></li>`.
+paso: Cada botón quita su fruta y la lista se vuelve a dibujar.
 ```
 
 #### Ejercicios
@@ -80,6 +121,15 @@ Cuando hay más de dos casos, `@switch` es más claro que varios `@if`.
 
 ```animacion
 ng-switch
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Un @switch con números
+paso: En la clase: `nivel = signal(2);`.
+paso: En el HTML: `@switch (nivel()) {` `@case (1) { <p>Fácil</p> }` `@case (2) { <p>Medio</p> }` `@default { <p>Difícil</p> }` `}`.
+paso: Con 2 se ve «Medio». Con 5 no coincide ningún caso y se ve «Difícil».
 ```
 
 #### Ejercicios

@@ -14,10 +14,6 @@ En cada ejemplo, el último paso tiene el código completo: escríbelo en tu apl
 
 Con inputs y outputs (capítulo 4) los datos pasan de padre a hijo. Cuando muchos componentes, lejos unos de otros, necesitan el mismo dato, se guarda en un **servicio**.
 
-**La lógica va en el servicio.** 
-
-**Un servicio con más cosas.**
-
 #### Ejemplos
 
 ```animacion
@@ -30,6 +26,22 @@ ng-servicio-metodo
 
 ```animacion
 ng-servicio-mas
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Un contador que comparten dos componentes
+paso: **El servicio:** `ng g s contador`. En la clase: `valor = signal(0);` y `sumar() { this.valor.update(v => v + 1); }`.
+paso: **Un componente con el botón:** `contador = inject(Contador);` y en su HTML `<button (click)="contador.sumar()">Sumar</button>`.
+paso: **Otro componente que solo muestra:** también `contador = inject(Contador);`, y en su HTML `<p>Valor: {{ contador.valor() }}</p>`. Al tocar Sumar dos veces, el otro muestra 2: los dos usan el mismo servicio.
+```
+
+```pasos
+titulo: Ejemplo 2 · Un dato calculado en el servicio
+paso: En el servicio, debajo de `valor`: `doble = computed(() => this.valor() * 2);` (agrega `computed` al `import`).
+paso: En cualquier componente que lo pida: `<p>Doble: {{ contador.doble() }}</p>`.
+paso: Con valor 2 se ve «Doble: 4». La cuenta vive en un solo lugar y todos la leen igual.
 ```
 
 #### Ejercicios
@@ -87,8 +99,6 @@ paso: Respuesta: `{{ sesion.usuario() }}`.
 #### Explicación
 
 Llamar `inject()` en el lugar equivocado.
-
-**Dónde se puede usar `inject()`.**
 
 #### Ejemplos
 

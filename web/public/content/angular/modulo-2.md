@@ -20,6 +20,29 @@ Entre corchetes, `[propiedad]="expresión"`, Angular mantiene esa propiedad del 
 ng-propiedad
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Una imagen que sigue a un dato
+paso: En la clase: `foto = signal('pan.jpg');` y `descripcion = signal('Pan recién horneado');`.
+paso: En el HTML: `<img [src]="foto()" [alt]="descripcion()" />`.
+paso: Si `foto` cambia, la imagen cambia. El archivo `pan.jpg` va en la carpeta `public`.
+```
+
+```pasos
+titulo: Ejemplo 2 · Un campo con un valor
+paso: En la clase: `ciudad = signal('Bogotá');`.
+paso: En el HTML: `<input [value]="ciudad()" />`. El campo aparece con «Bogotá» escrito.
+```
+
+```pasos
+titulo: Ejemplo 3 · Un botón que se enciende al aceptar
+paso: En la clase: `acepto = signal(false);`.
+paso: Un botón para aceptar: `<button (click)="acepto.set(true)">Acepto las condiciones</button>`.
+paso: El botón que depende: `<button [disabled]="!acepto()">Continuar</button>`. `!` es «no»: apagado mientras no acepte.
+paso: Al tocar «Acepto», Continuar se enciende.
+```
+
 #### Ejercicios
 
 ```practica
@@ -43,6 +66,23 @@ paso: Respuesta: `<button [disabled]="agotado()">Comprar</button>`.
 
 ```animacion
 ng-clase
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Tachar una tarea hecha
+paso: En el CSS: `.tachado { text-decoration: line-through; }`.
+paso: En la clase: `hecha = signal(false);`.
+paso: En el HTML: `<p [class.tachado]="hecha()" (click)="hecha.set(!hecha())">Comprar pan</p>`.
+paso: Cada toque tacha o destacha el texto.
+```
+
+```pasos
+titulo: Ejemplo 2 · Dos clases a la vez
+paso: En el CSS: `.grande { font-size: 24px; }` y `.rojo { color: red; }`.
+paso: En la clase: `grande = signal(true);` y `rojo = signal(false);`.
+paso: En el HTML: `<p [class.grande]="grande()" [class.rojo]="rojo()">Aviso</p>`. Cada clase se pone sola, según su dato.
 ```
 
 #### Ejercicios
@@ -70,6 +110,23 @@ paso: Respuesta: `<li [class.elegido]="elegido()">`.
 ng-estilo
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Un color que sigue a un dato
+paso: En la clase: `color = signal('green');`.
+paso: En el HTML: `<p [style.color]="color()">Hola</p>`. Sin unidad: un color no la necesita.
+paso: Con un botón `<button (click)="color.set('red')">Rojo</button>` el texto cambia de color.
+```
+
+```pasos
+titulo: Ejemplo 2 · Una barra de progreso
+paso: En el CSS: `.barra { height: 10px; background: green; }`.
+paso: En la clase: `progreso = signal(30);`.
+paso: En el HTML: `<div class="barra" [style.width.%]="progreso()"></div>`. Mide el 30 % del ancho.
+paso: Con `<button (click)="progreso.update(n => n + 10)">Avanzar</button>` crece de a 10 %.
+```
+
 #### Ejercicios
 
 ```practica
@@ -93,6 +150,29 @@ Entre las comillas cabe cualquier expresión que dé `true` o `false`.
 
 ```animacion
 ng-condicion
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Un máximo
+paso: En la clase: `cantidad = signal(8);`.
+paso: En el HTML: `<button [disabled]="cantidad() >= 10" (click)="cantidad.update(n => n + 1)">Agregar</button>`.
+paso: `>=` es «mayor o igual». Al llegar a 10 el botón se apaga.
+```
+
+```pasos
+titulo: Ejemplo 2 · Agotado
+paso: En el CSS: `.agotado { color: gray; }`.
+paso: En la clase: `stock = signal(0);`.
+paso: En el HTML: `<p [class.agotado]="stock() === 0">Pan</p>`. `===` es «igual a»: con 0 unidades se ve gris.
+```
+
+```pasos
+titulo: Ejemplo 3 · Un valor u otro según la condición
+paso: En la clase: `saldo = signal(-5000);`.
+paso: En el HTML: `<p [style.color]="saldo() < 0 ? 'red' : 'green'">Saldo: {{ saldo() }}</p>`.
+paso: `condición ? A : B`: rojo si el saldo es negativo, verde si no.
 ```
 
 #### Ejercicios

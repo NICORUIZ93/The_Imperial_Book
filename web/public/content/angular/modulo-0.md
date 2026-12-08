@@ -136,6 +136,22 @@ paso: En `app.html` cambia el título por `<h1>Hola, {{ nombre }}</h1>`.
 paso: Guarda los dos archivos. La página muestra «Hola, Nicolás».
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Un número y una cuenta
+paso: En `app.ts`, debajo de `nombre`: `edad = 30;`.
+paso: En `app.html`: `<p>El próximo año tendrás {{ edad + 1 }}</p>`.
+paso: Dentro de `{{ }}` también van cuentas: se ve «El próximo año tendrás 31».
+```
+
+```pasos
+titulo: Ejemplo 2 · Unir textos
+paso: En `app.html`: `<p>{{ 'Hola, ' + nombre }}</p>`.
+paso: El texto entre comillas se pega con el dato: «Hola, Nicolás».
+paso: Es lo mismo que `<p>Hola, {{ nombre }}</p>`; usa la forma que te resulte más clara.
+```
+
 #### Ejercicios
 
 ```practica
@@ -181,6 +197,22 @@ paso: En una terminal nueva escribe `ng g c saludo` y Enter. A la izquierda apar
 paso: En `app.ts`, debajo de los otros `import`, escribe `import { Saludo } from './saludo/saludo';`.
 paso: En el mismo archivo cambia `imports: [RouterOutlet]` por `imports: [RouterOutlet, Saludo]`.
 paso: En `app.html`, debajo del título, escribe `<app-saludo />`. Guarda: aparece «saludo works!».
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · El mismo componente dos veces
+paso: En `app.html`: `<app-saludo />` y debajo otra vez `<app-saludo />`.
+paso: Guarda: el saludo se ve dos veces.
+paso: Un componente se escribe una vez y se usa todas las que quieras.
+```
+
+```pasos
+titulo: Ejemplo 2 · Un segundo componente
+paso: `ng g c despedida`. En `despedida/despedida.html` cambia el texto por `<p>¡Hasta pronto!</p>`.
+paso: En `app.ts`: `import { Despedida } from './despedida/despedida';` y agrégalo a `imports`, junto a `Saludo`.
+paso: En `app.html`, al final: `<app-despedida />`. Guarda: el saludo arriba, la despedida abajo.
 ```
 
 #### Ejercicios

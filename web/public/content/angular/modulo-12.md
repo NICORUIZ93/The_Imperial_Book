@@ -20,6 +20,15 @@ Al abrir la aplicación, el navegador descarga su código. Entre menos código h
 ng-defer
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Esperar un tiempo
+paso: `@defer (on timer(2s)) { <app-ayuda /> } @placeholder { <p>Cargando ayuda…</p> }`.
+paso: Al abrir se ve «Cargando ayuda…»; a los 2 segundos aparece la ayuda.
+paso: `ng build` muestra `ayuda` en «Lazy chunk files»: su código llegó aparte.
+```
+
 #### Ejercicios
 
 ```practica
@@ -49,12 +58,21 @@ paso: Respuesta: `} @placeholder {`.
 
 #### Explicación
 
-
+Con `@defer` se deja para después una parte de una página. Con las rutas se puede dejar para después una página completa: su código se descarga la primera vez que alguien entra a ella.
 
 #### Ejemplos
 
 ```animacion
 ng-ruta-lazy
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Otra página que se carga al visitarla
+paso: `ng g c contacto`. En `app.routes.ts`, sin `import` arriba: `{ path: 'contacto', loadComponent: () => import('./contacto/contacto').then(m => m.Contacto) }`.
+paso: `m.Contacto` es el nombre de la clase que está en `contacto.ts`.
+paso: `ng build`: en «Lazy chunk files» aparecen `productos` y `contacto`, cada una por su lado.
 ```
 
 #### Ejercicios

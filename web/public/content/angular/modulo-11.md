@@ -20,6 +20,22 @@ Probar a mano cada cambio es lento y se olvidan cosas. Una **prueba** es código
 ng-prueba
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Probar el contador del capítulo 6
+paso: En `contador.spec.ts`: `const contador = TestBed.inject(Contador);` y `contador.sumar();`.
+paso: La revisión: `expect(contador.doble()).toBe(2);`.
+paso: `ng test`: pasa. Si cambias el `computed` a `* 3`, falla y dice qué esperaba y qué llegó.
+```
+
+```pasos
+titulo: Ejemplo 2 · Comparar una lista
+paso: `carrito.agregar({ nombre: 'Pan', precio: 2500 });` y `expect(carrito.items()).toBe([{ nombre: 'Pan', precio: 2500 }]);`.
+paso: Falla: «Compared values have no visual difference». Se ven iguales, pero `toBe` pregunta si son el mismo objeto, y son dos listas distintas.
+paso: Para listas y objetos se usa `toEqual`, que compara el contenido: `expect(carrito.items()).toEqual([{ nombre: 'Pan', precio: 2500 }]);`. Pasa.
+```
+
 #### Ejercicios
 
 ```practica
@@ -62,12 +78,28 @@ paso: Respuesta: `expect(carrito.total()).toBe(0);`.
 
 #### Explicación
 
-
+Probar una función es fácil: se llama y se revisa lo que devuelve. Un componente tiene HTML, así que la prueba lo crea, lo toca como lo haría una persona y revisa el texto que se ve.
 
 #### Ejemplos
 
 ```animacion
 ng-prueba-componente
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Dos clics
+paso: `const pagina: HTMLElement = fixture.nativeElement;` y dos veces `pagina.querySelector('button')!.click();`.
+paso: `await fixture.whenStable();` antes de revisar.
+paso: `expect(pagina.textContent).toContain('Valor: 2');`. El `!` le dice a TypeScript que el botón sí existe.
+```
+
+```pasos
+titulo: Ejemplo 2 · Darle inputs al componente
+paso: Para `Detalle` del capítulo 7, que recibe `cat` e `id`: `const fixture = TestBed.createComponent(Detalle);`.
+paso: `fixture.componentRef.setInput('cat', 'pan');` y `fixture.componentRef.setInput('id', '7');`: hace lo que haría la ruta.
+paso: `await fixture.whenStable();` y `expect(fixture.nativeElement.textContent).toContain('Categoría pan, producto 7');`.
 ```
 
 #### Ejercicios
@@ -89,8 +121,6 @@ paso: Respuesta: `await fixture.whenStable();`.
 #### Explicación
 
 Revisar antes de que Angular actualice la página.
-
-**Qué probar.** 
 
 **Pruebas que no se pisan.** El carrito del capítulo 10 guarda en `localStorage`; si una prueba deja productos, la siguiente empieza con ellos.
 

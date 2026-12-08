@@ -20,6 +20,22 @@ Los datos de verdad (productos, usuarios, pedidos) viven en un servidor. `httpRe
 ng-http
 ```
 
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Cuántos llegaron
+paso: Con la lista de productos ya pedida: `<p>{{ productos.value()?.length }} productos</p>`.
+paso: `?.` es porque al principio todavía no hay lista (`undefined`): no se rompe, solo no muestra nada.
+paso: Cuando llega `productos.json` con 2 productos, dice «2 productos».
+```
+
+```pasos
+titulo: Ejemplo 2 · Un solo dato, no una lista
+paso: En `public/tienda.json`: `{ "nombre": "Panadería La Espiga" }`.
+paso: En la clase: `tienda = httpResource<{ nombre: string }>(() => '/tienda.json');`.
+paso: En el HTML: `@if (tienda.hasValue()) { <h2>{{ tienda.value().nombre }}</h2> }`. Dentro del `@if` ya hay dato y no hace falta `?.`.
+```
+
 #### Ejercicios
 
 ```practica
@@ -44,6 +60,15 @@ Siempre se muestran: un pedido tarda y puede fallar. Además, leer `value()` cua
 
 ```animacion
 ng-http-estados
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Un botón para reintentar
+paso: Dentro del bloque del error: `<button (click)="productos.reload()">Reintentar</button>`.
+paso: `reload()` hace el mismo pedido otra vez.
+paso: Sirve cuando falló la conexión. Si la dirección está mal escrita, vuelve a fallar: eso se arregla en el código (tema 4).
 ```
 
 #### Ejercicios
@@ -75,12 +100,21 @@ paso: Respuesta: `} @else if (usuarios.error()) {`.
 
 #### Explicación
 
-
+A veces lo que se pide depende de algo que elige la persona: qué producto ver, qué página de resultados. Si la dirección de `httpResource` usa un signal, cada vez que el signal cambia se vuelve a pedir solo.
 
 #### Ejemplos
 
 ```animacion
 ng-http-signal
+```
+
+Más ejemplos, de a un escalón:
+
+```pasos
+titulo: Ejemplo 1 · Anterior y siguiente
+paso: Con `id = signal(1);` y el `httpResource` que usa `id()`, agrega `<button (click)="id.set(id() + 1)">Siguiente</button>`.
+paso: Y `<button (click)="id.set(id() - 1)" [disabled]="id() === 1">Anterior</button>`: en el primero no deja bajar a 0.
+paso: Al tocar Siguiente, `id` pasa a 2 y se pide `/productos/2.json` sin escribir nada más.
 ```
 
 #### Ejercicios
