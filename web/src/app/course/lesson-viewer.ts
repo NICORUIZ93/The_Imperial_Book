@@ -20,6 +20,7 @@ import { escapeHtml, highlightCodeLine } from './code-highlight';
 import { animateFlowDiagrams, enhanceSolutionCards, numberBookExhibits, prepareAnatomyFigures, prepareAnimatedFigures, prepareArchifyVisuals, prepareLazyVideos, prepareLivePreviews, prepareMermaidDiagrams } from './lesson-diagrams';
 import { renderMathInContainer } from './lesson-math';
 import { enhancePracticeCards } from './practice-quiz';
+import { enhanceSteps, enhanceVideos } from './lesson-blocks';
 import { clipSentence, isExactMatchExercise, normalizeExerciseAnswer, pageFromParam, scrollBehaviorFor, cleanTopicTitle, slugify, slugSource, splitExerciseAnswers, TOPIC_META, type BookPageKind } from './lesson-text';
 
 
@@ -492,6 +493,8 @@ export class LessonViewerComponent implements OnDestroy {
     this.applyTopicFocus(container);
     this.enhanceVerifiableExercises(container);
     this.enhancePractice(container);
+    enhanceVideos(container);
+    enhanceSteps(container);
     this.enhanceTemplateBlocks(container);
     enhanceSolutionCards(container);
     this.annotateModuleGlossary(container);
@@ -1290,11 +1293,8 @@ export class LessonViewerComponent implements OnDestroy {
       if (!summary) return;
       const total = container.querySelectorAll('.practica-card').length;
       const done = container.querySelectorAll('.practica-card.is-correct').length;
-      const info = this.progressService.levelInfo();
       const count = summary.querySelector('.practica-count');
-      const level = summary.querySelector('.practica-level');
       if (count) count.textContent = `Llevas ${done} de ${total}.`;
-      if (level) level.textContent = `Nivel ${info.level} · ${info.name} · ${info.xp} puntos`;
       this.paintLadder(container);
     };
     const checkBadge = () => {
@@ -1320,12 +1320,10 @@ export class LessonViewerComponent implements OnDestroy {
     const total = cards.length;
     if (total && !container.querySelector('.practica-summary')) {
       const done = container.querySelectorAll('.practica-card.is-correct').length;
-      const info = this.progressService.levelInfo();
       const summary = document.createElement('aside');
       summary.className = 'practica-summary';
-      summary.innerHTML = `<strong>Este capítulo tiene ${total} prácticas que se califican solas.</strong> `
-        + `<span class="practica-count">Llevas ${done} de ${total}.</span> Resolverlas todas te da la insignia del capítulo. `
-        + `<span class="practica-level">Nivel ${info.level} · ${escapeHtml(info.name)} · ${info.xp} puntos</span>`
+      summary.innerHTML = `<strong>Prácticas del capítulo:</strong> `
+        + `<span class="practica-count">Llevas ${done} de ${total}.</span>`
         + `<div class="practica-ladder" aria-hidden="true"></div>`;
       const first = container.querySelector('.topic-card, h3, h2');
       first?.parentElement?.insertBefore(summary, first);
@@ -1357,7 +1355,7 @@ export class LessonViewerComponent implements OnDestroy {
     const banner = document.createElement('div');
     banner.className = 'practica-badge-banner';
     banner.setAttribute('role', 'status');
-    banner.innerHTML = `<span aria-hidden="true">🏅</span><div><strong>¡Insignia ganada!</strong> «${escapeHtml(title)}»: resolviste las ${count} prácticas del capítulo. +25 puntos.</div>`;
+    banner.innerHTML = `<span aria-hidden="true">✓</span><div><strong>Capítulo completo.</strong> «${escapeHtml(title)}»: resolviste las ${count} prácticas.</div>`;
     container.querySelector('.practica-summary')?.replaceWith(banner);
     if (!banner.isConnected) container.prepend(banner);
   }

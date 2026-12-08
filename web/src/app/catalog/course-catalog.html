@@ -153,18 +153,6 @@
             <small>Más</small>
           </div>
 
-          <div class="level-box" [attr.aria-label]="'Nivel ' + levelInfo().level + ', ' + levelInfo().xp + ' puntos'">
-            <div class="level-head">
-              <strong>Nivel {{ levelInfo().level }} · {{ levelInfo().name }}</strong>
-              <small>{{ levelInfo().xp }} puntos · {{ badges().length }} insignias</small>
-            </div>
-            <div class="level-bar"><i [style.width.%]="(levelInfo().into / levelInfo().span) * 100"></i></div>
-            <small class="level-next">{{ levelInfo().span - levelInfo().into }} puntos para el nivel {{ levelInfo().level + 1 }}. Práctica correcta a la primera: 10 · con errores: 5 · repaso: 3 · capítulo dominado: 25.</small>
-            <ul class="badge-list" *ngIf="badges().length">
-              <li *ngFor="let badge of badges().slice(-6)" [title]="badge.title">🏅 {{ badge.title }}</li>
-            </ul>
-          </div>
-
           <div class="review-box" *ngIf="pendingReviews().length; else reviewEmpty">
             <div class="review-head">
               <strong>Repaso activo pendiente ({{ pendingReviews().length }})</strong>

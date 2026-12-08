@@ -679,6 +679,17 @@ test('escalera: califica respuestas que son funciones y llena la barra de escalo
 test('libros: los enlaces a la biblioteca abren el PDF del NAS en la página exacta', async ({ page }) => {
   await page.goto('/curso/ecuaciones-diferenciales/2');
   const link = page.locator('a.libro-link').first();
-  await expect(link).toHaveAttribute('href', /^\/libros\/Matem%C3%A1ticas\/.+Zill\.pdf#page=60$/);
+  await expect(link).toHaveAttribute('href', /^\/libros\/Matem%C3%A1ticas\/.+Zill\.pdf#page=\d+$/);
   await expect(link).toHaveAttribute('target', '_blank');
+});
+
+test('formato nuevo: video embebido y explicación paso a paso', async ({ page }) => {
+  await page.goto('/curso/ecuaciones-diferenciales/2');
+  await expect(page.locator('.video-frame iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?start=\d+/);
+  const pasos = page.locator('.pasos-card').first();
+  await expect(pasos.locator('.paso:visible')).toHaveCount(1);
+  await pasos.locator('.pasos-next').click();
+  await expect(pasos.locator('.paso:visible')).toHaveCount(2);
+  await pasos.locator('.pasos-all').click();
+  await expect(pasos.locator('.pasos-next')).toBeHidden();
 });

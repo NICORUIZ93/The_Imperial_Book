@@ -2398,24 +2398,28 @@
     ],
     "2": [
       {
-        "title": "Para arrancar",
-        "fragment": "tema-1-para-arrancar"
+        "title": "Antes necesitas",
+        "fragment": "tema-1-antes-necesitas"
       },
       {
-        "title": "La idea en pocas palabras",
-        "fragment": "tema-2-la-idea-en-pocas-palabras"
+        "title": "Explicación",
+        "fragment": "tema-2-explicacion"
       },
       {
-        "title": "La escalera resuelta",
-        "fragment": "tema-3-la-escalera-resuelta"
+        "title": "Subir de nivel",
+        "fragment": "tema-3-subir-de-nivel"
       },
       {
-        "title": "Tu escalera",
-        "fragment": "tema-4-tu-escalera"
+        "title": "Tu práctica",
+        "fragment": "tema-4-tu-practica"
       },
       {
-        "title": "¿Qué método es? Y una aplicación real",
-        "fragment": "tema-5-que-metodo-es-y-una-aplicacion-real"
+        "title": "¿Qué método es?",
+        "fragment": "tema-5-que-metodo-es"
+      },
+      {
+        "title": "Del libro",
+        "fragment": "tema-6-del-libro"
       }
     ]
   },

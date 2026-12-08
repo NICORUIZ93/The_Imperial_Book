@@ -132,59 +132,70 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Para arrancar",
+     "title": "Antes necesitas",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-para-arrancar"
+      "fragment": "tema-1-antes-necesitas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "La idea en pocas palabras",
+     "title": "Explicación",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-la-idea-en-pocas-palabras"
+      "fragment": "tema-2-explicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "La escalera resuelta",
+     "title": "Subir de nivel",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-la-escalera-resuelta"
+      "fragment": "tema-3-subir-de-nivel"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu escalera",
+     "title": "Tu práctica",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 4,
-      "fragment": "tema-4-tu-escalera"
+      "fragment": "tema-4-tu-practica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "¿Qué método es? Y una aplicación real",
+     "title": "¿Qué método es?",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 5,
-      "fragment": "tema-5-que-metodo-es-y-una-aplicacion-real"
+      "fragment": "tema-5-que-metodo-es"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Del libro",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 6,
+      "fragment": "tema-6-del-libro"
      },
      "sources": [],
      "courseSources": []

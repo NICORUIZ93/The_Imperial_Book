@@ -257,7 +257,7 @@ export function enhancePracticeCards(container: HTMLElement, ctx: PracticeContex
       card.classList.remove('is-wrong');
       if (verdict === 'correct') {
         card.classList.add('is-correct');
-        feedback.textContent = attempts === 1 ? '¡Correcto a la primera! +10 puntos' : '¡Correcto! +5 puntos';
+        feedback.textContent = attempts === 1 ? '¡Correcto a la primera!' : '¡Correcto!';
         ctx.onCorrect(id, label, attempts === 1);
         if (sol) sol.hidden = false;
         extra.remove();

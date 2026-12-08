@@ -1477,3 +1477,19 @@
 // Enlaces que abren un libro del NAS en la página exacta.
 .lesson-markdown ::ng-deep a.libro-link { white-space: nowrap; }
 .lesson-markdown ::ng-deep a.libro-link::after { content: ' ↗'; font-size: 0.85em; }
+// Video embebido (YouTube sin cookies) y explicación paso a paso.
+.lesson-markdown ::ng-deep .video-card { margin: 18px 0 24px; }
+.lesson-markdown ::ng-deep .video-meta { display: none; }
+.lesson-markdown ::ng-deep .video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: $rr; overflow: hidden; background: #000; }
+.lesson-markdown ::ng-deep .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lesson-markdown ::ng-deep .video-card figcaption { margin-top: 8px; color: $i3; font: 400 13.5px/1.5 $sans; }
+.lesson-markdown ::ng-deep .pasos-card { margin: 20px 0; padding: 16px 20px; border: 1px solid $bd; border-radius: $rr; background: $bg2; font-family: $sans; }
+.lesson-markdown ::ng-deep .pasos-title { margin-bottom: 10px; color: $ink; font: 700 15px/1.4 $sans; }
+.lesson-markdown ::ng-deep .pasos-list { margin: 0; padding-left: 22px; }
+.lesson-markdown ::ng-deep .paso { margin: 8px 0; color: $ink; font: 400 15px/1.65 $sans; }
+.lesson-markdown ::ng-deep .pasos-controls { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.lesson-markdown ::ng-deep .pasos-count { color: $i3; font: 600 13px/1 $sans; margin-right: auto; }
+.lesson-markdown ::ng-deep .pasos-next,
+.lesson-markdown ::ng-deep .pasos-all { min-height: 36px; padding: 0 14px; border-radius: $rs; font: 600 13px/1 $sans; cursor: pointer; }
+.lesson-markdown ::ng-deep .pasos-next { border: 1px solid $p; color: var(--accent-contrast); background: $p; }
+.lesson-markdown ::ng-deep .pasos-all { border: 1px solid $bd2; color: $ink; background: transparent; }

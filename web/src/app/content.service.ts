@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { marked } from 'marked';
 import { urlLibro } from './libros';
+import { renderStepsHtml, renderVideoHtml } from './course/lesson-blocks';
 import { parsePracticeBlock, renderPracticeHtml } from './course/practice-quiz';
 
 // marked renderiza los bloques ```mermaid como <pre><code class="language-mermaid">.
@@ -23,6 +24,8 @@ const ANATOMY_BLOCK = /<pre><code class="language-anatomy">([\s\S]*?)<\/code><\/
 const PREVIEW_BLOCK = /<pre><code class="language-preview">([\s\S]*?)<\/code><\/pre>/g;
 // Enlaces a la biblioteca del NAS: [texto](libro:zill-edo#60).
 const LIBRO_LINK = /<a href="libro:([a-z0-9-]+)(?:#(\d+))?">/g;
+const VIDEO_BLOCK = /<pre><code class="language-video">([\s\S]*?)<\/code><\/pre>/g;
+const PASOS_BLOCK = /<pre><code class="language-pasos">([\s\S]*?)<\/code><\/pre>/g;
 const PRACTICA_BLOCK = /<pre><code class="language-practica">([\s\S]*?)<\/code><\/pre>/g;
 const unescapeHtml = (value: string): string => value
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -97,6 +100,8 @@ export class ContentService {
         const spec = parsePracticeBlock(unescapeHtml(body));
         return spec ? renderPracticeHtml(spec, renderInline) : match;
       })
+      .replace(VIDEO_BLOCK, (match, body: string) => renderVideoHtml(unescapeHtml(body), renderInline) ?? match)
+      .replace(PASOS_BLOCK, (match, body: string) => renderStepsHtml(unescapeHtml(body), renderInline) ?? match)
       .replace(PREVIEW_BLOCK, '<div class="live-preview-block"><pre class="live-preview-source"><code class="language-html">$1</code></pre></div>')
       .replace(ANATOMY_BLOCK, (match, figureName) => {
         const slug = figureName.trim();

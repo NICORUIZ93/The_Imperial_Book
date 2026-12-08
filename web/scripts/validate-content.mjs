@@ -117,6 +117,7 @@ for (const file of fs.readdirSync(tracksSrcDir).filter(f => f.endsWith('.track.t
 // 2. Enlaces de imágenes/figuras/archivos locales rotos, HTML crudo peligroso, rutas locales y fechas imposibles
 const mdImgRe = /!\[[^\]]*\]\(([^)]+)\)|<(?:img|source|iframe)\b[^>]*src=["']([^"']+)["']/g;
 const LIBRO_IDS = new Set([...fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../src/app/libros.ts'), 'utf8').matchAll(/^\s*'([a-z0-9-]+)': \{ titulo:/gm)].map(m => m[1]));
+const VIDEO_BLOCK_RE = /^```video\s*\n([\s\S]*?)^```/gm;
 const mdLinkRe = /(?<!!)\[[^\]]+\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 
 for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
@@ -143,6 +144,11 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
       }
     }
 
+    for (const vm of raw.matchAll(VIDEO_BLOCK_RE)) {
+      const id = (/^id:\s*(\S+)/m.exec(vm[1]) ?? [])[1] ?? '';
+      if (!/^[\w-]{11}$/.test(id)) errors.push(`Video de YouTube con id inválido en ${entry.name}/${file}: «${id}»`);
+      if (!/^datos:\s*\S/m.test(vm[1])) errors.push(`Video sin sus datos de YouTube (vistas, me gusta, fecha) en ${entry.name}/${file}: ${id}`);
+    }
     for (const m of proseNoInlineCode.matchAll(mdLinkRe)) {
       const ref = (m[1] ?? '').split('#')[0].split('?')[0].trim();
       if (!ref || ref.startsWith('http://') || ref.startsWith('https://') || ref.startsWith('mailto:') || ref.startsWith('#')) continue;

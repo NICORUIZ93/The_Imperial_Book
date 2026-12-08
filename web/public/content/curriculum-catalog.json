@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1063,
+  "currentTopics": 1064,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1063,
+  "provisionalTopics": 1064,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -1026,11 +1026,11 @@
    "id": "ecuaciones-diferenciales",
    "asset": "content/curriculum-stacks/ecuaciones-diferenciales.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 15,
+   "currentTopicCount": 16,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 15,
+   "topicCount": 16,
    "moduleCount": 3,
    "bookCount": 0,
    "courseCount": 0,
@@ -1052,7 +1052,7 @@
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 5
+     "topicCount": 6
     }
    ]
   },
