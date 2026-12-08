@@ -47,4 +47,7 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'ng-estado': 'Angular: el estado en un servicio, solo él lo cambia',
   'ng-estado-guardar': 'Angular: que el carrito sobreviva a recargar la página',
   'ng-estado-solo-lectura': 'Angular: el error de cambiar el estado desde afuera',
+  'ng-prueba': 'Angular: una prueba, el código comprueba al código',
+  'ng-prueba-componente': 'Angular: probar un componente como lo usaría una persona',
+  'ng-prueba-falla': 'Angular: el error de revisar antes de que la página cambie',
 };

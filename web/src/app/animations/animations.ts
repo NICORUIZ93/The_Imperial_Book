@@ -15,6 +15,7 @@ import { NG_PARAMETRO, NG_RUTAS, NG_RUTA_404 } from './codigo-vivo/angular-cap7'
 import { NG_HTTP, NG_HTTP_404, NG_HTTP_ESTADOS, NG_HTTP_SIGNAL } from './codigo-vivo/angular-cap8';
 import { NG_RX, NG_RX_DEBOUNCE, NG_RX_INICIAL, NG_RX_MAP } from './codigo-vivo/angular-cap9';
 import { NG_ESTADO, NG_ESTADO_GUARDAR, NG_ESTADO_SOLO_LECTURA } from './codigo-vivo/angular-cap10';
+import { NG_PRUEBA, NG_PRUEBA_COMPONENTE, NG_PRUEBA_FALLA } from './codigo-vivo/angular-cap11';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -71,4 +72,7 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-estado': { title: ANIMATION_TITLES['ng-estado'], component: CodigoVivoComponent, inputs: { config: NG_ESTADO } },
   'ng-estado-guardar': { title: ANIMATION_TITLES['ng-estado-guardar'], component: CodigoVivoComponent, inputs: { config: NG_ESTADO_GUARDAR } },
   'ng-estado-solo-lectura': { title: ANIMATION_TITLES['ng-estado-solo-lectura'], component: CodigoVivoComponent, inputs: { config: NG_ESTADO_SOLO_LECTURA } },
+  'ng-prueba': { title: ANIMATION_TITLES['ng-prueba'], component: CodigoVivoComponent, inputs: { config: NG_PRUEBA } },
+  'ng-prueba-componente': { title: ANIMATION_TITLES['ng-prueba-componente'], component: CodigoVivoComponent, inputs: { config: NG_PRUEBA_COMPONENTE } },
+  'ng-prueba-falla': { title: ANIMATION_TITLES['ng-prueba-falla'], component: CodigoVivoComponent, inputs: { config: NG_PRUEBA_FALLA } },
 };

@@ -820,81 +820,70 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Server-Side Rendering",
+     "title": "Antes necesitas",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-server-side-rendering"
+      "fragment": "tema-1-antes-necesitas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Hidratación",
+     "title": "Explicación",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-hidratacion"
+      "fragment": "tema-2-explicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`@defer` — estados reales, incluyendo error",
+     "title": "Subir de nivel",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-defer-estados-reales-incluyendo-error"
+      "fragment": "tema-3-subir-de-nivel"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Zoneless",
+     "title": "Tu práctica",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 4,
-      "fragment": "tema-4-zoneless"
+      "fragment": "tema-4-tu-practica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "OnPush por defecto (Angular 22): qué se revisa y cuándo usar `Eager`",
+     "title": "¿Qué método es?",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 5,
-      "fragment": "tema-5-onpush-por-defecto-angular-22-que-se-revisa-y-cuando-usar-eager"
+      "fragment": "tema-5-que-metodo-es"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Modos de render por ruta: SSR, prerender (SSG) y CSR con app.routes.server.ts",
+     "title": "De la documentación",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 6,
-      "fragment": "tema-6-modos-de-render-por-ruta-ssr-prerender-ssg-y-csr-con-app-routes-server-ts"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Hidratación incremental: @defer con hydrate on para despertar solo lo que se usa",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 7,
-      "fragment": "tema-7-hidratacion-incremental-defer-con-hydrate-on-para-despertar-solo-lo-que-se-usa"
+      "fragment": "tema-6-de-la-documentacion"
      },
      "sources": [],
      "courseSources": []
