@@ -31,3 +31,11 @@ describe('math-expr', () => {
     expect(parsePracticeBlock('pregunta: ¿?\nexpresion: 2*(x+')).toBeNull();
   });
 });
+
+describe('práctica con solución paso a paso', () => {
+  it('junta los campos paso en orden y no los confunde con la solución', () => {
+    const spec = parsePracticeBlock('pregunta: ¿?\nexpresion: x\npaso: uno\npaso: dos\n  sigue dos\nsolucion: final');
+    expect(spec?.steps).toEqual(['uno', 'dos sigue dos']);
+    expect(spec?.solution).toBe('final');
+  });
+});

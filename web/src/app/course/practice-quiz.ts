@@ -61,6 +61,8 @@ export interface PracticeSpec {
   options?: { text: string; correct: boolean }[];
   hint?: string;
   solution?: string;
+  /** Solución paso a paso (campos `paso:` repetidos); se muestra un paso por clic. */
+  steps?: string[];
 }
 
 const PREFIX: Record<string, number> = { p: 1e-12, n: 1e-9, 'µ': 1e-6, 'μ': 1e-6, u: 1e-6, m: 1e-3, '': 1, k: 1e3, K: 1e3, M: 1e6, G: 1e9 };
@@ -71,6 +73,7 @@ export function parsePracticeBlock(text: string): PracticeSpec | null {
   const lines = text.replace(/\r/g, '').split('\n');
   const fields: Record<string, string> = {};
   const options: { text: string; correct: boolean }[] = [];
+  const steps: string[] = [];
   let current = '';
   for (const raw of lines) {
     const line = raw.trimEnd();
@@ -83,7 +86,10 @@ export function parsePracticeBlock(text: string): PracticeSpec | null {
     const field = /^([a-záéíóúñ]+):\s?(.*)$/i.exec(line);
     if (field) {
       current = field[1].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-      fields[current] = field[2].trim();
+      if (current === 'paso') steps.push(field[2].trim());
+      else fields[current] = field[2].trim();
+    } else if (current === 'paso' && steps.length) {
+      steps[steps.length - 1] = `${steps[steps.length - 1]} ${line.trim()}`;
     } else if (current) {
       fields[current] = `${fields[current]} ${line.trim()}`.trim();
     }
@@ -96,6 +102,7 @@ export function parsePracticeBlock(text: string): PracticeSpec | null {
     tolerance: parseTolerance(fields['tolerancia']),
     hint: fields['pista'] || undefined,
     solution: fields['solucion'] || undefined,
+    steps: steps.length ? steps : undefined,
   };
   const kind = (fields['tipo'] ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   if (kind === 'gancho' || kind === 'escalon' || kind === 'mezcla') spec.kind = kind;
@@ -204,7 +211,9 @@ export function renderPracticeHtml(spec: PracticeSpec, inline: (md: string) => s
     + `<div class="practica-label"><span class="practica-step"></span>${label}${stars}</div>`
     + `<div class="practica-q">${inline(spec.question)}</div>${options}`
     + (spec.hint ? `<div class="practica-hint"><strong>Pista:</strong> ${inline(spec.hint)}</div>` : '')
-    + (spec.solution ? `<div class="practica-sol"><strong>Solución:</strong> ${inline(spec.solution)}</div>` : '')
+    + (spec.steps
+      ? `<div class="practica-sol"><strong>Solución paso a paso</strong><div class="pasos-card pasos-card--sol"><ol class="pasos-list">${spec.steps.map(st => `<li class="paso">${inline(st)}</li>`).join('')}</ol></div>${spec.solution ? `<p>${inline(spec.solution)}</p>` : ''}</div>`
+      : spec.solution ? `<div class="practica-sol"><strong>Solución:</strong> ${inline(spec.solution)}</div>` : '')
     + `</div>`;
 }
 
