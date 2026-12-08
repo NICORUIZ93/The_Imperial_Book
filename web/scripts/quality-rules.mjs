@@ -1,0 +1,87 @@
+// Reglas de calidad para los capítulos con el formato nuevo (docs/FORMATO_CAPITULO.md).
+// Se aplican solo a los capítulos cuyo primer tema es «Antes necesitas»; los
+// capítulos viejos se irán convirtiendo y entonces quedarán cubiertos.
+
+export const PARTES = ['Antes necesitas', 'Explicación', 'Subir de nivel', 'Tu práctica', '¿Qué método es?', 'Del libro'];
+
+/** Máximo de palabras de un párrafo de texto corrido: más que eso es texto inflado. */
+export const MAX_PALABRAS_PARRAFO = 90;
+
+const VERBOS = 'despej|integr|simplific|elev|separ|renombr|deriv|factoriz|sustitu|multiplic|divid|reemplaz|aplic|sum|rest|cancel';
+/** «despejar e integrar», «elevar y simplificar»: dos operaciones en un mismo paso. */
+const DOBLE_OPERACION = new RegExp(`\\b(?:${VERBOS})\\w*\\s+(?:y|e)\\s+(?:se\\s+)?(?:${VERBOS})\\w*`, 'i');
+
+export function esFormatoNuevo(md) {
+  return /^### Tema 1:\s*Antes necesitas\b/m.test(md);
+}
+
+/** Divide el capítulo en temas: [{ nombre, cuerpo }]. */
+export function temas(md) {
+  const partes = md.split(/^### Tema \d+:\s*/m).slice(1);
+  return partes.map(parte => {
+    const salto = parte.indexOf('\n');
+    const titulo = salto < 0 ? parte : parte.slice(0, salto);
+    return { nombre: titulo.split(/\s+·\s+/)[0].trim(), cuerpo: salto < 0 ? '' : parte.slice(salto + 1) };
+  });
+}
+
+const bloques = (texto, tipo) => [...texto.matchAll(new RegExp('^```' + tipo + '[^\\n]*\\n([\\s\\S]*?)^```', 'gm'))].map(m => m[1]);
+
+/** Párrafos de texto corrido (sin bloques de código, tablas, listas ni encabezados). */
+export function parrafos(md) {
+  const sinBloques = md.replace(/^```[\s\S]*?^```/gm, '\n');
+  return sinBloques.split(/\n\s*\n/)
+    .map(p => p.trim())
+    .filter(p => p && !/^(#|\||[-*] |\d+\. |>|<)/.test(p));
+}
+
+const palabras = texto => texto.replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g, ' x ').split(/\s+/).filter(Boolean).length;
+
+/** Devuelve la lista de problemas del capítulo (vacía si cumple el formato). */
+export function revisarCapitulo(md) {
+  if (!esFormatoNuevo(md)) return [];
+  const problemas = [];
+  const lista = temas(md);
+  const nombres = lista.map(t => t.nombre);
+  if (nombres.join('|') !== PARTES.join('|')) {
+    problemas.push(`los temas deben ser, en orden: ${PARTES.join(', ')} (hay: ${nombres.join(', ')})`);
+  }
+  const tema = nombre => lista.find(t => t.nombre === nombre)?.cuerpo ?? '';
+
+  const explicacion = tema('Explicación');
+  if (!bloques(explicacion, 'video').length) problemas.push('«Explicación» no tiene video');
+  if (!/\]\(libro:/.test(explicacion)) problemas.push('«Explicación» no cita el libro con un enlace libro:<id>#<página>');
+  if (!bloques(explicacion, 'pasos').length) problemas.push('«Explicación» no tiene un ejemplo en bloque ```pasos');
+
+  const niveles = bloques(tema('Subir de nivel'), 'pasos').length;
+  if (niveles < 4 || niveles > 6) problemas.push(`«Subir de nivel» debe tener de 4 a 6 bloques \`\`\`pasos (tiene ${niveles})`);
+
+  if (!bloques(tema('Tu práctica'), 'practica').length) problemas.push('«Tu práctica» no tiene prácticas');
+  const mezclas = bloques(tema('¿Qué método es?'), 'practica');
+  if (!mezclas.length) problemas.push('«¿Qué método es?» no tiene prácticas');
+  if (mezclas.some(b => !/^tipo:\s*mezcla\s*$/m.test(b))) problemas.push('las prácticas de «¿Qué método es?» deben ser tipo: mezcla');
+  if (!/\]\(libro:/.test(tema('Del libro'))) problemas.push('«Del libro» no enlaza problemas del libro');
+
+  bloques(md, 'practica').forEach(b => {
+    const id = /^id:\s*(\S+)/m.exec(b)?.[1] ?? '(sin id)';
+    if ((b.match(/^paso:/gm) ?? []).length < 2) problemas.push(`la práctica ${id} no tiene solución paso a paso (mínimo 2 líneas paso:)`);
+  });
+
+  const pasos = [...md.matchAll(/^paso:\s*(.+)$/gm)].map(m => m[1]);
+  pasos.forEach(paso => {
+    const sinFormulas = paso.replace(/\\\([\s\S]*?\\\)/g, ' ');
+    if (DOBLE_OPERACION.test(sinFormulas)) problemas.push(`paso con dos operaciones a la vez: «${paso.slice(0, 80)}»`);
+  });
+
+  const vistos = new Map();
+  parrafos(md).forEach(p => {
+    const n = palabras(p);
+    if (n > MAX_PALABRAS_PARRAFO) problemas.push(`párrafo de ${n} palabras (máximo ${MAX_PALABRAS_PARRAFO}): «${p.slice(0, 60)}…»`);
+    const clave = p.toLowerCase().replace(/\s+/g, ' ');
+    if (clave.length > 60) {
+      if (vistos.has(clave)) problemas.push(`párrafo repetido: «${p.slice(0, 60)}…»`);
+      vistos.set(clave, true);
+    }
+  });
+  return problemas;
+}

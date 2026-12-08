@@ -1,0 +1,49 @@
+// Pruebas de las reglas de calidad: node --test scripts/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { revisarCapitulo, esFormatoNuevo } from './quality-rules.mjs';
+
+const piloto = fs.readFileSync(new URL('../public/content/ecuaciones-diferenciales/modulo-2.md', import.meta.url), 'utf8');
+
+test('el capítulo piloto cumple todas las reglas', () => {
+  assert.ok(esFormatoNuevo(piloto));
+  assert.deepEqual(revisarCapitulo(piloto), []);
+});
+
+test('los capítulos con el formato viejo no se revisan', () => {
+  assert.deepEqual(revisarCapitulo('### Tema 1: Para arrancar · Básico · 10 min\nTexto.'), []);
+});
+
+test('detecta un paso con dos operaciones', () => {
+  const md = piloto.replace(/^paso: .*$/m, 'paso: Se despeja y se integra: \\(y = x\\).');
+  assert.ok(revisarCapitulo(md).some(p => p.startsWith('paso con dos operaciones')));
+});
+
+test('detecta temas fuera de orden', () => {
+  const md = piloto.replace('### Tema 6: Del libro', '### Tema 6: Ejercicios');
+  assert.ok(revisarCapitulo(md).some(p => p.startsWith('los temas deben ser')));
+});
+
+test('detecta la explicación sin fuente ni video', () => {
+  const md = piloto.replace(/(### Tema 2:[\s\S]*?)(### Tema 3:)/, (_, explicacion, siguiente) =>
+    explicacion.replace(/\]\(libro:[^)]*\)/g, '](#)').replace(/^```video[\s\S]*?^```\n/gm, '') + siguiente);
+  const problemas = revisarCapitulo(md);
+  assert.ok(problemas.includes('«Explicación» no cita el libro con un enlace libro:<id>#<página>'));
+  assert.ok(problemas.includes('«Explicación» no tiene video'));
+});
+
+test('detecta párrafos largos y repetidos', () => {
+  const largo = Array.from({ length: 100 }, (_, i) => `palabra${i}`).join(' ');
+  const repetido = 'Este párrafo de ejemplo es bastante largo y aparece dos veces en el mismo capítulo.';
+  const md = piloto.replace('### Tema 2:', `${largo}\n\n${repetido}\n\n${repetido}\n\n### Tema 2:`);
+  const problemas = revisarCapitulo(md);
+  assert.ok(problemas.some(p => p.startsWith('párrafo de 100 palabras')));
+  assert.ok(problemas.some(p => p.startsWith('párrafo repetido')));
+});
+
+test('detecta una práctica sin solución paso a paso', () => {
+  const md = piloto.replace(/(```practica\n[\s\S]*?)^paso:.*\n/m, '$1').replace(/(```practica\n[\s\S]*?)^paso:.*\n/m, '$1')
+    .replace(/(```practica\n(?:(?!```)[\s\S])*?)^paso:.*\n/gm, '$1');
+  assert.ok(revisarCapitulo(md).some(p => p.includes('no tiene solución paso a paso')));
+});

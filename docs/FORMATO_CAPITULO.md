@@ -26,3 +26,17 @@ gráficas que se trazan, circuitos que cargan, fasores que giran, respuestas al 
 - La lógica va separada de la presentación (`*-model.ts` o `*-simulation.ts`), con pruebas.
 - Controles con teclado y etiquetas accesibles; respetan «reducir movimiento».
 - Si una animación simplifica la física, lo dice en pantalla.
+
+## Revisión automática
+
+`npm run validate:content` revisa cada capítulo cuyo primer tema es «Antes necesitas»
+(reglas en `web/scripts/quality-rules.mjs`, con sus pruebas) y falla si:
+
+- los seis temas no están completos o en orden;
+- «Explicación» no tiene video, enlace `libro:` y un bloque ```pasos;
+- «Subir de nivel» no tiene de 4 a 6 bloques ```pasos;
+- falta una práctica en «Tu práctica» o «¿Qué método es?» (estas deben ser `tipo: mezcla`);
+- «Del libro» no enlaza el libro;
+- una práctica no trae solución con al menos dos líneas `paso:`;
+- un paso hace dos operaciones («se despeja y se integra»);
+- un párrafo pasa de 90 palabras o se repite.

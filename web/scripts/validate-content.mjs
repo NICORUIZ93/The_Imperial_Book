@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractModuleTopics, getTrackEntries, stripFencedCode } from './sync-indices.mjs';
+import { revisarCapitulo } from './quality-rules.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webDir = path.resolve(__dirname, '..');
@@ -130,6 +131,8 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
     const fullPath = path.join(dir, file);
     const raw = fs.readFileSync(fullPath, 'utf8');
     const prose = stripFencedCode(raw);
+    // Formato nuevo (docs/FORMATO_CAPITULO.md): seis partes, fuentes, pasos de una operación.
+    for (const problema of revisarCapitulo(raw)) errors.push(`Calidad en ${entry.name}/${file}: ${problema}`);
     const proseNoInlineCode = prose.replace(/`[^`\n]+`/g, '');
 
     for (const m of proseNoInlineCode.matchAll(mdImgRe)) {

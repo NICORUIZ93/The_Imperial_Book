@@ -16,7 +16,7 @@
     "e2e": "playwright test",
     "review:browser": "node scripts/visual-review.mjs",
     "sync:indices": "node scripts/sync-indices.mjs",
-    "validate:content": "node scripts/validate-content.mjs"
+    "validate:content": "node --test scripts/quality-rules.test.mjs && node scripts/validate-content.mjs"
   },
   "dependencies": {
     "@angular/common": "^21.2.0",
