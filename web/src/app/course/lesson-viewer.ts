@@ -344,7 +344,7 @@ export class LessonViewerComponent implements OnDestroy {
   constructor() {
     effect(() => {
       const announcement = this.chapterAnnouncement();
-      if (announcement) this.titleService.setTitle(`${announcement} · Aula Viva`);
+      if (announcement) this.titleService.setTitle(`${announcement} · FaroLab`);
     });
     effect(() => {
       const trackId = this.trackId();

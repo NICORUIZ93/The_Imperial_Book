@@ -1,4 +1,4 @@
-# Pila de Aula Viva en la Orange Pi (ARM64).
+# Pila de FaroLab en la Orange Pi (ARM64).
 # La imagen de la página la compila GitHub Actions y la publica en GHCR; la placa solo la descarga.
 # Para compilar en la propia placa (sin GitHub): docker compose ... up -d --build
 # Proyecto de Compose: «infra» (nombre de la carpeta); se conserva para no perder los volúmenes ya creados.

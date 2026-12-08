@@ -1,6 +1,6 @@
 # Recursos de capturas para los cursos
 
-Unifica lo útil para Aula Viva que hay en:
+Unifica lo útil para FaroLab que hay en:
 
 - **Descargas** (24-nov-2026): 3 capturas, hoy ordenadas en `Descargas/04_Imagenes/Recursos_cursos/`.
 - **Drive › 05_Recursos_tecnicos**:

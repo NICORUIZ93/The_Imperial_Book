@@ -48,7 +48,7 @@ describe('App', () => {
     await harness.navigateByUrl('/', CourseCatalogComponent);
     harness.detectChanges();
     const text = harness.routeNativeElement?.textContent ?? '';
-    expect(text).toContain('Aula Viva');
+    expect(text).toContain('FaroLab');
     expect(text).toContain('Tu ruta de estudio');
     expect(TRACKS.length).toBeGreaterThanOrEqual(20);
     expect(harness.routeNativeElement?.querySelectorAll('.card').length).toBeGreaterThanOrEqual(20);

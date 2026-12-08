@@ -1,4 +1,4 @@
-# Plantilla académica única de Aula Viva
+# Plantilla académica única de FaroLab
 
 Versión 2 · 2026-11-24. Cambios de la v2: teoría obligatoria y extensa en cada tema (bloque 5) y código solo en el lenguaje del curso. Aplica a **todos los cursos**. Este documento manda sobre cualquier guía anterior
 (`EDITORIAL_GUIDE_5_STEPS.md`, `CONTENT_QUALITY_CHECKLIST.md`) cuando se contradigan.

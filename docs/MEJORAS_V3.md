@@ -1,4 +1,4 @@
-# Mejoras a fondo para Aula Viva
+# Mejoras a fondo para FaroLab
 
 Complemento de [`PROPUESTA_V3.md`](PROPUESTA_V3.md) · 2026-11-24. Cada mejora dice qué problema resuelve, qué se
 hace y cómo se sabe que funcionó.

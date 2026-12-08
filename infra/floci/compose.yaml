@@ -1,4 +1,4 @@
-# Nube local para los cursos de Aula Viva: AWS, Azure y GCP con Floci.
+# Nube local para los cursos de FaroLab: AWS, Azure y GCP con Floci.
 # Es la misma configuración que usa el curso de Cloud: cópiala a tu PC y ejecuta
 #   docker compose -f compose.yaml up -d
 # Puertos: AWS 4566 (consola web en http://HOST:4566/_floci/ui), Azure 4577, GCP 4588.

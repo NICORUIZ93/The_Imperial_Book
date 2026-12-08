@@ -4,7 +4,7 @@
   "private": true,
   "description": "Academia técnica en español con rutas prácticas de cero a nivel profesional.",
   "license": "SEE LICENSE IN ../LICENSE",
-  "author": "Aula Viva",
+  "author": "FaroLab",
   "type": "commonjs",
   "main": "index.js",
   "scripts": {

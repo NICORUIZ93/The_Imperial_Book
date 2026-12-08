@@ -1,6 +1,6 @@
 # Repositorios y herramientas de referencia
 
-Revisados el 2026-11-24. Cada entrada dice para qué le sirve a Aula Viva y con qué cuidado usarla.
+Revisados el 2026-11-24. Cada entrada dice para qué le sirve a FaroLab y con qué cuidado usarla.
 Datos tomados de la página de GitHub de cada repo; no se auditó su código.
 
 ## Dónde quedó aplicado cada uno

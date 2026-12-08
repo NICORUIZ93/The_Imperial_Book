@@ -1,6 +1,6 @@
 # Despliegue e Infraestructura Completa en Orange Pi (Kali Linux)
 
-Esta guía convierte tu **Orange Pi con Kali Linux** en un servidor *homelab* real donde practicas el flujo completo de **Linux → Redes → Seguridad → Docker → Proxy Inverso → CI/CD → Observabilidad**, ejecutando **Aula Viva** en producción local.
+Esta guía convierte tu **Orange Pi con Kali Linux** en un servidor *homelab* real donde practicas el flujo completo de **Linux → Redes → Seguridad → Docker → Proxy Inverso → CI/CD → Observabilidad**, ejecutando **FaroLab** en producción local.
 
 ## Arquitectura del Stack (`infra/docker-compose.yml`)
 
@@ -73,7 +73,7 @@ curl -i http://127.0.0.1:8888/healthz
 
 Desde tu Mac ya podrás abrir:
 - **La plataforma web:** `http://IP_ORANGE_PI:8888/`
-- **Grafana:** `http://IP_ORANGE_PI:3001/` (usuario `admin`, clave de `~/.config/imperial-book/.env`; tablero «Orange Pi · Aula Viva»)
+- **Grafana:** `http://IP_ORANGE_PI:3001/` (usuario `admin`, clave de `~/.config/imperial-book/.env`; tablero «Orange Pi · FaroLab»)
 - **Prometheus:** solo desde la placa. Desde el Mac abre un túnel: `ssh -L 9090:127.0.0.1:9090 deploy@IP_ORANGE_PI` y entra a `http://localhost:9090/`
 
 ---
@@ -99,7 +99,7 @@ sudo ./svc.sh status
 
 ## Paso 4 · Observabilidad y Diagnóstico (Curso: `observabilidad`)
 
-1. Entra a Grafana (`http://IP_ORANGE_PI:3001/`). El datasource **Prometheus** y el tablero **«Orange Pi · Aula Viva»** (carpeta *Aula Viva*) ya vienen aprovisionados: temperatura, CPU, RAM, disco, red, consumo por contenedor y tráfico/latencia de la página.
+1. Entra a Grafana (`http://IP_ORANGE_PI:3001/`). El datasource **Prometheus** y el tablero **«Orange Pi · FaroLab»** (carpeta *FaroLab*) ya vienen aprovisionados: temperatura, CPU, RAM, disco, red, consumo por contenedor y tráfico/latencia de la página.
 2. Las alertas (temperatura > 80 °C, disco > 85 %, memoria < 10 %, servicios caídos, errores 5xx) están en `infra/prometheus/reglas.yml`; míralas en Prometheus → *Alerts* (por el túnel SSH). Si quieres más detalle, en **Dashboards → Import** puedes añadir el ID **`1860`** (*Node Exporter Full*).
 3. Prueba generar tráfico contra la web y revisa los logs JSON estructurados de Caddy:
 
