@@ -460,7 +460,7 @@ APPLICATION FAILED TO START
 Description:
 
 Parameter 0 of method pedidoService in co.reparto.pedidos.config.PedidoConfig required a single bean, but 2 were found:
-	- pedidoPersistenceAdapter: defined in file [/home/estudiante/reparto/build/classes/java/main/co/reparto/pedidos/adapter/out/persistence/PedidoPersistenceAdapter.class]
+	- pedidoPersistenceAdapter: defined in file [~/reparto/build/classes/java/main/co/reparto/pedidos/adapter/out/persistence/PedidoPersistenceAdapter.class]
 	- pedidoRepository: defined by method 'pedidoRepository' in class path resource [co/reparto/pedidos/config/PedidoConfig.class]
 
 This may be due to missing parameter name information

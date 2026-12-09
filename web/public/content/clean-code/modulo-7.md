@@ -633,7 +633,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/reparto-pruebas/build/reports/tests/test/index.html
+> There were failing tests. See the report at: file:///home/tu-usuario/reparto-pruebas/build/reports/tests/test/index.html
 
 BUILD FAILED in 24s
 ```
@@ -1131,7 +1131,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/reparto-pruebas/build/reports/tests/test/index.html
+> There were failing tests. See the report at: file:///home/tu-usuario/reparto-pruebas/build/reports/tests/test/index.html
 
 BUILD FAILED in 39s
 ```

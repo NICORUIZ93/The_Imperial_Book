@@ -2,9 +2,9 @@
 
 **Objetivo:** compartir datos entre componentes lejanos (como el carrito de la panadería) con un servicio con signals, con NgRx Store y Effects, y con NgRx SignalStore, y saber cuándo vale la pena cada uno.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev) y de NgRx 22 (ngrx.io). Probado el 8 de diciembre de 2026 con Angular 22.3 y `@ngrx/store`, `@ngrx/effects` y `@ngrx/signals` 22.0.1: dos componentes con signals separados, el servicio compartido, el store con acciones, reducer y selectores, un efecto que pide `public/productos.json`, SignalStore, el peso de cada opción con `ng build` y los errores al mutar el estado y al olvidar `provideStore`.
+**Fuente:** documentación oficial de Angular 22 (angular.dev) y de NgRx 22 (ngrx.io). Probado el 8 de diciembre de 2026 con Angular 22.3 y `@ngrx/store`, `@ngrx/effects` y `@ngrx/signals` 22.0.1: cada ejemplo se construyó con `ng build`, se abrió en el navegador con Playwright, se tocaron sus botones y se copió lo que se vio. Los errores (olvidar `provideStore`, mutar el estado) se provocaron de verdad.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+En cada ejemplo está el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual. Si `app.config.ts` no aparece, queda como lo creó `ng new`.
 
 ## Aprende construyendo
 
@@ -12,7 +12,7 @@ En cada ejemplo, el último paso tiene el código completo: escríbelo en tu apl
 
 #### Explicación
 
-El **estado** son los datos que la aplicación recuerda mientras está abierta: qué hay en el carrito, quién inició sesión. Es **estado compartido** cuando varios componentes lejanos necesitan el mismo dato, como el encabezado (que cuenta los productos) y el catálogo (que los agrega). Si cada uno guarda su propio signal, son dos carritos distintos y nunca coinciden.
+El **estado** son los datos que la aplicación recuerda mientras está abierta: qué hay en el carrito, quién inició sesión. Es **estado compartido** cuando varios componentes necesitan el mismo dato, como el encabezado (que cuenta los productos) y el catálogo (que los agrega). Si cada uno guarda su propio signal, son dos carritos distintos y nunca coinciden.
 
 #### Ejemplos
 
@@ -22,18 +22,155 @@ a26-problema
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Por qué input y output no alcanzan
-paso: Con `input()` y `output()` (capítulo de comunicación entre componentes) un dato pasa de padre a hijo y de hijo a padre.
-paso: Si el catálogo está tres niveles abajo y el encabezado en otra rama, el dato tendría que subir y bajar por cada componente intermedio.
-paso: Esos intermedios no usan el carrito; solo lo pasan. Por eso el estado compartido se saca a un lugar aparte: un store.
+**Ejemplo 1 · Dos carritos que no se hablan**
+
+Encabezado y Catálogo, cada uno con su propio signal `carrito`.
+
+`src/app/encabezado.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-encabezado',
+  template: `<p>Carrito: {{ carrito().length }} productos</p>`,
+})
+export class Encabezado {
+  carrito = signal<string[]>([]);
+}
 ```
+
+`src/app/catalogo.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-catalogo',
+  template: `
+    <button (click)="agregar('Pan de bono')">Pan de bono</button>
+    <p>En el catálogo: {{ carrito().length }}</p>
+  `,
+})
+export class Catalogo {
+  carrito = signal<string[]>([]);
+
+  agregar(nombre: string) {
+    this.carrito.update(lista => [...lista, nombre]);
+  }
+}
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Catalogo } from './catalogo';
+import { Encabezado } from './encabezado';
+
+@Component({
+  selector: 'app-root',
+  imports: [Encabezado, Catalogo],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<app-encabezado />
+<app-catalogo />
+```
+
+Después de tocar «Pan de bono» dos veces:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Carrito: 0 productos</p>
+<button>Pan de bono</button>
+<p>En el catálogo: 2</p>
+```
+
+El catálogo cuenta 2 y el encabezado sigue en 0: cada componente tiene su propia caja.
+
+**Ejemplo 2 · Subir el carrito al padre**
+
+El carrito pasa a `App`, que se lo da al encabezado con un `input()` y escucha al catálogo con un `output()`.
+
+`src/app/encabezado.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-encabezado',
+  template: `<p>Carrito: {{ cantidad() }} productos</p>`,
+})
+export class Encabezado {
+  cantidad = input.required<number>();
+}
+```
+
+`src/app/catalogo.ts`
+
+```ts
+import { Component, output } from '@angular/core';
+
+@Component({
+  selector: 'app-catalogo',
+  template: `<button (click)="agregar.emit('Pan de bono')">Pan de bono</button>`,
+})
+export class Catalogo {
+  agregar = output<string>();
+}
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Catalogo } from './catalogo';
+import { Encabezado } from './encabezado';
+
+@Component({
+  selector: 'app-root',
+  imports: [Encabezado, Catalogo],
+  templateUrl: './app.html',
+})
+export class App {
+  carrito = signal<string[]>([]);
+
+  agregarAlCarrito(nombre: string) {
+    this.carrito.update(lista => [...lista, nombre]);
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<app-encabezado [cantidad]="carrito().length" />
+<app-catalogo (agregar)="agregarAlCarrito($event)" />
+```
+
+Después de tocar «Pan de bono» dos veces:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Carrito: 2 productos</p>
+<button>Pan de bono</button>
+```
+
+Funciona porque los dos son hijos directos de `App`. Si el catálogo estuviera tres niveles más abajo, cada componente intermedio tendría que recibir y pasar el dato sin usarlo. Por eso el estado compartido se saca a un lugar aparte: un store.
 
 ### Tema 2: Un servicio con signals como store · Básico · 15 min
 
 #### Explicación
 
-Un **store** (almacén) es un solo lugar donde vive el estado compartido. La forma más simple en Angular es un servicio con `providedIn: 'root'`, que existe una sola vez, con un `signal` privado y métodos para cambiarlo. Los componentes lo piden con `inject()` y todos leen el mismo dato. Es un repaso del capítulo de servicios: no necesitas ninguna librería.
+Un **store** (almacén) es un solo lugar donde vive el estado compartido. La forma más simple en Angular es un servicio con `providedIn: 'root'`, que existe una sola vez, con un `signal` privado y métodos para cambiarlo. Los componentes lo piden con `inject()` y todos leen el mismo dato. No necesitas ninguna librería.
 
 #### Ejemplos
 
@@ -43,25 +180,150 @@ a26-servicio
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Agregar el total
-paso: En `CarritoService`, cambia la lista a `signal<Producto[]>([])`, con `Producto` de `id`, `nombre` y `precio`.
-paso: Agrega `readonly total = computed(() => this.items().reduce((suma, p) => suma + p.precio, 0));`.
-paso: En el encabezado, `Total: {{ carrito.total() }}`: con un Pan de bono y una Mantecada dice 5500.
+**Ejemplo 1 · El carrito con cantidad y total**
+
+Un servicio con la lista de productos, y dos `computed`: cuántos hay y cuánto suman.
+
+`src/app/producto.ts`
+
+```ts
+export interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un método para vaciar
-paso: En el servicio: `vaciar() { this.items.set([]); }`.
-paso: En el catálogo: `<button (click)="carrito.vaciar()">Vaciar</button>`.
-paso: Al tocarlo, el encabezado vuelve a «Carrito: 0 productos · Total: 0».
+`src/app/carrito.service.ts`
+
+```ts
+import { Injectable, computed, signal } from '@angular/core';
+import { Producto } from './producto';
+
+@Injectable({ providedIn: 'root' })
+export class CarritoService {
+  private readonly items = signal<Producto[]>([]);
+  readonly cantidad = computed(() => this.items().length);
+  readonly total = computed(() => this.items().reduce((suma, p) => suma + p.precio, 0));
+
+  agregar(producto: Producto) {
+    this.items.update(lista => [...lista, producto]);
+  }
+}
 ```
+
+`src/app/encabezado.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CarritoService } from './carrito.service';
+
+@Component({
+  selector: 'app-encabezado',
+  template: `<p>Carrito: {{ carrito.cantidad() }} productos · Total: {{ carrito.total() }}</p>`,
+})
+export class Encabezado {
+  carrito = inject(CarritoService);
+}
+```
+
+`src/app/catalogo.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CarritoService } from './carrito.service';
+import { Producto } from './producto';
+
+@Component({
+  selector: 'app-catalogo',
+  template: `
+    <button (click)="carrito.agregar(pan)">Pan de bono</button>
+    <button (click)="carrito.agregar(mantecada)">Mantecada</button>
+  `,
+})
+export class Catalogo {
+  carrito = inject(CarritoService);
+  pan: Producto = { id: 1, nombre: 'Pan de bono', precio: 2500 };
+  mantecada: Producto = { id: 3, nombre: 'Mantecada', precio: 3000 };
+}
+```
+
+`src/app/app.ts` y `src/app/app.html` quedan igual que en el ejemplo 1 del tema 1. Después de tocar «Pan de bono» y «Mantecada»:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Carrito: 2 productos · Total: 5500</p>
+<button>Pan de bono</button>
+<button>Mantecada</button>
+```
+
+`items` es `private`: solo el servicio la cambia. Afuera se leen `cantidad()` y `total()`, y los dos componentes ven el mismo carrito.
+
+**Ejemplo 2 · Un método para vaciar**
+
+Se agrega `vaciar()` al servicio y un botón en el catálogo. Los demás archivos quedan igual que en el ejemplo 1.
+
+`src/app/carrito.service.ts`
+
+```ts
+import { Injectable, computed, signal } from '@angular/core';
+import { Producto } from './producto';
+
+@Injectable({ providedIn: 'root' })
+export class CarritoService {
+  private readonly items = signal<Producto[]>([]);
+  readonly cantidad = computed(() => this.items().length);
+  readonly total = computed(() => this.items().reduce((suma, p) => suma + p.precio, 0));
+
+  agregar(producto: Producto) {
+    this.items.update(lista => [...lista, producto]);
+  }
+
+  vaciar() {
+    this.items.set([]);
+  }
+}
+```
+
+`src/app/catalogo.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CarritoService } from './carrito.service';
+import { Producto } from './producto';
+
+@Component({
+  selector: 'app-catalogo',
+  template: `
+    <button (click)="carrito.agregar(pan)">Pan de bono</button>
+    <button (click)="carrito.agregar(mantecada)">Mantecada</button>
+    <button (click)="carrito.vaciar()">Vaciar</button>
+  `,
+})
+export class Catalogo {
+  carrito = inject(CarritoService);
+  pan: Producto = { id: 1, nombre: 'Pan de bono', precio: 2500 };
+  mantecada: Producto = { id: 3, nombre: 'Mantecada', precio: 3000 };
+}
+```
+
+Después de «Pan de bono» y «Mantecada» el encabezado decía «Carrito: 2 productos · Total: 5500». Al tocar «Vaciar»:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Carrito: 0 productos · Total: 0</p>
+<button>Pan de bono</button>
+<button>Mantecada</button>
+<button>Vaciar</button>
+```
+
+`set([])` reemplaza la lista por una vacía, y los dos `computed` se recalculan solos.
 
 ### Tema 3: NgRx Store: createAction y props · Intermedio · 15 min
 
 #### Explicación
 
-**NgRx Store** es una librería que organiza el estado con reglas fijas. Nada cambia el estado directamente: los componentes envían **acciones** (actions), avisos de algo que pasó. `createAction` crea una acción con un nombre único, por convención `[De dónde] Qué pasó`. Si el aviso lleva datos, `props<{ … }>()` dice cuáles.
+**NgRx Store** es una librería que organiza el estado con reglas fijas (se instala con `npm install @ngrx/store`). Nada cambia el estado directamente: los componentes envían **acciones** (actions), avisos de algo que pasó. `createAction` crea una acción con un nombre único, por convención `[De dónde] Qué pasó`. Si el aviso lleva datos, `props<{ … }>()` dice cuáles. Una acción, al llamarla, es solo un objeto.
 
 #### Ejemplos
 
@@ -71,12 +333,95 @@ a26-acciones
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Instalar y crear el archivo
-paso: Instala la librería: `npm install @ngrx/store`.
-paso: Crea la carpeta `src/app/carrito` y dentro el archivo `carrito.actions.ts`.
-paso: Escribe las dos acciones de la animación: `agregarProducto` con `props<{ producto: Producto }>()` y `vaciarCarrito` sin datos.
+**Ejemplo 1 · Una acción sin datos**
+
+Crear la acción y mostrar en la página el objeto que produce, con el pipe `json`.
+
+`src/app/carrito/carrito.actions.ts`
+
+```ts
+import { createAction } from '@ngrx/store';
+
+export const vaciarCarrito = createAction('[Carrito] Vaciar');
 ```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { vaciarCarrito } from './carrito/carrito.actions';
+
+@Component({
+  selector: 'app-root',
+  imports: [JsonPipe],
+  templateUrl: './app.html',
+})
+export class App {
+  accion = vaciarCarrito();
+}
+```
+
+`src/app/app.html`
+
+```html
+<pre>{{ accion | json }}</pre>
+```
+
+```resultado
+<pre>{
+  "type": "[Carrito] Vaciar"
+}</pre>
+```
+
+`vaciarCarrito()` devuelve un objeto con un solo campo: `type`, el nombre de la acción.
+
+**Ejemplo 2 · Una acción con datos**
+
+Se agrega `agregarProducto`, que lleva el producto. `producto.ts` es el del tema 2 y `app.html` queda igual que en el ejemplo 1.
+
+`src/app/carrito/carrito.actions.ts`
+
+```ts
+import { createAction, props } from '@ngrx/store';
+import { Producto } from '../producto';
+
+export const agregarProducto = createAction(
+  '[Catálogo] Agregar producto',
+  props<{ producto: Producto }>(),
+);
+export const vaciarCarrito = createAction('[Carrito] Vaciar');
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { agregarProducto } from './carrito/carrito.actions';
+
+@Component({
+  selector: 'app-root',
+  imports: [JsonPipe],
+  templateUrl: './app.html',
+})
+export class App {
+  accion = agregarProducto({ producto: { id: 1, nombre: 'Pan de bono', precio: 2500 } });
+}
+```
+
+```resultado
+<pre>{
+  "producto": {
+    "id": 1,
+    "nombre": "Pan de bono",
+    "precio": 2500
+  },
+  "type": "[Catálogo] Agregar producto"
+}</pre>
+```
+
+`props` hizo que la acción pida un `producto` y lo guarde junto al `type`.
 
 ### Tema 4: NgRx Store: createReducer y on · Intermedio · 15 min
 
@@ -92,12 +437,134 @@ a26-reducer
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el spread
-paso: `{ ...state, items: [...state.items, producto] }` crea un objeto nuevo.
-paso: `...state` copia todos los campos del estado viejo.
-paso: `items: [...state.items, producto]` reemplaza la lista por una nueva con los productos de antes más el nuevo.
+**Ejemplo 1 · Llamar el reducer a mano**
+
+Para ver que es una función como cualquier otra, `App` la llama y muestra el estado de antes y el de después. `carrito.actions.ts` es el del tema 3, ejemplo 2.
+
+`src/app/carrito/carrito.reducer.ts`
+
+```ts
+import { createReducer, on } from '@ngrx/store';
+import { Producto } from '../producto';
+import { agregarProducto, vaciarCarrito } from './carrito.actions';
+
+export interface CarritoState {
+  items: Producto[];
+}
+
+export const estadoInicial: CarritoState = { items: [] };
+
+export const carritoReducer = createReducer(
+  estadoInicial,
+  on(agregarProducto, (state, { producto }) => ({ ...state, items: [...state.items, producto] })),
+  on(vaciarCarrito, (state) => ({ ...state, items: [] })),
+);
 ```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { agregarProducto } from './carrito/carrito.actions';
+import { carritoReducer, estadoInicial } from './carrito/carrito.reducer';
+
+@Component({
+  selector: 'app-root',
+  imports: [JsonPipe],
+  templateUrl: './app.html',
+})
+export class App {
+  antes = estadoInicial;
+  despues = carritoReducer(estadoInicial, agregarProducto({ producto: { id: 1, nombre: 'Pan de bono', precio: 2500 } }));
+}
+```
+
+`src/app/app.html`
+
+```html
+<p>Antes:</p>
+<pre>{{ antes | json }}</pre>
+<p>Después:</p>
+<pre>{{ despues | json }}</pre>
+```
+
+```resultado
+<p>Antes:</p>
+<pre>{
+  "items": []
+}</pre>
+<p>Después:</p>
+<pre>{
+  "items": [
+    {
+      "id": 1,
+      "nombre": "Pan de bono",
+      "precio": 2500
+    }
+  ]
+}</pre>
+```
+
+«Antes» sigue vacío: `...state` copió el estado viejo y `[...state.items, producto]` armó una lista nueva con el pan. El viejo no se tocó.
+
+**Ejemplo 2 · La respuesta a vaciarCarrito**
+
+Se aplica `vaciarCarrito` al estado que ya tiene el pan. El reducer queda igual.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { agregarProducto, vaciarCarrito } from './carrito/carrito.actions';
+import { carritoReducer, estadoInicial } from './carrito/carrito.reducer';
+
+@Component({
+  selector: 'app-root',
+  imports: [JsonPipe],
+  templateUrl: './app.html',
+})
+export class App {
+  antes = estadoInicial;
+  despues = carritoReducer(estadoInicial, agregarProducto({ producto: { id: 1, nombre: 'Pan de bono', precio: 2500 } }));
+  vacio = carritoReducer(this.despues, vaciarCarrito());
+}
+```
+
+`src/app/app.html`
+
+```html
+<p>Antes:</p>
+<pre>{{ antes | json }}</pre>
+<p>Después:</p>
+<pre>{{ despues | json }}</pre>
+<p>Después de vaciar:</p>
+<pre>{{ vacio | json }}</pre>
+```
+
+```resultado
+<p>Antes:</p>
+<pre>{
+  "items": []
+}</pre>
+<p>Después:</p>
+<pre>{
+  "items": [
+    {
+      "id": 1,
+      "nombre": "Pan de bono",
+      "precio": 2500
+    }
+  ]
+}</pre>
+<p>Después de vaciar:</p>
+<pre>{
+  "items": []
+}</pre>
+```
+
+Cada acción tiene su `on`: `vaciarCarrito` devuelve una copia con la lista vacía, y «Después» sigue teniendo su pan.
 
 ### Tema 5: provideStore, createSelector y selectSignal · Intermedio · 20 min
 
@@ -113,19 +580,119 @@ a26-store
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · select contra selectSignal
-paso: `this.store.select(selectCantidad)` devuelve un Observable, que en la plantilla se lee con el pipe `async`.
-paso: `this.store.selectSignal(selectCantidad)` devuelve un signal, que se lee con `cantidad()` como todo lo de este curso.
-paso: En proyectos nuevos usa `selectSignal`; `select` lo verás en proyectos que ya existían.
+**Ejemplo 1 · El carrito con NgRx Store**
+
+Encabezado y Catálogo, ahora con el store. `producto.ts`, `carrito.actions.ts` y `carrito.reducer.ts` son los de los temas 3 y 4; `app.ts` y `app.html`, los del tema 1, ejemplo 1.
+
+`src/app/carrito/carrito.selectors.ts`
+
+```ts
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { CarritoState } from './carrito.reducer';
+
+export const selectCarrito = createFeatureSelector<CarritoState>('carrito');
+export const selectCantidad = createSelector(selectCarrito, (s) => s.items.length);
+export const selectTotal = createSelector(selectCarrito, (s) =>
+  s.items.reduce((suma, p) => suma + p.precio, 0),
+);
 ```
 
-```pasos
-titulo: Ejemplo 2 · Si olvidas provideStore
-paso: Borra la línea `provideStore({ carrito: carritoReducer })` de `app.config.ts`.
-paso: La página queda en blanco y la consola (F12) dice: ``NG0201: No provider found for `InjectionToken @ngrx/store Root Store Provider`.``
-paso: Quiere decir que algún componente pidió el `Store` y nadie lo registró. Vuelve a poner la línea.
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideStore } from '@ngrx/store';
+import { carritoReducer } from './carrito/carrito.reducer';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideStore({ carrito: carritoReducer }),
+  ],
+};
 ```
+
+`src/app/encabezado.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { selectCantidad, selectTotal } from './carrito/carrito.selectors';
+
+@Component({
+  selector: 'app-encabezado',
+  template: `<p>Carrito: {{ cantidad() }} productos · Total: {{ total() }}</p>`,
+})
+export class Encabezado {
+  private store = inject(Store);
+  cantidad = this.store.selectSignal(selectCantidad);
+  total = this.store.selectSignal(selectTotal);
+}
+```
+
+`src/app/catalogo.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { agregarProducto } from './carrito/carrito.actions';
+import { Producto } from './producto';
+
+@Component({
+  selector: 'app-catalogo',
+  template: `
+    <button (click)="agregar(pan)">Pan de bono</button>
+    <button (click)="agregar(mantecada)">Mantecada</button>
+  `,
+})
+export class Catalogo {
+  private store = inject(Store);
+  pan: Producto = { id: 1, nombre: 'Pan de bono', precio: 2500 };
+  mantecada: Producto = { id: 3, nombre: 'Mantecada', precio: 3000 };
+
+  agregar(producto: Producto) {
+    this.store.dispatch(agregarProducto({ producto }));
+  }
+}
+```
+
+Después de tocar «Pan de bono» y «Mantecada»:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Carrito: 2 productos · Total: 5500</p>
+<button>Pan de bono</button>
+<button>Mantecada</button>
+```
+
+El catálogo no sabe quién muestra el carrito: solo avisa con `dispatch`. El reducer arma el estado nuevo y los selectores le entregan al encabezado la cantidad y el total. `store.select(selector)` también existe, pero devuelve un Observable; en proyectos nuevos usa `selectSignal`.
+
+**Ejemplo 2 · Si olvidas provideStore**
+
+El mismo código, sin la línea de `provideStore` en `app.config.ts`.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+  ],
+};
+```
+
+```salida
+Consola del navegador (F12), con ng serve:
+ERROR ɵNotFound: NG0201: No provider found for `_Store`. Source: Environment Injector. Find more at https://v22.angular.dev/errors/NG0201
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+```
+
+El encabezado pidió el `Store` y nadie lo había registrado: la página se queda en el título. Vuelve a poner la línea.
 
 ### Tema 6: NgRx Effects: createEffect y provideEffects · Avanzado · 25 min
 
@@ -141,19 +708,270 @@ a26-effects
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El servidor de práctica
-paso: Crea `public/productos.json` con Pan de bono (2500), Almojábana (2200) y Mantecada (3000), cada uno con `id`, `nombre` y `precio`.
-paso: En el reducer agrega `productos: Producto[]` al estado y `on(productosCargados, (state, { productos }) => ({ ...state, productos }))`.
-paso: En el catálogo, en el `constructor`, envía `this.store.dispatch(cargarProductos());` y recorre `productos()` con `@for`: aparecen los tres botones.
+**Ejemplo 1 · Traer los productos del servidor**
+
+`public/productos.json` hace de servidor. Tres acciones: pedir, llegó y falló. `producto.ts`, `encabezado.ts`, `app.ts` y `app.html` quedan como en el tema 5.
+
+`public/productos.json`
+
+```json
+[
+  { "id": 1, "nombre": "Pan de bono", "precio": 2500 },
+  { "id": 2, "nombre": "Almojábana", "precio": 2200 },
+  { "id": 3, "nombre": "Mantecada", "precio": 3000 }
+]
 ```
 
-```pasos
-titulo: Ejemplo 2 · Por qué exhaustMap y catchError
-paso: `exhaustMap` ignora nuevos `cargarProductos` mientras el primero no termine: así no se repite la petición si alguien toca dos veces.
-paso: `catchError` convierte cualquier falla en la acción `errorAlCargar`.
-paso: Sin `catchError`, el primer error apaga el efecto y ya no vuelve a escuchar.
+`src/app/carrito/carrito.actions.ts`
+
+```ts
+import { createAction, props } from '@ngrx/store';
+import { Producto } from '../producto';
+
+export const agregarProducto = createAction(
+  '[Catálogo] Agregar producto',
+  props<{ producto: Producto }>(),
+);
+export const cargarProductos = createAction('[Catálogo] Cargar productos');
+export const productosCargados = createAction(
+  '[API Productos] Productos cargados',
+  props<{ productos: Producto[] }>(),
+);
+export const errorAlCargar = createAction('[API Productos] Error al cargar');
 ```
+
+`src/app/carrito/carrito.reducer.ts`
+
+```ts
+import { createReducer, on } from '@ngrx/store';
+import { Producto } from '../producto';
+import { agregarProducto, productosCargados } from './carrito.actions';
+
+export interface CarritoState {
+  items: Producto[];
+  productos: Producto[];
+}
+
+export const estadoInicial: CarritoState = { items: [], productos: [] };
+
+export const carritoReducer = createReducer(
+  estadoInicial,
+  on(agregarProducto, (state, { producto }) => ({ ...state, items: [...state.items, producto] })),
+  on(productosCargados, (state, { productos }) => ({ ...state, productos })),
+);
+```
+
+`src/app/carrito/carrito.selectors.ts`
+
+```ts
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { CarritoState } from './carrito.reducer';
+
+export const selectCarrito = createFeatureSelector<CarritoState>('carrito');
+export const selectCantidad = createSelector(selectCarrito, (s) => s.items.length);
+export const selectTotal = createSelector(selectCarrito, (s) =>
+  s.items.reduce((suma, p) => suma + p.precio, 0),
+);
+export const selectProductos = createSelector(selectCarrito, (s) => s.productos);
+```
+
+`src/app/carrito/carrito.effects.ts`
+
+```ts
+import { inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError, exhaustMap, map, of } from 'rxjs';
+import { Producto } from '../producto';
+import { cargarProductos, errorAlCargar, productosCargados } from './carrito.actions';
+
+export const cargarProductos$ = createEffect(
+  (actions$ = inject(Actions), http = inject(HttpClient)) =>
+    actions$.pipe(
+      ofType(cargarProductos),
+      exhaustMap(() =>
+        http.get<Producto[]>('/productos.json').pipe(
+          map((productos) => productosCargados({ productos })),
+          catchError(() => of(errorAlCargar())),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideStore } from '@ngrx/store';
+import { provideEffects } from '@ngrx/effects';
+import { carritoReducer } from './carrito/carrito.reducer';
+import * as carritoEffects from './carrito/carrito.effects';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideHttpClient(),
+    provideStore({ carrito: carritoReducer }),
+    provideEffects(carritoEffects),
+  ],
+};
+```
+
+`src/app/catalogo.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { agregarProducto, cargarProductos } from './carrito/carrito.actions';
+import { selectProductos } from './carrito/carrito.selectors';
+import { Producto } from './producto';
+
+@Component({
+  selector: 'app-catalogo',
+  template: `
+    @for (p of productos(); track p.id) {
+      <button (click)="agregar(p)">{{ p.nombre }}</button>
+    }
+  `,
+})
+export class Catalogo {
+  private store = inject(Store);
+  productos = this.store.selectSignal(selectProductos);
+
+  constructor() {
+    this.store.dispatch(cargarProductos());
+  }
+
+  agregar(producto: Producto) {
+    this.store.dispatch(agregarProducto({ producto }));
+  }
+}
+```
+
+Al abrir aparecen los tres botones. Después de tocar «Almojábana» y «Mantecada»:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Carrito: 2 productos · Total: 5200</p>
+<button>Pan de bono</button>
+<button>Almojábana</button>
+<button>Mantecada</button>
+```
+
+El catálogo envía `cargarProductos`; el efecto la escucha, pide el archivo y responde con `productosCargados`, que el reducer guarda. `exhaustMap` ignora pedidos nuevos mientras el primero no termine.
+
+**Ejemplo 2 · Cuando el servidor falla**
+
+La dirección cambia a una que no existe, y el estado guarda un mensaje de error. Cambian cuatro archivos; los demás quedan igual que en el ejemplo 1.
+
+`src/app/carrito/carrito.effects.ts`
+
+```ts
+import { inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError, exhaustMap, map, of } from 'rxjs';
+import { Producto } from '../producto';
+import { cargarProductos, errorAlCargar, productosCargados } from './carrito.actions';
+
+export const cargarProductos$ = createEffect(
+  (actions$ = inject(Actions), http = inject(HttpClient)) =>
+    actions$.pipe(
+      ofType(cargarProductos),
+      exhaustMap(() =>
+        http.get<Producto[]>('/productos-viejos.json').pipe(
+          map((productos) => productosCargados({ productos })),
+          catchError(() => of(errorAlCargar())),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+```
+
+`src/app/carrito/carrito.reducer.ts`
+
+```ts
+import { createReducer, on } from '@ngrx/store';
+import { Producto } from '../producto';
+import { agregarProducto, errorAlCargar, productosCargados } from './carrito.actions';
+
+export interface CarritoState {
+  items: Producto[];
+  productos: Producto[];
+  error: string;
+}
+
+export const estadoInicial: CarritoState = { items: [], productos: [], error: '' };
+
+export const carritoReducer = createReducer(
+  estadoInicial,
+  on(agregarProducto, (state, { producto }) => ({ ...state, items: [...state.items, producto] })),
+  on(productosCargados, (state, { productos }) => ({ ...state, productos })),
+  on(errorAlCargar, (state) => ({ ...state, error: 'No se pudieron cargar los productos.' })),
+);
+```
+
+`src/app/carrito/carrito.selectors.ts`
+
+```ts
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { CarritoState } from './carrito.reducer';
+
+export const selectCarrito = createFeatureSelector<CarritoState>('carrito');
+export const selectCantidad = createSelector(selectCarrito, (s) => s.items.length);
+export const selectTotal = createSelector(selectCarrito, (s) =>
+  s.items.reduce((suma, p) => suma + p.precio, 0),
+);
+export const selectProductos = createSelector(selectCarrito, (s) => s.productos);
+export const selectError = createSelector(selectCarrito, (s) => s.error);
+```
+
+`src/app/catalogo.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { agregarProducto, cargarProductos } from './carrito/carrito.actions';
+import { selectError, selectProductos } from './carrito/carrito.selectors';
+import { Producto } from './producto';
+
+@Component({
+  selector: 'app-catalogo',
+  template: `
+    @if (error()) {
+      <p>{{ error() }}</p>
+    }
+    @for (p of productos(); track p.id) {
+      <button (click)="agregar(p)">{{ p.nombre }}</button>
+    }
+  `,
+})
+export class Catalogo {
+  private store = inject(Store);
+  productos = this.store.selectSignal(selectProductos);
+  error = this.store.selectSignal(selectError);
+
+  constructor() {
+    this.store.dispatch(cargarProductos());
+  }
+
+  agregar(producto: Producto) {
+    this.store.dispatch(agregarProducto({ producto }));
+  }
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Carrito: 0 productos · Total: 0</p>
+<p>No se pudieron cargar los productos.</p>
+```
+
+`catchError` convirtió la falla en la acción `errorAlCargar`. Sin `catchError`, el primer error apaga el efecto y ya no vuelve a escuchar.
 
 ### Tema 7: NgRx SignalStore · Intermedio · 20 min
 
@@ -169,12 +987,151 @@ a26-signal-store
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer un campo del estado
-paso: `withState({ items: [] as Producto[] })` crea el signal `items`.
-paso: En la plantilla, `{{ carrito.items().length }}` da lo mismo que `carrito.cantidad()`.
-paso: Desde afuera no se puede escribir `carrito.items.set(…)`: el estado solo cambia con los métodos de `withMethods`.
+**Ejemplo 1 · Estado y un método**
+
+El carrito con `withState` y `withMethods`. `producto.ts`, `app.ts` y `app.html` quedan como en el tema 2.
+
+`src/app/carrito.store.ts`
+
+```ts
+import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
+import { Producto } from './producto';
+
+export const CarritoStore = signalStore(
+  { providedIn: 'root' },
+  withState({ items: [] as Producto[] }),
+  withMethods((store) => ({
+    agregar(producto: Producto) {
+      patchState(store, (state) => ({ items: [...state.items, producto] }));
+    },
+  })),
+);
 ```
+
+`src/app/encabezado.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CarritoStore } from './carrito.store';
+
+@Component({
+  selector: 'app-encabezado',
+  template: `<p>Carrito: {{ carrito.items().length }} productos</p>`,
+})
+export class Encabezado {
+  carrito = inject(CarritoStore);
+}
+```
+
+`src/app/catalogo.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CarritoStore } from './carrito.store';
+import { Producto } from './producto';
+
+@Component({
+  selector: 'app-catalogo',
+  template: `
+    <button (click)="carrito.agregar(pan)">Pan de bono</button>
+    <button (click)="carrito.agregar(mantecada)">Mantecada</button>
+  `,
+})
+export class Catalogo {
+  carrito = inject(CarritoStore);
+  pan: Producto = { id: 1, nombre: 'Pan de bono', precio: 2500 };
+  mantecada: Producto = { id: 3, nombre: 'Mantecada', precio: 3000 };
+}
+```
+
+Después de tocar «Pan de bono» y «Mantecada»:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Carrito: 2 productos</p>
+<button>Pan de bono</button>
+<button>Mantecada</button>
+```
+
+`withState` convirtió `items` en un signal: se lee con `carrito.items()`. Desde afuera no se puede escribir `carrito.items.set(…)`; el estado solo cambia con los métodos.
+
+**Ejemplo 2 · Valores calculados y vaciar**
+
+Se agregan `withComputed` (cantidad y total) y el método `vaciar()`.
+
+`src/app/carrito.store.ts`
+
+```ts
+import { computed } from '@angular/core';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { Producto } from './producto';
+
+export const CarritoStore = signalStore(
+  { providedIn: 'root' },
+  withState({ items: [] as Producto[] }),
+  withComputed(({ items }) => ({
+    cantidad: computed(() => items().length),
+    total: computed(() => items().reduce((suma, p) => suma + p.precio, 0)),
+  })),
+  withMethods((store) => ({
+    agregar(producto: Producto) {
+      patchState(store, (state) => ({ items: [...state.items, producto] }));
+    },
+    vaciar() {
+      patchState(store, { items: [] });
+    },
+  })),
+);
+```
+
+`src/app/encabezado.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CarritoStore } from './carrito.store';
+
+@Component({
+  selector: 'app-encabezado',
+  template: `<p>Carrito: {{ carrito.cantidad() }} productos · Total: {{ carrito.total() }}</p>`,
+})
+export class Encabezado {
+  carrito = inject(CarritoStore);
+}
+```
+
+`src/app/catalogo.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CarritoStore } from './carrito.store';
+import { Producto } from './producto';
+
+@Component({
+  selector: 'app-catalogo',
+  template: `
+    <button (click)="carrito.agregar(pan)">Pan de bono</button>
+    <button (click)="carrito.agregar(mantecada)">Mantecada</button>
+    <button (click)="carrito.vaciar()">Vaciar</button>
+  `,
+})
+export class Catalogo {
+  carrito = inject(CarritoStore);
+  pan: Producto = { id: 1, nombre: 'Pan de bono', precio: 2500 };
+  mantecada: Producto = { id: 3, nombre: 'Mantecada', precio: 3000 };
+}
+```
+
+Después de tocar «Pan de bono» y «Mantecada»:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Carrito: 2 productos · Total: 5500</p>
+<button>Pan de bono</button>
+<button>Mantecada</button>
+<button>Vaciar</button>
+```
+
+Es lo mismo que el servicio del tema 2, escrito por piezas. `patchState(store, { items: [] })` cambia solo `items`.
 
 ### Tema 8: Cuándo se justifica NgRx · Intermedio · 10 min
 
@@ -190,12 +1147,53 @@ a26-cuando-ngrx
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Elegir para la panadería
-paso: Un carrito y una lista de productos, una sola persona programando: servicio con signals.
-paso: Si el carrito crece (cupones, envío, varias tiendas) y quieres todo ordenado en un archivo: SignalStore.
-paso: Si el proyecto es de un equipo grande que ya usa NgRx Store: sigue sus reglas y agrega acciones, reducers y efectos.
+**Ejemplo 1 · Pesar las cuatro versiones del carrito**
+
+Las cuatro versiones de este capítulo, construidas con el mismo `app.config.ts` sin router, para que solo cambie la forma de guardar el estado:
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+  ],
+};
 ```
+
+(más `provideStore`, y `provideHttpClient` con `provideEffects`, en las versiones que los usan).
+
+Servicio con signals (tema 2, ejemplo 1):
+
+```salida
+$ ng build
+                    | Initial total | 103.04 kB |                30.85 kB
+```
+
+SignalStore (tema 7, ejemplo 2):
+
+```salida
+$ ng build
+                    | Initial total | 105.54 kB |                31.65 kB
+```
+
+NgRx Store con acciones, reducer y selectores (tema 5, ejemplo 1):
+
+```salida
+$ ng build
+                    | Initial total | 126.86 kB |                37.71 kB
+```
+
+NgRx Store con Effects y HttpClient (tema 6, ejemplo 1):
+
+```salida
+$ ng build
+                    | Initial total | 164.99 kB |                48.09 kB
+```
+
+SignalStore cuesta 2,50 kB más que el servicio; NgRx Store, 23,82 kB. Para la panadería (un carrito, una persona programando) basta el servicio; si el carrito crece (cupones, envío), SignalStore. NgRx Store se justifica en un equipo grande que ya lo usa.
 
 ### Tema 9: El error más común: mutar el estado · Intermedio · 10 min
 
@@ -211,9 +1209,58 @@ a26-mutar
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Lo mismo en SignalStore
-paso: En `withMethods`, `patchState(store, (state) => ({ items: [...state.items, producto] }))` crea una lista nueva.
-paso: Es la misma regla del reducer: copiar y agregar, nunca `push`.
-paso: Si haces `state.items.push(producto)` y devuelves esa misma lista, no sale ningún error, pero `cantidad()` se queda en 0: el signal no se entera del cambio.
+**Ejemplo 1 · El push en modo desarrollo**
+
+El carrito del tema 5, ejemplo 1, con este reducer. Se abre con `ng serve`.
+
+`src/app/carrito/carrito.reducer.ts`
+
+```ts
+import { createReducer, on } from '@ngrx/store';
+import { Producto } from '../producto';
+import { agregarProducto, vaciarCarrito } from './carrito.actions';
+
+export interface CarritoState {
+  items: Producto[];
+}
+
+export const estadoInicial: CarritoState = { items: [] };
+
+export const carritoReducer = createReducer(
+  estadoInicial,
+  on(agregarProducto, (state, { producto }) => {
+    state.items.push(producto);
+    return state;
+  }),
+  on(vaciarCarrito, (state) => ({ ...state, items: [] })),
+);
 ```
+
+Al tocar «Pan de bono»:
+
+```salida
+Consola del navegador (F12), con ng serve:
+ERROR TypeError: Cannot add property 0, object is not extensible
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Carrito: 0 productos · Total: 0</p>
+<button>Pan de bono</button>
+<button>Mantecada</button>
+```
+
+Dice: «no se puede agregar el elemento 0, el objeto no se puede ampliar». NgRx congeló la lista para que te des cuenta del `push`.
+
+**Ejemplo 2 · El mismo push en producción**
+
+El mismo código, construido con `ng build` y servida la carpeta `browser`. Al tocar «Pan de bono»:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Carrito: 0 productos · Total: 0</p>
+<button>Pan de bono</button>
+<button>Mantecada</button>
+```
+
+Ningún error en la consola, y el carrito sigue en 0: falla en silencio. El arreglo es el reducer del tema 4: `({ ...state, items: [...state.items, producto] })`, siempre una copia.

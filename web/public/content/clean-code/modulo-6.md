@@ -329,7 +329,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/reparto-pruebas/build/reports/tests/test/index.html
+> There were failing tests. See the report at: file:///home/tu-usuario/reparto-pruebas/build/reports/tests/test/index.html
 
 BUILD FAILED in 16s
 ```
@@ -892,21 +892,21 @@ class CalculadoraDeTarifaTest {
 
 ```salida
 $ ./gradlew test
-/home/estudiante/reparto-pruebas/src/test/java/co/reparto/CalculadoraDeTarifaTest.java:20: error: method calcular in class CalculadoraDeTarifa cannot be applied to given types;
+~/reparto-pruebas/src/test/java/co/reparto/CalculadoraDeTarifaTest.java:20: error: method calcular in class CalculadoraDeTarifa cannot be applied to given types;
         assertThat(new CalculadoraDeTarifa().calcular(3, true)).isEqualTo(12600);
                                             ^
   required: long
   found:    int,boolean
   reason: actual and formal argument lists differ in length
 1 error
-[Incubating] Problems report is available at: file:///home/estudiante/reparto-pruebas/build/reports/problems/problems-report.html
+[Incubating] Problems report is available at: file:///home/tu-usuario/reparto-pruebas/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':compileTestJava'.
 > Compilation failed; see the compiler output below.
-  /home/estudiante/reparto-pruebas/src/test/java/co/reparto/CalculadoraDeTarifaTest.java:20: error: method calcular in class CalculadoraDeTarifa cannot be applied to given types;
+  ~/reparto-pruebas/src/test/java/co/reparto/CalculadoraDeTarifaTest.java:20: error: method calcular in class CalculadoraDeTarifa cannot be applied to given types;
           assertThat(new CalculadoraDeTarifa().calcular(3, true)).isEqualTo(12600);
                                               ^
     required: long
@@ -1137,7 +1137,7 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/reparto-pruebas/build/reports/tests/test/index.html
+> There were failing tests. See the report at: file:///home/tu-usuario/reparto-pruebas/build/reports/tests/test/index.html
 
 BUILD FAILED in 16s
 $ ./gradlew test --tests BodegaTest.recibeOtroPedido

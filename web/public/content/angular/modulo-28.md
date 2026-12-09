@@ -1,10 +1,10 @@
 # Módulo 28: Rendimiento avanzado
 
-**Objetivo:** mostrar listas enormes sin trabar el navegador, cargar imágenes de la forma correcta, dejar para después lo pesado, reutilizar filas con `track`, saber qué mide Angular DevTools y medir el peso de cada decisión con `ng build`.
+**Objetivo:** mostrar listas enormes sin trabar el navegador, cargar imágenes de la forma correcta, dejar para después lo pesado, reutilizar filas con `track`, medir en el navegador con un script y medir el peso de cada decisión con `ng build`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev) y de Angular CDK 22. Probado el 8 de diciembre de 2026 con Angular 22.3: 10 000 productos con `@for` y con `cdk-virtual-scroll-viewport` (filas contadas en la página con un navegador automático), `NgOptimizedImage` con sus mensajes reales, `@defer`, el aviso de `track`, los tamaños de `ng build` y el error al olvidar `CdkFixedSizeVirtualScroll`. Angular DevTools no se pudo usar aquí: es una extensión del navegador y el laboratorio no tiene pantalla.
+**Fuente:** documentación oficial de Angular 22 (angular.dev), de Angular CDK 22 y de Playwright. Probado el 8 de diciembre de 2026 con Angular 22.3 y `@angular/cdk` 22.3: cada ejemplo se construyó con `ng build` (los errores de consola, con la configuración de `ng serve`), se abrió con Playwright y se copió lo que se vio; las filas se contaron en la página. Los tiempos en milisegundos cambian un poco en cada corrida.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+En cada ejemplo está el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual. Si `app.config.ts` no aparece, queda como lo creó `ng new`.
 
 ## Aprende construyendo
 
@@ -12,7 +12,7 @@ En cada ejemplo, el último paso tiene el código completo: escríbelo en tu apl
 
 #### Explicación
 
-Cada fila de una lista es un elemento que el navegador guarda en memoria y dibuja. Con 10 000 filas, la página se pone lenta. La **virtualización** (virtual scrolling) crea solo las filas que caben en pantalla y las recicla al bajar. El **CDK** (Component Dev Kit) de Angular la trae: `cdk-virtual-scroll-viewport` es la caja con scroll, `itemSize` el alto de cada fila y `*cdkVirtualFor` reemplaza al `@for`.
+Cada fila de una lista es un elemento que el navegador guarda en memoria y dibuja. Con 10 000 filas, la página se pone lenta. La **virtualización** (virtual scrolling) crea solo las filas que caben en pantalla y las recicla al bajar. El **CDK** (Component Dev Kit, `npm install @angular/cdk`) la trae: `cdk-virtual-scroll-viewport` es la caja con scroll, `itemSize` el alto de cada fila y `*cdkVirtualFor` reemplaza al `@for`.
 
 #### Ejemplos
 
@@ -22,19 +22,118 @@ a28-virtual-scroll
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Contar las filas tú mismo
-paso: Abre la página, presiona F12 y entra a la pestaña «Consola».
-paso: Escribe `document.querySelectorAll('.fila').length` y presiona Enter.
-paso: Con `@for` responde `10000`; con `cdk-virtual-scroll-viewport`, `15`.
+**Ejemplo 1 · 10 000 filas con @for**
+
+Un catálogo de 10 000 productos de práctica.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = Array.from({ length: 10000 }, (_, i) => ({
+    id: i + 1,
+    nombre: `Producto ${i + 1}`,
+    precio: 2000 + (i % 10) * 100,
+  }));
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · itemSize debe coincidir con el CSS
-paso: `itemSize="40"` le dice al CDK que cada fila mide 40 píxeles.
-paso: Por eso el estilo dice `.fila { height: 40px; }`: si las filas midieran otra cosa, el CDK calcularía mal cuáles se ven.
-paso: Si cambias el alto de la fila en el CSS, cambia también `itemSize`.
+`src/app/app.html`
+
+```html
+<h1>Catálogo completo</h1>
+<ul>
+  @for (p of productos; track p.id) {
+    <li class="fila">{{ p.nombre }}: {{ p.precio }}</li>
+  }
+</ul>
 ```
+
+Lo primero que se ve (la lista sigue hacia abajo):
+
+```resultado
+<h1>Catálogo completo</h1>
+<ul>
+  <li>Producto 1: 2000</li>
+  <li>Producto 2: 2100</li>
+  <li>Producto 3: 2200</li>
+</ul>
+```
+
+```salida
+Consola del navegador (F12):
+> document.querySelectorAll('.fila').length
+10000
+```
+
+Las 10 000 filas existen en la página, aunque solo se vean unas pocas.
+
+**Ejemplo 2 · La misma lista, virtual**
+
+Se cambia el `@for` por el viewport del CDK. El alto de la caja y de cada fila van en el CSS.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { ScrollingModule } from '@angular/cdk/scrolling';
+
+@Component({
+  selector: 'app-root',
+  imports: [ScrollingModule],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {
+  productos = Array.from({ length: 10000 }, (_, i) => ({
+    id: i + 1,
+    nombre: `Producto ${i + 1}`,
+    precio: 2000 + (i % 10) * 100,
+  }));
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Catálogo completo</h1>
+<cdk-virtual-scroll-viewport itemSize="40" class="lista">
+  <div *cdkVirtualFor="let p of productos" class="fila">{{ p.nombre }}: {{ p.precio }}</div>
+</cdk-virtual-scroll-viewport>
+```
+
+`src/app/app.css`
+
+```css
+.lista {
+  height: 400px;
+}
+
+.fila {
+  height: 40px;
+}
+```
+
+```resultado
+<h1>Catálogo completo</h1>
+<div>Producto 1: 2000</div>
+<div>Producto 2: 2100</div>
+<div>Producto 3: 2200</div>
+```
+
+```salida
+Consola del navegador (F12):
+> document.querySelectorAll('.fila').length
+15
+```
+
+Se ve igual, con 15 filas en vez de 10 000. Al bajar 50 000 píxeles hay 18, ahora desde «Producto 1248». `itemSize="40"` debe coincidir con `.fila { height: 40px; }`: con eso el CDK calcula qué filas se ven.
 
 ### Tema 2: NgOptimizedImage · Básico · 15 min
 
@@ -50,25 +149,85 @@ a28-ng-optimized-image
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un tamaño que no coincide
-paso: La foto `pan-de-bono.png` mide 800 × 600. Escribe `width="400" height="400"`.
-paso: La consola (F12) muestra un aviso: `NG02952: … the aspect ratio of the image does not match the aspect ratio indicated by the width and height attributes.`
-paso: Debajo dice `Intrinsic image size: 800w x 600h (aspect-ratio: 1.33).` y `Supplied width and height attributes: 400w x 400h (aspect-ratio: 1).`: la proporción no coincide. Vuelve a `width="800" height="600"`.
+**Ejemplo 1 · El error de no dar el tamaño**
+
+La foto `public/pan-de-bono.png` mide 800 × 600. Primero, sin `width` ni `height`.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+
+@Component({
+  selector: 'app-root',
+  imports: [NgOptimizedImage],
+  templateUrl: './app.html',
+})
+export class App {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cuál imagen lleva priority
-paso: Solo la imagen grande que se ve sin bajar (la foto principal del producto).
-paso: Las fotos de la lista, más abajo, se quedan sin `priority`: se cargan con `loading="lazy"` cuando la persona llega a ellas.
-paso: Si pones `priority` en todas, ninguna es prioritaria.
+`src/app/app.html`
+
+```html
+<h1>Pan de bono</h1>
+<img ngSrc="pan-de-bono.png" alt="Pan de bono recién horneado" />
 ```
+
+```salida
+Consola del navegador (F12), con ng serve:
+ERROR RuntimeError: NG02954: The NgOptimizedImage directive (activated on an <img> element with the `ngSrc="pan-de-bono.png"`) has detected that these required attributes are missing: "width", "height". Including "width" and "height" attributes will prevent image-related layout shifts. To fix this, include "width" and "height" attributes on the image tag or turn on "fill" mode with the `fill` attribute.
+```
+
+```resultado
+<h1>Pan de bono</h1>
+```
+
+La foto no se dibuja: la directiva se detuvo antes de poner el `src`.
+
+**Ejemplo 2 · Con el tamaño real**
+
+Solo cambia `app.html`.
+
+`src/app/app.html`
+
+```html
+<h1>Pan de bono</h1>
+<img ngSrc="pan-de-bono.png" width="800" height="600" alt="Pan de bono recién horneado" />
+```
+
+La foto se ve completa. Así quedó la etiqueta:
+
+```salida
+Consola del navegador (F12):
+> document.querySelector('img').outerHTML
+<img ngsrc="pan-de-bono.png" width="800" height="600" alt="Pan de bono recién horneado" loading="lazy" fetchpriority="auto" decoding="auto" ng-img="true" src="pan-de-bono.png">
+```
+
+Angular puso `src` y `loading="lazy"`: la foto se pide cuando va a aparecer en pantalla.
+
+**Ejemplo 3 · La foto principal, con priority**
+
+`src/app/app.html`
+
+```html
+<h1>Pan de bono</h1>
+<img ngSrc="pan-de-bono.png" width="800" height="600" priority alt="Pan de bono recién horneado" />
+```
+
+```salida
+Consola del navegador (F12):
+> document.querySelector('img').outerHTML
+<img ngsrc="pan-de-bono.png" width="800" height="600" priority="" alt="Pan de bono recién horneado" loading="eager" fetchpriority="high" decoding="sync" ng-img="true" src="pan-de-bono.png">
+```
+
+Con `priority` la foto se pide de inmediato y con prioridad alta. Úsalo solo en la imagen grande que se ve sin bajar; si todas lo llevan, ninguna es prioritaria.
 
 ### Tema 3: @defer · Básico · 10 min
 
 #### Explicación
 
-Repaso del capítulo de `@defer`: lo que está dentro del bloque se descarga después, en un archivo aparte, y `@placeholder` se ve mientras tanto. `on idle` espera a que el navegador termine lo urgente; `on viewport`, a que el bloque aparezca en pantalla. Combinado con la virtualización, el catálogo grande ni siquiera viaja al abrir la página.
+Repaso del capítulo de `@defer`: lo que está dentro del bloque se descarga después, en un archivo aparte, y `@placeholder` se ve mientras tanto. `on idle` espera a que el navegador termine lo urgente; `on viewport`, a que el bloque aparezca en pantalla. Combinado con la virtualización, el código del catálogo grande ni siquiera viaja al abrir la página.
 
 #### Ejemplos
 
@@ -78,12 +237,134 @@ a28-defer
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Esperar a que se vea
-paso: Cambia `@defer (on idle)` por `@defer (on viewport)`.
-paso: Si el catálogo está abajo, su código se descarga cuando la persona baja hasta el `@placeholder`.
-paso: `on viewport` necesita un `@placeholder`, que es lo que Angular vigila. Sin él, `ng build` falla con `NG8019: Trigger with no target can only be placed on an @defer that has a @placeholder block`.
+**Ejemplo 1 · El catálogo virtual, después**
+
+El catálogo del tema 1 pasa a su propio componente, y `App` lo envuelve en `@defer (on idle)`.
+
+`src/app/catalogo-completo.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { ScrollingModule } from '@angular/cdk/scrolling';
+
+@Component({
+  selector: 'app-catalogo-completo',
+  imports: [ScrollingModule],
+  template: `
+    <cdk-virtual-scroll-viewport itemSize="40" class="lista">
+      <div *cdkVirtualFor="let p of productos" class="fila">{{ p.nombre }}: {{ p.precio }}</div>
+    </cdk-virtual-scroll-viewport>
+  `,
+  styles: `
+    .lista { height: 400px; }
+    .fila { height: 40px; }
+  `,
+})
+export class CatalogoCompleto {
+  productos = Array.from({ length: 10000 }, (_, i) => ({
+    id: i + 1,
+    nombre: `Producto ${i + 1}`,
+    precio: 2000 + (i % 10) * 100,
+  }));
+}
 ```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { CatalogoCompleto } from './catalogo-completo';
+
+@Component({
+  selector: 'app-root',
+  imports: [CatalogoCompleto],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Catálogo completo</h1>
+@defer (on idle) {
+  <app-catalogo-completo />
+} @placeholder {
+  <p>Cargando catálogo…</p>
+}
+```
+
+```salida
+$ ng build
+Initial chunk files | Names             |  Raw size | Estimated transfer size
+chunk-T7ENPIPM.js   | -                 | 157.70 kB |                45.65 kB
+main-253BYNDN.js    | main              |  84.35 kB |                21.62 kB
+styles-5INURTSO.css | styles            |   0 bytes |                 0 bytes
+
+                    | Initial total     | 242.05 kB |                67.27 kB
+
+Lazy chunk files    | Names             |  Raw size | Estimated transfer size
+chunk-5LNRQ3UX.js   | catalogo-completo |  26.97 kB |                 7.13 kB
+
+Application bundle generation complete. [2.277 seconds]
+```
+
+Un instante después de abrir:
+
+```resultado
+<h1>Catálogo completo</h1>
+<div>Producto 1: 2000</div>
+<div>Producto 2: 2100</div>
+<div>Producto 3: 2200</div>
+```
+
+Sin `@defer` el inicial pesaba 257,93 kB; ahora 242,05 kB, y el catálogo (26,97 kB) llega aparte, en `chunk-5LNRQ3UX.js`, cuando el navegador queda libre.
+
+**Ejemplo 2 · on viewport sin @placeholder**
+
+Solo cambia `app.html`.
+
+`src/app/app.html`
+
+```html
+<h1>Catálogo completo</h1>
+@defer (on viewport) {
+  <app-catalogo-completo />
+}
+```
+
+```salida
+$ ng build
+✘ [ERROR] NG8019: Trigger with no target can only be placed on an @defer that has a @placeholder block [plugin angular-compiler]
+
+    src/app/app.html:2:8:
+      2 │ @defer (on viewport) {
+        ╵         ~~~~~~~~~~~
+```
+
+`on viewport` vigila el `@placeholder` para saber cuándo el bloque aparece en pantalla. Sin él no hay nada que vigilar.
+
+**Ejemplo 3 · on viewport con su @placeholder**
+
+`src/app/app.html`
+
+```html
+<h1>Catálogo completo</h1>
+@defer (on viewport) {
+  <app-catalogo-completo />
+} @placeholder {
+  <p>Cargando catálogo…</p>
+}
+```
+
+```resultado
+<h1>Catálogo completo</h1>
+<div>Producto 1: 2000</div>
+<div>Producto 2: 2100</div>
+<div>Producto 3: 2200</div>
+```
+
+Construye sin error. Aquí el catálogo llega enseguida porque el placeholder ya está a la vista; si estuviera más abajo, llegaría cuando la persona baje hasta él.
 
 ### Tema 4: track en @for · Básico · 15 min
 
@@ -99,48 +380,166 @@ a28-track
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Comprobar que las filas se conservan
-paso: En la consola, antes de recargar: `document.querySelectorAll('.fila').forEach(e => e.marca = 1)`.
-paso: Toca «Recargar» y escribe `[...document.querySelectorAll('.fila')].filter(e => e.marca).length`.
-paso: Con `track p` responde `0` (todas son nuevas); con `track p.id` responde `3`.
+**Ejemplo 1 · track p: todas las filas se rehacen**
+
+«Recargar» trae los mismos tres productos como objetos nuevos.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const desdeServidor = (): Producto[] => [
+  { id: 1, nombre: 'Pan de bono', precio: 2500 },
+  { id: 2, nombre: 'Almojábana', precio: 2200 },
+  { id: 3, nombre: 'Mantecada', precio: 3000 },
+];
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = signal(desdeServidor());
+
+  recargar() {
+    this.productos.set(desdeServidor());
+  }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cuándo usar $index
-paso: `track $index` reconoce cada fila por su posición: la primera, la segunda…
-paso: Sirve para listas que no cambian de orden ni tienen id, como las estrellas de una calificación.
-paso: Para productos, pedidos o cualquier dato con id, usa el id.
+`src/app/app.html`
+
+```html
+<button (click)="recargar()">Recargar</button>
+<ul>
+  @for (p of productos(); track p) {
+    <li class="fila">{{ p.nombre }}: {{ p.precio }}</li>
+  }
+</ul>
 ```
 
-### Tema 5: Angular DevTools · Intermedio · 10 min
+```resultado
+<button>Recargar</button>
+<ul>
+  <li>Pan de bono: 2500</li>
+  <li>Almojábana: 2200</li>
+  <li>Mantecada: 3000</li>
+</ul>
+```
+
+En la consola se marcan las filas, se toca «Recargar» y se cuentan las marcadas:
+
+```salida
+Consola del navegador (F12), con ng serve:
+> document.querySelectorAll('.fila').forEach(e => e.marca = 1)
+(se toca «Recargar»)
+NG0956: The configured tracking expression (track by identity) caused re-creation of the entire collection of size 3. This is an expensive operation requiring destruction and subsequent creation of DOM nodes, directives, components etc. Please review the "track expression" and make sure that it uniquely identifies items in a collection. Find more at https://v22.angular.dev/errors/NG0956
+> [...document.querySelectorAll('.fila')].filter(e => e.marca).length
+0
+```
+
+0 de 3: las tres filas se borraron y se crearon de nuevo, aunque decían lo mismo.
+
+**Ejemplo 2 · track p.id: las filas se conservan**
+
+Solo cambia `app.html`.
+
+`src/app/app.html`
+
+```html
+<button (click)="recargar()">Recargar</button>
+<ul>
+  @for (p of productos(); track p.id) {
+    <li class="fila">{{ p.nombre }}: {{ p.precio }}</li>
+  }
+</ul>
+```
+
+```salida
+Consola del navegador (F12), con ng serve:
+> document.querySelectorAll('.fila').forEach(e => e.marca = 1)
+(se toca «Recargar»)
+> [...document.querySelectorAll('.fila')].filter(e => e.marca).length
+3
+```
+
+Las 3 filas sobrevivieron y no hubo aviso. `track $index` (la posición) sirve solo para listas que no cambian de orden ni tienen id; para productos o pedidos, usa el id.
+
+### Tema 5: Medir en el navegador con Playwright · Intermedio · 15 min
 
 #### Explicación
 
-**Angular DevTools** es una extensión para Chrome y Firefox que agrega una pestaña «Angular» a las herramientas del navegador (F12). La pestaña «Components» muestra el árbol de componentes con sus inputs y signals. El **profiler** graba lo que haces y muestra cada ciclo de **detección de cambios**: cada vez que Angular revisó la pantalla, cuánto tardó y qué componentes revisó. En este capítulo no se pudo probar: el laboratorio no tiene navegador con pantalla.
+**Angular DevTools** es una extensión de Chrome y Firefox que muestra el árbol de componentes y graba la detección de cambios; necesita un navegador con pantalla y una persona que haga clic, así que aquí no se pudo ejecutar. En su lugar medimos con un **script**: **Playwright** (capítulo de pruebas de extremo a extremo) abre Chrome, carga la página y le pide al navegador los mismos números del panel **Performance** de F12: cuántos elementos hay y cuánto tardó.
 
 #### Ejemplos
 
-```pasos
-titulo: Ejemplo 1 · Grabar con el profiler
-paso: Instala «Angular DevTools» desde la tienda de extensiones de Chrome o Firefox.
-paso: Abre tu aplicación con `ng serve` (la extensión no funciona con la versión de producción), presiona F12 y entra a la pestaña «Angular».
-paso: En «Profiler», toca el botón de grabar, usa la página (agrega productos al carrito) y detén la grabación.
-paso: Cada barra es un ciclo de detección de cambios; una barra alta es un ciclo lento. Al tocarla, ves qué componentes tomaron más tiempo.
+```animacion
+a28-medir-navegador
 ```
 
-```pasos
-titulo: Ejemplo 2 · Qué buscar
-paso: Un componente que aparece en todos los ciclos aunque no cambió es candidato a revisar.
-paso: En Angular 22 los componentes ya usan `OnPush` por defecto (está escrito en la definición de `ChangeDetectionStrategy`): solo se revisan cuando cambia un input, un signal que leen o un evento suyo.
-paso: Si un proyecto actualizado tiene `ChangeDetectionStrategy.Eager` (lo agrega `ng update` desde la 21), ese componente se revisa en cada ciclo: ahí suele estar la lentitud.
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Medir la lista con @for**
+
+Con la aplicación del tema 1, ejemplo 1, encendida en otra terminal con `ng serve --configuration production` (así se mide la versión de producción en `localhost:4200`).
+
+`e2e/medir.mjs`
+
+```js
+import { chromium } from 'playwright';
+
+const navegador = await chromium.launch();
+const pagina = await navegador.newPage();
+const cdp = await pagina.context().newCDPSession(pagina);
+await cdp.send('Performance.enable');
+
+await pagina.goto('http://localhost:4200/');
+await pagina.waitForSelector('.fila');
+
+const { metrics } = await cdp.send('Performance.getMetrics');
+const dato = (nombre) => metrics.find((m) => m.name === nombre).value;
+
+console.log('Elementos en la página:', dato('Nodes'));
+console.log('Tiempo de JavaScript:', Math.round(dato('ScriptDuration') * 1000), 'ms');
+console.log('Tiempo de calcular posiciones:', Math.round(dato('LayoutDuration') * 1000), 'ms');
+
+await navegador.close();
 ```
+
+```salida
+$ node e2e/medir.mjs
+Elementos en la página: 30040
+Tiempo de JavaScript: 10 ms
+Tiempo de calcular posiciones: 89 ms
+```
+
+`newCDPSession` abre un canal directo con Chrome, y `Performance.getMetrics` devuelve sus contadores. `Nodes` cuenta todo lo que hay en la página: etiquetas y textos.
+
+**Ejemplo 2 · La misma medida con la lista virtual**
+
+El mismo script, con la aplicación del tema 1, ejemplo 2.
+
+```salida
+$ node e2e/medir.mjs
+Elementos en la página: 77
+Tiempo de JavaScript: 14 ms
+Tiempo de calcular posiciones: 5 ms
+```
+
+De 30 040 elementos a 77, y el tiempo de calcular posiciones (layout) bajó de 89 ms a 5 ms. Corre el script tres veces: los milisegundos varían un poco (en tres corridas: 88 a 95 ms con `@for`, 5 a 6 ms con el CDK).
 
 ### Tema 6: Medir con ng build · Básico · 10 min
 
 #### Explicación
 
-Cada mejora tiene un precio, y `ng build` lo muestra en kilobytes. Mide antes y después de cada cambio, con el mismo comando, y compara la fila `Initial total`. La opción `--stats-json` guarda además un archivo con el detalle de qué código entró en cada trozo, para cuando no sepas de dónde salió el peso.
+Cada mejora tiene un precio, y `ng build` lo muestra en kilobytes. Mide antes y después de cada cambio, con el mismo comando, y compara la fila `Initial total`. La opción `--stats-json` guarda además el archivo `browser-stats.json` con el detalle de qué código entró en cada archivo, para cuando no sepas de dónde salió el peso.
 
 #### Ejemplos
 
@@ -150,12 +549,68 @@ a28-medir
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un registro de pesos
-paso: Antes de un cambio grande, corre `ng build` y copia la fila `Initial total` en un archivo de notas.
-paso: Haz el cambio y vuelve a correr `ng build`.
-paso: Si subió mucho (como los 73,66 kB del CDK), decide si vale la pena o si va dentro de un `@defer`.
+**Ejemplo 1 · El precio de la lista virtual**
+
+Las dos versiones del tema 1, construidas con el mismo comando.
+
+Con `@for` (ejemplo 1):
+
+```salida
+$ ng build
+                    | Initial total | 199.56 kB |                54.55 kB
 ```
+
+Con el CDK (ejemplo 2):
+
+```salida
+$ ng build
+                    | Initial total | 257.93 kB |                69.11 kB
+```
+
+La lista virtual cuesta 58,37 kB más de código y ahorra 9 985 filas en la página. Por eso en el tema 3 el catálogo se fue a un `@defer`.
+
+**Ejemplo 2 · De dónde sale el peso, con --stats-json**
+
+Un script que suma el peso por paquete. Se corre en la carpeta del proyecto, después de construir la versión CDK con `--stats-json`.
+
+```salida
+$ ng build --stats-json
+                    | Initial total | 257.93 kB |                69.11 kB
+```
+
+`pesos.mjs`
+
+```js
+import { readFileSync } from 'node:fs';
+
+const stats = JSON.parse(readFileSync('dist/mi-primera-app/browser-stats.json', 'utf8'));
+const porPaquete = {};
+
+for (const salida of Object.values(stats.outputs)) {
+  for (const [archivo, { bytesInOutput }] of Object.entries(salida.inputs)) {
+    const paquete = archivo.match(/node_modules\/((@[^/]+\/)?[^/]+)/)?.[1] ?? 'tu código';
+    porPaquete[paquete] = (porPaquete[paquete] ?? 0) + bytesInOutput;
+  }
+}
+
+for (const [paquete, bytes] of Object.entries(porPaquete).sort((a, b) => b[1] - a[1])) {
+  console.log(`${(bytes / 1000).toFixed(2)} kB  ${paquete}`);
+}
+```
+
+```salida
+$ node pesos.mjs
+116.16 kB  @angular/core
+71.05 kB  @angular/router
+25.77 kB  @angular/cdk
+23.80 kB  rxjs
+12.16 kB  @angular/platform-browser
+5.82 kB  @angular/common
+1.91 kB  tslib
+0.86 kB  tu código
+```
+
+Con `@for`, el mismo script daba 91,86 kB de `@angular/core`, 15,73 kB de `rxjs` y nada de `@angular/cdk`. Los 58 kB de diferencia son el CDK más las partes de Angular y rxjs que el CDK usa.
 
 ### Tema 7: El error más común: itemSize sin CdkFixedSizeVirtualScroll · Intermedio · 10 min
 
@@ -171,9 +626,88 @@ a28-error-virtual
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El otro olvido: el alto
-paso: Borra `.lista { height: 400px; }` de los estilos.
-paso: No sale ningún error, pero la lista no se ve: el viewport mide 0 píxeles de alto.
-paso: Vuelve a poner el alto. El viewport siempre necesita un tamaño fijo para saber cuántas filas caben.
+**Ejemplo 1 · El error**
+
+La lista virtual del tema 1 importando solo dos piezas. `app.html` y `app.css` quedan igual que en el tema 1, ejemplo 2.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { CdkVirtualForOf, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+
+@Component({
+  selector: 'app-root',
+  imports: [CdkVirtualScrollViewport, CdkVirtualForOf],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {
+  productos = Array.from({ length: 10000 }, (_, i) => ({
+    id: i + 1,
+    nombre: `Producto ${i + 1}`,
+    precio: 2000 + (i % 10) * 100,
+  }));
+}
 ```
+
+```salida
+Consola del navegador (F12), con ng serve:
+ERROR Error: Error: cdk-virtual-scroll-viewport requires the "itemSize" property to be set.
+```
+
+```resultado
+<h1>Catálogo completo</h1>
+```
+
+`itemSize` no es del viewport: lo lee `CdkFixedSizeVirtualScroll`. Sin importarla, Angular trata `itemSize` como un atributo cualquiera y la lista queda vacía.
+
+**Ejemplo 2 · El arreglo**
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+
+@Component({
+  selector: 'app-root',
+  imports: [CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {
+  productos = Array.from({ length: 10000 }, (_, i) => ({
+    id: i + 1,
+    nombre: `Producto ${i + 1}`,
+    precio: 2000 + (i % 10) * 100,
+  }));
+}
+```
+
+```resultado
+<h1>Catálogo completo</h1>
+<div>Producto 1: 2000</div>
+<div>Producto 2: 2100</div>
+<div>Producto 3: 2200</div>
+```
+
+Vuelven las 15 filas. Importar `ScrollingModule`, como en el tema 1, hace lo mismo en una sola línea.
+
+**Ejemplo 3 · El otro olvido: el alto**
+
+Con `ScrollingModule` (tema 1, ejemplo 2), pero sin la regla `.lista`.
+
+`src/app/app.css`
+
+```css
+.fila {
+  height: 40px;
+}
+```
+
+```resultado
+<h1>Catálogo completo</h1>
+```
+
+No sale ningún error, pero el viewport mide 0 píxeles de alto y no se ve ninguna fila. El viewport siempre necesita un alto fijo para saber cuántas filas caben.

@@ -6,7 +6,7 @@ import { CAMPO_XY } from './slope-field/slope-field-model';
 import { CodigoVivoComponent } from './codigo-vivo/codigo-vivo';
 import { NG_INSTALAR } from './codigo-vivo/angular-ejemplos';
 import { NG_OUTPUT } from './codigo-vivo/angular-cap4';
-import { NG_BUILD, NG_SPA_404 } from './codigo-vivo/angular-cap13';
+import { NG_BUILD } from './codigo-vivo/angular-cap13';
 import { NG_UPDATE, NG_VERSION } from './codigo-vivo/angular-cap14';
 import { A34_CARRITO, A34_CATALOGO, A34_GUARD, A34_INTERCEPTOR, A34_NG0201, A34_PEDIDO, A34_PRUEBAS_BUILD, A34_RESPONSIVE, A34_RUTAS } from './codigo-vivo/angular-a34';
 import { A33_ACCESIBILIDAD, A33_COMPONENTES, A33_CREAR, A33_ERROR, A33_ESTILOS, A33_EVENTOS, A33_PRUEBAS, A33_QUE_ES } from './codigo-vivo/angular-a33';
@@ -14,10 +14,10 @@ import { A32_CRITERIO, A32_MONOREPO, A32_NATIVE_FEDERATION, A32_NG_G_APPLICATION
 import { A31_BYPASS, A31_CSP_NONCE, A31_INNERHTML, A31_INTERPOLACION, A31_NG0904, A31_TRUSTED_TYPES, A31_URL, A31_XSRF } from './codigo-vivo/angular-a31';
 import { A30_ANGULAR_ARIA, A30_AXE, A30_BOTON_SIN_NOMBRE, A30_FOCO_RUTA, A30_LIVE_ANNOUNCER, A30_SEMANTICO, A30_TECLADO, A30_TRAP_FOCUS } from './codigo-vivo/angular-a30';
 import { A29_HIDRATACION, A29_HYDRATE_ON, A29_LOCALSTORAGE, A29_NG_ADD, A29_RENDER_MODE, A29_SERVIR, A29_TRANSFER_CACHE, A29_TRANSFER_STATE } from './codigo-vivo/angular-a29';
-import { A28_DEFER, A28_ERROR_VIRTUAL, A28_MEDIR, A28_NG_OPTIMIZED_IMAGE, A28_TRACK, A28_VIRTUAL_SCROLL } from './codigo-vivo/angular-a28';
+import { A28_MEDIR_NAVEGADOR, A28_DEFER, A28_ERROR_VIRTUAL, A28_MEDIR, A28_NG_OPTIMIZED_IMAGE, A28_TRACK, A28_VIRTUAL_SCROLL } from './codigo-vivo/angular-a28';
 import { A27_CARPETAS, A27_CIRCULAR, A27_LOAD_CHILDREN, A27_PATHS, A27_QUE_VA, A27_REGLAS, A27_RESPONSABILIDAD } from './codigo-vivo/angular-a27';
 import { A26_ACCIONES, A26_CUANDO_NGRX, A26_EFFECTS, A26_MUTAR, A26_PROBLEMA, A26_REDUCER, A26_SERVICIO, A26_SIGNAL_STORE, A26_STORE } from './codigo-vivo/angular-a26';
-import { A25_BUDGETS, A25_BUDGET_ERROR, A25_ENVIRONMENTS, A25_GITHUB_ACTIONS, A25_INITIAL_LAZY, A25_NG_BUILD } from './codigo-vivo/angular-a25';
+import { A25_NG_UPDATE, A25_NGINX, A25_BUDGETS, A25_BUDGET_ERROR, A25_ENVIRONMENTS, A25_GITHUB_ACTIONS, A25_INITIAL_LAZY, A25_NG_BUILD } from './codigo-vivo/angular-a25';
 import { A24_CERRAR_401, A24_GUARD, A24_INTERCEPTOR, A24_JWT, A24_LOGIN, A24_SESION, A24_SIN_INTERCEPTOR } from './codigo-vivo/angular-a24';
 import { A23_E2E, A23_ESPERAR, A23_GETBYROLE, A23_PLAYWRIGHT, A23_SELECTOR_FRAGIL, A23_CYPRESS } from './codigo-vivo/angular-a23';
 import { A22_DESCRIBE, A22_FIXTURE, A22_HTTP, A22_HTTP_RESOURCE, A22_SIGNALS, A22_SIN_WHENSTABLE, A22_TESTBED, A22_TESTING_LIBRARY, A22_VITEST } from './codigo-vivo/angular-a22';
@@ -75,7 +75,6 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-instalar': { title: ANIMATION_TITLES['ng-instalar'], component: CodigoVivoComponent, inputs: { config: NG_INSTALAR } },
   'ng-output': { title: ANIMATION_TITLES['ng-output'], component: CodigoVivoComponent, inputs: { config: NG_OUTPUT } },
   'ng-build': { title: ANIMATION_TITLES['ng-build'], component: CodigoVivoComponent, inputs: { config: NG_BUILD } },
-  'ng-spa-404': { title: ANIMATION_TITLES['ng-spa-404'], component: CodigoVivoComponent, inputs: { config: NG_SPA_404 } },
   'ng-version': { title: ANIMATION_TITLES['ng-version'], component: CodigoVivoComponent, inputs: { config: NG_VERSION } },
   'ng-update': { title: ANIMATION_TITLES['ng-update'], component: CodigoVivoComponent, inputs: { config: NG_UPDATE } },
   'js-let-const': { title: ANIMATION_TITLES['js-let-const'], component: CodigoVivoComponent, inputs: { config: JS_LET_CONST } },
@@ -276,6 +275,8 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'a25-environments': { title: ANIMATION_TITLES['a25-environments'], component: CodigoVivoComponent, inputs: { config: A25_ENVIRONMENTS } },
   'a25-github-actions': { title: ANIMATION_TITLES['a25-github-actions'], component: CodigoVivoComponent, inputs: { config: A25_GITHUB_ACTIONS } },
   'a25-budget-error': { title: ANIMATION_TITLES['a25-budget-error'], component: CodigoVivoComponent, inputs: { config: A25_BUDGET_ERROR } },
+  'a25-nginx': { title: ANIMATION_TITLES['a25-nginx'], component: CodigoVivoComponent, inputs: { config: A25_NGINX } },
+  'a25-ng-update': { title: ANIMATION_TITLES['a25-ng-update'], component: CodigoVivoComponent, inputs: { config: A25_NG_UPDATE } },
   'a26-problema': { title: ANIMATION_TITLES['a26-problema'], component: CodigoVivoComponent, inputs: { config: A26_PROBLEMA } },
   'a26-servicio': { title: ANIMATION_TITLES['a26-servicio'], component: CodigoVivoComponent, inputs: { config: A26_SERVICIO } },
   'a26-acciones': { title: ANIMATION_TITLES['a26-acciones'], component: CodigoVivoComponent, inputs: { config: A26_ACCIONES } },
@@ -298,6 +299,7 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'a28-track': { title: ANIMATION_TITLES['a28-track'], component: CodigoVivoComponent, inputs: { config: A28_TRACK } },
   'a28-medir': { title: ANIMATION_TITLES['a28-medir'], component: CodigoVivoComponent, inputs: { config: A28_MEDIR } },
   'a28-error-virtual': { title: ANIMATION_TITLES['a28-error-virtual'], component: CodigoVivoComponent, inputs: { config: A28_ERROR_VIRTUAL } },
+  'a28-medir-navegador': { title: ANIMATION_TITLES['a28-medir-navegador'], component: CodigoVivoComponent, inputs: { config: A28_MEDIR_NAVEGADOR } },
   'a29-ng-add': { title: ANIMATION_TITLES['a29-ng-add'], component: CodigoVivoComponent, inputs: { config: A29_NG_ADD } },
   'a29-servir': { title: ANIMATION_TITLES['a29-servir'], component: CodigoVivoComponent, inputs: { config: A29_SERVIR } },
   'a29-hidratacion': { title: ANIMATION_TITLES['a29-hidratacion'], component: CodigoVivoComponent, inputs: { config: A29_HIDRATACION } },

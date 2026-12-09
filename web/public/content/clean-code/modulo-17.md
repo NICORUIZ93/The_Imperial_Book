@@ -482,7 +482,7 @@ class PedidoControllerTest {
 ```salida
 $ ./gradlew :adapters:test --tests '*PedidoControllerTest'
 PedidoControllerTest > postPedidosResponde201ConElIdYLaTarifa() FAILED
-        org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'pedidoController' defined in file [/home/estudiante/reparto/adapters/build/classes/java/main/co/reparto/pedidos/adapter/in/web/PedidoController.class]: Unsatisfied dependency expressed through constructor parameter 3: No qualifying bean of type 'co.reparto.pedidos.application.port.in.ConsultarPedidoUseCase' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+        org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'pedidoController' defined in file [~/reparto/adapters/build/classes/java/main/co/reparto/pedidos/adapter/in/web/PedidoController.class]: Unsatisfied dependency expressed through constructor parameter 3: No qualifying bean of type 'co.reparto.pedidos.application.port.in.ConsultarPedidoUseCase' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
             org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'co.reparto.pedidos.application.port.in.ConsultarPedidoUseCase' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
 PedidoControllerTest > unaReglaRotaRespondeConEl422() FAILED
 > Task :adapters:test FAILED

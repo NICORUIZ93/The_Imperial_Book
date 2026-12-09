@@ -1,72 +1,87 @@
-import { LiveCodeConfig, LiveFile, TERMINAL } from './codigo-vivo-model';
+import { LiveCodeConfig, LiveFile } from './codigo-vivo-model';
 
 // Capítulo 25 de Angular: despliegue y CI/CD. Probado el 8 dic 2026 con Angular CLI 22.3.0
-// (Angular 22.3.2) en una aplicación de la Panadería La Espiga con una ruta perezosa
-// (pedido): salida real de ng build (Initial y Lazy chunk files, carpeta browser), budgets
-// con el aviso y el error reales, ng g environments con su fileReplacements real, y el
-// workflow de GitHub Actions validado con el lector de YAML de Python (no se puede ejecutar
-// aquí: corre en los servidores de GitHub). Nginx no está instalado en el laboratorio: el
-// 404 al recargar se probó con un servidor sin respaldo y con uno que responde index.html.
+// (Angular 22.3.2) en la Panadería La Espiga (Inicio y una ruta perezosa Pedido): salidas
+// reales de ng build (producción y development), Initial y Lazy chunk files (con el archivo
+// que pide el navegador al tocar «Pedido», visto con Playwright), budgets con su aviso y su
+// error, ng g environments con ng serve y ng build, Nginx de verdad (imagen nginx:1.27-alpine
+// en Docker, con y sin el respaldo try_files), el workflow de GitHub Actions ejecutado de
+// verdad con act 0.2.99 en una imagen node:22-bookworm-slim (en verde y con una prueba que
+// falla), y ng update de Angular 21.2 a 22.3 en un proyecto nuevo (migración real).
 
 const f = (name: string, ...lines: string[]): LiveFile => ({ name, code: lines.join('\n') });
 const poner = (text: string, valor: number) => ({ kind: 'boton' as const, text, op: 'poner' as const, valor });
 
-const BUILD = f(TERMINAL,
-  '$ ng build',
-  'Initial chunk files | Names         |  Raw size | Estimated transfer size',
-  'chunk-VIRQREDM.js   | -             | 112.18 kB |                33.90 kB',
-  'main-AFP6QM4F.js    | main          |  95.65 kB |                24.28 kB',
-  'styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes',
-  '                    | Initial total | 207.83 kB |                58.17 kB',
+// ---------- Tema 1: ng build ----------
+const APP_TS = f('app.ts',
+  "import { Component } from '@angular/core';",
   '',
-  'Lazy chunk files    | Names         |  Raw size | Estimated transfer size',
-  'chunk-Z4ZZU2LI.js   | pedido        | 345 bytes |               345 bytes',
-  '',
-  'Application bundle generation complete. [8.641 seconds]',
-  '',
-  'Output location: /tmp/stage/lab-25/dist/mi-primera-app',
+  '@Component({',
+  "  selector: 'app-root',",
+  "  templateUrl: './app.html',",
+  '})',
+  'export class App {}',
 );
+const APP_HTML = f('app.html',
+  '<h1>Panadería La Espiga</h1>',
+  '<p>Pan de bono, almojábana y mantecada.</p>',
+);
+const PAGINA_SIMPLE = '<h1>Panadería La Espiga</h1><p>Pan de bono, almojábana y mantecada.</p>';
 
 export const A25_NG_BUILD: LiveCodeConfig = {
   title: 'ng build: la versión de producción',
   steps: [
     {
-      caption: 'ng build construye en modo producción (es el que trae por defecto): achica el código y le pone un código único a cada nombre de archivo.',
-      files: [BUILD],
-      active: TERMINAL,
-      highlight: [0, 10],
+      caption: 'Una página de dos líneas. ng build la construye en modo producción: un solo main de 192,30 kB (52,34 kB por la red).',
+      files: [APP_TS, APP_HTML],
+      active: 'app.html',
+      output: {
+        cmd: 'ng build',
+        lines: [
+          'Initial chunk files | Names         |  Raw size | Estimated transfer size',
+          'main-MT3BJZOD.js    | main          | 192.30 kB |                52.34 kB',
+          'styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes',
+          '',
+          '                    | Initial total | 192.30 kB |                52.34 kB',
+          '',
+          'Application bundle generation complete. [16.601 seconds]',
+        ],
+      },
     },
     {
-      caption: 'Todo queda en dist/mi-primera-app/browser: eso, y nada más, es lo que se sube al servidor.',
-      files: [f(TERMINAL,
-        '$ ls dist/mi-primera-app/browser',
-        'chunk-VIRQREDM.js',
-        'chunk-Z4ZZU2LI.js',
-        'favicon.ico',
-        'index.html',
-        'main-AFP6QM4F.js',
-        'styles-5INURTSO.css',
-      )],
-      active: TERMINAL,
-      highlight: [4],
+      caption: 'Lo que se sube al servidor es la carpeta dist/mi-primera-app/browser: 4 archivos. MT3BJZOD es el hash: cambia cuando cambia el código.',
+      files: [APP_TS, APP_HTML],
+      active: 'app.html',
+      output: {
+        cmd: 'ls dist/mi-primera-app/browser',
+        lines: ['favicon.ico', 'index.html', 'main-MT3BJZOD.js', 'styles-5INURTSO.css'],
+      },
     },
     {
-      caption: 'El código en el nombre (AFP6QM4F) cambia cuando cambia el archivo. Así el navegador nunca usa una copia vieja guardada.',
-      files: [f(TERMINAL,
-        '$ ls dist/mi-primera-app/browser',
-        'chunk-VIRQREDM.js',
-        'chunk-Z4ZZU2LI.js',
-        'favicon.ico',
-        'index.html',
-        'main-AFP6QM4F.js',
-        'styles-5INURTSO.css',
-      )],
-      active: TERMINAL,
-      highlight: [5],
+      caption: 'Mismo código con --configuration development: sin achicar, main.js pesa 1,36 MB y salen archivos .map. Esto no va al servidor.',
+      files: [APP_TS, APP_HTML],
+      active: 'app.html',
+      output: {
+        cmd: 'ng build --configuration development',
+        lines: [
+          'Initial chunk files | Names         | Raw size',
+          'main.js             | main          |  1.36 MB | ',
+          'styles.css          | styles        | 95 bytes | ',
+          '',
+          '                    | Initial total |  1.36 MB',
+        ],
+      },
+    },
+    {
+      caption: 'La página que sale de cualquiera de las dos es la misma; solo cambia cuánto pesa.',
+      files: [APP_TS, APP_HTML],
+      active: 'app.html',
+      preview: PAGINA_SIMPLE,
     },
   ],
 };
 
+// ---------- Tema 2: Initial y Lazy ----------
 const RUTAS_JUNTAS = f('app.routes.ts',
   "import { Routes } from '@angular/router';",
   "import { Inicio } from './inicio/inicio';",
@@ -86,56 +101,60 @@ const RUTAS_LAZY = f('app.routes.ts',
   "  { path: 'pedido', loadComponent: () => import('./pedido/pedido').then(m => m.Pedido) },",
   '];',
 );
+const NAV = '<h1>Panadería La Espiga</h1><p><a href="/">Inicio</a> | <a href="/pedido">Pedido</a></p>';
+const BUILD_LAZY = [
+  'Initial chunk files | Names         |  Raw size | Estimated transfer size',
+  'chunk-XOGDBNMN.js   | -             | 111.88 kB |                33.84 kB',
+  'main-J5AYSNE7.js    | main          |  95.50 kB |                24.19 kB',
+  'styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes',
+  '',
+  '                    | Initial total | 207.38 kB |                58.03 kB',
+  '',
+  'Lazy chunk files    | Names         |  Raw size | Estimated transfer size',
+  'chunk-UPAFTBE2.js   | pedido        | 314 bytes |               314 bytes',
+];
 
 export const A25_INITIAL_LAZY: LiveCodeConfig = {
   title: 'Initial chunk files y Lazy chunk files',
   steps: [
     {
-      caption: 'Con component, la página Pedido entra en el código inicial: todo viaja en main.',
+      caption: 'Las dos páginas con component: ng build solo muestra Initial chunk files. Todo viaja en main al abrir.',
       files: [RUTAS_JUNTAS],
       active: 'app.routes.ts',
       highlight: [2, 6],
+      output: {
+        cmd: 'ng build',
+        lines: [
+          'Initial chunk files | Names         |  Raw size | Estimated transfer size',
+          'main-2OYEJF5F.js    | main          | 206.26 kB |                56.33 kB',
+          'styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes',
+          '',
+          '                    | Initial total | 206.26 kB |                56.33 kB',
+        ],
+      },
     },
     {
-      caption: 'ng build solo muestra Initial chunk files: lo que se descarga al abrir la página. No hay nada perezoso.',
-      files: [RUTAS_JUNTAS, f(TERMINAL,
-        '$ ng build',
-        'Initial chunk files | Names         |  Raw size | Estimated transfer size',
-        'main-KFEPI5Y4.js    | main          | 206.70 kB |                56.56 kB',
-        'styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes',
-        '                    | Initial total | 206.70 kB |                56.56 kB',
-      )],
-      active: TERMINAL,
-      highlight: [4],
+      caption: 'Línea 6: Pedido pasa a loadComponent. Aparece «Lazy chunk files» con chunk-UPAFTBE2.js, de nombre pedido.',
+      files: [RUTAS_LAZY],
+      active: 'app.routes.ts',
+      highlight: [5],
+      output: { cmd: 'ng build', lines: BUILD_LAZY },
     },
     {
-      caption: 'Con loadComponent, Pedido se separa: aparece en Lazy chunk files y solo se descarga al entrar a /pedido.',
-      files: [RUTAS_LAZY, f(TERMINAL,
-        '$ ng build',
-        'Initial chunk files | Names         |  Raw size | Estimated transfer size',
-        'chunk-VIRQREDM.js   | -             | 112.18 kB |                33.90 kB',
-        'main-AFP6QM4F.js    | main          |  95.65 kB |                24.28 kB',
-        'styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes',
-        '                    | Initial total | 207.83 kB |                58.17 kB',
-        '',
-        'Lazy chunk files    | Names         |  Raw size | Estimated transfer size',
-        'chunk-Z4ZZU2LI.js   | pedido        | 345 bytes |               345 bytes',
-      )],
-      active: TERMINAL,
-      highlight: [7, 8],
-    },
-    {
-      caption: 'Ojo: Pedido es tan pequeña (345 bytes) que el inicial no bajó. Separar vale la pena con páginas grandes.',
-      files: [RUTAS_LAZY, f(TERMINAL,
-        '                    | Initial total | 207.83 kB |                58.17 kB',
-        'chunk-Z4ZZU2LI.js   | pedido        | 345 bytes |               345 bytes',
-      )],
-      active: TERMINAL,
-      highlight: [0, 1],
+      caption: 'Tu turno: abre la página y toca «Pedido». Abajo, los archivos que pidió el navegador en ese momento (vistos en la pestaña Red).',
+      files: [RUTAS_LAZY],
+      active: 'app.routes.ts',
+      highlight: [5],
+      preview: NAV
+        + '<div class="%n!==0?cv-oculto%"><p>Pan de bono, almojábana y mantecada.</p><p>Pidió: chunk-XOGDBNMN.js, main-J5AYSNE7.js</p></div>'
+        + '<div class="%n!==1?cv-oculto%"><p>Tu pedido está vacío.</p><p>Pidió: chunk-UPAFTBE2.js</p></div>%controles%',
+      urls: ['/', '/pedido'],
+      controls: [poner('Abrir la página', 0), poner('Tocar «Pedido»', 1)],
     },
   ],
 };
 
+// ---------- Tema 3 y 8: budgets ----------
 const BUDGETS = (aviso: string, error: string) => f('angular.json',
   '"production": {',
   '  "budgets": [',
@@ -153,56 +172,84 @@ const BUDGETS = (aviso: string, error: string) => f('angular.json',
   '  "outputHashing": "all"',
   '},',
 );
+const COMPLETO = 'Application bundle generation complete. [20.883 seconds]';
+const AVISO = '▲ [WARNING] bundle initial exceeded maximum budget. Budget 200.00 kB was not met by 7.38 kB with a total of 207.38 kB.';
+const ERROR_BUDGET = '✘ [ERROR] bundle initial exceeded maximum budget. Budget 205.00 kB was not met by 2.38 kB with a total of 207.38 kB.';
 
 export const A25_BUDGETS: LiveCodeConfig = {
   title: 'Budgets: un límite de peso para la aplicación',
   steps: [
     {
-      caption: 'En angular.json, la configuración production trae dos presupuestos (budgets): uno para el código inicial y otro para los estilos de cada componente.',
+      caption: 'Los budgets que trae el proyecto: el código inicial avisa en 500 kB. La tienda pesa 207,38 kB: ng build no dice nada.',
       files: [BUDGETS('500kB', '1MB')],
       active: 'angular.json',
       highlight: [3, 4, 5],
+      output: {
+        cmd: 'ng build',
+        lines: ['                    | Initial total | 207.38 kB |                58.03 kB', '', COMPLETO],
+      },
     },
     {
-      caption: 'Con 207,83 kB estamos lejos de 500 kB: ng build no dice nada.',
-      files: [BUDGETS('500kB', '1MB'), f(TERMINAL,
-        '$ ng build',
-        '                    | Initial total | 207.83 kB |                58.17 kB',
-        'Application bundle generation complete. [8.641 seconds]',
-      )],
-      active: TERMINAL,
-    },
-    {
-      caption: 'Bajamos el aviso a 200 kB para verlo. Pasarse del aviso (maximumWarning) muestra un WARNING, pero la construcción termina.',
-      files: [BUDGETS('200kB', '1MB'), f(TERMINAL,
-        '$ ng build',
-        'Application bundle generation complete. [12.913 seconds]',
-        '',
-        '▲ [WARNING] bundle initial exceeded maximum budget. Budget 200.00 kB was not met by 7.83 kB with a total of 207.83 kB.',
-        '',
-        'Output location: /tmp/stage/lab-25/dist/mi-primera-app',
-      )],
-      active: TERMINAL,
-      highlight: [3],
-    },
-    {
-      caption: 'Dice: «el código inicial se pasó del presupuesto de 200 kB por 7,83 kB». Es una alerta temprana para revisar qué entró.',
+      caption: 'Línea 5: el aviso baja a 200kB. Sale un WARNING amarillo, pero la construcción termina (complete).',
       files: [BUDGETS('200kB', '1MB')],
       active: 'angular.json',
       highlight: [4],
+      output: {
+        cmd: 'ng build',
+        lines: ['                    | Initial total | 207.38 kB |                58.03 kB', '', COMPLETO, '', AVISO],
+      },
+    },
+    {
+      caption: 'Se lee así: el límite era 200 kB, la aplicación pesa 207,38 kB y se pasó por 7,38 kB.',
+      files: [BUDGETS('200kB', '1MB')],
+      active: 'angular.json',
+      highlight: [4],
+      output: { cmd: 'ng build', lines: [AVISO] },
     },
   ],
 };
 
+export const A25_BUDGET_ERROR: LiveCodeConfig = {
+  title: 'El error: el código inicial pasó el presupuesto',
+  steps: [
+    {
+      caption: 'Línea 6: maximumError baja a 205kB. La tienda pesa 207,38 kB: la construcción falla (generation failed).',
+      files: [BUDGETS('200kB', '205kB')],
+      active: 'angular.json',
+      highlight: [5],
+      output: {
+        cmd: 'ng build',
+        lines: ['Application bundle generation failed. [20.374 seconds]', '', AVISO, '', ERROR_BUDGET],
+      },
+    },
+    {
+      caption: 'La carpeta browser queda vacía: no hay nada que subir. En GitHub Actions, ese paso saldría en rojo.',
+      files: [BUDGETS('200kB', '205kB')],
+      active: 'angular.json',
+      output: { cmd: 'ls dist/mi-primera-app/browser', lines: [] },
+    },
+    {
+      caption: 'Líneas 5 y 6: de vuelta a 500kB y 1MB. ng build termina sin avisos.',
+      files: [BUDGETS('500kB', '1MB')],
+      active: 'angular.json',
+      highlight: [4, 5],
+      output: {
+        cmd: 'ng build',
+        lines: ['                    | Initial total | 207.38 kB |                58.03 kB', '', COMPLETO],
+      },
+    },
+  ],
+};
+
+// ---------- Tema 4: entornos ----------
+const ENV_VACIO = f('environment.ts', 'export const environment = {};');
 const ENV_PROD = f('environment.ts',
   'export const environment = {',
-  '  produccion: true,',
   "  apiUrl: 'https://api.laespiga.co',",
   '};',
 );
 const ENV_DEV = f('environment.development.ts',
   'export const environment = {',
-  '  produccion: false,',
   "  apiUrl: 'http://localhost:3000',",
   '};',
 );
@@ -221,26 +268,27 @@ const INICIO = f('inicio.ts',
   '  api = environment.apiUrl;',
   '}',
 );
-const PAGINA_ENV = '<p>Pan de bono, almojábana y mantecada.</p>'
-  + '<p class="%n!==0?cv-oculto%">Servidor: http://localhost:3000</p>'
-  + '<p class="%n!==1?cv-oculto%">Servidor: https://api.laespiga.co</p>%controles%';
+const GENERAR = {
+  cmd: 'ng g environments',
+  lines: [
+    'CREATE src/environments/environment.ts (31 bytes)',
+    'CREATE src/environments/environment.development.ts (31 bytes)',
+    'UPDATE angular.json (2152 bytes)',
+  ],
+};
 
 export const A25_ENVIRONMENTS: LiveCodeConfig = {
   title: 'Entornos: ng g environments y fileReplacements',
   steps: [
     {
-      caption: 'ng g environments crea dos archivos vacíos y cambia angular.json.',
-      files: [f(TERMINAL,
-        '$ ng g environments',
-        'CREATE src/environments/environment.ts (31 bytes)',
-        'CREATE src/environments/environment.development.ts (31 bytes)',
-        'UPDATE angular.json (2152 bytes)',
-      )],
-      active: TERMINAL,
+      caption: 'ng g environments crea dos archivos con un objeto vacío y cambia angular.json.',
+      files: [ENV_VACIO],
+      active: 'environment.ts',
+      output: GENERAR,
     },
     {
-      caption: 'Lo que agregó en angular.json: en la configuración development, reemplazar environment.ts por environment.development.ts.',
-      files: [f('angular.json',
+      caption: 'El cambio en angular.json: en development, usar environment.development.ts en lugar de environment.ts.',
+      files: [ENV_VACIO, f('angular.json',
         '"development": {',
         '  "optimization": false,',
         '  "extractLicenses": false,',
@@ -255,25 +303,85 @@ export const A25_ENVIRONMENTS: LiveCodeConfig = {
       )],
       active: 'angular.json',
       highlight: [4, 5, 6, 7, 8, 9],
+      output: GENERAR,
     },
     {
-      caption: 'Llenamos los dos archivos con los mismos nombres y distinto valor: la dirección del servidor de datos.',
-      files: [ENV_PROD, ENV_DEV],
-      active: 'environment.development.ts',
-      highlight: [1, 2],
-    },
-    {
-      caption: 'El componente siempre importa environment.ts. Tu turno: mira qué dirección sale con cada comando.',
+      caption: 'Los dos archivos con el mismo nombre (apiUrl) y distinto valor. Inicio importa siempre environment.ts. Tu turno: elige el comando.',
       files: [ENV_PROD, ENV_DEV, INICIO],
       active: 'inicio.ts',
-      highlight: [1, 11],
-      preview: PAGINA_ENV,
+      highlight: [1, 7, 11],
+      preview: '<p>Pan de bono, almojábana y mantecada.</p>'
+        + '<p class="%n!==0?cv-oculto%">Servidor: http://localhost:3000</p>'
+        + '<p class="%n!==1?cv-oculto%">Servidor: https://api.laespiga.co</p>%controles%',
       controls: [poner('ng serve (development)', 0), poner('ng build (production)', 1)],
     },
   ],
 };
 
-const WF = (...extra: string[]) => f('.github/workflows/ci.yml',
+// ---------- Tema 5: Nginx ----------
+const NGINX = (respaldo: boolean) => f('nginx.conf',
+  'server {',
+  '    listen 80;',
+  '    root /usr/share/nginx/html;',
+  '    index index.html;',
+  '',
+  '    location / {',
+  respaldo ? '        try_files $uri $uri/ /index.html;' : '        try_files $uri $uri/ =404;',
+  '    }',
+  '}',
+);
+const PEDIDO = NAV + '<p>Tu pedido está vacío.</p>';
+const NO_ENCONTRADO = '<h1>404 Not Found</h1><p>nginx/1.27.5</p>';
+
+export const A25_NGINX: LiveCodeConfig = {
+  title: 'Nginx: el 404 al recargar y el respaldo a index.html',
+  steps: [
+    {
+      caption: 'Nginx sin respaldo (=404). Tu turno: abre, toca «Pedido» y recarga. Tocar funciona; recargar da 404.',
+      files: [NGINX(false)],
+      active: 'nginx.conf',
+      highlight: [6],
+      preview: '<div class="%n!==0?cv-oculto%">' + NAV + '<p>Pan de bono, almojábana y mantecada.</p></div>'
+        + '<div class="%n!==1?cv-oculto%">' + PEDIDO + '</div>'
+        + '<div class="%n!==2?cv-oculto%">' + NO_ENCONTRADO + '</div>%controles%',
+      urls: ['/', '/pedido', '/pedido'],
+      controls: [poner('Abrir la página', 0), poner('Tocar «Pedido»', 1), poner('Recargar (F5)', 2)],
+    },
+    {
+      caption: 'Lo mismo con curl: Nginx busca un archivo llamado pedido, no lo encuentra y responde 404.',
+      files: [NGINX(false)],
+      active: 'nginx.conf',
+      highlight: [6],
+      output: {
+        cmd: 'curl -i http://localhost:8080/pedido',
+        lines: ['HTTP/1.1 404 Not Found', 'Server: nginx/1.27.5', '…', '<center><h1>404 Not Found</h1></center>'],
+      },
+    },
+    {
+      caption: 'Línea 7: =404 cambia por /index.html. Ahora /pedido responde 200 con index.html.',
+      files: [NGINX(true)],
+      active: 'nginx.conf',
+      highlight: [6],
+      output: {
+        cmd: 'curl -i http://localhost:8080/pedido',
+        lines: ['HTTP/1.1 200 OK', 'Server: nginx/1.27.5', 'Content-Type: text/html', '…', '<!doctype html>'],
+      },
+    },
+    {
+      caption: 'Tu turno: recarga en /pedido. Llega index.html, Angular lee la dirección y muestra «Tu pedido está vacío».',
+      files: [NGINX(true)],
+      active: 'nginx.conf',
+      highlight: [6],
+      preview: '<div class="%n!==0?cv-oculto%">' + NAV + '<p>Pan de bono, almojábana y mantecada.</p></div>'
+        + '<div class="%n===0?cv-oculto%">' + PEDIDO + '</div>%controles%',
+      urls: ['/', '/pedido', '/pedido'],
+      controls: [poner('Abrir la página', 0), poner('Tocar «Pedido»', 1), poner('Recargar (F5)', 2)],
+    },
+  ],
+};
+
+// ---------- Tema 6: GitHub Actions ----------
+const WF = (...pasos: string[]) => f('.github/workflows/ci.yml',
   'name: CI',
   '',
   'on:',
@@ -286,7 +394,7 @@ const WF = (...extra: string[]) => f('.github/workflows/ci.yml',
   '  construir:',
   '    runs-on: ubuntu-latest',
   '    steps:',
-  ...extra,
+  ...pasos,
 );
 const PASOS_BASE = [
   '      - name: Descargar el código',
@@ -296,7 +404,6 @@ const PASOS_BASE = [
   '        uses: actions/setup-node@v4',
   '        with:',
   '          node-version: 22',
-  '          cache: npm',
 ];
 const PASOS_NPM = [
   '',
@@ -309,73 +416,136 @@ const PASOS_NPM = [
   '      - name: Construir',
   '        run: npm run build',
 ];
+const ACT = 'act push -P ubuntu-latest=mirror.gcr.io/library/node:22-bookworm-slim';
 
 export const A25_GITHUB_ACTIONS: LiveCodeConfig = {
   title: 'Un pipeline de GitHub Actions: instalar, probar y construir',
   steps: [
     {
-      caption: 'El workflow es un archivo YAML en .github/workflows/. on dice cuándo corre: en cada push y en cada pull request a main.',
-      files: [WF()],
-      active: '.github/workflows/ci.yml',
-      highlight: [0, 2, 3, 4, 5, 6],
-    },
-    {
-      caption: 'Un job es una máquina nueva y vacía de GitHub. Primero descarga tu código e instala Node 22.',
+      caption: 'Un workflow con dos pasos: descargar el código e instalar Node 22. Con act corre en tu computador igual que en GitHub.',
       files: [WF(...PASOS_BASE)],
       active: '.github/workflows/ci.yml',
+      highlight: [12, 13, 15, 16, 17, 18],
+      output: {
+        cmd: ACT,
+        lines: [
+          '[CI/construir] ⭐ Run Main Descargar el código',
+          '[CI/construir]   ✅  Success - Main Descargar el código',
+          '[CI/construir] ⭐ Run Main Instalar Node.js 22',
+          '[CI/construir]   |   node: v22.23.5',
+          '[CI/construir]   ✅  Success - Main Instalar Node.js 22',
+          '[CI/construir] 🏁  Job succeeded',
+        ],
+      },
     },
     {
-      caption: 'Después, los mismos comandos que corres tú: instalar, probar y construir. Si uno falla, los siguientes no corren.',
+      caption: 'Se agregan tres pasos con los mismos comandos que corres tú: instalar, probar y construir. Todo en verde.',
       files: [WF(...PASOS_BASE, ...PASOS_NPM)],
       active: '.github/workflows/ci.yml',
+      output: {
+        cmd: ACT,
+        lines: [
+          '[CI/construir]   ✅  Success - Main Instalar dependencias',
+          '[CI/construir]   |  Test Files  1 passed (1)',
+          '[CI/construir]   |       Tests  1 passed (1)',
+          '[CI/construir]   ✅  Success - Main Probar',
+          '[CI/construir]   | Application bundle generation complete.',
+          '[CI/construir]   ✅  Success - Main Construir',
+          '[CI/construir] 🏁  Job succeeded',
+        ],
+      },
     },
     {
-      caption: 'Antes de subirlo, revisa que el YAML esté bien escrito. Un espacio de menos rompe el archivo: Python lo detecta así.',
-      files: [f(TERMINAL,
-        "$ python3 -c \"import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))\"",
-        'yaml.parser.ParserError: while parsing a block mapping',
-        '  in ".github/workflows/ci.yml", line 11, column 5',
-        "expected <block end>, but found '<block sequence start>'",
-        '  in ".github/workflows/ci.yml", line 25, column 6',
-      )],
-      active: TERMINAL,
-      highlight: [1, 4],
+      caption: 'Alguien cambió el título a «Panadería» y la prueba falla: Probar sale en rojo y Construir ya no corre.',
+      files: [WF(...PASOS_BASE, ...PASOS_NPM), f('app.html', '<h1>Panadería</h1>')],
+      active: 'app.html',
+      output: {
+        cmd: ACT,
+        lines: [
+          "[CI/construir]   | AssertionError: expected 'Panadería' to contain 'Panadería La Espiga'",
+          '[CI/construir]   |  Test Files  1 failed (1)',
+          '[CI/construir]   ❌  Failure - Main Probar',
+          '[CI/construir] 🏁  Job failed',
+        ],
+      },
     },
   ],
 };
 
-export const A25_BUDGET_ERROR: LiveCodeConfig = {
-  title: 'El error: el código inicial pasó el presupuesto',
+// ---------- Tema 7: ng update ----------
+const APP_21 = f('app.ts',
+  "import { Component, signal } from '@angular/core';",
+  '',
+  '@Component({',
+  "  selector: 'app-root',",
+  "  templateUrl: './app.html',",
+  '})',
+  'export class App {',
+  '  cantidad = signal(0);',
+  '}',
+);
+const APP_22 = f('app.ts',
+  "import { Component, signal, ChangeDetectionStrategy } from '@angular/core';",
+  '',
+  '@Component({',
+  "  selector: 'app-root',",
+  '  changeDetection: ChangeDetectionStrategy.Eager,',
+  "  templateUrl: './app.html',",
+  '})',
+  'export class App {',
+  '  cantidad = signal(0);',
+  '}',
+);
+const PANES = '<h1>Panadería La Espiga</h1><p>Panes en el carrito: 0</p>';
+
+export const A25_NG_UPDATE: LiveCodeConfig = {
+  title: 'ng update: de Angular 21 a Angular 22',
   steps: [
     {
-      caption: 'Ahora el límite de error (maximumError) es 205 kB y la aplicación pesa 207,83 kB.',
-      files: [BUDGETS('200kB', '205kB')],
-      active: 'angular.json',
-      highlight: [5],
+      caption: 'Una tienda en Angular 21. ng update, sin nada más, solo revisa: dice qué se puede actualizar y con qué comando.',
+      files: [APP_21],
+      active: 'app.ts',
+      output: {
+        cmd: 'ng update',
+        lines: [
+          'We analyzed your package.json, there are some packages to update:',
+          '  Name                       Version                  Command to update',
+          '  @angular/cli               21.2.32 -> 22.3.0        ng update @angular/cli',
+          '  @angular/core              21.2.27 -> 22.3.2        ng update @angular/core',
+        ],
+      },
     },
     {
-      caption: 'Pasarse de maximumError es un ERROR: la construcción falla (generation failed) y el comando termina con código 1.',
-      files: [BUDGETS('200kB', '205kB'), f(TERMINAL,
-        '$ ng build',
-        'Application bundle generation failed. [6.375 seconds]',
-        '',
-        '▲ [WARNING] bundle initial exceeded maximum budget. Budget 200.00 kB was not met by 7.83 kB with a total of 207.83 kB.',
-        '',
-        '✘ [ERROR] bundle initial exceeded maximum budget. Budget 205.00 kB was not met by 2.83 kB with a total of 207.83 kB.',
-      )],
-      active: TERMINAL,
-      highlight: [1, 5],
+      caption: 'Con un cambio sin guardar en git, ng update se niega a empezar.',
+      files: [APP_21],
+      active: 'app.ts',
+      output: {
+        cmd: 'ng update @angular/core @angular/cli',
+        lines: ['Error: Repository is not clean. Please commit or stash any changes before updating.'],
+      },
     },
     {
-      caption: 'La carpeta browser queda vacía: no hay nada que subir. En GitHub Actions, el paso «Construir» sale en rojo.',
-      files: [f(TERMINAL, '$ ls dist/mi-primera-app/browser', '$')],
-      active: TERMINAL,
+      caption: 'Con todo guardado (git commit), actualiza las versiones, instala y corre las migraciones. Una cambió app.ts.',
+      files: [APP_21],
+      active: 'app.ts',
+      output: {
+        cmd: 'ng update @angular/core @angular/cli',
+        lines: [
+          'Updating package.json with dependency @angular/core to version 22.3.2...',
+          'Updating package.json with dependency @angular/cli to version 22.3.0...',
+          '✔ Installing packages',
+          '❯ Adds `ChangeDetectionStrategy.Eager` to all components.',
+          'UPDATE src/app/app.ts (241 bytes)',
+          '  Migration completed (1 file modified).',
+        ],
+      },
     },
     {
-      caption: 'Se arregla quitando peso (rutas con loadComponent, @defer) o, si el crecimiento es justo, subiendo el límite a propósito.',
-      files: [BUDGETS('500kB', '1MB')],
-      active: 'angular.json',
-      highlight: [4, 5],
+      caption: 'Líneas 1 y 5: la migración agregó changeDetection: ChangeDetectionStrategy.Eager. La página se ve igual.',
+      files: [APP_22],
+      active: 'app.ts',
+      highlight: [0, 4],
+      preview: PANES,
     },
   ],
 };

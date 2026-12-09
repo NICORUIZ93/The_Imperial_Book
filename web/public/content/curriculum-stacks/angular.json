@@ -2664,12 +2664,12 @@
      "courseSources": []
     },
     {
-     "title": "Angular DevTools",
+     "title": "Medir en el navegador con Playwright",
      "status": "actual",
      "current": {
       "module": "28",
       "order": 5,
-      "fragment": "tema-5-angular-devtools"
+      "fragment": "tema-5-medir-en-el-navegador-con-playwright"
      },
      "sources": [],
      "courseSources": []

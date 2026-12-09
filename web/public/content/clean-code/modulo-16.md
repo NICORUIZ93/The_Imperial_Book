@@ -393,10 +393,10 @@ El mismo cambio del tema 1, ahora en `domain/src/main/java/co/reparto/pedidos/do
 ```salida
 $ ./gradlew build
 > Task :domain:compileJava FAILED
-/home/estudiante/reparto/domain/src/main/java/co/reparto/pedidos/domain/Pedido.java:4: error: package org.springframework.util does not exist
+~/reparto/domain/src/main/java/co/reparto/pedidos/domain/Pedido.java:4: error: package org.springframework.util does not exist
 import org.springframework.util.StringUtils;
                                ^
-/home/estudiante/reparto/domain/src/main/java/co/reparto/pedidos/domain/Pedido.java:32: error: cannot find symbol
+~/reparto/domain/src/main/java/co/reparto/pedidos/domain/Pedido.java:32: error: cannot find symbol
         if (!StringUtils.hasText(cliente)) {
              ^
   symbol:   variable StringUtils
@@ -479,10 +479,10 @@ public class PedidoService implements CrearPedidoUseCase, AsignarConductorUseCas
 ```salida
 $ ./gradlew build
 > Task :application:compileJava FAILED
-/home/estudiante/reparto/application/src/main/java/co/reparto/pedidos/application/service/PedidoService.java:3: error: package co.reparto.pedidos.adapter.out.notificacion does not exist
+~/reparto/application/src/main/java/co/reparto/pedidos/application/service/PedidoService.java:3: error: package co.reparto.pedidos.adapter.out.notificacion does not exist
 import co.reparto.pedidos.adapter.out.notificacion.NotificadorEnConsola;
                                                   ^
-/home/estudiante/reparto/application/src/main/java/co/reparto/pedidos/application/service/PedidoService.java:23: error: cannot find symbol
+~/reparto/application/src/main/java/co/reparto/pedidos/application/service/PedidoService.java:23: error: cannot find symbol
     private final Notificador notificador = new NotificadorEnConsola();
                                                 ^
   symbol:   class NotificadorEnConsola
@@ -719,10 +719,10 @@ dependencies {
 ```salida
 $ ./gradlew build
 > Task :application:compileJava FAILED
-/home/estudiante/reparto/application/src/main/java/co/reparto/pedidos/application/port/out/Notificador.java:3: error: package co.reparto.pedidos.domain does not exist
+~/reparto/application/src/main/java/co/reparto/pedidos/application/port/out/Notificador.java:3: error: package co.reparto.pedidos.domain does not exist
 import co.reparto.pedidos.domain.Pedido;
                                 ^
-/home/estudiante/reparto/application/src/main/java/co/reparto/pedidos/application/port/out/Notificador.java:8: error: cannot find symbol
+~/reparto/application/src/main/java/co/reparto/pedidos/application/port/out/Notificador.java:8: error: cannot find symbol
     void avisar(Pedido pedido, String mensaje);
                 ^
   symbol:   class Pedido

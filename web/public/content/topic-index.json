@@ -1028,8 +1028,8 @@
         "fragment": "tema-4-track-en-for"
       },
       {
-        "title": "Angular DevTools",
-        "fragment": "tema-5-angular-devtools"
+        "title": "Medir en el navegador con Playwright",
+        "fragment": "tema-5-medir-en-el-navegador-con-playwright"
       },
       {
         "title": "Medir con ng build",
