@@ -6194,86 +6194,166 @@
   "spring-microservices": {
     "0": [
       {
-        "title": "Cuándo elegir microservicios frente a un monolito modular",
-        "fragment": "tema-1-cuando-elegir-microservicios-frente-a-un-monolito-modular"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Tu primer microservicio vivo: catalogo-service en puerto 8081",
-        "fragment": "tema-2-tu-primer-microservicio-vivo-catalogo-service-en-puerto-8081"
+        "title": "Monolito y microservicios",
+        "fragment": "tema-2-monolito-y-microservicios"
       },
       {
-        "title": "Fronteras limpias de dominio: DTOs de borde y mapa de contexto",
-        "fragment": "tema-3-fronteras-limpias-de-dominio-dtos-de-borde-y-mapa-de-contexto"
+        "title": "Bounded Context (contexto delimitado)",
+        "fragment": "tema-3-bounded-context-contexto-delimitado"
+      },
+      {
+        "title": "Partir reparto-api: el mapa de servicios",
+        "fragment": "tema-4-partir-reparto-api-el-mapa-de-servicios"
+      },
+      {
+        "title": "El primer servicio: pedidos-service",
+        "fragment": "tema-5-el-primer-servicio-pedidos-service"
+      },
+      {
+        "title": "El segundo servicio: conductores-service y el proyecto multiproyecto",
+        "fragment": "tema-6-el-segundo-servicio-conductores-service-y-el-proyecto-multiproyecto"
+      },
+      {
+        "title": "El error más común: dos servicios en el mismo puerto",
+        "fragment": "tema-7-el-error-mas-comun-dos-servicios-en-el-mismo-puerto"
       }
     ],
     "1": [
       {
-        "title": "Crear pedidos-service (:8082) con esquema PostgreSQL exclusivo y Flyway",
-        "fragment": "tema-1-crear-pedidos-service-8082-con-esquema-postgresql-exclusivo-y-flyway"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Validación estricta en frontera e idempotencia HTTP con Idempotency-Key",
-        "fragment": "tema-2-validacion-estricta-en-frontera-e-idempotencia-http-con-idempotency-key"
+        "title": "El patrón Database per Service",
+        "fragment": "tema-2-el-patron-database-per-service"
       },
       {
-        "title": "Errores uniformes entre microservicios con ProblemDetail RFC 9457",
-        "fragment": "tema-3-errores-uniformes-entre-microservicios-con-problemdetail-rfc-9457"
+        "title": "PostgreSQL por servicio con Docker Compose",
+        "fragment": "tema-3-postgresql-por-servicio-con-docker-compose"
+      },
+      {
+        "title": "Flyway en cada servicio",
+        "fragment": "tema-4-flyway-en-cada-servicio"
+      },
+      {
+        "title": "Referencias entre servicios por id",
+        "fragment": "tema-5-referencias-entre-servicios-por-id"
+      },
+      {
+        "title": "El error más común: un servicio lee la tabla de otro",
+        "fragment": "tema-6-el-error-mas-comun-un-servicio-lee-la-tabla-de-otro"
       }
     ],
     "2": [
       {
-        "title": "Por qué los entornos E2E compartidos fallan y cómo diseñar la pirámide distribuida",
-        "fragment": "tema-1-por-que-los-entornos-e2e-compartidos-fallan-y-como-disenar-la-piramide-distribuida"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Testcontainers contra PostgreSQL y Kafka reales en CI",
-        "fragment": "tema-2-testcontainers-contra-postgresql-y-kafka-reales-en-ci"
+        "title": "RestClient entre servicios",
+        "fragment": "tema-2-restclient-entre-servicios"
       },
       {
-        "title": "Consumer-Driven Contract Testing con Pact / Spring Cloud Contract",
-        "fragment": "tema-3-consumer-driven-contract-testing-con-pact-spring-cloud-contract"
+        "title": "HTTP Interface (@HttpExchange)",
+        "fragment": "tema-3-http-interface-httpexchange"
+      },
+      {
+        "title": "Timeouts de conexión y de lectura",
+        "fragment": "tema-4-timeouts-de-conexion-y-de-lectura"
+      },
+      {
+        "title": "Propagar errores (ProblemDetail)",
+        "fragment": "tema-5-propagar-errores-problemdetail"
+      },
+      {
+        "title": "El error más común: Connection refused con el otro servicio apagado",
+        "fragment": "tema-6-el-error-mas-comun-connection-refused-con-el-otro-servicio-apagado"
       }
     ],
     "3": [
       {
-        "title": "Caché distribuida con Redis en catalogo-service (@Cacheable + JSON + TTL)",
-        "fragment": "tema-1-cache-distribuida-con-redis-en-catalogo-service-cacheable-json-ttl"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Patrones de caché: Cache-Aside, Write-Through y degradación limpia",
-        "fragment": "tema-2-patrones-de-cache-cache-aside-write-through-y-degradacion-limpia"
+        "title": "Eventos de dominio",
+        "fragment": "tema-2-eventos-de-dominio"
       },
       {
-        "title": "Locks distribuidos con SET NX PX y límites de consistencia (Fencing Tokens)",
-        "fragment": "tema-3-locks-distribuidos-con-set-nx-px-y-limites-de-consistencia-fencing-tokens"
+        "title": "Publicar con Kafka desde pedidos-service",
+        "fragment": "tema-3-publicar-con-kafka-desde-pedidos-service"
+      },
+      {
+        "title": "Consumir en notificaciones-service",
+        "fragment": "tema-4-consumir-en-notificaciones-service"
+      },
+      {
+        "title": "El contrato del evento (JSON versionado)",
+        "fragment": "tema-5-el-contrato-del-evento-json-versionado"
+      },
+      {
+        "title": "El error más común: el consumidor no conoce el tipo del mensaje",
+        "fragment": "tema-6-el-error-mas-comun-el-consumidor-no-conoce-el-tipo-del-mensaje"
       }
     ],
     "4": [
       {
-        "title": "Comunicación síncrona pedidos -> catalogo con RestClient y timeouts estrictos",
-        "fragment": "tema-1-comunicacion-sincrona-pedidos-catalogo-con-restclient-y-timeouts-estrictos"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "gRPC y Protocol Buffers para comunicación interna de alta velocidad",
-        "fragment": "tema-2-grpc-y-protocol-buffers-para-comunicacion-interna-de-alta-velocidad"
+        "title": "Service Discovery (Eureka Server y cliente)",
+        "fragment": "tema-2-service-discovery-eureka-server-y-cliente"
       },
       {
-        "title": "Desacoplar flujos de negocio con eventos asíncronos (pedidos -> pagos)",
-        "fragment": "tema-3-desacoplar-flujos-de-negocio-con-eventos-asincronos-pedidos-pagos"
+        "title": "Balanceo con @LoadBalanced",
+        "fragment": "tema-3-balanceo-con-loadbalanced"
+      },
+      {
+        "title": "Spring Cloud Config Server",
+        "fragment": "tema-4-spring-cloud-config-server"
+      },
+      {
+        "title": "Perfiles por entorno",
+        "fragment": "tema-5-perfiles-por-entorno"
+      },
+      {
+        "title": "El error más común: el servicio no aparece registrado",
+        "fragment": "tema-6-el-error-mas-comun-el-servicio-no-aparece-registrado"
       }
     ],
     "5": [
       {
-        "title": "Service Discovery: por qué nunca hardcodear IPs (Eureka vs Kubernetes DNS)",
-        "fragment": "tema-1-service-discovery-por-que-nunca-hardcodear-ips-eureka-vs-kubernetes-dns"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Configuración centralizada con Spring Cloud Config Server y Git",
-        "fragment": "tema-2-configuracion-centralizada-con-spring-cloud-config-server-y-git"
+        "title": "Spring Cloud Gateway",
+        "fragment": "tema-2-spring-cloud-gateway"
       },
       {
-        "title": "Refresco controlado de configuración (@RefreshScope vs reinicio inmutable)",
-        "fragment": "tema-3-refresco-controlado-de-configuracion-refreshscope-vs-reinicio-inmutable"
+        "title": "Rutas y predicados",
+        "fragment": "tema-3-rutas-y-predicados"
+      },
+      {
+        "title": "Filtros",
+        "fragment": "tema-4-filtros"
+      },
+      {
+        "title": "Rate limiting con Redis (429)",
+        "fragment": "tema-5-rate-limiting-con-redis-429"
+      },
+      {
+        "title": "El patrón BFF (Backend for Frontend)",
+        "fragment": "tema-6-el-patron-bff-backend-for-frontend"
+      },
+      {
+        "title": "El error más común: la ruta no coincide (404 del gateway)",
+        "fragment": "tema-7-el-error-mas-comun-la-ruta-no-coincide-404-del-gateway"
       }
     ],
     "6": [

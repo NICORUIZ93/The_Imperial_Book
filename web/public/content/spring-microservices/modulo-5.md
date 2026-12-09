@@ -1,257 +1,808 @@
-# Módulo 5: Service Discovery y configuración centralizada
+# Módulo 5: API Gateway
+
+**Objetivo:** poner una sola puerta de entrada delante de los servicios con Spring Cloud Gateway: definir rutas con predicados, transformar peticiones y respuestas con filtros, limitar el ritmo de llamadas con Redis (429), armar una respuesta a la medida de la app móvil con el patrón BFF y reconocer el 404 del gateway cuando una ruta no coincide.
+
+**Para practicar:** el proyecto `reparto-ms` del capítulo 4, con `docker compose up -d`, `config-server`, `eureka-server`, `conductores-service` y `pedidos-service` arriba. El `gateway` es un proceso más: después de cada cambio, `./gradlew :gateway:bootJar` y `java -jar gateway/build/libs/gateway-0.0.1-SNAPSHOT.jar` desde la raíz.
 
 ## Aprende construyendo
 
-### Tema 1: Service Discovery: por qué nunca hardcodear IPs (Eureka vs Kubernetes DNS) · Intermedio · 45 min
+### Tema 1: Dónde estamos · Básico · 10 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- entender por qué las IPs de contenedores cambian en cada reinicio o autoescalado
-- comparar descubrimiento en el cliente (Spring Cloud Eureka) frente a descubrimiento en la plataforma (Kubernetes Service DNS)
-- llamar a servicios por nombre lógico (`http://catalogo-service`) sin cambiar código entre entornos
-
-**Problema real:** Un equipo escribe `http://10.0.1.24:8081` en `application.yml`; a la semana el contenedor se recrea con IP `10.0.1.89` y `pedidos-service` queda incomunicado.
-
-**Modelo mental:** Service Discovery es la guía telefónica viva: `pedidos-service` marca el nombre lógico `catalogo-service` y el directorio (Eureka o CoreDNS de Kubernetes) lo conecta automáticamente a una réplica sana.
-
-#### Cómo funciona
+Hoy, quien usa Reparto tiene que saber que los pedidos están en el puerto 8081 y los conductores en el 8082. Si mañana se parte un servicio en dos, todos los clientes se rompen. Un **API Gateway** es la recepción del edificio: una sola dirección pública (el puerto 8080) que recibe cada petición y la lleva al servicio que corresponde.
 
 ```mermaid
 flowchart LR
-  Ped["pedidos-service"] -->|"http://catalogo-service"| Disc{"Discovery (K8s DNS o Eureka)"}
-  Disc --> I1["catalogo #1 (10.0.1.12:8081)"]
-  Disc --> I2["catalogo #2 (10.0.1.19:8081)"]
+    cli["Cliente<br/>(curl, app móvil)"] --> gw["gateway :8080<br/>(nuevo)"]
+    gw -->|"/api/pedidos/**"| ped["pedidos-service :8081"]
+    gw -->|"/api/conductores/**"| con["conductores-service :8082"]
+    gw -.->|"límite de llamadas"| red[("redis :6379<br/>(nuevo)")]
+    gw -.->|"busca por nombre"| eu["eureka-server :8761"]
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class gw,red nuevo
 ```
 
-1. **Usar nombre lógico en configuración:** `aurora.catalogo.base-url: http://catalogo-service:8081` funciona nativamente en Docker Compose y Kubernetes.
-2. **Conocer cuándo usar Eureka:** Útil en entornos sin Kubernetes (VMs/EC2 clásicas); si ya despliegas en Kubernetes, el DNS nativo de `Service` evita operar otro servidor extra.
-3. **Combinar con `/actuator/health/readiness`:** Solo las réplicas con `readiness=UP` reciben tráfico del balanceador.
+#### Ejemplos
 
-#### Conceptos clave
-- **Service Discovery:** Mecanismo automático que registra direcciones de instancias vivas y permite a otros servicios localizarlas por nombre lógico.
-- **Client-side vs Server-side Discovery:** En Eureka el cliente consulta el registro y balancea (`LoadBalancer`); en Kubernetes el `Service`/DNS balancea de forma transparente al código.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-Asegúrate de estar dentro de `~/labs/spring-microservices/aurora-spring-ms` y En `~/labs/spring-microservices/aurora-spring-ms`, declara `compose.yaml` resolviendo `catalogo-service` por nombre DNS lógico sin IPs fijas:
-
-```yaml
-services:
-  catalogo-service:
-    image: aurora-catalogo:1.0
-    ports: ["8081:8081"]
-  pedidos-service:
-    image: aurora-pedidos:1.0
-    ports: ["8082:8082"]
-    environment:
-      AURORA_CATALOGO_BASE_URL: http://catalogo-service:8081
-    depends_on:
-      - catalogo-service
+```animacion
+ms05-donde-estamos
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Más ejemplos, de a un escalón:
 
-```bash
-docker compose config
+**Ejemplo 1 · El punto de partida: cada servicio en su puerto**
+
+Con todo lo del capítulo 4 arriba:
+
+```salida
+$ curl -s localhost:8761/eureka/apps | grep -E '<instanceId>|<status>'
+      <instanceId>192.0.2.2:conductores-service:8082</instanceId>
+      <status>UP</status>
+      <instanceId>192.0.2.2:pedidos-service:8081</instanceId>
+      <status>UP</status>
+
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
 ```
 
-`pedidos-service` apunta a `http://catalogo-service:8081` por nombre lógico — idéntico en Docker Compose y en un clúster Kubernetes — sin tocar una sola línea Java.
+El cliente tiene que conocer el puerto de cada servicio. Al final del capítulo solo conocerá el 8080.
 
-**Salida esperada:**
-```text
-Configuración compose.yaml válida con resolución DNS interna
+#### Comprueba que funciona
+
+1. Ejecuta `curl -s localhost:8761/eureka/apps | grep -E '<instanceId>|<status>'`. Debes ver: `conductores-service:8082` y `pedidos-service:8081`, los dos con `<status>UP</status>`.
+2. Ejecuta `curl -s -X PUT localhost:8081/pedidos/1/conductor/1`. Debes ver: `"estado":"ASIGNADO","conductorId":1`.
+
+**Si no ves eso:** si falta un servicio en el directorio, no está corriendo o su `defaultZone` está mal (capítulo 4, tema 6). Si el `PUT` responde 500 con `No instances available`, espera 30 segundos a que pedidos refresque el directorio.
+
+### Tema 2: Spring Cloud Gateway · Intermedio · 25 min
+
+#### Explicación
+
+**Qué es:** **Spring Cloud Gateway** es una aplicación Spring Boot que no tiene lógica de negocio: recibe peticiones HTTP y las reenvía a otro servicio según una tabla de **rutas**. La versión usada aquí (`spring-cloud-starter-gateway-server-webflux`) corre sobre Netty y es reactiva.
+
+**Para qué sirve:** los clientes hablan con una sola dirección, `localhost:8080`. Detrás puedes mover, partir o duplicar servicios sin avisarle a nadie. Y lo que todos necesitan (límites, cabeceras, registro de peticiones) se hace una vez, en la puerta.
+
+**Cómo se hace:** generas `gateway` con start.spring.io (Reactive Gateway, Eureka Discovery Client y Actuator), lo agregas al `include` y escribes en su `application.yml` una ruta: un `id`, un `uri` de destino y un predicado `Path`.
+
+#### Ejemplos
+
+```animacion
+ms05-gateway
 ```
 
-> **Trampa común:** Instalar Eureka dentro de Kubernetes sin necesidad real: duplicas el registro que Kubernetes `Service` + CoreDNS ya mantienen nativamente con menos latencia y operación.
+Más ejemplos, de a un escalón:
 
-**Si algo falla:**
-- **`UnknownHostException: catalogo-service` al correr fuera de Docker:** En local fuera de contenedor usa el valor por defecto `http://localhost:8081`.
+**Ejemplo 1 · El proyecto**
 
-#### Ejercicio verificable 1
-Si tu sistema ya corre en Kubernetes, ¿por qué normalmente no hace falta desplegar un servidor Eureka adicional?
+Desde la raíz de `reparto-ms`:
 
-**Respuesta esperada:** Porque Kubernetes ya provee Service Discovery y balanceo de carga nativo mediante objetos Service y CoreDNS
+```salida
+$ curl -s https://start.spring.io/starter.zip -d type=gradle-project-kotlin -d language=java -d bootVersion=4.2.0 -d javaVersion=25 -d groupId=co.reparto -d artifactId=gateway -d name=gateway -d packageName=co.reparto.gateway -d baseDir=gateway -d dependencies=cloud-gateway-reactive,cloud-eureka,actuator -o gateway.zip && unzip -q gateway.zip && rm gateway.zip
 
-</details>
-
-### Tema 2: Configuración centralizada con Spring Cloud Config Server y Git · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- separar la configuración compartida de 10 servicios en un repositorio Git auditado servido por Config Server
-- consumir propiedades al arrancar mediante `spring.config.import: optional:configserver:...`
-- diferenciar configuración no sensible (timeouts, URLs en Git) de secretos (Vault / Secrets Manager)
-
-**Problema real:** Un incidente requiere subir un timeout de `2s` a `4s` en `pedidos-service`; sin configuración externalizada tienes que esperar un build y despliegue completo.
-
-**Modelo mental:** Spring Cloud Config Server es un tablero central respaldado por Git: cada servicio al arrancar pide sus valores (`pedidos-service-prod.yml`), dejando historial completo de quién cambió qué y cuándo.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Git["Repo Git aurora-config (pedidos-prod.yml)"] --> Cfg["Spring Cloud Config Server :8888"]
-  Cfg -->|"spring.config.import"| Ped["pedidos-service"]
-  Cfg -->|"spring.config.import"| Cat["catalogo-service"]
+$ rm -r gateway/gradlew gateway/gradlew.bat gateway/gradle gateway/settings.gradle.kts gateway/HELP.md gateway/src/main/resources/application.properties
 ```
 
-1. **Configurar `spring.config.import` en cada servicio:** `spring.config.import: "optional:configserver:http://config-server:8888"` (forma moderna de Spring Boot 3, sin `bootstrap.yml`).
-2. **Separar secretos de Git:** Nunca guardes contraseñas en texto plano en el repo de Config Server; usa Vault o K8s Secrets.
-3. **Preferir configuración inmutable en K8s si aplica:** En Kubernetes, `ConfigMap` + rolling restart ofrece trazabilidad exacta por despliegue.
+Agrega `"gateway"` al `include` de `settings.gradle.kts` y quita las versiones de los plugins en `gateway/build.gradle.kts`. La clase `GatewayApplication` generada no se toca.
 
-#### Conceptos clave
-- **Spring Cloud Config Server:** Servicio central que entrega propiedades externas desde Git o Vault por aplicación y perfil.
-- **`spring.config.import`:** Propiedad de Spring Boot 2.4+/3+ que importa fuentes de configuración externas sin requerir `bootstrap.yml`.
+**Ejemplo 2 · La primera ruta**
 
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p pedidos-service/src/main/resources
-```
-
-**Paso 2 — Escribe `pedidos-service/src/main/resources/application-cloud.yml`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+`gateway/src/main/resources/application.yml`
 
 ```yaml
 spring:
   application:
-    name: pedidos-service
-  config:
-    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
+    name: gateway
   cloud:
-    config:
-      fail-fast: true
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: pedidos
+              uri: http://localhost:8081
+              predicates:
+                - Path=/pedidos/**
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Las propiedades viven bajo `spring.cloud.gateway.server.webflux`. Empaqueta y arranca:
 
-```bash
-cat pedidos-service/src/main/resources/application-cloud.yml
+```salida
+$ java -jar gateway/build/libs/gateway-0.0.1-SNAPSHOT.jar
+2026-12-09T03:26:40.929-05:00  INFO 14167 --- [gateway] [           main] o.s.boot.reactor.netty.NettyWebServer    : Netty started on port 8080 (http)
+2026-12-09T03:26:41.075-05:00  INFO 14167 --- [gateway] [           main] co.reparto.gateway.GatewayApplication    : Started GatewayApplication in 12.469 seconds (process running for 13.551)
+
+$ curl -s localhost:8080/pedidos/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+
+$ curl -s localhost:8081/pedidos/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+
+$ curl -s localhost:8080/conductores
+{"timestamp":"2026-12-09T08:26:44.748Z","path":"/conductores","status":404,"error":"Not Found","requestId":"1bdd6ea4-2"}
 ```
 
-`fail-fast: true` en producción garantiza que el servicio no arranque con valores por defecto erróneos si el servidor de configuración no está alcanzable.
+El puerto 8080 responde lo mismo que el 8081: el gateway reenvió la petición. `/conductores` da 404 porque todavía no tiene ruta; ese JSON con `requestId` es del gateway, no de un servicio.
 
-**Salida esperada:**
-```text
-Configuración spring.config.import válida para Spring Boot 3
+#### Comprueba que funciona
+
+1. Arranca el gateway. Debes ver: `Netty started on port 8080 (http)`.
+2. Ejecuta `curl -s localhost:8080/pedidos/1`. Debes ver: el mismo JSON que en `curl -s localhost:8081/pedidos/1`.
+3. Ejecuta `curl -s localhost:8080/conductores`. Debes ver: `"status":404,"error":"Not Found"` con un campo `requestId`.
+
+**Si no ves eso:** si el arranque dice `Port 8080 was already in use`, otro programa usa el 8080 (quizá el `reparto-api` del curso anterior): detenlo. Si falla con `Reason: must not be empty` en `predicates`, la ruta quedó sin su lista `predicates` o con otra sangría.
+
+### Tema 3: Rutas y predicados · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** una **ruta** (route) es una regla: «si la petición cumple estas condiciones, mándala a este destino». Cada condición es un **predicado** (predicate): `Path` mira la dirección, `Method` el verbo HTTP, y hay otros para cabeceras, parámetros u horarios. Una ruta se usa solo si se cumplen todos sus predicados.
+
+**Para qué sirve:** decides qué se ve desde afuera. En Reparto, cualquiera puede consultar conductores, pero crearlos es un asunto interno: con `Method=GET` el gateway no deja pasar el `POST`.
+
+**Cómo se hace:** cambias el `uri` fijo por `lb://pedidos-service` (el gateway busca el servicio en Eureka y balancea, como en el capítulo 4) y agregas la ruta `conductores-lectura` con dos predicados.
+
+#### Ejemplos
+
+```animacion
+ms05-rutas
 ```
 
-> **Trampa común:** Hacer que Config Server sea un punto único de fallo sin réplicas ni caché local: si cae justo durante un autoescalado, ningún pod nuevo podrá arrancar.
+Más ejemplos, de a un escalón:
 
-**Si algo falla:**
-- **Config Server no encuentra el archivo del servicio:** El nombre del archivo en Git debe coincidir exactamente con `spring.application.name` (`pedidos-service.yml` o `pedidos-service-prod.yml`).
+**Ejemplo 1 · Destinos por nombre y una ruta de solo lectura**
 
-#### Ejercicio verificable 2
-¿Qué propiedad de Spring Boot 3 reemplaza al antiguo `bootstrap.yml` para importar propiedades desde Spring Cloud Config Server?
+`gateway/src/main/resources/application.yml`
 
-**Respuesta esperada:** spring.config.import
+```yaml
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: pedidos
+              uri: lb://pedidos-service
+              predicates:
+                - Path=/pedidos/**
+            - id: conductores-lectura
+              uri: lb://conductores-service
+              predicates:
+                - Path=/conductores/**
+                - Method=GET
 
-</details>
+server:
+  port: 8080
 
-### Tema 3: Refresco controlado de configuración (@RefreshScope vs reinicio inmutable) · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- entender cómo funciona `@RefreshScope` y `POST /actuator/refresh`
-- evaluar los riesgos de mutar configuración en caliente frente a despliegues inmutables (*rolling restart*)
-- aplicar feature flags dinámicos donde sí necesitas cambio inmediato sin reiniciar
-
-**Problema real:** Se refresca una propiedad solo en la réplica 1 pero no en la réplica 2; la mitad de los clientes ven un comportamiento distinto.
-
-**Modelo mental:** En contenedores modernos la regla es: **infraestructura y configuración base** -> cambio inmutable + rolling restart; **interruptores de negocio (*feature flags*)** -> refresco en caliente centralizado.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Chg["¿Qué cambia?"] -->|"URL BD / Pool / Seguridad"| Imm["ConfigMap + Rolling Restart (100% consistente)"]
-  Chg -->|"Feature flag / Límite negocio"| Dyn["Feature Flag / @RefreshScope controlado"]
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
 ```
 
-1. **Proteger `/actuator/refresh`:** Nunca expongas endpoints `POST /actuator/*` a internet público.
-2. **Usar `@ConfigurationProperties` para valores refrescables:** Spring Boot reenlaza automáticamente propiedades al refrescar si está en alcance adecuado.
-3. **Registrar auditoría de cambios:** Todo cambio de configuración en producción debe quedar en Git con Pull Request revisado.
+```salida
+$ curl -s localhost:8080/pedidos/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
 
-#### Conceptos clave
-- **`@RefreshScope`:** Alcance de Spring Cloud que recrea un bean con las nuevas propiedades al dispararse un evento `RefreshScopeRefreshedEvent`.
-- **Despliegue inmutable:** Práctica donde cada cambio de código o configuración genera un despliegue rodante predecible sin mutar servidores en vivo.
+$ curl -s localhost:8080/conductores
+[{"id":1,"nombre":"Carlos Ruiz","placa":"ABC123"}]
 
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+$ curl -s -X POST localhost:8080/conductores -H 'Content-Type: application/json' -d '{"nombre":"Diana Gil","placa":"XYZ789"}'
+{"timestamp":"2026-12-09T08:28:11.909Z","path":"/conductores","status":404,"error":"Not Found","requestId":"8b237f2a-3"}
 ```
 
-**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/PoliticaPedidosProps.java`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+El `GET /conductores` pasa. El `POST /conductores` no cumple `Method=GET`, ninguna ruta lo acepta y el gateway responde 404: Diana Gil no se creó.
+
+#### Comprueba que funciona
+
+1. Empaqueta y reinicia el gateway; ejecuta `curl -s localhost:8080/conductores`. Debes ver: `[{"id":1,"nombre":"Carlos Ruiz","placa":"ABC123"}]`.
+2. Ejecuta el `POST` del ejemplo. Debes ver: `"path":"/conductores","status":404,"error":"Not Found"`.
+
+**Si no ves eso:** si el `GET` responde 503, el gateway no encuentra `conductores-service` en Eureka: revisa que el servicio esté registrado y espera 30 segundos. Si el `POST` crea al conductor, falta la línea `- Method=GET` o la llamaste directo al 8082.
+
+### Tema 4: Filtros · Intermedio · 25 min
+
+#### Explicación
+
+**Qué es:** un **filtro** (filter) es un paso por el que pasa la petición antes de salir hacia el servicio, o la respuesta antes de volver al cliente, como el sello que pone la recepción en cada paquete. Hay filtros de una ruta (`filters`), para todas las rutas (`default-filters`) y escritos en Java (`GlobalFilter`).
+
+**Para qué sirve:** la dirección pública puede ser distinta de la interna: afuera `/api/pedidos/1`, adentro `/pedidos/1`. Además puedes marcar todas las respuestas con una cabecera y dejar constancia de cada petición con su tiempo, sin tocar ningún servicio.
+
+**Cómo se hace:** pones `Path=/api/pedidos/**` con el filtro `StripPrefix=1` (quita el primer tramo, `/api`), agregas `AddResponseHeader` en `default-filters` y escribes un `GlobalFilter` que registra método, ruta, código y milisegundos.
+
+#### Ejemplos
+
+```animacion
+ms05-filtros
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · StripPrefix y AddResponseHeader**
+
+`gateway/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - AddResponseHeader=X-Reparto-Gateway, reparto-ms
+          routes:
+            - id: pedidos
+              uri: lb://pedidos-service
+              predicates:
+                - Path=/api/pedidos/**
+              filters:
+                - StripPrefix=1
+            - id: conductores-lectura
+              uri: lb://conductores-service
+              predicates:
+                - Path=/api/conductores/**
+                - Method=GET
+              filters:
+                - StripPrefix=1
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+```
+
+**Ejemplo 2 · Un GlobalFilter propio**
+
+`gateway/src/main/java/co/reparto/gateway/RegistroDePeticiones.java`
 
 ```java
-package com.aurora.pedidos;
+package co.reparto.gateway;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.validation.annotation.Validated;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
 
-@Validated
-@ConfigurationProperties(prefix = "aurora.pedidos")
-public record PoliticaPedidosProps(
-    @Min(1) @Max(100) int maxUnidadesPorLinea,
-    boolean permitirEnvioExpress
-) {}
+@Component
+public class RegistroDePeticiones implements GlobalFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(RegistroDePeticiones.class);
+
+    @Override
+    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        long inicio = System.currentTimeMillis();
+        String metodo = exchange.getRequest().getMethod().name();
+        String ruta = exchange.getRequest().getPath().value();
+        return chain.filter(exchange).doFinally(senal -> log.info("{} {} -> {} en {} ms", metodo, ruta,
+                exchange.getResponse().getStatusCode().value(), System.currentTimeMillis() - inicio));
+    }
+}
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+```salida
+$ curl -s -i localhost:8080/api/pedidos/1
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 112
+Date: Wed, 09 Dec 2026 08:28:55 GMT
+X-Reparto-Gateway: reparto-ms
 
-```bash
-./gradlew compileJava
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+
+$ curl -s localhost:8080/api/conductores/1
+{"id":1,"nombre":"Carlos Ruiz","placa":"ABC123"}
+
+$ java -jar gateway/build/libs/gateway-0.0.1-SNAPSHOT.jar
+2026-12-09T03:28:55.942-05:00  INFO 22904 --- [gateway] [or-http-epoll-2] c.reparto.gateway.RegistroDePeticiones   : GET /pedidos/1 -> 200 en 203 ms
+2026-12-09T03:28:56.108-05:00  INFO 22904 --- [gateway] [or-http-epoll-3] c.reparto.gateway.RegistroDePeticiones   : GET /conductores/1 -> 200 en 19 ms
 ```
 
-Centralizar `maxUnidadesPorLinea` y `permitirEnvioExpress` en un `record` validado permite gobernarlos desde Config Server o Kubernetes ConfigMap sin recompilar.
+La respuesta trae `X-Reparto-Gateway: reparto-ms`. En el log la ruta ya aparece sin `/api`: cuando corre este filtro, `StripPrefix` ya hizo su trabajo.
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+#### Comprueba que funciona
+
+1. Empaqueta y reinicia el gateway; ejecuta `curl -s -i localhost:8080/api/pedidos/1`. Debes ver: `HTTP/1.1 200 OK` y la cabecera `X-Reparto-Gateway: reparto-ms`.
+2. Mira la terminal del gateway. Debes ver: `GET /pedidos/1 -> 200 en … ms`.
+
+**Si no ves eso:** si `/api/pedidos/1` responde un 404 que no trae `requestId`, respondió `pedidos-service`: falta `StripPrefix=1` y la petición le llegó con `/api`. Si no sale la línea en el log, a `RegistroDePeticiones` le falta `@Component`.
+
+### Tema 5: Rate limiting con Redis (429) · Avanzado · 25 min
+
+#### Explicación
+
+**Qué es:** el **rate limiting** (límite de ritmo) es el torniquete de la entrada: deja pasar tantas peticiones por segundo por cliente y a las demás les responde **429 Too Many Requests**. Spring Cloud Gateway lo hace con el filtro `RequestRateLimiter` y lleva la cuenta en **Redis**, para que varias copias del gateway compartan el mismo contador.
+
+**Para qué sirve:** un cliente con un error (o con malas intenciones) que llame mil veces por segundo no tumba a `pedidos-service`: el gateway lo frena antes de que llegue.
+
+**Cómo se hace:** agregas `redis` a `compose.yaml` y `spring-boot-starter-data-redis-reactive` al gateway, declaras un bean `KeyResolver` que dice a quién contarle (aquí, por dirección IP) y configuras el filtro: `replenishRate` (peticiones por segundo) y `burstCapacity` (cuántas se aguantan de golpe).
+
+#### Ejemplos
+
+```animacion
+ms05-rate-limiting
 ```
 
-**Trampa común:** Poner `@RefreshScope` sobre beans con conexiones abiertas (como `DataSource`): recrearlos en caliente provoca cortes y fugas de sockets.
+Más ejemplos, de a un escalón:
 
-**Si algo falla:**
-- **Un valor cambiado en Git no se refleja en el servicio:** Recuerda que sin Spring Cloud Bus o rolling restart debes notificar o reiniciar las réplicas.
+**Ejemplo 1 · Redis y la dependencia**
 
-#### Ejercicio verificable 3
-¿Por qué es peligroso aplicar `@RefreshScope` sobre un `DataSource` o pool de conexiones en caliente?
+`compose.yaml`
 
-**Respuesta esperada:** Porque recrear el bean mientras hay transacciones activas puede cortar conexiones en vuelo y provocar fugas de sockets
+```yaml
+services:
+  postgres-pedidos:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=pedidos'
+      - 'POSTGRES_USER=pedidos'
+      - 'POSTGRES_PASSWORD=pedidos'
+    ports:
+      - '5433:5432'
+  postgres-conductores:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=conductores'
+      - 'POSTGRES_USER=conductores'
+      - 'POSTGRES_PASSWORD=conductores'
+    ports:
+      - '5434:5432'
+  kafka:
+    image: 'apache/kafka:4.1.1'
+    ports:
+      - '9092:9092'
+  redis:
+    image: 'redis:8-alpine'
+    ports:
+      - '6379:6379'
+```
 
-</details>
+```salida
+$ docker compose up -d redis
+ Container reparto-ms-redis-1 Creating 
+ Container reparto-ms-redis-1 Created 
+ Container reparto-ms-redis-1 Starting 
+ Container reparto-ms-redis-1 Started 
+```
 
-#### Detecta el error
-Un evento de dominio se publica en Kafka fuera de la transacción de base de datos sin patrón *Outbox*, quedando inconsistente si falla el broker.
+`gateway/build.gradle.kts`
 
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot")
+	id("io.spring.dependency-management")
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+extra["springCloudVersion"] = "2026.0.0"
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-data-redis-reactive")
+	implementation("org.springframework.cloud:spring-cloud-starter-gateway-server-webflux")
+	implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+	testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
+	testImplementation("io.projectreactor:reactor-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+dependencyManagement {
+	imports {
+		mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
+	}
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+**Ejemplo 2 · El KeyResolver y el filtro**
+
+`gateway/src/main/java/co/reparto/gateway/LimiteConfig.java`
+
+```java
+package co.reparto.gateway;
+
+import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import reactor.core.publisher.Mono;
+
+@Configuration
+public class LimiteConfig {
+
+    @Bean
+    KeyResolver porDireccionIp() {
+        return exchange -> Mono.just(exchange.getRequest().getRemoteAddress().getAddress().getHostAddress());
+    }
+}
+```
+
+`gateway/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: gateway
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - AddResponseHeader=X-Reparto-Gateway, reparto-ms
+          routes:
+            - id: pedidos
+              uri: lb://pedidos-service
+              predicates:
+                - Path=/api/pedidos/**
+              filters:
+                - StripPrefix=1
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 3
+                    key-resolver: "#{@porDireccionIp}"
+            - id: conductores-lectura
+              uri: lb://conductores-service
+              predicates:
+                - Path=/api/conductores/**
+                - Method=GET
+              filters:
+                - StripPrefix=1
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+```
+
+Empaqueta, reinicia el gateway y dispara seis peticiones seguidas:
+
+```salida
+$ for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/api/pedidos/1; done
+200
+200
+200
+429
+429
+429
+```
+
+Tres pasan (la capacidad de ráfaga) y las demás reciben 429.
+
+**Ejemplo 3 · Las cabeceras del límite y la cuenta en Redis**
+
+Una petición frenada y, tres segundos después, otra:
+
+```salida
+$ curl -s -i localhost:8080/api/pedidos/1
+HTTP/1.1 429 Too Many Requests
+X-RateLimit-Remaining: 0
+X-RateLimit-Requested-Tokens: 1
+X-RateLimit-Burst-Capacity: 3
+X-RateLimit-Replenish-Rate: 1
+content-length: 0
+
+$ curl -s -i localhost:8080/api/pedidos/1
+HTTP/1.1 200 OK
+X-RateLimit-Remaining: 2
+X-RateLimit-Requested-Tokens: 1
+X-RateLimit-Burst-Capacity: 3
+X-RateLimit-Replenish-Rate: 1
+Content-Type: application/json
+Content-Length: 112
+Date: Wed, 09 Dec 2026 08:30:00 GMT
+X-Reparto-Gateway: reparto-ms
+
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+
+$ docker compose exec redis redis-cli keys '*'
+request_rate_limiter.{pedidos.127.0.0.1}.tokens
+request_rate_limiter.{pedidos.127.0.0.1}.timestamp
+```
+
+`X-RateLimit-Remaining` dice cuántas fichas te quedan; se recuperan a una por segundo. Las claves de Redis llevan el `id` de la ruta y la IP del cliente.
+
+#### Comprueba que funciona
+
+1. Ejecuta `docker compose up -d redis`. Debes ver: `Container reparto-ms-redis-1 Started`.
+2. Ejecuta el `for` de seis peticiones. Debes ver: tres `200` y después `429`.
+3. Espera tres segundos y ejecuta `curl -s -i localhost:8080/api/pedidos/1`. Debes ver: `HTTP/1.1 200 OK` y `X-RateLimit-Burst-Capacity: 3`.
+
+**Si no ves eso:** si todas responden 200, el filtro `RequestRateLimiter` quedó en otra ruta o con otra sangría. Si el gateway no arranca porque no encuentra el bean `porDireccionIp`, el nombre en `key-resolver: "#{@porDireccionIp}"` no coincide con el del método `@Bean`.
+
+### Tema 6: El patrón BFF (Backend for Frontend) · Avanzado · 25 min
+
+#### Explicación
+
+**Qué es:** un **BFF** (Backend for Frontend) es una API hecha a la medida de una pantalla o de un tipo de cliente. Es como el mesero que arma la bandeja completa en vez de mandarte a tres ventanillas: llama a varios servicios y entrega una sola respuesta con justo lo que esa pantalla necesita.
+
+**Para qué sirve:** la app móvil de Reparto muestra «tu pedido va con Carlos Ruiz». Sin BFF tendría que pedir el pedido, leer el `conductorId` y hacer otra llamada para el nombre, con datos móviles lentos. Con BFF hace una sola llamada y recibe tres campos.
+
+**Cómo se hace:** en el mismo `gateway` agregas un `WebClient.Builder` con `@LoadBalanced` y un `@RestController` en `/movil` que consulta a `pedidos-service`, después a `conductores-service`, y arma el record `PedidoMovil`. Solo junta datos: las reglas del negocio siguen en los servicios.
+
+#### Ejemplos
+
+```animacion
+ms05-bff
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Sin BFF: dos llamadas**
+
+```salida
+$ curl -s localhost:8080/api/pedidos/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+
+$ curl -s localhost:8080/api/conductores/1
+{"id":1,"nombre":"Carlos Ruiz","placa":"ABC123"}
+```
+
+**Ejemplo 2 · Con BFF: una llamada**
+
+`gateway/src/main/java/co/reparto/gateway/movil/ClientesConfig.java`
+
+```java
+package co.reparto.gateway.movil;
+
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.reactive.function.client.WebClient;
+
+@Configuration
+public class ClientesConfig {
+
+    @Bean
+    @LoadBalanced
+    WebClient.Builder webClientBuilder() {
+        return WebClient.builder();
+    }
+}
+```
+
+`gateway/src/main/java/co/reparto/gateway/movil/MovilController.java`
+
+```java
+package co.reparto.gateway.movil;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
+
+@RestController
+@RequestMapping("/movil")
+public class MovilController {
+
+    record Pedido(long id, String estado, Long conductorId) {
+    }
+
+    record Conductor(String nombre) {
+    }
+
+    record PedidoMovil(long pedido, String estado, String conductor) {
+    }
+
+    private final WebClient pedidos;
+    private final WebClient conductores;
+
+    public MovilController(WebClient.Builder builder) {
+        this.pedidos = builder.baseUrl("http://pedidos-service").build();
+        this.conductores = builder.baseUrl("http://conductores-service").build();
+    }
+
+    @GetMapping("/pedidos/{id}")
+    public Mono<PedidoMovil> pedido(@PathVariable long id) {
+        return pedidos.get().uri("/pedidos/{id}", id).retrieve().bodyToMono(Pedido.class)
+                .flatMap(pedido -> pedido.conductorId() == null
+                        ? Mono.just(new PedidoMovil(pedido.id(), pedido.estado(), null))
+                        : conductores.get().uri("/conductores/{id}", pedido.conductorId()).retrieve()
+                                .bodyToMono(Conductor.class)
+                                .map(conductor -> new PedidoMovil(pedido.id(), pedido.estado(), conductor.nombre())));
+    }
+}
+```
+
+```salida
+$ curl -s localhost:8080/movil/pedidos/1
+{"pedido":1,"estado":"ASIGNADO","conductor":"Carlos Ruiz"}
+
+$ curl -s localhost:8080/movil/pedidos/9
+{"pedido":9,"estado":"CREADO","conductor":null}
+```
+
+El pedido 1 llega con el nombre del conductor; el 9, que nadie ha asignado, llega con `"conductor":null` y sin llamar a conductores.
+
+#### Comprueba que funciona
+
+1. Empaqueta y reinicia el gateway; ejecuta `curl -s localhost:8080/movil/pedidos/1`. Debes ver: `{"pedido":1,"estado":"ASIGNADO","conductor":"Carlos Ruiz"}`.
+2. Ejecuta lo mismo con un pedido recién creado, sin asignar. Debes ver: `"estado":"CREADO","conductor":null`.
+
+**Si no ves eso:** si responde 500, mira el log del gateway: lo más común es que el servicio aún no esté en Eureka (espera 30 segundos) o que al `WebClient.Builder` le falte `@LoadBalanced` y no pueda resolver el nombre `pedidos-service`.
+
+### Tema 7: El error más común: la ruta no coincide (404 del gateway) · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** el predicado `Path=/api/pedidos` solo acepta exactamente esa dirección. `/api/pedidos/1` no coincide, ninguna ruta la recibe y el gateway responde 404 sin llamar a ningún servicio.
+
+**Para qué sirve:** es el error que más tiempo quita con un gateway, porque parece que el servicio perdió el pedido. La pista está en quién responde: el 404 del gateway trae `requestId`; el 404 de un servicio de Reparto trae `detail`.
+
+**Cómo se hace:** miras el cuerpo del 404, compruebas que el servicio sí responde por su puerto y corriges el predicado con `/**`, que acepta todo lo que venga después.
+
+#### Ejemplos
+
+```animacion
+ms05-ruta-no-coincide
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El error**
+
+La ruta de pedidos sin `/**`:
+
+`gateway/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: gateway
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - AddResponseHeader=X-Reparto-Gateway, reparto-ms
+          routes:
+            - id: pedidos
+              uri: lb://pedidos-service
+              predicates:
+                - Path=/api/pedidos
+              filters:
+                - StripPrefix=1
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 3
+                    key-resolver: "#{@porDireccionIp}"
+            - id: conductores-lectura
+              uri: lb://conductores-service
+              predicates:
+                - Path=/api/conductores/**
+                - Method=GET
+              filters:
+                - StripPrefix=1
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+```
+
+```salida
+$ curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/api/pedidos
+200
+
+$ curl -s localhost:8080/api/pedidos/1
+{"timestamp":"2026-12-09T08:35:00.754Z","path":"/api/pedidos/1","status":404,"error":"Not Found","requestId":"64056946-2"}
+
+$ curl -s localhost:8081/pedidos/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+
+$ java -jar gateway/build/libs/gateway-0.0.1-SNAPSHOT.jar
+2026-12-09T03:35:00.571-05:00  INFO 12082 --- [gateway] [or-http-epoll-4] c.reparto.gateway.RegistroDePeticiones   : GET /pedidos -> 200 en 586 ms
+```
+
+La lista (`/api/pedidos`) funciona, pero el pedido 1 da 404 en el gateway mientras `pedidos-service` lo entrega sin problema. En el log solo quedó la primera petición: la segunda nunca entró a una ruta.
+
+**Ejemplo 2 · El arreglo**
+
+`gateway/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: gateway
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - AddResponseHeader=X-Reparto-Gateway, reparto-ms
+          routes:
+            - id: pedidos
+              uri: lb://pedidos-service
+              predicates:
+                - Path=/api/pedidos/**
+              filters:
+                - StripPrefix=1
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 3
+                    key-resolver: "#{@porDireccionIp}"
+            - id: conductores-lectura
+              uri: lb://conductores-service
+              predicates:
+                - Path=/api/conductores/**
+                - Method=GET
+              filters:
+                - StripPrefix=1
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+```
+
+```salida
+$ curl -s localhost:8080/api/pedidos/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+
+$ java -jar gateway/build/libs/gateway-0.0.1-SNAPSHOT.jar
+2026-12-09T03:35:46.319-05:00  INFO 16810 --- [gateway] [or-http-epoll-4] c.reparto.gateway.RegistroDePeticiones   : GET /pedidos/1 -> 200 en 440 ms
+```
+
+#### Comprueba que funciona
+
+1. Quita `/**` del `Path` de pedidos, empaqueta, reinicia y ejecuta `curl -s localhost:8080/api/pedidos/1`. Debes ver: `"path":"/api/pedidos/1","status":404,"error":"Not Found","requestId":"…"`.
+2. Ejecuta `curl -s localhost:8081/pedidos/1`. Debes ver: el pedido 1 completo: el servicio está bien.
+3. Vuelve a `Path=/api/pedidos/**`, empaqueta, reinicia y repite el paso 1. Debes ver: el pedido 1 y, en el log del gateway, `GET /pedidos/1 -> 200 en … ms`.
+
+**Si no ves eso:** si después del arreglo sigue el 404, arrancaste el `.jar` viejo: corre `./gradlew :gateway:bootJar` antes de `java -jar`. Si el 404 trae `detail`, la ruta sí coincidió y el que no encuentra el pedido es `pedidos-service`.

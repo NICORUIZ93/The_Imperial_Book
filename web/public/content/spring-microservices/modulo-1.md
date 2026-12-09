@@ -1,292 +1,1156 @@
-# Módulo 1: Contratos HTTP, DTOs y base de datos propia en pedidos-service
+# Módulo 1: Una base de datos por servicio
+
+**Objetivo:** darle a cada servicio su propia base de datos PostgreSQL con Docker Compose, crear sus tablas con Flyway dentro de cada servicio, relacionar pedidos y conductores solo por su id (sin claves foráneas entre bases) y reconocer el error de un servicio que intenta leer la tabla de otro.
+
+**Para practicar:** el proyecto `reparto-ms` del capítulo 0, con Docker corriendo. El `compose.yaml` va en la raíz de `reparto-ms`; los comandos `docker compose` y `./gradlew` se ejecutan desde esa raíz.
 
 ## Aprende construyendo
 
-### Tema 1: Crear pedidos-service (:8082) con esquema PostgreSQL exclusivo y Flyway · Intermedio · 50 min
+### Tema 1: Dónde estamos · Básico · 10 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- levantar una base PostgreSQL aislada para `pedidos-service` (`aurora_pedidos`) separada de `catalogo-service`
-- aplicar migraciones inmutables con Flyway (`V1__pedidos.sql`) y `ddl-auto: validate`
-- evitar fugas de entidades JPA separando `PedidoEntity` de `CrearPedidoReq` y `PedidoRes`
-
-**Problema real:** Dos microservicios apuntan al mismo usuario y esquema PostgreSQL; una migración Flyway del servicio A borra una columna usada por el servicio B.
-
-**Modelo mental:** En `aurora-ms`, `pedidos-service` tiene su propia caja fuerte (`aurora_pedidos`) con su propia llave (`pedidos_user`): nadie más conoce su estructura interna de tablas.
-
-#### Cómo funciona
+Al final del capítulo 0, `pedidos-service` y `conductores-service` corren cada uno en su puerto, pero guardan los datos en un mapa en memoria: si reinicias un servicio, sus datos desaparecen. En este capítulo cada servicio recibe su propia base PostgreSQL, que nadie más puede tocar.
 
 ```mermaid
 flowchart LR
-  Ped["pedidos-service :8082"] --> Fly["Flyway V1__pedidos.sql"]
-  Fly --> DB["PostgreSQL DB: aurora_pedidos (exclusiva)"]
+    ped["pedidos-service :8081"] --> dbp[("postgres-pedidos :5433<br/>(nuevo)")]
+    con["conductores-service :8082"] --> dbc[("postgres-conductores :5434<br/>(nuevo)")]
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class dbp,dbc nuevo
 ```
 
-1. **Definir `V1__pedidos.sql`:** Crea la tabla `pedidos` con `id UUID PK`, `sku`, `unidades`, `precio_unitario_centavos`, `estado` y `creado_en`.
-2. **Usar `open-in-view: false` y `ddl-auto: validate`:** Protege conexiones HikariCP y evita modificaciones implícitas de esquema.
-3. **Separar DTO de borde y entidad:** Permite refactorizar columnas SQL sin romper a los clientes JSON.
+#### Ejemplos
 
-#### Conceptos clave
-- **Esquema exclusivo:** Base de datos o esquema con credenciales propias asignado únicamente a un microservicio.
-- **DTO de frontera:** Registro inmutable (`record`) que define exactamente el payload HTTP de entrada o salida.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p pedidos-service/src/main/resources/db/migration
+```animacion
+ms01-donde-estamos
 ```
 
-**Paso 2 — Escribe `pedidos-service/src/main/resources/db/migration/V1__pedidos.sql`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Los datos se pierden al reiniciar**
+
+Con el código del capítulo 0, arranca `pedidos-service` (`./gradlew :pedidos-service:bootRun`), crea un pedido y míralo:
+
+```salida
+$ curl -s -X POST localhost:8081/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO"}
+
+$ curl -s localhost:8081/pedidos
+[{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO"}]
+```
+
+Detén el servicio con Ctrl+C, arráncalo otra vez y vuelve a preguntar:
+
+```salida
+$ curl -s localhost:8081/pedidos
+[]
+```
+
+La lista vacía es el problema que resuelve este capítulo.
+
+#### Comprueba que funciona
+
+1. Arranca `pedidos-service` desde la raíz de `reparto-ms` y crea el pedido de Ana Gómez. Debes ver: `{"id":1,"cliente":"Ana Gómez",…,"estado":"CREADO"}`.
+2. Reinicia el servicio y ejecuta `curl -s localhost:8081/pedidos`. Debes ver: `[]`.
+
+**Si no ves eso:** si `curl` dice `Connection refused`, el servicio todavía está arrancando o se detuvo: espera la línea `Started PedidosServiceApplication`. Si después de reiniciar ves el pedido, no reiniciaste ese servicio (revisa la terminal correcta).
+
+### Tema 2: El patrón Database per Service · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** **Database per Service** (una base de datos por servicio) quiere decir que cada servicio guarda sus datos en una base que solo él usa, como cada familia con la llave de su propio apartamento. Los demás servicios piden los datos al dueño por su API, nunca entran a su base.
+
+**Para qué sirve:** si `pedidos-service` y `conductores-service` compartieran tablas, un cambio de columna en conductores podría romper pedidos sin que nadie se entere, y no podrías desplegarlos por separado. Con bases separadas, cada servicio cambia su esquema cuando quiera.
+
+**Cómo se hace:** en el `compose.yaml` de la raíz declaras un contenedor PostgreSQL por servicio, cada uno con su base, su usuario y su puerto (5433 y 5434). Los arrancas con `docker compose up -d`.
+
+#### Ejemplos
+
+```animacion
+ms01-database-per-service
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Dos PostgreSQL en compose.yaml**
+
+Crea este archivo en la raíz de `reparto-ms`:
+
+`compose.yaml`
+
+```yaml
+services:
+  postgres-pedidos:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=pedidos'
+      - 'POSTGRES_USER=pedidos'
+      - 'POSTGRES_PASSWORD=pedidos'
+    ports:
+      - '5433:5432'
+  postgres-conductores:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=conductores'
+      - 'POSTGRES_USER=conductores'
+      - 'POSTGRES_PASSWORD=conductores'
+    ports:
+      - '5434:5432'
+```
+
+```salida
+$ docker compose up -d
+ Network reparto-ms_default Creating 
+ Network reparto-ms_default Created 
+ Container reparto-ms-postgres-pedidos-1 Creating 
+ Container reparto-ms-postgres-conductores-1 Creating 
+ Container reparto-ms-postgres-pedidos-1 Created 
+ Container reparto-ms-postgres-conductores-1 Created 
+ Container reparto-ms-postgres-pedidos-1 Starting 
+ Container reparto-ms-postgres-conductores-1 Starting 
+ Container reparto-ms-postgres-pedidos-1 Started 
+ Container reparto-ms-postgres-conductores-1 Started 
+
+$ docker compose ps --format 'table {{.Name}}\t{{.Image}}\t{{.Ports}}'
+NAME                                IMAGE                PORTS
+reparto-ms-postgres-conductores-1   postgres:17-alpine   0.0.0.0:5434->5432/tcp
+reparto-ms-postgres-pedidos-1       postgres:17-alpine   0.0.0.0:5433->5432/tcp
+```
+
+Dos contenedores, dos puertos: 5433 es la base de pedidos y 5434 la de conductores.
+
+**Ejemplo 2 · Cada base tiene su dueño**
+
+```salida
+$ docker compose exec postgres-pedidos psql -U pedidos -c '\l pedidos'
+                                                 List of databases
+  Name   |  Owner  | Encoding | Locale Provider |  Collate   |   Ctype    | Locale | ICU Rules | Access privileges 
+---------+---------+----------+-----------------+------------+------------+--------+-----------+-------------------
+ pedidos | pedidos | UTF8     | libc            | en_US.utf8 | en_US.utf8 |        |           | 
+(1 row)
+
+$ docker compose exec postgres-conductores psql -U conductores -c '\l conductores'
+                                                     List of databases
+    Name     |    Owner    | Encoding | Locale Provider |  Collate   |   Ctype    | Locale | ICU Rules | Access privileges 
+-------------+-------------+----------+-----------------+------------+------------+--------+-----------+-------------------
+ conductores | conductores | UTF8     | libc            | en_US.utf8 | en_US.utf8 |        |           | 
+(1 row)
+```
+
+La base `pedidos` es del usuario `pedidos`; la base `conductores`, del usuario `conductores`.
+
+**Ejemplo 3 · Una base no ve a la otra**
+
+Intenta abrir la base de conductores desde el contenedor de pedidos, y entrar a conductores con el usuario de pedidos:
+
+```salida
+$ docker compose exec postgres-pedidos psql -U pedidos -d conductores -c 'select 1'
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  database "conductores" does not exist
+
+$ docker compose exec postgres-conductores psql -U pedidos -d conductores -c 'select 1'
+psql: error: connection to server on socket "/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "pedidos" does not exist
+```
+
+Las dos puertas están cerradas: en el contenedor de pedidos no existe la base `conductores`, y en el de conductores no existe el usuario `pedidos`.
+
+#### Comprueba que funciona
+
+1. Desde la raíz de `reparto-ms`, ejecuta `docker compose up -d` y luego el `docker compose ps` del ejemplo 1. Debes ver: `reparto-ms-postgres-pedidos-1` con `0.0.0.0:5433->5432/tcp` y `reparto-ms-postgres-conductores-1` con `0.0.0.0:5434->5432/tcp`.
+2. Ejecuta el primer comando del ejemplo 3. Debes ver: `FATAL:  database "conductores" does not exist`.
+
+**Si no ves eso:** si sale `Cannot connect to the Docker daemon`, Docker no está encendido: ábrelo y repite. Si sale `port is already allocated`, otro PostgreSQL usa el 5433 o el 5434: detenlo o cambia el número de la izquierda en `compose.yaml`.
+
+### Tema 3: PostgreSQL por servicio con Docker Compose · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** cada servicio necesita saber dónde está su base: la dirección (`url`), el usuario y la clave. Con eso Spring Boot crea un **DataSource**, el objeto que entrega conexiones a la base.
+
+**Para qué sirve:** con el `url` de cada servicio apuntando a un puerto distinto, `pedidos-service` solo puede hablar con `postgres-pedidos` y `conductores-service` solo con `postgres-conductores`. Así el patrón no depende de la buena voluntad: está escrito en la configuración.
+
+**Cómo se hace:** agregas Spring Data JPA y el driver de PostgreSQL en el `build.gradle.kts` de cada servicio, escribes `spring.datasource` en su `application.yml` y miras `/actuator/health/db`, que dice si la conexión funciona.
+
+#### Ejemplos
+
+```animacion
+ms01-postgres-por-servicio
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Las dependencias**
+
+En `pedidos-service/build.gradle.kts` (y lo mismo en `conductores-service`) agrega `spring-boot-starter-data-jpa` y `org.postgresql:postgresql`:
+
+`pedidos-service/build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot")
+	id("io.spring.dependency-management")
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+**Ejemplo 2 · La conexión de cada servicio**
+
+`pedidos-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: pedidos
+    password: pedidos
+
+server:
+  port: 8081
+
+management:
+  endpoint:
+    health:
+      show-details: always
+```
+
+`conductores-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: conductores-service
+  datasource:
+    url: jdbc:postgresql://localhost:5434/conductores
+    username: conductores
+    password: conductores
+
+server:
+  port: 8082
+
+management:
+  endpoint:
+    health:
+      show-details: always
+```
+
+Arranca los dos servicios (cada uno en su terminal):
+
+```salida
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T01:20:58.776-05:00  INFO 18475 --- [pedidos-service] [           main] c.r.pedidos.PedidosServiceApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-12-09T01:21:04.667-05:00  INFO 18475 --- [pedidos-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7c950b3b
+2026-12-09T01:21:04.670-05:00  INFO 18475 --- [pedidos-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-09T01:21:06.592-05:00  WARN 18475 --- [pedidos-service] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-09T01:21:07.534-05:00  INFO 18475 --- [pedidos-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-09T01:21:07.546-05:00  INFO 18475 --- [pedidos-service] [           main] c.r.pedidos.PedidosServiceApplication    : Started PedidosServiceApplication in 23.61 seconds (process running for 24.693)
+```
+
+`HikariPool-1 - Start completed.` quiere decir que el servicio ya abrió conexiones con su base.
+
+**Ejemplo 3 · Preguntarle a Actuator**
+
+```salida
+$ curl -s localhost:8081/actuator/health/db
+{"details":{"database":"PostgreSQL","validationQuery":"isValid()"},"status":"UP"}
+
+$ curl -s localhost:8082/actuator/health/db
+{"details":{"database":"PostgreSQL","validationQuery":"isValid()"},"status":"UP"}
+```
+
+`show-details: always` deja ver el detalle: cada servicio tiene su propia base PostgreSQL y está `UP`.
+
+#### Comprueba que funciona
+
+1. Con `docker compose up -d` hecho, arranca `pedidos-service`. Debes ver: `HikariPool-1 - Start completed.` y `Tomcat started on port 8081`.
+2. Ejecuta `curl -s localhost:8082/actuator/health/db` con `conductores-service` arriba. Debes ver: `{"details":{"database":"PostgreSQL","validationQuery":"isValid()"},"status":"UP"}`.
+
+**Si no ves eso:** si el arranque dice `Connection to localhost:5433 refused`, los contenedores no están arriba: corre `docker compose up -d`. Si dice `FATAL: password authentication failed for user "pedidos"`, el usuario o la clave del `application.yml` no son los del `compose.yaml`.
+
+### Tema 4: Flyway en cada servicio · Intermedio · 25 min
+
+#### Explicación
+
+**Qué es:** **Flyway** guarda la historia de la base como archivos SQL numerados (`V1__…`, `V2__…`) y, al arrancar, aplica los que falten. En microservicios cada servicio trae su propia carpeta `db/migration` y su propia tabla `flyway_schema_history`.
+
+**Para qué sirve:** el dueño de la tabla es el único que la cambia. Si conductores agrega una columna, lo hace con una migración en `conductores-service`, y pedidos ni se entera. Y como los datos ya están en PostgreSQL, sobreviven a los reinicios.
+
+**Cómo se hace:** agregas `spring-boot-starter-flyway` y `flyway-database-postgresql`, escribes `V1__crear_pedidos.sql` en pedidos y `V1__crear_conductores.sql` en conductores, conviertes `Pedido` y `Conductor` en entidades JPA con su repositorio y pones `ddl-auto: validate` para que Hibernate revise que la clase y la tabla coinciden.
+
+#### Ejemplos
+
+```animacion
+ms01-flyway
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · La primera migración de cada servicio**
+
+Las dos dependencias nuevas, en los dos `build.gradle.kts`:
+
+`pedidos-service/build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot")
+	id("io.spring.dependency-management")
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+`pedidos-service/src/main/resources/db/migration/V1__crear_pedidos.sql`
 
 ```sql
-CREATE TABLE pedidos (
-    id UUID PRIMARY KEY,
-    sku VARCHAR(32) NOT NULL,
-    unidades INT NOT NULL CHECK (unidades > 0),
-    precio_unitario_centavos BIGINT NOT NULL CHECK (precio_unitario_centavos > 0),
-    estado VARCHAR(24) NOT NULL,
-    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+create table pedidos (
+    id         bigint generated always as identity primary key,
+    cliente    varchar(100) not null,
+    direccion  varchar(200) not null,
+    valor      integer      not null check (valor > 0),
+    estado     varchar(20)  not null
 );
-
-CREATE INDEX idx_pedidos_estado_fecha ON pedidos (estado, creado_en DESC);
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+`conductores-service/src/main/resources/db/migration/V1__crear_conductores.sql`
 
-```bash
-docker run -d --name aurora-pedidos-db -e POSTGRES_DB=aurora_pedidos -e POSTGRES_USER=pedidos -e POSTGRES_PASSWORD=pedidos -p 5433:5432 postgres:16-alpine
+```sql
+create table conductores (
+    id      bigint generated always as identity primary key,
+    nombre  varchar(100) not null,
+    placa   varchar(10)  not null unique
+);
 ```
 
-Usamos `UUID` como clave primaria (seguro en sistemas distribuidos y sin exponer secuencias predecibles) e indexamos `(estado, creado_en DESC)` para consultas paginadas.
+En los dos `application.yml` se agrega el bloque `jpa`:
 
-**Salida esperada:**
-```text
-Contenedor PostgreSQL aurora-pedidos-db corriendo en puerto 5433
+`pedidos-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: pedidos
+    password: pedidos
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+server:
+  port: 8081
+
+management:
+  endpoint:
+    health:
+      show-details: always
 ```
 
-> **Trampa común:** Usar `BIGSERIAL` autoincremental como ID público en URLs (`/pedidos/1`, `/pedidos/2`): revela el volumen de ventas y facilita ataques de enumeración.
+**Ejemplo 2 · Las entidades de pedidos-service**
 
-**Si algo falla:**
-- **`port 5433 already in use`:** Cambia el puerto del host o reutiliza tu instancia Docker existente.
+`Pedido` deja de ser un record en memoria: ahora es una entidad. `PedidoRespuesta` es lo que el servicio devuelve en JSON.
 
-#### Ejercicio verificable 1
-¿Por qué usar `UUID` en vez de enteros secuenciales `1, 2, 3` suele preferirse para IDs públicos de microservicios?
-
-**Respuesta esperada:** Porque evita colisiones en sistemas distribuidos y no expone el volumen de registros ni facilita enumeración
-
-</details>
-
-### Tema 2: Validación estricta en frontera e idempotencia HTTP con Idempotency-Key · Intermedio · 50 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- validar el payload entrante con `@Valid`, `@NotBlank` y `@Positive` antes de tocar BD
-- aceptar la cabecera `Idempotency-Key` en `POST /api/v1/pedidos` para absorber reintentos de red sin duplicar órdenes
-- devolver la respuesta original si el cliente reenvía la misma `Idempotency-Key`
-
-**Problema real:** Un usuario en 4G pulsa «Comprar», la red se corta justo al regresar el `201 Created`, la app reintenta y crea 2 pedidos idénticos.
-
-**Modelo mental:** La cabecera `Idempotency-Key` (un UUID generado por el cliente) funciona como número de folio único de la orden: si llega dos veces el mismo folio, devuelves el pedido ya creado en vez de crear otro.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Req["POST /api/v1/pedidos + Idempotency-Key: k1"] --> Check{"¿k1 ya existe en BD?"}
-  Check -->|"No"| Create["INSERT pedido + k1 -> 201 Created"]
-  Check -->|"Sí"| Replay["Retorna pedido previo -> 200 OK (cero duplicados)"]
-```
-
-1. **Leer `@RequestHeader("Idempotency-Key")`:** Exige o acepta un UUID por operación de creación.
-2. **Imponer restricción `UNIQUE` en BD sobre `idempotency_key`:** Protege incluso si dos reintentos llegan en el mismo milisegundo.
-3. **Devolver el recurso ya creado:** Garantiza reintentos 100 % seguros desde móviles y gateways.
-
-#### Conceptos clave
-- **`Idempotency-Key`:** Cabecera HTTP con identificador único generado por el cliente para evitar duplicar mutaciones `POST` ante reintentos de red.
-- **Reintento seguro:** Repetición automática de una petición tras un timeout sin generar efectos secundarios duplicados.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
-```
-
-**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/PedidoController.java`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/Pedido.java`
 
 ```java
-package com.aurora.pedidos;
+package co.reparto.pedidos.pedido;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "pedidos")
+public class Pedido {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String cliente;
+
+    private String direccion;
+
+    private int valor;
+
+    @Enumerated(EnumType.STRING)
+    private EstadoPedido estado;
+
+    protected Pedido() {
+    }
+
+    public Pedido(String cliente, String direccion, int valor) {
+        this.cliente = cliente;
+        this.direccion = direccion;
+        this.valor = valor;
+        this.estado = EstadoPedido.CREADO;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getCliente() {
+        return cliente;
+    }
+
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public int getValor() {
+        return valor;
+    }
+
+    public EstadoPedido getEstado() {
+        return estado;
+    }
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoRespuesta.java`
+
+```java
+package co.reparto.pedidos.pedido;
+
+public record PedidoRespuesta(Long id, String cliente, String direccion, int valor, EstadoPedido estado) {
+
+    static PedidoRespuesta desde(Pedido pedido) {
+        return new PedidoRespuesta(pedido.getId(), pedido.getCliente(), pedido.getDireccion(), pedido.getValor(),
+                pedido.getEstado());
+    }
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoRepository.java`
+
+```java
+package co.reparto.pedidos.pedido;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PedidoRepository extends JpaRepository<Pedido, Long> {
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoService.java`
+
+```java
+package co.reparto.pedidos.pedido;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
+public class PedidoService {
+
+    private final PedidoRepository repositorio;
+
+    public PedidoService(PedidoRepository repositorio) {
+        this.repositorio = repositorio;
+    }
+
+    @Transactional
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        Pedido pedido = repositorio.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor()));
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    public List<PedidoRespuesta> listar() {
+        return repositorio.findAll(Sort.by("id")).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+}
+```
+
+En `PedidoController.java`, los métodos devuelven `PedidoRespuesta` y `List<PedidoRespuesta>`. En `conductores-service` se hace lo mismo con `Conductor`, `ConductorRespuesta`, `ConductorRepository` y `ConductorService`:
+
+`conductores-service/src/main/java/co/reparto/conductores/conductor/Conductor.java`
+
+```java
+package co.reparto.conductores.conductor;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "conductores")
+public class Conductor {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String nombre;
+
+    private String placa;
+
+    protected Conductor() {
+    }
+
+    public Conductor(String nombre, String placa) {
+        this.nombre = nombre;
+        this.placa = placa;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public String getPlaca() {
+        return placa;
+    }
+}
+```
+
+`conductores-service/src/main/java/co/reparto/conductores/conductor/ConductorService.java`
+
+```java
+package co.reparto.conductores.conductor;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
+public class ConductorService {
+
+    private final ConductorRepository repositorio;
+
+    public ConductorService(ConductorRepository repositorio) {
+        this.repositorio = repositorio;
+    }
+
+    @Transactional
+    public ConductorRespuesta crear(CrearConductorRequest datos) {
+        Conductor conductor = repositorio.save(new Conductor(datos.nombre(), datos.placa()));
+        return ConductorRespuesta.desde(conductor);
+    }
+
+    public List<ConductorRespuesta> listar() {
+        return repositorio.findAll(Sort.by("id")).stream()
+                .map(ConductorRespuesta::desde)
+                .toList();
+    }
+}
+```
+
+```salida
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T01:22:39.744-05:00  INFO 23203 --- [pedidos-service] [           main] c.r.pedidos.PedidosServiceApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-12-09T01:22:43.294-05:00  INFO 23203 --- [pedidos-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:5433/pedidos (PostgreSQL 17.12)
+2026-12-09T01:22:43.358-05:00  INFO 23203 --- [pedidos-service] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.020s)
+2026-12-09T01:22:43.438-05:00  INFO 23203 --- [pedidos-service] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-09T01:22:43.451-05:00  INFO 23203 --- [pedidos-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - crear pedidos"
+2026-12-09T01:22:43.505-05:00  INFO 23203 --- [pedidos-service] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.026s)
+2026-12-09T01:22:46.636-05:00  INFO 23203 --- [pedidos-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-09T01:22:46.648-05:00  INFO 23203 --- [pedidos-service] [           main] c.r.pedidos.PedidosServiceApplication    : Started PedidosServiceApplication in 7.699 seconds (process running for 8.265)
+
+$ ./gradlew :conductores-service:bootRun
+2026-12-09T01:23:04.706-05:00  INFO 24462 --- [conductores-service] [           main] c.r.c.ConductoresServiceApplication      : No active profile set, falling back to 1 default profile: "default"
+2026-12-09T01:23:09.553-05:00  INFO 24462 --- [conductores-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:5434/conductores (PostgreSQL 17.12)
+2026-12-09T01:23:09.758-05:00  INFO 24462 --- [conductores-service] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.066s)
+2026-12-09T01:23:09.893-05:00  INFO 24462 --- [conductores-service] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-09T01:23:09.906-05:00  INFO 24462 --- [conductores-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - crear conductores"
+2026-12-09T01:23:10.005-05:00  INFO 24462 --- [conductores-service] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.035s)
+2026-12-09T01:23:15.031-05:00  INFO 24462 --- [conductores-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8082 (http) with context path '/'
+2026-12-09T01:23:15.049-05:00  INFO 24462 --- [conductores-service] [           main] c.r.c.ConductoresServiceApplication      : Started ConductoresServiceApplication in 11.327 seconds (process running for 11.953)
+```
+
+Cada servicio aplica su propia versión 1 en su propia base.
+
+**Ejemplo 3 · Las tablas y los datos que sobreviven**
+
+```salida
+$ curl -s -X POST localhost:8081/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO"}
+
+$ curl -s -X POST localhost:8082/conductores -H 'Content-Type: application/json' -d '{"nombre":"Carlos Ruiz","placa":"ABC123"}'
+{"id":1,"nombre":"Carlos Ruiz","placa":"ABC123"}
+
+$ docker compose exec postgres-pedidos psql -U pedidos -c '\dt'
+                List of relations
+ Schema |         Name          | Type  |  Owner  
+--------+-----------------------+-------+---------
+ public | flyway_schema_history | table | pedidos
+ public | pedidos               | table | pedidos
+(2 rows)
+
+$ docker compose exec postgres-conductores psql -U conductores -c '\dt'
+                  List of relations
+ Schema |         Name          | Type  |    Owner    
+--------+-----------------------+-------+-------------
+ public | conductores           | table | conductores
+ public | flyway_schema_history | table | conductores
+(2 rows)
+```
+
+Cada base tiene su tabla y su `flyway_schema_history`. Reinicia `pedidos-service` y pregunta otra vez:
+
+```salida
+$ curl -s localhost:8081/pedidos
+[{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO"}]
+```
+
+El pedido sigue ahí: ya no vive en memoria.
+
+#### Comprueba que funciona
+
+1. Arranca los dos servicios. Debes ver: en cada uno, `Successfully applied 1 migration to schema "public", now at version v1`.
+2. Ejecuta el `\dt` del ejemplo 3 en `postgres-pedidos`. Debes ver: `flyway_schema_history` y `pedidos`, y ninguna tabla `conductores`.
+3. Crea un pedido, reinicia `pedidos-service` y ejecuta `curl -s localhost:8081/pedidos`. Debes ver: el pedido que creaste, con su `"id"`.
+
+**Si no ves eso:** si el arranque dice `Schema validation: missing table [pedidos]`, Flyway no corrió: falta `spring-boot-starter-flyway` o el archivo no está en `src/main/resources/db/migration`. Si dice `Unsupported Database: PostgreSQL 17.12`, falta `flyway-database-postgresql`.
+
+### Tema 5: Referencias entre servicios por id · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** cuando un pedido se asigna a un conductor, `pedidos-service` guarda solo el número del conductor (`conductor_id`), como quien anota el número de cédula de alguien en vez de guardar a la persona. Esa columna no tiene **clave foránea** (foreign key): la base no puede comprobar que el conductor existe, porque está en otra base.
+
+**Para qué sirve:** así cada base es independiente. Puedes borrar, mover o reemplazar la base de conductores sin que la de pedidos se rompa.
+
+**Cómo se hace:** con una migración `V2` agregas la columna `conductor_id bigint` sin `references`, agregas `conductorId` a `Pedido` y un `PUT /pedidos/{id}/conductor/{conductorId}`. Quién valida que el conductor exista lo resuelve el capítulo 2, preguntándole a `conductores-service` por HTTP.
+
+#### Ejemplos
+
+```animacion
+ms01-referencias-por-id
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · La columna conductor_id**
+
+`pedidos-service/src/main/resources/db/migration/V2__agregar_conductor_id.sql`
+
+```sql
+alter table pedidos add column conductor_id bigint;
+```
+
+En `Pedido.java` se agregan el campo, su getter y el método `asignar`; `PedidoRespuesta` suma `conductorId`; el servicio y el controlador suman `buscar` y `asignar`:
+
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/Pedido.java` <!-- c1-final-2 -->
+
+```java
+package co.reparto.pedidos.pedido;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "pedidos")
+public class Pedido {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String cliente;
+
+    private String direccion;
+
+    private int valor;
+
+    @Enumerated(EnumType.STRING)
+    private EstadoPedido estado;
+
+    private Long conductorId;
+
+    protected Pedido() {
+    }
+
+    public Pedido(String cliente, String direccion, int valor) {
+        this.cliente = cliente;
+        this.direccion = direccion;
+        this.valor = valor;
+        this.estado = EstadoPedido.CREADO;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getCliente() {
+        return cliente;
+    }
+
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public int getValor() {
+        return valor;
+    }
+
+    public EstadoPedido getEstado() {
+        return estado;
+    }
+
+    public Long getConductorId() {
+        return conductorId;
+    }
+
+    public void asignar(Long conductorId) {
+        this.conductorId = conductorId;
+        this.estado = EstadoPedido.ASIGNADO;
+    }
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoRespuesta.java` <!-- c1-final-2 -->
+
+```java
+package co.reparto.pedidos.pedido;
+
+public record PedidoRespuesta(Long id, String cliente, String direccion, int valor, EstadoPedido estado,
+        Long conductorId) {
+
+    static PedidoRespuesta desde(Pedido pedido) {
+        return new PedidoRespuesta(pedido.getId(), pedido.getCliente(), pedido.getDireccion(), pedido.getValor(),
+                pedido.getEstado(), pedido.getConductorId());
+    }
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoService.java` <!-- c1-final-2 -->
+
+```java
+package co.reparto.pedidos.pedido;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+@Transactional(readOnly = true)
+public class PedidoService {
+
+    private final PedidoRepository repositorio;
+
+    public PedidoService(PedidoRepository repositorio) {
+        this.repositorio = repositorio;
+    }
+
+    @Transactional
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        Pedido pedido = repositorio.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor()));
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = buscarEntidad(id);
+        pedido.asignar(conductorId);
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    public List<PedidoRespuesta> listar() {
+        return repositorio.findAll(Sort.by("id")).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public PedidoRespuesta buscar(long id) {
+        return PedidoRespuesta.desde(buscarEntidad(id));
+    }
+
+    private Pedido buscarEntidad(long id) {
+        return repositorio.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el pedido " + id));
+    }
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoController.java`
+
+```java
+package co.reparto.pedidos.pedido;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
-import java.net.URI;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/pedidos")
+@RequestMapping("/pedidos")
 public class PedidoController {
-    public record CrearPedidoReq(@NotBlank String sku, @Positive int unidades, @Positive long precioUnitarioCentavos) {}
-    public record PedidoRes(UUID id, String sku, int unidades, long totalCentavos, String estado) {}
 
-    private final Map<String, PedidoRes> porClaveIdempotente = new ConcurrentHashMap<>();
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
 
     @PostMapping
-    public ResponseEntity<PedidoRes> crear(
-            @RequestHeader(value = "Idempotency-Key", required = false) String idemKey,
-            @Valid @RequestBody CrearPedidoReq req) {
-        if (idemKey != null && porClaveIdempotente.containsKey(idemKey)) {
-            return ResponseEntity.ok(porClaveIdempotente.get(idemKey));
-        }
-        PedidoRes creado = new PedidoRes(
-            UUID.randomUUID(), req.sku().trim().toUpperCase(), req.unidades(),
-            req.unidades() * req.precioUnitarioCentavos(), "CREADO"
-        );
-        if (idemKey != null) porClaveIdempotente.putIfAbsent(idemKey, creado);
-        return ResponseEntity.created(URI.create("/api/v1/pedidos/" + creado.id())).body(creado);
+    @ResponseStatus(HttpStatus.CREATED)
+    public PedidoRespuesta crear(@Valid @RequestBody CrearPedidoRequest datos) {
+        return servicio.crear(datos);
+    }
+
+    @GetMapping
+    public List<PedidoRespuesta> listar() {
+        return servicio.listar();
+    }
+
+    @GetMapping("/{id}")
+    public PedidoRespuesta buscar(@PathVariable long id) {
+        return servicio.buscar(id);
+    }
+
+    @PutMapping("/{id}/conductor/{conductorId}")
+    public PedidoRespuesta asignar(@PathVariable long id, @PathVariable long conductorId) {
+        return servicio.asignar(id, conductorId);
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+```salida
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T01:24:15.800-05:00  INFO 27691 --- [pedidos-service] [           main] c.r.pedidos.PedidosServiceApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-12-09T01:24:19.742-05:00  INFO 27691 --- [pedidos-service] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-12-09T01:24:19.778-05:00  INFO 27691 --- [pedidos-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - agregar conductor id"
+2026-12-09T01:24:19.834-05:00  INFO 27691 --- [pedidos-service] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v2 (execution time 00:00.031s)
+2026-12-09T01:24:23.124-05:00  INFO 27691 --- [pedidos-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-09T01:24:23.139-05:00  INFO 27691 --- [pedidos-service] [           main] c.r.pedidos.PedidosServiceApplication    : Started PedidosServiceApplication in 8.622 seconds (process running for 9.77)
 
-```bash
-curl -i -X POST http://localhost:8082/api/v1/pedidos -H "Content-Type: application/json" -H "Idempotency-Key: k-101" -d '{"sku":"CAF-001","unidades":2,"precioUnitarioCentavos":1490}'
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+
+$ curl -s -X POST localhost:8081/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","valor":25000}'
+{"id":2,"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","valor":25000,"estado":"CREADO","conductorId":null}
+
+$ curl -s -X PUT localhost:8081/pedidos/2/conductor/99
+{"id":2,"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","valor":25000,"estado":"ASIGNADO","conductorId":99}
 ```
 
-Enviar la misma petición dos veces con `Idempotency-Key: k-101` devuelve exactamente el mismo `UUID` sin crear un segundo pedido. En producción el mapa vive en la tabla PostgreSQL con índice `UNIQUE`.
+El pedido 2 quedó asignado al conductor 99, que no existe. Nadie lo revisó todavía.
 
-**Salida esperada:**
-```text
-Primera llamada: 201 Created {id: ..., totalCentavos: 2980}
-Segunda llamada con misma k-101: 200 OK con el mismo id
+**Ejemplo 2 · Sin clave foránea**
+
+```salida
+$ docker compose exec postgres-pedidos psql -U pedidos -c '\d pedidos'
+                                   Table "public.pedidos"
+    Column    |          Type          | Collation | Nullable |           Default            
+--------------+------------------------+-----------+----------+------------------------------
+ id           | bigint                 |           | not null | generated always as identity
+ cliente      | character varying(100) |           | not null | 
+ direccion    | character varying(200) |           | not null | 
+ valor        | integer                |           | not null | 
+ estado       | character varying(20)  |           | not null | 
+ conductor_id | bigint                 |           |          | 
+Indexes:
+    "pedidos_pkey" PRIMARY KEY, btree (id)
+Check constraints:
+    "pedidos_valor_check" CHECK (valor > 0)
+
+$ docker compose exec postgres-pedidos psql -U pedidos -c 'select id, cliente, estado, conductor_id from pedidos order by id'
+ id |  cliente  |  estado  | conductor_id 
+----+-----------+----------+--------------
+  1 | Ana Gómez | ASIGNADO |            1
+  2 | Luis Peña | ASIGNADO |           99
+(2 rows)
 ```
 
-> **Trampa común:** Guardar claves de idempotencia únicamente en memoria de la JVM cuando corres 3 réplicas detrás de un balanceador: el segundo intento caerá en otra réplica y duplicará el pedido.
+`conductor_id` es un número cualquiera: no hay ninguna línea `Foreign-key constraints`.
 
-**Si algo falla:**
-- **Dos intentos simultáneos con la misma clave:** Usa `UNIQUE (idempotency_key)` en PostgreSQL para que la base de datos arbitre atómicamente.
+**Ejemplo 3 · Por qué no se puede poner la clave foránea**
 
-#### Ejercicio verificable 2
-¿Por qué la tabla de `Idempotency-Key` debe vivir en una base compartida (PostgreSQL/Redis) con restricción `UNIQUE` en microservicios multi-réplica?
+Si intentas una migración `V3` que apunte a la tabla de conductores:
 
-**Respuesta esperada:** Porque el reintento puede llegar a otra instancia réplica diferente o al mismo milisegundo que la primera petición
+`pedidos-service/src/main/resources/db/migration/V3__fk_conductor.sql`
 
-</details>
-
-### Tema 3: Errores uniformes entre microservicios con ProblemDetail RFC 9457 · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- unificar el formato de error (`type`, `title`, `status`, `detail`, `service`) en todos los servicios de `aurora-ms`
-- incluir `traceId` en `ProblemDetail` para rastrear fallos entre `gateway`, `pedidos` y `catalogo`
-- mapear errores de negocio (`404`, `409 Conflict`, `422`) con semántica consistente
-
-**Problema real:** `pedidos-service` devuelve `{"msg":"error"}` y `pagos-service` devuelve `{"code":500,"err":"fail"}`; soporte no puede correlacionar qué servicio falló ni con qué `traceId`.
-
-**Modelo mental:** `ProblemDetail` RFC 9457 es el parte médico estandarizado de toda la flota: sin importar qué microservicio falló, siempre informa `status`, `title`, `detail` y `service`.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Cat["catalogo-service"] --> PD["ProblemDetail RFC 9457 (status, title, detail, service)"]
-  Ped["pedidos-service"] --> PD
-  Pag["pagos-service"] --> PD
+```sql
+alter table pedidos add constraint pedidos_conductor_fk foreign key (conductor_id) references conductores (id);
 ```
 
-1. **Activar `spring.mvc.problemdetails.enabled: true`:** Spring Boot estandariza errores del framework automáticamente.
-2. **Adjuntar propiedad `service`:** `pd.setProperty("service", "pedidos-service")` identifica de inmediato el origen del fallo.
-3. **Usar códigos HTTP exactos:** `400` sintaxis/validación, `404` recurso ausente, `409` conflicto de estado/stock, `503` dependencia no disponible.
-
-#### Conceptos clave
-- **`409 Conflict`:** Código HTTP ideal cuando una operación choca con el estado actual del recurso (ej. stock insuficiente o pedido ya cancelado).
-- **Contrato de error uniforme:** Convención compartida (RFC 9457) que todos los microservicios cumplen al reportar fallos.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```salida
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T01:24:42.141-05:00  INFO 29827 --- [pedidos-service] [           main] c.r.pedidos.PedidosServiceApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-12-09T01:24:47.920-05:00  INFO 29827 --- [pedidos-service] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-12-09T01:24:47.976-05:00  INFO 29827 --- [pedidos-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - fk conductor"
+2026-12-09T01:24:48.026-05:00 ERROR 29827 --- [pedidos-service] [           main] o.f.core.internal.command.DbMigrate      : Migration of schema "public" to version "3 - fk conductor" failed! Changes successfully rolled back.
+Message    : ERROR: relation "conductores" does not exist
+2026-12-09T01:24:48.201-05:00 ERROR 29827 --- [pedidos-service] [           main] o.s.boot.SpringApplication               : Application run failed
+Caused by: org.postgresql.util.PSQLException: ERROR: relation "conductores" does not exist
+BUILD FAILED in 11s
 ```
 
-**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/PedidosExceptionHandler.java`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+La tabla `conductores` está en otra base: no hay forma de enlazarlas. Borra ese `V3` (Flyway deshizo el cambio, así que no queda rastro).
+
+#### Comprueba que funciona
+
+1. Arranca `pedidos-service` con la `V2`. Debes ver: `Successfully applied 1 migration to schema "public", now at version v2`.
+2. Ejecuta `curl -s -X PUT localhost:8081/pedidos/1/conductor/1`. Debes ver: `"estado":"ASIGNADO","conductorId":1`.
+3. Ejecuta el `\d pedidos` del ejemplo 2. Debes ver: la fila `conductor_id | bigint` y ninguna sección `Foreign-key constraints`.
+
+**Si no ves eso:** si el `PUT` responde `404` con `"path":"/pedidos/1/conductor/1"`, no existe el pedido 1 en tu base: créalo primero. Si el arranque falla con `relation "conductores" does not exist`, quedó el archivo `V3__fk_conductor.sql`: bórralo.
+
+### Tema 6: El error más común: un servicio lee la tabla de otro · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** es el atajo tentador: «para saber el nombre del conductor, hago un `select` a la tabla `conductores`». En el monolito funcionaba porque todo estaba en una base. En microservicios, esa tabla está en otra base y la consulta falla.
+
+**Para qué sirve:** reconocerlo evita volver a pegar los servicios por la base de datos, que es justo lo que este capítulo separó. Y si algún día las dos tablas quedaran en el mismo servidor, la consulta funcionaría… y tendrías un monolito distribuido.
+
+**Cómo se hace:** lees el error `relation "conductores" does not exist`, quitas la consulta y dejas solo el `conductorId`. Para obtener el nombre, `pedidos-service` le preguntará a `conductores-service` por HTTP en el capítulo 2.
+
+#### Ejemplos
+
+```animacion
+ms01-tabla-de-otro
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El atajo**
+
+`PedidoService` con un `JdbcClient` que consulta la tabla de conductores:
+
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoService.java` <!-- c1-error-3 -->
 
 ```java
-package com.aurora.pedidos;
+package co.reparto.pedidos.pedido;
 
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-@RestControllerAdvice
-public class PedidosExceptionHandler {
-    @ExceptionHandler(IllegalStateException.class)
-    public ProblemDetail handleConflict(IllegalStateException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
-        pd.setTitle("Conflicto de estado en pedido");
-        pd.setProperty("service", "pedidos-service");
-        return pd;
+@Service
+@Transactional(readOnly = true)
+public class PedidoService {
+
+    private static final Logger log = LoggerFactory.getLogger(PedidoService.class);
+
+    private final PedidoRepository repositorio;
+    private final JdbcClient jdbc;
+
+    public PedidoService(PedidoRepository repositorio, JdbcClient jdbc) {
+        this.repositorio = repositorio;
+        this.jdbc = jdbc;
+    }
+
+    @Transactional
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        Pedido pedido = repositorio.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor()));
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = buscarEntidad(id);
+        String nombre = jdbc.sql("select nombre from conductores where id = :id")
+                .param("id", conductorId)
+                .query(String.class)
+                .single();
+        log.info("Asignando el pedido {} a {}", id, nombre);
+        pedido.asignar(conductorId);
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    public List<PedidoRespuesta> listar() {
+        return repositorio.findAll(Sort.by("id")).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public PedidoRespuesta buscar(long id) {
+        return PedidoRespuesta.desde(buscarEntidad(id));
+    }
+
+    private Pedido buscarEntidad(long id) {
+        return repositorio.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el pedido " + id));
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+```salida
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1
+{"timestamp":"2026-12-09T06:25:21.421Z","status":500,"error":"Internal Server Error","path":"/pedidos/1/conductor/1"}
 
-```bash
-./gradlew compileJava
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T01:25:21.408-05:00 ERROR 341 --- [pedidos-service] [nio-8081-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.jdbc.BadSqlGrammarException: PreparedStatementCallback; bad SQL grammar [select nombre from conductores where id = ?]] with root cause
+org.postgresql.util.PSQLException: ERROR: relation "conductores" does not exist
 ```
 
-Cualquier conflicto de negocio retorna `409 Conflict` con `service: "pedidos-service"`, facilitando el diagnóstico inmediato desde el cliente o Gateway.
+El cliente recibe un 500 y el log dice exactamente qué pasó: en la base de pedidos no hay tabla `conductores`.
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+**Ejemplo 2 · El arreglo**
+
+Vuelve al `PedidoService` del tema 5 (sin `JdbcClient`):
+
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoService.java` <!-- c1-final-4 -->
+
+```java
+package co.reparto.pedidos.pedido;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+@Transactional(readOnly = true)
+public class PedidoService {
+
+    private final PedidoRepository repositorio;
+
+    public PedidoService(PedidoRepository repositorio) {
+        this.repositorio = repositorio;
+    }
+
+    @Transactional
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        Pedido pedido = repositorio.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor()));
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = buscarEntidad(id);
+        pedido.asignar(conductorId);
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    public List<PedidoRespuesta> listar() {
+        return repositorio.findAll(Sort.by("id")).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public PedidoRespuesta buscar(long id) {
+        return PedidoRespuesta.desde(buscarEntidad(id));
+    }
+
+    private Pedido buscarEntidad(long id) {
+        return repositorio.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el pedido " + id));
+    }
+}
 ```
 
-**Trampa común:** Devolver `500 Internal Server Error` para errores de validación o falta de stock: dispara alertas falsas de disponibilidad en observabilidad.
+```salida
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
 
-**Si algo falla:**
-- **El Gateway sobrescribe el `ProblemDetail`:** Configura el Gateway para propagar los cuerpos `application/problem+json` de respuestas `4xx` aguas abajo.
+$ docker compose exec postgres-conductores psql -U conductores -c 'select id, nombre from conductores where id = 1'
+ id |   nombre    
+----+-------------
+  1 | Carlos Ruiz
+(1 row)
+```
 
-#### Ejercicio verificable 3
-¿Qué código HTTP es el más adecuado cuando `POST /api/v1/pedidos` tiene formato válido pero choca por falta de stock disponible?
+El nombre de Carlos Ruiz existe, pero solo en la base de su dueño, `conductores-service`.
 
-**Respuesta esperada:** 409 Conflict
+#### Comprueba que funciona
 
-</details>
+1. Pon la consulta del ejemplo 1, reinicia `pedidos-service` y ejecuta `curl -s -X PUT localhost:8081/pedidos/1/conductor/1`. Debes ver: `"status":500`.
+2. Mira el log del servicio. Debes ver: `org.postgresql.util.PSQLException: ERROR: relation "conductores" does not exist`.
+3. Vuelve al `PedidoService` del tema 5, reinicia y repite el `curl`. Debes ver: `"estado":"ASIGNADO","conductorId":1`.
 
-#### Detecta el error
-Dos microservicios comparten las mismas tablas en una sola base de datos acoplando despliegues y esquemas.
-
+**Si no ves eso:** si en el paso 1 el `PUT` funciona, no reiniciaste el servicio después de guardar. Si en el paso 3 sigue el 500, quedó el `JdbcClient` en el archivo o no reiniciaste el servicio.

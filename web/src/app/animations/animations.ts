@@ -80,6 +80,12 @@ import { SB11_COLAS, SB11_DLQ, SB11_DONDE_ESTAMOS, SB11_JSON, SB11_RABBIT_LISTEN
 import { SB12_DESERIALIZACION, SB12_DONDE_ESTAMOS, SB12_IDEMPOTENTE, SB12_KAFKA_LISTENER, SB12_KAFKA_TEMPLATE, SB12_OUTBOX, SB12_TOPICOS } from './codigo-vivo/spring-boot-12';
 import { SB07_ACTUATOR, SB07_CONFIG_PROPS, SB07_DONDE_ESTAMOS, SB07_ERROR_EXPUESTO, SB07_LOGS, SB07_METRICAS, SB07_VALIDATED } from './codigo-vivo/spring-boot-07';
 import { SB08_ASPECTO, SB08_AUTOINVOCACION, SB08_DONDE_ESTAMOS, SB08_EVENTOS, SB08_PROXIES, SB08_SCHEDULED, SB08_TX_LISTENER } from './codigo-vivo/spring-boot-08';
+import { MS00_BOUNDED_CONTEXT, MS00_DONDE_ESTAMOS, MS00_MAPA, MS00_MISMO_PUERTO, MS00_MONOLITO, MS00_MULTIPROYECTO, MS00_PEDIDOS_SERVICE } from './codigo-vivo/microservicios-00';
+import { MS01_DATABASE_PER_SERVICE, MS01_DONDE_ESTAMOS, MS01_FLYWAY, MS01_POSTGRES_POR_SERVICIO, MS01_REFERENCIAS_POR_ID, MS01_TABLA_DE_OTRO } from './codigo-vivo/microservicios-01';
+import { MS02_CONNECTION_REFUSED, MS02_DONDE_ESTAMOS, MS02_HTTP_INTERFACE, MS02_PROBLEM_DETAIL, MS02_RESTCLIENT, MS02_TIMEOUTS } from './codigo-vivo/microservicios-02';
+import { MS03_CONSUMIR, MS03_CONTRATO, MS03_DONDE_ESTAMOS, MS03_EVENTOS_DE_DOMINIO, MS03_PUBLICAR_KAFKA, MS03_TIPO_DESCONOCIDO } from './codigo-vivo/microservicios-03';
+import { MS04_CONFIG_SERVER, MS04_DONDE_ESTAMOS, MS04_EUREKA, MS04_LOADBALANCED, MS04_NO_REGISTRADO, MS04_PERFILES } from './codigo-vivo/microservicios-04';
+import { MS05_BFF, MS05_DONDE_ESTAMOS, MS05_FILTROS, MS05_GATEWAY, MS05_RATE_LIMITING, MS05_RUTAS, MS05_RUTA_NO_COINCIDE } from './codigo-vivo/microservicios-05';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -634,4 +640,42 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'sb08-tx-listener': { title: ANIMATION_TITLES['sb08-tx-listener'], component: CodigoVivoComponent, inputs: { config: SB08_TX_LISTENER } },
   'sb08-scheduled': { title: ANIMATION_TITLES['sb08-scheduled'], component: CodigoVivoComponent, inputs: { config: SB08_SCHEDULED } },
   'sb08-autoinvocacion': { title: ANIMATION_TITLES['sb08-autoinvocacion'], component: CodigoVivoComponent, inputs: { config: SB08_AUTOINVOCACION } },
+  'ms00-donde-estamos': { title: ANIMATION_TITLES['ms00-donde-estamos'], component: CodigoVivoComponent, inputs: { config: MS00_DONDE_ESTAMOS } },
+  'ms00-monolito': { title: ANIMATION_TITLES['ms00-monolito'], component: CodigoVivoComponent, inputs: { config: MS00_MONOLITO } },
+  'ms00-bounded-context': { title: ANIMATION_TITLES['ms00-bounded-context'], component: CodigoVivoComponent, inputs: { config: MS00_BOUNDED_CONTEXT } },
+  'ms00-mapa': { title: ANIMATION_TITLES['ms00-mapa'], component: CodigoVivoComponent, inputs: { config: MS00_MAPA } },
+  'ms00-pedidos-service': { title: ANIMATION_TITLES['ms00-pedidos-service'], component: CodigoVivoComponent, inputs: { config: MS00_PEDIDOS_SERVICE } },
+  'ms00-multiproyecto': { title: ANIMATION_TITLES['ms00-multiproyecto'], component: CodigoVivoComponent, inputs: { config: MS00_MULTIPROYECTO } },
+  'ms00-mismo-puerto': { title: ANIMATION_TITLES['ms00-mismo-puerto'], component: CodigoVivoComponent, inputs: { config: MS00_MISMO_PUERTO } },
+  'ms01-donde-estamos': { title: ANIMATION_TITLES['ms01-donde-estamos'], component: CodigoVivoComponent, inputs: { config: MS01_DONDE_ESTAMOS } },
+  'ms01-database-per-service': { title: ANIMATION_TITLES['ms01-database-per-service'], component: CodigoVivoComponent, inputs: { config: MS01_DATABASE_PER_SERVICE } },
+  'ms01-postgres-por-servicio': { title: ANIMATION_TITLES['ms01-postgres-por-servicio'], component: CodigoVivoComponent, inputs: { config: MS01_POSTGRES_POR_SERVICIO } },
+  'ms01-flyway': { title: ANIMATION_TITLES['ms01-flyway'], component: CodigoVivoComponent, inputs: { config: MS01_FLYWAY } },
+  'ms01-referencias-por-id': { title: ANIMATION_TITLES['ms01-referencias-por-id'], component: CodigoVivoComponent, inputs: { config: MS01_REFERENCIAS_POR_ID } },
+  'ms01-tabla-de-otro': { title: ANIMATION_TITLES['ms01-tabla-de-otro'], component: CodigoVivoComponent, inputs: { config: MS01_TABLA_DE_OTRO } },
+  'ms02-donde-estamos': { title: ANIMATION_TITLES['ms02-donde-estamos'], component: CodigoVivoComponent, inputs: { config: MS02_DONDE_ESTAMOS } },
+  'ms02-restclient': { title: ANIMATION_TITLES['ms02-restclient'], component: CodigoVivoComponent, inputs: { config: MS02_RESTCLIENT } },
+  'ms02-http-interface': { title: ANIMATION_TITLES['ms02-http-interface'], component: CodigoVivoComponent, inputs: { config: MS02_HTTP_INTERFACE } },
+  'ms02-timeouts': { title: ANIMATION_TITLES['ms02-timeouts'], component: CodigoVivoComponent, inputs: { config: MS02_TIMEOUTS } },
+  'ms02-problem-detail': { title: ANIMATION_TITLES['ms02-problem-detail'], component: CodigoVivoComponent, inputs: { config: MS02_PROBLEM_DETAIL } },
+  'ms02-connection-refused': { title: ANIMATION_TITLES['ms02-connection-refused'], component: CodigoVivoComponent, inputs: { config: MS02_CONNECTION_REFUSED } },
+  'ms03-donde-estamos': { title: ANIMATION_TITLES['ms03-donde-estamos'], component: CodigoVivoComponent, inputs: { config: MS03_DONDE_ESTAMOS } },
+  'ms03-eventos-de-dominio': { title: ANIMATION_TITLES['ms03-eventos-de-dominio'], component: CodigoVivoComponent, inputs: { config: MS03_EVENTOS_DE_DOMINIO } },
+  'ms03-publicar-kafka': { title: ANIMATION_TITLES['ms03-publicar-kafka'], component: CodigoVivoComponent, inputs: { config: MS03_PUBLICAR_KAFKA } },
+  'ms03-consumir': { title: ANIMATION_TITLES['ms03-consumir'], component: CodigoVivoComponent, inputs: { config: MS03_CONSUMIR } },
+  'ms03-contrato': { title: ANIMATION_TITLES['ms03-contrato'], component: CodigoVivoComponent, inputs: { config: MS03_CONTRATO } },
+  'ms03-tipo-desconocido': { title: ANIMATION_TITLES['ms03-tipo-desconocido'], component: CodigoVivoComponent, inputs: { config: MS03_TIPO_DESCONOCIDO } },
+  'ms04-donde-estamos': { title: ANIMATION_TITLES['ms04-donde-estamos'], component: CodigoVivoComponent, inputs: { config: MS04_DONDE_ESTAMOS } },
+  'ms04-eureka': { title: ANIMATION_TITLES['ms04-eureka'], component: CodigoVivoComponent, inputs: { config: MS04_EUREKA } },
+  'ms04-loadbalanced': { title: ANIMATION_TITLES['ms04-loadbalanced'], component: CodigoVivoComponent, inputs: { config: MS04_LOADBALANCED } },
+  'ms04-config-server': { title: ANIMATION_TITLES['ms04-config-server'], component: CodigoVivoComponent, inputs: { config: MS04_CONFIG_SERVER } },
+  'ms04-perfiles': { title: ANIMATION_TITLES['ms04-perfiles'], component: CodigoVivoComponent, inputs: { config: MS04_PERFILES } },
+  'ms04-no-registrado': { title: ANIMATION_TITLES['ms04-no-registrado'], component: CodigoVivoComponent, inputs: { config: MS04_NO_REGISTRADO } },
+  'ms05-donde-estamos': { title: ANIMATION_TITLES['ms05-donde-estamos'], component: CodigoVivoComponent, inputs: { config: MS05_DONDE_ESTAMOS } },
+  'ms05-gateway': { title: ANIMATION_TITLES['ms05-gateway'], component: CodigoVivoComponent, inputs: { config: MS05_GATEWAY } },
+  'ms05-rutas': { title: ANIMATION_TITLES['ms05-rutas'], component: CodigoVivoComponent, inputs: { config: MS05_RUTAS } },
+  'ms05-filtros': { title: ANIMATION_TITLES['ms05-filtros'], component: CodigoVivoComponent, inputs: { config: MS05_FILTROS } },
+  'ms05-rate-limiting': { title: ANIMATION_TITLES['ms05-rate-limiting'], component: CodigoVivoComponent, inputs: { config: MS05_RATE_LIMITING } },
+  'ms05-bff': { title: ANIMATION_TITLES['ms05-bff'], component: CodigoVivoComponent, inputs: { config: MS05_BFF } },
+  'ms05-ruta-no-coincide': { title: ANIMATION_TITLES['ms05-ruta-no-coincide'], component: CodigoVivoComponent, inputs: { config: MS05_RUTA_NO_COINCIDE } },
 };

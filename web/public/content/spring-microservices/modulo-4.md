@@ -1,293 +1,1026 @@
-# Módulo 4: Comunicación entre servicios: RestClient, gRPC y Kafka
+# Módulo 4: Service Discovery y configuración centralizada
+
+**Objetivo:** dejar de escribir direcciones fijas entre servicios: registrar cada servicio en un Eureka Server, llamar por nombre con balanceo de carga (`@LoadBalanced` y `lb://`), sacar la configuración común a un Spring Cloud Config Server con perfiles por entorno y reconocer cuándo un servicio no quedó registrado.
+
+**Para practicar:** el proyecto `reparto-ms` del capítulo 3, con `docker compose up -d` hecho. Desde este capítulo hay cinco procesos: empaqueta todo con `./gradlew bootJar` y arranca cada uno con `java -jar` en su propia terminal, siempre desde la raíz de `reparto-ms`.
 
 ## Aprende construyendo
 
-### Tema 1: Comunicación síncrona pedidos -> catalogo con RestClient y timeouts estrictos · Intermedio · 50 min
+### Tema 1: Dónde estamos · Básico · 10 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- conectar `pedidos-service` (:8082) con `catalogo-service` (:8081) usando `RestClient`
-- traducir un `404 Not Found` de `catalogo-service` en un `Optional.empty()` limpio sin lanzar `500`
-- entender cuándo conviene una llamada síncrona (validar precio vigente al instante) frente a un evento asíncrono
-
-**Problema real:** Un frontend manipula el JSON enviando `"precioUnitarioCentavos": 1` y `pedidos-service` lo acepta sin consultar la fuente de verdad (`catalogo-service`).
-
-**Modelo mental:** La llamada síncrona `pedidos -> catalogo` es una consulta rápida al mostrador oficial de precios antes de imprimir la factura; debe llevar timeout corto (1–2 s) para no colgar a los clientes.
-
-#### Cómo funciona
+Hasta ahora `pedidos-service` tiene escrita la dirección de conductores: `http://localhost:8082`. Si conductores cambia de puerto, o se arrancan dos copias para aguantar más carga, hay que tocar la configuración de pedidos. Y cada servicio repite ajustes en su propio `application.yml`. Este capítulo agrega dos servicios de infraestructura de **Spring Cloud** (release train 2026.0.0, el compatible con Spring Boot 4.2): un directorio de servicios y un servidor de configuración.
 
 ```mermaid
 flowchart LR
-  Cli["POST /api/v1/pedidos {sku:'CAF-001', unidades:2}"] --> Ped["pedidos-service :8082"]
-  Ped -->|"GET /api/v1/productos/CAF-001 (timeout 2s)"| Cat["catalogo-service :8081"]
-  Cat -->|"precio=1490"| Ped
+    ped["pedidos-service"] -->|"se registra / pregunta"| eu["eureka-server :8761<br/>(nuevo)"]
+    con["conductores-service<br/>(1 o más copias)"] -->|"se registra"| eu
+    ped -->|"lb://conductores-service"| con
+    cfg["config-server :8888<br/>(nuevo)"] -.->|"configuración"| ped
+    cfg -.-> con
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class eu,cfg nuevo
 ```
 
-1. **Externalizar URL del vecino:** `aurora.catalogo.base-url: http://localhost:8081` en `application.yml` (nunca `localhost` fijo en código Java).
-2. **Fijar `connectTimeout` y `readTimeout` cortos:** Un servicio vecino lento jamás debe secuestrar todos tus hilos.
-3. **Mapear `404` a `Optional.empty()`:** Permite responder `404` limpio al usuario si pidió un SKU inexistente.
+#### Ejemplos
 
-#### Conceptos clave
-- **Comunicación síncrona:** Patrón petición-respuesta donde el llamador espera activamente la respuesta del servicio destino antes de continuar.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```animacion
+ms04-donde-estamos
 ```
 
-**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/CatalogoRestClient.java`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El punto de partida**
+
+Con el código del capítulo 3, la dirección de conductores está fija en pedidos:
+
+`pedidos-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: pedidos
+    password: pedidos
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+  http:
+    serviceclient:
+      conductores:
+        base-url: http://localhost:8082
+        connect-timeout: 1s
+        read-timeout: 2s
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.type.mapping: pedidoCreado:co.reparto.pedidos.evento.PedidoCreado,pedidoEntregado:co.reparto.pedidos.evento.PedidoEntregado
+
+server:
+  port: 8081
+
+management:
+  endpoint:
+    health:
+      show-details: always
+```
+
+```salida
+$ curl -s -X POST localhost:8081/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Camilo Vera","direccion":"Calle 100 # 19-61","valor":27000}'
+{"id":6,"cliente":"Camilo Vera","direccion":"Calle 100 # 19-61","valor":27000,"estado":"CREADO","conductorId":null}
+
+$ curl -s -X PUT localhost:8081/pedidos/6/conductor/1
+{"id":6,"cliente":"Camilo Vera","direccion":"Calle 100 # 19-61","valor":27000,"estado":"ASIGNADO","conductorId":1}
+
+$ curl -s -X PUT localhost:8081/pedidos/6/entrega
+{"id":6,"cliente":"Camilo Vera","direccion":"Calle 100 # 19-61","valor":27000,"estado":"ENTREGADO","conductorId":1}
+
+$ ./gradlew :notificaciones-service:bootRun
+2026-12-09T02:59:18.196-05:00  INFO 27170 --- [notificaciones-service] [ntainer#0-0-C-1] c.r.n.NotificacionesListener             : Aviso a Camilo Vera: recibimos tu pedido 6 para Calle 100 # 19-61
+2026-12-09T02:59:18.325-05:00  INFO 27170 --- [notificaciones-service] [ntainer#0-0-C-1] c.r.n.NotificacionesListener             : Aviso: el pedido 6 fue entregado por el conductor 1
+```
+
+Todo funciona, pero solo mientras conductores viva exactamente en `localhost:8082`.
+
+#### Comprueba que funciona
+
+1. Con Kafka y las bases arriba, arranca los tres servicios del capítulo 3 y crea un pedido. Debes ver: en la terminal de notificaciones, `Aviso a <cliente>: recibimos tu pedido <id> …`.
+2. Abre `pedidos-service/src/main/resources/application.yml`. Debes ver: `base-url: http://localhost:8082`.
+
+**Si no ves eso:** si no llega el aviso, Kafka no está arriba (`docker compose ps`) o notificaciones no tiene su `spring.json.type.mapping`. Si el arranque de pedidos falla con `Connection to localhost:5433 refused`, faltó `docker compose up -d`.
+
+### Tema 2: Service Discovery (Eureka Server y cliente) · Intermedio · 30 min
+
+#### Explicación
+
+**Qué es:** **Service Discovery** (descubrimiento de servicios) es un directorio telefónico vivo: cada servicio, al arrancar, se anota con su nombre y su dirección, y renueva la anotación cada 30 segundos. **Eureka Server** es ese directorio; cada servicio usa el **cliente de Eureka** para anotarse y para buscar a los demás.
+
+**Para qué sirve:** `pedidos-service` ya no necesita saber en qué máquina ni en qué puerto vive conductores: pregunta por el nombre `conductores-service`. Si arrancas otra copia o cambias el puerto, el directorio se actualiza solo.
+
+**Cómo se hace:** generas `eureka-server` con start.spring.io, le pones `@EnableEurekaServer` y el puerto 8761. En los tres servicios agregas `spring-cloud-starter-netflix-eureka-client`, el BOM de Spring Cloud y la dirección del directorio (`defaultZone`).
+
+#### Ejemplos
+
+```animacion
+ms04-eureka
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El servidor**
+
+Desde la raíz de `reparto-ms`:
+
+```salida
+$ curl -s https://start.spring.io/starter.zip -d type=gradle-project-kotlin -d language=java -d bootVersion=4.2.0 -d javaVersion=25 -d groupId=co.reparto -d artifactId=eureka-server -d name=eureka-server -d packageName=co.reparto.eureka -d baseDir=eureka-server -d dependencies=cloud-eureka-server -o eureka-server.zip && unzip -q eureka-server.zip && rm eureka-server.zip
+
+$ rm -r eureka-server/gradlew eureka-server/gradlew.bat eureka-server/gradle eureka-server/settings.gradle.kts eureka-server/HELP.md eureka-server/src/main/resources/application.properties
+```
+
+Quita las versiones de los plugins en su `build.gradle.kts` (como siempre) y agrégalo al `include`. start.spring.io ya trae el BOM de Spring Cloud 2026.0.0:
+
+`settings.gradle.kts`
+
+```kotlin
+rootProject.name = "reparto-ms"
+
+include("pedidos-service", "conductores-service", "notificaciones-service", "eureka-server")
+```
+
+`eureka-server/build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot")
+	id("io.spring.dependency-management")
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+extra["springCloudVersion"] = "2026.0.0"
+
+dependencies {
+	implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-server")
+	testImplementation("org.springframework.boot:spring-boot-starter-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+dependencyManagement {
+	imports {
+		mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
+	}
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+`eureka-server/src/main/java/co/reparto/eureka/EurekaServerApplication.java`
 
 ```java
-package com.aurora.pedidos;
+package co.reparto.eureka;
 
-import java.net.http.HttpClient;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.netflix.eureka.server.EnableEurekaServer;
+
+@SpringBootApplication
+@EnableEurekaServer
+public class EurekaServerApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(EurekaServerApplication.class, args);
+	}
+
+}
+```
+
+`eureka-server/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: eureka-server
+
+server:
+  port: 8761
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+```
+
+`register-with-eureka: false` y `fetch-registry: false` le dicen que es el directorio, no un servicio más.
+
+**Ejemplo 2 · Los clientes**
+
+En `pedidos-service`, `conductores-service` y `notificaciones-service` cambia lo mismo: el `build.gradle.kts` y el final del `application.yml`.
+
+`conductores-service/build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot")
+	id("io.spring.dependency-management")
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+extra["springCloudVersion"] = "2026.0.0"
+
+dependencies {
+	implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+dependencyManagement {
+	imports {
+		mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
+	}
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+`conductores-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: conductores-service
+  datasource:
+    url: jdbc:postgresql://localhost:5434/conductores
+    username: conductores
+    password: conductores
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8082
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+```
+
+Empaqueta todo y arranca el directorio y dos servicios, cada uno en su terminal:
+
+```salida
+$ ./gradlew bootJar
+
+BUILD SUCCESSFUL in 4s
+
+$ ls */build/libs/*-SNAPSHOT.jar
+conductores-service/build/libs/conductores-service-0.0.1-SNAPSHOT.jar
+eureka-server/build/libs/eureka-server-0.0.1-SNAPSHOT.jar
+notificaciones-service/build/libs/notificaciones-service-0.0.1-SNAPSHOT.jar
+pedidos-service/build/libs/pedidos-service-0.0.1-SNAPSHOT.jar
+
+$ java -jar eureka-server/build/libs/eureka-server-0.0.1-SNAPSHOT.jar
+2026-12-09T03:05:31.970-05:00  INFO 17870 --- [eureka-server] [       Thread-9] e.s.EurekaServerInitializerConfiguration : Started Eureka Server
+2026-12-09T03:05:31.974-05:00  INFO 17870 --- [eureka-server] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8761 (http) with context path '/'
+2026-12-09T03:05:50.059-05:00  INFO 17870 --- [eureka-server] [nio-8761-exec-1] c.n.e.registry.AbstractInstanceRegistry  : Registered instance CONDUCTORES-SERVICE/192.0.2.2:conductores-service:8082 with status UP (replication=false)
+2026-12-09T03:05:59.617-05:00  INFO 17870 --- [eureka-server] [nio-8761-exec-5] c.n.e.registry.AbstractInstanceRegistry  : Registered instance PEDIDOS-SERVICE/192.0.2.2:pedidos-service:8081 with status UP (replication=false)
+
+$ java -jar pedidos-service/build/libs/pedidos-service-0.0.1-SNAPSHOT.jar
+2026-12-09T03:04:59.483-05:00  INFO 15280 --- [pedidos-service] [           main] o.s.c.n.e.s.EurekaServiceRegistry        : Registering application PEDIDOS-SERVICE with eureka with status UP
+2026-12-09T03:04:59.505-05:00  INFO 15280 --- [pedidos-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-09T03:04:59.562-05:00  INFO 15280 --- [pedidos-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_PEDIDOS-SERVICE/192.0.2.2:pedidos-service:8081 - registration status: 204
+```
+
+**Ejemplo 3 · Leer el directorio**
+
+```salida
+$ curl -s localhost:8761/eureka/apps | grep -E '<instanceId>|<status>'
+      <instanceId>192.0.2.2:conductores-service:8082</instanceId>
+      <status>UP</status>
+      <instanceId>192.0.2.2:pedidos-service:8081</instanceId>
+      <status>UP</status>
+```
+
+Cada servicio aparece con su nombre, su dirección y `UP`. El identificador empieza por el nombre o la IP de tu máquina, así que el tuyo será distinto. También puedes abrir `http://localhost:8761` en el navegador para ver el tablero de Eureka.
+
+#### Comprueba que funciona
+
+1. Arranca `eureka-server` con `java -jar eureka-server/build/libs/eureka-server-0.0.1-SNAPSHOT.jar`. Debes ver: `Started Eureka Server` y `Tomcat started on port 8761`.
+2. Arranca `pedidos-service` con su `.jar`. Debes ver: `Registering application PEDIDOS-SERVICE with eureka with status UP` y después `registration status: 204`.
+3. Ejecuta el `curl` del ejemplo 3. Debes ver: una línea `<instanceId>…:pedidos-service:8081</instanceId>` seguida de `<status>UP</status>`.
+
+**Si no ves eso:** si el servicio repite `registration failed Cannot execute request on any known server`, Eureka no está arriba o el `defaultZone` está mal escrito (tema 6). Si Gradle no encuentra `spring-cloud-starter-netflix-eureka-client`, falta el bloque `dependencyManagement` con el BOM.
+
+### Tema 3: Balanceo con @LoadBalanced · Intermedio · 25 min
+
+#### Explicación
+
+**Qué es:** el **balanceo de carga del lado del cliente** reparte las llamadas entre todas las copias de un servicio, como un cajero que manda a cada cliente a la ventanilla que sigue. **`@LoadBalanced`** marca un `RestClient.Builder` para que, en vez de buscar una máquina llamada `conductores-service`, le pida a Eureka las copias registradas y elija una por turnos.
+
+**Para qué sirve:** si conductores recibe mucha carga, arrancas otra copia en otro puerto y pedidos empieza a usar las dos sin cambiar nada. Si una copia se cae, las llamadas siguen yendo a la otra.
+
+**Cómo se hace:** primero con un `RestClient.Builder` anotado con `@LoadBalanced` y la dirección `http://conductores-service`. Después, la forma corta para la HTTP Interface del capítulo 2: dejar `@ImportHttpServices` y escribir `base-url: lb://conductores-service`; Spring Cloud agrega el balanceo al ver el esquema `lb`.
+
+#### Ejemplos
+
+```animacion
+ms04-loadbalanced
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · @LoadBalanced en un RestClient.Builder**
+
+`ClientesHttpConfig` arma el cliente a mano con un builder balanceado (y se quita el bloque `spring.http.serviceclient` del `application.yml`):
+
+`pedidos-service/src/main/java/co/reparto/pedidos/conductor/ClientesHttpConfig.java`
+
+```java
+package co.reparto.pedidos.conductor;
+
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.support.RestClientAdapter;
+import org.springframework.web.service.invoker.HttpServiceProxyFactory;
+
+@Configuration
+public class ClientesHttpConfig {
+
+    @Bean
+    @LoadBalanced
+    RestClient.Builder restClientBuilder() {
+        return RestClient.builder();
+    }
+
+    @Bean
+    ConductoresClient conductoresClient(RestClient.Builder builder) {
+        RestClient http = builder.baseUrl("http://conductores-service").build();
+        return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(http))
+                .build()
+                .createClient(ConductoresClient.class);
+    }
+}
+```
+
+Vuelve a empaquetar (`./gradlew bootJar`), reinicia pedidos y asigna:
+
+```salida
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+
+$ java -jar pedidos-service/build/libs/pedidos-service-0.0.1-SNAPSHOT.jar
+2026-12-09T03:07:54.434-05:00  INFO 28834 --- [pedidos-service] [nio-8081-exec-1] c.reparto.pedidos.pedido.PedidoService   : Pedido 1 asignado a Carlos Ruiz
+```
+
+`http://conductores-service` no es una máquina real: el builder balanceado lo cambió por la dirección que dio Eureka.
+
+**Ejemplo 2 · La forma corta: lb:// en el grupo**
+
+`ClientesHttpConfig` vuelve a ser el del capítulo 2 y el `application.yml` conserva los timeouts; solo cambia `base-url`:
+
+`pedidos-service/src/main/java/co/reparto/pedidos/conductor/ClientesHttpConfig.java` <!-- c4-lb-2 -->
+
+```java
+package co.reparto.pedidos.conductor;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.service.registry.ImportHttpServices;
+
+@Configuration
+@ImportHttpServices(group = "conductores", types = ConductoresClient.class)
+public class ClientesHttpConfig {
+}
+```
+
+`pedidos-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: pedidos
+    password: pedidos
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+  http:
+    serviceclient:
+      conductores:
+        base-url: lb://conductores-service
+        connect-timeout: 1s
+        read-timeout: 2s
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.type.mapping: pedidoCreado:co.reparto.pedidos.evento.PedidoCreado,pedidoEntregado:co.reparto.pedidos.evento.PedidoEntregado
+
+server:
+  port: 8081
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+```
+
+**Ejemplo 3 · Dos copias de conductores**
+
+Para ver quién atiende, `ConductorController` escribe en el log el puerto de su copia:
+
+`conductores-service/src/main/java/co/reparto/conductores/conductor/ConductorController.java`
+
+```java
+package co.reparto.conductores.conductor;
+
+import jakarta.validation.Valid;
 import java.time.Duration;
-import java.util.Optional;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
-@Component
-public class CatalogoRestClient {
-    public record ProductoCatalogo(String sku, String nombre, long precioCentavos, boolean activo) {}
-    private final RestClient client;
+@RestController
+@RequestMapping("/conductores")
+public class ConductorController {
 
-    public CatalogoRestClient(RestClient.Builder builder, @Value("${aurora.catalogo.base-url:http://localhost:8081}") String baseUrl) {
-        HttpClient jdk = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1)).build();
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(jdk);
-        factory.setReadTimeout(Duration.ofSeconds(2));
-        this.client = builder.baseUrl(baseUrl).requestFactory(factory).build();
+    private static final Logger log = LoggerFactory.getLogger(ConductorController.class);
+
+    private final ConductorService servicio;
+    private final Duration demora;
+    private final int puerto;
+
+    public ConductorController(ConductorService servicio, @Value("${conductores.demora:0s}") Duration demora,
+            @Value("${server.port}") int puerto) {
+        this.servicio = servicio;
+        this.demora = demora;
+        this.puerto = puerto;
     }
 
-    public Optional<ProductoCatalogo> buscarProducto(String sku) {
-        return client.get().uri("/api/v1/productos/{sku}", sku)
-            .exchange((req, res) -> res.getStatusCode() == HttpStatus.NOT_FOUND
-                ? Optional.empty()
-                : Optional.ofNullable(res.bodyTo(ProductoCatalogo.class)));
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ConductorRespuesta crear(@Valid @RequestBody CrearConductorRequest datos) {
+        return servicio.crear(datos);
+    }
+
+    @GetMapping
+    public List<ConductorRespuesta> listar() {
+        return servicio.listar();
+    }
+
+    @GetMapping("/{id}")
+    public ConductorRespuesta buscar(@PathVariable long id) throws InterruptedException {
+        Thread.sleep(demora);
+        log.info("Conductor {} consultado en la instancia del puerto {}", id, puerto);
+        return servicio.buscar(id);
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Empaqueta, arranca una copia normal y otra con `--server.port=8092`, espera unos 30 segundos (lo que tarda pedidos en refrescar su copia del directorio) y haz cuatro asignaciones:
 
-```bash
-./gradlew compileJava
+```salida
+$ curl -s localhost:8761/eureka/apps/CONDUCTORES-SERVICE | grep -E '<instanceId>|<status>'
+    <instanceId>192.0.2.2:conductores-service:8082</instanceId>
+    <status>UP</status>
+    <instanceId>192.0.2.2:conductores-service:8092</instanceId>
+    <status>UP</status>
+
+$ for i in 1 2 3 4; do curl -s -o /dev/null -w '%{http_code}\n' -X PUT localhost:8081/pedidos/1/conductor/1; done
+200
+200
+200
+200
+
+$ java -jar conductores-service/build/libs/conductores-service-0.0.1-SNAPSHOT.jar
+2026-12-09T03:10:06.724-05:00  INFO 1509 --- [conductores-service] [nio-8082-exec-1] c.r.c.conductor.ConductorController      : Conductor 1 consultado en la instancia del puerto 8082
+2026-12-09T03:10:07.460-05:00  INFO 1509 --- [conductores-service] [nio-8082-exec-2] c.r.c.conductor.ConductorController      : Conductor 1 consultado en la instancia del puerto 8082
+
+$ java -jar conductores-service/build/libs/conductores-service-0.0.1-SNAPSHOT.jar --server.port=8092
+2026-12-09T03:10:07.193-05:00  INFO 2146 --- [conductores-service] [nio-8092-exec-2] c.r.c.conductor.ConductorController      : Conductor 1 consultado en la instancia del puerto 8092
+2026-12-09T03:10:07.487-05:00  INFO 2146 --- [conductores-service] [nio-8092-exec-3] c.r.c.conductor.ConductorController      : Conductor 1 consultado en la instancia del puerto 8092
 ```
 
-Usar `.exchange(...)` permite manejar `404 Not Found` limpiamente como `Optional.empty()` sin lanzar excepciones de control de flujo.
+Dos llamadas para cada copia: el balanceador las reparte por turnos (round robin).
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+#### Comprueba que funciona
+
+1. Con `base-url: lb://conductores-service`, empaqueta y reinicia pedidos; ejecuta `curl -s -X PUT localhost:8081/pedidos/1/conductor/1`. Debes ver: `"estado":"ASIGNADO","conductorId":1`.
+2. Arranca la segunda copia con `--server.port=8092` y ejecuta `curl -s localhost:8761/eureka/apps/CONDUCTORES-SERVICE | grep -E '<instanceId>|<status>'`. Debes ver: dos `<instanceId>`, uno terminado en `:8082` y otro en `:8092`.
+3. Espera 30 segundos, haz cuatro asignaciones y mira las dos terminales de conductores. Debes ver: `Conductor 1 consultado en la instancia del puerto 8082` en una y `… del puerto 8092` en la otra.
+
+**Si no ves eso:** si pedidos responde 503 con `conductores-service no responde`, quedó `http://conductores-service` sin balanceo: usa `lb://` o el builder con `@LoadBalanced`. Si todas las llamadas van a una sola copia, pedidos aún no refrescó el directorio: espera y repite.
+
+### Tema 4: Spring Cloud Config Server · Intermedio · 30 min
+
+#### Explicación
+
+**Qué es:** **Spring Cloud Config Server** es un servicio que guarda la configuración de todos los demás y se la entrega por HTTP cuando arrancan. Es como la cartelera de la administración del edificio: una sola hoja con las reglas, en vez de una copia pegada en cada puerta.
+
+**Para qué sirve:** ajustes que hoy tendrías que repetir en tres `application.yml` (qué endpoints de Actuator se exponen, el correo de soporte) viven en un solo lugar. Cambias un archivo y todos los servicios lo reciben al reiniciar.
+
+**Cómo se hace:** generas `config-server` (puerto 8888) con `@EnableConfigServer` y el perfil `native`, que lee archivos de la carpeta `config/` de la raíz (en producción suele ser un repositorio Git). En cada servicio agregas `spring-cloud-starter-config` y `spring.config.import: "optional:configserver:http://localhost:8888"`.
+
+#### Ejemplos
+
+```animacion
+ms04-config-server
 ```
 
-> **Trampa común:** Aceptar el precio total enviado por el cliente web/móvil en vez de consultarlo a `catalogo-service`: vulnerabilidad crítica de manipulación de precios.
+Más ejemplos, de a un escalón:
 
-**Si algo falla:**
-- **`ResourceAccessException: Connection refused`:** Comprueba que `catalogo-service` está levantado en `:8081` y `aurora.catalogo.base-url` apunta al host correcto (en Docker Compose usa `http://catalogo-service:8081`).
+**Ejemplo 1 · El servidor y la carpeta config**
 
-#### Ejercicio verificable 1
-¿Por qué `pedidos-service` debe consultar el precio a `catalogo-service` en lugar de confiar en el `precioUnitarioCentavos` enviado desde el navegador?
+```salida
+$ curl -s https://start.spring.io/starter.zip -d type=gradle-project-kotlin -d language=java -d bootVersion=4.2.0 -d javaVersion=25 -d groupId=co.reparto -d artifactId=config-server -d name=config-server -d packageName=co.reparto.config -d baseDir=config-server -d dependencies=cloud-config-server -o config-server.zip && unzip -q config-server.zip && rm config-server.zip
 
-**Respuesta esperada:** Porque catalogo-service es la fuente de verdad y el cliente podría manipular el precio en la petición HTTP
-
-</details>
-
-### Tema 2: gRPC y Protocol Buffers para comunicación interna de alta velocidad · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- definir un contrato binario compacto `.proto` con campos numerados
-- entender por qué gRPC sobre HTTP/2 reduce latencia y consumo de CPU frente a JSON en llamadas internas intensivas
-- respetar las reglas de evolución de Protobuf (nunca reutilizar un número de campo eliminado)
-
-**Problema real:** Un cálculo de precios llama 30 veces por segundo entre dos servicios internos enviando JSON pesados; los costes de red y CPU de Jackson dominan el consumo.
-
-**Modelo mental:** Protobuf es un formulario numerado binario (`1 = sku`, `2 = precioCentavos`): en vez de enviar las palabras `"precioCentavos":1490` millones de veces, envía solo el número de etiqueta `2` y el entero compacto sobre HTTP/2 multiplexado.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Proto["catalogo.proto (contrato único)"] --> Gen["Stubs Java generados en cliente y servidor"]
-  Gen -->|"HTTP/2 binario (Protobuf)"| Fast["Latencia mínima + tipado estricto"]
+$ rm -r config-server/gradlew config-server/gradlew.bat config-server/gradle config-server/settings.gradle.kts config-server/HELP.md config-server/src/main/resources/application.properties
 ```
 
-1. **Declarar servicio y mensajes en `catalogo.proto`:** Los números de campo (`= 1`, `= 2`) son la identidad real en el cable.
-2. **Usar `reserved` al retirar campos:** `reserved 3;` impide que otro ingeniero reutilice el índice `3` y corrompa mensajes viejos.
-3. **Configurar `Deadline` siempre:** En gRPC nunca hagas una llamada sin `.withDeadlineAfter(2, TimeUnit.SECONDS)`.
+Agrega `"config-server"` al `include` de `settings.gradle.kts`, quita las versiones de los plugins y escribe:
 
-#### Conceptos clave
-- **Protobuf (Protocol Buffers):** Formato de serialización binario tipado con esquema `.proto` independiente del lenguaje.
-- **gRPC Deadline:** Presupuesto de tiempo absoluto que se propaga automáticamente entre saltos de microservicios gRPC.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p catalogo-service/src/main/proto
-```
-
-**Paso 2 — Escribe `catalogo-service/src/main/proto/catalogo.proto`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
-
-```protobuf
-syntax = "proto3";
-package com.aurora.catalogo.grpc;
-
-option java_multiple_files = true;
-
-service CatalogoGrpcService {
-  rpc ObtenerProducto (ProductoRequest) returns (ProductoResponse);
-}
-
-message ProductoRequest {
-  string sku = 1;
-}
-
-message ProductoResponse {
-  string sku = 1;
-  string nombre = 2;
-  int64 precio_centavos = 3;
-  bool activo = 4;
-}
-```
-
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
-
-```bash
-./gradlew compileJava
-```
-
-Este único archivo `.proto` genera automáticamente el servidor en `catalogo-service` y el cliente tipado en `pedidos-service` (o incluso en Go/Python/Node).
-
-**Salida esperada:**
-```text
-Contrato Protobuf listo para generación de stubs gRPC
-```
-
-> **Trampa común:** Cambiar el número `= 3` de `precio_centavos` a otro campo: rompe silenciosamente la deserialización de todos los servicios ya desplegados.
-
-**Si algo falla:**
-- **¿REST o gRPC?** Usa REST/JSON en el borde público y para servicios con tráfico moderado; usa gRPC en comunicación interna de muy alto volumen o streaming bidireccional.
-
-#### Ejercicio verificable 2
-En un archivo `.proto` de Protobuf, ¿qué ocurre si eliminas un campo con índice `3` y luego reutilizas el índice `3` para otro campo de distinto tipo?
-
-**Respuesta esperada:** Corrompe la deserialización de mensajes enviados por versiones anteriores (por eso debe marcarse como reserved 3)
-
-</details>
-
-### Tema 3: Desacoplar flujos de negocio con eventos asíncronos (pedidos -> pagos) · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- decidir qué pasos van síncronos (validar precio) y cuáles asíncronos (cobrar, facturar, enviar email)
-- publicar `PedidoCreadoEvent` desde `pedidos-service` hacia Kafka sin conocer cuántos consumidores existen
-- evitar cadenas síncronas largas (`A -> B -> C -> D`) que multiplican la probabilidad de caída
-
-**Problema real:** Se cae el proveedor de correo SMTP y la tienda deja de aceptar pedidos porque `POST /api/v1/pedidos` esperaba una respuesta HTTP de `notificaciones-service`.
-
-**Modelo mental:** La comunicación asíncrona por eventos rompe la cadena de dominó: `pedidos-service` confirma la orden y anuncia `PedidoCreadoEvent` en Kafka; `pagos-service` y `notificaciones-service` reaccionan a su propio ritmo aunque alguno se reinicie.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Ped["pedidos-service"] -->|"Publica PedidoCreadoEvent"| K["Kafka: aurora.pedidos"]
-  K --> Pag["pagos-service (:8083)"]
-  K --> Not["notificaciones-service (si cae, procesa al volver)"]
-```
-
-1. **Nombrar eventos en pasado:** `PedidoCreadoEvent`, `PagoAprobadoEvent` (son hechos ocurridos, no órdenes).
-2. **Incluir metadatos estándar:** `eventId`, `occurredAt`, `pedidoId`, `version` del esquema.
-3. **Mantener payloads autocontenidos pero acotados:** Incluye los datos clave para evitar que cada consumidor llame de vuelta por HTTP.
-
-#### Conceptos clave
-- **Evento de dominio:** Registro inmutable en pasado (`PedidoCreadoEvent`) que notifica a otros servicios que ocurrió un hecho relevante.
-- **Acoplamiento temporal:** Dependencia donde el servicio emisor no puede terminar su trabajo si el receptor no está vivo en ese mismo instante.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
-```
-
-**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/PedidoCreadoEvent.java`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+`config-server/src/main/java/co/reparto/config/ConfigServerApplication.java`
 
 ```java
-package com.aurora.pedidos;
+package co.reparto.config;
 
-import java.time.Instant;
-import java.util.UUID;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.config.server.EnableConfigServer;
 
-public record PedidoCreadoEvent(
-    UUID eventId,
-    int schemaVersion,
-    UUID pedidoId,
-    String sku,
-    int unidades,
-    long totalCentavos,
-    Instant ocurridoEn
-) {}
+@SpringBootApplication
+@EnableConfigServer
+public class ConfigServerApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(ConfigServerApplication.class, args);
+	}
+
+}
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+`config-server/src/main/resources/application.yml`
 
-```bash
-./gradlew compileJava
+```yaml
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: file:./config
+
+server:
+  port: 8888
 ```
 
-Llevar `eventId` habilita idempotencia en `pagos-service`, `schemaVersion` facilita evolución controlada y `pedidoId` sirve como clave de partición Kafka.
+`config/application.yml` vale para todos los servicios; `config/<nombre>.yml`, solo para el servicio con ese `spring.application.name`:
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+`config/application.yml`
+
+```yaml
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  info:
+    env:
+      enabled: true
+
+info:
+  sistema: reparto-ms
 ```
 
-**Trampa común:** Poner lógica de control del tipo `EjecutarCobroCommand` dirigido a un servicio específico cuando en realidad querías publicar un evento de dominio desacoplado.
+`config/pedidos-service.yml`
 
-**Si algo falla:**
-- **Un consumidor nuevo necesita eventos de ayer:** En Kafka configura `auto-offset-reset: earliest` en su nuevo `groupId` para leer desde el inicio de la retención.
+```yaml
+info:
+  entorno: desarrollo
+  soporte: soporte-pedidos@reparto.co
+```
 
-#### Ejercicio verificable 3
-¿Por qué un fallo temporal en `notificaciones-service` NO debería hacer fallar `POST /api/v1/pedidos` cuando ambos se comunican por eventos?
+`config/conductores-service.yml`
 
-**Respuesta esperada:** Porque el broker elimina el acoplamiento temporal y notificaciones-service procesará los eventos pendientes al recuperarse
+```yaml
+info:
+  entorno: desarrollo
+  soporte: soporte-conductores@reparto.co
+```
 
-</details>
+Empaqueta y arráncalo desde la raíz (por eso `file:./config` encuentra la carpeta):
 
-#### Detecta el error
-Dos microservicios comparten las mismas tablas en una sola base de datos acoplando despliegues y esquemas.
+```salida
+$ java -jar config-server/build/libs/config-server-0.0.1-SNAPSHOT.jar
+2026-12-09T03:12:15.222-05:00  INFO 18239 --- [config-server] [           main] c.r.config.ConfigServerApplication       : The following 1 profile is active: "native"
+2026-12-09T03:12:20.453-05:00  INFO 18239 --- [config-server] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8888 (http) with context path '/'
+2026-12-09T03:12:20.495-05:00  INFO 18239 --- [config-server] [           main] c.r.config.ConfigServerApplication       : Started ConfigServerApplication in 6.927 seconds (process running for 8.024)
 
+$ curl -s localhost:8888/pedidos-service/default
+{"name":"pedidos-service","profiles":["default"],"label":null,"version":null,"state":null,"propertySources":[{"name":"file:config/pedidos-service.yml","source":{"info.entorno":"desarrollo","info.soporte":"soporte-pedidos@reparto.co"}},{"name":"file:config/application.yml","source":{"management.endpoints.web.exposure.include":"health,info","management.info.env.enabled":true,"info.sistema":"reparto-ms"}}]}
+```
+
+La respuesta junta lo propio de `pedidos-service` con lo común de `application.yml`.
+
+**Ejemplo 2 · Los clientes**
+
+En los tres servicios: la dependencia y una línea en el `application.yml`.
+
+`pedidos-service/build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot")
+	id("io.spring.dependency-management")
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+extra["springCloudVersion"] = "2026.0.0"
+
+dependencies {
+	implementation("org.springframework.cloud:spring-cloud-starter-config")
+	implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-kafka")
+	implementation("org.springframework.boot:spring-boot-starter-restclient")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+dependencyManagement {
+	imports {
+		mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
+	}
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+`pedidos-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  config:
+    import: "optional:configserver:http://localhost:8888"
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: pedidos
+    password: pedidos
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+  http:
+    serviceclient:
+      conductores:
+        base-url: lb://conductores-service
+        connect-timeout: 1s
+        read-timeout: 2s
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.type.mapping: pedidoCreado:co.reparto.pedidos.evento.PedidoCreado,pedidoEntregado:co.reparto.pedidos.evento.PedidoEntregado
+
+server:
+  port: 8081
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+```
+
+Empaqueta y reinicia pedidos y conductores:
+
+```salida
+$ java -jar pedidos-service/build/libs/pedidos-service-0.0.1-SNAPSHOT.jar
+2026-12-09T03:21:34.334-05:00  INFO 26442 --- [pedidos-service] [           main] o.s.c.c.c.ConfigServerConfigDataLoader   : Located environment: name=application, profiles=[default], label=null, version=null, state=null
+2026-12-09T03:21:34.358-05:00  INFO 26442 --- [pedidos-service] [           main] o.s.c.c.c.ConfigServerConfigDataLoader   : Located environment: name=pedidos-service, profiles=[default], label=null, version=null, state=null
+2026-12-09T03:21:57.307-05:00  INFO 26442 --- [pedidos-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+
+$ curl -s localhost:8081/actuator/info
+{"entorno":"desarrollo","soporte":"soporte-pedidos@reparto.co","sistema":"reparto-ms"}
+
+$ curl -s localhost:8082/actuator/info
+{"entorno":"desarrollo","soporte":"soporte-conductores@reparto.co","sistema":"reparto-ms"}
+```
+
+Ningún `application.yml` de los servicios dice `info.entorno` ni expone `/actuator/info`: todo llegó del Config Server. `optional:` deja arrancar al servicio aunque el Config Server esté apagado.
+
+#### Comprueba que funciona
+
+1. Arranca `config-server` desde la raíz y ejecuta `curl -s localhost:8888/pedidos-service/default`. Debes ver: un JSON con `"name":"file:config/pedidos-service.yml"` y `"info.entorno":"desarrollo"`.
+2. Reinicia `pedidos-service`. Debes ver: `Located environment: name=pedidos-service, profiles=[default]`.
+3. Ejecuta `curl -s localhost:8081/actuator/info`. Debes ver: `{"entorno":"desarrollo","soporte":"soporte-pedidos@reparto.co","sistema":"reparto-ms"}`.
+
+**Si no ves eso:** si el paso 1 devuelve `"propertySources":[]`, arrancaste `config-server` desde otra carpeta y `file:./config` no encontró los archivos: arráncalo desde la raíz. Si `/actuator/info` responde 404, el servicio arrancó antes que el Config Server: reinícialo.
+
+### Tema 5: Perfiles por entorno · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** un **perfil** (profile) es un nombre para un entorno: `dev`, `prod`. El Config Server busca, además de `pedidos-service.yml`, el archivo `pedidos-service-<perfil>.yml`, y lo que diga ese archivo gana.
+
+**Para qué sirve:** el mismo `.jar` corre en tu computador y en producción; lo único que cambia es el perfil con el que arranca. En producción quieres menos ruido en el log y otros datos de contacto, sin recompilar nada.
+
+**Cómo se hace:** creas `config/pedidos-service-prod.yml` con solo lo que cambia, lo consultas en `/pedidos-service/prod` y arrancas el servicio con `--spring.profiles.active=prod`.
+
+#### Ejemplos
+
+```animacion
+ms04-perfiles
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El archivo del perfil prod**
+
+`config/pedidos-service-prod.yml`
+
+```yaml
+info:
+  entorno: produccion
+
+logging:
+  level:
+    co.reparto: WARN
+```
+
+El Config Server lee la carpeta en cada consulta, así que no hay que reiniciarlo:
+
+```salida
+$ curl -s localhost:8888/pedidos-service/prod
+{"name":"pedidos-service","profiles":["prod"],"label":null,"version":null,"state":null,"propertySources":[{"name":"file:config/pedidos-service-prod.yml","source":{"info.entorno":"produccion","logging.level.co.reparto":"WARN"}},{"name":"file:config/pedidos-service.yml","source":{"info.entorno":"desarrollo","info.soporte":"soporte-pedidos@reparto.co"}},{"name":"file:config/application.yml","source":{"management.endpoints.web.exposure.include":"health,info","management.info.env.enabled":true,"info.sistema":"reparto-ms"}}]}
+```
+
+Tres fuentes, de la más fuerte a la más débil: el perfil, el servicio y lo común.
+
+**Ejemplo 2 · Arrancar con el perfil**
+
+```salida
+$ java -jar pedidos-service/build/libs/pedidos-service-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+2026-12-09T03:13:54.187-05:00  INFO 24012 --- [pedidos-service] [           main] o.s.c.c.c.ConfigServerConfigDataLoader   : Located environment: name=application, profiles=[default], label=null, version=null, state=null
+2026-12-09T03:13:54.214-05:00  INFO 24012 --- [pedidos-service] [           main] o.s.c.c.c.ConfigServerConfigDataLoader   : Located environment: name=pedidos-service, profiles=[prod], label=null, version=null, state=null
+2026-12-09T03:13:54.214-05:00  INFO 24012 --- [pedidos-service] [           main] o.s.c.c.c.ConfigServerConfigDataLoader   : Located environment: name=pedidos-service, profiles=[default], label=null, version=null, state=null
+2026-12-09T03:14:20.690-05:00  INFO 24012 --- [pedidos-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+
+$ curl -s localhost:8081/actuator/info
+{"entorno":"produccion","soporte":"soporte-pedidos@reparto.co","sistema":"reparto-ms"}
+
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+```
+
+`entorno` ahora es `produccion`; `soporte` y `sistema` se heredan. Y como `logging.level.co.reparto` quedó en `WARN`, al asignar un pedido ya no sale la línea `Pedido 1 asignado a Carlos Ruiz` en el log.
+
+#### Comprueba que funciona
+
+1. Crea `config/pedidos-service-prod.yml` y ejecuta `curl -s localhost:8888/pedidos-service/prod`. Debes ver: `"profiles":["prod"]` y `"info.entorno":"produccion"`.
+2. Arranca pedidos con `--spring.profiles.active=prod`. Debes ver: `Located environment: name=pedidos-service, profiles=[prod]`.
+3. Ejecuta `curl -s localhost:8081/actuator/info`. Debes ver: `{"entorno":"produccion","soporte":"soporte-pedidos@reparto.co","sistema":"reparto-ms"}`.
+
+**Si no ves eso:** si sigue saliendo `desarrollo`, el archivo no se llama exactamente `pedidos-service-prod.yml` o arrancaste sin `--spring.profiles.active=prod`. Vuelve a arrancar pedidos sin el perfil antes de seguir con el tema 6.
+
+### Tema 6: El error más común: el servicio no aparece registrado · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** el servicio arranca, responde en su puerto, pero no está en el directorio. Casi siempre es la dirección de Eureka mal escrita: un número cambiado en el puerto de `defaultZone`. El servicio no se cae: solo avisa con un `WARN` cada 30 segundos.
+
+**Para qué sirve:** es traicionero porque el servicio «funciona» si lo llamas directo. El que falla es otro: `pedidos-service`, que pregunta por `conductores-service` y recibe una lista vacía.
+
+**Cómo se hace:** miras el directorio (`/eureka/apps`), buscas `registration failed` en el log del servicio que falta y corriges su `defaultZone`. Después de arrancarlo bien, quien lo llama tarda hasta 30 segundos en enterarse.
+
+#### Ejemplos
+
+```animacion
+ms04-no-registrado
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El error**
+
+El `application.yml` de conductores con el puerto de Eureka al revés (8671 en vez de 8761):
+
+`conductores-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: conductores-service
+  config:
+    import: "optional:configserver:http://localhost:8888"
+  datasource:
+    url: jdbc:postgresql://localhost:5434/conductores
+    username: conductores
+    password: conductores
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8082
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8671/eureka
+```
+
+```salida
+$ java -jar conductores-service/build/libs/conductores-service-0.0.1-SNAPSHOT.jar
+2026-12-09T03:20:17.953-05:00  INFO 19607 --- [conductores-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8082 (http) with context path '/'
+2026-12-09T03:20:18.188-05:00  INFO 19607 --- [conductores-service] [           main] c.r.c.ConductoresServiceApplication      : Started ConductoresServiceApplication in 31.549 seconds (process running for 33.984)
+2026-12-09T03:20:18.353-05:00  WARN 19607 --- [conductores-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_CONDUCTORES-SERVICE/192.0.2.2:conductores-service:8082 - registration failed Cannot execute request on any known server
+2026-12-09T03:20:48.384-05:00  WARN 19607 --- [conductores-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_CONDUCTORES-SERVICE/192.0.2.2:conductores-service:8082 - registration failed Cannot execute request on any known server
+
+$ curl -s localhost:8761/eureka/apps | grep -E '<instanceId>|<status>'
+      <instanceId>192.0.2.2:pedidos-service:8081</instanceId>
+      <status>UP</status>
+```
+
+Conductores arrancó, pero en el directorio solo está pedidos. Un minuto después (cuando pedidos refresca su copia), asignar falla:
+
+```salida
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1
+{"timestamp":"2026-12-09T08:22:05.952Z","status":500,"error":"Internal Server Error","path":"/pedidos/1/conductor/1"}
+
+$ java -jar pedidos-service/build/libs/pedidos-service-0.0.1-SNAPSHOT.jar
+2026-12-09T03:22:05.879-05:00  WARN 26442 --- [pedidos-service] [nio-8081-exec-4] o.s.c.l.core.RoundRobinLoadBalancer      : No servers available for service: conductores-service
+2026-12-09T03:22:05.905-05:00 ERROR 26442 --- [pedidos-service] [nio-8081-exec-4] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: java.lang.IllegalStateException: No instances available for conductores-service] with root cause
+java.lang.IllegalStateException: No instances available for conductores-service
+```
+
+`No instances available for conductores-service`: el balanceador no tiene a quién mandar la llamada.
+
+**Ejemplo 2 · El arreglo**
+
+`conductores-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: conductores-service
+  config:
+    import: "optional:configserver:http://localhost:8888"
+  datasource:
+    url: jdbc:postgresql://localhost:5434/conductores
+    username: conductores
+    password: conductores
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8082
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+```
+
+Empaqueta y reinicia conductores:
+
+```salida
+$ java -jar conductores-service/build/libs/conductores-service-0.0.1-SNAPSHOT.jar
+2026-12-09T03:22:57.664-05:00  INFO 29866 --- [conductores-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8082 (http) with context path '/'
+2026-12-09T03:22:58.081-05:00  INFO 29866 --- [conductores-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_CONDUCTORES-SERVICE/192.0.2.2:conductores-service:8082 - registration status: 204
+
+$ curl -s localhost:8761/eureka/apps | grep -E '<instanceId>|<status>'
+      <instanceId>192.0.2.2:conductores-service:8082</instanceId>
+      <status>UP</status>
+      <instanceId>192.0.2.2:pedidos-service:8081</instanceId>
+      <status>UP</status>
+
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+```
+
+En el laboratorio, pedidos tardó unos 30 segundos en volver a ver a conductores después de que se registró.
+
+#### Comprueba que funciona
+
+1. Cambia el puerto de `defaultZone` a `8671` en conductores, empaqueta y arráncalo. Debes ver: `registration failed Cannot execute request on any known server`.
+2. Ejecuta `curl -s localhost:8761/eureka/apps | grep -E '<instanceId>|<status>'`. Debes ver: que no hay ninguna línea con `conductores-service`.
+3. Corrige a `8761`, empaqueta, reinicia y repite el `curl`. Debes ver: `<instanceId>…:conductores-service:8082</instanceId>` y `<status>UP</status>`.
+
+**Si no ves eso:** si después del arreglo pedidos sigue respondiendo 500, espera 30 segundos y repite: su copia del directorio se refresca sola. Si en el paso 2 conductores sigue apareciendo, Eureka todavía no venció el registro viejo: tarda cerca de un minuto y medio.

@@ -1,299 +1,948 @@
-# Módulo 3: Caché distribuida y locks con Redis
+# Módulo 3: Comunicación asíncrona con eventos
+
+**Objetivo:** hacer que `pedidos-service` cuente lo que pasa con eventos de dominio (`PedidoCreado`, `PedidoEntregado`), publicarlos en Kafka, consumirlos en un servicio nuevo, `notificaciones-service`, tratar el JSON del evento como un contrato con versión y reconocer el error del consumidor que no conoce el tipo del mensaje.
+
+**Para practicar:** el proyecto `reparto-ms` del capítulo 2. Kafka se agrega al `compose.yaml` de la raíz; sus herramientas vienen dentro del contenedor y se ejecutan con `docker compose exec kafka /opt/kafka/bin/...` desde la raíz de `reparto-ms`.
 
 ## Aprende construyendo
 
-### Tema 1: Caché distribuida con Redis en catalogo-service (@Cacheable + JSON + TTL) · Intermedio · 45 min
+### Tema 1: Dónde estamos · Básico · 10 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- compartir caché entre múltiples réplicas de `catalogo-service` usando Redis en vez de caché local en RAM
-- configurar `RedisCacheManager` con TTL obligatorio y serialización JSON (nunca binaria Java)
-- invalidar claves precisas al actualizar precios con `@CacheEvict`
-
-**Problema real:** Un cliente recarga la página del producto y ve `$14.90`, recarga de nuevo y ve `$18.00` porque cada réplica tenía su propia caché local desincronizada.
-
-**Modelo mental:** Redis es la pizarra compartida en el centro de la cocina: todas las réplicas de `catalogo-service` leen de la misma pizarra en < 1 ms y cuando cambia un precio, se borra una sola vez para todas.
-
-#### Cómo funciona
+En el capítulo 2, `pedidos-service` llama a `conductores-service` y espera su respuesta: si conductores está apagado, la asignación falla. Eso está bien cuando necesitas la respuesta ya. Pero avisarle al cliente que su pedido llegó no debería frenar nada. En este capítulo `pedidos-service` solo anuncia lo que pasó y sigue; `notificaciones-service` se entera cuando pueda. Eso es comunicación **asíncrona**.
 
 ```mermaid
 flowchart LR
-  R1["catalogo-service #1"] --> Red["Redis compartido (JSON + TTL 5m)"]
-  R2["catalogo-service #2"] --> Red
-  Red -->|"Cache Miss"| DB["PostgreSQL Catálogo"]
+    ped["pedidos-service :8081"] -->|"PedidoCreado<br/>PedidoEntregado"| k[["Kafka: tópico pedidos<br/>(nuevo)"]]
+    k --> notif["notificaciones-service :8083<br/>(nuevo)"]
+    ped -->|"HTTP"| con["conductores-service :8082"]
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class k,notif nuevo
 ```
 
-1. **Usar `GenericJackson2JsonRedisSerializer`:** Permite inspeccionar claves con `redis-cli` y evita errores de `serialVersionUID` al desplegar.
-2. **Configurar TTL por caché (`productos`: 5m):** Ninguna clave sin expiración en Redis.
-3. **Añadir prefijo por servicio (`catalogo::`):** Evita colisiones si varios microservicios comparten un clúster Redis.
+#### Ejemplos
 
-#### Conceptos clave
-- **Serialización JSON en Redis:** Almacenamiento de objetos cacheados como JSON legible e independiente de la versión exacta de bytecode Java.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p catalogo-service/src/main/java/com/aurora/catalogo
+```animacion
+ms03-donde-estamos
 ```
 
-**Paso 2 — Escribe `catalogo-service/src/main/java/com/aurora/catalogo/RedisCacheConfig.java`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El punto de partida**
+
+Con el código del capítulo 2 y los dos servicios arriba, asignar un pedido funciona porque conductores responde en el momento:
+
+```salida
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+```
+
+Y con conductores apagado, no:
+
+```salida
+$ curl -s -i -X PUT localhost:8081/pedidos/1/conductor/1
+HTTP/1.1 503 
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 06:33:51 GMT
+Connection: close
+
+{"detail":"conductores-service no responde; intenta de nuevo en unos segundos","status":503,"title":"Servicio no disponible"}
+```
+
+Al final de este capítulo, crear un pedido producirá un aviso en otro servicio, aunque ese servicio esté apagado en ese instante.
+
+#### Comprueba que funciona
+
+1. Con `docker compose up -d` y los dos servicios del capítulo 2 arriba, ejecuta `curl -s -X PUT localhost:8081/pedidos/1/conductor/1`. Debes ver: `"estado":"ASIGNADO","conductorId":1`.
+2. Detén `conductores-service` y repite con `-i`. Debes ver: `HTTP/1.1 503`.
+
+**Si no ves eso:** si el paso 2 responde 500, falta el `@ExceptionHandler(ResourceAccessException.class)` del capítulo 2. Si el paso 1 responde 404, el pedido 1 no existe en tu base: créalo con el `POST`.
+
+### Tema 2: Eventos de dominio · Básico · 20 min
+
+#### Explicación
+
+**Qué es:** un **evento de dominio** es un hecho del negocio que ya pasó, con nombre en pasado: `PedidoCreado`, `PedidoEntregado`. Es como el timbre de una cocina cuando un plato está listo: la cocina no sabe quién lo va a recoger, solo avisa.
+
+**Para qué sirve:** `PedidoService` deja de conocer a todos los interesados (notificaciones hoy, facturación mañana). Solo publica el hecho; quien quiera reaccionar, escucha. Agregar un interesado nuevo no toca el código de pedidos.
+
+**Cómo se hace:** escribes cada evento como un record con los datos mínimos, lo publicas con `ApplicationEventPublisher` dentro del método del servicio y, para verlo, lo escuchas con `@EventListener` en la misma aplicación. Para tener algo que entregar, se agrega `PUT /pedidos/{id}/entrega`.
+
+#### Ejemplos
+
+```animacion
+ms03-eventos-de-dominio
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Los dos eventos**
+
+`pedidos-service/src/main/java/co/reparto/pedidos/evento/PedidoCreado.java`
 
 ```java
-package com.aurora.catalogo;
+package co.reparto.pedidos.evento;
 
-import java.time.Duration;
-import org.springframework.cache.annotation.EnableCaching;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.data.redis.cache.RedisCacheConfiguration;
-import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
-import org.springframework.data.redis.serializer.RedisSerializationContext;
-
-@Configuration
-@EnableCaching
-public class RedisCacheConfig {
-    @Bean
-    RedisCacheConfiguration redisCacheConfiguration() {
-        return RedisCacheConfiguration.defaultCacheConfig()
-            .entryTtl(Duration.ofMinutes(5))
-            .disableCachingNullValues()
-            .prefixCacheNameWith("catalogo::")
-            .serializeValuesWith(
-                RedisSerializationContext.SerializationPair.fromSerializer(new GenericJackson2JsonRedisSerializer())
-            );
-    }
+public record PedidoCreado(long pedidoId, String cliente, String direccion) {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
-
-```bash
-./gradlew compileJava
-```
-
-Combinamos 4 protecciones: TTL de 5 minutos, no cachear nulos, prefijo `catalogo::` y serialización JSON limpia.
-
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
-```
-
-> **Trampa común:** No manejar la caída de Redis: si Redis se reinicia y no tienes un `CacheErrorHandler` que degrade leyendo de PostgreSQL, toda tu API devuelve `500` aunque PostgreSQL esté sano.
-
-**Si algo falla:**
-- **`RedisConnectionFailureException` tumba los endpoints:** Registra un `CachingConfigurer` con un `CacheErrorHandler` que registre el aviso y deje continuar contra PostgreSQL.
-
-#### Ejercicio verificable 1
-¿Por qué debemos usar `GenericJackson2JsonRedisSerializer` en lugar del serializador JDK por defecto en Redis?
-
-**Respuesta esperada:** Para guardar JSON legible e interoperable evitando fallos de serialVersionUID al actualizar clases entre despliegues
-
-</details>
-
-### Tema 2: Patrones de caché: Cache-Aside, Write-Through y degradación limpia · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- comparar Cache-Aside (lectura perezosa) frente a Write-Through (actualizar caché al escribir)
-- configurar `CacheErrorHandler` para que una caída de Redis degrade a PostgreSQL sin tumbar el servicio
-- medir tasa de aciertos (*hit ratio*) en Micrometer antes de optimizar más
-
-**Problema real:** Se reinicia el nodo Redis por mantenimiento y `catalogo-service` empieza a lanzar `500 Internal Server Error` en el 100 % de peticiones.
-
-**Modelo mental:** Con un `CacheErrorHandler`, Redis es un atajo asfaltado: si el atajo está cerrado por obras, el tráfico toma automáticamente la carretera principal (PostgreSQL) en lugar de chocar contra la valla.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Get["@Cacheable obtener(sku)"] --> Red{"¿Redis responde?"}
-  Red -->|"Sí (Hit)"| Fast["<1 ms desde Redis"]
-  Red -->|"Caído / Timeout"| Err["CacheErrorHandler loguea aviso"] --> DB["Degrada a PostgreSQL (200 OK)"]
-```
-
-1. **Implementar `CacheErrorHandler`:** Captura errores en `handleCacheGetError`, `Put`, `Evict` y `Clear` registrando `log.warn` y permitiendo el fallback a BD.
-2. **Fijar timeout corto en Redis (`spring.data.redis.timeout: 300ms`):** Si Redis tarda 10 segundos, deja de ser útil como caché; falla rápido en 300 ms y lee de PostgreSQL.
-3. **Monitorizar `cache.gets{result=hit|miss}`:** Un *hit ratio* menor al 50 % indica TTL demasiado corto o datos poco repetitivos que no conviene cachear.
-
-#### Conceptos clave
-- **Hit ratio:** Porcentaje de consultas atendidas desde caché respecto al total de consultas.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p catalogo-service/src/main/java/com/aurora/catalogo
-```
-
-**Paso 2 — Escribe `catalogo-service/src/main/java/com/aurora/catalogo/ResilientCacheErrorHandler.java`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+`pedidos-service/src/main/java/co/reparto/pedidos/evento/PedidoEntregado.java`
 
 ```java
-package com.aurora.catalogo;
+package co.reparto.pedidos.evento;
+
+public record PedidoEntregado(long pedidoId, long conductorId) {
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/evento/RegistroDeEventos.java`
+
+```java
+package co.reparto.pedidos.evento;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cache.Cache;
-import org.springframework.cache.interceptor.CacheErrorHandler;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
 
-public class ResilientCacheErrorHandler implements CacheErrorHandler {
-    private static final Logger log = LoggerFactory.getLogger(ResilientCacheErrorHandler.class);
+@Component
+public class RegistroDeEventos {
 
-    @Override
-    public void handleCacheGetError(RuntimeException ex, Cache cache, Object key) {
-        log.warn("Redis no disponible en GET cache={} key={}, degradando a BD: {}", cache.getName(), key, ex.getMessage());
+    private static final Logger log = LoggerFactory.getLogger(RegistroDeEventos.class);
+
+    @EventListener
+    public void alCrear(PedidoCreado evento) {
+        log.info("Ocurrió: {}", evento);
     }
-    @Override public void handleCachePutError(RuntimeException ex, Cache cache, Object key, Object value) { log.warn("Fallo PUT Redis: {}", ex.getMessage()); }
-    @Override public void handleCacheEvictError(RuntimeException ex, Cache cache, Object key) { log.warn("Fallo EVICT Redis: {}", ex.getMessage()); }
-    @Override public void handleCacheClearError(RuntimeException ex, Cache cache) { log.warn("Fallo CLEAR Redis: {}", ex.getMessage()); }
+
+    @EventListener
+    public void alEntregar(PedidoEntregado evento) {
+        log.info("Ocurrió: {}", evento);
+    }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+**Ejemplo 2 · Publicarlos desde el servicio**
 
-```bash
-./gradlew compileJava
-```
+`Pedido` suma `entregar()`, que solo acepta pedidos asignados (si no, lanza `PedidoNoAsignadoException`); `PedidoService` publica los eventos; el controlador y el manejador de errores suman lo suyo:
 
-Al registrar este handler en una `@Configuration implements CachingConfigurer`, cualquier fallo de Redis queda registrado en los logs pero el cliente sigue recibiendo `200 OK` desde la base de datos.
-
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
-```
-
-> **Trampa común:** No configurar `spring.data.redis.timeout` corto: si Redis queda inaccesible en red, el cliente puede esperar 60 segundos antes de disparar el `CacheErrorHandler`.
-
-**Si algo falla:**
-- **El handler no se invoca:** Asegúrate de devolver `new ResilientCacheErrorHandler()` sobrescribiendo `errorHandler()` en una clase `@Configuration implements CachingConfigurer`.
-
-#### Ejercicio verificable 2
-¿Qué componente de Spring Cache impide que una caída temporal de Redis devuelva `500 Internal Server Error` en un método `@Cacheable`?
-
-**Respuesta esperada:** CacheErrorHandler
-
-</details>
-
-### Tema 3: Locks distribuidos con SET NX PX y límites de consistencia (Fencing Tokens) · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- adquirir un lock distribuido atómico en Redis con `SET key token NX PX 10000`
-- liberar el lock verificando siempre el token de propietario (evitando borrar el lock de otra réplica)
-- entender por qué un lock con TTL por sí solo no basta para consistencia crítica sin un *fencing token* validado por el recurso destino
-
-**Problema real:** La réplica A toma un lock con TTL de 10 s, sufre una pausa GC de 12 s, el lock expira y lo toma la réplica B; al despertar A borra el lock de B y ambas cobran al mismo cliente.
-
-**Modelo mental:** Un lock Redis es un turno con reloj de arena: siempre debe llevar tu firma única (`UUID`) para que al terminar solo borres TU propio turno, y para escrituras críticas la base de datos debe exigir un número de versión creciente (*fencing token* o *optimistic locking* `@Version`).
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  A["Réplica A: SET lock:PED-1 uuidA NX PX 10000"] -->|"OK"| Work["Procesa + libera solo si valor == uuidA"]
-  B["Réplica B: SET lock:PED-1 uuidB NX PX 10000"] -->|"null (ocupado)"| Skip["No duplica ejecución"]
-```
-
-1. **Adquirir en un solo comando atómico:** `redisTemplate.opsForValue().setIfAbsent(key, token, Duration.ofSeconds(10))` ejecuta `SET NX PX` atómico.
-2. **Liberar atómicamente con script Lua:** Solo ejecuta `DEL` si `redis.call("get", KEYS[1]) == ARGV[1]`.
-3. **Proteger escrituras críticas en BD con `@Version` o `UNIQUE`:** El lock reduce contención; la base de datos garantiza la invariante final.
-
-#### Conceptos clave
-- **`SET NX PX`:** Comando atómico de Redis que crea una clave solo si no existe (`NX`) junto con su expiración en milisegundos (`PX`).
-- **Fencing Token:** Número estrictamente creciente asignado al adquirir un lock que el almacenamiento verifica para rechazar escrituras tardías de procesos pausados.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
-```
-
-**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/RedisLockService.java`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoNoAsignadoException.java`
 
 ```java
-package com.aurora.pedidos;
+package co.reparto.pedidos.pedido;
 
-import java.time.Duration;
-import java.util.*;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.script.DefaultRedisScript;
-import org.springframework.stereotype.Service;
+public class PedidoNoAsignadoException extends RuntimeException {
 
-@Service
-public class RedisLockService {
-    private static final DefaultRedisScript<Long> UNLOCK_SCRIPT = new DefaultRedisScript<>(
-        "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end",
-        Long.class
-    );
-
-    private final StringRedisTemplate redis;
-    public RedisLockService(StringRedisTemplate redis) { this.redis = redis; }
-
-    public Optional<String> intentarBloquear(String recurso, Duration ttl) {
-        String token = UUID.randomUUID().toString();
-        Boolean ok = redis.opsForValue().setIfAbsent("lock:" + recurso, token, ttl);
-        return Boolean.TRUE.equals(ok) ? Optional.of(token) : Optional.empty();
-    }
-
-    public void liberar(String recurso, String token) {
-        redis.execute(UNLOCK_SCRIPT, List.of("lock:" + recurso), token);
+    public PedidoNoAsignadoException(long id) {
+        super("El pedido " + id + " no está asignado a un conductor");
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/Pedido.java`
 
-```bash
-./gradlew compileJava
+```java
+package co.reparto.pedidos.pedido;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "pedidos")
+public class Pedido {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String cliente;
+
+    private String direccion;
+
+    private int valor;
+
+    @Enumerated(EnumType.STRING)
+    private EstadoPedido estado;
+
+    private Long conductorId;
+
+    protected Pedido() {
+    }
+
+    public Pedido(String cliente, String direccion, int valor) {
+        this.cliente = cliente;
+        this.direccion = direccion;
+        this.valor = valor;
+        this.estado = EstadoPedido.CREADO;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getCliente() {
+        return cliente;
+    }
+
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public int getValor() {
+        return valor;
+    }
+
+    public EstadoPedido getEstado() {
+        return estado;
+    }
+
+    public Long getConductorId() {
+        return conductorId;
+    }
+
+    public void asignar(Long conductorId) {
+        this.conductorId = conductorId;
+        this.estado = EstadoPedido.ASIGNADO;
+    }
+
+    public void entregar() {
+        if (estado != EstadoPedido.ASIGNADO) {
+            throw new PedidoNoAsignadoException(id);
+        }
+        this.estado = EstadoPedido.ENTREGADO;
+    }
+}
 ```
 
-El script Lua corre atómicamente dentro de Redis, impidiendo que la réplica A borre un lock que ya expiró y ahora pertenece a la réplica B.
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoService.java`
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+```java
+package co.reparto.pedidos.pedido;
+
+import co.reparto.pedidos.conductor.Conductor;
+import co.reparto.pedidos.conductor.ConductoresClient;
+import co.reparto.pedidos.evento.PedidoCreado;
+import co.reparto.pedidos.evento.PedidoEntregado;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+@Transactional(readOnly = true)
+public class PedidoService {
+
+    private static final Logger log = LoggerFactory.getLogger(PedidoService.class);
+
+    private final PedidoRepository repositorio;
+    private final ConductoresClient conductores;
+    private final ApplicationEventPublisher eventos;
+
+    public PedidoService(PedidoRepository repositorio, ConductoresClient conductores,
+            ApplicationEventPublisher eventos) {
+        this.repositorio = repositorio;
+        this.conductores = conductores;
+        this.eventos = eventos;
+    }
+
+    @Transactional
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        Pedido pedido = repositorio.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor()));
+        eventos.publishEvent(new PedidoCreado(pedido.getId(), pedido.getCliente(), pedido.getDireccion()));
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = buscarEntidad(id);
+        Conductor conductor = conductores.buscar(conductorId);
+        pedido.asignar(conductor.id());
+        log.info("Pedido {} asignado a {}", id, conductor.nombre());
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    @Transactional
+    public PedidoRespuesta entregar(long id) {
+        Pedido pedido = buscarEntidad(id);
+        pedido.entregar();
+        eventos.publishEvent(new PedidoEntregado(pedido.getId(), pedido.getConductorId()));
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    public List<PedidoRespuesta> listar() {
+        return repositorio.findAll(Sort.by("id")).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public PedidoRespuesta buscar(long id) {
+        return PedidoRespuesta.desde(buscarEntidad(id));
+    }
+
+    private Pedido buscarEntidad(long id) {
+        return repositorio.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el pedido " + id));
+    }
+}
 ```
 
-**Trampa común:** Hacer `SETNX` y luego `EXPIRE` en dos comandos separados: si la app muere entre ambos, el lock queda bloqueado para siempre (*deadlock*).
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoController.java`
 
-**Si algo falla:**
-- **Dos procesos ejecutaron la tarea pese al lock:** Revisa si el trabajo tardó más que `ttl` y protege la escritura final en PostgreSQL con `@Version` o clave `UNIQUE`.
+```java
+package co.reparto.pedidos.pedido;
 
-#### Ejercicio verificable 3
-¿Por qué al liberar un lock distribuido en Redis debemos comprobar nuestro `token` dentro de un script Lua en lugar de hacer simplemente `DEL lock:recurso`?
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
-**Respuesta esperada:** Para no borrar por error el lock recién adquirido por otra réplica si nuestro lock previo ya había expirado por TTL
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
 
-</details>
+    private final PedidoService servicio;
 
-#### Detecta el error
-Un servicio A llama síncronamente al servicio B sin `timeout` ni `Circuit Breaker`; cuando B se ralentiza, A agota todos sus hilos y cae en cascada.
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public PedidoRespuesta crear(@Valid @RequestBody CrearPedidoRequest datos) {
+        return servicio.crear(datos);
+    }
+
+    @GetMapping
+    public List<PedidoRespuesta> listar() {
+        return servicio.listar();
+    }
+
+    @GetMapping("/{id}")
+    public PedidoRespuesta buscar(@PathVariable long id) {
+        return servicio.buscar(id);
+    }
+
+    @PutMapping("/{id}/conductor/{conductorId}")
+    public PedidoRespuesta asignar(@PathVariable long id, @PathVariable long conductorId) {
+        return servicio.asignar(id, conductorId);
+    }
+
+    @PutMapping("/{id}/entrega")
+    public PedidoRespuesta entregar(@PathVariable long id) {
+        return servicio.entregar(id);
+    }
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/error/ManejadorDeErrores.java`
+
+```java
+package co.reparto.pedidos.error;
+
+import co.reparto.pedidos.pedido.PedidoNoAsignadoException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
+
+@RestControllerAdvice
+public class ManejadorDeErrores {
+
+    @ExceptionHandler(HttpClientErrorException.NotFound.class)
+    public ProblemDetail conductorNoEncontrado(HttpClientErrorException.NotFound error) {
+        ProblemDetail deConductores = error.getResponseBodyAs(ProblemDetail.class);
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT,
+                deConductores.getDetail());
+        problema.setTitle("Conductor no válido");
+        return problema;
+    }
+
+    @ExceptionHandler(PedidoNoAsignadoException.class)
+    public ProblemDetail pedidoNoAsignado(PedidoNoAsignadoException error) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, error.getMessage());
+    }
+
+    @ExceptionHandler(ResourceAccessException.class)
+    public ProblemDetail conductoresNoResponde(ResourceAccessException error) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "conductores-service no responde; intenta de nuevo en unos segundos");
+        problema.setTitle("Servicio no disponible");
+        return problema;
+    }
+}
+```
+
+```salida
+$ curl -s -X POST localhost:8081/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000}'
+{"id":3,"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000,"estado":"CREADO","conductorId":null}
+
+$ curl -s -X PUT localhost:8081/pedidos/3/entrega
+{"detail":"El pedido 3 no está asignado a un conductor","status":409,"title":"Conflict"}
+
+$ curl -s -X PUT localhost:8081/pedidos/3/conductor/1
+{"id":3,"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000,"estado":"ASIGNADO","conductorId":1}
+
+$ curl -s -X PUT localhost:8081/pedidos/3/entrega
+{"id":3,"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000,"estado":"ENTREGADO","conductorId":1}
+
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T02:56:18.945-05:00  INFO 13107 --- [pedidos-service] [nio-8081-exec-1] c.r.pedidos.evento.RegistroDeEventos     : Ocurrió: PedidoCreado[pedidoId=3, cliente=Marta Díaz, direccion=Calle 26 # 68-35]
+2026-12-09T02:56:19.692-05:00  INFO 13107 --- [pedidos-service] [nio-8081-exec-5] c.r.pedidos.evento.RegistroDeEventos     : Ocurrió: PedidoEntregado[pedidoId=3, conductorId=1]
+```
+
+Un pedido sin conductor no se puede entregar (409). Cada hecho que sí pasó dejó su línea `Ocurrió:` en el log.
+
+#### Comprueba que funciona
+
+1. Reinicia `pedidos-service` y crea un pedido. Debes ver: en el log, `Ocurrió: PedidoCreado[pedidoId=…, cliente=…, direccion=…]`.
+2. Ejecuta `curl -s -X PUT localhost:8081/pedidos/<id>/entrega` sin haberlo asignado. Debes ver: `"status":409` y `no está asignado a un conductor`.
+3. Asígnale el conductor 1 y repite la entrega. Debes ver: `"estado":"ENTREGADO"` y en el log `Ocurrió: PedidoEntregado[pedidoId=…, conductorId=1]`.
+
+**Si no ves eso:** si no aparece ninguna línea `Ocurrió:`, a `RegistroDeEventos` le falta `@Component` o a sus métodos `@EventListener`. Si la entrega sin asignar responde 500, falta el `@ExceptionHandler(PedidoNoAsignadoException.class)`.
+
+### Tema 3: Publicar con Kafka desde pedidos-service · Intermedio · 25 min
+
+#### Explicación
+
+**Qué es:** **Apache Kafka** es un registro compartido donde los servicios escriben eventos en un **tópico** y otros los leen después, cada uno a su ritmo. Es como la cartelera de un edificio: quien publica pega el aviso y se va; los vecinos lo leen cuando pasan.
+
+**Para qué sirve:** con `@EventListener` el evento no sale de `pedidos-service`. Con Kafka sale del proceso y queda guardado: si `notificaciones-service` está apagado, el evento lo espera en el tópico.
+
+**Cómo se hace:** agregas `kafka` a `compose.yaml` y `spring-boot-starter-kafka` a pedidos, declaras el tópico `pedidos` con `NewTopic`, y un `PublicadorKafka` envía cada evento con `KafkaTemplate` después del commit (`@TransactionalEventListener`). El valor viaja como JSON y cada tipo de evento recibe un nombre corto con `spring.json.type.mapping`.
+
+#### Ejemplos
+
+```animacion
+ms03-publicar-kafka
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Kafka en compose.yaml y el tópico**
+
+`compose.yaml`
+
+```yaml
+services:
+  postgres-pedidos:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=pedidos'
+      - 'POSTGRES_USER=pedidos'
+      - 'POSTGRES_PASSWORD=pedidos'
+    ports:
+      - '5433:5432'
+  postgres-conductores:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=conductores'
+      - 'POSTGRES_USER=conductores'
+      - 'POSTGRES_PASSWORD=conductores'
+    ports:
+      - '5434:5432'
+  kafka:
+    image: 'apache/kafka:4.1.1'
+    ports:
+      - '9092:9092'
+```
+
+```salida
+$ docker compose up -d
+ Container reparto-ms-postgres-pedidos-1 Running 
+ Container reparto-ms-postgres-conductores-1 Running 
+ Container reparto-ms-kafka-1 Creating 
+ Container reparto-ms-kafka-1 Created 
+ Container reparto-ms-kafka-1 Starting 
+ Container reparto-ms-kafka-1 Started 
+```
+
+En `pedidos-service/build.gradle.kts` se agrega `implementation("org.springframework.boot:spring-boot-starter-kafka")`. El tópico se declara como un bean:
+
+`pedidos-service/src/main/java/co/reparto/pedidos/evento/KafkaConfig.java`
+
+```java
+package co.reparto.pedidos.evento;
+
+import org.apache.kafka.clients.admin.NewTopic;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.kafka.config.TopicBuilder;
+
+@Configuration
+public class KafkaConfig {
+
+    public static final String TOPICO_PEDIDOS = "pedidos";
+
+    @Bean
+    NewTopic pedidos() {
+        return TopicBuilder.name(TOPICO_PEDIDOS)
+                .partitions(3)
+                .replicas(1)
+                .build();
+    }
+}
+```
+
+**Ejemplo 2 · El publicador**
+
+`RegistroDeEventos` se borra; lo reemplaza esta clase. La clave del mensaje es el id del pedido, para que todos los eventos de un mismo pedido queden en la misma partición y en orden.
+
+`pedidos-service/src/main/java/co/reparto/pedidos/evento/PublicadorKafka.java`
+
+```java
+package co.reparto.pedidos.evento;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+@Component
+public class PublicadorKafka {
+
+    private static final Logger log = LoggerFactory.getLogger(PublicadorKafka.class);
+
+    private final KafkaTemplate<String, Object> kafka;
+
+    public PublicadorKafka(KafkaTemplate<String, Object> kafka) {
+        this.kafka = kafka;
+    }
+
+    @TransactionalEventListener
+    public void publicar(PedidoCreado evento) {
+        enviar(evento.pedidoId(), evento);
+    }
+
+    @TransactionalEventListener
+    public void publicar(PedidoEntregado evento) {
+        enviar(evento.pedidoId(), evento);
+    }
+
+    private void enviar(long pedidoId, Object evento) {
+        SendResult<String, Object> resultado = kafka.send(KafkaConfig.TOPICO_PEDIDOS, String.valueOf(pedidoId), evento)
+                .join();
+        log.info("Publicado en Kafka: {} (partición {}, offset {})", evento,
+                resultado.getRecordMetadata().partition(), resultado.getRecordMetadata().offset());
+    }
+}
+```
+
+`pedidos-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: pedidos
+    password: pedidos
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+  http:
+    serviceclient:
+      conductores:
+        base-url: http://localhost:8082
+        connect-timeout: 1s
+        read-timeout: 2s
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.type.mapping: pedidoCreado:co.reparto.pedidos.evento.PedidoCreado,pedidoEntregado:co.reparto.pedidos.evento.PedidoEntregado
+
+server:
+  port: 8081
+
+management:
+  endpoint:
+    health:
+      show-details: always
+```
+
+Reinicia `pedidos-service` y recorre la vida de un pedido:
+
+```salida
+$ curl -s -X POST localhost:8081/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":30000}'
+{"id":4,"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":30000,"estado":"CREADO","conductorId":null}
+
+$ curl -s -X PUT localhost:8081/pedidos/4/conductor/1
+{"id":4,"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":30000,"estado":"ASIGNADO","conductorId":1}
+
+$ curl -s -X PUT localhost:8081/pedidos/4/entrega
+{"id":4,"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":30000,"estado":"ENTREGADO","conductorId":1}
+
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T02:57:26.002-05:00  INFO 18613 --- [pedidos-service] [nio-8081-exec-1] c.r.pedidos.evento.PublicadorKafka       : Publicado en Kafka: PedidoCreado[pedidoId=4, cliente=Pedro Ruiz, direccion=Carrera 15 # 93-60] (partición 1, offset 0)
+2026-12-09T02:57:26.345-05:00  INFO 18613 --- [pedidos-service] [nio-8081-exec-4] c.r.pedidos.evento.PublicadorKafka       : Publicado en Kafka: PedidoEntregado[pedidoId=4, conductorId=1] (partición 1, offset 1)
+```
+
+**Ejemplo 3 · Mirar el tópico**
+
+```salida
+$ docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic pedidos
+Topic: pedidos	TopicId: N6hnDhBvTB-teHtX7h9KBw	PartitionCount: 3	ReplicationFactor: 1	Configs: min.insync.replicas=1
+	Topic: pedidos	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: pedidos	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: pedidos	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+
+$ docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic pedidos --from-beginning --property print.key=true --timeout-ms 5000
+4	{"pedidoId":4,"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60"}
+4	{"pedidoId":4,"conductorId":1}
+[2026-12-09 07:58:09,492] ERROR Error processing message, terminating consumer process:  (org.apache.kafka.tools.consumer.ConsoleConsumer)
+org.apache.kafka.common.errors.TimeoutException: null
+Processed a total of 2 messages
+```
+
+Los dos eventos del pedido 4 están guardados en Kafka, con la clave `4`, aunque todavía nadie los lea.
+
+#### Comprueba que funciona
+
+1. Ejecuta `docker compose up -d`. Debes ver: `Container reparto-ms-kafka-1 Started`.
+2. Reinicia `pedidos-service`, crea un pedido y mira su log. Debes ver: `Publicado en Kafka: PedidoCreado[…] (partición …, offset …)`.
+3. Ejecuta el `kafka-console-consumer.sh` del ejemplo 3. Debes ver: una línea con la clave del pedido y su JSON, y al final `Processed a total of … messages`.
+
+**Si no ves eso:** si el log repite `Bootstrap broker localhost:9092 (id: -1 rack: null isFenced: false) disconnected`, Kafka no está arriba: revisa `docker compose ps`. El `ERROR … TimeoutException` al final del consumidor de consola es normal: es `--timeout-ms` cerrándolo.
+
+### Tema 4: Consumir en notificaciones-service · Intermedio · 25 min
+
+#### Explicación
+
+**Qué es:** `notificaciones-service` es el tercer servicio de `reparto-ms` (puerto 8083). No tiene API de negocio ni base de datos: solo escucha el tópico `pedidos` con **`@KafkaListener`** y avisa al cliente (aquí, con una línea en el log).
+
+**Para qué sirve:** el aviso al cliente ya no depende de `pedidos-service`. Si notificaciones se cae, los pedidos se siguen creando; cuando vuelve, Kafka le entrega lo que se perdió, porque recuerda hasta dónde leyó su **grupo de consumidores**.
+
+**Cómo se hace:** generas el servicio con start.spring.io (Web, Actuator y Kafka), lo agregas al `include` de la raíz, copias los records de los eventos a su propio paquete y escribes una clase con `@KafkaListener` y un método `@KafkaHandler` por tipo de evento. En su `application.yml`, `spring.json.type.mapping` une cada nombre corto con su record.
+
+#### Ejemplos
+
+```animacion
+ms03-consumir
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El servicio nuevo**
+
+Desde la raíz de `reparto-ms`:
+
+```salida
+$ curl -s https://start.spring.io/starter.zip -d type=gradle-project-kotlin -d language=java -d bootVersion=4.2.0 -d javaVersion=25 -d groupId=co.reparto -d artifactId=notificaciones-service -d name=notificaciones-service -d packageName=co.reparto.notificaciones -d baseDir=notificaciones-service -d dependencies=web,actuator,kafka -o notificaciones-service.zip && unzip -q notificaciones-service.zip && rm notificaciones-service.zip
+
+$ rm -r notificaciones-service/gradlew notificaciones-service/gradlew.bat notificaciones-service/gradle notificaciones-service/settings.gradle.kts notificaciones-service/HELP.md notificaciones-service/src/main/resources/application.properties
+```
+
+En su `build.gradle.kts` quita las versiones de los dos plugins (como en el capítulo 0) y agrégalo a la raíz:
+
+`settings.gradle.kts`
+
+```kotlin
+rootProject.name = "reparto-ms"
+
+include("pedidos-service", "conductores-service", "notificaciones-service")
+```
+
+`notificaciones-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: notificaciones-service
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.type.mapping: pedidoCreado:co.reparto.notificaciones.evento.PedidoCreado,pedidoEntregado:co.reparto.notificaciones.evento.PedidoEntregado
+
+server:
+  port: 8083
+```
+
+**Ejemplo 2 · Sus propios records y el listener**
+
+`notificaciones-service` no importa clases de `pedidos-service`: tiene su copia de cada evento, con los campos que le interesan.
+
+`notificaciones-service/src/main/java/co/reparto/notificaciones/evento/PedidoCreado.java`
+
+```java
+package co.reparto.notificaciones.evento;
+
+public record PedidoCreado(long pedidoId, String cliente, String direccion) {
+}
+```
+
+`notificaciones-service/src/main/java/co/reparto/notificaciones/evento/PedidoEntregado.java`
+
+```java
+package co.reparto.notificaciones.evento;
+
+public record PedidoEntregado(long pedidoId, long conductorId) {
+}
+```
+
+`notificaciones-service/src/main/java/co/reparto/notificaciones/NotificacionesListener.java`
+
+```java
+package co.reparto.notificaciones;
+
+import co.reparto.notificaciones.evento.PedidoCreado;
+import co.reparto.notificaciones.evento.PedidoEntregado;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.kafka.annotation.KafkaHandler;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+
+@Component
+@KafkaListener(topics = "pedidos", groupId = "notificaciones")
+public class NotificacionesListener {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificacionesListener.class);
+
+    @KafkaHandler
+    public void alCrear(PedidoCreado evento) {
+        log.info("Aviso a {}: recibimos tu pedido {} para {}", evento.cliente(), evento.pedidoId(),
+                evento.direccion());
+    }
+
+    @KafkaHandler
+    public void alEntregar(PedidoEntregado evento) {
+        log.info("Aviso: el pedido {} fue entregado por el conductor {}", evento.pedidoId(),
+                evento.conductorId());
+    }
+}
+```
+
+```salida
+$ ./gradlew :notificaciones-service:bootRun
+2026-12-09T02:59:08.558-05:00  INFO 27170 --- [notificaciones-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8083 (http) with context path '/'
+2026-12-09T02:59:08.909-05:00  INFO 27170 --- [notificaciones-service] [           main] c.r.n.NotificacionesServiceApplication   : Started NotificacionesServiceApplication in 3.782 seconds (process running for 4.263)
+2026-12-09T02:59:09.342-05:00  INFO 27170 --- [notificaciones-service] [ntainer#0-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : notificaciones: partitions assigned: [pedidos-0, pedidos-1, pedidos-2]
+2026-12-09T02:59:09.474-05:00  INFO 27170 --- [notificaciones-service] [ntainer#0-0-C-1] c.r.n.NotificacionesListener             : Aviso a Sofía Pardo: recibimos tu pedido 5 para Calle 13 # 7-20
+2026-12-09T02:59:09.475-05:00  INFO 27170 --- [notificaciones-service] [ntainer#0-0-C-1] c.r.n.NotificacionesListener             : Aviso a Pedro Ruiz: recibimos tu pedido 4 para Carrera 15 # 93-60
+2026-12-09T02:59:09.475-05:00  INFO 27170 --- [notificaciones-service] [ntainer#0-0-C-1] c.r.n.NotificacionesListener             : Aviso: el pedido 4 fue entregado por el conductor 1
+```
+
+Al arrancar por primera vez leyó todo lo que ya había en el tópico (`auto-offset-reset: earliest`), incluidos los eventos del pedido 4 que se publicaron cuando este servicio ni existía.
+
+**Ejemplo 3 · En vivo**
+
+Con los tres servicios arriba:
+
+```salida
+$ curl -s -X POST localhost:8081/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Camilo Vera","direccion":"Calle 100 # 19-61","valor":27000}'
+{"id":6,"cliente":"Camilo Vera","direccion":"Calle 100 # 19-61","valor":27000,"estado":"CREADO","conductorId":null}
+
+$ curl -s -X PUT localhost:8081/pedidos/6/conductor/1
+{"id":6,"cliente":"Camilo Vera","direccion":"Calle 100 # 19-61","valor":27000,"estado":"ASIGNADO","conductorId":1}
+
+$ curl -s -X PUT localhost:8081/pedidos/6/entrega
+{"id":6,"cliente":"Camilo Vera","direccion":"Calle 100 # 19-61","valor":27000,"estado":"ENTREGADO","conductorId":1}
+
+$ ./gradlew :notificaciones-service:bootRun
+2026-12-09T02:59:18.196-05:00  INFO 27170 --- [notificaciones-service] [ntainer#0-0-C-1] c.r.n.NotificacionesListener             : Aviso a Camilo Vera: recibimos tu pedido 6 para Calle 100 # 19-61
+2026-12-09T02:59:18.325-05:00  INFO 27170 --- [notificaciones-service] [ntainer#0-0-C-1] c.r.n.NotificacionesListener             : Aviso: el pedido 6 fue entregado por el conductor 1
+```
+
+`pedidos-service` respondió sin esperar a nadie; el aviso salió en el otro servicio.
+
+#### Comprueba que funciona
+
+1. Ejecuta `./gradlew :notificaciones-service:bootRun`. Debes ver: `Tomcat started on port 8083` y `notificaciones: partitions assigned: [pedidos-0, pedidos-1, pedidos-2]`.
+2. Crea un pedido en `pedidos-service` y mira la terminal de notificaciones. Debes ver: `Aviso a <cliente>: recibimos tu pedido <id> para <dirección>`.
+3. Detén notificaciones, crea otro pedido y vuelve a arrancarlo. Debes ver: el `Aviso a …` del pedido que se creó mientras estaba apagado.
+
+**Si no ves eso:** si Gradle dice `project 'notificaciones-service' not found`, falta en el `include` de `settings.gradle.kts`. Si arranca pero no llega ningún aviso, revisa que `topics = "pedidos"` esté escrito igual que el tópico de `KafkaConfig`.
+
+### Tema 5: El contrato del evento (JSON versionado) · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** el **contrato del evento** es lo que de verdad viaja por Kafka: el nombre del tipo (la cabecera `__TypeId__`) y el JSON con sus campos. Es como el formato de una factura: quien la emite y quien la lee deben estar de acuerdo, aunque no compartan código.
+
+**Para qué sirve:** productor y consumidor se despliegan por separado. Si pedidos renombra un campo, notificaciones se rompe sin que el compilador avise. Con un campo `version` y la regla de solo agregar campos (nunca quitar ni renombrar), los consumidores viejos siguen funcionando.
+
+**Cómo se hace:** miras el mensaje con `print.headers=true`, agregas a `PedidoCreado` los campos `version` y `valor` en el productor, y compruebas que el consumidor, sin tocarlo, sigue leyendo.
+
+#### Ejemplos
+
+```animacion
+ms03-contrato
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Lo que viaja**
+
+```salida
+$ docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic pedidos --from-beginning --property print.key=true --property print.headers=true --timeout-ms 5000
+__TypeId__:pedidoCreado	4	{"pedidoId":4,"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60"}
+__TypeId__:pedidoEntregado	4	{"pedidoId":4,"conductorId":1}
+[2026-12-09 07:57:43,907] ERROR Error processing message, terminating consumer process:  (org.apache.kafka.tools.consumer.ConsoleConsumer)
+org.apache.kafka.common.errors.TimeoutException: null
+Processed a total of 2 messages
+```
+
+El tipo viaja como `pedidoCreado`, no como `co.reparto.pedidos.evento.PedidoCreado`: el nombre corto de `spring.json.type.mapping` es parte del contrato y no ata al consumidor a los paquetes del productor.
+
+**Ejemplo 2 · La versión 2 de PedidoCreado**
+
+El productor agrega `version` y `valor`. En `PedidoService.crear`, el evento ahora se arma con `new PedidoCreado(pedido.getId(), pedido.getCliente(), pedido.getDireccion(), pedido.getValor())`.
+
+`pedidos-service/src/main/java/co/reparto/pedidos/evento/PedidoCreado.java` <!-- c3-v2-2 -->
+
+```java
+package co.reparto.pedidos.evento;
+
+public record PedidoCreado(int version, long pedidoId, String cliente, String direccion, int valor) {
+
+    public PedidoCreado(long pedidoId, String cliente, String direccion, int valor) {
+        this(2, pedidoId, cliente, direccion, valor);
+    }
+}
+```
+
+Reinicia solo `pedidos-service`; notificaciones sigue con su record de tres campos:
+
+```salida
+$ curl -s -X POST localhost:8081/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Laura Mesa","direccion":"Carrera 50 # 10-12","valor":21000}'
+{"id":7,"cliente":"Laura Mesa","direccion":"Carrera 50 # 10-12","valor":21000,"estado":"CREADO","conductorId":null}
+
+$ docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic pedidos --from-beginning --property print.headers=true --timeout-ms 5000 2>/dev/null | grep version
+__TypeId__:pedidoCreado	{"version":2,"pedidoId":7,"cliente":"Laura Mesa","direccion":"Carrera 50 # 10-12","valor":21000}
+
+$ ./gradlew :notificaciones-service:bootRun
+2026-12-09T02:59:50.970-05:00  INFO 27170 --- [notificaciones-service] [ntainer#0-0-C-1] c.r.n.NotificacionesListener             : Aviso a Laura Mesa: recibimos tu pedido 7 para Carrera 50 # 10-12
+```
+
+El JSON nuevo trae `"version":2` y `"valor":21000`; el consumidor viejo ignora los campos que no conoce y sigue avisando. Agregar campos es un cambio compatible.
+
+#### Comprueba que funciona
+
+1. Ejecuta el `kafka-console-consumer.sh` con `print.headers=true`. Debes ver: líneas que empiezan por `__TypeId__:pedidoCreado` y `__TypeId__:pedidoEntregado`.
+2. Cambia `PedidoCreado` en pedidos, reinicia solo ese servicio y crea un pedido. Debes ver: en el tópico, un JSON que empieza por `{"version":2,"pedidoId":`.
+3. Mira el log de notificaciones (sin haberlo reiniciado). Debes ver: `Aviso a <cliente>: recibimos tu pedido <id> para <dirección>`.
+
+**Si no ves eso:** si `__TypeId__` muestra el nombre completo de la clase, falta `spring.json.type.mapping` en el productor. Si pedidos no compila, quedó el `new PedidoCreado(...)` de tres argumentos en `PedidoService`.
+
+### Tema 6: El error más común: el consumidor no conoce el tipo del mensaje · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** el consumidor recibe un mensaje cuya cabecera dice `pedidoCreado` y no sabe a qué clase suya corresponde. El deserializador intenta tratar ese nombre como una clase de Java, no la acepta y falla antes de que tu método se ejecute.
+
+**Para qué sirve:** es el error más frecuente al conectar dos servicios con JSON. Y es peligroso: el consumidor no avanza, vuelve a leer el mismo mensaje y falla otra vez, miles de veces por segundo, sin procesar nada de lo que viene detrás.
+
+**Cómo se hace:** buscas en el log `is not in the trusted packages`, y pones en el consumidor `spring.json.type.mapping` con cada nombre corto y su record. Al reiniciar, el mensaje atascado se procesa.
+
+#### Ejemplos
+
+```animacion
+ms03-tipo-desconocido
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El error**
+
+El `application.yml` de notificaciones sin el bloque `properties`:
+
+`notificaciones-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: notificaciones-service
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+
+server:
+  port: 8083
+```
+
+Reinícialo y crea un pedido:
+
+```salida
+$ curl -s -X POST localhost:8081/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Diego Rojas","direccion":"Calle 45 # 13-40","valor":19000}'
+{"id":8,"cliente":"Diego Rojas","direccion":"Calle 45 # 13-40","valor":19000,"estado":"CREADO","conductorId":null}
+
+$ ./gradlew :notificaciones-service:bootRun
+2026-12-09T03:00:45.072-05:00 ERROR 1522 --- [notificaciones-service] [ntainer#0-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : Consumer exception
+java.lang.IllegalStateException: This error handler cannot process 'SerializationException's directly; please consider configuring an 'ErrorHandlingDeserializer' in the value and/or key deserializer
+Caused by: org.apache.kafka.common.errors.RecordDeserializationException: Error deserializing VALUE for partition pedidos-0 at offset 2. If needed, please seek past the record to continue consumption.
+Caused by: java.lang.IllegalArgumentException: The class 'pedidoCreado' is not in the trusted packages: [java.util, java.lang]. If you believe this class is safe to deserialize, add its package via the 'spring.json.trusted.packages' property or the 'addTrustedPackages()' method. Trusting all packages with '*' allows any type on the classpath to be deserialized, so list the specific packages you need instead.
+```
+
+`pedidos-service` respondió bien, pero el aviso nunca salió. En el laboratorio, `Consumer exception` se repitió más de 6000 veces en cuatro segundos: detén el servicio con Ctrl+C.
+
+**Ejemplo 2 · El arreglo**
+
+Vuelve al `application.yml` del tema 4:
+
+`notificaciones-service/src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: notificaciones-service
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.type.mapping: pedidoCreado:co.reparto.notificaciones.evento.PedidoCreado,pedidoEntregado:co.reparto.notificaciones.evento.PedidoEntregado
+
+server:
+  port: 8083
+```
+
+```salida
+$ ./gradlew :notificaciones-service:bootRun
+2026-12-09T03:01:09.627-05:00  INFO 3726 --- [notificaciones-service] [ntainer#0-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : notificaciones: partitions assigned: [pedidos-0, pedidos-1, pedidos-2]
+2026-12-09T03:01:09.798-05:00  INFO 3726 --- [notificaciones-service] [ntainer#0-0-C-1] c.r.n.NotificacionesListener             : Aviso a Diego Rojas: recibimos tu pedido 8 para Calle 45 # 13-40
+```
+
+El pedido 8, que estaba atascado, recibe su aviso: Kafka lo guardó hasta que el consumidor supo leerlo.
+
+#### Comprueba que funciona
+
+1. Quita el bloque `properties` del consumidor, reinicia notificaciones y crea un pedido. Debes ver: `The class 'pedidoCreado' is not in the trusted packages: [java.util, java.lang]`.
+2. Detén notificaciones, restaura `spring.json.type.mapping` y arráncalo. Debes ver: `Aviso a <cliente>: recibimos tu pedido <id> …` para el pedido que se había quedado sin aviso.
+
+**Si no ves eso:** si después del arreglo sigue el error, el nombre corto del consumidor no es igual al del productor (`pedidoCreado`, con la misma mayúscula) o la clase de la derecha no existe en `co.reparto.notificaciones.evento`.
