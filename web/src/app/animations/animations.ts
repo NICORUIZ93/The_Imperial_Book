@@ -68,14 +68,18 @@ import { SB03_CHECKSUM, SB03_DOCKER_COMPOSE, SB03_DONDE_ESTAMOS, SB03_FLYWAY, SB
 import { SB04_CONSULTAS, SB04_DONDE_ESTAMOS, SB04_ENTITY, SB04_JPA_REPOSITORY, SB04_LAZY, SB04_N_MAS_1, SB04_PAGEABLE, SB04_RELACIONES } from './codigo-vivo/spring-boot-04';
 import { SB05_CONTEXTO_NO_ARRANCA, SB05_DATAJPATEST, SB05_DONDE_ESTAMOS, SB05_JUNIT, SB05_MOCKITO_BEAN, SB05_SPRINGBOOTTEST, SB05_TESTCONTAINERS, SB05_WEBMVCTEST } from './codigo-vivo/spring-boot-05';
 import { SB06_401_403, SB06_CORS, SB06_CSRF, SB06_DONDE_ESTAMOS, SB06_FILTER_CHAIN, SB06_HTTP_BASIC, SB06_JWT, SB06_USUARIOS } from './codigo-vivo/spring-boot-06';
-import { SB07_ACTUATOR, SB07_CONFIG_PROPS, SB07_DONDE_ESTAMOS, SB07_ERROR_EXPUESTO, SB07_LOGS, SB07_METRICAS, SB07_VALIDATED } from './codigo-vivo/spring-boot-07';
-import { SB08_ASPECTO, SB08_AUTOINVOCACION, SB08_DONDE_ESTAMOS, SB08_EVENTOS, SB08_PROXIES, SB08_SCHEDULED, SB08_TX_LISTENER } from './codigo-vivo/spring-boot-08';
 import { SB13_CHUNKS, SB13_DONDE_ESTAMOS, SB13_ERROR_COMPLETO, SB13_ITEM_PROCESSOR, SB13_ITEM_READER, SB13_ITEM_WRITER, SB13_JOB_STEP, SB13_REINICIAR } from './codigo-vivo/spring-boot-13';
 import { SB14_CONTROLADOR, SB14_DONDE_ESTAMOS, SB14_ERROR_BLOCK, SB14_MONO_FLUX, SB14_R2DBC, SB14_WEBCLIENT } from './codigo-vivo/spring-boot-14';
 import { SB15_BATCH_MAPPING, SB15_DONDE_ESTAMOS, SB15_ERROR_CAMPO, SB15_ESQUEMA, SB15_MUTATION_MAPPING, SB15_QUERY_MAPPING, SB15_SCHEMA_MAPPING } from './codigo-vivo/spring-boot-15';
 import { SB16_AUTHORIZATION_SERVER, SB16_DONDE_ESTAMOS, SB16_ERROR_ISSUER, SB16_OAUTH2_OIDC, SB16_PRE_AUTHORIZE, SB16_RESOURCE_SERVER, SB16_SECRETOS } from './codigo-vivo/spring-boot-16';
 import { SB17_CDS, SB17_DOCKER_CAPAS, SB17_DONDE_ESTAMOS, SB17_ERROR_INTERNA, SB17_EVENTOS, SB17_MODULOS, SB17_VERIFY } from './codigo-vivo/spring-boot-17';
 import { SB18_DOCKER, SB18_DONDE_ESTAMOS, SB18_ENTREGAR, SB18_ERROR_DOCKER, SB18_EVENTO, SB18_FLUJO_CURL, SB18_PUNTA_A_PUNTA } from './codigo-vivo/spring-boot-18';
+import { SB09_CACHEABLE, SB09_DONDE_ESTAMOS, SB09_REDIS, SB09_RESTCLIENT, SB09_RETRYABLE, SB09_TIMEOUTS, SB09_TIMEOUT_DEFECTO } from './codigo-vivo/spring-boot-09';
+import { SB10_ASYNC, SB10_ASYNC_MISMO_BEAN, SB10_COMPLETABLE_FUTURE, SB10_DONDE_ESTAMOS, SB10_MDC, SB10_VIRTUALES } from './codigo-vivo/spring-boot-10';
+import { SB11_COLAS, SB11_DLQ, SB11_DONDE_ESTAMOS, SB11_JSON, SB11_RABBIT_LISTENER, SB11_RABBIT_TEMPLATE, SB11_REINTENTO_SIN_FIN } from './codigo-vivo/spring-boot-11';
+import { SB12_DESERIALIZACION, SB12_DONDE_ESTAMOS, SB12_IDEMPOTENTE, SB12_KAFKA_LISTENER, SB12_KAFKA_TEMPLATE, SB12_OUTBOX, SB12_TOPICOS } from './codigo-vivo/spring-boot-12';
+import { SB07_ACTUATOR, SB07_CONFIG_PROPS, SB07_DONDE_ESTAMOS, SB07_ERROR_EXPUESTO, SB07_LOGS, SB07_METRICAS, SB07_VALIDATED } from './codigo-vivo/spring-boot-07';
+import { SB08_ASPECTO, SB08_AUTOINVOCACION, SB08_DONDE_ESTAMOS, SB08_EVENTOS, SB08_PROXIES, SB08_SCHEDULED, SB08_TX_LISTENER } from './codigo-vivo/spring-boot-08';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -547,20 +551,6 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'sb06-jwt': { title: ANIMATION_TITLES['sb06-jwt'], component: CodigoVivoComponent, inputs: { config: SB06_JWT } },
   'sb06-cors': { title: ANIMATION_TITLES['sb06-cors'], component: CodigoVivoComponent, inputs: { config: SB06_CORS } },
   'sb06-401-403': { title: ANIMATION_TITLES['sb06-401-403'], component: CodigoVivoComponent, inputs: { config: SB06_401_403 } },
-  'sb07-donde-estamos': { title: ANIMATION_TITLES['sb07-donde-estamos'], component: CodigoVivoComponent, inputs: { config: SB07_DONDE_ESTAMOS } },
-  'sb07-config-props': { title: ANIMATION_TITLES['sb07-config-props'], component: CodigoVivoComponent, inputs: { config: SB07_CONFIG_PROPS } },
-  'sb07-validated': { title: ANIMATION_TITLES['sb07-validated'], component: CodigoVivoComponent, inputs: { config: SB07_VALIDATED } },
-  'sb07-actuator': { title: ANIMATION_TITLES['sb07-actuator'], component: CodigoVivoComponent, inputs: { config: SB07_ACTUATOR } },
-  'sb07-metricas': { title: ANIMATION_TITLES['sb07-metricas'], component: CodigoVivoComponent, inputs: { config: SB07_METRICAS } },
-  'sb07-logs': { title: ANIMATION_TITLES['sb07-logs'], component: CodigoVivoComponent, inputs: { config: SB07_LOGS } },
-  'sb07-error-expuesto': { title: ANIMATION_TITLES['sb07-error-expuesto'], component: CodigoVivoComponent, inputs: { config: SB07_ERROR_EXPUESTO } },
-  'sb08-donde-estamos': { title: ANIMATION_TITLES['sb08-donde-estamos'], component: CodigoVivoComponent, inputs: { config: SB08_DONDE_ESTAMOS } },
-  'sb08-proxies': { title: ANIMATION_TITLES['sb08-proxies'], component: CodigoVivoComponent, inputs: { config: SB08_PROXIES } },
-  'sb08-aspecto': { title: ANIMATION_TITLES['sb08-aspecto'], component: CodigoVivoComponent, inputs: { config: SB08_ASPECTO } },
-  'sb08-eventos': { title: ANIMATION_TITLES['sb08-eventos'], component: CodigoVivoComponent, inputs: { config: SB08_EVENTOS } },
-  'sb08-tx-listener': { title: ANIMATION_TITLES['sb08-tx-listener'], component: CodigoVivoComponent, inputs: { config: SB08_TX_LISTENER } },
-  'sb08-scheduled': { title: ANIMATION_TITLES['sb08-scheduled'], component: CodigoVivoComponent, inputs: { config: SB08_SCHEDULED } },
-  'sb08-autoinvocacion': { title: ANIMATION_TITLES['sb08-autoinvocacion'], component: CodigoVivoComponent, inputs: { config: SB08_AUTOINVOCACION } },
   'sb13-donde-estamos': { title: ANIMATION_TITLES['sb13-donde-estamos'], component: CodigoVivoComponent, inputs: { config: SB13_DONDE_ESTAMOS } },
   'sb13-job-step': { title: ANIMATION_TITLES['sb13-job-step'], component: CodigoVivoComponent, inputs: { config: SB13_JOB_STEP } },
   'sb13-chunks': { title: ANIMATION_TITLES['sb13-chunks'], component: CodigoVivoComponent, inputs: { config: SB13_CHUNKS } },
@@ -603,4 +593,45 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'sb18-flujo-curl': { title: ANIMATION_TITLES['sb18-flujo-curl'], component: CodigoVivoComponent, inputs: { config: SB18_FLUJO_CURL } },
   'sb18-docker': { title: ANIMATION_TITLES['sb18-docker'], component: CodigoVivoComponent, inputs: { config: SB18_DOCKER } },
   'sb18-error-docker': { title: ANIMATION_TITLES['sb18-error-docker'], component: CodigoVivoComponent, inputs: { config: SB18_ERROR_DOCKER } },
+  'sb09-donde-estamos': { title: ANIMATION_TITLES['sb09-donde-estamos'], component: CodigoVivoComponent, inputs: { config: SB09_DONDE_ESTAMOS } },
+  'sb09-restclient': { title: ANIMATION_TITLES['sb09-restclient'], component: CodigoVivoComponent, inputs: { config: SB09_RESTCLIENT } },
+  'sb09-timeouts': { title: ANIMATION_TITLES['sb09-timeouts'], component: CodigoVivoComponent, inputs: { config: SB09_TIMEOUTS } },
+  'sb09-retryable': { title: ANIMATION_TITLES['sb09-retryable'], component: CodigoVivoComponent, inputs: { config: SB09_RETRYABLE } },
+  'sb09-cacheable': { title: ANIMATION_TITLES['sb09-cacheable'], component: CodigoVivoComponent, inputs: { config: SB09_CACHEABLE } },
+  'sb09-redis': { title: ANIMATION_TITLES['sb09-redis'], component: CodigoVivoComponent, inputs: { config: SB09_REDIS } },
+  'sb09-timeout-defecto': { title: ANIMATION_TITLES['sb09-timeout-defecto'], component: CodigoVivoComponent, inputs: { config: SB09_TIMEOUT_DEFECTO } },
+  'sb10-donde-estamos': { title: ANIMATION_TITLES['sb10-donde-estamos'], component: CodigoVivoComponent, inputs: { config: SB10_DONDE_ESTAMOS } },
+  'sb10-async': { title: ANIMATION_TITLES['sb10-async'], component: CodigoVivoComponent, inputs: { config: SB10_ASYNC } },
+  'sb10-virtuales': { title: ANIMATION_TITLES['sb10-virtuales'], component: CodigoVivoComponent, inputs: { config: SB10_VIRTUALES } },
+  'sb10-completable-future': { title: ANIMATION_TITLES['sb10-completable-future'], component: CodigoVivoComponent, inputs: { config: SB10_COMPLETABLE_FUTURE } },
+  'sb10-mdc': { title: ANIMATION_TITLES['sb10-mdc'], component: CodigoVivoComponent, inputs: { config: SB10_MDC } },
+  'sb10-async-mismo-bean': { title: ANIMATION_TITLES['sb10-async-mismo-bean'], component: CodigoVivoComponent, inputs: { config: SB10_ASYNC_MISMO_BEAN } },
+  'sb11-donde-estamos': { title: ANIMATION_TITLES['sb11-donde-estamos'], component: CodigoVivoComponent, inputs: { config: SB11_DONDE_ESTAMOS } },
+  'sb11-colas': { title: ANIMATION_TITLES['sb11-colas'], component: CodigoVivoComponent, inputs: { config: SB11_COLAS } },
+  'sb11-rabbit-template': { title: ANIMATION_TITLES['sb11-rabbit-template'], component: CodigoVivoComponent, inputs: { config: SB11_RABBIT_TEMPLATE } },
+  'sb11-rabbit-listener': { title: ANIMATION_TITLES['sb11-rabbit-listener'], component: CodigoVivoComponent, inputs: { config: SB11_RABBIT_LISTENER } },
+  'sb11-json': { title: ANIMATION_TITLES['sb11-json'], component: CodigoVivoComponent, inputs: { config: SB11_JSON } },
+  'sb11-dlq': { title: ANIMATION_TITLES['sb11-dlq'], component: CodigoVivoComponent, inputs: { config: SB11_DLQ } },
+  'sb11-reintento-sin-fin': { title: ANIMATION_TITLES['sb11-reintento-sin-fin'], component: CodigoVivoComponent, inputs: { config: SB11_REINTENTO_SIN_FIN } },
+  'sb12-donde-estamos': { title: ANIMATION_TITLES['sb12-donde-estamos'], component: CodigoVivoComponent, inputs: { config: SB12_DONDE_ESTAMOS } },
+  'sb12-topicos': { title: ANIMATION_TITLES['sb12-topicos'], component: CodigoVivoComponent, inputs: { config: SB12_TOPICOS } },
+  'sb12-kafka-template': { title: ANIMATION_TITLES['sb12-kafka-template'], component: CodigoVivoComponent, inputs: { config: SB12_KAFKA_TEMPLATE } },
+  'sb12-kafka-listener': { title: ANIMATION_TITLES['sb12-kafka-listener'], component: CodigoVivoComponent, inputs: { config: SB12_KAFKA_LISTENER } },
+  'sb12-idempotente': { title: ANIMATION_TITLES['sb12-idempotente'], component: CodigoVivoComponent, inputs: { config: SB12_IDEMPOTENTE } },
+  'sb12-outbox': { title: ANIMATION_TITLES['sb12-outbox'], component: CodigoVivoComponent, inputs: { config: SB12_OUTBOX } },
+  'sb12-deserializacion': { title: ANIMATION_TITLES['sb12-deserializacion'], component: CodigoVivoComponent, inputs: { config: SB12_DESERIALIZACION } },
+  'sb07-donde-estamos': { title: ANIMATION_TITLES['sb07-donde-estamos'], component: CodigoVivoComponent, inputs: { config: SB07_DONDE_ESTAMOS } },
+  'sb07-config-props': { title: ANIMATION_TITLES['sb07-config-props'], component: CodigoVivoComponent, inputs: { config: SB07_CONFIG_PROPS } },
+  'sb07-validated': { title: ANIMATION_TITLES['sb07-validated'], component: CodigoVivoComponent, inputs: { config: SB07_VALIDATED } },
+  'sb07-actuator': { title: ANIMATION_TITLES['sb07-actuator'], component: CodigoVivoComponent, inputs: { config: SB07_ACTUATOR } },
+  'sb07-metricas': { title: ANIMATION_TITLES['sb07-metricas'], component: CodigoVivoComponent, inputs: { config: SB07_METRICAS } },
+  'sb07-logs': { title: ANIMATION_TITLES['sb07-logs'], component: CodigoVivoComponent, inputs: { config: SB07_LOGS } },
+  'sb07-error-expuesto': { title: ANIMATION_TITLES['sb07-error-expuesto'], component: CodigoVivoComponent, inputs: { config: SB07_ERROR_EXPUESTO } },
+  'sb08-donde-estamos': { title: ANIMATION_TITLES['sb08-donde-estamos'], component: CodigoVivoComponent, inputs: { config: SB08_DONDE_ESTAMOS } },
+  'sb08-proxies': { title: ANIMATION_TITLES['sb08-proxies'], component: CodigoVivoComponent, inputs: { config: SB08_PROXIES } },
+  'sb08-aspecto': { title: ANIMATION_TITLES['sb08-aspecto'], component: CodigoVivoComponent, inputs: { config: SB08_ASPECTO } },
+  'sb08-eventos': { title: ANIMATION_TITLES['sb08-eventos'], component: CodigoVivoComponent, inputs: { config: SB08_EVENTOS } },
+  'sb08-tx-listener': { title: ANIMATION_TITLES['sb08-tx-listener'], component: CodigoVivoComponent, inputs: { config: SB08_TX_LISTENER } },
+  'sb08-scheduled': { title: ANIMATION_TITLES['sb08-scheduled'], component: CodigoVivoComponent, inputs: { config: SB08_SCHEDULED } },
+  'sb08-autoinvocacion': { title: ANIMATION_TITLES['sb08-autoinvocacion'], component: CodigoVivoComponent, inputs: { config: SB08_AUTOINVOCACION } },
 };

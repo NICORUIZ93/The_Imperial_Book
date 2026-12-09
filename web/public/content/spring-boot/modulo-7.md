@@ -2,7 +2,7 @@
 
 **Objetivo:** leer la configuración de `reparto-api` en un record tipado y validado, y ver por dentro la aplicación encendida: su salud y su información con Actuator, sus métricas con Micrometer (incluido un contador propio) y sus logs en formato JSON.
 
-**Para practicar:** el proyecto `reparto-api` tal como quedó en el capítulo 6. En cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa, detén la aplicación con Ctrl+C, vuelve a ejecutar `./gradlew bootRun` y, en otra terminal, los `curl` del ejemplo. Los números de pedido y las horas serán otros en tu equipo.
+**Para practicar:** el proyecto `reparto-api` tal como quedó en el capítulo 6. En cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa, detén la aplicación con Ctrl+C, vuelve a arrancarla con `./gradlew bootRun --args='--spring.profiles.active=dev'` (el perfil `dev` del capítulo 6) y, en otra terminal, ejecuta los `curl` del ejemplo. Las rutas protegidas llevan `-u operador:operador123`: el usuario de HTTP Basic del capítulo 6. Los números de pedido y las horas serán otros en tu equipo.
 
 ## Aprende construyendo
 
@@ -32,7 +32,7 @@ Más ejemplos, de a un escalón:
 
 **Ejemplo 1 · El punto de partida**
 
-Arranca el proyecto del capítulo 6 sin cambiar nada y crea un pedido. Este es su `application.yml`:
+Arranca el proyecto del capítulo 6 sin cambiar nada y crea un pedido. Este es su `application.yml`; en este capítulo le agregas bloques al final y dentro de `reparto`:
 
 `src/main/resources/application.yml`
 
@@ -40,28 +40,42 @@ Arranca el proyecto del capítulo 6 sin cambiar nada y crea un pedido. Este es s
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
+
+reparto:
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 ```
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
-{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":8}
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":3,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-09T00:04:02","conductor":null}
 ```
 
 La aplicación responde, pero si preguntas por su estado no hay nadie que conteste:
 
 ```salida
-$ curl -si localhost:8080/actuator | head -1
+$ curl -si -u operador:operador123 localhost:8080/actuator | head -1
 HTTP/1.1 404
 ```
 
-`404`: todavía no existe `/actuator`. Lo agregas en el tema 4.
+`404`, aun con usuario y clave: todavía no existe `/actuator`. Lo agregas en el tema 4.
 
 #### Comprueba que funciona
 
-1. Arranca el proyecto del capítulo 6 sin cambiar nada y crea un pedido con el `POST` del Ejemplo 1. Debes ver: un JSON con `"cliente":"Ana Gómez"` y `"estado":"CREADO"`.
-2. Ejecuta `curl -si localhost:8080/actuator | head -1`. Debes ver: `HTTP/1.1 404`: todavía no hay tablero.
+1. Con Docker abierto, arranca el proyecto del capítulo 6 con `./gradlew bootRun --args='--spring.profiles.active=dev'` y manda el `POST /pedidos` de Ana Gómez del Ejemplo 1. Debes ver: un JSON con `"cliente":"Ana Gómez"` que termina en `"estado":"CREADO","creadoEn":"…","conductor":null}` (tu `id` y tu hora serán otros).
+2. Ejecuta `curl -si -u operador:operador123 localhost:8080/actuator | head -1`. Debes ver: `HTTP/1.1 404`, porque `/actuator` todavía no existe.
 
-**Si no ves eso:** responde `401` → tu proyecto tiene la seguridad del capítulo 6 y `curl` no manda usuario; agrega `-u operador:operador123` a cada `curl`. `curl` no muestra nada → la aplicación no está corriendo o no ha terminado de arrancar; espera `Started RepartoApiApplication`.
+**Si no ves eso:** la aplicación no arranca y habla de PostgreSQL o de Docker → Docker está cerrado; ábrelo y vuelve a arrancar. El `POST` responde `401` → la clave quedó mal escrita; es `-u operador:operador123`, el usuario del capítulo 6.
 
 ### Tema 2: @ConfigurationProperties con records · Básico · 15 min
 
@@ -153,14 +167,26 @@ public class TarifaController {
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 ```
 
 ```salida
-$ curl -s "localhost:8080/tarifas?km=5"
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5"
 {"km":5,"valor":9000}
 ```
 
@@ -216,7 +242,7 @@ public class TarifaController {
 ```
 
 ```salida
-$ curl -s "localhost:8080/tarifas?km=5"
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5"
 {"km":5,"valor":9000,"minutosMaximos":45}
 ```
 
@@ -232,15 +258,27 @@ Solo cambia `application.yml`: agrega `tiempo-maximo: 1h`.
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 ```
 
 ```salida
-$ curl -s "localhost:8080/tarifas?km=5"
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5"
 {"km":5,"valor":9000,"minutosMaximos":60}
 ```
 
@@ -248,11 +286,11 @@ Ahora el tiempo máximo es 60 minutos. No compilaste nada distinto: cambió la c
 
 #### Comprueba que funciona
 
-1. Guarda `RepartoProperties`, pon `@ConfigurationPropertiesScan` en la clase principal, guarda `TarifaController` y el bloque `reparto` en `application.yml`. Reinicia y ejecuta `curl -s "localhost:8080/tarifas?km=5"`. Debes ver: `{"km":5,"valor":9000}`.
-2. Agrega `tiempoMaximo` con `@DefaultValue("45m")`, reinicia y repite. Debes ver: `{"km":5,"valor":9000,"minutosMaximos":45}`.
-3. Agrega `tiempo-maximo: 1h` en `application.yml`, reinicia y repite. Debes ver: `"minutosMaximos":60`, sin haber cambiado el código.
+1. Guarda `RepartoProperties.java`, `RepartoApiApplication.java`, `TarifaController.java` y el `application.yml` del Ejemplo 1, reinicia y ejecuta `curl -s -u operador:operador123 "localhost:8080/tarifas?km=5"`. Debes ver: `{"km":5,"valor":9000}`.
+2. Agrega el campo `tiempoMaximo` con `@DefaultValue("45m")` (Ejemplo 2), reinicia y repite el `curl`. Debes ver: `{"km":5,"valor":9000,"minutosMaximos":45}`.
+3. Escribe `tiempo-maximo: 1h` dentro de `reparto` en `application.yml`, reinicia y repite. Debes ver: `{"km":5,"valor":9000,"minutosMaximos":60}`.
 
-**Si no ves eso:** sale `"valor":0` → la clave del YAML está mal escrita o fuera de `reparto:` (debe ser `tarifa-base` con dos espacios de sangría). La aplicación no arranca porque no hay un bean de `RepartoProperties` → falta `@ConfigurationPropertiesScan` en `RepartoApiApplication`.
+**Si no ves eso:** la aplicación no arranca porque no encuentra un bean `RepartoProperties` → falta `@ConfigurationPropertiesScan` en la clase principal. Sigue saliendo `45` → no reiniciaste (el YAML se lee al arrancar) o `tiempo-maximo` quedó fuera de `reparto:` por la sangría; debe ir dos espacios a la derecha, como `tarifa-base`.
 
 ### Tema 3: Validar la configuración con @Validated · Básico · 10 min
 
@@ -300,15 +338,27 @@ public record RepartoProperties(@Min(1000) long tarifaBase, @Min(1) long valorKm
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 500
   valor-km: 800
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 ```
 
 ```salida
-$ ./gradlew bootRun
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
 APPLICATION FAILED TO START
 ***************************
 
@@ -318,7 +368,7 @@ Binding to target co.reparto.api.config.RepartoProperties failed:
 
     Property: reparto.tarifaBase
     Value: "500"
-    Origin: class path resource [application.yml] - 6:16
+    Origin: class path resource [application.yml] - 14:16
     Reason: must be greater than or equal to 1000
 
 
@@ -327,7 +377,7 @@ Action:
 Update your application's configuration
 ```
 
-El mensaje dice la propiedad (`reparto.tarifaBase`), el valor (`"500"`), el archivo y la línea (`6:16`) y la regla rota. El texto de la regla sale en inglés porque viene de Hibernate Validator.
+El mensaje dice la propiedad (`reparto.tarifaBase`), el valor (`"500"`), el archivo con su línea y columna (`Origin`) y la regla rota. El texto de la regla sale en inglés porque viene de Hibernate Validator.
 
 **Ejemplo 2 · Una propiedad que falta**
 
@@ -339,14 +389,26 @@ Ahora `application.yml` tiene la tarifa bien, pero se borró `valor-km`.
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 ```
 
 ```salida
-$ ./gradlew bootRun
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
 APPLICATION FAILED TO START
 ***************************
 
@@ -374,15 +436,27 @@ Un `long` que nadie llena vale `0`, y `@Min(1)` lo atrapa. Sin la regla, todos l
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 ```
 
 ```salida
-$ curl -s "localhost:8080/tarifas?km=5"
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5"
 {"km":5,"valor":9000,"minutosMaximos":60}
 ```
 
@@ -390,13 +464,13 @@ Las reglas siguen ahí; simplemente se cumplen.
 
 #### Comprueba que funciona
 
-1. Pon `@Validated` y las reglas `@Min` en el record, escribe `tarifa-base: 500` y arranca. Debes ver: `APPLICATION FAILED TO START`, `Property: reparto.tarifaBase`, `Value: "500"` y `Reason: must be greater than or equal to 1000`.
-2. Corrige la tarifa, borra `valor-km` y arranca. Debes ver: `Property: reparto.valorKm` y `Value: "0"`.
-3. Escribe los valores correctos del Ejemplo 3, arranca y ejecuta `curl -s "localhost:8080/tarifas?km=5"`. Debes ver: `{"km":5,"valor":9000,"minutosMaximos":60}`.
+1. Agrega `@Validated` y las dos reglas `@Min` al record, escribe `tarifa-base: 500` y arranca. Debes ver: `APPLICATION FAILED TO START` con `Property: reparto.tarifaBase`, `Value: "500"` y `Reason: must be greater than or equal to 1000`.
+2. Pon la tarifa bien, borra la línea `valor-km` y arranca. Debes ver: `Property: reparto.valorKm`, `Value: "0"` y `Reason: must be greater than or equal to 1`.
+3. Deja los valores correctos del Ejemplo 3, arranca y ejecuta `curl -s -u operador:operador123 "localhost:8080/tarifas?km=5"`. Debes ver: `{"km":5,"valor":9000,"minutosMaximos":60}`.
 
-**Si no ves eso:** arranca con `500` sin quejarse → falta `@Validated` en el record, o el `import` de `@Min` no es de `jakarta.validation.constraints`. El error dice otro número de línea → es normal si tu `application.yml` tiene más o menos líneas; lo que importa es la propiedad y el valor.
+**Si no ves eso:** con `500` la aplicación arranca igual → falta `@Validated` en el record, o importaste `Validated` de otro paquete; debe ser `org.springframework.validation.annotation.Validated`. Las reglas no se aplican → `@Min` debe venir de `jakarta.validation.constraints.Min`.
 
-### Tema 4: Spring Boot Actuator: /actuator/health e /actuator/info · Básico · 15 min
+### Tema 4: Spring Boot Actuator: /actuator/health e /actuator/info · Básico · 20 min
 
 #### Explicación
 
@@ -404,7 +478,7 @@ Las reglas siguen ahí; simplemente se cumplen.
 
 **Para qué sirve:** cuando `reparto-api` corre en un servidor, el sistema que la vigila (Docker, Kubernetes o un balanceador) pregunta cada pocos segundos a `/actuator/health`. Si PostgreSQL se cae, la respuesta pasa a `DOWN` y el vigilante deja de mandarle pedidos.
 
-**Cómo se hace:** agregas `spring-boot-starter-actuator`, pruebas `/actuator/health`, pides los detalles con `management.endpoint.health.show-details`, y expones `/actuator/info` con `management.endpoints.web.exposure.include`.
+**Cómo se hace:** agregas `spring-boot-starter-actuator`, abres `/actuator/health` e `/actuator/info` en `SeguridadConfig` (el vigilante no tiene usuario), muestras los detalles solo a quien inicia sesión (`show-details: when-authorized`) y expones `info` con `management.endpoints.web.exposure.include`.
 
 #### Ejemplos
 
@@ -442,41 +516,193 @@ repositories {
 
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
-	implementation("org.springframework.boot:spring-boot-starter-validation")
-	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.flywaydb:flyway-database-postgresql")
-	runtimeOnly("org.postgresql:postgresql")
 	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+	testImplementation("org.testcontainers:testcontainers-postgresql")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
 }
 ```
 
 ```salida
-$ curl -s localhost:8080/actuator
-{"_links":{"self":{"href":"http://localhost:8080/actuator","templated":false},"health":{"href":"http://localhost:8080/actuator/health","templated":false},"health-path":{"href":"http://localhost:8080/actuator/health/{*path}","templated":true}}}
+$ curl -si localhost:8080/actuator/health
+HTTP/1.1 401 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+WWW-Authenticate: Basic realm="Realm", charset="UTF-8"
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Length: 0
+Date: Wed, 09 Dec 2026 05:06:18 GMT
+```
+
+Actuator ya está, pero Spring Security del capítulo 6 protege todo lo que no esté permitido: `401 Unauthorized`. Un vigilante como Kubernetes no manda usuario y clave.
+
+**Ejemplo 2 · Abrir health e info en SeguridadConfig**
+
+Solo cambia una línea de `SeguridadConfig.java`: el primer `requestMatchers`.
+
+`src/main/java/co/reparto/api/seguridad/SeguridadConfig.java`
+
+```java
+package co.reparto.api.seguridad;
+
+import static org.springframework.security.config.Customizer.withDefaults;
+
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+@Configuration
+public class SeguridadConfig {
+
+    private final SecretKey llave;
+
+    public SeguridadConfig(@Value("${reparto.jwt.secreto}") String secreto) {
+        this.llave = new SecretKeySpec(secreto.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    }
+
+    @Bean
+    public SecurityFilterChain filtros(HttpSecurity http) throws Exception {
+        http
+                .authorizeHttpRequests(reglas -> reglas
+                        .requestMatchers("/hola", "/actuator/health", "/actuator/info").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/conductores").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/pedidos/**").hasRole("ADMIN")
+                        .anyRequest().authenticated())
+                .httpBasic(withDefaults())
+                .cors(withDefaults())
+                .oauth2ResourceServer(recurso -> recurso.jwt(jwt -> jwt.jwtAuthenticationConverter(rolesDelToken())))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration permitido = new CorsConfiguration();
+        permitido.setAllowedOrigins(List.of("http://localhost:4200"));
+        permitido.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        permitido.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        UrlBasedCorsConfigurationSource fuente = new UrlBasedCorsConfigurationSource();
+        fuente.registerCorsConfiguration("/**", permitido);
+        return fuente;
+    }
+
+    @Bean
+    public JwtEncoder jwtEncoder() {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(llave));
+    }
+
+    @Bean
+    public JwtDecoder jwtDecoder() {
+        return NimbusJwtDecoder.withSecretKey(llave).macAlgorithm(MacAlgorithm.HS256).build();
+    }
+
+    private JwtAuthenticationConverter rolesDelToken() {
+        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
+        roles.setAuthoritiesClaimName("roles");
+        roles.setAuthorityPrefix("ROLE_");
+        JwtAuthenticationConverter convertidor = new JwtAuthenticationConverter();
+        convertidor.setJwtGrantedAuthoritiesConverter(roles);
+        return convertidor;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService usuarios(PasswordEncoder encoder) {
+        return new InMemoryUserDetailsManager(
+                User.withUsername("operador")
+                        .password(encoder.encode("operador123"))
+                        .roles("OPERADOR")
+                        .build(),
+                User.withUsername("admin")
+                        .password(encoder.encode("admin123"))
+                        .roles("ADMIN", "OPERADOR")
+                        .build());
+    }
+}
+```
+
+```salida
 $ curl -s localhost:8080/actuator/health
 {"groups":["liveness","readiness"],"status":"UP"}
 $ curl -si localhost:8080/actuator/info
 HTTP/1.1 404 
-Content-Type: application/json
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/problem+json
 Transfer-Encoding: chunked
-Date: Wed, 09 Dec 2026 04:03:34 GMT
+Date: Wed, 09 Dec 2026 05:06:37 GMT
 
-{"timestamp":"2026-12-09T04:03:34.260Z","status":404,"error":"Not Found","path":"/actuator/info"}
+{"detail":"No static resource actuator/info.","status":404,"title":"Not Found"}
 ```
 
-`/actuator` lista lo que está expuesto por HTTP: solo `health`. Por eso `/actuator/info` responde `404`, aunque Actuator ya lo tiene: por seguridad, Spring Boot expone en la web solo la salud.
+`/actuator/health` responde `UP` sin usuario. `/actuator/info` ya pasa la seguridad, pero responde `404`: por seguridad, Spring Boot expone en la web solo `health`. Lo arreglas en el ejemplo 4.
 
-**Ejemplo 2 · Los detalles de la salud**
+**Ejemplo 3 · Los detalles, solo para quien inicia sesión**
 
-Solo cambia `application.yml`: se agrega el bloque `management`.
+Solo cambia `application.yml`: al final, el bloque `management`.
 
 `src/main/resources/application.yml` <!-- v7 -->
 
@@ -484,26 +710,40 @@ Solo cambia `application.yml`: se agrega el bloque `management`.
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 
 management:
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
 ```
 
 ```salida
 $ curl -s localhost:8080/actuator/health
-{"components":{"db":{"details":{"database":"PostgreSQL","validationQuery":"isValid()"},"status":"UP"},"diskSpace":{"details":{"total":270553174016,"free":6015442944,"threshold":10485760,"path":"~/reparto-api/.","exists":true},"status":"UP"},"livenessState":{"status":"UP"},"ping":{"status":"UP"},"readinessState":{"status":"UP"},"ssl":{"details":{"expiringChains":[],"invalidChains":[],"validChains":[]},"status":"UP"}},"groups":["liveness","readiness"],"status":"UP"}
+{"groups":["liveness","readiness"],"status":"UP"}
+$ curl -s -u operador:operador123 localhost:8080/actuator/health
+{"components":{"db":{"details":{"database":"PostgreSQL","validationQuery":"isValid()"},"status":"UP"},"diskSpace":{"details":{"total":270553174016,"free":5777039360,"threshold":10485760,"path":"~/reparto-api/.","exists":true},"status":"UP"},"livenessState":{"status":"UP"},"ping":{"status":"UP"},"readinessState":{"status":"UP"},"ssl":{"details":{"expiringChains":[],"invalidChains":[],"validChains":[]},"status":"UP"}},"groups":["liveness","readiness"],"status":"UP"}
 ```
 
-Ahora ves cada pieza que Spring revisa: `db` (PostgreSQL contesta), `diskSpace` (queda disco), `ping` y los estados `livenessState` y `readinessState`. Si una sola está `DOWN`, el `status` general es `DOWN`.
+Sin usuario, solo el estado general. Con `-u`, cada pieza que Spring revisa: `db` (PostgreSQL contesta), `diskSpace`, `ping`, `livenessState` y `readinessState`. Si una sola está `DOWN`, el `status` general es `DOWN`.
 
-**Ejemplo 3 · /actuator/info con datos de la aplicación y del build**
+**Ejemplo 4 · /actuator/info con datos de la aplicación y del build**
 
 Cambian dos archivos. En `application.yml`, el bloque `info.app` y la exposición de `info`; en `build.gradle.kts`, el bloque `springBoot { buildInfo() }`, que genera la versión y la hora del build.
 
@@ -513,11 +753,23 @@ Cambian dos archivos. En `application.yml`, el bloque `info.app` y la exposició
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 
 info:
   app:
@@ -527,7 +779,7 @@ info:
 management:
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   endpoints:
     web:
       exposure:
@@ -561,14 +813,22 @@ repositories {
 
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
-	implementation("org.springframework.boot:spring-boot-starter-validation")
-	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.flywaydb:flyway-database-postgresql")
-	runtimeOnly("org.postgresql:postgresql")
 	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+	testImplementation("org.testcontainers:testcontainers-postgresql")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -578,24 +838,28 @@ springBoot {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
 }
 ```
 
 ```salida
 $ curl -s localhost:8080/actuator/info
-{"app":{"nombre":"Reparto API","descripcion":"Pedidos de la empresa de domicilios"},"build":{"artifact":"reparto-api","name":"reparto-api","time":"2026-12-09T04:03:56.271Z","version":"0.0.1-SNAPSHOT","group":"co.reparto"}}
+{"app":{"nombre":"Reparto API","descripcion":"Pedidos de la empresa de domicilios"},"build":{"artifact":"reparto-api","name":"reparto-api","time":"2026-12-09T05:07:06.844Z","version":"0.0.1-SNAPSHOT","group":"co.reparto"}}
 ```
 
-`app` sale de `application.yml` (por `management.info.env.enabled`), y `build` sale del archivo que generó `buildInfo()`. Así sabes qué versión exacta está corriendo en cada servidor.
+`app` sale de `application.yml` (por `management.info.env.enabled`) y `build` del archivo que generó `buildInfo()`. Así sabes qué versión exacta está corriendo en cada servidor.
 
 #### Comprueba que funciona
 
-1. Agrega `spring-boot-starter-actuator`, reinicia y ejecuta `curl -s localhost:8080/actuator/health`. Debes ver: `{"groups":["liveness","readiness"],"status":"UP"}`.
-2. Ejecuta `curl -si localhost:8080/actuator/info`. Debes ver: `HTTP/1.1 404`, porque solo `health` está expuesto.
-3. Agrega el bloque `management` con `show-details`, reinicia y repite el `health`. Debes ver: `"db":{"details":{"database":"PostgreSQL"` y `"status":"UP"`.
-4. Agrega `info.app`, la exposición de `info` y `springBoot { buildInfo() }`, reinicia y ejecuta `curl -s localhost:8080/actuator/info`. Debes ver: `{"app":{"nombre":"Reparto API",…}` y `"build":{"artifact":"reparto-api"`.
+1. Agrega `spring-boot-starter-actuator` a `build.gradle.kts`, reinicia y ejecuta `curl -si localhost:8080/actuator/health`. Debes ver: `HTTP/1.1 401` y `WWW-Authenticate: Basic realm="Realm", charset="UTF-8"`.
+2. Abre `/actuator/health` y `/actuator/info` en `SeguridadConfig`, reinicia y ejecuta `curl -s localhost:8080/actuator/health`. Debes ver: `{"groups":["liveness","readiness"],"status":"UP"}`.
+3. Con el bloque `management` del Ejemplo 3, repite el `curl` con `-u operador:operador123`. Debes ver: un JSON que empieza con `{"components":{"db":{"details":{"database":"PostgreSQL"` y termina en `"status":"UP"}`.
+4. Con el `info` expuesto y `springBoot { buildInfo() }`, reinicia y ejecuta `curl -s localhost:8080/actuator/info`. Debes ver: `{"app":{"nombre":"Reparto API","descripcion":"Pedidos de la empresa de domicilios"},"build":{"artifact":"reparto-api"` (la hora del build será otra).
 
-**Si no ves eso:** `health` responde `"status":"DOWN"` → mira qué componente está `DOWN`; casi siempre es `db` porque Docker está cerrado. `info` no trae `app` → falta `management.info.env.enabled: true`.
+**Si no ves eso:** `/actuator/health` sigue en `401` → no reiniciaste, o la ruta en `requestMatchers` quedó mal escrita. `/actuator/info` responde `404` → falta `info` en `management.endpoints.web.exposure.include`. El `status` sale `DOWN` → PostgreSQL está apagado; abre Docker y reinicia.
 
 ### Tema 5: Métricas con Micrometer · Intermedio · 15 min
 
@@ -625,11 +889,23 @@ Solo cambia `application.yml`: `metrics` se suma a la lista de `include`.
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 
 info:
   app:
@@ -639,7 +915,7 @@ info:
 management:
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   endpoints:
     web:
       exposure:
@@ -650,64 +926,133 @@ management:
 ```
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
-{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":9}
-$ curl -s localhost:8080/actuator/metrics | head -c 300; echo
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":4,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-09T00:07:43","conductor":null}
+$ curl -s -u operador:operador123 localhost:8080/actuator/metrics | head -c 300; echo
 {"names":["application.ready.time","application.started.time","disk.free","disk.total","executor.active","executor.completed","executor.pool.core","executor.pool.max","executor.pool.size","executor.queue.remaining","executor.queued","hikaricp.connections","hikaricp.connections.acquire","hikaricp.con
-$ curl -s "localhost:8080/actuator/metrics/http.server.requests?tag=uri:/pedidos&tag=method:POST"
-{"availableTags":[{"tag":"exception","values":["none"]},{"tag":"error","values":["none"]},{"tag":"outcome","values":["SUCCESS"]},{"tag":"status","values":["201"]}],"baseUnit":"seconds","measurements":[{"statistic":"COUNT","value":1.0},{"statistic":"TOTAL_TIME","value":0.131310177},{"statistic":"MAX","value":0.131310177}],"name":"http.server.requests"}
+$ curl -s -u operador:operador123 "localhost:8080/actuator/metrics/http.server.requests?tag=uri:/pedidos&tag=method:POST"
+{"availableTags":[{"tag":"exception","values":["none"]},{"tag":"error","values":["none"]},{"tag":"outcome","values":["SUCCESS"]},{"tag":"status","values":["201"]}],"baseUnit":"seconds","measurements":[{"statistic":"COUNT","value":1.0},{"statistic":"TOTAL_TIME","value":0.302616559},{"statistic":"MAX","value":0.302616559}],"name":"http.server.requests"}
 ```
 
 `/actuator/metrics` lista los nombres (aquí cortados a 300 caracteres con `head -c`). `http.server.requests`, con los filtros `tag=uri:/pedidos` y `tag=method:POST`, dice que hubo 1 petición, que respondió `201` y cuántos segundos tardó (`TOTAL_TIME`).
 
 **Ejemplo 2 · Un contador propio: reparto.pedidos.creados**
 
-Solo cambia `PedidoService.java`: recibe el `MeterRegistry`, crea el contador en el constructor y lo incrementa después de guardar.
+Solo cambia `PedidoService.java` (el del capítulo 6): recibe el `MeterRegistry`, crea el contador en el constructor y lo incrementa después de guardar.
 
 `src/main/java/co/reparto/api/pedido/PedidoService.java`
 
 ```java
 package co.reparto.api.pedido;
 
+import co.reparto.api.conductor.Conductor;
+import co.reparto.api.conductor.ConductorRepository;
+import co.reparto.api.notificacion.Notificador;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class PedidoService {
 
     private final PedidoRepository repositorio;
+    private final ConductorRepository conductores;
+    private final Notificador notificador;
+    private final Clock reloj;
     private final Counter pedidosCreados;
 
-    public PedidoService(PedidoRepository repositorio, MeterRegistry registro) {
+    public PedidoService(PedidoRepository repositorio, ConductorRepository conductores,
+            @Qualifier("notificadorSms") Notificador notificador, Clock reloj,
+            MeterRegistry registro) {
         this.repositorio = repositorio;
+        this.conductores = conductores;
+        this.notificador = notificador;
+        this.reloj = reloj;
         this.pedidosCreados = Counter.builder("reparto.pedidos.creados")
                 .description("Pedidos creados desde que arrancó la aplicación")
                 .register(registro);
     }
 
     @Transactional
-    public Pedido crear(String cliente, String direccion) {
-        Pedido pedido = repositorio.save(new Pedido(cliente, direccion));
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido pedido = repositorio.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor(), ahora));
         pedidosCreados.increment();
-        return pedido;
+        notificador.avisar(pedido.getCliente(), "recibimos tu pedido " + pedido.getId());
+        return PedidoRespuesta.desde(pedido);
     }
 
-    @Transactional(readOnly = true)
-    public List<Pedido> listar() {
-        return repositorio.findAll();
+    @Transactional
+    public List<PedidoRespuesta> crearVarios(List<CrearPedidoRequest> lote) {
+        return lote.stream()
+                .map(this::crear)
+                .toList();
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = buscarEntidad(id);
+        Conductor conductor = conductores.findById(conductorId)
+                .orElseThrow(() -> new IllegalArgumentException("No existe el conductor " + conductorId));
+        pedido.asignar(conductor);
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    public List<PedidoRespuesta> listar() {
+        return repositorio.findAll(Sort.by("id")).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public Page<PedidoRespuesta> listarPagina(Pageable pagina) {
+        return repositorio.findAll(pagina).map(PedidoRespuesta::desde);
+    }
+
+    public List<PedidoRespuesta> listarPorEstado(EstadoPedido estado) {
+        return repositorio.findByEstadoOrderByIdAsc(estado).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public TotalPorEstado totalPorEstado(EstadoPedido estado) {
+        return new TotalPorEstado(estado, repositorio.sumarValorPorEstado(estado));
+    }
+
+    public PedidoRespuesta buscar(long id) {
+        return PedidoRespuesta.desde(buscarEntidad(id));
+    }
+
+    @Transactional
+    public void eliminar(long id) {
+        if (!repositorio.existsById(id)) {
+            throw new PedidoNoEncontradoException(id);
+        }
+        repositorio.deleteById(id);
+    }
+
+    private Pedido buscarEntidad(long id) {
+        return repositorio.findById(id)
+                .orElseThrow(() -> new PedidoNoEncontradoException(id));
     }
 }
 ```
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
-{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":10}
-$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Luis Rojas","direccion":"Carrera 7 # 45-10"}'
-{"cliente":"Luis Rojas","direccion":"Carrera 7 # 45-10","estado":"CREADO","id":11}
-$ curl -s localhost:8080/actuator/metrics/reparto.pedidos.creados
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":5,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-09T00:08:01","conductor":null}
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","valor":25000}'
+{"id":6,"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","valor":25000,"estado":"CREADO","creadoEn":"2026-12-09T00:08:01","conductor":null}
+$ curl -s -u operador:operador123 localhost:8080/actuator/metrics/reparto.pedidos.creados
 {"availableTags":[],"description":"Pedidos creados desde que arrancó la aplicación","measurements":[{"statistic":"COUNT","value":2.0}],"name":"reparto.pedidos.creados"}
 ```
 
@@ -715,10 +1060,10 @@ Dos pedidos, `COUNT` 2.0. El contador vive en memoria: al reiniciar la aplicaci�
 
 #### Comprueba que funciona
 
-1. Agrega `metrics` a `include`, reinicia, crea un pedido y ejecuta `curl -s "localhost:8080/actuator/metrics/http.server.requests?tag=uri:/pedidos&tag=method:POST"`. Debes ver: `{"tag":"status","values":["201"]}` y `{"statistic":"COUNT","value":1.0}`.
-2. Cambia `PedidoService` para registrar el contador, reinicia y crea dos pedidos. Ejecuta `curl -s localhost:8080/actuator/metrics/reparto.pedidos.creados`. Debes ver: `{"statistic":"COUNT","value":2.0}` y `"name":"reparto.pedidos.creados"`.
+1. Agrega `metrics` a `include`, reinicia, crea un pedido y ejecuta `curl -s -u operador:operador123 "localhost:8080/actuator/metrics/http.server.requests?tag=uri:/pedidos&tag=method:POST"`. Debes ver: `{"tag":"status","values":["201"]}` y `{"statistic":"COUNT","value":1.0}`.
+2. Con el contador en `PedidoService` (Ejemplo 2), reinicia, crea los dos pedidos y ejecuta `curl -s -u operador:operador123 localhost:8080/actuator/metrics/reparto.pedidos.creados`. Debes ver: `"measurements":[{"statistic":"COUNT","value":2.0}]`.
 
-**Si no ves eso:** `/actuator/metrics/reparto.pedidos.creados` da `404` → no reiniciaste después de cambiar `PedidoService`, o el nombre en `Counter.builder(...)` no es exactamente `reparto.pedidos.creados`. `http.server.requests` da `404` con los filtros → falta la comilla doble alrededor de la URL.
+**Si no ves eso:** `/actuator/metrics` responde `404` → falta `metrics` en la lista `include`, o no reiniciaste. El `COUNT` es mayor → ya habías creado pedidos desde el último arranque; el contador vive en memoria, así que reinicia y repite solo los dos `POST`.
 
 ### Tema 6: Logs estructurados (logging.structured.format.console) · Intermedio · 10 min
 
@@ -747,50 +1092,120 @@ Más ejemplos, de a un escalón:
 ```java
 package co.reparto.api.pedido;
 
+import co.reparto.api.conductor.Conductor;
+import co.reparto.api.conductor.ConductorRepository;
+import co.reparto.api.notificacion.Notificador;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class PedidoService {
 
     private static final Logger log = LoggerFactory.getLogger(PedidoService.class);
 
     private final PedidoRepository repositorio;
+    private final ConductorRepository conductores;
+    private final Notificador notificador;
+    private final Clock reloj;
     private final Counter pedidosCreados;
 
-    public PedidoService(PedidoRepository repositorio, MeterRegistry registro) {
+    public PedidoService(PedidoRepository repositorio, ConductorRepository conductores,
+            @Qualifier("notificadorSms") Notificador notificador, Clock reloj,
+            MeterRegistry registro) {
         this.repositorio = repositorio;
+        this.conductores = conductores;
+        this.notificador = notificador;
+        this.reloj = reloj;
         this.pedidosCreados = Counter.builder("reparto.pedidos.creados")
                 .description("Pedidos creados desde que arrancó la aplicación")
                 .register(registro);
     }
 
     @Transactional
-    public Pedido crear(String cliente, String direccion) {
-        Pedido pedido = repositorio.save(new Pedido(cliente, direccion));
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido pedido = repositorio.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor(), ahora));
         pedidosCreados.increment();
-        log.info("Pedido {} creado para {}", pedido.getId(), cliente);
-        return pedido;
+        log.info("Pedido {} creado para {}", pedido.getId(), pedido.getCliente());
+        notificador.avisar(pedido.getCliente(), "recibimos tu pedido " + pedido.getId());
+        return PedidoRespuesta.desde(pedido);
     }
 
-    @Transactional(readOnly = true)
-    public List<Pedido> listar() {
-        return repositorio.findAll();
+    @Transactional
+    public List<PedidoRespuesta> crearVarios(List<CrearPedidoRequest> lote) {
+        return lote.stream()
+                .map(this::crear)
+                .toList();
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = buscarEntidad(id);
+        Conductor conductor = conductores.findById(conductorId)
+                .orElseThrow(() -> new IllegalArgumentException("No existe el conductor " + conductorId));
+        pedido.asignar(conductor);
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    public List<PedidoRespuesta> listar() {
+        return repositorio.findAll(Sort.by("id")).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public Page<PedidoRespuesta> listarPagina(Pageable pagina) {
+        return repositorio.findAll(pagina).map(PedidoRespuesta::desde);
+    }
+
+    public List<PedidoRespuesta> listarPorEstado(EstadoPedido estado) {
+        return repositorio.findByEstadoOrderByIdAsc(estado).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public TotalPorEstado totalPorEstado(EstadoPedido estado) {
+        return new TotalPorEstado(estado, repositorio.sumarValorPorEstado(estado));
+    }
+
+    public PedidoRespuesta buscar(long id) {
+        return PedidoRespuesta.desde(buscarEntidad(id));
+    }
+
+    @Transactional
+    public void eliminar(long id) {
+        if (!repositorio.existsById(id)) {
+            throw new PedidoNoEncontradoException(id);
+        }
+        repositorio.deleteById(id);
+    }
+
+    private Pedido buscarEntidad(long id) {
+        return repositorio.findById(id)
+                .orElseThrow(() -> new PedidoNoEncontradoException(id));
     }
 }
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:05:03.389-05:00  INFO 12154 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.pedido.PedidoService      : Pedido 12 creado para Ana Gómez
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:08:17.923-05:00  INFO 4336 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.pedido.PedidoService      : Pedido 7 creado para Ana Gómez
+2026-12-09T00:08:17.923-05:00  INFO 4336 --- [reparto-api] [nio-8080-exec-1] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 7
 ```
 
-Una línea de texto: fecha, nivel, PID, nombre de la aplicación, hilo, clase y el mensaje.
+Una línea de texto: fecha, nivel, PID, nombre de la aplicación, hilo, clase y el mensaje. Debajo, el SMS que `PedidoService` ya enviaba desde el capítulo 1.
 
 **Ejemplo 2 · El mismo log en JSON (formato ECS)**
 
@@ -802,11 +1217,23 @@ Solo cambia `application.yml`: al final, el bloque `logging`.
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 
 info:
   app:
@@ -816,7 +1243,7 @@ info:
 management:
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   endpoints:
     web:
       exposure:
@@ -832,8 +1259,8 @@ logging:
 ```
 
 ```salida
-$ ./gradlew bootRun
-{"@timestamp":"2026-12-09T04:05:26.168258196Z","log":{"level":"INFO","logger":"co.reparto.api.pedido.PedidoService"},"process":{"pid":13274,"thread":{"name":"http-nio-8080-exec-1"}},"service":{"name":"reparto-api"},"message":"Pedido 13 creado para Ana Gómez","ecs":{"version":"8.11"}}
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+{"@timestamp":"2026-12-09T05:08:33.910613486Z","log":{"level":"INFO","logger":"co.reparto.api.pedido.PedidoService"},"process":{"pid":5202,"thread":{"name":"http-nio-8080-exec-1"}},"service":{"name":"reparto-api"},"message":"Pedido 8 creado para Ana Gómez","ecs":{"version":"8.11"}}
 ```
 
 Ahora cada log es un objeto JSON en el formato **ECS** (Elastic Common Schema). Spring Boot trae también `logstash` y `gelf`. El mensaje sigue igual; lo que cambió es la forma.
@@ -847,50 +1274,119 @@ Solo cambia el log en `PedidoService.java`: en vez de meter el id dentro del tex
 ```java
 package co.reparto.api.pedido;
 
+import co.reparto.api.conductor.Conductor;
+import co.reparto.api.conductor.ConductorRepository;
+import co.reparto.api.notificacion.Notificador;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class PedidoService {
 
     private static final Logger log = LoggerFactory.getLogger(PedidoService.class);
 
     private final PedidoRepository repositorio;
+    private final ConductorRepository conductores;
+    private final Notificador notificador;
+    private final Clock reloj;
     private final Counter pedidosCreados;
 
-    public PedidoService(PedidoRepository repositorio, MeterRegistry registro) {
+    public PedidoService(PedidoRepository repositorio, ConductorRepository conductores,
+            @Qualifier("notificadorSms") Notificador notificador, Clock reloj,
+            MeterRegistry registro) {
         this.repositorio = repositorio;
+        this.conductores = conductores;
+        this.notificador = notificador;
+        this.reloj = reloj;
         this.pedidosCreados = Counter.builder("reparto.pedidos.creados")
                 .description("Pedidos creados desde que arrancó la aplicación")
                 .register(registro);
     }
 
     @Transactional
-    public Pedido crear(String cliente, String direccion) {
-        Pedido pedido = repositorio.save(new Pedido(cliente, direccion));
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido pedido = repositorio.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor(), ahora));
         pedidosCreados.increment();
         log.atInfo()
                 .addKeyValue("pedidoId", pedido.getId())
-                .addKeyValue("cliente", cliente)
+                .addKeyValue("cliente", pedido.getCliente())
                 .log("Pedido creado");
-        return pedido;
+        notificador.avisar(pedido.getCliente(), "recibimos tu pedido " + pedido.getId());
+        return PedidoRespuesta.desde(pedido);
     }
 
-    @Transactional(readOnly = true)
-    public List<Pedido> listar() {
-        return repositorio.findAll();
+    @Transactional
+    public List<PedidoRespuesta> crearVarios(List<CrearPedidoRequest> lote) {
+        return lote.stream()
+                .map(this::crear)
+                .toList();
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = buscarEntidad(id);
+        Conductor conductor = conductores.findById(conductorId)
+                .orElseThrow(() -> new IllegalArgumentException("No existe el conductor " + conductorId));
+        pedido.asignar(conductor);
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    public List<PedidoRespuesta> listar() {
+        return repositorio.findAll(Sort.by("id")).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public Page<PedidoRespuesta> listarPagina(Pageable pagina) {
+        return repositorio.findAll(pagina).map(PedidoRespuesta::desde);
+    }
+
+    public List<PedidoRespuesta> listarPorEstado(EstadoPedido estado) {
+        return repositorio.findByEstadoOrderByIdAsc(estado).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public TotalPorEstado totalPorEstado(EstadoPedido estado) {
+        return new TotalPorEstado(estado, repositorio.sumarValorPorEstado(estado));
+    }
+
+    public PedidoRespuesta buscar(long id) {
+        return PedidoRespuesta.desde(buscarEntidad(id));
+    }
+
+    @Transactional
+    public void eliminar(long id) {
+        if (!repositorio.existsById(id)) {
+            throw new PedidoNoEncontradoException(id);
+        }
+        repositorio.deleteById(id);
+    }
+
+    private Pedido buscarEntidad(long id) {
+        return repositorio.findById(id)
+                .orElseThrow(() -> new PedidoNoEncontradoException(id));
     }
 }
 ```
 
 ```salida
-$ ./gradlew bootRun
-{"@timestamp":"2026-12-09T04:05:45.039168905Z","log":{"level":"INFO","logger":"co.reparto.api.pedido.PedidoService"},"process":{"pid":14241,"thread":{"name":"http-nio-8080-exec-1"}},"service":{"name":"reparto-api"},"message":"Pedido creado","pedidoId":14,"cliente":"Ana Gómez","ecs":{"version":"8.11"}}
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+{"@timestamp":"2026-12-09T05:08:50.016755788Z","log":{"level":"INFO","logger":"co.reparto.api.pedido.PedidoService"},"process":{"pid":6096,"thread":{"name":"http-nio-8080-exec-1"}},"service":{"name":"reparto-api"},"message":"Pedido creado","pedidoId":9,"cliente":"Ana Gómez","ecs":{"version":"8.11"}}
 ```
 
 `"pedidoId"` y `"cliente"` son campos del JSON. Una herramienta de logs ya puede filtrar por `pedidoId` sin adivinar dónde está el número dentro de la frase.
@@ -905,11 +1401,23 @@ En tu computador, el texto se lee mejor; en el servidor conviene el JSON. Saca e
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 
 info:
   app:
@@ -919,7 +1427,7 @@ info:
 management:
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   endpoints:
     web:
       exposure:
@@ -930,24 +1438,25 @@ management:
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:06:02.318-05:00  INFO 15340 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.pedido.PedidoService      : Pedido creado
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:09:06.001-05:00  INFO 6971 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.pedido.PedidoService      : Pedido creado
 ```
 
 ```salida
-$ LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs ./gradlew bootRun
-{"@timestamp":"2026-12-09T04:06:19.993778674Z","log":{"level":"INFO","logger":"co.reparto.api.pedido.PedidoService"},"process":{"pid":16420,"thread":{"name":"http-nio-8080-exec-1"}},"service":{"name":"reparto-api"},"message":"Pedido creado","pedidoId":16,"cliente":"Ana Gómez","ecs":{"version":"8.11"}}
+$ LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs ./gradlew bootRun --args='--spring.profiles.active=dev'
+{"@timestamp":"2026-12-09T05:09:21.953931906Z","log":{"level":"INFO","logger":"co.reparto.api.pedido.PedidoService"},"process":{"pid":7833,"thread":{"name":"http-nio-8080-exec-1"}},"service":{"name":"reparto-api"},"message":"Pedido creado","pedidoId":11,"cliente":"Ana Gómez","ecs":{"version":"8.11"}}
 ```
 
 Sin la variable, el log es texto y dice solo `Pedido creado`: los campos de `addKeyValue` no salen en el formato de texto, solo en los formatos estructurados. Con `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs`, el mismo código escribe JSON con `pedidoId` y `cliente`. En el resto del curso los logs se muestran en texto.
 
 #### Comprueba que funciona
 
-1. Agrega el `Logger` a `PedidoService`, reinicia y crea un pedido. Debes ver: en el log, `INFO … co.reparto.api.pedido.PedidoService      : Pedido 12 creado para Ana Gómez` (con tu número).
-2. Agrega `logging.structured.format.console: ecs`, reinicia y crea otro pedido. Debes ver: una línea que empieza con `{"@timestamp":` y contiene `"message":"Pedido 13 creado para An…` (con tu número).
-3. Cambia el log por `addKeyValue`, quita el bloque `logging` y arranca con `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs ./gradlew bootRun`. Debes ver: `"message":"Pedido creado"` y un campo `"pedidoId"`.
+1. Agrega el `Logger` a `PedidoService` (Ejemplo 1), reinicia, crea un pedido y mira la terminal de `bootRun`. Debes ver: una línea de texto que termina en `: Pedido 7 creado para Ana Gómez` (con tu número).
+2. Agrega el bloque `logging` con `format.console: ecs`, reinicia y crea otro pedido. Debes ver: una línea que empieza con `{"@timestamp":` y trae `"message":"Pedido 8 creado para Ana Gómez"`.
+3. Cambia el log a `addKeyValue` (Ejemplo 3) y repite. Debes ver: `"message":"Pedido creado","pedidoId":9,"cliente":"Ana Gómez"`.
+4. Quita el bloque `logging`, arranca con `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs ./gradlew bootRun --args='--spring.profiles.active=dev'` y crea un pedido. Debes ver: el JSON con `"pedidoId"`; sin la variable, solo el texto `: Pedido creado`.
 
-**Si no ves eso:** el log sigue en texto después del paso 2 → el bloque `logging` quedó dentro de `spring:`; debe ir al nivel raíz del YAML. En Windows la variable de entorno no funciona así → en PowerShell escribe antes `$env:LOGGING_STRUCTURED_FORMAT_CONSOLE="ecs"`.
+**Si no ves eso:** sigue saliendo texto en el paso 2 → no reiniciaste, o `structured` quedó mal sangrado debajo de `logging:`. En el paso 4 sale JSON aun sin la variable → la dejaste con `export` en esa terminal; abre una nueva.
 
 ### Tema 7: El error más común: el endpoint de Actuator no está expuesto · Básico · 10 min
 
@@ -955,7 +1464,7 @@ Sin la variable, el log es texto y dice solo `Pedido creado`: los campos de `add
 
 **Qué es:** el tablero del carro tiene el indicador, pero si está tapado con cinta no lo ves. Un endpoint de Actuator puede existir y estar **activo** (enabled) pero **no expuesto** (exposed) por HTTP; entonces la respuesta es `404 Not Found`, como si no existiera.
 
-**Para qué sirve:** reconocerlo evita buscar el problema donde no está. El endpoint `loggers`, que cambia el nivel de los logs sin reiniciar, es útil para investigar un error de Reparto en producción, pero no sale en la web hasta que lo expones.
+**Para qué sirve:** reconocerlo evita buscar el problema donde no está (no es Spring Security: con usuario y clave también da `404`). El endpoint `loggers`, que cambia el nivel de los logs sin reiniciar, es útil para investigar un error de Reparto en producción, pero no sale en la web hasta que lo expones.
 
 **Cómo se hace:** si `/actuator/<algo>` responde `404`, mira `/actuator` (la lista de lo expuesto) y agrega el nombre en `management.endpoints.web.exposure.include`.
 
@@ -972,14 +1481,23 @@ Más ejemplos, de a un escalón:
 Con el código del tema 6, pide el nivel de log del paquete `co.reparto.api`:
 
 ```salida
-$ curl -si localhost:8080/actuator/loggers/co.reparto.api
+$ curl -si -u operador:operador123 localhost:8080/actuator/loggers/co.reparto.api
 HTTP/1.1 404 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
 Content-Disposition: inline;filename=f.txt
-Content-Type: application/json
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/problem+json
 Transfer-Encoding: chunked
-Date: Wed, 09 Dec 2026 04:06:39 GMT
+Date: Wed, 09 Dec 2026 05:09:37 GMT
 
-{"timestamp":"2026-12-09T04:06:39.712Z","status":404,"error":"Not Found","path":"/actuator/loggers/co.reparto.api"}
+{"detail":"No static resource actuator/loggers/co.reparto.api.","status":404,"title":"Not Found"}
 ```
 
 `404`, el mismo que para una ruta que no existe. Pero `loggers` sí existe: falta exponerlo.
@@ -994,11 +1512,23 @@ Solo cambia una línea de `application.yml`: `loggers` se suma a `include`.
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 
 info:
   app:
@@ -1008,7 +1538,7 @@ info:
 management:
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   endpoints:
     web:
       exposure:
@@ -1019,21 +1549,30 @@ management:
 ```
 
 ```salida
-$ curl -s localhost:8080/actuator/loggers/co.reparto.api
+$ curl -s -u operador:operador123 localhost:8080/actuator/loggers/co.reparto.api
 {"effectiveLevel":"INFO"}
-$ curl -si -X POST localhost:8080/actuator/loggers/co.reparto.api -H 'Content-Type: application/json' -d '{"configuredLevel":"DEBUG"}'
+$ curl -si -u operador:operador123 -X POST localhost:8080/actuator/loggers/co.reparto.api -H 'Content-Type: application/json' -d '{"configuredLevel":"DEBUG"}'
 HTTP/1.1 204 
-Date: Wed, 09 Dec 2026 04:06:55 GMT
-$ curl -s localhost:8080/actuator/loggers/co.reparto.api
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Date: Wed, 09 Dec 2026 05:09:54 GMT
+$ curl -s -u operador:operador123 localhost:8080/actuator/loggers/co.reparto.api
 {"configuredLevel":"DEBUG","effectiveLevel":"DEBUG"}
 ```
 
-Ahora responde. El primer `curl` dice que el nivel efectivo es `INFO`; el `POST` lo cambia a `DEBUG` (respuesta `204`, sin cuerpo) y el último lo confirma, sin reiniciar. En producción, ese poder de cambiar la aplicación por HTTP se protege con Spring Security, como viste en el capítulo 6.
+Ahora responde. El primer `curl` dice que el nivel efectivo es `INFO`; el `POST` lo cambia a `DEBUG` (respuesta `204`, sin cuerpo) y el último lo confirma, sin reiniciar. Por eso `loggers` no está en la lista pública de `SeguridadConfig`: solo un usuario con sesión puede cambiar la aplicación por HTTP.
 
 #### Comprueba que funciona
 
-1. Con el código del tema 6, ejecuta `curl -si localhost:8080/actuator/loggers/co.reparto.api`. Debes ver: `HTTP/1.1 404` y `"path":"/actuator/loggers/co.reparto.api"`.
-2. Agrega `loggers` a `include`, reinicia y repite. Debes ver: `{"effectiveLevel":"INFO"}`.
-3. Manda el `POST` con `{"configuredLevel":"DEBUG"}` y vuelve a consultar. Debes ver: `HTTP/1.1 204` y luego `{"configuredLevel":"DEBUG","effectiveLevel":"DEBUG"}`, sin reiniciar.
+1. Con el código del tema 6, ejecuta `curl -si -u operador:operador123 localhost:8080/actuator/loggers/co.reparto.api`. Debes ver: `HTTP/1.1 404` y `"detail":"No static resource actuator/loggers/co.reparto.api."`.
+2. Agrega `loggers` a `include`, reinicia y repite sin `-i`. Debes ver: `{"effectiveLevel":"INFO"}`.
+3. Manda el `POST` con `{"configuredLevel":"DEBUG"}` del Ejemplo 2 y consulta otra vez. Debes ver: `HTTP/1.1 204` y después `{"configuredLevel":"DEBUG","effectiveLevel":"DEBUG"}`, sin reiniciar.
 
-**Si no ves eso:** sigue el `404` → escribiste `logger` en singular o lo agregaste en otra lista; debe ir en `management.endpoints.web.exposure.include`. El `POST` responde `415` → falta `-H 'Content-Type: application/json'`.
+**Si no ves eso:** sigue el `404` → escribiste `logger` en vez de `loggers`, o lo pusiste fuera de `management.endpoints.web.exposure.include`. Responde `401` → olvidaste `-u operador:operador123`: `loggers` no es público en `SeguridadConfig`.

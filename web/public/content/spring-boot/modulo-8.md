@@ -2,7 +2,7 @@
 
 **Objetivo:** entender el proxy que Spring pone delante de tus beans, escribir un aspecto con `@Around` que mide el tiempo de los métodos, avisar que se creó un pedido con eventos (`@EventListener` y `@TransactionalEventListener`), programar una revisión periódica con `@Scheduled` y reconocer cuándo la autoinvocación salta el proxy.
 
-**Para practicar:** el proyecto `reparto-api` del capítulo 7. En cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa, reinicia con `./gradlew bootRun` y ejecuta los `curl` en otra terminal. De los logs de `bootRun` se muestran solo las líneas que importan.
+**Para practicar:** el proyecto `reparto-api` del capítulo 7. En cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa, reinicia con `./gradlew bootRun --args='--spring.profiles.active=dev'` y ejecuta los `curl` en otra terminal (con `-u operador:operador123`, como en el capítulo 7). De los logs de `bootRun` se muestran solo las líneas que importan.
 
 ## Aprende construyendo
 
@@ -36,25 +36,25 @@ Más ejemplos, de a un escalón:
 Sin cambiar nada del capítulo 7, arranca y crea un pedido:
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
-{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":1}
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":12,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-09T00:11:42","conductor":null}
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:07:55.603-05:00  INFO 20013 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container sbb-reparto-postgres-1 Started 
-2026-12-08T23:08:01.862-05:00  INFO 20013 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 8.687 seconds (process running for 9.451)
-2026-12-08T23:08:03.562-05:00  INFO 20013 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.pedido.PedidoService      : Pedido creado
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:11:39.972-05:00  INFO 11015 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 7.682 seconds (process running for 8.026)
+2026-12-09T00:11:42.243-05:00  INFO 11015 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.pedido.PedidoService      : Pedido creado
+2026-12-09T00:11:42.244-05:00  INFO 11015 --- [reparto-api] [nio-8080-exec-1] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 12
 ```
 
-`PedidoService` guarda el pedido y escribe su log. En este capítulo verás qué hay entre el controlador y ese servicio.
+`PedidoService` guarda el pedido, escribe su log y le avisa al cliente por SMS (el `Notificador` del capítulo 1). En este capítulo verás qué hay entre el controlador y ese servicio, y sacarás el aviso a un evento.
 
 #### Comprueba que funciona
 
-1. Arranca el proyecto del capítulo 7 sin cambiar nada y crea un pedido con el `POST` del Ejemplo 1. Debes ver: un JSON con `"cliente":"Ana Gómez"` y `"estado":"CREADO"`.
-2. Mira la terminal de `bootRun`. Debes ver: `co.reparto.api.pedido.PedidoService      : Pedido creado`.
+1. Con Docker abierto, arranca el proyecto del capítulo 7 sin cambios. Debes ver: `Started RepartoApiApplication in` seguido de los segundos que tardó.
+2. Manda el `POST /pedidos` de Ana Gómez del Ejemplo 1 y mira la terminal de `bootRun`. Debes ver: en la respuesta, `"estado":"CREADO"`; en el log, `: Pedido creado` y debajo `SMS desde 00000 para Ana Gómez: recibimos tu pedido 12` (con tu número).
 
-**Si no ves eso:** no sale `Pedido creado` → `PedidoService` no tiene el log del capítulo 7, tema 6; agrégalo. Sale en JSON y no en texto → dejaste el bloque `logging` en `application.yml`; quítalo como en el capítulo 7, Ejemplo 4.
+**Si no ves eso:** el log dice `Pedido 7 creado para Ana Gómez` → tu `PedidoService` quedó en el ejemplo 1 del tema 6 del capítulo 7; usa la versión con `addKeyValue`. El log sale en JSON → la variable `LOGGING_STRUCTURED_FORMAT_CONSOLE` sigue en esa terminal; abre una nueva.
 
 ### Tema 2: Los proxies de Spring · Intermedio · 15 min
 
@@ -113,12 +113,12 @@ class MostrarProxies implements CommandLineRunner {
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:08:24.954-05:00  INFO 21306 --- [reparto-api] [           main] co.reparto.api.config.MostrarProxies     : PedidoService -> co.reparto.api.pedido.PedidoService$$SpringCGLIB$$0 (proxy: true)
-2026-12-08T23:08:24.955-05:00  INFO 21306 --- [reparto-api] [           main] co.reparto.api.config.MostrarProxies     : TarifaController -> co.reparto.api.tarifa.TarifaController (proxy: false)
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:12:00.006-05:00  INFO 12048 --- [reparto-api] [           main] co.reparto.api.config.MostrarProxies     : PedidoService -> co.reparto.api.pedido.PedidoService$$SpringCGLIB$$0 (proxy: true)
+2026-12-09T00:12:00.007-05:00  INFO 12048 --- [reparto-api] [           main] co.reparto.api.config.MostrarProxies     : TarifaController -> co.reparto.api.tarifa.TarifaController (proxy: false)
 ```
 
-`PedidoService` no es tu clase: es `PedidoService$$SpringCGLIB$$0`, una subclase que Spring generó al arrancar (con la librería CGLIB) porque tiene `@Transactional`. `TarifaController` no necesita nada extra, así que es tu clase tal cual.
+`PedidoService` no es tu clase: es `PedidoService$$SpringCGLIB$$0`, una subclase que Spring generó al arrancar (con la librería CGLIB) porque tiene `@Transactional` (desde el capítulo 3). `TarifaController` no necesita nada extra, así que es tu clase tal cual.
 
 **Ejemplo 2 · Lo que hace el proxy en cada llamada**
 
@@ -130,11 +130,23 @@ Borra `MostrarProxies.java` (ya cumplió) y agrega al final de `application.yml`
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 
 info:
   app:
@@ -144,7 +156,7 @@ info:
 management:
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   endpoints:
     web:
       exposure:
@@ -159,15 +171,18 @@ logging:
 ```
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
-{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":2}
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":13,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-09T00:12:17","conductor":null}
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:08:42.606-05:00 DEBUG 22820 --- [reparto-api] [nio-8080-exec-1] o.s.orm.jpa.JpaTransactionManager        : Creating new transaction with name [co.reparto.api.pedido.PedidoService.crear]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
-2026-12-08T23:08:42.677-05:00 DEBUG 22820 --- [reparto-api] [nio-8080-exec-1] o.s.orm.jpa.JpaTransactionManager        : Initiating transaction commit
-2026-12-08T23:08:42.678-05:00 DEBUG 22820 --- [reparto-api] [nio-8080-exec-1] o.s.orm.jpa.JpaTransactionManager        : Committing JPA transaction on EntityManager [SessionImpl(633255926<open>)]
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:12:15.694-05:00 DEBUG 13081 --- [reparto-api] [           main] o.s.orm.jpa.JpaTransactionManager        : Creating new transaction with name [co.reparto.api.pedido.PedidoService.listar]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT,readOnly
+2026-12-09T00:12:15.809-05:00 DEBUG 13081 --- [reparto-api] [           main] o.s.orm.jpa.JpaTransactionManager        : Initiating transaction commit
+2026-12-09T00:12:15.810-05:00 DEBUG 13081 --- [reparto-api] [           main] o.s.orm.jpa.JpaTransactionManager        : Committing JPA transaction on EntityManager [SessionImpl(2072555734<open>)]
+2026-12-09T00:12:17.180-05:00 DEBUG 13081 --- [reparto-api] [nio-8080-exec-1] o.s.orm.jpa.JpaTransactionManager        : Creating new transaction with name [co.reparto.api.pedido.PedidoService.crear]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
+2026-12-09T00:12:17.208-05:00 DEBUG 13081 --- [reparto-api] [nio-8080-exec-1] o.s.orm.jpa.JpaTransactionManager        : Initiating transaction commit
+2026-12-09T00:12:17.208-05:00 DEBUG 13081 --- [reparto-api] [nio-8080-exec-1] o.s.orm.jpa.JpaTransactionManager        : Committing JPA transaction on EntityManager [SessionImpl(1982018586<open>)]
 ```
 
 Antes de entrar a `PedidoService.crear`, el proxy crea la transacción; cuando el método termina, la confirma. Todo eso pasa sin que `crear` lo sepa.
@@ -175,9 +190,9 @@ Antes de entrar a `PedidoService.crear`, el proxy crea la transacción; cuando e
 #### Comprueba que funciona
 
 1. Guarda `MostrarProxies.java` en el paquete `config` y arranca. Debes ver: `PedidoService -> co.reparto.api.pedido.PedidoService$$SpringCGLIB$$0 (proxy: true)` y `TarifaController -> co.reparto.api.tarifa.TarifaController (proxy: false)`.
-2. Borra `MostrarProxies.java`, agrega el log `DEBUG` de `JpaTransactionManager` a `application.yml`, reinicia y crea un pedido. Debes ver: `Creating new transaction with name [co.reparto.api.pedido.PedidoService.crear]` y luego `Initiating transaction commit`.
+2. Borra `MostrarProxies.java`, agrega el log `DEBUG` a `application.yml`, reinicia y crea un pedido. Debes ver: `Creating new transaction with name [co.reparto.api.pedido.PedidoService.crear]`, luego `Initiating transaction commit` y `Committing JPA transaction`.
 
-**Si no ves eso:** `PedidoService` sale con `proxy: false` → al servicio le falta `@Transactional`; revisa el capítulo 3, tema 6. No aparecen las líneas `DEBUG` → el nombre del paquete en `logging.level` está mal escrito; debe ser `org.springframework.orm.jpa.JpaTransactionManager`, como en el ejemplo.
+**Si no ves eso:** no salen las líneas de `MostrarProxies` → le falta `@Component` o quedó fuera de `co.reparto.api`. No salen líneas `DEBUG` → la clave quedó mal escrita; debe ser `org.springframework.orm.jpa.JpaTransactionManager: debug` dentro de `logging.level`.
 
 ### Tema 3: @Aspect y @Around · Intermedio · 20 min
 
@@ -226,14 +241,22 @@ repositories {
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.springframework.boot:spring-boot-starter-aspectj")
-	implementation("org.springframework.boot:spring-boot-starter-validation")
-	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.flywaydb:flyway-database-postgresql")
-	runtimeOnly("org.postgresql:postgresql")
 	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+	testImplementation("org.testcontainers:testcontainers-postgresql")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -243,6 +266,10 @@ springBoot {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
 }
 ```
 
@@ -278,19 +305,20 @@ public class MedirTiempoAspect {
 ```
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
-{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":3}
-$ curl -s localhost:8080/pedidos | head -c 120; echo
-[{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":1},{"cliente":"Ana Gómez","direccion":"C
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":14,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-09T00:12:44","conductor":null}
+$ curl -s -u operador:operador123 localhost:8080/pedidos | head -c 120; echo
+[{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-09T00
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:09:13.263-05:00  INFO 24509 --- [reparto-api] [nio-8080-exec-3] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.crear(..) tardó 61 ms
-2026-12-08T23:09:13.469-05:00  INFO 24509 --- [reparto-api] [nio-8080-exec-5] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.listar() tardó 161 ms
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:12:42.588-05:00  INFO 14172 --- [reparto-api] [           main] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.listar() tardó 92 ms
+2026-12-09T00:12:44.355-05:00  INFO 14172 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.crear(..) tardó 39 ms
+2026-12-09T00:12:44.655-05:00  INFO 14172 --- [reparto-api] [nio-8080-exec-2] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.listar() tardó 5 ms
 ```
 
-`execution(* co.reparto.api.pedido.PedidoService.*(..))` significa «cualquier método de `PedidoService`, devuelva lo que devuelva y reciba lo que reciba». Por eso se midieron `crear` y `listar`.
+`execution(* co.reparto.api.pedido.PedidoService.*(..))` significa «cualquier método de `PedidoService`, devuelva lo que devuelva y reciba lo que reciba». Por eso se midieron `crear` y `listar`; el primer `listar` lo hizo `PedidosDeEjemplo` al arrancar.
 
 **Ejemplo 2 · Solo los métodos marcados con @Medido**
 
@@ -350,24 +378,43 @@ public class MedirTiempoAspect {
 package co.reparto.api.pedido;
 
 import co.reparto.api.aop.Medido;
+import co.reparto.api.conductor.Conductor;
+import co.reparto.api.conductor.ConductorRepository;
+import co.reparto.api.notificacion.Notificador;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class PedidoService {
 
     private static final Logger log = LoggerFactory.getLogger(PedidoService.class);
 
     private final PedidoRepository repositorio;
+    private final ConductorRepository conductores;
+    private final Notificador notificador;
+    private final Clock reloj;
     private final Counter pedidosCreados;
 
-    public PedidoService(PedidoRepository repositorio, MeterRegistry registro) {
+    public PedidoService(PedidoRepository repositorio, ConductorRepository conductores,
+            @Qualifier("notificadorSms") Notificador notificador, Clock reloj,
+            MeterRegistry registro) {
         this.repositorio = repositorio;
+        this.conductores = conductores;
+        this.notificador = notificador;
+        this.reloj = reloj;
         this.pedidosCreados = Counter.builder("reparto.pedidos.creados")
                 .description("Pedidos creados desde que arrancó la aplicación")
                 .register(registro);
@@ -375,19 +422,69 @@ public class PedidoService {
 
     @Medido
     @Transactional
-    public Pedido crear(String cliente, String direccion) {
-        Pedido pedido = repositorio.save(new Pedido(cliente, direccion));
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido pedido = repositorio.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor(), ahora));
         pedidosCreados.increment();
         log.atInfo()
                 .addKeyValue("pedidoId", pedido.getId())
-                .addKeyValue("cliente", cliente)
+                .addKeyValue("cliente", pedido.getCliente())
                 .log("Pedido creado");
-        return pedido;
+        notificador.avisar(pedido.getCliente(), "recibimos tu pedido " + pedido.getId());
+        return PedidoRespuesta.desde(pedido);
     }
 
-    @Transactional(readOnly = true)
-    public List<Pedido> listar() {
-        return repositorio.findAll();
+    @Transactional
+    public List<PedidoRespuesta> crearVarios(List<CrearPedidoRequest> lote) {
+        return lote.stream()
+                .map(this::crear)
+                .toList();
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = buscarEntidad(id);
+        Conductor conductor = conductores.findById(conductorId)
+                .orElseThrow(() -> new IllegalArgumentException("No existe el conductor " + conductorId));
+        pedido.asignar(conductor);
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    public List<PedidoRespuesta> listar() {
+        return repositorio.findAll(Sort.by("id")).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public Page<PedidoRespuesta> listarPagina(Pageable pagina) {
+        return repositorio.findAll(pagina).map(PedidoRespuesta::desde);
+    }
+
+    public List<PedidoRespuesta> listarPorEstado(EstadoPedido estado) {
+        return repositorio.findByEstadoOrderByIdAsc(estado).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public TotalPorEstado totalPorEstado(EstadoPedido estado) {
+        return new TotalPorEstado(estado, repositorio.sumarValorPorEstado(estado));
+    }
+
+    public PedidoRespuesta buscar(long id) {
+        return PedidoRespuesta.desde(buscarEntidad(id));
+    }
+
+    @Transactional
+    public void eliminar(long id) {
+        if (!repositorio.existsById(id)) {
+            throw new PedidoNoEncontradoException(id);
+        }
+        repositorio.deleteById(id);
+    }
+
+    private Pedido buscarEntidad(long id) {
+        return repositorio.findById(id)
+                .orElseThrow(() -> new PedidoNoEncontradoException(id));
     }
 }
 ```
@@ -425,28 +522,28 @@ public class TarifaController {
 ```
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
-{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":4}
-$ curl -s localhost:8080/pedidos | head -c 120; echo
-[{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":1},{"cliente":"Ana Gómez","direccion":"C
-$ curl -s "localhost:8080/tarifas?km=5"
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":15,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-09T00:13:06","conductor":null}
+$ curl -s -u operador:operador123 localhost:8080/pedidos | head -c 120; echo
+[{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-09T00
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5"
 {"km":5,"valor":9000,"minutosMaximos":60}
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:09:31.261-05:00  INFO 25876 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.crear(..) tardó 47 ms
-2026-12-08T23:09:31.460-05:00  INFO 25876 --- [reparto-api] [nio-8080-exec-4] co.reparto.api.aop.MedirTiempoAspect     : TarifaController.calcular(..) tardó 0 ms
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:13:07.026-05:00  INFO 15433 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.crear(..) tardó 38 ms
+2026-12-09T00:13:07.343-05:00  INFO 15433 --- [reparto-api] [nio-8080-exec-3] co.reparto.api.aop.MedirTiempoAspect     : TarifaController.calcular(..) tardó 0 ms
 ```
 
 Hubo tres peticiones y dos mediciones: `listar` ya no se mide porque no tiene `@Medido`. Ahora el aspecto aplica a lo que tú marcas, en cualquier clase.
 
 #### Comprueba que funciona
 
-1. Agrega `spring-boot-starter-aspectj`, guarda `MedirTiempoAspect`, quita el log `DEBUG`, reinicia, crea un pedido y lista los pedidos. Debes ver: `PedidoService.crear(..) tardó` y `PedidoService.listar() tardó`, cada uno con sus milisegundos.
-2. Guarda `@Medido`, cambia el aspecto a `@annotation(...)`, marca `crear` y `calcular`, reinicia y repite las tres peticiones del Ejemplo 2. Debes ver: `PedidoService.crear(..) tardó …` y `TarifaController.calcular(..) tardó …`, y ninguna línea de `listar()`.
+1. Agrega `spring-boot-starter-aspectj` y `MedirTiempoAspect` (Ejemplo 1), reinicia, crea un pedido y lista los pedidos. Debes ver: `PedidoService.crear(..) tardó` y `PedidoService.listar() tardó`, cada uno con sus `ms`.
+2. Con `@Medido` en `crear` y en `calcular` (Ejemplo 2), reinicia y repite los tres `curl`. Debes ver: solo dos mediciones, `PedidoService.crear(..) tardó` y `TarifaController.calcular(..) tardó`; ninguna de `listar`.
 
-**Si no ves eso:** no aparece ninguna línea `tardó` → falta `@Component` en el aspecto o no reiniciaste después de agregar el starter. Sigue midiendo `listar()` → el aspecto todavía usa `execution(...)`; cambia la expresión a la del Ejemplo 2.
+**Si no ves eso:** no sale ninguna línea `tardó` → al aspecto le falta `@Aspect` o `@Component`, o no reiniciaste después de cambiar `build.gradle.kts`. Se sigue midiendo `listar` → el `@Around` aún tiene la expresión `execution(...)`; cámbiala por `@annotation(co.reparto.api.aop.Medido)`.
 
 ### Tema 4: Eventos con ApplicationEventPublisher y @EventListener · Intermedio · 20 min
 
@@ -454,9 +551,9 @@ Hubo tres peticiones y dos mediciones: `listar` ya no se mide porque no tiene `@
 
 **Qué es:** en el restaurante, el cocinero toca la campana cuando un plato está listo; no sabe quién lo va a llevar. Un **evento** de Spring es esa campana: un objeto (aquí, el record `PedidoCreado`) que un bean publica con `ApplicationEventPublisher`, y que reciben los métodos marcados con `@EventListener`.
 
-**Para qué sirve:** si `PedidoService` llamara directo al correo, a las estadísticas y a la facturación, cada cosa nueva lo obligaría a cambiar. Con el evento, `PedidoService` solo avisa «se creó el pedido 9»; quien quiera enterarse escucha, sin que el servicio lo conozca.
+**Para qué sirve:** hoy `PedidoService` llama directo al `Notificador` para mandar el SMS; si mañana también hay que avisar a facturación y a estadísticas, cada cosa nueva lo obliga a cambiar. Con el evento, `PedidoService` solo avisa «se creó el pedido 9»; quien quiera enterarse escucha.
 
-**Cómo se hace:** creas el record `PedidoCreado`, lo publicas en `crear(...)` con `eventos.publishEvent(...)` y escribes `NotificacionListener` con un método `@EventListener` que recibe `PedidoCreado`.
+**Cómo se hace:** creas el record `PedidoCreado`, lo publicas en `crear(...)` con `eventos.publishEvent(...)` en vez de llamar al `Notificador`, y escribes `NotificacionListener` con un método `@EventListener` que recibe `PedidoCreado` y manda el SMS.
 
 #### Ejemplos
 
@@ -468,7 +565,7 @@ Más ejemplos, de a un escalón:
 
 **Ejemplo 1 · Publicar y escuchar PedidoCreado**
 
-Dos archivos nuevos y `PedidoService.java` que recibe el `ApplicationEventPublisher` y publica después de guardar.
+Dos archivos nuevos. `PedidoService.java` cambia el `Notificador` por el `ApplicationEventPublisher` y publica después de guardar.
 
 `src/main/java/co/reparto/api/pedido/PedidoCreado.java`
 
@@ -476,7 +573,7 @@ Dos archivos nuevos y `PedidoService.java` que recibe el `ApplicationEventPublis
 package co.reparto.api.pedido;
 
 /** Evento: se creó un pedido. Es un record: solo datos, sin lógica. */
-public record PedidoCreado(Long pedidoId, String cliente) {
+public record PedidoCreado(Long pedidoId, String cliente, String direccion) {
 }
 ```
 
@@ -486,28 +583,42 @@ public record PedidoCreado(Long pedidoId, String cliente) {
 package co.reparto.api.pedido;
 
 import co.reparto.api.aop.Medido;
+import co.reparto.api.conductor.Conductor;
+import co.reparto.api.conductor.ConductorRepository;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class PedidoService {
 
     private static final Logger log = LoggerFactory.getLogger(PedidoService.class);
 
     private final PedidoRepository repositorio;
+    private final ConductorRepository conductores;
     private final ApplicationEventPublisher eventos;
+    private final Clock reloj;
     private final Counter pedidosCreados;
 
-    public PedidoService(PedidoRepository repositorio, ApplicationEventPublisher eventos,
-                         MeterRegistry registro) {
+    public PedidoService(PedidoRepository repositorio, ConductorRepository conductores,
+            ApplicationEventPublisher eventos, Clock reloj,
+            MeterRegistry registro) {
         this.repositorio = repositorio;
+        this.conductores = conductores;
         this.eventos = eventos;
+        this.reloj = reloj;
         this.pedidosCreados = Counter.builder("reparto.pedidos.creados")
                 .description("Pedidos creados desde que arrancó la aplicación")
                 .register(registro);
@@ -515,20 +626,69 @@ public class PedidoService {
 
     @Medido
     @Transactional
-    public Pedido crear(String cliente, String direccion) {
-        Pedido pedido = repositorio.save(new Pedido(cliente, direccion));
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido pedido = repositorio.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor(), ahora));
         pedidosCreados.increment();
         log.atInfo()
                 .addKeyValue("pedidoId", pedido.getId())
-                .addKeyValue("cliente", cliente)
+                .addKeyValue("cliente", pedido.getCliente())
                 .log("Pedido creado");
-        eventos.publishEvent(new PedidoCreado(pedido.getId(), cliente));
-        return pedido;
+        eventos.publishEvent(new PedidoCreado(pedido.getId(), pedido.getCliente(), pedido.getDireccion()));
+        return PedidoRespuesta.desde(pedido);
     }
 
-    @Transactional(readOnly = true)
-    public List<Pedido> listar() {
-        return repositorio.findAll();
+    @Transactional
+    public List<PedidoRespuesta> crearVarios(List<CrearPedidoRequest> lote) {
+        return lote.stream()
+                .map(this::crear)
+                .toList();
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = buscarEntidad(id);
+        Conductor conductor = conductores.findById(conductorId)
+                .orElseThrow(() -> new IllegalArgumentException("No existe el conductor " + conductorId));
+        pedido.asignar(conductor);
+        return PedidoRespuesta.desde(pedido);
+    }
+
+    public List<PedidoRespuesta> listar() {
+        return repositorio.findAll(Sort.by("id")).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public Page<PedidoRespuesta> listarPagina(Pageable pagina) {
+        return repositorio.findAll(pagina).map(PedidoRespuesta::desde);
+    }
+
+    public List<PedidoRespuesta> listarPorEstado(EstadoPedido estado) {
+        return repositorio.findByEstadoOrderByIdAsc(estado).stream()
+                .map(PedidoRespuesta::desde)
+                .toList();
+    }
+
+    public TotalPorEstado totalPorEstado(EstadoPedido estado) {
+        return new TotalPorEstado(estado, repositorio.sumarValorPorEstado(estado));
+    }
+
+    public PedidoRespuesta buscar(long id) {
+        return PedidoRespuesta.desde(buscarEntidad(id));
+    }
+
+    @Transactional
+    public void eliminar(long id) {
+        if (!repositorio.existsById(id)) {
+            throw new PedidoNoEncontradoException(id);
+        }
+        repositorio.deleteById(id);
+    }
+
+    private Pedido buscarEntidad(long id) {
+        return repositorio.findById(id)
+                .orElseThrow(() -> new PedidoNoEncontradoException(id));
     }
 }
 ```
@@ -539,175 +699,66 @@ public class PedidoService {
 package co.reparto.api.notificacion;
 
 import co.reparto.api.pedido.PedidoCreado;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 @Component
 public class NotificacionListener {
 
-    private static final Logger log = LoggerFactory.getLogger(NotificacionListener.class);
+    private final Notificador notificador;
+
+    public NotificacionListener(@Qualifier("notificadorSms") Notificador notificador) {
+        this.notificador = notificador;
+    }
 
     @EventListener
     public void alCrear(PedidoCreado evento) {
-        log.info("Notificar a {}: su pedido {} fue recibido", evento.cliente(), evento.pedidoId());
+        notificador.avisar(evento.cliente(), "recibimos tu pedido " + evento.pedidoId());
     }
 }
 ```
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
-{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":5}
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":16,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-09T00:13:28","conductor":null}
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:09:47.346-05:00  INFO 27483 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.pedido.PedidoService      : Pedido creado
-2026-12-08T23:09:47.346-05:00  INFO 27483 --- [reparto-api] [nio-8080-exec-1] c.r.a.notificacion.NotificacionListener  : Notificar a Ana Gómez: su pedido 5 fue recibido
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:13:28.540-05:00  INFO 16552 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.pedido.PedidoService      : Pedido creado
+2026-12-09T00:13:28.541-05:00  INFO 16552 --- [reparto-api] [nio-8080-exec-1] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 16
 ```
 
-El listener se enteró del pedido sin que `PedidoService` sepa que existe. Mira el hilo: los dos logs dicen el mismo (`nio-8080-exec-…`). `@EventListener` se ejecuta **dentro** de la misma llamada, antes de que `crear` termine.
+El SMS sale igual que antes, pero ahora lo manda el listener: `PedidoService` ya no conoce al `Notificador`. Mira el hilo: los dos logs dicen el mismo (`nio-8080-exec-…`). `@EventListener` se ejecuta **dentro** de la misma llamada, antes de que `crear` termine.
 
 **Ejemplo 2 · El problema: avisar de un pedido que no se guardó**
 
-Reparto recibe pedidos por lotes. `PedidoService` gana `crearLote(...)` y una regla (el cliente no puede ir vacío), y el controlador, `POST /pedidos/lote`. El segundo pedido del lote viene sin cliente.
-
-`src/main/java/co/reparto/api/pedido/PedidoService.java` <!-- v3 -->
-
-```java
-package co.reparto.api.pedido;
-
-import co.reparto.api.aop.Medido;
-import co.reparto.api.pedido.PedidoController.CrearPedidoRequest;
-import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.MeterRegistry;
-import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-@Service
-public class PedidoService {
-
-    private static final Logger log = LoggerFactory.getLogger(PedidoService.class);
-
-    private final PedidoRepository repositorio;
-    private final ApplicationEventPublisher eventos;
-    private final Counter pedidosCreados;
-
-    public PedidoService(PedidoRepository repositorio, ApplicationEventPublisher eventos,
-                         MeterRegistry registro) {
-        this.repositorio = repositorio;
-        this.eventos = eventos;
-        this.pedidosCreados = Counter.builder("reparto.pedidos.creados")
-                .description("Pedidos creados desde que arrancó la aplicación")
-                .register(registro);
-    }
-
-    @Medido
-    @Transactional
-    public Pedido crear(String cliente, String direccion) {
-        if (cliente.isBlank()) {
-            throw new IllegalArgumentException("El cliente es obligatorio");
-        }
-        Pedido pedido = repositorio.save(new Pedido(cliente, direccion));
-        pedidosCreados.increment();
-        log.atInfo()
-                .addKeyValue("pedidoId", pedido.getId())
-                .addKeyValue("cliente", cliente)
-                .log("Pedido creado");
-        eventos.publishEvent(new PedidoCreado(pedido.getId(), cliente));
-        return pedido;
-    }
-
-    @Transactional
-    public List<Pedido> crearLote(List<CrearPedidoRequest> solicitudes) {
-        return solicitudes.stream()
-                .map(s -> crear(s.cliente(), s.direccion()))
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<Pedido> listar() {
-        return repositorio.findAll();
-    }
-}
-```
-
-`src/main/java/co/reparto/api/pedido/PedidoController.java`
-
-```java
-package co.reparto.api.pedido;
-
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import java.util.List;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
-
-@RestController
-@RequestMapping("/pedidos")
-public class PedidoController {
-
-    private final PedidoService servicio;
-
-    public PedidoController(PedidoService servicio) {
-        this.servicio = servicio;
-    }
-
-    public record CrearPedidoRequest(@NotBlank String cliente, @NotBlank String direccion) {
-    }
-
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    Pedido crear(@Valid @RequestBody CrearPedidoRequest request) {
-        return servicio.crear(request.cliente(), request.direccion());
-    }
-
-    @PostMapping("/lote")
-    @ResponseStatus(HttpStatus.CREATED)
-    List<Pedido> crearLote(@RequestBody List<CrearPedidoRequest> solicitudes) {
-        return servicio.crearLote(solicitudes);
-    }
-
-    @GetMapping
-    List<Pedido> listar() {
-        return servicio.listar();
-    }
-}
-```
+Sin cambiar código, usa `POST /pedidos/lote` (el lote del capítulo 2): el segundo pedido trae `valor` 0, y la tabla `pedidos` tiene la regla `check (valor > 0)` desde el capítulo 3.
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35"},{"cliente":"","direccion":"Carrera 15 # 93-60"}]'
-{"timestamp":"2026-12-09T04:10:04.245Z","status":500,"error":"Internal Server Error","path":"/pedidos/lote"}
-$ curl -s localhost:8080/pedidos | grep -o 'Marta Díaz' | wc -l
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000},{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":0}]'
+{"timestamp":"2026-12-09T05:13:51.283Z","status":500,"error":"Internal Server Error","path":"/pedidos/lote"}
+$ curl -s -u operador:operador123 localhost:8080/pedidos | grep -o 'Marta Díaz' | wc -l
 0
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:10:04.218-05:00  INFO 28778 --- [reparto-api] [nio-8080-exec-1] c.r.a.notificacion.NotificacionListener  : Notificar a Marta Díaz: su pedido 6 fue recibido
-2026-12-08T23:10:04.235-05:00 ERROR 28778 --- [reparto-api] [nio-8080-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: java.lang.IllegalArgumentException: El cliente es obligatorio] with root cause
-java.lang.IllegalArgumentException: El cliente es obligatorio
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:13:50.780-05:00  INFO 17639 --- [reparto-api] [nio-8080-exec-1] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Marta Díaz: recibimos tu pedido 17
+2026-12-09T00:13:51.110-05:00  WARN 17639 --- [reparto-api] [nio-8080-exec-1] org.hibernate.orm.jdbc.error             : ERROR: new row for relation "pedidos" violates check constraint "pedidos_valor_check"
+2026-12-09T00:13:51.224-05:00 ERROR 17639 --- [reparto-api] [nio-8080-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.dao.DataIntegrityViolationException: could not execute statement [ERROR: new row for relation "pedidos" violates check constraint "pedidos_valor_check"
+org.postgresql.util.PSQLException: ERROR: new row for relation "pedidos" violates check constraint "pedidos_valor_check"
 ```
 
-El lote falló y la transacción se deshizo: Marta Díaz no quedó guardada (`0`). Pero el listener ya le había avisado que su pedido fue recibido. El tema 5 lo arregla.
+El lote falló en la base de datos y la transacción se deshizo: Marta Díaz no quedó guardada (`0`). Pero el listener ya le había mandado el SMS de que su pedido fue recibido. El tema 5 lo arregla.
 
 #### Comprueba que funciona
 
-1. Guarda `PedidoCreado`, el nuevo `PedidoService` y `NotificacionListener`, reinicia y crea un pedido. Debes ver: `Pedido creado` y justo después `Notificar a Ana Gómez: su pedido 5 fue recibido` (con tu número).
-2. Agrega `crearLote` y `POST /pedidos/lote`, reinicia y manda el lote con el segundo cliente vacío. Debes ver: `"status":500` y en el log `Notificar a Marta Díaz: su pedido 6 fue recibido` (con tu número).
-3. Ejecuta `curl -s localhost:8080/pedidos | grep -o 'Marta Díaz' | wc -l`. Debes ver: `0`: Marta no quedó guardada, pero ya fue notificada. Ese es el problema que arregla el tema 5.
+1. Crea `PedidoCreado` y `NotificacionListener`, cambia `PedidoService` (Ejemplo 1), reinicia y crea un pedido. Debes ver: `: Pedido creado` y `SMS desde 00000 para Ana Gómez: recibimos tu pedido 16` (con tu número), los dos con el mismo hilo `nio-8080-exec-…`.
+2. Manda el lote del Ejemplo 2 (el segundo pedido con `valor` 0) y cuenta a Marta Díaz. Debes ver: `"status":500`, luego `0`; y en el log, `SMS desde 00000 para Marta Díaz` antes de `violates check constraint "pedidos_valor_check"`.
 
-**Si no ves eso:** no aparece `Notificar` → el listener no tiene `@Component`, o el parámetro del método no es de tipo `PedidoCreado`. Marta sale `1` vez en el paso 3 → `crearLote` no tiene `@Transactional`.
+**Si no ves eso:** no sale ningún SMS → a `NotificacionListener` le falta `@Component` o su método no recibe `PedidoCreado`. Sale el SMS dos veces → `PedidoService` todavía llama al `Notificador`; quita esa llamada y deja solo `publishEvent`.
 
 ### Tema 5: @TransactionalEventListener · Intermedio · 15 min
 
@@ -717,7 +768,7 @@ El lote falló y la transacción se deshizo: Marta Díaz no quedó guardada (`0`
 
 **Para qué sirve:** en Reparto no se debe avisar a un cliente de un pedido que no existe. Con este listener, el correo sale solo si el pedido de verdad quedó en PostgreSQL.
 
-**Cómo se hace:** en `NotificacionListener` cambias `@EventListener` por `@TransactionalEventListener`. Repites el lote que falla (nadie es notificado) y luego un lote bueno, con el log `DEBUG` de transacciones para ver que el aviso llega después del commit.
+**Cómo se hace:** en `NotificacionListener` cambias `@EventListener` por `@TransactionalEventListener`. Repites el lote que falla (nadie recibe SMS) y luego un lote bueno, con el log `DEBUG` de transacciones para ver que el aviso llega después del commit.
 
 #### Ejemplos
 
@@ -737,37 +788,41 @@ Solo cambia `NotificacionListener.java`: la anotación y su `import`.
 package co.reparto.api.notificacion;
 
 import co.reparto.api.pedido.PedidoCreado;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 @Component
 public class NotificacionListener {
 
-    private static final Logger log = LoggerFactory.getLogger(NotificacionListener.class);
+    private final Notificador notificador;
+
+    public NotificacionListener(@Qualifier("notificadorSms") Notificador notificador) {
+        this.notificador = notificador;
+    }
 
     @TransactionalEventListener
     public void alCrear(PedidoCreado evento) {
-        log.info("Notificar a {}: su pedido {} fue recibido", evento.cliente(), evento.pedidoId());
+        notificador.avisar(evento.cliente(), "recibimos tu pedido " + evento.pedidoId());
     }
 }
 ```
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35"},{"cliente":"","direccion":"Carrera 15 # 93-60"}]'
-{"timestamp":"2026-12-09T04:10:19.376Z","status":500,"error":"Internal Server Error","path":"/pedidos/lote"}
-$ curl -s localhost:8080/pedidos | grep -o 'Marta Díaz' | wc -l
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000},{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":0}]'
+{"timestamp":"2026-12-09T05:14:12.869Z","status":500,"error":"Internal Server Error","path":"/pedidos/lote"}
+$ curl -s -u operador:operador123 localhost:8080/pedidos | grep -o 'Marta Díaz' | wc -l
 0
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:10:19.355-05:00 ERROR 30153 --- [reparto-api] [nio-8080-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: java.lang.IllegalArgumentException: El cliente es obligatorio] with root cause
-java.lang.IllegalArgumentException: El cliente es obligatorio
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:14:12.838-05:00  WARN 19083 --- [reparto-api] [nio-8080-exec-2] org.hibernate.orm.jdbc.error             : ERROR: new row for relation "pedidos" violates check constraint "pedidos_valor_check"
+2026-12-09T00:14:12.853-05:00 ERROR 19083 --- [reparto-api] [nio-8080-exec-2] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.dao.DataIntegrityViolationException: could not execute statement [ERROR: new row for relation "pedidos" violates check constraint "pedidos_valor_check"
+org.postgresql.util.PSQLException: ERROR: new row for relation "pedidos" violates check constraint "pedidos_valor_check"
 ```
 
-La misma falla, pero ninguna línea `Notificar`: el evento de Marta Díaz se descartó con el rollback.
+La misma falla, pero ningún SMS: el evento de Marta Díaz se descartó con el rollback.
 
 **Ejemplo 2 · El lote bueno avisa después del commit**
 
@@ -779,11 +834,23 @@ Vuelve a poner en `application.yml` el log `DEBUG` del tema 2 y manda un lote co
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
   tiempo-maximo: 1h
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 
 info:
   app:
@@ -793,7 +860,7 @@ info:
 management:
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   endpoints:
     web:
       exposure:
@@ -808,26 +875,28 @@ logging:
 ```
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35"},{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60"}]'
-[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","estado":"CREADO","id":8},{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","estado":"CREADO","id":9}]
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000},{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":30000}]'
+[{"id":21,"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000,"estado":"CREADO","creadoEn":"2026-12-09T00:14:31","conductor":null},{"id":22,"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":30000,"estado":"CREADO","creadoEn":"2026-12-09T00:14:31","conductor":null}]
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:10:37.030-05:00 DEBUG 31561 --- [reparto-api] [nio-8080-exec-1] o.s.orm.jpa.JpaTransactionManager        : Creating new transaction with name [co.reparto.api.pedido.PedidoService.crearLote]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
-2026-12-08T23:10:37.089-05:00 DEBUG 31561 --- [reparto-api] [nio-8080-exec-1] o.s.orm.jpa.JpaTransactionManager        : Committing JPA transaction on EntityManager [SessionImpl(1104966213<open>)]
-2026-12-08T23:10:37.102-05:00  INFO 31561 --- [reparto-api] [nio-8080-exec-1] c.r.a.notificacion.NotificacionListener  : Notificar a Marta Díaz: su pedido 8 fue recibido
-2026-12-08T23:10:37.103-05:00  INFO 31561 --- [reparto-api] [nio-8080-exec-1] c.r.a.notificacion.NotificacionListener  : Notificar a Pedro Ruiz: su pedido 9 fue recibido
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:14:29.746-05:00 DEBUG 20223 --- [reparto-api] [           main] o.s.orm.jpa.JpaTransactionManager        : Creating new transaction with name [co.reparto.api.pedido.PedidoService.listar]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT,readOnly
+2026-12-09T00:14:29.848-05:00 DEBUG 20223 --- [reparto-api] [           main] o.s.orm.jpa.JpaTransactionManager        : Committing JPA transaction on EntityManager [SessionImpl(624995697<open>)]
+2026-12-09T00:14:31.137-05:00 DEBUG 20223 --- [reparto-api] [nio-8080-exec-2] o.s.orm.jpa.JpaTransactionManager        : Creating new transaction with name [co.reparto.api.pedido.PedidoService.crearVarios]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT
+2026-12-09T00:14:31.186-05:00 DEBUG 20223 --- [reparto-api] [nio-8080-exec-2] o.s.orm.jpa.JpaTransactionManager        : Committing JPA transaction on EntityManager [SessionImpl(1015419907<open>)]
+2026-12-09T00:14:31.352-05:00  INFO 20223 --- [reparto-api] [nio-8080-exec-2] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Marta Díaz: recibimos tu pedido 21
+2026-12-09T00:14:31.353-05:00  INFO 20223 --- [reparto-api] [nio-8080-exec-2] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Pedro Ruiz: recibimos tu pedido 22
 ```
 
-Primero `Committing JPA transaction` y después los dos `Notificar`. El listener esperó a que los dos pedidos estuvieran guardados de verdad.
+Primero `Committing JPA transaction` y después los dos SMS. El listener esperó a que los dos pedidos estuvieran guardados de verdad.
 
 #### Comprueba que funciona
 
-1. Cambia `@EventListener` por `@TransactionalEventListener`, reinicia y manda el mismo lote que falla. Debes ver: `"status":500`, `El cliente es obligatorio` en el log y ninguna línea `Notificar`.
-2. Agrega otra vez el log `DEBUG` de transacciones, reinicia y manda el lote bueno de Marta Díaz y Pedro Ruiz. Debes ver: primero `Committing JPA transaction` y después `Notificar a Marta Díaz` y `Notificar a Pedro Ruiz`.
+1. Cambia `@EventListener` por `@TransactionalEventListener`, reinicia y manda el lote con `valor` 0. Debes ver: `"status":500`, luego `0`, y en el log `violates check constraint "pedidos_valor_check"` sin ninguna línea `SMS desde`.
+2. Vuelve a poner el log `DEBUG`, reinicia y manda el lote bueno (Pedro Ruiz con `30000`). Debes ver: `Committing JPA transaction` y, después, `SMS desde 00000 para Marta Díaz` y `SMS desde 00000 para Pedro Ruiz`.
 
-**Si no ves eso:** sigue saliendo `Notificar a Marta Díaz` en el lote que falla → no guardaste el cambio de anotación o el `import` quedó de `@EventListener`. Con el lote bueno no sale ningún `Notificar` → el evento se publica fuera de una transacción; publícalo dentro de `crear`, que tiene `@Transactional`.
+**Si no ves eso:** sigue saliendo el SMS de Marta en el lote que falla → no reiniciaste, o la anotación no es `org.springframework.transaction.event.TransactionalEventListener`. No sale ningún SMS en el lote bueno → `crearVarios` perdió su `@Transactional`; sin transacción, este listener no se ejecuta.
 
 ### Tema 6: Tareas programadas con @Scheduled · Básico · 15 min
 
@@ -878,11 +947,18 @@ public class RepartoApiApplication {
 ```java
 package co.reparto.api.pedido;
 
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
+    List<Pedido> findByEstadoOrderByIdAsc(EstadoPedido estado);
+
     long countByEstado(EstadoPedido estado);
+
+    @Query("select coalesce(sum(p.valor), 0) from Pedido p where p.estado = :estado")
+    long sumarValorPorEstado(EstadoPedido estado);
 }
 ```
 
@@ -917,11 +993,11 @@ class RevisionPedidos {
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:10:49.829-05:00  INFO 544 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 6.137 seconds (process running for 6.476)
-2026-12-08T23:10:50.211-05:00  INFO 544 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 7
-2026-12-08T23:10:59.829-05:00  INFO 544 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 7
-2026-12-08T23:11:09.833-05:00  INFO 544 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 7
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:14:48.404-05:00  INFO 21209 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 9.16 seconds (process running for 9.46)
+2026-12-09T00:14:48.540-05:00  INFO 21209 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 18
+2026-12-09T00:14:58.406-05:00  INFO 21209 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 18
+2026-12-09T00:15:08.405-05:00  INFO 21209 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 18
 ```
 
 La primera revisión sale apenas arranca y las demás cada 10 segundos (mira los segundos de la hora). El hilo se llama `scheduling-1`: no es el de ninguna petición.
@@ -965,12 +1041,24 @@ class RevisionPedidos {
 spring:
   application:
     name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
 
 reparto:
   tarifa-base: 5000
   valor-km: 800
   tiempo-maximo: 1h
   revision-cada: 5s
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
 
 info:
   app:
@@ -980,7 +1068,7 @@ info:
 management:
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
   endpoints:
     web:
       exposure:
@@ -991,26 +1079,25 @@ management:
 ```
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Luis Rojas","direccion":"Carrera 7 # 45-10"}'
-{"cliente":"Luis Rojas","direccion":"Carrera 7 # 45-10","estado":"CREADO","id":10}
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","valor":25000}'
+{"id":23,"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","valor":25000,"estado":"CREADO","creadoEn":"2026-12-09T00:15:36","conductor":null}
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:11:29.381-05:00  INFO 2086 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 7
-2026-12-08T23:11:33.865-05:00  INFO 2086 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 7
-2026-12-08T23:11:38.866-05:00  INFO 2086 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 8
-2026-12-08T23:11:43.869-05:00  INFO 2086 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 8
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:15:28.341-05:00  INFO 22258 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 18
+2026-12-09T00:15:33.142-05:00  INFO 22258 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 18
+2026-12-09T00:15:38.142-05:00  INFO 22258 --- [reparto-api] [   scheduling-1] co.reparto.api.pedido.RevisionPedidos    : Pedidos sin asignar: 19
 ```
 
-Ahora revisa cada 5 segundos, y después del pedido de Luis Rojas el número sube en uno. Cambiar el intervalo ya no exige compilar.
+Ahora revisa cada 5 segundos, y después del pedido de Luis Peña el número sube en uno. Cambiar el intervalo ya no exige compilar.
 
 #### Comprueba que funciona
 
-1. Pon `@EnableScheduling` en la clase principal, agrega `countByEstado` y guarda `RevisionPedidos`. Arranca y espera medio minuto. Debes ver: varias líneas `RevisionPedidos    : Pedidos sin asignar:` con tu número, separadas por 10 segundos.
-2. Cambia a `fixedRateString` con `revision-cada: 5s`, reinicia y crea el pedido de Luis Rojas. Debes ver: las líneas cada 5 segundos y el número subir en uno (en el ejemplo, de `7` a `8`).
+1. Pon `@EnableScheduling` en la clase principal, agrega `countByEstado` y `RevisionPedidos`, arranca y espera 20 segundos. Debes ver: `Pedidos sin asignar: 18` (con tu número) cada 10 segundos, en el hilo `scheduling-1`.
+2. Con `revision-cada: 5s` (Ejemplo 2), reinicia, crea el pedido de Luis Peña y mira el log. Debes ver: una línea cada 5 segundos, y el número sube en uno (`18` → `19`).
 
-**Si no ves eso:** no sale ninguna línea → falta `@EnableScheduling` en `RepartoApiApplication` o `@Component` en `RevisionPedidos`. La aplicación no arranca por `${...}` → la clave de `application.yml` no coincide con la que escribiste en `fixedRateString`.
+**Si no ves eso:** no sale ninguna línea → falta `@EnableScheduling` en la clase principal o `@Component` en `RevisionPedidos`. La aplicación no arranca por `${reparto.revision-cada}` → `revision-cada` quedó fuera de `reparto:` en `application.yml` o con otro nombre.
 
 ### Tema 7: El error más común: la autoinvocación salta el proxy · Intermedio · 15 min
 
@@ -1018,9 +1105,9 @@ Ahora revisa cada 5 segundos, y después del pedido de Luis Rojas el número sub
 
 **Qué es:** si el gerente se llama a sí mismo por la línea interna, la secretaria no se entera y no anota nada. Cuando un método de un bean llama a otro método **del mismo bean** (`this.crear(...)`), la llamada no pasa por el proxy: es una **autoinvocación** (self-invocation). Ni aspectos, ni `@Async`, ni `@Cacheable` se aplican.
 
-**Para qué sirve:** reconocerlo te ahorra horas de pensar que una anotación «no funciona». En Reparto, `crearLote` llama a `crear` dentro de `PedidoService`, y por eso `@Medido` no mide nada en los lotes.
+**Para qué sirve:** reconocerlo te ahorra horas de pensar que una anotación «no funciona». En Reparto, `crearVarios` llama a `crear` dentro de `PedidoService` (con `this::crear`), y por eso `@Medido` no mide nada en los lotes.
 
-**Cómo se hace:** compara el log de un pedido suelto con el de un lote. El arreglo es llamar a través de otro bean: mueves `crearLote` a `PedidoLoteService`, que recibe `PedidoService` por constructor y así llama al proxy.
+**Cómo se hace:** compara el log de un pedido suelto con el de un lote. El arreglo es llamar a través de otro bean: mueves `crearVarios` a `PedidoLoteService`, que recibe `PedidoService` por constructor y así llama al proxy. La prueba del controlador (capítulo 5) también se entera del cambio.
 
 #### Ejemplos
 
@@ -1035,88 +1122,31 @@ Más ejemplos, de a un escalón:
 Con el código del tema 6, crea un pedido suelto y luego un lote de dos:
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
-{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":11}
-$ curl -s -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35"},{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60"}]'
-[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","estado":"CREADO","id":12},{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","estado":"CREADO","id":13}]
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":24,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-09T00:15:58","conductor":null}
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000},{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":30000}]'
+[{"id":25,"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000,"estado":"CREADO","creadoEn":"2026-12-09T00:15:59","conductor":null},{"id":26,"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":30000,"estado":"CREADO","creadoEn":"2026-12-09T00:15:59","conductor":null}]
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:12:08.525-05:00  INFO 3555 --- [reparto-api] [nio-8080-exec-2] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.crear(..) tardó 34 ms
-2026-12-08T23:12:08.535-05:00  INFO 3555 --- [reparto-api] [nio-8080-exec-2] c.r.a.notificacion.NotificacionListener  : Notificar a Ana Gómez: su pedido 11 fue recibido
-2026-12-08T23:12:08.579-05:00  INFO 3555 --- [reparto-api] [nio-8080-exec-3] c.r.a.notificacion.NotificacionListener  : Notificar a Marta Díaz: su pedido 12 fue recibido
-2026-12-08T23:12:08.579-05:00  INFO 3555 --- [reparto-api] [nio-8080-exec-3] c.r.a.notificacion.NotificacionListener  : Notificar a Pedro Ruiz: su pedido 13 fue recibido
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:15:58.952-05:00  INFO 23197 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.crear(..) tardó 31 ms
+2026-12-09T00:15:58.960-05:00  INFO 23197 --- [reparto-api] [nio-8080-exec-1] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 24
+2026-12-09T00:15:59.116-05:00  INFO 23197 --- [reparto-api] [nio-8080-exec-2] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Marta Díaz: recibimos tu pedido 25
+2026-12-09T00:15:59.116-05:00  INFO 23197 --- [reparto-api] [nio-8080-exec-2] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Pedro Ruiz: recibimos tu pedido 26
 ```
 
-Tres pedidos creados y solo una medición: la del pedido suelto, que llegó desde el controlador a través del proxy. Las dos llamadas a `crear` dentro de `crearLote` usan `this` y saltan el proxy.
+Tres pedidos creados y solo una medición: la del pedido suelto, que llegó desde el controlador a través del proxy. Las dos llamadas a `crear` dentro de `crearVarios` usan `this` y saltan el proxy.
 
 **Ejemplo 2 · El lote en otro bean**
 
-`crearLote` sale de `PedidoService` y pasa a `PedidoLoteService`, un bean nuevo. El controlador lo recibe por constructor.
-
-`src/main/java/co/reparto/api/pedido/PedidoService.java` <!-- v4 -->
-
-```java
-package co.reparto.api.pedido;
-
-import co.reparto.api.aop.Medido;
-import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.MeterRegistry;
-import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-@Service
-public class PedidoService {
-
-    private static final Logger log = LoggerFactory.getLogger(PedidoService.class);
-
-    private final PedidoRepository repositorio;
-    private final ApplicationEventPublisher eventos;
-    private final Counter pedidosCreados;
-
-    public PedidoService(PedidoRepository repositorio, ApplicationEventPublisher eventos,
-                         MeterRegistry registro) {
-        this.repositorio = repositorio;
-        this.eventos = eventos;
-        this.pedidosCreados = Counter.builder("reparto.pedidos.creados")
-                .description("Pedidos creados desde que arrancó la aplicación")
-                .register(registro);
-    }
-
-    @Medido
-    @Transactional
-    public Pedido crear(String cliente, String direccion) {
-        if (cliente.isBlank()) {
-            throw new IllegalArgumentException("El cliente es obligatorio");
-        }
-        Pedido pedido = repositorio.save(new Pedido(cliente, direccion));
-        pedidosCreados.increment();
-        log.atInfo()
-                .addKeyValue("pedidoId", pedido.getId())
-                .addKeyValue("cliente", cliente)
-                .log("Pedido creado");
-        eventos.publishEvent(new PedidoCreado(pedido.getId(), cliente));
-        return pedido;
-    }
-
-    @Transactional(readOnly = true)
-    public List<Pedido> listar() {
-        return repositorio.findAll();
-    }
-}
-```
+`crearVarios` sale de `PedidoService` (bórralo de ahí) y pasa a `PedidoLoteService`, un bean nuevo. El controlador lo recibe por constructor.
 
 `src/main/java/co/reparto/api/pedido/PedidoLoteService.java`
 
 ```java
 package co.reparto.api.pedido;
 
-import co.reparto.api.pedido.PedidoController.CrearPedidoRequest;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -1131,28 +1161,33 @@ public class PedidoLoteService {
     }
 
     @Transactional
-    public List<Pedido> crearLote(List<CrearPedidoRequest> solicitudes) {
-        return solicitudes.stream()
-                .map(s -> pedidos.crear(s.cliente(), s.direccion()))
+    public List<PedidoRespuesta> crearVarios(List<CrearPedidoRequest> lote) {
+        return lote.stream()
+                .map(pedidos::crear)
                 .toList();
     }
 }
 ```
 
-`src/main/java/co/reparto/api/pedido/PedidoController.java` <!-- v2 -->
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
 
 ```java
 package co.reparto.api.pedido;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
+import java.net.URI;
 import java.util.List;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -1167,46 +1202,197 @@ public class PedidoController {
         this.lotes = lotes;
     }
 
-    public record CrearPedidoRequest(@NotBlank String cliente, @NotBlank String direccion) {
+    @GetMapping
+    public List<PedidoRespuesta> listar(@RequestParam(required = false) EstadoPedido estado) {
+        if (estado == null) {
+            return servicio.listar();
+        }
+        return servicio.listarPorEstado(estado);
+    }
+
+    @GetMapping("/pagina")
+    public Page<PedidoRespuesta> pagina(Pageable pagina) {
+        return servicio.listarPagina(pagina);
+    }
+
+    @GetMapping("/total")
+    public TotalPorEstado total(@RequestParam EstadoPedido estado) {
+        return servicio.totalPorEstado(estado);
+    }
+
+    @GetMapping("/{id}")
+    public PedidoRespuesta buscar(@PathVariable long id) {
+        return servicio.buscar(id);
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    Pedido crear(@Valid @RequestBody CrearPedidoRequest request) {
-        return servicio.crear(request.cliente(), request.direccion());
+    public ResponseEntity<PedidoRespuesta> crear(@Valid @RequestBody CrearPedidoRequest datos) {
+        PedidoRespuesta pedido = servicio.crear(datos);
+        return ResponseEntity.created(URI.create("/pedidos/" + pedido.id())).body(pedido);
     }
 
     @PostMapping("/lote")
-    @ResponseStatus(HttpStatus.CREATED)
-    List<Pedido> crearLote(@RequestBody List<CrearPedidoRequest> solicitudes) {
-        return lotes.crearLote(solicitudes);
+    public List<PedidoRespuesta> crearVarios(@RequestBody List<CrearPedidoRequest> lote) {
+        return lotes.crearVarios(lote);
     }
 
-    @GetMapping
-    List<Pedido> listar() {
-        return servicio.listar();
+    @PutMapping("/{id}/conductor/{conductorId}")
+    public PedidoRespuesta asignar(@PathVariable long id, @PathVariable long conductorId) {
+        return servicio.asignar(id, conductorId);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable long id) {
+        servicio.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }
 ```
 
 ```salida
-$ curl -s -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35"},{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60"}]'
-[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","estado":"CREADO","id":14},{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","estado":"CREADO","id":15}]
+$ curl -s -u operador:operador123 -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000},{"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":30000}]'
+[{"id":27,"cliente":"Marta Díaz","direccion":"Calle 26 # 68-35","valor":22000,"estado":"CREADO","creadoEn":"2026-12-09T00:16:20","conductor":null},{"id":28,"cliente":"Pedro Ruiz","direccion":"Carrera 15 # 93-60","valor":30000,"estado":"CREADO","creadoEn":"2026-12-09T00:16:20","conductor":null}]
 ```
 
 ```salida
-$ ./gradlew bootRun
-2026-12-08T23:12:26.226-05:00  INFO 5094 --- [reparto-api] [nio-8080-exec-2] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.crear(..) tardó 35 ms
-2026-12-08T23:12:26.229-05:00  INFO 5094 --- [reparto-api] [nio-8080-exec-2] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.crear(..) tardó 2 ms
-2026-12-08T23:12:26.239-05:00  INFO 5094 --- [reparto-api] [nio-8080-exec-2] c.r.a.notificacion.NotificacionListener  : Notificar a Marta Díaz: su pedido 14 fue recibido
-2026-12-08T23:12:26.240-05:00  INFO 5094 --- [reparto-api] [nio-8080-exec-2] c.r.a.notificacion.NotificacionListener  : Notificar a Pedro Ruiz: su pedido 15 fue recibido
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:16:20.137-05:00  INFO 24190 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.crear(..) tardó 39 ms
+2026-12-09T00:16:20.141-05:00  INFO 24190 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.aop.MedirTiempoAspect     : PedidoService.crear(..) tardó 3 ms
+2026-12-09T00:16:20.150-05:00  INFO 24190 --- [reparto-api] [nio-8080-exec-1] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Marta Díaz: recibimos tu pedido 27
+2026-12-09T00:16:20.150-05:00  INFO 24190 --- [reparto-api] [nio-8080-exec-1] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Pedro Ruiz: recibimos tu pedido 28
 ```
 
-Ahora cada `crear` del lote pasa por el proxy: dos líneas `tardó`, una por pedido. El `@Transactional` de `crearLote` sigue envolviendo los dos pedidos en una sola transacción: `crear` se une a ella.
+Ahora cada `crear` del lote pasa por el proxy: dos líneas `tardó`, una por pedido. El `@Transactional` de `crearVarios` sigue envolviendo los dos pedidos en una sola transacción: `crear` se une a ella.
+
+**Ejemplo 3 · La prueba del controlador**
+
+`PedidoControllerTest` (capítulo 5) usa `@WebMvcTest`, que solo crea el controlador y los mocks que le declares. Ahora el controlador pide un `PedidoLoteService` que nadie crea:
+
+```salida
+$ ./gradlew test --tests PedidoControllerTest
+PedidoControllerTest > unPedidoQueNoExisteResponde404() FAILED
+            org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'co.reparto.api.pedido.PedidoLoteService' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+PedidoControllerTest > devuelveUnPedidoComoJson() FAILED
+PedidoControllerTest > sinCredencialesResponde401() FAILED
+PedidoControllerTest > unOperadorNoPuedeBorrarPedidos() FAILED
+PedidoControllerTest > rechazaUnPedidoSinCliente() FAILED
+PedidoControllerTest > unPedidoValidoLlegaAlServicio() FAILED
+> Task :test FAILED
+6 tests completed, 6 failed
+BUILD FAILED in 8s
+```
+
+Se arregla con un mock más en la prueba:
+
+`src/test/java/co/reparto/api/pedido/PedidoControllerTest.java`
+
+```java
+package co.reparto.api.pedido;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+
+import co.reparto.api.seguridad.SeguridadConfig;
+import java.time.LocalDateTime;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+
+@WebMvcTest(PedidoController.class)
+@Import(SeguridadConfig.class)
+@WithMockUser
+class PedidoControllerTest {
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @MockitoBean
+    private PedidoService servicio;
+
+    @MockitoBean
+    private PedidoLoteService lotes;
+
+    @Test
+    void devuelveUnPedidoComoJson() {
+        given(servicio.buscar(1)).willReturn(new PedidoRespuesta(1L, "Ana Gómez", "Calle 80 # 15-20", 18000,
+                EstadoPedido.CREADO, LocalDateTime.of(2026, 12, 8, 12, 30), null));
+
+        assertThat(mvc.get().uri("/pedidos/1"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.cliente").isEqualTo("Ana Gómez");
+    }
+
+    @Test
+    void rechazaUnPedidoSinCliente() {
+        assertThat(mvc.post().uri("/pedidos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"cliente": "", "direccion": "Calle 13 # 7-40", "valor": 15000}
+                        """))
+                .hasStatus(400)
+                .bodyJson()
+                .extractingPath("$.errores.cliente").isEqualTo("el cliente es obligatorio");
+    }
+
+    @Test
+    void unPedidoQueNoExisteResponde404() {
+        given(servicio.buscar(9)).willThrow(new PedidoNoEncontradoException(9));
+
+        assertThat(mvc.get().uri("/pedidos/9"))
+                .hasStatus(404)
+                .bodyJson()
+                .extractingPath("$.detail").isEqualTo("No existe el pedido 9");
+    }
+
+    @Test
+    void unPedidoValidoLlegaAlServicio() {
+        given(servicio.crear(any())).willReturn(new PedidoRespuesta(5L, "Marta Ruiz", "Calle 26 # 68-35", 32000,
+                EstadoPedido.CREADO, LocalDateTime.of(2026, 12, 8, 12, 30), null));
+
+        assertThat(mvc.post().uri("/pedidos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"cliente": "Marta Ruiz", "direccion": "Calle 26 # 68-35", "valor": 32000}
+                        """))
+                .hasStatus(201)
+                .headers().hasValue("Location", "/pedidos/5");
+
+        then(servicio).should().crear(new CrearPedidoRequest("Marta Ruiz", "Calle 26 # 68-35", 32000));
+        then(servicio).shouldHaveNoMoreInteractions();
+    }
+
+    @Test
+    @WithAnonymousUser
+    void sinCredencialesResponde401() {
+        assertThat(mvc.get().uri("/pedidos/1")).hasStatus(401);
+    }
+
+    @Test
+    @WithMockUser(roles = "OPERADOR")
+    void unOperadorNoPuedeBorrarPedidos() {
+        assertThat(mvc.delete().uri("/pedidos/1")).hasStatus(403);
+    }
+}
+```
+
+```salida
+$ ./gradlew test --tests PedidoControllerTest
+BUILD SUCCESSFUL in 8s
+```
 
 #### Comprueba que funciona
 
-1. Con el código del tema 6, crea un pedido suelto y luego el lote de Marta Díaz y Pedro Ruiz. Debes ver: una sola línea `PedidoService.crear(..) tardó` y tres líneas `Notificar`.
-2. Mueve `crearLote` a `PedidoLoteService`, cambia el controlador, reinicia y manda el mismo lote. Debes ver: dos líneas `PedidoService.crear(..) tardó`, una por pedido, y luego `Notificar a Marta Díaz` y `Notificar a Pedro Ruiz`.
+1. Con el código del tema 6, crea un pedido suelto y luego el lote de Marta Díaz y Pedro Ruiz. Debes ver: una sola línea `PedidoService.crear(..) tardó`, aunque salen tres `SMS desde 00000`.
+2. Mueve `crearVarios` a `PedidoLoteService`, cambia `PedidoController`, reinicia y manda el lote otra vez. Debes ver: dos líneas `PedidoService.crear(..) tardó` y los dos SMS.
+3. Ejecuta `./gradlew test --tests PedidoControllerTest`. Debes ver: `6 tests completed, 6 failed` con `No qualifying bean of type 'co.reparto.api.pedido.PedidoLoteService'`; agrega el mock del Ejemplo 3, repite y debes ver `BUILD SUCCESSFUL`.
 
-**Si no ves eso:** sigue saliendo una sola medición → el controlador todavía llama a `crearLote` de `PedidoService`; cámbialo para que use `PedidoLoteService`. La aplicación no arranca con un error de dependencia circular → `PedidoService` recibe `PedidoLoteService` en su constructor; quítalo: solo `PedidoLoteService` recibe a `PedidoService`.
+**Si no ves eso:** sigue saliendo una sola medición → `PedidoLoteService` no llama a `pedidos::crear` (el `PedidoService` que recibe por constructor) o el controlador sigue usando el `crearVarios` viejo. No compila → borraste `crearVarios` de `PedidoService` pero `PedidoController` aún lo llama.

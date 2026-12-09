@@ -5896,58 +5896,118 @@
     ],
     "9": [
       {
-        "title": "Consumir APIs externas con RestClient moderno y timeouts reales",
-        "fragment": "tema-1-consumir-apis-externas-con-restclient-moderno-y-timeouts-reales"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Acelerar lecturas con @Cacheable, @CacheEvict y TTL en Redis",
-        "fragment": "tema-2-acelerar-lecturas-con-cacheable-cacheevict-y-ttl-en-redis"
+        "title": "RestClient",
+        "fragment": "tema-2-restclient"
       },
       {
-        "title": "Reintentos seguros solo en operaciones idempotentes",
-        "fragment": "tema-3-reintentos-seguros-solo-en-operaciones-idempotentes"
+        "title": "Timeouts: connect-timeout y read-timeout",
+        "fragment": "tema-3-timeouts-connect-timeout-y-read-timeout"
+      },
+      {
+        "title": "Reintentos con @Retryable",
+        "fragment": "tema-4-reintentos-con-retryable"
+      },
+      {
+        "title": "@Cacheable y @CacheEvict",
+        "fragment": "tema-5-cacheable-y-cacheevict"
+      },
+      {
+        "title": "Caché con Redis en Docker",
+        "fragment": "tema-6-cache-con-redis-en-docker"
+      },
+      {
+        "title": "El error más común: el timeout por defecto",
+        "fragment": "tema-7-el-error-mas-comun-el-timeout-por-defecto"
       }
     ],
     "10": [
       {
-        "title": "Activar Virtual Threads en Spring Boot 3.2+ con una sola propiedad",
-        "fragment": "tema-1-activar-virtual-threads-en-spring-boot-3-2-con-una-sola-propiedad"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Tareas asíncronas con @Async y ejecutores acotados",
-        "fragment": "tema-2-tareas-asincronas-con-async-y-ejecutores-acotados"
+        "title": "@Async y @EnableAsync",
+        "fragment": "tema-2-async-y-enableasync"
       },
       {
-        "title": "Propagar contexto de trazabilidad (MDC) hacia hilos @Async con TaskDecorator",
-        "fragment": "tema-3-propagar-contexto-de-trazabilidad-mdc-hacia-hilos-async-con-taskdecorator"
+        "title": "Hilos virtuales (spring.threads.virtual.enabled)",
+        "fragment": "tema-3-hilos-virtuales-spring-threads-virtual-enabled"
+      },
+      {
+        "title": "CompletableFuture",
+        "fragment": "tema-4-completablefuture"
+      },
+      {
+        "title": "Propagar el MDC entre hilos",
+        "fragment": "tema-5-propagar-el-mdc-entre-hilos"
+      },
+      {
+        "title": "El error más común: @Async en el mismo bean",
+        "fragment": "tema-6-el-error-mas-comun-async-en-el-mismo-bean"
       }
     ],
     "11": [
       {
-        "title": "Declarar Exchanges, Colas y Bindings con Spring AMQP",
-        "fragment": "tema-1-declarar-exchanges-colas-y-bindings-con-spring-amqp"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Consumidores fiables con @RabbitListener, prefetch y Dead Letter Queue",
-        "fragment": "tema-2-consumidores-fiables-con-rabbitlistener-prefetch-y-dead-letter-queue"
+        "title": "Colas, exchanges y bindings",
+        "fragment": "tema-2-colas-exchanges-y-bindings"
       },
       {
-        "title": "Confirmaciones del publicador (Publisher Confirms) y garantías reales",
-        "fragment": "tema-3-confirmaciones-del-publicador-publisher-confirms-y-garantias-reales"
+        "title": "RabbitTemplate",
+        "fragment": "tema-3-rabbittemplate"
+      },
+      {
+        "title": "@RabbitListener",
+        "fragment": "tema-4-rabbitlistener"
+      },
+      {
+        "title": "Mensajes JSON",
+        "fragment": "tema-5-mensajes-json"
+      },
+      {
+        "title": "Cola de mensajes muertos (DLQ)",
+        "fragment": "tema-6-cola-de-mensajes-muertos-dlq"
+      },
+      {
+        "title": "El error más común: el mensaje que se reintenta sin fin",
+        "fragment": "tema-7-el-error-mas-comun-el-mensaje-que-se-reintenta-sin-fin"
       }
     ],
     "12": [
       {
-        "title": "Productor y consumidor Spring Kafka con clave de partición",
-        "fragment": "tema-1-productor-y-consumidor-spring-kafka-con-clave-de-particion"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Consumidor idempotente, reintentos no bloqueantes (@RetryableTopic) y DLT",
-        "fragment": "tema-2-consumidor-idempotente-reintentos-no-bloqueantes-retryabletopic-y-dlt"
+        "title": "Tópicos y particiones",
+        "fragment": "tema-2-topicos-y-particiones"
       },
       {
-        "title": "Transactional Outbox: eliminar la escritura dual entre PostgreSQL y Kafka",
-        "fragment": "tema-3-transactional-outbox-eliminar-la-escritura-dual-entre-postgresql-y-kafka"
+        "title": "KafkaTemplate",
+        "fragment": "tema-3-kafkatemplate"
+      },
+      {
+        "title": "@KafkaListener y grupos de consumidores",
+        "fragment": "tema-4-kafkalistener-y-grupos-de-consumidores"
+      },
+      {
+        "title": "Consumidor idempotente",
+        "fragment": "tema-5-consumidor-idempotente"
+      },
+      {
+        "title": "Patrón Transactional Outbox",
+        "fragment": "tema-6-patron-transactional-outbox"
+      },
+      {
+        "title": "El error más común: el error de deserialización",
+        "fragment": "tema-7-el-error-mas-comun-el-error-de-deserializacion"
       }
     ],
     "13": [

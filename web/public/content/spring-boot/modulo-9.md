@@ -1,312 +1,1373 @@
-# Módulo 9: Clientes HTTP (RestClient), timeouts, reintentos y caché Redis
+# Módulo 9: Clientes HTTP y caché
+
+**Objetivo:** llamar a otro servicio por HTTP con `RestClient`, ponerle límites de tiempo, reintentar cuando falla con `@Retryable` de Spring Framework 7, guardar las respuestas en caché con `@Cacheable` y `@CacheEvict`, mover esa caché a Redis en Docker y reconocer el error del timeout que nunca llega.
+
+
+**Para practicar:** el proyecto `reparto-api` del capítulo 8 y una carpeta nueva, `servicio-zonas`, al lado de `reparto-api`. Necesitas tres terminales: una para el servicio de zonas, otra para `./gradlew bootRun` y otra para los `curl`. Cuando un ejemplo dice `java ServicioZonas.java lento 5`, detén el servicio con Ctrl+C y vuelve a arrancarlo así.
 
 ## Aprende construyendo
 
-### Tema 1: Consumir APIs externas con RestClient moderno y timeouts reales · Intermedio · 45 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- configurar un bean `RestClient` reutilizable usando `RestClient.Builder` con `connectTimeout` y `readTimeout`
-- mapear respuestas JSON externas directamente a `record`s tipados
-- traducir códigos `4xx`/`5xx` remotos con `.onStatus(...)` en lugar de filtrar excepciones crudas
-
-**Problema real:** Una llamada externa a un servicio de tasas de cambio sin `readTimeout` se queda colgada 5 minutos cuando el proveedor sufre congestión, tumbando tu API entera.
-
-**Modelo mental:** `RestClient` es tu mensajero diplomático: lleva dirección base (`baseUrl`), límite estricto de espera (`readTimeout`) y protocolo claro para reaccionar si la otra puerta responde `404` o `503`.
-
-#### Cómo funciona
+La tarifa de `reparto-api` depende solo de los kilómetros. Pero la empresa cobra un recargo según la zona de la ciudad, y esa información la tiene **otro** sistema: el servicio de zonas. En este capítulo `reparto-api` aprende a preguntarle por HTTP, a no quedarse esperando para siempre, a reintentar y a recordar las respuestas en una caché.
 
 ```mermaid
 flowchart LR
-  Svc["TarifaService"] --> RC["RestClient (connect 2s, read 3s)"]
-  RC -->|"200 OK"| Dto["record TasaCambioDto"]
-  RC -->|"5xx / Timeout"| Err["Excepción controlada / fallback"]
+    curl["curl /tarifas"] --> tarifa["TarifaController"]
+    tarifa --> cliente["ZonaClient<br/>RestClient (nuevo)"]
+    cliente -->|"caché (nuevo)"| redis[("Redis<br/>(nuevo)")]
+    cliente -->|"HTTP :9090"| zonas["servicio de zonas<br/>(nuevo)"]
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class cliente,redis,zonas nuevo
 ```
 
-1. **Configurar `ClientHttpRequestFactory` con timeouts:** `SimpleClientHttpRequestFactory` o `JdkClientHttpRequestFactory` fija `connectTimeout` y `readTimeout`.
-2. **Reutilizar `RestClient` como `@Bean`:** Comparte configuración base, observabilidad Micrometer y pool de conexiones.
-3. **Tratar errores HTTP con `.onStatus`:** Convierte un `404` o `503` remoto en una excepción de dominio clara.
+#### Ejemplos
 
-#### Conceptos clave
-- **`RestClient`:** Cliente HTTP síncrono y fluido introducido en Spring Boot 3.2 como sucesor moderno de `RestTemplate`.
-- **`readTimeout`:** Tiempo máximo de espera tras conectar hasta recibir los datos de respuesta del servidor remoto.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/integracion
+```animacion
+sb09-donde-estamos
 ```
 
-**Paso 2 — Escribe `src/main/java/com/aurora/api/integracion/TarifaHttpClient.java`** dentro de `~/labs/spring-boot/aurora-api`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El punto de partida**
+
+Con el código del capítulo 8, la tarifa de 5 km:
+
+```salida
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5"
+{"km":5,"valor":9000,"minutosMaximos":60}
+```
+
+5000 + 5 × 800 = 9000, igual en Chapinero que en Kennedy. Al final del tema 2, la zona cambiará el valor.
+
+**Ejemplo 2 · El servicio de zonas**
+
+Para practicar sin internet, el «otro sistema» es un programa de Java de un solo archivo que usa el servidor HTTP que trae el JDK. Créalo en la carpeta `servicio-zonas`, al lado de `reparto-api`. No hace falta entenderlo por dentro: responde `GET /zonas/{barrio}` en el puerto 9090.
+
+`servicio-zonas/ServicioZonas.java`
 
 ```java
-package com.aurora.api.integracion;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
-import java.net.http.HttpClient;
+/**
+ * Servicio de zonas de mentira para practicar con RestClient (puerto 9090).
+ *   java ServicioZonas.java            responde enseguida
+ *   java ServicioZonas.java lento 5    tarda 5 segundos en cada respuesta
+ *   java ServicioZonas.java falla 2    las 2 primeras peticiones responden 503
+ */
+void main(String[] args) throws Exception {
+    String modo = args.length > 0 ? args[0] : "normal";
+    int valor = args.length > 1 ? Integer.parseInt(args[1]) : 0;
+    Map<String, String> zonas = Map.of(
+            "Chapinero", "{\"barrio\":\"Chapinero\",\"zona\":\"NORTE\",\"recargo\":2000}",
+            "Kennedy", "{\"barrio\":\"Kennedy\",\"zona\":\"SUR\",\"recargo\":3000}",
+            "Teusaquillo", "{\"barrio\":\"Teusaquillo\",\"zona\":\"CENTRO\",\"recargo\":1000}");
+    AtomicInteger peticiones = new AtomicInteger();
+
+    HttpServer servidor = HttpServer.create(new InetSocketAddress(9090), 0);
+    servidor.createContext("/zonas", intercambio -> {
+        int n = peticiones.incrementAndGet();
+        String barrio = URLDecoder.decode(intercambio.getRequestURI().getPath().substring("/zonas/".length()),
+                StandardCharsets.UTF_8);
+        if (modo.equals("lento")) {
+            try {
+                Thread.sleep(valor * 1000L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        int estado;
+        String cuerpo;
+        if (modo.equals("falla") && n <= valor) {
+            estado = 503;
+            cuerpo = "{\"error\":\"servicio ocupado\"}";
+        } else if (zonas.containsKey(barrio)) {
+            estado = 200;
+            cuerpo = zonas.get(barrio);
+        } else {
+            estado = 404;
+            cuerpo = "{\"error\":\"barrio desconocido\"}";
+        }
+        System.out.println("Petición " + n + ": GET /zonas/" + barrio + " -> " + estado);
+        byte[] bytes = cuerpo.getBytes(StandardCharsets.UTF_8);
+        intercambio.getResponseHeaders().add("Content-Type", "application/json");
+        intercambio.sendResponseHeaders(estado, bytes.length);
+        intercambio.getResponseBody().write(bytes);
+        intercambio.close();
+    });
+    servidor.setExecutor(Executors.newVirtualThreadPerTaskExecutor()); // atiende varias peticiones a la vez
+    servidor.start();
+    System.out.println("Servicio de zonas escuchando en el puerto 9090 (modo " + modo + ")");
+}
+```
+
+```salida
+$ java ServicioZonas.java
+Servicio de zonas escuchando en el puerto 9090 (modo normal)
+Petición 1: GET /zonas/Chapinero -> 200
+```
+
+```salida
+$ curl -s localhost:9090/zonas/Chapinero
+{"barrio":"Chapinero","zona":"NORTE","recargo":2000}
+```
+
+En una terminal, `java ServicioZonas.java` lo arranca (desde la carpeta `servicio-zonas`); en otra, `curl` le pregunta. Responde JSON y escribe en su terminal cada petición que recibe: eso te dirá, en los temas siguientes, cuántas veces lo llamó `reparto-api`.
+
+#### Comprueba que funciona
+
+1. Arranca el proyecto del capítulo 8 con `./gradlew bootRun --args='--spring.profiles.active=dev'` y espera la línea de arranque. Debes ver: `Started RepartoApiApplication`.
+2. En otra terminal, pide `curl -s -u operador:operador123 "localhost:8080/tarifas?km=5"`. Debes ver: `{"km":5,"valor":9000,"minutosMaximos":60}`.
+3. En una tercera terminal, desde la carpeta `servicio-zonas`, ejecuta `java ServicioZonas.java` y luego `curl -s localhost:9090/zonas/Chapinero`. Debes ver: `Servicio de zonas escuchando en el puerto 9090 (modo normal)` y `{"barrio":"Chapinero","zona":"NORTE","recargo":2000}`.
+
+**Si no ves eso:** si `java ServicioZonas.java` dice `Address already in use`, otro programa usa el puerto 9090 → ciérralo o detén el servicio anterior con Ctrl+C. Si la tarifa responde `401`, te faltó `-u operador:operador123`.
+
+### Tema 2: RestClient · Básico · 20 min
+
+#### Explicación
+
+**Qué es:** para pedir un dato a otra empresa, llamas por teléfono, dices qué necesitas y anotas la respuesta. **`RestClient`** es el teléfono de Spring para HTTP: armas la petición (`get()`, `uri(...)`), la envías (`retrieve()`) y conviertes el JSON de la respuesta en un objeto de Java (`body(Zona.class)`).
+
+**Para qué sirve:** `reparto-api` necesita el recargo de cada barrio, y ese dato vive en el servicio de zonas. Sin un cliente HTTP tendrías que copiar la tabla de zonas y mantenerla a mano en dos lugares.
+
+**Cómo se hace:** agregas `spring-boot-starter-restclient`, pones la URL del servicio en `RepartoProperties`, creas `ZonaClient` con el `RestClient.Builder` que Spring te inyecta, y `TarifaController` suma el recargo de la zona.
+
+#### Ejemplos
+
+```animacion
+sb09-restclient
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · La tarifa con el recargo de la zona**
+
+Cambian `build.gradle.kts` (una dependencia), `RepartoProperties.java` (el campo `zonasUrl`), `application.yml` (`zonas-url`) y `TarifaController.java`. `Zona` y `ZonaClient` son nuevos.
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-aspectj")
+	implementation("org.springframework.boot:spring-boot-starter-restclient")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+	testImplementation("org.testcontainers:testcontainers-postgresql")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+springBoot {
+	buildInfo()
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
+}
+```
+
+`src/main/java/co/reparto/api/config/RepartoProperties.java`
+
+```java
+package co.reparto.api.config;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import java.net.URI;
 import java.time.Duration;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.validation.annotation.Validated;
+
+@Validated
+@ConfigurationProperties(prefix = "reparto")
+public record RepartoProperties(@Min(1000) long tarifaBase, @Min(1) long valorKm,
+                                @DefaultValue("45m") Duration tiempoMaximo,
+                                @NotNull URI zonasUrl) {
+}
+```
+
+`src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+  revision-cada: 5s
+  zonas-url: http://localhost:9090
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
+
+info:
+  app:
+    nombre: Reparto API
+    descripcion: Pedidos de la empresa de domicilios
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers
+  info:
+    env:
+      enabled: true
+```
+
+`src/main/java/co/reparto/api/zona/Zona.java`
+
+```java
+package co.reparto.api.zona;
+
+/** Lo que responde el servicio de zonas: GET /zonas/{barrio}. */
+public record Zona(String barrio, String zona, long recargo) {
+}
+```
+
+`src/main/java/co/reparto/api/zona/ZonaClient.java`
+
+```java
+package co.reparto.api.zona;
+
+import co.reparto.api.config.RepartoProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 @Component
-public class TarifaHttpClient {
-    public record TasaDto(String moneda, double factor) {}
-    private final RestClient client;
+public class ZonaClient {
 
-    public TarifaHttpClient(RestClient.Builder builder) {
-        HttpClient jdkClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(jdkClient);
-        factory.setReadTimeout(Duration.ofSeconds(3));
-        this.client = builder.baseUrl("https://api.ejemplo.local").requestFactory(factory).build();
+    private final RestClient http;
+
+    public ZonaClient(RestClient.Builder builder, RepartoProperties propiedades) {
+        this.http = builder.baseUrl(propiedades.zonasUrl()).build();
     }
 
-    public TasaDto consultarTasa(String moneda) {
-        return client.get()
-            .uri("/tasas/{moneda}", moneda)
-            .retrieve()
-            .onStatus(HttpStatusCode::is5xxServerError, (req, res) -> {
-                throw new IllegalStateException("Proveedor de tasas temporalmente no disponible");
-            })
-            .body(TasaDto.class);
+    public Zona consultar(String barrio) {
+        return http.get()
+                .uri("/zonas/{barrio}", barrio)
+                .retrieve()
+                .body(Zona.class);
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew compileJava
-```
-
-Inyectar `RestClient.Builder` en lugar de llamar a `RestClient.create()` conserva automáticamente la instrumentación de métricas y trazas de Spring Boot.
-
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
-```
-
-> **Trampa común:** Llamar a `RestClient.create()` sin `RestClient.Builder`: pierdes la propagación automática de trazas, métricas y codecs de Jackson configurados por Spring Boot.
-
-**Si algo falla:**
-- **Pruebas unitarias intentando salir a internet:** Usa `@RestClientTest(TarifaHttpClient.class)` con `MockRestServiceServer` para simular respuestas HTTP sin red real.
-
-#### Ejercicio verificable 1
-¿Por qué conviene inyectar `RestClient.Builder` en lugar de instanciar `RestClient.create()` directamente?
-
-**Respuesta esperada:** Para heredar automáticamente los codecs Jackson, métricas Micrometer y propagación de trazas configurados por Spring Boot
-
-</details>
-
-### Tema 2: Acelerar lecturas con @Cacheable, @CacheEvict y TTL en Redis · Intermedio · 50 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- activar caché declarativa con `@EnableCaching`, `@Cacheable` y `@CacheEvict`
-- configurar TTL explícito en Redis para evitar datos obsoletos infinitos y fugas de memoria
-- elegir claves de caché limpias y serialización JSON legible en lugar de serialización Java binaria
-
-**Problema real:** Un equipo cachea productos sin TTL y olvida `@CacheEvict` al actualizar el precio; durante horas los clientes siguen viendo precios viejos.
-
-**Modelo mental:** La caché **Cache-Aside** con `@Cacheable` es una libreta rápida en el mostrador: primero miras la libreta (Redis, <1 ms); si no está o expiró su TTL, vas al archivo central (PostgreSQL) y anotas la respuesta.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Req["consultarPrecio('CAF-001')"] --> C{"¿En Redis (@Cacheable)?"}
-  C -->|"Hit"| Fast["Retorna en <1 ms"]
-  C -->|"Miss"| DB["Consulta PostgreSQL -> guarda en Redis con TTL 5m"]
-```
-
-1. **Usar `@Cacheable(value = "precios", key = "#sku")`:** Guarda el resultado bajo la clave `precios::CAF-001`.
-2. **Invalidar al escribir con `@CacheEvict`:** Al cambiar el precio de un SKU, borras exactamente esa clave (`key = "#sku"`).
-3. **Fijar TTL obligatorio en `application.yml`:** `spring.cache.redis.time-to-live: 5m` actúa como red de seguridad contra datos obsoletos.
-
-#### Conceptos clave
-- **TTL (Time-To-Live):** Tiempo máximo tras el cual Redis expira y elimina automáticamente una clave en caché.
-- **Cache-Aside:** Patrón donde la aplicación consulta primero la caché y, en caso de fallo (*miss*), carga de la base de datos y rellena la caché.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/catalogo
-```
-
-**Paso 2 — Escribe `src/main/java/com/aurora/api/catalogo/PrecioCacheadoService.java`** dentro de `~/labs/spring-boot/aurora-api`:
+`src/main/java/co/reparto/api/tarifa/TarifaController.java`
 
 ```java
-package com.aurora.api.catalogo;
+package co.reparto.api.tarifa;
 
-import org.springframework.cache.annotation.CacheEvict;
+import co.reparto.api.aop.Medido;
+import co.reparto.api.config.RepartoProperties;
+import co.reparto.api.zona.Zona;
+import co.reparto.api.zona.ZonaClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class TarifaController {
+
+    private final RepartoProperties propiedades;
+    private final ZonaClient zonas;
+
+    public TarifaController(RepartoProperties propiedades, ZonaClient zonas) {
+        this.propiedades = propiedades;
+        this.zonas = zonas;
+    }
+
+    public record Tarifa(int km, String zona, long valor, long minutosMaximos) {
+    }
+
+    @Medido
+    @GetMapping("/tarifas")
+    Tarifa calcular(@RequestParam int km, @RequestParam String barrio) {
+        Zona zona = zonas.consultar(barrio);
+        long valor = propiedades.tarifaBase() + km * propiedades.valorKm() + zona.recargo();
+        return new Tarifa(km, zona.zona(), valor, propiedades.tiempoMaximo().toMinutes());
+    }
+}
+```
+
+```salida
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Kennedy"
+{"km":5,"zona":"SUR","valor":12000,"minutosMaximos":60}
+```
+
+```salida
+$ java ServicioZonas.java
+Servicio de zonas escuchando en el puerto 9090 (modo normal)
+Petición 1: GET /zonas/Chapinero -> 200
+Petición 2: GET /zonas/Kennedy -> 200
+```
+
+Chapinero (zona NORTE) suma 2000: 11000. Kennedy (SUR) suma 3000: 12000. La terminal del servicio de zonas muestra las dos peticiones que le hizo `reparto-api`.
+
+**Ejemplo 2 · Un barrio que el servicio no conoce**
+
+Sin cambiar código, pide la tarifa para Usme:
+
+```salida
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Usme"
+{"timestamp":"2026-12-09T05:17:43.646Z","status":500,"error":"Internal Server Error","path":"/tarifas"}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:17:43.624-05:00 ERROR 27711 --- [reparto-api] [nio-8080-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.web.client.HttpClientErrorException$NotFound: 404 Not Found: "{"error":"barrio desconocido"}"] with root cause
+org.springframework.web.client.HttpClientErrorException$NotFound: 404 Not Found: "{"error":"barrio desconocido"}"
+	at org.springframework.web.client.HttpClientErrorException.create(HttpClientErrorException.java:115) ~[spring-web-7.1.0.jar:7.1.0]
+```
+
+El servicio de zonas respondió `404`; `RestClient` lo convierte en la excepción `HttpClientErrorException$NotFound`, y como nadie la atrapa, tu API responde `500`. Con lo del capítulo 2 (`@RestControllerAdvice`) podrías traducirla a un `404` propio.
+
+#### Comprueba que funciona
+
+1. Con el servicio de zonas encendido, guarda los archivos del ejemplo 1 y reinicia `reparto-api`. Pide `curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"`. Debes ver: `"zona":"NORTE","valor":11000`.
+2. Pide la de Kennedy. Debes ver: `"zona":"SUR","valor":12000`, y en la terminal del servicio de zonas una línea `GET /zonas/Kennedy -> 200`.
+3. Pide la de Usme. Debes ver: `"status":500` en la respuesta y `HttpClientErrorException$NotFound: 404 Not Found` en la terminal de `bootRun`.
+
+**Si no ves eso:** si `reparto-api` no arranca y dice `Binding to target co.reparto.api.config.RepartoProperties failed` con `zonasUrl`, falta `zonas-url: http://localhost:9090` dentro de `reparto:` en `application.yml`. Si la tarifa da `500` con Chapinero, el servicio de zonas está apagado.
+
+### Tema 3: Timeouts: connect-timeout y read-timeout · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** si llamas y nadie contesta en diez timbres, cuelgas; si contestan pero te dejan en espera media hora, también cuelgas. Un cliente HTTP tiene dos límites así: el **connect-timeout** (cuánto esperar para conectarse) y el **read-timeout** (cuánto esperar la respuesta una vez conectado).
+
+**Para qué sirve:** si el servicio de zonas se pone lento, cada petición a `/tarifas` se queda esperando con él, y los clientes de Reparto ven la aplicación «pegada». Con un límite, `reparto-api` se rinde a tiempo y responde algo.
+
+**Cómo se hace:** pruebas con el servicio apagado (falla enseguida) y con `java ServicioZonas.java lento 5`; luego pones `spring.http.clients.connect-timeout` y `spring.http.clients.read-timeout` en `application.yml`. Spring Boot los aplica al `RestClient.Builder` que inyectas.
+
+#### Ejemplos
+
+```animacion
+sb09-timeouts
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El servicio está apagado**
+
+Detén el servicio de zonas (Ctrl+C) y pide la tarifa. `time` mide cuánto tardó la respuesta.
+
+```salida
+$ time curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"timestamp":"2026-12-09T05:18:03.313Z","status":500,"error":"Internal Server Error","path":"/tarifas"}
+real	0m0.392s
+user	0m0.003s
+sys	0m0.004s
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:18:03.301-05:00 ERROR 29084 --- [reparto-api] [nio-8080-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:9090/zonas/Chapinero": null] with root cause
+java.nio.channels.ClosedChannelException
+```
+
+Sin nadie escuchando en el puerto 9090, `RestClient` no logra conectarse y lanza `ResourceAccessException` («I/O error on GET request»). Fíjate en `real`: falló en menos de un segundo.
+
+**Ejemplo 2 · El servicio está lento**
+
+Arranca el servicio con una demora de 5 segundos y repite:
+
+```salida
+$ java ServicioZonas.java lento 5
+Servicio de zonas escuchando en el puerto 9090 (modo lento)
+Petición 1: GET /zonas/Chapinero -> 200
+```
+
+```salida
+$ time curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
+real	0m5.476s
+user	0m0.005s
+sys	0m0.002s
+```
+
+La respuesta es correcta, pero tardó 5 segundos: lo mismo que el servicio. Si tardara un minuto, tu cliente esperaría un minuto.
+
+**Ejemplo 3 · Ponerle límites**
+
+Solo cambia `application.yml`: el bloque `spring.http.clients`.
+
+`src/main/resources/application.yml` <!-- v2 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 2s
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+  revision-cada: 5s
+  zonas-url: http://localhost:9090
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
+
+info:
+  app:
+    nombre: Reparto API
+    descripcion: Pedidos de la empresa de domicilios
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers
+  info:
+    env:
+      enabled: true
+```
+
+```salida
+$ time curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"timestamp":"2026-12-09T05:18:45.838Z","status":500,"error":"Internal Server Error","path":"/tarifas"}
+real	0m2.382s
+user	0m0.009s
+sys	0m0.000s
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:18:45.814-05:00 ERROR 31118 --- [reparto-api] [nio-8080-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:9090/zonas/Chapinero": Request cancelled] with root cause
+java.net.http.HttpTimeoutException: Request cancelled
+```
+
+A los 2 segundos `reparto-api` deja de esperar: `ResourceAccessException` con la causa `HttpTimeoutException: Request cancelled`. Responder `500` rápido es mejor que dejar al cliente colgado.
+
+#### Comprueba que funciona
+
+1. Detén el servicio de zonas y pide `time curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"`. Debes ver: `"status":500` y un `real` de menos de un segundo.
+2. Arranca `java ServicioZonas.java lento 5` y repite. Debes ver: `"valor":11000` con un `real` de unos 5 segundos.
+3. Agrega el bloque `spring.http.clients` del ejemplo 3, reinicia `reparto-api` y repite. Debes ver: `"status":500` con un `real` de unos 2 segundos, y `HttpTimeoutException: Request cancelled` en el log.
+
+**Si no ves eso:** si el paso 3 sigue tardando 5 segundos, el bloque `http` quedó fuera de `spring:` (revisa la sangría: dos espacios antes de `http`) o no reiniciaste `reparto-api`.
+
+### Tema 4: Reintentos con @Retryable · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** si la línea está ocupada, vuelves a marcar en un momento. **`@Retryable`** hace eso con un método: si lanza ciertas excepciones, Spring lo vuelve a llamar, con una pausa entre intentos. Es nuevo en **Spring Framework 7** (paquete `org.springframework.resilience.annotation`) y se enciende con `@EnableResilientMethods`.
+
+**Para qué sirve:** el servicio de zonas a veces responde `503 Service Unavailable` por un instante. Sin reintentos, esa falla pasajera llega como `500` al cliente de Reparto. Con dos o tres reintentos, casi siempre la segunda llamada funciona.
+
+**Cómo se hace:** pones `@EnableResilientMethods` en la clase principal y `@Retryable(includes = HttpServerErrorException.class, maxRetries = 3, delay = 500)` en `ZonaClient.consultar`. Así solo se reintentan los errores 5xx; un `404` no.
+
+#### Ejemplos
+
+```animacion
+sb09-retryable
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Dos fallas seguidas sin reintentos**
+
+Arranca el servicio en modo `falla 2`: sus dos primeras respuestas son `503`. Pide la tarifa tres veces.
+
+```salida
+$ java ServicioZonas.java falla 2
+Servicio de zonas escuchando en el puerto 9090 (modo falla)
+Petición 1: GET /zonas/Chapinero -> 503
+Petición 2: GET /zonas/Chapinero -> 503
+Petición 3: GET /zonas/Chapinero -> 200
+```
+
+```salida
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"timestamp":"2026-12-09T05:19:04.270Z","status":500,"error":"Internal Server Error","path":"/tarifas"}
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"timestamp":"2026-12-09T05:19:04.409Z","status":500,"error":"Internal Server Error","path":"/tarifas"}
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
+```
+
+Los dos primeros clientes de Reparto recibieron `500`; solo el tercero tuvo suerte.
+
+**Ejemplo 2 · Con @Retryable**
+
+Cambian la clase principal (`@EnableResilientMethods`) y `ZonaClient.java` (la anotación y un log para ver cada intento).
+
+`src/main/java/co/reparto/api/RepartoApiApplication.java`
+
+```java
+package co.reparto.api;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+import org.springframework.resilience.annotation.EnableResilientMethods;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+@SpringBootApplication
+@ConfigurationPropertiesScan
+@EnableScheduling
+@EnableResilientMethods
+public class RepartoApiApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(RepartoApiApplication.class, args);
+	}
+
+}
+```
+
+`src/main/java/co/reparto/api/zona/ZonaClient.java` <!-- v2 -->
+
+```java
+package co.reparto.api.zona;
+
+import co.reparto.api.config.RepartoProperties;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.resilience.annotation.Retryable;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestClient;
+
+@Component
+public class ZonaClient {
+
+    private static final Logger log = LoggerFactory.getLogger(ZonaClient.class);
+
+    private final RestClient http;
+
+    public ZonaClient(RestClient.Builder builder, RepartoProperties propiedades) {
+        this.http = builder.baseUrl(propiedades.zonasUrl()).build();
+    }
+
+    @Retryable(includes = HttpServerErrorException.class, maxRetries = 3, delay = 500)
+    public Zona consultar(String barrio) {
+        log.info("Consultando la zona de {}", barrio);
+        return http.get()
+                .uri("/zonas/{barrio}", barrio)
+                .retrieve()
+                .body(Zona.class);
+    }
+}
+```
+
+```salida
+$ java ServicioZonas.java falla 2
+Servicio de zonas escuchando en el puerto 9090 (modo falla)
+Petición 1: GET /zonas/Chapinero -> 503
+Petición 2: GET /zonas/Chapinero -> 503
+Petición 3: GET /zonas/Chapinero -> 200
+```
+
+```salida
+$ time curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
+real	0m1.506s
+user	0m0.009s
+sys	0m0.000s
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:19:22.842-05:00  INFO 746 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.zona.ZonaClient           : Consultando la zona de Chapinero
+2026-12-09T00:19:23.528-05:00  INFO 746 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.zona.ZonaClient           : Consultando la zona de Chapinero
+2026-12-09T00:19:24.036-05:00  INFO 746 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.zona.ZonaClient           : Consultando la zona de Chapinero
+```
+
+Una sola petición del cliente; por dentro, tres intentos separados por medio segundo (mira la hora de cada log). El cliente ni se enteró de las fallas.
+
+**Ejemplo 3 · Cuando no se recupera, y cuando no se reintenta**
+
+Con el servicio en modo `falla 4`, los reintentos se acaban. Y Usme, que da `404`, no se reintenta.
+
+```salida
+$ time curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"timestamp":"2026-12-09T05:19:44.033Z","status":500,"error":"Internal Server Error","path":"/tarifas"}
+real	0m2.081s
+user	0m0.005s
+sys	0m0.006s
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Usme"
+{"timestamp":"2026-12-09T05:19:44.289Z","status":500,"error":"Internal Server Error","path":"/tarifas"}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-09T00:19:42.352-05:00  INFO 1812 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.zona.ZonaClient           : Consultando la zona de Chapinero
+2026-12-09T00:19:42.966-05:00  INFO 1812 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.zona.ZonaClient           : Consultando la zona de Chapinero
+2026-12-09T00:19:43.473-05:00  INFO 1812 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.zona.ZonaClient           : Consultando la zona de Chapinero
+2026-12-09T00:19:43.983-05:00  INFO 1812 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.zona.ZonaClient           : Consultando la zona de Chapinero
+2026-12-09T00:19:44.249-05:00  INFO 1812 --- [reparto-api] [nio-8080-exec-2] co.reparto.api.zona.ZonaClient           : Consultando la zona de Usme
+```
+
+```salida
+$ java ServicioZonas.java falla 4
+Servicio de zonas escuchando en el puerto 9090 (modo falla)
+Petición 1: GET /zonas/Chapinero -> 503
+Petición 2: GET /zonas/Chapinero -> 503
+Petición 3: GET /zonas/Chapinero -> 503
+Petición 4: GET /zonas/Chapinero -> 503
+Petición 5: GET /zonas/Usme -> 404
+```
+
+Para Chapinero: el intento original y 3 reintentos (`maxRetries = 3`), y luego `500`. Para Usme, un solo intento: `HttpClientErrorException` no está en `includes`, porque reintentar un barrio que no existe no sirve de nada.
+
+#### Comprueba que funciona
+
+1. Arranca `java ServicioZonas.java falla 2` y, sin `@Retryable`, pide la tarifa tres veces. Debes ver: dos respuestas `"status":500` y la tercera con `"valor":11000`.
+2. Con el código del ejemplo 2, reinicia los dos programas (el servicio otra vez en `falla 2`) y pide la tarifa una vez. Debes ver: `"valor":11000` y tres líneas `Consultando la zona de Chapinero` separadas por medio segundo.
+3. Arranca el servicio en `falla 4` y pide Chapinero y luego Usme. Debes ver: cuatro `Consultando la zona de Chapinero` y una sola `Consultando la zona de Usme`.
+
+**Si no ves eso:** si solo aparece un intento, falta `@EnableResilientMethods` en `RepartoApiApplication` o el `import` de `Retryable` es de otro paquete: debe ser `org.springframework.resilience.annotation.Retryable`.
+
+### Tema 5: @Cacheable y @CacheEvict · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** si cada día preguntas el mismo número de teléfono, terminas anotándolo en una libreta. Una **caché** es esa libreta: guarda el resultado de un método según sus parámetros. **`@Cacheable("zonas")`** busca primero en la caché y solo llama al método si no lo encuentra; **`@CacheEvict`** borra lo guardado.
+
+**Para qué sirve:** la zona de Chapinero no cambia cada minuto. Preguntarla en cada tarifa gasta tiempo y carga al servicio de zonas. Con caché, la primera tarifa la consulta y las siguientes la leen de memoria.
+
+**Cómo se hace:** agregas `spring-boot-starter-cache`, pones `@EnableCaching` (primero en la clase principal; luego, en su propia clase `CacheConfig`) y `@Cacheable("zonas")` en `ZonaClient.consultar`. Para vaciarla, un endpoint con `@CacheEvict(cacheNames = "zonas", allEntries = true)`.
+
+#### Ejemplos
+
+```animacion
+sb09-cacheable
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · La segunda vez no llama al servicio**
+
+Cambian `build.gradle.kts`, la clase principal y una línea de `ZonaClient.java`. El servicio de zonas vuelve al modo normal (`java ServicioZonas.java`).
+
+`build.gradle.kts` <!-- v2 -->
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-aspectj")
+	implementation("org.springframework.boot:spring-boot-starter-cache")
+	implementation("org.springframework.boot:spring-boot-starter-restclient")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+	testImplementation("org.testcontainers:testcontainers-postgresql")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+springBoot {
+	buildInfo()
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
+}
+```
+
+`src/main/java/co/reparto/api/RepartoApiApplication.java` <!-- v2 -->
+
+```java
+package co.reparto.api;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.resilience.annotation.EnableResilientMethods;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+@SpringBootApplication
+@ConfigurationPropertiesScan
+@EnableScheduling
+@EnableResilientMethods
+@EnableCaching
+public class RepartoApiApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(RepartoApiApplication.class, args);
+	}
+
+}
+```
+
+`src/main/java/co/reparto/api/zona/ZonaClient.java` <!-- v3 -->
+
+```java
+package co.reparto.api.zona;
+
+import co.reparto.api.config.RepartoProperties;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.stereotype.Service;
+import org.springframework.resilience.annotation.Retryable;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestClient;
 
-@Service
-public class PrecioCacheadoService {
-    private final ProductoJdbcRepository repo;
-    public PrecioCacheadoService(ProductoJdbcRepository repo) { this.repo = repo; }
+@Component
+public class ZonaClient {
 
-    @Cacheable(value = "productos", key = "#sku")
-    public ProductoJdbcRepository.Producto obtener(String sku) {
-        return repo.buscarPorSku(sku)
-            .orElseThrow(() -> new IllegalArgumentException("SKU no encontrado: " + sku));
+    private static final Logger log = LoggerFactory.getLogger(ZonaClient.class);
+
+    private final RestClient http;
+
+    public ZonaClient(RestClient.Builder builder, RepartoProperties propiedades) {
+        this.http = builder.baseUrl(propiedades.zonasUrl()).build();
     }
 
-    @CacheEvict(value = "productos", key = "#sku")
-    public void invalidar(String sku) {
-        // Spring elimina la entrada productos::<sku> al completarse este método
+    @Cacheable("zonas")
+    @Retryable(includes = HttpServerErrorException.class, maxRetries = 3, delay = 500)
+    public Zona consultar(String barrio) {
+        log.info("Consultando la zona de {}", barrio);
+        return http.get()
+                .uri("/zonas/{barrio}", barrio)
+                .retrieve()
+                .body(Zona.class);
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew compileJava
+```salida
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=8&barrio=Chapinero"
+{"km":8,"zona":"NORTE","valor":13400,"minutosMaximos":60}
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Kennedy"
+{"km":5,"zona":"SUR","valor":12000,"minutosMaximos":60}
 ```
 
-La primera llamada `obtener("CAF-001")` consulta SQL y guarda en caché; las siguientes responden al instante hasta que se invoque `invalidar("CAF-001")` o expire el TTL.
-
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+```salida
+$ java ServicioZonas.java
+Servicio de zonas escuchando en el puerto 9090 (modo normal)
+Petición 1: GET /zonas/Chapinero -> 200
+Petición 2: GET /zonas/Kennedy -> 200
 ```
 
-> **Trampa común:** Cachear `null` o datos sensibles específicos de un usuario usando una clave sin `userId`: podrías entregar datos privados de un cliente a otro.
+Cuatro tarifas, dos peticiones al servicio: una para Chapinero y otra para Kennedy. La clave de la caché es el parámetro `barrio`: con 8 km o 5 km, Chapinero es la misma entrada.
 
-**Si algo falla:**
-- **`@Cacheable` nunca cachea nada:** Revisa que tienes `@EnableCaching` en una `@Configuration` y que no llamas al método vía `this.`.
+**Ejemplo 2 · Las pruebas del capítulo 5 y @EnableCaching**
 
-#### Ejercicio verificable 2
-¿Qué anotación de Spring Cache elimina una entrada específica de la caché cuando se actualiza o borra el registro en base de datos?
+Antes de seguir, corre las pruebas con el código del ejemplo 1:
 
-**Respuesta esperada:** @CacheEvict
-
-</details>
-
-### Tema 3: Reintentos seguros solo en operaciones idempotentes · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- distinguir operaciones seguras para reintentar (`GET`, `PUT`, `POST` con `Idempotency-Key`) de las peligrosas (un cobro sin clave idempotente)
-- aplicar espera exponencial con jitter (*exponential backoff*) para no saturar un proveedor que se está recuperando
-- limitar reintentos únicamente a fallos transitorios (`503`, timeouts) y nunca a `400`/`404`
-
-**Problema real:** Un `POST /cobrar` sufre timeout justo después de aprobarse en el banco; el cliente reintenta 3 veces sin `Idempotency-Key` y cobra 4 veces al cliente.
-
-**Modelo mental:** Reintentar un `GET /tasas` es volver a preguntar la hora (inofensivo); reintentar un `POST /cobrar` sin un ticket único de idempotencia es pasar la tarjeta otra vez por el datáfono.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Call["Llamada HTTP"] --> Err{"¿Error transitorio (503/timeout) + idempotente?"}
-  Err -->|"Sí (intento <= 3)"| Wait["Espera exponencial + jitter (200ms -> 400ms -> 800ms)"]
-  Wait --> Call
-  Err -->|"4xx o agotados"| Fail["Fallar rápido con error claro"]
+```salida
+$ ./gradlew test
+ConductorControllerTest > listaLosConductores() FAILED
+        org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'org.springframework.cache.CacheManager' available: no CacheResolver specified - register a CacheManager bean or remove the @EnableCaching annotation from your configuration.
+PedidoControllerTest > unPedidoQueNoExisteResponde404() FAILED
+        org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'org.springframework.cache.CacheManager' available: no CacheResolver specified - register a CacheManager bean or remove the @EnableCaching annotation from your configuration.
+PedidoControllerTest > devuelveUnPedidoComoJson() FAILED
+PedidoControllerTest > sinCredencialesResponde401() FAILED
+PedidoControllerTest > unOperadorNoPuedeBorrarPedidos() FAILED
+PedidoControllerTest > rechazaUnPedidoSinCliente() FAILED
+PedidoControllerTest > unPedidoValidoLlegaAlServicio() FAILED
+PedidoRepositoryTest > buscaPorEstadoYSumaElValor() FAILED
+        org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'org.springframework.cache.CacheManager' available: no CacheResolver specified - register a CacheManager bean or remove the @EnableCaching annotation from your configuration.
+> Task :test FAILED
+15 tests completed, 8 failed
+BUILD FAILED in 28s
 ```
 
-1. **Reintentar solo fallos transitorios:** Un `400 Bad Request` o `401` volverá a fallar igual 100 veces; nunca lo reintentes.
-2. **Añadir backoff exponencial + jitter:** Separa los reintentos en el tiempo para que mil clientes no golpeen a la vez en el mismo milisegundo.
-3. **Exigir `Idempotency-Key` en escrituras:** Toda mutación reintentable debe enviar un UUID único de operación.
+Las pruebas de capa (`@WebMvcTest`, `@DataJpaTest`) cargan la clase principal con sus anotaciones, pero no la configuración de caché: `@EnableCaching` pide un `CacheManager` que ahí no existe. Se arregla sacando `@EnableCaching` de `RepartoApiApplication.java` (borra la anotación y su `import`) a una clase propia:
 
-#### Conceptos clave
-- **Idempotencia:** Propiedad por la cual ejecutar la misma operación una o varias veces produce exactamente el mismo estado final sin duplicar efectos.
-- **Jitter:** Pequeña variación aleatoria sumada al tiempo de espera entre reintentos para desincronizar clientes concurrentes.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/integracion
-```
-
-**Paso 2 — Escribe `src/main/java/com/aurora/api/integracion/ReintentoSeguro.java`** dentro de `~/labs/spring-boot/aurora-api`:
+`src/main/java/co/reparto/api/config/CacheConfig.java`
 
 ```java
-package com.aurora.api.integracion;
+package co.reparto.api.config;
 
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Supplier;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.context.annotation.Configuration;
 
-public final class ReintentoSeguro {
-    private ReintentoSeguro() {}
+/** @EnableCaching va en su propia clase: así las pruebas de capa (@WebMvcTest, @DataJpaTest) no la cargan. */
+@Configuration
+@EnableCaching
+public class CacheConfig {
+}
+```
 
-    public static <T> T ejecutarIdempotente(int maxIntentos, long baseMs, Supplier<T> accion) {
-        RuntimeException ultimo = null;
-        for (int intento = 1; intento <= maxIntentos; intento++) {
-            try {
-                return accion.get();
-            } catch (RuntimeException ex) {
-                ultimo = ex;
-                if (intento == maxIntentos) break;
-                long espera = (baseMs * (1L << (intento - 1))) + ThreadLocalRandom.current().nextLong(20, 80);
-                try { Thread.sleep(espera); } catch (InterruptedException ie) {
-                    Thread.currentThread().interrupt();
-                    throw ex;
-                }
-            }
-        }
-        throw ultimo;
+```salida
+$ ./gradlew test
+BUILD SUCCESSFUL in 21s
+```
+
+**Ejemplo 3 · Vaciar la caché con @CacheEvict**
+
+Un controlador nuevo con `DELETE /zonas/cache`.
+
+`src/main/java/co/reparto/api/zona/ZonaCacheController.java`
+
+```java
+package co.reparto.api.zona;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class ZonaCacheController {
+
+    private static final Logger log = LoggerFactory.getLogger(ZonaCacheController.class);
+
+    @CacheEvict(cacheNames = "zonas", allEntries = true)
+    @DeleteMapping("/zonas/cache")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void vaciar() {
+        log.info("Caché de zonas vaciada");
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew compileJava
+```salida
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
+$ curl -si -u operador:operador123 -X DELETE localhost:8080/zonas/cache
+HTTP/1.1 204 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Date: Wed, 09 Dec 2026 05:20:28 GMT
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
 ```
 
-Cada fallo multiplica la espera (`1x`, `2x`, `4x`) sumando `20–80 ms` de jitter aleatorio y respeta `InterruptedException` restaurando la bandera de interrupción.
-
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+```salida
+$ java ServicioZonas.java
+Servicio de zonas escuchando en el puerto 9090 (modo normal)
+Petición 1: GET /zonas/Chapinero -> 200
+Petición 2: GET /zonas/Chapinero -> 200
 ```
 
-**Trampa común:** Reintentar indefinidamente sin límite máximo de intentos ni presupuesto de timeout total.
+Antes de vaciar, una sola petición al servicio; después del `DELETE` (respuesta `204`), la siguiente tarifa vuelve a preguntar. Útil cuando la empresa cambia los recargos.
 
-**Si algo falla:**
-- **En producción con muchas dependencias:** En el curso de Microservicios usarás Resilience4j (`@Retry` + `@CircuitBreaker`) para gestionar políticas por configuración.
+#### Comprueba que funciona
 
-#### Ejercicio verificable 3
-¿Por qué es un error grave reintentar automáticamente un error `400 Bad Request` o un `POST /cobrar` sin clave de idempotencia?
+1. Con el código del ejemplo 1 y el servicio de zonas en modo normal, pide la tarifa de Chapinero dos veces. Debes ver: en la terminal del servicio, una sola línea `Petición 1: GET /zonas/Chapinero -> 200`.
+2. Pide `curl -si -u operador:operador123 -X DELETE localhost:8080/zonas/cache`. Debes ver: `HTTP/1.1 204`.
+3. Pide la tarifa de Chapinero otra vez. Debes ver: `Petición 2: GET /zonas/Chapinero -> 200` en la terminal del servicio.
+4. Con `@EnableCaching` en `CacheConfig`, ejecuta `./gradlew test`. Debes ver: `BUILD SUCCESSFUL`.
 
-**Respuesta esperada:** Porque 400 es un fallo permanente de entrada que nunca se arregla reintentando, y un POST sin idempotencia puede duplicar cobros
+**Si no ves eso:** si el servicio recibe una petición por cada tarifa, falta `@EnableCaching` (en `CacheConfig`) o `@Cacheable("zonas")` en `ZonaClient.consultar`. Si las pruebas fallan con `No qualifying bean of type 'org.springframework.cache.CacheManager'`, `@EnableCaching` sigue en `RepartoApiApplication`.
 
-</details>
+### Tema 6: Caché con Redis en Docker · Avanzado · 20 min
 
-#### Detecta el error
-Una entidad JPA carga una relación `@OneToMany` en un bucle fuera de transacción y falla con `LazyInitializationException` o dispara consultas N+1. ¿Cómo lo resuelves con `JOIN FETCH` o DTO?
+#### Explicación
 
+**Qué es:** la libreta de la caché, hasta ahora, está en el bolsillo de `reparto-api`: si reinicias, se pierde, y si hay dos copias de la aplicación, cada una tiene la suya. **Redis** es una base de datos en memoria, muy rápida, que sirve de libreta compartida. Spring Boot la usa como caché solo con agregar su starter.
+
+**Para qué sirve:** con Redis, todas las copias de `reparto-api` comparten las zonas guardadas, sobreviven a un reinicio y cada entrada puede vencerse sola (TTL) para no usar recargos viejos.
+
+**Cómo se hace:** agregas `spring-boot-starter-data-redis`, el servicio `redis` en `compose.yaml` (Spring Boot lo arranca con el soporte de Docker Compose del capítulo 3) y `spring.cache.redis.time-to-live` en `application.yml`. Luego miras las claves con `redis-cli`.
+
+#### Ejemplos
+
+```animacion
+sb09-redis
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Redis en compose.yaml y el primer error**
+
+Cambian `build.gradle.kts`, `compose.yaml` y `application.yml`.
+
+`build.gradle.kts` <!-- v3 -->
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-aspectj")
+	implementation("org.springframework.boot:spring-boot-starter-cache")
+	implementation("org.springframework.boot:spring-boot-starter-data-redis")
+	implementation("org.springframework.boot:spring-boot-starter-restclient")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+	testImplementation("org.testcontainers:testcontainers-postgresql")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+springBoot {
+	buildInfo()
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
+}
+```
+
+`compose.yaml`
+
+```yaml
+services:
+  postgres:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=reparto'
+      - 'POSTGRES_USER=reparto'
+      - 'POSTGRES_PASSWORD=reparto'
+    ports:
+      - '5432'
+  redis:
+    image: 'redis:8-alpine'
+    ports:
+      - '6379'
+```
+
+`src/main/resources/application.yml` <!-- v3 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 2s
+  cache:
+    redis:
+      time-to-live: 10m
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+  revision-cada: 5s
+  zonas-url: http://localhost:9090
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
+
+info:
+  app:
+    nombre: Reparto API
+    descripcion: Pedidos de la empresa de domicilios
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers
+  info:
+    env:
+      enabled: true
+```
+
+```salida
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"timestamp":"2026-12-09T05:20:52.154Z","status":500,"error":"Internal Server Error","path":"/tarifas"}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+java.lang.IllegalStateException: Cannot serialize value of type co.reparto.api.zona.Zona without a serializer
+```
+
+Redis guarda bytes, no objetos de Java: `Cannot serialize value of type co.reparto.api.zona.Zona without a serializer`. Por defecto, la caché de Redis convierte los valores con la serialización de Java, que solo acepta clases que implementan `Serializable`. `Zona` no lo hace.
+
+**Ejemplo 2 · Zona implementa Serializable**
+
+Solo cambia `Zona.java`.
+
+`src/main/java/co/reparto/api/zona/Zona.java` <!-- v2 -->
+
+```java
+package co.reparto.api.zona;
+
+import java.io.Serializable;
+
+/** Lo que responde el servicio de zonas: GET /zonas/{barrio}. */
+public record Zona(String barrio, String zona, long recargo) implements Serializable {
+}
+```
+
+```salida
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
+$ docker compose exec redis redis-cli keys '*'
+zonas::Chapinero
+$ docker compose exec redis redis-cli ttl 'zonas::Chapinero'
+600
+```
+
+```salida
+$ java ServicioZonas.java
+Servicio de zonas escuchando en el puerto 9090 (modo normal)
+Petición 1: GET /zonas/Chapinero -> 200
+```
+
+La primera tarifa preguntó al servicio y la segunda leyó de Redis. `redis-cli keys` muestra la clave `zonas::Chapinero` (nombre de la caché, dos puntos dobles y el parámetro) y `ttl` los segundos que le quedan: menos de 600, porque son 10 minutos.
+
+**Ejemplo 3 · La caché sobrevive al reinicio**
+
+Detén `reparto-api` con Ctrl+C, arráncala de nuevo y pide la misma tarifa, sin tocar el servicio de zonas:
+
+```salida
+$ curl -s -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+{"km":5,"zona":"NORTE","valor":11000,"minutosMaximos":60}
+```
+
+```salida
+$ java ServicioZonas.java
+Servicio de zonas escuchando en el puerto 9090 (modo normal)
+Petición 1: GET /zonas/Chapinero -> 200
+```
+
+La terminal del servicio de zonas sigue mostrando una sola petición: después del reinicio, la zona salió de Redis. Con la caché en memoria del tema 5 se habría vuelto a preguntar.
+
+#### Comprueba que funciona
+
+1. Con `compose.yaml` y `build.gradle.kts` del ejemplo 1, reinicia y pide la tarifa de Chapinero. Debes ver: `"status":500` y `Cannot serialize value of type co.reparto.api.zona.Zona without a serializer` en el log.
+2. Haz que `Zona` implemente `Serializable`, reinicia y pide la tarifa dos veces. Debes ver: `"valor":11000` las dos veces y una sola petición en la terminal del servicio de zonas.
+3. Ejecuta `docker compose exec redis redis-cli keys '*'`. Debes ver: `zonas::Chapinero`.
+4. Reinicia `reparto-api` y pide la tarifa otra vez. Debes ver: la respuesta con `"valor":11000` y ninguna petición nueva en el servicio de zonas.
+
+**Si no ves eso:** si `docker compose exec` dice `service "redis" is not running`, `reparto-api` está apagada (Spring Boot apaga los contenedores al detenerse) o te falta el servicio `redis` en `compose.yaml`. Si Docker no responde, arráncalo antes de `bootRun`.
+
+### Tema 7: El error más común: el timeout por defecto · Intermedio · 10 min
+
+#### Explicación
+
+**Qué es:** si nunca decides cuántos timbres esperar, te quedas con el teléfono en la oreja para siempre. Por defecto, el `RestClient` que crea Spring Boot **no tiene read-timeout**: espera la respuesta lo que haga falta.
+
+**Para qué sirve:** es un error que no se ve en desarrollo, porque todo responde rápido. Un día el servicio de zonas se pone lento y cada petición a `/tarifas` ocupa un hilo de `reparto-api` sin soltarlo; cuando se acaban, la aplicación entera deja de responder.
+
+**Cómo se hace:** compruébalo quitando el bloque `spring.http.clients` y arrancando el servicio con `lento 60`. Luego vuelve a ponerlo: todo cliente HTTP que hable con otro sistema debe tener sus dos timeouts configurados.
+
+#### Ejemplos
+
+```animacion
+sb09-timeout-defecto
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Sin timeouts: esperar sin fin**
+
+Quita de `application.yml` el bloque `spring.http.clients` (y vacía Redis para que la zona no salga de la caché). Arranca el servicio con `java ServicioZonas.java lento 60`.
+
+`src/main/resources/application.yml` <!-- v4 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+  cache:
+    redis:
+      time-to-live: 10m
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+  revision-cada: 5s
+  zonas-url: http://localhost:9090
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
+
+info:
+  app:
+    nombre: Reparto API
+    descripcion: Pedidos de la empresa de domicilios
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers
+  info:
+    env:
+      enabled: true
+```
+
+```salida
+$ docker compose exec redis redis-cli flushall
+OK
+```
+
+```salida
+$ time curl -s -u operador:operador123 --max-time 20 "localhost:8080/tarifas?km=5&barrio=Chapinero"; echo "salida de curl: $?"
+salida de curl: 28
+
+real	0m20.011s
+user	0m0.008s
+sys	0m0.003s
+```
+
+`curl --max-time 20` se rindió a los 20 segundos (código `28`: tiempo agotado), pero `reparto-api` no: siguió esperando al servicio de zonas, sin ningún error en su log. Si llegan cien clientes así, son cien hilos bloqueados.
+
+**Ejemplo 2 · Con los timeouts de vuelta**
+
+Vuelve a poner el bloque en `application.yml`:
+
+`src/main/resources/application.yml` <!-- v5 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 2s
+  cache:
+    redis:
+      time-to-live: 10m
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+  revision-cada: 5s
+  zonas-url: http://localhost:9090
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
+
+info:
+  app:
+    nombre: Reparto API
+    descripcion: Pedidos de la empresa de domicilios
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers
+  info:
+    env:
+      enabled: true
+```
+
+```salida
+$ time curl -si -u operador:operador123 "localhost:8080/tarifas?km=5&barrio=Chapinero"
+HTTP/1.1 500 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 05:23:08 GMT
+Connection: close
+
+{"timestamp":"2026-12-09T05:23:08.701Z","status":500,"error":"Internal Server Error","path":"/tarifas"}
+real	0m3.171s
+user	0m0.000s
+sys	0m0.013s
+```
+
+En unos 3 segundos (el límite de lectura de 2 más el arranque de la conexión), respuesta `500` y el hilo queda libre. Un error rápido se puede manejar (reintentar, mostrar un aviso); una espera infinita no.
+
+#### Comprueba que funciona
+
+1. Quita el bloque `spring.http.clients`, vacía Redis con `docker compose exec redis redis-cli flushall`, arranca `java ServicioZonas.java lento 60` y reinicia `reparto-api`. Debes ver: `OK` al vaciar Redis.
+2. Pide la tarifa con `curl --max-time 20` como en el ejemplo 1. Debes ver: `salida de curl: 28` y un `real` de 20 segundos, sin ningún error en el log de `reparto-api`.
+3. Vuelve a poner el bloque, reinicia y pide la tarifa con `time curl -si`. Debes ver: `HTTP/1.1 500` en unos 3 segundos.
+
+**Si no ves eso:** si en el paso 2 la tarifa responde enseguida con `"valor":11000`, la zona salió de Redis: vacíala con `flushall` antes de pedirla.

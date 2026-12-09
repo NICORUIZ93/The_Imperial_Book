@@ -837,37 +837,81 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Consumir APIs externas con RestClient moderno y timeouts reales",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-consumir-apis-externas-con-restclient-moderno-y-timeouts-reales"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Acelerar lecturas con @Cacheable, @CacheEvict y TTL en Redis",
+     "title": "RestClient",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-acelerar-lecturas-con-cacheable-cacheevict-y-ttl-en-redis"
+      "fragment": "tema-2-restclient"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Reintentos seguros solo en operaciones idempotentes",
+     "title": "Timeouts: connect-timeout y read-timeout",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-reintentos-seguros-solo-en-operaciones-idempotentes"
+      "fragment": "tema-3-timeouts-connect-timeout-y-read-timeout"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Reintentos con @Retryable",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 4,
+      "fragment": "tema-4-reintentos-con-retryable"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@Cacheable y @CacheEvict",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 5,
+      "fragment": "tema-5-cacheable-y-cacheevict"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Caché con Redis en Docker",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 6,
+      "fragment": "tema-6-cache-con-redis-en-docker"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el timeout por defecto",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-el-timeout-por-defecto"
      },
      "sources": [],
      "courseSources": []
@@ -878,37 +922,70 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Activar Virtual Threads en Spring Boot 3.2+ con una sola propiedad",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-activar-virtual-threads-en-spring-boot-3-2-con-una-sola-propiedad"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tareas asíncronas con @Async y ejecutores acotados",
+     "title": "@Async y @EnableAsync",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-tareas-asincronas-con-async-y-ejecutores-acotados"
+      "fragment": "tema-2-async-y-enableasync"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Propagar contexto de trazabilidad (MDC) hacia hilos @Async con TaskDecorator",
+     "title": "Hilos virtuales (spring.threads.virtual.enabled)",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-propagar-contexto-de-trazabilidad-mdc-hacia-hilos-async-con-taskdecorator"
+      "fragment": "tema-3-hilos-virtuales-spring-threads-virtual-enabled"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "CompletableFuture",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 4,
+      "fragment": "tema-4-completablefuture"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Propagar el MDC entre hilos",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 5,
+      "fragment": "tema-5-propagar-el-mdc-entre-hilos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: @Async en el mismo bean",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 6,
+      "fragment": "tema-6-el-error-mas-comun-async-en-el-mismo-bean"
      },
      "sources": [],
      "courseSources": []
@@ -919,37 +996,81 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Declarar Exchanges, Colas y Bindings con Spring AMQP",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-declarar-exchanges-colas-y-bindings-con-spring-amqp"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Consumidores fiables con @RabbitListener, prefetch y Dead Letter Queue",
+     "title": "Colas, exchanges y bindings",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-consumidores-fiables-con-rabbitlistener-prefetch-y-dead-letter-queue"
+      "fragment": "tema-2-colas-exchanges-y-bindings"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Confirmaciones del publicador (Publisher Confirms) y garantías reales",
+     "title": "RabbitTemplate",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-confirmaciones-del-publicador-publisher-confirms-y-garantias-reales"
+      "fragment": "tema-3-rabbittemplate"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@RabbitListener",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 4,
+      "fragment": "tema-4-rabbitlistener"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Mensajes JSON",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 5,
+      "fragment": "tema-5-mensajes-json"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cola de mensajes muertos (DLQ)",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 6,
+      "fragment": "tema-6-cola-de-mensajes-muertos-dlq"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el mensaje que se reintenta sin fin",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-el-mensaje-que-se-reintenta-sin-fin"
      },
      "sources": [],
      "courseSources": []
@@ -960,37 +1081,81 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Productor y consumidor Spring Kafka con clave de partición",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-productor-y-consumidor-spring-kafka-con-clave-de-particion"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Consumidor idempotente, reintentos no bloqueantes (@RetryableTopic) y DLT",
+     "title": "Tópicos y particiones",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-consumidor-idempotente-reintentos-no-bloqueantes-retryabletopic-y-dlt"
+      "fragment": "tema-2-topicos-y-particiones"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Transactional Outbox: eliminar la escritura dual entre PostgreSQL y Kafka",
+     "title": "KafkaTemplate",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-transactional-outbox-eliminar-la-escritura-dual-entre-postgresql-y-kafka"
+      "fragment": "tema-3-kafkatemplate"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@KafkaListener y grupos de consumidores",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 4,
+      "fragment": "tema-4-kafkalistener-y-grupos-de-consumidores"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Consumidor idempotente",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 5,
+      "fragment": "tema-5-consumidor-idempotente"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Patrón Transactional Outbox",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 6,
+      "fragment": "tema-6-patron-transactional-outbox"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el error de deserialización",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-el-error-de-deserializacion"
      },
      "sources": [],
      "courseSources": []
