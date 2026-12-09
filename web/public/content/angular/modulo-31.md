@@ -2,9 +2,9 @@
 
 **Objetivo:** entender cómo Angular te protege del ataque XSS, cuándo esa protección se puede apagar (y por qué casi nunca conviene), y cómo sumar capas del servidor: Content Security Policy con nonce, Trusted Types y la protección XSRF de HttpClient.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev, guía de seguridad). Probado el 8 de diciembre de 2026 con Angular 22.3 en Chromium con Playwright: la interpolación, `[innerHTML]`, los enlaces `javascript:`, `bypassSecurityTrustHtml`, el error NG0904, la CSP con `ngCspNonce` y `CSP_NONCE`, Trusted Types con la cabecera real y `withXsrfConfiguration`. Los mensajes de la consola están copiados de esas pruebas.
+**Fuente:** documentación oficial de Angular 22 (angular.dev, guía de seguridad). Probado el 8 de diciembre de 2026 con Angular 22.3 en Chromium con Playwright: cada ejemplo se construyó con `ng build --configuration development` y se abrió en el navegador. Las cabeceras CSP y Trusted Types las envió un servidor de prueba, igual que lo haría el tuyo. Los mensajes de la consola están copiados de esas pruebas (sin las líneas `at …` que siguen a cada error).
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+En cada ejemplo está el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
 
@@ -24,19 +24,67 @@ a31-interpolacion
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un comentario con trampa
-paso: En `app.ts`: `comentario = signal('<b>¡Buen producto!</b><img src="x" onerror="alert(1)">');`.
-paso: En `app.html`: `<p>{{ comentario() }}</p>`.
-paso: En la página se lee el texto completo, con sus `<b>` y su `onerror` a la vista. No sale ninguna alerta.
+**Ejemplo 1 · Un comentario con trampa**
+
+Un comentario que trae una imagen con `onerror`: código que se ejecutaría si la imagen falla.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  comentario = signal('<b>¡Buen producto!</b><img src="x" onerror="alert(1)">');
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Lo que escribe el usuario
-paso: Cambia el dato por `comentario = signal('');`.
-paso: En `app.html`, encima del párrafo: `<input (input)="comentario.set($any($event.target).value)" />`.
-paso: Escribe `<script>alert(1)</script>` en el campo: el párrafo lo muestra como texto y no pasa nada más.
+`src/app/app.html`
+
+```html
+<p>{{ comentario() }}</p>
 ```
+
+```resultado
+<p>&lt;b&gt;¡Buen producto!&lt;/b&gt;&lt;img src="x" onerror="alert(1)"&gt;</p>
+```
+
+Se lee el texto completo, con sus etiquetas a la vista. No sale ninguna alerta: `{{ }}` nunca convierte un texto en HTML.
+
+**Ejemplo 2 · Lo que escribe el cliente**
+
+Un campo donde el cliente escribe su comentario. En la prueba se escribió `<img src=x onerror=alert(1)>`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  comentario = signal('');
+}
+```
+
+`src/app/app.html`
+
+```html
+<input (input)="comentario.set($any($event.target).value)" />
+<p>Tu comentario: {{ comentario() }}</p>
+```
+
+```resultado
+<input value="&lt;img src=x onerror=alert(1)&gt;">
+<p>Tu comentario: &lt;img src=x onerror=alert(1)&gt;</p>
+```
+
+`$any($event.target).value` es lo que hay escrito en el campo. Aunque sea una etiqueta, el párrafo la muestra como texto.
 
 ### Tema 2: [innerHTML] y el sanitizador · Básico · 15 min
 
@@ -54,19 +102,58 @@ a31-innerhtml
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Mostrar el comentario como HTML
-paso: Con el comentario del tema 1, en `app.html`: `<p [innerHTML]="comentario()"></p>`.
-paso: Se ve «¡Buen producto!» en negrita. No sale ninguna alerta.
-paso: En F12, pestaña Elementos, el párrafo quedó así: `<p><b>¡Buen producto!</b><img src="x"></p>`. La imagen sigue (rota), pero sin `onerror`.
+**Ejemplo 1 · Un HTML sin trampa**
+
+Una descripción con negrita y cursiva, puesta con `[innerHTML]`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  descripcion = signal('<b>Pan de bono</b> recién horneado, con <i>queso costeño</i>.');
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El aviso de la consola
-paso: Con `ng serve`, abre F12, pestaña Consola.
-paso: Aparece: `WARNING: sanitizing HTML stripped some content, see https://angular.dev/best-practices/security#preventing-cross-site-scripting-xss`.
-paso: Ese aviso no es un error tuyo: es Angular contando que te protegió. Si sale con HTML que escribiste tú, revisa qué atributo usaste.
+`src/app/app.html`
+
+```html
+<p [innerHTML]="descripcion()"></p>
 ```
+
+```resultado
+<p><b>Pan de bono</b> recién horneado, con <i>queso costeño</i>.</p>
+```
+
+`<b>` e `<i>` no ejecutan nada, así que el sanitizador las deja pasar y la consola no avisa nada.
+
+**Ejemplo 2 · El comentario con trampa**
+
+El comentario del tema 1, ahora con `[innerHTML]`.
+
+`src/app/app.ts` queda igual que en el ejemplo 1 del tema 1.
+
+`src/app/app.html`
+
+```html
+<p [innerHTML]="comentario()"></p>
+```
+
+```resultado
+<p><b>¡Buen producto!</b><img src="x"></p>
+```
+
+```salida
+Consola del navegador (F12):
+WARNING: sanitizing HTML stripped some content, see https://angular.dev/best-practices/security#preventing-cross-site-scripting-xss
+```
+
+La negrita y la imagen (rota) quedaron, pero sin el `onerror`: no sale ninguna alerta. El aviso no es un error tuyo: es Angular contando que te protegió.
 
 ### Tema 3: URLs peligrosas: unsafe:javascript: · Básico · 10 min
 
@@ -82,13 +169,82 @@ a31-url
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un enlace que llega de afuera
-paso: En `app.ts`: `enlace = signal('javascript:alert(1)');`.
-paso: En `app.html`: `<a [href]="enlace()">Ver</a>`.
-paso: En F12, Elementos: `<a href="unsafe:javascript:alert(1)">Ver</a>`. Tocar «Ver» no ejecuta nada.
-paso: En la consola de `ng serve`: `WARNING: sanitizing unsafe URL value javascript:alert(1) (see https://angular.dev/best-practices/security#preventing-cross-site-scripting-xss)`.
+**Ejemplo 1 · Un enlace que llega de afuera**
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  enlace = signal('javascript:alert(1)');
+}
 ```
+
+`src/app/app.html`
+
+```html
+<a [href]="enlace()">Ver la oferta</a>
+```
+
+```resultado
+<a href="unsafe:javascript:alert(1)">Ver la oferta</a>
+```
+
+```salida
+Consola del navegador (F12):
+WARNING: sanitizing unsafe URL value javascript:alert(1) (see https://angular.dev/best-practices/security#preventing-cross-site-scripting-xss)
+```
+
+En F12, pestaña Elementos, el enlace quedó con `href="unsafe:javascript:alert(1)"`. En la prueba se tocó «Ver la oferta» y no salió ninguna alerta.
+
+**Ejemplo 2 · Varias direcciones a la vez**
+
+Una lista con tres direcciones normales y una peligrosa.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  enlaces = signal([
+    'https://laespiga.co/ofertas',
+    'mailto:pedidos@laespiga.co',
+    '/productos',
+    'javascript:alert(1)',
+  ]);
+}
+```
+
+`src/app/app.html`
+
+```html
+<ul>
+  @for (e of enlaces(); track e) {
+    <li><a [href]="e">{{ e }}</a></li>
+  }
+</ul>
+```
+
+```resultado
+<ul>
+  <li><a href="https://laespiga.co/ofertas">https://laespiga.co/ofertas</a></li>
+  <li><a href="mailto:pedidos@laespiga.co">mailto:pedidos@laespiga.co</a></li>
+  <li><a href="/productos">/productos</a></li>
+  <li><a href="unsafe:javascript:alert(1)">javascript:alert(1)</a></li>
+</ul>
+```
+
+Lo que se ve es el texto de cada enlace. En F12 (Elementos) solo el último cambió su `href`: le antepuso `unsafe:`. Las otras tres quedaron igual.
 
 ### Tema 4: DomSanitizer y bypassSecurityTrust… · Intermedio · 15 min
 
@@ -106,19 +262,63 @@ a31-bypass
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un HTML fijo
-paso: En `app.ts`: `private sanitizer = inject(DomSanitizer);` (con `DomSanitizer` desde `@angular/platform-browser`).
-paso: Después: `confiado = this.sanitizer.bypassSecurityTrustHtml('<b>Oferta del día</b>');`.
-paso: En `app.html`: `<p [innerHTML]="confiado"></p>`. Se ve «Oferta del día» en negrita.
+**Ejemplo 1 · Un HTML fijo que escribiste tú**
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private sanitizer = inject(DomSanitizer);
+  oferta = this.sanitizer.bypassSecurityTrustHtml('<b>Oferta del día:</b> 3 almojábanas por 6000');
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Ver el peligro
-paso: Cambia el texto por `'<img src="x" onerror="alert(\'peligro\')">'`.
-paso: Al abrir la página, el navegador muestra una ventana de alerta que dice «peligro»: el código se ejecutó.
-paso: Ese mismo agujero, con un comentario de un usuario, le daría el control de la página a un atacante. Devuelve el texto a `'<b>Oferta del día</b>'`.
+`src/app/app.html`
+
+```html
+<p [innerHTML]="oferta"></p>
 ```
+
+```resultado
+<p><b>Oferta del día:</b> 3 almojábanas por 6000</p>
+```
+
+`[innerHTML]="oferta"` va sin paréntesis: `oferta` no es un signal, es el valor ya marcado como confiable.
+
+**Ejemplo 2 · Ver el peligro**
+
+El mismo código, con un texto que trae un `onerror`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private sanitizer = inject(DomSanitizer);
+  oferta = this.sanitizer.bypassSecurityTrustHtml('<b>Oferta del día</b><img src="x" onerror="alert(\'peligro\')">');
+}
+```
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+```resultado
+<p><b>Oferta del día</b><img src="x"></p>
+```
+
+Al abrir la página, el navegador mostró una ventana de alerta que dice «peligro»: el código se ejecutó. En F12 (Elementos) el `<img>` conserva su `onerror`. Con un comentario de un usuario, ese agujero le daría la página a un atacante.
 
 ### Tema 5: Content Security Policy con ngCspNonce y CSP_NONCE · Avanzado · 20 min
 
@@ -128,6 +328,12 @@ La **Content Security Policy** (CSP, política de seguridad de contenido) es una
 
 Angular escribe los estilos de cada componente en etiquetas `<style>`. Con una CSP estricta, esas etiquetas necesitan un **nonce**: una clave al azar que el servidor genera en cada respuesta y pone en la cabecera y en la página. Angular la recibe con el atributo **ngCspNonce** o con el token **CSP_NONCE**.
 
+En los tres ejemplos, el servidor envía esta cabecera:
+
+```text
+Content-Security-Policy: default-src 'self'; style-src 'self' 'nonce-espiga123'; script-src 'self'
+```
+
 #### Ejemplos
 
 ```animacion
@@ -136,20 +342,93 @@ a31-csp-nonce
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Lo que pasa sin la clave
-paso: Un componente con estilos: `styles: 'h1 { color: #8a4b08; }'`.
-paso: El servidor responde con la cabecera `Content-Security-Policy: default-src 'self'; style-src 'self' 'nonce-espiga123'; script-src 'self'`.
-paso: El título sale negro y la consola dice: `Applying inline style violates the following Content Security Policy directive 'style-src 'self' 'nonce-espiga123''.` (el mensaje sigue y termina en `The action has been blocked.`).
+**Ejemplo 1 · Lo que pasa sin la clave**
+
+Un título con su color café puesto en `styles`.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+  styles: 'h1 { color: #8a4b08; }',
+})
+export class App {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Darle la clave a Angular
-paso: En `src/index.html`: `<app-root ngCspNonce="espiga123"></app-root>`. El título sale café.
-paso: En F12, Elementos, la etiqueta queda `<style nonce="">`: el navegador esconde el valor a propósito, para que ningún script lo pueda leer.
-paso: La otra forma, en `app.config.ts`: `{ provide: CSP_NONCE, useValue: 'espiga123' }` (con `CSP_NONCE` desde `@angular/core`). También funcionó.
-paso: En un servidor real, `espiga123` lo cambia el servidor en cada respuesta. Una clave fija no protege.
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
 ```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+```
+
+```salida
+Consola del navegador (F12):
+Applying inline style violates the following Content Security Policy directive 'style-src 'self' 'nonce-espiga123''. Either the 'unsafe-inline' keyword, a hash ('sha256-21yWGU+nsvxI4hsoZhLG57cb/LLBp1z5anODUK3wUXY='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.
+```
+
+El título sale negro: el navegador bloqueó el `<style>` que Angular escribió con el color.
+
+**Ejemplo 2 · Darle la clave con ngCspNonce**
+
+`src/app/app.ts` y `src/app/app.html` quedan igual que en el ejemplo 1.
+
+`src/index.html`
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MiPrimeraApp</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+  <app-root ngCspNonce="espiga123"></app-root>
+</body>
+</html>
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+```
+
+Ahora el título sale café y la consola no muestra errores. En F12 (Elementos) la etiqueta queda `<style nonce="">`: el navegador esconde el valor a propósito, para que ningún script lo lea.
+
+**Ejemplo 3 · Darle la clave con CSP_NONCE**
+
+`src/index.html` vuelve a tener `<app-root></app-root>`, sin el atributo. La clave va en la configuración.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, CSP_NONCE, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    { provide: CSP_NONCE, useValue: 'espiga123' },
+  ],
+};
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+```
+
+También sale café. En un servidor real, `espiga123` cambia en cada respuesta: una clave fija no protege.
 
 ### Tema 6: Trusted Types · Avanzado · 20 min
 
@@ -157,7 +436,13 @@ paso: En un servidor real, `espiga123` lo cambia el servidor en cada respuesta. 
 
 **Trusted Types** (tipos de confianza) es una protección del navegador: con ella activa, el navegador rechaza cualquier HTML que no haya pasado por una **política** con nombre. Angular trae sus políticas listas (`angular`, `angular#bundler`, `angular#unsafe-bypass`) y las usa solas.
 
-En Angular 22.3 no hay una función tipo `provideTrustedTypes()`: se activa desde el servidor, con una cabecera CSP. Lo comprobamos en el código de `@angular/core` y en el navegador.
+En Angular 22.3 no hay una función tipo `provideTrustedTypes()`: se activa desde el servidor, con una cabecera CSP. En los ejemplos el servidor envía:
+
+```text
+Content-Security-Policy: require-trusted-types-for 'script'; trusted-types angular angular#bundler
+```
+
+`require-trusted-types-for 'script'` enciende la protección; `trusted-types …` dice qué políticas se permiten.
 
 #### Ejemplos
 
@@ -167,20 +452,75 @@ a31-trusted-types
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Activarlo
-paso: El servidor envía: `Content-Security-Policy: require-trusted-types-for 'script'; trusted-types angular angular#bundler`.
-paso: `require-trusted-types-for 'script'` enciende la protección. `trusted-types …` dice qué políticas se permiten.
-paso: La tienda funciona igual: rutas, carga de páginas y `[innerHTML]` (con su limpieza) pasan por la política `angular`. La guía oficial pide `angular#bundler` para la carga de páginas; en nuestra prueba con `ng build` cargaron incluso sin ella, pero déjala.
+**Ejemplo 1 · Angular sigue funcionando**
+
+El comentario con trampa del tema 2, con `[innerHTML]`, con la cabecera puesta.
+
+`src/app/app.ts` y `src/app/app.html` quedan igual que en el ejemplo 2 del tema 2.
+
+```resultado
+<p><b>¡Buen producto!</b><img src="x"></p>
 ```
 
-```pasos
-titulo: Ejemplo 2 · Lo que deja de funcionar
-paso: Código que escribe HTML a mano: `this.caja().nativeElement.innerHTML = '<b>Pan de bono</b>';`.
-paso: Se bloquea con `ERROR TypeError: Failed to set the 'innerHTML' property on 'Element': This document requires 'TrustedHTML' assignment.`
-paso: `bypassSecurityTrustHtml` también falla: `Creating a TrustedTypePolicy named 'angular#unsafe-bypass' violates the following Content Security policy directive: "trusted-types angular angular#bundler". The action has been blocked.`
-paso: Si de verdad lo necesitas, agrega `angular#unsafe-bypass` a la cabecera. Con eso volvió a funcionar en la prueba (y volvió el peligro del tema 4).
+Mismo resultado que sin la cabecera, con el mismo aviso de limpieza en la consola: `[innerHTML]` pasa por la política `angular` y el navegador lo acepta.
+
+**Ejemplo 2 · HTML escrito a mano**
+
+Un botón que escribe HTML directamente en un `<div>`, sin pasar por Angular.
+
+`src/app/app.ts`
+
+```ts
+import { Component, ElementRef, viewChild } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  caja = viewChild.required<ElementRef<HTMLDivElement>>('caja');
+
+  pintar() {
+    this.caja().nativeElement.innerHTML = '<b>Pan de bono</b>';
+  }
+}
 ```
+
+`src/app/app.html`
+
+```html
+<button (click)="pintar()">Pintar</button>
+<div #caja></div>
+```
+
+```resultado
+<button>Pintar</button>
+<div></div>
+```
+
+```salida
+Consola del navegador (F12), al tocar «Pintar»:
+This document requires 'TrustedHTML' assignment. The action has been blocked.
+ERROR TypeError: Failed to set the 'innerHTML' property on 'Element': This document requires 'TrustedHTML' assignment.
+```
+
+La caja queda vacía: el navegador rechazó un texto que no pasó por ninguna política.
+
+**Ejemplo 3 · bypassSecurityTrust… también se bloquea**
+
+`src/app/app.ts` y `src/app/app.html` quedan igual que en el ejemplo 1 del tema 4 (la oferta del día).
+
+```resultado
+<p></p>
+```
+
+```salida
+Consola del navegador (F12):
+Creating a TrustedTypePolicy named 'angular#unsafe-bypass' violates the following Content Security policy directive: "trusted-types angular angular#bundler". The action has been blocked.
+ERROR TypeError: Failed to set the 'innerHTML' property on 'Element': This document requires 'TrustedHTML' assignment.
+```
+
+Los `bypass…` usan la política `angular#unsafe-bypass`. Al agregarla a la cabecera (`trusted-types angular angular#bundler angular#unsafe-bypass`), la oferta volvió a verse en la prueba, y con ella el peligro del tema 4.
 
 ### Tema 7: CSRF/XSRF con HttpClient · Avanzado · 15 min
 
@@ -188,7 +528,7 @@ paso: Si de verdad lo necesitas, agrega `angular#unsafe-bypass` a la cabecera. C
 
 **CSRF** o **XSRF** (cross-site request forgery, falsificación de petición) es cuando otra página, abierta en tu navegador, envía un pedido a tu tienda usando tu sesión. La defensa: el servidor guarda una cookie con una clave y exige que cada pedido la repita en una cabecera. Otra página no puede leer tu cookie, así que no la puede repetir.
 
-HttpClient lo hace solo: lee la cookie `XSRF-TOKEN` y la copia en la cabecera `X-XSRF-TOKEN`. **withXsrfConfiguration** cambia esos nombres si tu servidor usa otros.
+HttpClient lo hace solo: lee la cookie `XSRF-TOKEN` y la copia en la cabecera `X-XSRF-TOKEN`. **withXsrfConfiguration** cambia esos nombres si tu servidor usa otros. En los ejemplos, el servidor de prueba creó la cookie `XSRF-TOKEN=abc123`.
 
 #### Ejemplos
 
@@ -198,26 +538,151 @@ a31-xsrf
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Configurarlo
-paso: En `app.config.ts`: `provideHttpClient(withFetch(), withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }))`.
-paso: Esos dos nombres son los que trae por defecto: si tu servidor usa otros, cámbialos aquí.
-paso: Para apagarlo existe `withNoXsrfProtection()`. Ponerlo junto con `withXsrfConfiguration` da un error, porque se contradicen.
+**Ejemplo 1 · Enviar un pedido**
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient, withFetch, withXsrfConfiguration } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    provideHttpClient(
+      withFetch(),
+      withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
+    ),
+  ],
+};
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cuándo va la cabecera
-paso: Con la cookie `XSRF-TOKEN=abc123` en el navegador, un `this.http.post('/api/pedidos', …)` salió con `X-XSRF-TOKEN: abc123`.
-paso: Un `this.http.get('/api/pedidos')` salió sin la cabecera: leer no cambia nada en el servidor.
-paso: Un `post` a `https://api.ejemplo.co/pedidos` (otro dominio) salió sin la cabecera, para no regalar tu clave.
-paso: El servidor es quien crea la cookie y revisa la cabecera. Si no lo hace, esta protección no sirve de nada.
+`src/app/app.ts`
+
+```ts
+import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private http = inject(HttpClient);
+  estado = signal('Sin enviar');
+
+  enviar() {
+    this.http.post('/api/pedidos', { producto: 'Pan de bono' })
+      .subscribe(() => this.estado.set('Pedido enviado'));
+  }
+}
 ```
+
+`src/app/app.html`
+
+```html
+<button (click)="enviar()">Enviar pedido</button>
+<p>{{ estado() }}</p>
+```
+
+```resultado
+<button>Enviar pedido</button>
+<p>Pedido enviado</p>
+```
+
+Es la página después de tocar el botón. En F12, pestaña Red, la petición `pedidos` lleva en sus encabezados `X-XSRF-TOKEN: abc123`, y el servidor de prueba la recibió.
+
+**Ejemplo 2 · Cuándo va la cabecera**
+
+Tres botones: leer, enviar a tu servidor y enviar a otro dominio.
+
+`src/app/app.config.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private http = inject(HttpClient);
+
+  leer() {
+    this.http.get('/api/pedidos').subscribe();
+  }
+
+  enviar() {
+    this.http.post('/api/pedidos', { producto: 'Pan de bono' }).subscribe();
+  }
+
+  enviarAOtroSitio() {
+    this.http.post('https://api.ejemplo.co/pedidos', { producto: 'Pan de bono' }).subscribe();
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="leer()">Leer pedidos (GET)</button>
+<button (click)="enviar()">Enviar pedido (POST)</button>
+<button (click)="enviarAOtroSitio()">Enviar a otro sitio (POST)</button>
+```
+
+```resultado
+<button>Leer pedidos (GET)</button>
+<button>Enviar pedido (POST)</button>
+<button>Enviar a otro sitio (POST)</button>
+```
+
+En la pestaña Red, solo el POST a `/api/pedidos` llevó `X-XSRF-TOKEN: abc123`. El GET no la lleva (leer no cambia nada) y el POST a `https://api.ejemplo.co` tampoco, para no regalar tu clave a otro dominio.
+
+**Ejemplo 3 · Pedir dos cosas que se contradicen**
+
+`src/app/app.ts` y `src/app/app.html` no cambian: son los del ejemplo 1.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient, withFetch, withNoXsrfProtection, withXsrfConfiguration } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    provideHttpClient(
+      withFetch(),
+      withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
+      withNoXsrfProtection(),
+    ),
+  ],
+};
+```
+
+```salida
+Consola del navegador (F12):
+Configuration error: found both withXsrfConfiguration() and withNoXsrfProtection() in the same call to provideHttpClient(), which is a contradiction.
+```
+
+`withNoXsrfProtection()` apaga la protección; no se puede poner junto con `withXsrfConfiguration`. La página queda en blanco.
 
 ### Tema 8: El error más común · Intermedio · 10 min
 
 #### Explicación
 
-Poner un `<iframe [src]="…">` con una dirección escrita en un signal. El `src` de un `<iframe>` (o de un `<script>`) es una **URL de recurso**: carga código entero dentro de tu página. Angular no la puede limpiar, así que la rechaza con el error **NG0904**.
+Poner un `<iframe [src]="…">` con una dirección guardada en un signal. El `src` de un `<iframe>` (o de un `<script>`) es una **URL de recurso**: carga una página o un código entero dentro de la tuya. Angular no la puede limpiar, así que la rechaza con el error **NG0904**.
+
+En los dos ejemplos, `public/mapa.html` es una página pequeña con la dirección de la panadería.
 
 #### Ejemplos
 
@@ -227,17 +692,81 @@ a31-ng0904
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Provocar el error
-paso: En `app.ts`: `mapa = signal('https://www.openstreetmap.org/export/embed.html');`.
-paso: En `app.html`: `<iframe [src]="mapa()" title="Mapa de la panadería"></iframe>`.
-paso: La consola dice: `ERROR RuntimeError: NG0904: unsafe value used in a resource URL context (see https://angular.dev/best-practices/security#preventing-cross-site-scripting-xss).`
+**Ejemplo 1 · Provocar el error**
+
+`public/mapa.html`
+
+```html
+<!doctype html>
+<html lang="es">
+<body>
+  <p>Panadería La Espiga · Carrera 7 # 45-10, Bogotá</p>
+</body>
+</html>
 ```
 
-```pasos
-titulo: Ejemplo 2 · Una dirección fija y confiable
-paso: En `app.ts`: `private sanitizer = inject(DomSanitizer);`.
-paso: Cambia el signal por `mapa = this.sanitizer.bypassSecurityTrustResourceUrl('https://www.openstreetmap.org/export/embed.html');`.
-paso: En `app.html`, `[src]="mapa"` (sin paréntesis: ya no es un signal). El `<iframe>` carga el mapa.
-paso: El `title` del `<iframe>` es su nombre para el lector de pantalla (capítulo 30).
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  mapa = signal('/mapa.html');
+}
 ```
+
+`src/app/app.html`
+
+```html
+<h1>Dónde estamos</h1>
+<iframe [src]="mapa()" title="Mapa de la panadería"></iframe>
+```
+
+```resultado
+<h1>Dónde estamos</h1>
+```
+
+```salida
+Consola del navegador (F12):
+ERROR RuntimeError: NG0904: unsafe value used in a resource URL context (see https://angular.dev/best-practices/security#preventing-cross-site-scripting-xss). Find more at https://v22.angular.dev/errors/NG0904
+```
+
+Debajo del título queda el recuadro del `<iframe>`, vacío: se creó sin `src`, porque Angular se negó a poner la dirección.
+
+**Ejemplo 2 · Una dirección fija y confiable**
+
+`public/mapa.html` queda igual que en el ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private sanitizer = inject(DomSanitizer);
+  mapa = this.sanitizer.bypassSecurityTrustResourceUrl('/mapa.html');
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Dónde estamos</h1>
+<iframe [src]="mapa" title="Mapa de la panadería"></iframe>
+```
+
+```resultado
+<h1>Dónde estamos</h1>
+<p>Panadería La Espiga · Carrera 7 # 45-10, Bogotá</p>
+```
+
+El párrafo es lo que se ve dentro del recuadro del `<iframe>`: cargó `mapa.html`. `[src]="mapa"` va sin paréntesis porque ya no es un signal. Nunca armes esa dirección con algo que escribió un usuario.

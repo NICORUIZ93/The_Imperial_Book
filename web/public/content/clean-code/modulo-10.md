@@ -1,175 +1,1215 @@
-# Módulo 10: Puertos
+# Módulo 10: El dominio paso a paso
 
-**Objetivo:** definir los puertos de entrada (casos de uso con comandos y resultados) y los puertos de salida (repositorio y notificador) del servicio de pedidos, escribir el servicio de aplicación que los une y comprobar la regla de dependencias con el compilador.
+**Objetivo:** escribir el dominio de Reparto pieza por pieza: la entidad `Pedido` con su identidad `PedidoId`, los objetos de valor `Dinero` y `Direccion`, las invariantes, el estado del pedido y las excepciones del dominio, ejecutando cada paso.
 
-**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture»), Robert C. Martin («Clean Architecture»: la regla de dependencias) y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: casos de uso, comandos y puertos), y documentación oficial de Spring Boot 4.2. Probado el 8 de diciembre de 2026 con Java 25: cada ejemplo con `java Main.java` (varios archivos en la misma carpeta) y la regla de dependencias con `javac`.
+**Fuente:** ideas de Eric Evans y Vaughn Vernon (entidades y objetos de valor), Robert C. Martin («Clean Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»). Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5): cada ejemplo se ejecutó con `java Main.java` (programa de varios archivos) y las salidas son las reales.
 
-Para practicar: usa la carpeta del capítulo 9 (con `Pedido.java`, `Dinero.java` y los demás) y agrega los archivos de cada ejemplo; luego ejecuta `java Main.java`. En el proyecto de Spring (capítulo 12) estos archivos van en el módulo `application`, paquetes `application.port.in`, `application.port.out` y `application.service`.
+**Para practicar:** crea la carpeta `dominio`. `Main.java` va directo en ella y las clases del dominio en `dominio/co/reparto/pedidos/domain/`. Cada ejemplo dice qué archivos cambian; ejecuta `java Main.java` desde la carpeta `dominio`. Al final del capítulo tendrás los siete archivos que el capítulo 11 lleva a Gradle.
 
 ## Aprende construyendo
 
-### Tema 1: Puertos de entrada (casos de uso) · Básico · 15 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
 #### Explicación
 
-Un **caso de uso** (use case) es una cosa que un usuario puede pedirle a la aplicación: crear un pedido, asignar un conductor, marcar un pedido como entregado. Un **puerto de entrada** es una interfaz de Java con un caso de uso: `CrearPedidoUseCase` tiene un solo método, `crear`.
-
-Quien llama (un controlador web, una prueba, una tarea programada) depende de esa interfaz y no de la clase que la implementa. Una interfaz por caso de uso hace que cada llamador vea solo lo que necesita.
-
-#### Ejemplos
-
-```animacion
-cc10-puerto-entrada
-```
-
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · Los cuatro puertos de entrada de Reparto
-paso: `CrearPedidoUseCase` con `PedidoCreado crear(CrearPedidoCommand comando)`.
-paso: `AsignarConductorUseCase` con `void asignar(AsignarConductorCommand comando)`.
-paso: `MarcarEntregadoUseCase` con `void marcarEntregado(PedidoId id)`.
-paso: `ConsultarPedidoUseCase` con `Pedido consultar(PedidoId id)`. Cuatro interfaces pequeñas, una por cosa que se le pide a Reparto.
-```
-
-```pasos
-titulo: Ejemplo 2 · El nombre dice el negocio
-paso: Nombra el puerto con lo que hace el usuario: `MarcarEntregadoUseCase`, no `PedidoManager` ni `PedidoHelper`.
-paso: Si alguien lee la carpeta `port/in`, sabe qué hace la aplicación sin abrir ningún archivo.
-```
-
-### Tema 2: Comandos y resultados (Command y Result) · Básico · 15 min
-
-#### Explicación
-
-Un **comando** (command) es un objeto con los datos que necesita un caso de uso: `CrearPedidoCommand(cliente, calle, ciudad, pesoKg)`. Un **resultado** es lo que el caso de uso responde: `PedidoCreado(id, tarifa)`. Los dos son records.
-
-Con ellos, la firma del caso de uso queda estable: si mañana el pedido necesita un teléfono, se agrega un campo al comando y el método `crear` sigue igual. Además, el comando no tiene nada de HTTP ni de JSON: lo puede armar un controlador, una prueba o un archivo CSV.
-
-#### Ejemplos
-
-```animacion
-cc10-comando-resultado
-```
-
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · Comando con un id
-paso: Asignar un conductor necesita dos datos: qué pedido y quién lo lleva.
-paso: El comando es `record AsignarConductorCommand(PedidoId pedidoId, String conductor)`.
-paso: Usa `PedidoId` y no `String`: el comando ya trae el tipo del dominio.
-```
-
-```pasos
-titulo: Ejemplo 2 · Cuándo no hace falta un comando
-paso: `marcarEntregado` solo necesita el id.
-paso: Un record con un único campo no aporta nada: el puerto recibe `PedidoId id` directamente.
-paso: Crea un comando cuando hay dos o más datos, o cuando esperas que crezca.
-```
-
-### Tema 3: Puertos de salida: el repositorio · Intermedio · 15 min
-
-#### Explicación
-
-Un **puerto de salida** es una interfaz que la aplicación define para pedir algo al mundo de afuera. `PedidoRepository` dice «necesito guardar y buscar pedidos» con dos métodos: `guardar(Pedido)` y `buscar(PedidoId)`, que devuelve un `Optional`.
-
-La interfaz vive en la aplicación (`application.port.out`), no en el adaptador. Por eso la aplicación no depende de la base de datos: es la base de datos la que tendrá que cumplir esta interfaz. A eso se le llama **inversión de dependencias** (dependency inversion).
-
-#### Ejemplos
-
-```animacion
-cc10-puerto-repositorio
-```
-
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · Solo lo que la aplicación necesita
-paso: Spring Data trae `findAll`, `count`, `deleteAll` y muchos métodos más.
-paso: El puerto tiene solo dos, porque los casos de uso solo usan dos.
-paso: Si un caso de uso nuevo necesita listar pedidos, agregas `List<Pedido> pendientes()` al puerto en ese momento.
-```
-
-### Tema 4: Puertos de salida: el notificador · Intermedio · 15 min
-
-#### Explicación
-
-`Notificador` es el segundo puerto de salida: «avísale al cliente este mensaje». La aplicación no sabe si el aviso sale por SMS, por correo o por un servicio externo de mensajes; eso lo decide el adaptador que se conecte.
-
-Así, cambiar de proveedor de mensajes es escribir un adaptador nuevo, sin tocar el servicio. Y en las pruebas se usa un adaptador falso que solo anota los avisos.
-
-#### Ejemplos
-
-```animacion
-cc10-puerto-notificador
-```
-
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · Tres adaptadores para el mismo puerto
-paso: `NotificadorConsola` escribe en la terminal: para trabajar en tu computador.
-paso: `NotificadorRestClient` llama por HTTP a un servicio de mensajes: para producción (capítulo 11).
-paso: `NotificadorFalso` guarda los avisos en una lista: para las pruebas (capítulo 13).
-```
-
-### Tema 5: Servicios de aplicación (application services) · Intermedio · 20 min
-
-#### Explicación
-
-Un **servicio de aplicación** es la clase que implementa los puertos de entrada. Su trabajo es coordinar: buscar el pedido por el puerto de salida, pedirle al dominio que cambie, guardar y avisar. No contiene reglas del negocio: esas están en `Pedido`.
-
-`PedidoService` recibe sus puertos de salida por el **constructor**. No hace `new` de ningún adaptador y no tiene anotaciones de Spring: quién le pasa los adaptadores se decide afuera (en `main`, en una prueba o en la configuración de Spring del capítulo 12).
-
-#### Ejemplos
-
-```animacion
-cc10-servicio-aplicacion
-```
-
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · Dónde va cada línea
-paso: «Si el pedido no existe, error 404»: el servicio lanza `PedidoNoEncontradoException`; el 404 lo decide el adaptador web.
-paso: «Solo se entrega un pedido asignado»: es regla del negocio, va en `Pedido.marcarEntregado()`.
-paso: «Después de entregar, avisar al cliente»: es coordinación entre pasos, va en el servicio.
-```
-
-```pasos
-titulo: Ejemplo 2 · Un servicio para varios casos de uso
-paso: `PedidoService` implementa los cuatro puertos de entrada a la vez.
-paso: Es válido mientras la clase sea corta; si crece mucho, se parte en `CrearPedidoService`, `EntregaService` y así.
-paso: Los llamadores no notan el cambio, porque dependen de las interfaces.
-```
-
-### Tema 6: La regla de dependencias (Dependency Rule) · Intermedio · 20 min
-
-#### Explicación
-
-La **regla de dependencias** dice que el código solo puede depender de lo que está más adentro. Los adaptadores dependen de la aplicación, la aplicación depende del dominio, y el dominio no depende de nadie. Ninguna flecha sale del centro.
-
-Una forma práctica de comprobarlo: el dominio tiene que compilar solo, sin ningún otro archivo del proyecto. Si un `import` del dominio apunta a la aplicación o a un adaptador, la regla está rota.
+En el capítulo 9, `Pedido` era un record de cuatro líneas dentro de `Reparto.java`. Ahora el centro del hexágono crece: cada pieza del dominio va en su propio archivo, dentro del paquete `co.reparto.pedidos.domain`, y la ejecutas con `java Main.java`. Estos son exactamente los archivos del servicio final de Reparto.
 
 ```mermaid
 flowchart LR
-  A["Adaptadores<br/>web, JPA, RestClient"] --> P["Aplicación<br/>puertos y servicio"]
-  P --> D["Dominio<br/>Pedido, Dinero, Direccion"]
-  A --> D
+    main["Main.java<br/>(quien usa el dominio)"] --> pedido
+    subgraph dominio["co.reparto.pedidos.domain"]
+        pedido["Pedido<br/>entidad"] --> id["PedidoId"]
+        pedido --> dinero["Dinero"]
+        pedido --> direccion["Direccion"]
+        pedido --> estado["EstadoPedido"]
+        pedido --> regla["ReglaDeNegocioException"]
+    end
 ```
 
 #### Ejemplos
 
 ```animacion
-cc10-regla-dependencias
+cc10-donde-estamos
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Revisar los import
-paso: Abre cada archivo del dominio y lee solo las líneas `import`.
-paso: Solo pueden aparecer `java.` y el propio paquete `co.reparto.pedidos.domain`.
-paso: Un `import org.springframework…` o `import co.reparto.pedidos.application…` en el dominio rompe la regla. En el capítulo 12 el compilador lo vigila solo, y en el 13 lo vigila ArchUnit.
+**Ejemplo 1 · La carpeta del dominio**
+
+Crea la carpeta `dominio` y, dentro, las carpetas `co/reparto/pedidos/domain` (el paquete). `Main.java` va en `dominio`, afuera del paquete: es quien usa el dominio.
+
+`Main.java`
+
+```java
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println("Dominio de Reparto: listo");
+    }
+}
 ```
+
+```salida
+$ java Main.java
+Dominio de Reparto: listo
+```
+
+Desde Java 22, `java Main.java` también compila los otros archivos `.java` que `Main` use, buscándolos por su paquete. Así trabajas con varios archivos sin Gradle.
+
+### Tema 2: Entidades: Pedido y su identidad PedidoId · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** dos gemelos pueden llamarse igual y vestirse igual, pero son dos personas: los distingue la cédula. Una **entidad** (entity) es un objeto que se reconoce por su identidad, no por sus datos. En Reparto, `Pedido` es una entidad y su identidad es `PedidoId`.
+
+**Para qué sirve:** Ana puede pedir dos envíos de 2 kg el mismo día. Si `Pedido` se comparara por sus datos, el sistema creería que es uno solo y podría perder el segundo.
+
+**Cómo se hace:** escribes el record `PedidoId` con un `UUID` adentro, y la clase `Pedido` con un constructor privado, un método `crear` que le da un id nuevo, y `equals` y `hashCode` que miran solo el id.
+
+#### Ejemplos
+
+```animacion
+cc10-entidad
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Dos pedidos con los mismos datos**
+
+Se agregan el id (`PedidoId`) y la entidad `Pedido`. Su `equals` compara solo el id.
+
+`co/reparto/pedidos/domain/PedidoId.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+import java.util.UUID;
+
+/** La identidad de un pedido: no cambia nunca. */
+public record PedidoId(UUID valor) {
+
+    public PedidoId {
+        if (valor == null) {
+            throw new IllegalArgumentException("El id del pedido es obligatorio");
+        }
+    }
+
+    public static PedidoId nuevo() {
+        return new PedidoId(UUID.randomUUID());
+    }
+
+    public static PedidoId de(String texto) {
+        return new PedidoId(UUID.fromString(texto));
+    }
+
+    @Override
+    public String toString() {
+        return valor.toString();
+    }
+}
+```
+
+`co/reparto/pedidos/domain/Pedido.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+import java.util.Objects;
+
+/** Entidad: un pedido de Reparto. Se reconoce por su id, no por sus datos. */
+public class Pedido {
+
+    private final PedidoId id;
+    private final String cliente;
+    private final int pesoKg;
+
+    private Pedido(PedidoId id, String cliente, int pesoKg) {
+        this.id = id;
+        this.cliente = cliente;
+        this.pesoKg = pesoKg;
+    }
+
+    /** Un pedido nuevo recibe un id nuevo. */
+    public static Pedido crear(String cliente, int pesoKg) {
+        return new Pedido(PedidoId.nuevo(), cliente, pesoKg);
+    }
+
+    public PedidoId id() { return id; }
+    public String cliente() { return cliente; }
+    public int pesoKg() { return pesoKg; }
+
+    @Override
+    public boolean equals(Object otro) {
+        return otro instanceof Pedido p && id.equals(p.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+}
+```
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.Pedido;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Pedido primero = Pedido.crear("Ana Gómez", 2);
+        Pedido segundo = Pedido.crear("Ana Gómez", 2);
+
+        System.out.println("Mismo cliente y mismo peso: "
+                + (primero.cliente().equals(segundo.cliente()) && primero.pesoKg() == segundo.pesoKg()));
+        System.out.println("¿Son el mismo pedido? " + primero.equals(segundo));
+        System.out.println("¿El primero es él mismo? " + primero.equals(primero));
+    }
+}
+```
+
+```salida
+$ java Main.java
+Mismo cliente y mismo peso: true
+¿Son el mismo pedido? false
+¿El primero es él mismo? true
+```
+
+Los dos pedidos tienen el mismo cliente y el mismo peso, pero son dos envíos distintos: cada uno nació con su propio `PedidoId.nuevo()`. Eso es una **entidad**: la reconoces por su id, como a una persona por su cédula.
+
+**Ejemplo 2 · El id se compara por su valor**
+
+`PedidoId` es un record: dos ids con el mismo texto son iguales. Solo cambia `Main.java`.
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.PedidoId;
+
+public class Main {
+
+    public static void main(String[] args) {
+        PedidoId leido = PedidoId.de("7c9e6679-7425-40de-944b-e07fc1f90ae7");
+        PedidoId otraVez = PedidoId.de("7c9e6679-7425-40de-944b-e07fc1f90ae7");
+
+        System.out.println("Id: " + leido);
+        System.out.println("¿Mismo id? " + leido.equals(otraVez));
+        System.out.println("¿Un id nuevo es igual? " + leido.equals(PedidoId.nuevo()));
+    }
+}
+```
+
+```salida
+$ java Main.java
+Id: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+¿Mismo id? true
+¿Un id nuevo es igual? false
+```
+
+`PedidoId.de(texto)` sirve para leer un id que ya existía (por ejemplo, de una URL en el capítulo 13); `PedidoId.nuevo()` crea uno al azar que nunca se repite.
+
+### Tema 3: Objetos de valor: Dinero · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** un billete de $2.000 vale lo mismo que otro de $2.000; no te importa cuál te den. Un **objeto de valor** (value object) es un objeto que se reconoce por sus datos y no cambia nunca. En Java se escribe con un `record`.
+
+**Para qué sirve:** si la tarifa es un `long`, nada impide sumarle un peso en kilos o un número de teléfono. Con `Dinero`, el compilador solo deja sumar dinero con dinero, y el precio siempre se muestra como `$9.000`.
+
+**Cómo se hace:** escribes `record Dinero(long pesos)` con los métodos `sumar`, `por` y `toString`; después `Pedido` calcula su `tarifa()` con `Dinero` en vez de con números sueltos.
+
+#### Ejemplos
+
+```animacion
+cc10-dinero
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Dinero que sabe sumar y multiplicar**
+
+Se agrega el record `Dinero`. Sabe sumar, multiplicar y mostrarse como pesos colombianos.
+
+`co/reparto/pedidos/domain/Dinero.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+import java.util.Locale;
+
+/** Objeto de valor: una cantidad de pesos colombianos. */
+public record Dinero(long pesos) {
+
+    public static Dinero pesos(long pesos) {
+        return new Dinero(pesos);
+    }
+
+    public Dinero sumar(Dinero otro) {
+        return new Dinero(pesos + otro.pesos);
+    }
+
+    public Dinero por(int veces) {
+        return new Dinero(pesos * veces);
+    }
+
+    @Override
+    public String toString() {
+        return "$" + String.format(Locale.of("es", "CO"), "%,d", pesos);
+    }
+}
+```
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.Dinero;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Dinero base = Dinero.pesos(6_000);
+        Dinero porKilo = Dinero.pesos(1_500);
+
+        Dinero tarifa = base.sumar(porKilo.por(2));
+
+        System.out.println("Tarifa de 2 kg: " + tarifa);
+        System.out.println("¿Es igual a $9.000? " + tarifa.equals(Dinero.pesos(9_000)));
+    }
+}
+```
+
+```salida
+$ java Main.java
+Tarifa de 2 kg: $9.000
+¿Es igual a $9.000? true
+```
+
+`Locale.of("es", "CO")` pone el punto de los miles: `$9.000`. Y dos `Dinero` con los mismos pesos son iguales porque un record compara sus datos: eso es un **objeto de valor**.
+
+**Ejemplo 2 · El pedido calcula su tarifa con Dinero**
+
+`Pedido` gana el método `tarifa()`, que devuelve `Dinero` en vez de un `long`.
+
+`co/reparto/pedidos/domain/Pedido.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+import java.util.Objects;
+
+/** Entidad: un pedido de Reparto. Se reconoce por su id, no por sus datos. */
+public class Pedido {
+
+    private static final Dinero TARIFA_BASE = Dinero.pesos(6_000);
+    private static final Dinero POR_KILO = Dinero.pesos(1_500);
+
+    private final PedidoId id;
+    private final String cliente;
+    private final int pesoKg;
+
+    private Pedido(PedidoId id, String cliente, int pesoKg) {
+        this.id = id;
+        this.cliente = cliente;
+        this.pesoKg = pesoKg;
+    }
+
+    /** Un pedido nuevo recibe un id nuevo. */
+    public static Pedido crear(String cliente, int pesoKg) {
+        return new Pedido(PedidoId.nuevo(), cliente, pesoKg);
+    }
+
+    /** Tarifa: $6.000 de base más $1.500 por kilo. */
+    public Dinero tarifa() {
+        return TARIFA_BASE.sumar(POR_KILO.por(pesoKg));
+    }
+
+    public PedidoId id() { return id; }
+    public String cliente() { return cliente; }
+    public int pesoKg() { return pesoKg; }
+
+    @Override
+    public boolean equals(Object otro) {
+        return otro instanceof Pedido p && id.equals(p.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+}
+```
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.Pedido;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Pedido pedido = Pedido.crear("Ana Gómez", 2);
+        Pedido pesado = Pedido.crear("Luis Peña", 50);
+
+        System.out.println(pedido.cliente() + " paga " + pedido.tarifa());
+        System.out.println(pesado.cliente() + " paga " + pesado.tarifa());
+    }
+}
+```
+
+```salida
+$ java Main.java
+Ana Gómez paga $9.000
+Luis Peña paga $81.000
+```
+
+La regla de la tarifa quedó en un solo lugar, con nombres: `TARIFA_BASE` y `POR_KILO`. Un `long` suelto podría ser pesos, gramos o un teléfono; `Dinero` solo puede ser plata.
+
+### Tema 4: Objeto de valor: Direccion · Básico · 10 min
+
+#### Explicación
+
+**Qué es:** el sobre de una carta lleva calle y ciudad juntas: separadas no sirven. `Direccion` es otro **objeto de valor**: agrupa los datos que van juntos y se revisa a sí mismo al nacer.
+
+**Para qué sirve:** en Reparto, un pedido sin calle no se puede entregar. Si la revisión vive en `Direccion`, ningún pedido puede tener una dirección vacía, venga de donde venga.
+
+**Cómo se hace:** escribes `record Direccion(String calle, String ciudad)` con un constructor compacto que revisa y limpia los textos, y luego `Pedido` guarda su `destino`.
+
+#### Ejemplos
+
+```animacion
+cc10-direccion
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Una dirección que se revisa sola**
+
+Se agrega el record `Direccion`. Quita los espacios de sobra y no acepta una calle vacía.
+
+`co/reparto/pedidos/domain/Direccion.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+/** Objeto de valor: a dónde se lleva el pedido. */
+public record Direccion(String calle, String ciudad) {
+
+    public Direccion {
+        if (calle == null || calle.isBlank()) {
+            throw new IllegalArgumentException("La calle es obligatoria");
+        }
+        if (ciudad == null || ciudad.isBlank()) {
+            throw new IllegalArgumentException("La ciudad es obligatoria");
+        }
+        calle = calle.strip();
+        ciudad = ciudad.strip();
+    }
+
+    @Override
+    public String toString() {
+        return calle + ", " + ciudad;
+    }
+}
+```
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.Direccion;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Direccion destino = new Direccion("  Calle 80 # 15-20 ", "Bogotá");
+        System.out.println("Destino: " + destino);
+        System.out.println("¿Igual a otra con los mismos datos? "
+                + destino.equals(new Direccion("Calle 80 # 15-20", "Bogotá")));
+
+        try {
+            new Direccion("", "Cali");
+        } catch (IllegalArgumentException error) {
+            System.out.println("Rechazada: " + error.getMessage());
+        }
+    }
+}
+```
+
+```salida
+$ java Main.java
+Destino: Calle 80 # 15-20, Bogotá
+¿Igual a otra con los mismos datos? true
+Rechazada: La calle es obligatoria
+```
+
+En el constructor compacto, `calle = calle.strip();` cambia el valor antes de guardarlo. Por eso las dos direcciones son iguales aunque una traía espacios.
+
+**Ejemplo 2 · El pedido tiene destino**
+
+`Pedido` guarda su `Direccion` de destino y `crear` la recibe.
+
+`co/reparto/pedidos/domain/Pedido.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+import java.util.Objects;
+
+/** Entidad: un pedido de Reparto. Se reconoce por su id, no por sus datos. */
+public class Pedido {
+
+    private static final Dinero TARIFA_BASE = Dinero.pesos(6_000);
+    private static final Dinero POR_KILO = Dinero.pesos(1_500);
+
+    private final PedidoId id;
+    private final String cliente;
+    private final Direccion destino;
+    private final int pesoKg;
+
+    private Pedido(PedidoId id, String cliente, Direccion destino, int pesoKg) {
+        this.id = id;
+        this.cliente = cliente;
+        this.destino = destino;
+        this.pesoKg = pesoKg;
+    }
+
+    /** Un pedido nuevo recibe un id nuevo. */
+    public static Pedido crear(String cliente, Direccion destino, int pesoKg) {
+        return new Pedido(PedidoId.nuevo(), cliente, destino, pesoKg);
+    }
+
+    /** Tarifa: $6.000 de base más $1.500 por kilo. */
+    public Dinero tarifa() {
+        return TARIFA_BASE.sumar(POR_KILO.por(pesoKg));
+    }
+
+    public PedidoId id() { return id; }
+    public String cliente() { return cliente; }
+    public Direccion destino() { return destino; }
+    public int pesoKg() { return pesoKg; }
+
+    @Override
+    public boolean equals(Object otro) {
+        return otro instanceof Pedido p && id.equals(p.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+}
+```
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Direccion destino = new Direccion("Calle 80 # 15-20", "Bogotá");
+        Pedido pedido = Pedido.crear("Ana Gómez", destino, 2);
+
+        System.out.println(pedido.cliente() + " recibe en " + pedido.destino()
+                + " y paga " + pedido.tarifa());
+    }
+}
+```
+
+```salida
+$ java Main.java
+Ana Gómez recibe en Calle 80 # 15-20, Bogotá y paga $9.000
+```
+
+`pedido.destino()` se imprime con el `toString` de `Direccion`: `calle, ciudad`. El pedido no sabe cómo se arma ese texto; se lo pide a la dirección.
+
+### Tema 5: Invariantes en el constructor · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** el portero de un edificio revisa en la entrada; adentro ya nadie pregunta. Una **invariante** (invariant) es una regla que un objeto cumple siempre, desde que nace. Se revisa en el único lugar por donde se crean los objetos: el constructor o el método `crear`.
+
+**Para qué sirve:** si la regla «de 1 a 50 kg» se revisa en cada pantalla, basta con olvidarla en una para tener un pedido de 80 kg. Si se revisa al crear el `Pedido`, ese pedido no puede existir.
+
+**Cómo se hace:** pones los `if` que lanzan el error dentro de `Pedido.crear` (cliente y peso) y del constructor compacto de `Dinero` (no negativo), y pruebas con datos buenos y malos.
+
+#### Ejemplos
+
+```animacion
+cc10-invariantes
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Un pedido no nace roto**
+
+`Pedido.crear` revisa dos reglas antes de crear el objeto: hay cliente y el peso está entre 1 y 50 kg.
+
+`co/reparto/pedidos/domain/Pedido.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+import java.util.Objects;
+
+/** Entidad: un pedido de Reparto. Se reconoce por su id, no por sus datos. */
+public class Pedido {
+
+    public static final int PESO_MAXIMO_KG = 50;
+    private static final Dinero TARIFA_BASE = Dinero.pesos(6_000);
+    private static final Dinero POR_KILO = Dinero.pesos(1_500);
+
+    private final PedidoId id;
+    private final String cliente;
+    private final Direccion destino;
+    private final int pesoKg;
+
+    private Pedido(PedidoId id, String cliente, Direccion destino, int pesoKg) {
+        this.id = id;
+        this.cliente = cliente;
+        this.destino = destino;
+        this.pesoKg = pesoKg;
+    }
+
+    /** Un pedido nuevo siempre nace cumpliendo las reglas. */
+    public static Pedido crear(String cliente, Direccion destino, int pesoKg) {
+        if (cliente == null || cliente.isBlank()) {
+            throw new IllegalArgumentException("El cliente es obligatorio");
+        }
+        if (pesoKg < 1 || pesoKg > PESO_MAXIMO_KG) {
+            throw new IllegalArgumentException(
+                    "El peso debe estar entre 1 y " + PESO_MAXIMO_KG + " kg: " + pesoKg);
+        }
+        return new Pedido(PedidoId.nuevo(), cliente.strip(), destino, pesoKg);
+    }
+
+    /** Tarifa: $6.000 de base más $1.500 por kilo. */
+    public Dinero tarifa() {
+        return TARIFA_BASE.sumar(POR_KILO.por(pesoKg));
+    }
+
+    public PedidoId id() { return id; }
+    public String cliente() { return cliente; }
+    public Direccion destino() { return destino; }
+    public int pesoKg() { return pesoKg; }
+
+    @Override
+    public boolean equals(Object otro) {
+        return otro instanceof Pedido p && id.equals(p.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+}
+```
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Direccion destino = new Direccion("Calle 80 # 15-20", "Bogotá");
+
+        intentar("Ana Gómez", destino, 2);
+        intentar("Luis Peña", destino, 51);
+        intentar("Marta Ríos", destino, 0);
+        intentar("   ", destino, 3);
+    }
+
+    static void intentar(String cliente, Direccion destino, int pesoKg) {
+        try {
+            Pedido pedido = Pedido.crear(cliente, destino, pesoKg);
+            System.out.println("Creado: " + pedido.cliente() + ", " + pedido.tarifa());
+        } catch (IllegalArgumentException error) {
+            System.out.println("Rechazado: " + error.getMessage());
+        }
+    }
+}
+```
+
+```salida
+$ java Main.java
+Creado: Ana Gómez, $9.000
+Rechazado: El peso debe estar entre 1 y 50 kg: 51
+Rechazado: El peso debe estar entre 1 y 50 kg: 0
+Rechazado: El cliente es obligatorio
+```
+
+Solo el primero se crea. Como el constructor es `private`, no hay otra forma de hacer un `Pedido` que pasar por `crear`: es imposible tener en la mano un pedido de 51 kg.
+
+**Ejemplo 2 · No existe dinero negativo**
+
+La misma idea en `Dinero`: el constructor compacto rechaza los pesos negativos.
+
+`co/reparto/pedidos/domain/Dinero.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+import java.util.Locale;
+
+/** Objeto de valor: una cantidad de pesos colombianos. */
+public record Dinero(long pesos) {
+
+    public Dinero {
+        if (pesos < 0) {
+            throw new IllegalArgumentException("El dinero no puede ser negativo: " + pesos);
+        }
+    }
+
+    public static Dinero pesos(long pesos) {
+        return new Dinero(pesos);
+    }
+
+    public Dinero sumar(Dinero otro) {
+        return new Dinero(pesos + otro.pesos);
+    }
+
+    public Dinero por(int veces) {
+        return new Dinero(pesos * veces);
+    }
+
+    @Override
+    public String toString() {
+        return "$" + String.format(Locale.of("es", "CO"), "%,d", pesos);
+    }
+}
+```
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.Dinero;
+
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println("Descuento válido: " + Dinero.pesos(2_000));
+
+        try {
+            Dinero.pesos(-2_000);
+        } catch (IllegalArgumentException error) {
+            System.out.println("Rechazado: " + error.getMessage());
+        }
+    }
+}
+```
+
+```salida
+$ java Main.java
+Descuento válido: $2.000
+Rechazado: El dinero no puede ser negativo: -2000
+```
+
+Las líneas 8 a 12 de `Dinero.java` son la invariante. Todos los `Dinero` del programa, incluidos los que calculan `sumar` y `por`, pasan por ahí.
+
+### Tema 6: EstadoPedido: el pedido cambia por sus métodos · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** un paquete pasa por recibido, en camino y entregado, y no puede saltarse pasos. Un **enum** (`EstadoPedido`) lista los estados posibles, y los métodos de la entidad son los únicos que los cambian.
+
+**Para qué sirve:** en Reparto, un pedido sin conductor no se puede entregar. Si existiera `setEstado`, cualquiera podría marcarlo `ENTREGADO` sin conductor. Con `asignarConductor` y `marcarEntregado`, el orden se cumple siempre.
+
+**Cómo se hace:** escribes `enum EstadoPedido { CREADO, ASIGNADO, ENTREGADO }`, agregas a `Pedido` los campos `estado` y `conductor` y los dos métodos que revisan el estado antes de cambiarlo.
+
+#### Ejemplos
+
+```animacion
+cc10-estado
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Un pedido que avanza de estado**
+
+Se agrega el enum `EstadoPedido` y `Pedido` gana estado, conductor y dos métodos que lo hacen avanzar.
+
+`co/reparto/pedidos/domain/EstadoPedido.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+public enum EstadoPedido {
+    CREADO, ASIGNADO, ENTREGADO
+}
+```
+
+`co/reparto/pedidos/domain/Pedido.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+import java.util.Objects;
+
+/** Entidad: un pedido de Reparto. Se reconoce por su id, no por sus datos. */
+public class Pedido {
+
+    public static final int PESO_MAXIMO_KG = 50;
+    private static final Dinero TARIFA_BASE = Dinero.pesos(6_000);
+    private static final Dinero POR_KILO = Dinero.pesos(1_500);
+
+    private final PedidoId id;
+    private final String cliente;
+    private final Direccion destino;
+    private final int pesoKg;
+    private EstadoPedido estado;
+    private String conductor;
+
+    private Pedido(PedidoId id, String cliente, Direccion destino, int pesoKg,
+                   EstadoPedido estado, String conductor) {
+        this.id = id;
+        this.cliente = cliente;
+        this.destino = destino;
+        this.pesoKg = pesoKg;
+        this.estado = estado;
+        this.conductor = conductor;
+    }
+
+    /** Un pedido nuevo siempre nace CREADO y cumpliendo las reglas. */
+    public static Pedido crear(String cliente, Direccion destino, int pesoKg) {
+        if (cliente == null || cliente.isBlank()) {
+            throw new IllegalArgumentException("El cliente es obligatorio");
+        }
+        if (pesoKg < 1 || pesoKg > PESO_MAXIMO_KG) {
+            throw new IllegalArgumentException(
+                    "El peso debe estar entre 1 y " + PESO_MAXIMO_KG + " kg: " + pesoKg);
+        }
+        return new Pedido(PedidoId.nuevo(), cliente.strip(), destino, pesoKg,
+                EstadoPedido.CREADO, null);
+    }
+
+    /** Vuelve a armar un pedido que ya existía (por ejemplo, leído de la base de datos). */
+    public static Pedido reconstruir(PedidoId id, String cliente, Direccion destino, int pesoKg,
+                                     EstadoPedido estado, String conductor) {
+        return new Pedido(id, cliente, destino, pesoKg, estado, conductor);
+    }
+
+    public void asignarConductor(String conductor) {
+        if (estado != EstadoPedido.CREADO) {
+            throw new IllegalArgumentException(
+                    "Solo se asigna conductor a un pedido CREADO; este está " + estado);
+        }
+        if (conductor == null || conductor.isBlank()) {
+            throw new IllegalArgumentException("El conductor es obligatorio");
+        }
+        this.conductor = conductor.strip();
+        this.estado = EstadoPedido.ASIGNADO;
+    }
+
+    public void marcarEntregado() {
+        if (estado != EstadoPedido.ASIGNADO) {
+            throw new IllegalArgumentException(
+                    "Solo se entrega un pedido ASIGNADO; este está " + estado);
+        }
+        this.estado = EstadoPedido.ENTREGADO;
+    }
+
+    /** Tarifa: $6.000 de base más $1.500 por kilo. */
+    public Dinero tarifa() {
+        return TARIFA_BASE.sumar(POR_KILO.por(pesoKg));
+    }
+
+    public PedidoId id() { return id; }
+    public String cliente() { return cliente; }
+    public Direccion destino() { return destino; }
+    public int pesoKg() { return pesoKg; }
+    public EstadoPedido estado() { return estado; }
+    public String conductor() { return conductor; }
+
+    @Override
+    public boolean equals(Object otro) {
+        return otro instanceof Pedido p && id.equals(p.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+}
+```
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Pedido pedido = Pedido.crear("Ana Gómez", new Direccion("Calle 80 # 15-20", "Bogotá"), 2);
+        System.out.println("Nace: " + pedido.estado());
+
+        pedido.asignarConductor("Carlos Ruiz");
+        System.out.println("Con conductor: " + pedido.estado() + " (" + pedido.conductor() + ")");
+
+        pedido.marcarEntregado();
+        System.out.println("Al final: " + pedido.estado());
+    }
+}
+```
+
+```salida
+$ java Main.java
+Nace: CREADO
+Con conductor: ASIGNADO (Carlos Ruiz)
+Al final: ENTREGADO
+```
+
+No hay `setEstado`: el estado solo cambia con `asignarConductor` y `marcarEntregado`, que revisan el orden. `reconstruir` sirve para volver a armar un pedido guardado (lo usa la base de datos en el capítulo 14).
+
+**Ejemplo 2 · Entregar sin conductor**
+
+Se intenta entregar un pedido recién creado. Solo cambia `Main.java`.
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Pedido pedido = Pedido.crear("Ana Gómez", new Direccion("Calle 80 # 15-20", "Bogotá"), 2);
+
+        try {
+            pedido.marcarEntregado();
+        } catch (IllegalArgumentException error) {
+            System.out.println("No se pudo: " + error.getMessage());
+        }
+        System.out.println("Sigue: " + pedido.estado());
+    }
+}
+```
+
+```salida
+$ java Main.java
+No se pudo: Solo se entrega un pedido ASIGNADO; este está CREADO
+Sigue: CREADO
+```
+
+El pedido se negó y su estado no cambió. La regla «primero conductor, después entrega» vive en `Pedido`, así que se cumple llegue la orden de la consola, de la web o de una prueba.
+
+### Tema 7: Excepciones del dominio · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** en un hospital no dicen «algo salió mal», dicen «falta la orden médica». Una **excepción del dominio** es una excepción propia, con nombre del negocio: `ReglaDeNegocioException` cuando se rompe una regla y `PedidoNoEncontradoException` cuando un pedido no existe.
+
+**Para qué sirve:** `IllegalArgumentException` la lanza también Java por mil motivos. Con una excepción propia, el adaptador web del capítulo 13 distingue «el cliente pidió algo prohibido» (400) de «se dañó algo» (500).
+
+**Cómo se hace:** creas las dos clases que extienden `RuntimeException`, cambias `IllegalArgumentException` por `ReglaDeNegocioException` en los cuatro archivos del dominio y atrapas la nueva excepción en `Main`.
+
+#### Ejemplos
+
+```animacion
+cc10-excepciones
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Una excepción con nombre de negocio**
+
+Se crea `ReglaDeNegocioException` y se usa en lugar de `IllegalArgumentException` en los cuatro archivos que la lanzaban. Así quedan los archivos completos.
+
+`co/reparto/pedidos/domain/ReglaDeNegocioException.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+/** Se lanza cuando una operación rompe una regla del negocio. */
+public class ReglaDeNegocioException extends RuntimeException {
+
+    public ReglaDeNegocioException(String mensaje) {
+        super(mensaje);
+    }
+}
+```
+
+`co/reparto/pedidos/domain/PedidoId.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+import java.util.UUID;
+
+/** La identidad de un pedido: no cambia nunca. */
+public record PedidoId(UUID valor) {
+
+    public PedidoId {
+        if (valor == null) {
+            throw new ReglaDeNegocioException("El id del pedido es obligatorio");
+        }
+    }
+
+    public static PedidoId nuevo() {
+        return new PedidoId(UUID.randomUUID());
+    }
+
+    public static PedidoId de(String texto) {
+        return new PedidoId(UUID.fromString(texto));
+    }
+
+    @Override
+    public String toString() {
+        return valor.toString();
+    }
+}
+```
+
+`co/reparto/pedidos/domain/Dinero.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+import java.util.Locale;
+
+/** Objeto de valor: una cantidad de pesos colombianos. */
+public record Dinero(long pesos) {
+
+    public Dinero {
+        if (pesos < 0) {
+            throw new ReglaDeNegocioException("El dinero no puede ser negativo: " + pesos);
+        }
+    }
+
+    public static Dinero pesos(long pesos) {
+        return new Dinero(pesos);
+    }
+
+    public Dinero sumar(Dinero otro) {
+        return new Dinero(pesos + otro.pesos);
+    }
+
+    public Dinero por(int veces) {
+        return new Dinero(pesos * veces);
+    }
+
+    @Override
+    public String toString() {
+        return "$" + String.format(Locale.of("es", "CO"), "%,d", pesos);
+    }
+}
+```
+
+`co/reparto/pedidos/domain/Direccion.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+/** Objeto de valor: a dónde se lleva el pedido. */
+public record Direccion(String calle, String ciudad) {
+
+    public Direccion {
+        if (calle == null || calle.isBlank()) {
+            throw new ReglaDeNegocioException("La calle es obligatoria");
+        }
+        if (ciudad == null || ciudad.isBlank()) {
+            throw new ReglaDeNegocioException("La ciudad es obligatoria");
+        }
+        calle = calle.strip();
+        ciudad = ciudad.strip();
+    }
+
+    @Override
+    public String toString() {
+        return calle + ", " + ciudad;
+    }
+}
+```
+
+`co/reparto/pedidos/domain/Pedido.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+import java.util.Objects;
+
+/** Entidad: un pedido de Reparto. Se reconoce por su id, no por sus datos. */
+public class Pedido {
+
+    public static final int PESO_MAXIMO_KG = 50;
+    private static final Dinero TARIFA_BASE = Dinero.pesos(6_000);
+    private static final Dinero POR_KILO = Dinero.pesos(1_500);
+
+    private final PedidoId id;
+    private final String cliente;
+    private final Direccion destino;
+    private final int pesoKg;
+    private EstadoPedido estado;
+    private String conductor;
+
+    private Pedido(PedidoId id, String cliente, Direccion destino, int pesoKg,
+                   EstadoPedido estado, String conductor) {
+        this.id = id;
+        this.cliente = cliente;
+        this.destino = destino;
+        this.pesoKg = pesoKg;
+        this.estado = estado;
+        this.conductor = conductor;
+    }
+
+    /** Un pedido nuevo siempre nace CREADO y cumpliendo las reglas. */
+    public static Pedido crear(String cliente, Direccion destino, int pesoKg) {
+        if (cliente == null || cliente.isBlank()) {
+            throw new ReglaDeNegocioException("El cliente es obligatorio");
+        }
+        if (pesoKg < 1 || pesoKg > PESO_MAXIMO_KG) {
+            throw new ReglaDeNegocioException(
+                    "El peso debe estar entre 1 y " + PESO_MAXIMO_KG + " kg: " + pesoKg);
+        }
+        return new Pedido(PedidoId.nuevo(), cliente.strip(), destino, pesoKg,
+                EstadoPedido.CREADO, null);
+    }
+
+    /** Vuelve a armar un pedido que ya existía (por ejemplo, leído de la base de datos). */
+    public static Pedido reconstruir(PedidoId id, String cliente, Direccion destino, int pesoKg,
+                                     EstadoPedido estado, String conductor) {
+        return new Pedido(id, cliente, destino, pesoKg, estado, conductor);
+    }
+
+    public void asignarConductor(String conductor) {
+        if (estado != EstadoPedido.CREADO) {
+            throw new ReglaDeNegocioException(
+                    "Solo se asigna conductor a un pedido CREADO; este está " + estado);
+        }
+        if (conductor == null || conductor.isBlank()) {
+            throw new ReglaDeNegocioException("El conductor es obligatorio");
+        }
+        this.conductor = conductor.strip();
+        this.estado = EstadoPedido.ASIGNADO;
+    }
+
+    public void marcarEntregado() {
+        if (estado != EstadoPedido.ASIGNADO) {
+            throw new ReglaDeNegocioException(
+                    "Solo se entrega un pedido ASIGNADO; este está " + estado);
+        }
+        this.estado = EstadoPedido.ENTREGADO;
+    }
+
+    /** Tarifa: $6.000 de base más $1.500 por kilo. */
+    public Dinero tarifa() {
+        return TARIFA_BASE.sumar(POR_KILO.por(pesoKg));
+    }
+
+    public PedidoId id() { return id; }
+    public String cliente() { return cliente; }
+    public Direccion destino() { return destino; }
+    public int pesoKg() { return pesoKg; }
+    public EstadoPedido estado() { return estado; }
+    public String conductor() { return conductor; }
+
+    @Override
+    public boolean equals(Object otro) {
+        return otro instanceof Pedido p && id.equals(p.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+}
+```
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+import co.reparto.pedidos.domain.ReglaDeNegocioException;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Pedido pedido = Pedido.crear("Ana Gómez", new Direccion("Calle 80 # 15-20", "Bogotá"), 2);
+
+        try {
+            pedido.marcarEntregado();
+        } catch (ReglaDeNegocioException error) {
+            System.out.println("Regla de Reparto: " + error.getMessage());
+        }
+
+        try {
+            Pedido.crear("Luis Peña", new Direccion("Carrera 7 # 72-10", "Bogotá"), 51);
+        } catch (ReglaDeNegocioException error) {
+            System.out.println("Regla de Reparto: " + error.getMessage());
+        }
+    }
+}
+```
+
+```salida
+$ java Main.java
+Regla de Reparto: Solo se entrega un pedido ASIGNADO; este está CREADO
+Regla de Reparto: El peso debe estar entre 1 y 50 kg: 51
+```
+
+`catch (ReglaDeNegocioException error)` atrapa solo las reglas de Reparto. En el capítulo 13, el adaptador web convierte esta excepción en una respuesta HTTP 400 sin conocer cada regla.
+
+**Ejemplo 2 · El pedido que no existe**
+
+La segunda excepción del dominio: `PedidoNoEncontradoException`. Su mensaje incluye el id que se buscó.
+
+`co/reparto/pedidos/domain/PedidoNoEncontradoException.java`
+
+```java
+package co.reparto.pedidos.domain;
+
+public class PedidoNoEncontradoException extends RuntimeException {
+
+    public PedidoNoEncontradoException(PedidoId id) {
+        super("No existe el pedido " + id);
+    }
+}
+```
+
+`Main.java`
+
+```java
+import co.reparto.pedidos.domain.PedidoId;
+import co.reparto.pedidos.domain.PedidoNoEncontradoException;
+import co.reparto.pedidos.domain.ReglaDeNegocioException;
+
+public class Main {
+
+    public static void main(String[] args) {
+        PedidoId inventado = PedidoId.de("00000000-0000-0000-0000-000000000001");
+        RuntimeException error = new PedidoNoEncontradoException(inventado);
+        System.out.println(error.getMessage());
+
+        try {
+            new PedidoId(null);
+        } catch (ReglaDeNegocioException e) {
+            System.out.println("Regla de Reparto: " + e.getMessage());
+        }
+    }
+}
+```
+
+```salida
+$ java Main.java
+No existe el pedido 00000000-0000-0000-0000-000000000001
+Regla de Reparto: El id del pedido es obligatorio
+
+$ find co -name "*.java" | sort
+co/reparto/pedidos/domain/Dinero.java
+co/reparto/pedidos/domain/Direccion.java
+co/reparto/pedidos/domain/EstadoPedido.java
+co/reparto/pedidos/domain/Pedido.java
+co/reparto/pedidos/domain/PedidoId.java
+co/reparto/pedidos/domain/PedidoNoEncontradoException.java
+co/reparto/pedidos/domain/ReglaDeNegocioException.java
+```
+
+La usará el servicio del capítulo 11 cuando busque un pedido que no está guardado. El `find` muestra el dominio completo: siete archivos de Java puro, sin una sola línea de Spring.

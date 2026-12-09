@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1368,
+  "currentTopics": 1386,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1368,
+  "provisionalTopics": 1386,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -572,12 +572,12 @@
    "id": "clean-code",
    "asset": "content/curriculum-stacks/clean-code.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 111,
+   "currentTopicCount": 129,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 111,
-   "moduleCount": 16,
+   "topicCount": 129,
+   "moduleCount": 19,
    "bookCount": 0,
    "courseCount": 0,
    "booksRequiringOcr": 0,
@@ -634,19 +634,19 @@
      "id": "8",
      "kind": "current",
      "title": null,
-     "topicCount": 5
+     "topicCount": 7
     },
     {
      "id": "9",
      "kind": "current",
      "title": null,
-     "topicCount": 7
+     "topicCount": 6
     },
     {
      "id": "10",
      "kind": "current",
      "title": null,
-     "topicCount": 6
+     "topicCount": 7
     },
     {
      "id": "11",
@@ -664,7 +664,7 @@
      "id": "13",
      "kind": "current",
      "title": null,
-     "topicCount": 7
+     "topicCount": 6
     },
     {
      "id": "14",
@@ -674,6 +674,24 @@
     },
     {
      "id": "15",
+     "kind": "current",
+     "title": null,
+     "topicCount": 5
+    },
+    {
+     "id": "16",
+     "kind": "current",
+     "title": null,
+     "topicCount": 5
+    },
+    {
+     "id": "17",
+     "kind": "current",
+     "title": null,
+     "topicCount": 7
+    },
+    {
+     "id": "18",
      "kind": "current",
      "title": null,
      "topicCount": 7

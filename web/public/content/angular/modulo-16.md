@@ -2,9 +2,9 @@
 
 **Objetivo:** pedirle datos a un servidor y enviarle cambios (crear, actualizar y borrar productos) con `HttpClient` y con `httpResource()`, mostrar «Cargando…» mientras llegan y explicarle a la persona qué pasó cuando algo falla.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: `HttpClient` con y sin `provideHttpClient`, `withFetch()` (ya obsoleto), GET con `toSignal`, POST, PUT y DELETE contra un servidor local hecho con Node, `httpResource()` con sus signals y `reload()`, una dirección que depende de un signal, errores 500 y 404 con `HttpErrorResponse`, una dirección mal escrita y un puerto equivocado. Las salidas son las reales.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build` y se recorrió con Playwright contra el servidor de práctica: `HttpClient` sin `provideHttpClient`, `withFetch()` (obsoleto) y `withXhr()`, GET con `toSignal`, POST, PUT y DELETE, `httpResource()` con `reload()` y con un signal, errores 500 y 404, una dirección mal escrita y un puerto equivocado. Las salidas son las reales.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de los archivos que necesita: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como en el recuadro «Así se ve». Desde el tema 2, deja encendido el servidor de práctica en otra terminal (`node api/servidor.mjs`).
 
 ## Aprende construyendo
 
@@ -24,19 +24,106 @@ a16-provide-http-client
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Reconocer un proyecto anterior a Angular 22
-paso: Abre `app.config.ts` y busca `provideHttpClient(withFetch())` dentro de `providers`.
-paso: En VS Code, `withFetch` aparece tachado. Al pasar el mouse dice que ya no hace falta porque fetch es lo que se usa por defecto.
-paso: Puedes dejarlo o quitarlo; la aplicación funciona igual. En proyectos nuevos no lo escribas.
+**Ejemplo 1 · Pedir HttpClient sin configurar nada**
+
+Un componente que pide `HttpClient` con `inject`. `app.config.ts` queda como lo deja `ng new`, sin `provideHttpClient`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private http = inject(HttpClient);
+  mensaje = 'HttpClient está listo';
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Lo que hace ng update al pasar de 21 a 22
-paso: Si el proyecto tenía `provideHttpClient()` sin `withFetch()`, usaba la forma antigua del navegador (XMLHttpRequest).
-paso: Para no cambiarle el comportamiento, la actualización a Angular 22 le agrega `withXhr()`: `provideHttpClient(withXhr())`.
-paso: `withXhr()` solo hace falta si necesitas ver el avance de una subida de archivos; si no, puedes quitarlo.
+`src/app/app.html`
+
+```html
+<p>{{ mensaje }}</p>
 ```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes)
+  ]
+};
+```
+
+```resultado
+<p>HttpClient está listo</p>
+```
+
+Si `HttpClient` no estuviera registrado, la página quedaría en blanco con un error en la consola. En Angular 22 ya viene incluido.
+
+**Ejemplo 2 · Un proyecto anterior a Angular 22**
+
+Así se ve `app.config.ts` en proyectos hechos antes de Angular 22. `app.ts` y `app.html` quedan iguales que en el ejemplo 1.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    provideHttpClient(withFetch()),
+  ]
+};
+```
+
+```resultado
+<p>HttpClient está listo</p>
+```
+
+Funciona igual. En VS Code, `withFetch` aparece tachado: está obsoleto porque fetch ya es lo que se usa por defecto. En proyectos nuevos no lo escribas.
+
+**Ejemplo 3 · Lo que agrega ng update al pasar de 21 a 22**
+
+Si el proyecto tenía `provideHttpClient()` sin `withFetch()`, usaba la forma antigua del navegador (XMLHttpRequest). Para no cambiarle el comportamiento, la actualización le agrega `withXhr()`:
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    provideHttpClient(withXhr()),
+  ]
+};
+```
+
+```resultado
+<p>HttpClient está listo</p>
+```
+
+`withXhr()` solo hace falta si necesitas ver el avance de una subida de archivos; si no, puedes quitarlo.
 
 ### Tema 2: GET con HttpClient y toSignal · Básico · 20 min
 
@@ -44,7 +131,7 @@ paso: `withXhr()` solo hace falta si necesitas ver el avance de una subida de ar
 
 Una **petición GET** pide datos sin cambiar nada. `this.http.get<Producto[]>(dirección)` devuelve un **Observable** (capítulo 12): la petición sale cuando alguien se **suscribe**. `toSignal()` hace esa suscripción por ti y guarda la respuesta en un signal que la plantilla lee como cualquier otro.
 
-Para practicar sin internet, el servidor es un archivo de Node.js en tu computador: `api/servidor.mjs`, que responde en `http://localhost:4416`. Su código completo está en el primer paso de la animación.
+Para practicar sin internet, el servidor es un archivo de Node.js en tu computador, `api/servidor.mjs`, que responde en `http://localhost:4416`. Su código completo está en el ejemplo 1.
 
 #### Ejemplos
 
@@ -54,21 +141,172 @@ a16-get-tosignal
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Encender el servidor de práctica
-paso: En la raíz del proyecto crea la carpeta `api` y dentro el archivo `servidor.mjs` con el código del paso 1 de la animación.
-paso: Abre una terminal nueva en VS Code (Terminal → New Terminal) y escribe `node api/servidor.mjs`.
-paso: Dice `API de La Espiga en http://localhost:4416`. Abre esa dirección con `/api/productos` al final en el navegador: ves los tres productos en JSON.
+**Ejemplo 1 · Encender el servidor de práctica**
+
+En la raíz del proyecto (al lado de `src`, no dentro), crea la carpeta `api` y dentro este archivo. No hay que instalar nada: solo usa Node.js.
+
+`api/servidor.mjs`
+
+```js
+// La API de práctica de La Espiga: solo Node.js, sin instalar nada.
+import http from 'node:http';
+
+const productos = [
+  { id: 1, nombre: 'Pan de bono', precio: 2500 },
+  { id: 2, nombre: 'Almojábana', precio: 2200 },
+  { id: 3, nombre: 'Mantecada', precio: 3000 },
+];
+let siguienteId = 4;
+
+function atender(req, url, cuerpo) {
+  if (url.pathname === '/api/falla') return [500, { mensaje: 'El horno se apagó' }];
+  if (url.pathname === '/api/pedidos') {
+    if (req.headers.authorization !== 'Bearer espiga-123') return [401, { mensaje: 'Falta el token' }];
+    return [200, [{ id: 1, total: 7200 }]];
+  }
+  const ruta = url.pathname.match(/^\/api\/productos(?:\/(\d+))?$/);
+  if (!ruta) return [404, { mensaje: 'No existe' }];
+  if (!ruta[1]) {
+    if (req.method === 'GET') return [200, productos];
+    const nuevo = { id: siguienteId++, ...JSON.parse(cuerpo) };
+    productos.push(nuevo);
+    return [201, nuevo];
+  }
+  const id = Number(ruta[1]);
+  const i = productos.findIndex(p => p.id === id);
+  if (i < 0) return [404, { mensaje: 'No existe' }];
+  if (req.method === 'GET') return [200, productos[i]];
+  if (req.method === 'PUT') return [200, (productos[i] = { id, ...JSON.parse(cuerpo) })];
+  productos.splice(i, 1);
+  return [204];
+}
+
+http.createServer((req, res) => {
+  // CORS: permite que tu página (otro puerto) le pida datos.
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE');
+  if (req.method === 'OPTIONS') return res.writeHead(204).end();
+  let cuerpo = '';
+  req.on('data', parte => (cuerpo += parte));
+  req.on('end', () => {
+    const url = new URL(req.url, 'http://localhost');
+    const espera = Number(url.searchParams.get('espera') ?? 0);
+    setTimeout(() => {
+      const [status, datos] = atender(req, url, cuerpo);
+      console.log(`${req.method} ${req.url} -> ${status}`, req.headers.authorization ?? '');
+      res.writeHead(status, { 'Content-Type': 'application/json' });
+      res.end(datos === undefined ? '' : JSON.stringify(datos));
+    }, espera);
+  });
+}).listen(4416, () => console.log('API de La Espiga en http://localhost:4416'));
 ```
 
-```pasos
-titulo: Ejemplo 2 · La lista de productos en tu página
-paso: En `app.ts`, arriba de la clase: `const API = 'http://localhost:4416/api/productos';` y la `interface Producto` con `id`, `nombre` y `precio`.
-paso: En la clase: `private http = inject(HttpClient);`, con `inject` de `@angular/core` y `HttpClient` de `@angular/common/http`.
-paso: Debajo: `productos = toSignal(this.http.get<Producto[]>(API), { initialValue: [] });`, con `toSignal` de `@angular/core/rxjs-interop`.
-paso: En `app.html`: `@for (p of productos(); track p.id) { <li>{{ p.nombre }}: {{ p.precio }}</li> }` dentro de un `<ul>`.
-paso: Con el servidor encendido y `npm start`, la página muestra «Pan de bono: 2500», «Almojábana: 2200» y «Mantecada: 3000», y la terminal del servidor dice `GET /api/productos -> 200`.
+Abre una terminal nueva en VS Code (Terminal → New Terminal) y enciéndelo. Esa terminal queda ocupada: ahí aparece cada petición que llega.
+
+```salida
+$ node api/servidor.mjs
+API de La Espiga en http://localhost:4416
 ```
+
+Abre `http://localhost:4416/api/productos` en el navegador:
+
+```resultado
+<pre>[{"id":1,"nombre":"Pan de bono","precio":2500},{"id":2,"nombre":"Almojábana","precio":2200},{"id":3,"nombre":"Mantecada","precio":3000}]</pre>
+```
+
+Eso es **JSON**: los productos escritos como texto. Es lo que recibe Angular. Para apagar el servidor, Ctrl + C en su terminal.
+
+**Ejemplo 2 · La lista de productos en tu página**
+
+Con el servidor encendido, la página pide los productos y los muestra.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { toSignal } from '@angular/core/rxjs-interop';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const API = 'http://localhost:4416/api/productos';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private http = inject(HttpClient);
+  productos = toSignal(this.http.get<Producto[]>(API), { initialValue: [] });
+}
+```
+
+`src/app/app.html`
+
+```html
+<ul>
+  @for (p of productos(); track p.id) {
+    <li>{{ p.nombre }}: {{ p.precio }}</li>
+  }
+</ul>
+```
+
+```resultado
+<ul><li>Pan de bono: 2500</li><li>Almojábana: 2200</li><li>Mantecada: 3000</li></ul>
+```
+
+La terminal del servidor muestra `GET /api/productos -> 200`: llegó la petición y la respuesta fue buena (200). La `interface Producto` le dice a TypeScript qué trae cada producto.
+
+**Ejemplo 3 · Lo que vale mientras llega la respuesta**
+
+El servidor de práctica acepta `?espera=2000` para tardar dos segundos. Solo cambia la línea de `productos` en `app.ts`, y `app.html` muestra cuántos hay.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { toSignal } from '@angular/core/rxjs-interop';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const API = 'http://localhost:4416/api/productos';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private http = inject(HttpClient);
+  productos = toSignal(this.http.get<Producto[]>(`${API}?espera=2000`), { initialValue: [] });
+}
+```
+
+`src/app/app.html`
+
+```html
+<p>{{ productos().length }} productos</p>
+<ul>
+  @for (p of productos(); track p.id) {
+    <li>{{ p.nombre }}: {{ p.precio }}</li>
+  }
+</ul>
+```
+
+```resultado
+<p>0 productos</p>
+```
+
+Así se ve los dos primeros segundos: `productos()` vale `[]`, el `initialValue`. Cuando llega la respuesta, dice «3 productos» y aparece la lista.
 
 ### Tema 3: POST, PUT y DELETE · Intermedio · 20 min
 
@@ -86,27 +324,162 @@ a16-post-put-delete
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Lo que viaja de verdad en un POST
-paso: Al tocar Crear, la pestaña Network de F12 muestra la petición `POST http://localhost:4416/api/productos`.
-paso: En sus encabezados va `content-type: application/json`: Angular convirtió el objeto a JSON solo.
-paso: El cuerpo enviado es `{"nombre":"Roscón","precio":4000}`.
-paso: La respuesta tiene status 201 y el producto con su número nuevo: `{"id":4,"nombre":"Roscón","precio":4000}`.
+**Ejemplo 1 · Crear un producto con POST**
+
+Un botón que crea el Roscón en el servidor y muestra lo que el servidor devolvió.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const API = 'http://localhost:4416/api/productos';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private http = inject(HttpClient);
+  mensaje = signal('');
+
+  crear() {
+    this.http.post<Producto>(API, { nombre: 'Roscón', precio: 4000 })
+      .subscribe(p => this.mensaje.set(`Creado: ${p.id} ${p.nombre}`));
+  }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Olvidar el subscribe
-paso: En un método: `this.http.post<Producto>(API, { nombre: 'Buñuelo', precio: 1500 });`, sin `.subscribe(...)`.
-paso: Al tocar el botón no hay ningún error, pero la terminal del servidor no muestra nada: la petición nunca salió.
-paso: Agrega `.subscribe()` al final y vuelve a tocar el botón: ahora aparece `POST /api/productos -> 201`.
+`src/app/app.html`
+
+```html
+<button (click)="crear()">Crear</button>
+<p>{{ mensaje() }}</p>
 ```
 
-```pasos
-titulo: Ejemplo 3 · La lista no se actualiza sola
-paso: Con la lista del tema 2 en la página, toca Crear: el servidor ya tiene el Roscón.
-paso: La lista sigue mostrando tres productos: `toSignal` hizo un solo GET al abrir la página.
-paso: Para ver el producto nuevo hay que volver a pedir la lista. Con `httpResource` (tema 4) basta llamar `reload()` dentro del `subscribe`.
+```resultado
+<button>Crear</button>
+<p>Creado: 4 Roscón</p>
 ```
+
+Así se ve después de tocar Crear. El servidor le puso el número 4 y respondió 201. Angular convirtió el objeto a JSON solo: en la pestaña Network de F12, la petición lleva `content-type: application/json` y el cuerpo `{"nombre":"Roscón","precio":4000}`.
+
+**Ejemplo 2 · El error de olvidar el subscribe**
+
+El mismo botón, sin `.subscribe(...)`. `app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const API = 'http://localhost:4416/api/productos';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private http = inject(HttpClient);
+  mensaje = signal('');
+
+  crear() {
+    this.http.post<Producto>(API, { nombre: 'Roscón', precio: 4000 });
+  }
+}
+```
+
+Después de tocar Crear, la terminal del servidor sigue así:
+
+```salida
+$ node api/servidor.mjs
+API de La Espiga en http://localhost:4416
+```
+
+No hay error, pero la petición nunca salió: el Observable espera a que alguien lo escuche. Con el `.subscribe` del ejemplo 1 aparece `POST /api/productos -> 201`.
+
+**Ejemplo 3 · Actualizar con PUT y borrar con DELETE**
+
+Dos botones más: uno cambia el precio del Pan de bono y otro borra la Mantecada.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const API = 'http://localhost:4416/api/productos';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private http = inject(HttpClient);
+  mensaje = signal('');
+
+  crear() {
+    this.http.post<Producto>(API, { nombre: 'Roscón', precio: 4000 })
+      .subscribe(p => this.mensaje.set(`Creado: ${p.id} ${p.nombre}`));
+  }
+
+  actualizar() {
+    this.http.put<Producto>(`${API}/1`, { nombre: 'Pan de bono', precio: 2800 })
+      .subscribe(p => this.mensaje.set(`Actualizado: ${p.nombre} ${p.precio}`));
+  }
+
+  borrar() {
+    this.http.delete(`${API}/3`)
+      .subscribe(() => this.mensaje.set('Borrado: Mantecada'));
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="crear()">Crear</button>
+<button (click)="actualizar()">Actualizar</button>
+<button (click)="borrar()">Borrar</button>
+<p>{{ mensaje() }}</p>
+```
+
+```resultado
+<button>Crear</button><button>Actualizar</button><button>Borrar</button>
+<p>Borrado: Mantecada</p>
+```
+
+Así se ve después de tocar los tres botones en orden. La terminal del servidor muestra las tres peticiones:
+
+```salida
+$ node api/servidor.mjs
+API de La Espiga en http://localhost:4416
+POST /api/productos -> 201
+PUT /api/productos/1 -> 200
+DELETE /api/productos/3 -> 204
+```
+
+DELETE responde 204, sin cuerpo: por eso el mensaje se escribe a mano y no sale de la respuesta.
 
 ### Tema 4: httpResource() · Básico · 15 min
 
@@ -124,19 +497,115 @@ a16-http-resource
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Ver el «Cargando…» con calma
-paso: El servidor de práctica acepta `?espera=1500` para tardar un segundo y medio en responder.
-paso: Cambia la dirección: `productos = httpResource<Producto[]>(() => `` `${API}?espera=1500` ``);`.
-paso: Al abrir la página ves «Cargando…» y luego «3 productos».
+**Ejemplo 1 · Contar los productos con httpResource**
+
+La misma petición del tema 2, sin `HttpClient`, sin `inject` y sin `toSignal`.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const API = 'http://localhost:4416/api/productos';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = httpResource<Producto[]>(() => API);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un botón para reintentar
-paso: Dentro del bloque del error: `<button (click)="productos.reload()">Reintentar</button>`.
-paso: `reload()` hace la misma petición otra vez y mientras tanto se ve «Cargando…».
-paso: Apaga el servidor (Ctrl + C en su terminal), recarga la página y verás el error. Enciéndelo con `node api/servidor.mjs` y toca Reintentar: llegan los productos.
+`src/app/app.html`
+
+```html
+@if (productos.hasValue()) {
+  <p>{{ productos.value().length }} productos</p>
+}
 ```
+
+```resultado
+<p>3 productos</p>
+```
+
+`value()` se lee dentro de `@if (productos.hasValue())`: antes de que llegue la respuesta no hay valor.
+
+**Ejemplo 2 · «Cargando…» y el mensaje de error**
+
+La dirección pide tardar un segundo y medio, y `app.html` muestra un texto para cada momento.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const API = 'http://localhost:4416/api/productos';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = httpResource<Producto[]>(() => `${API}?espera=1500`);
+}
+```
+
+`src/app/app.html`
+
+```html
+@if (productos.isLoading()) {
+  <p>Cargando…</p>
+} @else if (productos.error()) {
+  <p>No se pudieron cargar los productos</p>
+} @else if (productos.hasValue()) {
+  <p>{{ productos.value().length }} productos</p>
+}
+```
+
+```resultado
+<p>Cargando…</p>
+```
+
+Así se ve el primer segundo y medio. Luego cambia solo a «3 productos». Si el servidor está apagado, dice «No se pudieron cargar los productos».
+
+**Ejemplo 3 · Un botón para reintentar**
+
+Dentro del bloque del error va un botón que llama `reload()`. `app.ts` queda igual que en el ejemplo 2.
+
+`src/app/app.html`
+
+```html
+@if (productos.isLoading()) {
+  <p>Cargando…</p>
+} @else if (productos.error()) {
+  <p>No se pudieron cargar los productos</p>
+  <button (click)="productos.reload()">Reintentar</button>
+} @else if (productos.hasValue()) {
+  <p>{{ productos.value().length }} productos</p>
+}
+```
+
+```resultado
+<p>No se pudieron cargar los productos</p>
+<button>Reintentar</button>
+```
+
+Así se ve con el servidor apagado. Enciéndelo (`node api/servidor.mjs`) y toca Reintentar: se ve «Cargando…» y después «3 productos», sin recargar la página.
 
 ### Tema 5: httpResource que depende de un signal · Básico · 15 min
 
@@ -152,20 +621,72 @@ a16-resource-signal
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Elegir el producto con botones
-paso: En la clase: `id = signal(1);`.
-paso: Debajo: `producto = httpResource<Producto>(() => `` `${API}/${this.id()}` ``);`.
-paso: En el HTML: `<button (click)="id.set(id() + 1)">Siguiente</button>` y `@if (producto.hasValue()) { <h1>{{ producto.value().nombre }}</h1> }`.
-paso: Al tocar Siguiente, la terminal del servidor muestra `GET /api/productos/2 -> 200` y la página dice «Almojábana».
+**Ejemplo 1 · Elegir el producto con un botón**
+
+`id` empieza en 1 y el botón le suma 1. La dirección se arma con `this.id()`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const API = 'http://localhost:4416/api/productos';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  id = signal(1);
+  producto = httpResource<Producto>(() => `${API}/${this.id()}`);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Pasarse del último producto
-paso: Con tres productos, toca Siguiente hasta llegar a `id` 4.
-paso: El servidor responde `GET /api/productos/4 -> 404` y el título desaparece, porque `hasValue()` es false.
-paso: Agrega `@if (producto.error()) { <p>Ese producto no existe</p> }` para avisarle a la persona.
+`src/app/app.html`
+
+```html
+<button (click)="id.set(id() + 1)">Siguiente</button>
+@if (producto.hasValue()) {
+  <h1>{{ producto.value().nombre }}: {{ producto.value().precio }}</h1>
+}
 ```
+
+```resultado
+<button>Siguiente</button>
+<h1>Almojábana: 2200</h1>
+```
+
+Así se ve después de tocar Siguiente una vez. Nadie llamó a ningún método de petición: la terminal del servidor muestra `GET /api/productos/1 -> 200` y luego `GET /api/productos/2 -> 200`.
+
+**Ejemplo 2 · Pasarse del último producto**
+
+Con tres productos, el cuarto Siguiente pide `/api/productos/4`, que no existe. `app.html` agrega un aviso; `app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<button (click)="id.set(id() + 1)">Siguiente</button>
+@if (producto.hasValue()) {
+  <h1>{{ producto.value().nombre }}: {{ producto.value().precio }}</h1>
+}
+@if (producto.error()) {
+  <p>Ese producto no existe</p>
+}
+```
+
+```resultado
+<button>Siguiente</button>
+<p>Ese producto no existe</p>
+```
+
+Así se ve después de tocar Siguiente tres veces. El servidor respondió `GET /api/productos/4 -> 404`; el título desaparece porque `hasValue()` es false y `error()` tiene el error.
 
 ### Tema 6: Manejo de errores: HttpErrorResponse · Intermedio · 15 min
 
@@ -183,19 +704,133 @@ a16-http-error
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un mensaje distinto para cada status
-paso: Dentro de `error: (e: HttpErrorResponse) => { ... }` escribe `if (e.status === 404) { this.mensaje.set('Ese producto no existe'); }`.
-paso: Debajo: `else if (e.status >= 500) { this.mensaje.set('La panadería tiene un problema, intenta más tarde'); }`.
-paso: Pide `` `${API}/99` ``: la página dice «Ese producto no existe». Pide `http://localhost:4416/api/falla`: dice «La panadería tiene un problema, intenta más tarde».
+**Ejemplo 1 · Mostrar el error que mandó el servidor**
+
+`/api/falla` siempre responde 500 con `{"mensaje":"El horno se apagó"}`. `subscribe` recibe un objeto con `next` (todo bien) y `error` (algo falló).
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private http = inject(HttpClient);
+  mensaje = signal('');
+
+  pedir() {
+    this.http.get('http://localhost:4416/api/falla').subscribe({
+      next: () => this.mensaje.set('Llegó la respuesta'),
+      error: (e: HttpErrorResponse) => this.mensaje.set(`Error ${e.status}: ${e.error.mensaje}`),
+    });
+  }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El mismo error con httpResource
-paso: Con `producto = httpResource<Producto>(() => `` `${API}/99` ``);`, el error no llega a un `subscribe`: queda en `producto.error()`.
-paso: En el HTML: `@if (producto.error(); as e) { <p>{{ e.message }}</p> }`.
-paso: La página muestra `Http failure response for http://localhost:4416/api/productos/99: 404 Not Found`.
+`src/app/app.html`
+
+```html
+<button (click)="pedir()">Pedir</button>
+<p>{{ mensaje() }}</p>
 ```
+
+```resultado
+<button>Pedir</button>
+<p>Error 500: El horno se apagó</p>
+```
+
+Así se ve después de tocar Pedir. `e.status` es 500 y `e.error` es el cuerpo que mandó el servidor, con su `mensaje`.
+
+**Ejemplo 2 · Un mensaje distinto para cada status**
+
+Dos botones: uno pide un producto que no existe (404) y otro la falla (500).
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private http = inject(HttpClient);
+  mensaje = signal('');
+
+  pedir(direccion: string) {
+    this.http.get(direccion).subscribe({
+      next: () => this.mensaje.set('Llegó la respuesta'),
+      error: (e: HttpErrorResponse) => {
+        if (e.status === 404) {
+          this.mensaje.set('Ese producto no existe');
+        } else if (e.status >= 500) {
+          this.mensaje.set('La panadería tiene un problema, intenta más tarde');
+        }
+      },
+    });
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="pedir('http://localhost:4416/api/productos/99')">Producto 99</button>
+<button (click)="pedir('http://localhost:4416/api/falla')">Falla</button>
+<p>{{ mensaje() }}</p>
+```
+
+```resultado
+<button>Producto 99</button><button>Falla</button>
+<p>Ese producto no existe</p>
+```
+
+Así se ve después de tocar Producto 99. Al tocar Falla, el mensaje cambia a «La panadería tiene un problema, intenta más tarde».
+
+**Ejemplo 3 · El mismo error con httpResource**
+
+Con `httpResource` no hay `subscribe`: el error queda guardado en `producto.error()`.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  producto = httpResource<Producto>(() => 'http://localhost:4416/api/productos/99');
+}
+```
+
+`src/app/app.html`
+
+```html
+@if (producto.error(); as e) {
+  <p>{{ e.message }}</p>
+}
+```
+
+```resultado
+<p>Http failure response for http://localhost:4416/api/productos/99: 404 Not Found</p>
+```
+
+`as e` le pone nombre al error para leer su `message`. Es útil para ti mientras programas; a la persona, mejor muéstrale un mensaje tuyo, como en el ejemplo 2.
 
 ### Tema 7: El error más común: una dirección mal escrita · Básico · 10 min
 
@@ -209,10 +844,119 @@ Una letra de más o de menos en la dirección. TypeScript no puede revisarlo, as
 a16-url-mal
 ```
 
-```pasos
-titulo: Cómo encontrar el error en tres miradas
-paso: **Consola (F12).** Si dice `the server responded with a status of 404 (Not Found)`, la dirección no existe: revisa letra por letra.
-paso: **Si dice `net::ERR_CONNECTION_REFUSED`**, nadie contestó: el servidor está apagado o el puerto está mal. Revisa que su terminal diga `API de La Espiga en http://localhost:4416`.
-paso: **La terminal del servidor.** Si muestra `GET /api/producto -> 404`, la petición sí llegó y lo que está mal es el camino.
-paso: **El arreglo que evita repetirlo:** escribe la dirección una sola vez, en `const API`, y úsala en todas las peticiones.
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Falta una letra**
+
+Dice `producto`, sin la s del final.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = httpResource<Producto[]>(() => 'http://localhost:4416/api/producto');
+}
 ```
+
+`src/app/app.html`
+
+```html
+@if (productos.isLoading()) {
+  <p>Cargando…</p>
+} @else if (productos.error()) {
+  <p>No se pudieron cargar los productos</p>
+} @else if (productos.hasValue()) {
+  <p>{{ productos.value().length }} productos</p>
+}
+```
+
+```resultado
+<p>No se pudieron cargar los productos</p>
+```
+
+`ng build` no dio ningún error. La consola (F12) dice `the server responded with a status of 404 (Not Found)` y la terminal del servidor muestra la dirección que llegó:
+
+```salida
+$ node api/servidor.mjs
+API de La Espiga en http://localhost:4416
+GET /api/producto -> 404
+```
+
+Si la petición aparece en la terminal del servidor, el servidor está bien: lo que está mal es el camino. Revísalo letra por letra.
+
+**Ejemplo 2 · El puerto equivocado**
+
+Ahora el camino está bien, pero el puerto dice 4417. `app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = httpResource<Producto[]>(() => 'http://localhost:4417/api/productos');
+}
+```
+
+```resultado
+<p>No se pudieron cargar los productos</p>
+```
+
+La página se ve igual, pero la consola dice otra cosa: `net::ERR_CONNECTION_REFUSED`, nadie contestó. La terminal del servidor no muestra ninguna petición. Revisa que el servidor esté encendido y que el puerto sea el mismo que dice su terminal.
+
+**Ejemplo 3 · El arreglo que evita repetirlo**
+
+La dirección se escribe una sola vez, en `const API`, y todas las peticiones la usan. `app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+const API = 'http://localhost:4416/api/productos';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = httpResource<Producto[]>(() => API);
+}
+```
+
+```resultado
+<p>3 productos</p>
+```
+
+Si algún día cambia la dirección del servidor, se corrige en una sola línea.

@@ -2,9 +2,9 @@
 
 **Objetivo:** ejecutar código en el momento justo de la vida de un componente (al nacer, al dibujarse y antes de desaparecer) y cargar partes de la página solo cuando hacen falta con `@defer`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se construyó con `ng build` y se recorrió en el navegador mirando la consola; los tiempos de `@loading` se midieron con la red lenta y `@error` con la descarga bloqueada; los tamaños y errores son los que dio `ng build`.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build`, se abrió en el navegador mirando la consola y se tocaron sus botones; lo que muestra cada resultado es lo que se vio. Los tiempos de `@loading` se midieron con la red lenta, `@error` con la red desconectada, y los tamaños y errores son los que dio `ng build`.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
 
@@ -22,12 +22,96 @@ a09-ngoninit
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Ver el orden en la consola
-paso: En `producto.ts`, además de `ngOnInit`, agrega `constructor() { console.log('Creando un producto'); }`. Este no lee ningún input.
-paso: Abre la página y la consola con F12.
-paso: Sale «Creando un producto», «Creando un producto», «Listo: Pan de bono», «Listo: Almojábana». Primero se crean los dos; después, con los inputs ya puestos, corre `ngOnInit` de cada uno.
+**Ejemplo 1 · Escribir en la consola al arrancar**
+
+Un `Producto` que, al arrancar, escribe su nombre en la consola. App pone dos. Crea el hijo con `ng g c producto`.
+
+`src/app/producto/producto.ts`
+
+```ts
+import { Component, OnInit, input } from '@angular/core';
+
+@Component({
+  selector: 'app-producto',
+  templateUrl: './producto.html',
+})
+export class Producto implements OnInit {
+  nombre = input.required<string>();
+
+  ngOnInit() {
+    console.log('Listo: ' + this.nombre());
+  }
+}
 ```
+
+`src/app/producto/producto.html`
+
+```html
+<p>{{ nombre() }}</p>
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Producto } from './producto/producto';
+
+@Component({
+  selector: 'app-root',
+  imports: [Producto],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<app-producto nombre="Pan de bono" />
+<app-producto nombre="Almojábana" />
+```
+
+```resultado
+<p>Pan de bono</p>
+<p>Almojábana</p>
+```
+
+La consola (F12) muestra `Listo: Pan de bono` y `Listo: Almojábana`: `ngOnInit` corrió una vez en cada producto, con el nombre ya puesto. `implements OnInit` es opcional, pero ayuda a no escribir mal el nombre del método.
+
+**Ejemplo 2 · Ver el orden: primero el constructor**
+
+Se agrega un constructor que también escribe en la consola.
+
+`src/app/producto/producto.ts`
+
+```ts
+import { Component, OnInit, input } from '@angular/core';
+
+@Component({
+  selector: 'app-producto',
+  templateUrl: './producto.html',
+})
+export class Producto implements OnInit {
+  nombre = input.required<string>();
+
+  constructor() {
+    console.log('Creando un producto');
+  }
+
+  ngOnInit() {
+    console.log('Listo: ' + this.nombre());
+  }
+}
+```
+
+Los demás archivos quedan igual que en el ejemplo 1.
+
+```resultado
+<p>Pan de bono</p>
+<p>Almojábana</p>
+```
+
+La consola muestra, en este orden: `Creando un producto`, `Creando un producto`, `Listo: Pan de bono` y `Listo: Almojábana`. Primero Angular crea los dos; después, con los inputs ya puestos, corre `ngOnInit` de cada uno.
 
 ### Tema 2: ngOnDestroy · Básico · 15 min
 
@@ -43,13 +127,153 @@ a09-ngondestroy
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Abrir la oferta otra vez
-paso: En `app.html`, al lado del otro botón: `<button (click)="verOferta.set(true)">Abrir oferta</button>`.
-paso: Cierra la oferta. La consola dice «Oferta cerrada».
-paso: Ábrela otra vez. La oferta vuelve a empezar en 60 segundos.
-paso: Es un componente nuevo: el `@if` creó otro `Oferta`, con su propio `ngOnInit` y su propio reloj.
+**Ejemplo 1 · Un aviso al quitar el componente**
+
+Una `Oferta` que App muestra dentro de un `@if`, con un botón para cerrarla. Créala con `ng g c oferta`.
+
+`src/app/oferta/oferta.ts`
+
+```ts
+import { Component, OnDestroy } from '@angular/core';
+
+@Component({
+  selector: 'app-oferta',
+  templateUrl: './oferta.html',
+})
+export class Oferta implements OnDestroy {
+  ngOnDestroy() {
+    console.log('Oferta cerrada');
+  }
+}
 ```
+
+`src/app/oferta/oferta.html`
+
+```html
+<p>Hoy: almojábana a 2000</p>
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Oferta } from './oferta/oferta';
+
+@Component({
+  selector: 'app-root',
+  imports: [Oferta],
+  templateUrl: './app.html',
+})
+export class App {
+  verOferta = signal(true);
+}
+```
+
+`src/app/app.html`
+
+```html
+@if (verOferta()) {
+  <app-oferta />
+}
+<button (click)="verOferta.set(false)">Cerrar oferta</button>
+```
+
+Después de tocar «Cerrar oferta»:
+
+```resultado
+<button>Cerrar oferta</button>
+```
+
+La oferta salió de la página y la consola dice `Oferta cerrada`: Angular llamó `ngOnDestroy` justo antes de quitarla.
+
+**Ejemplo 2 · Un reloj que nadie detiene**
+
+La oferta ahora cuenta los segundos con `setInterval`, que repite una función cada 1000 milisegundos.
+
+`src/app/oferta/oferta.ts`
+
+```ts
+import { Component, OnInit, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-oferta',
+  templateUrl: './oferta.html',
+})
+export class Oferta implements OnInit {
+  segundos = signal(60);
+
+  ngOnInit() {
+    setInterval(() => {
+      this.segundos.update(s => s - 1);
+      console.log('Quedan ' + this.segundos());
+    }, 1000);
+  }
+}
+```
+
+`src/app/oferta/oferta.html`
+
+```html
+<p>Almojábana a 2000. Quedan {{ segundos() }} segundos</p>
+```
+
+`src/app/app.ts` y `src/app/app.html` quedan igual que en el ejemplo 1.
+
+A los 2 segundos de abrir la página:
+
+```resultado
+<p>Almojábana a 2000. Quedan 58 segundos</p>
+<button>Cerrar oferta</button>
+```
+
+Después de tocar «Cerrar oferta»:
+
+```resultado
+<button>Cerrar oferta</button>
+```
+
+La oferta ya no está, pero la consola sigue: `Quedan 59`, `Quedan 58`, y después del clic `Quedan 57`, `Quedan 56`, `Quedan 55`… El reloj quedó vivo: es una fuga.
+
+**Ejemplo 3 · Detener el reloj en ngOnDestroy**
+
+Se guarda el número del reloj y se detiene con `clearInterval` en `ngOnDestroy`.
+
+`src/app/oferta/oferta.ts`
+
+```ts
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-oferta',
+  templateUrl: './oferta.html',
+})
+export class Oferta implements OnInit, OnDestroy {
+  segundos = signal(60);
+  private reloj = 0;
+
+  ngOnInit() {
+    this.reloj = setInterval(() => {
+      this.segundos.update(s => s - 1);
+      console.log('Quedan ' + this.segundos());
+    }, 1000);
+  }
+
+  ngOnDestroy() {
+    clearInterval(this.reloj);
+    console.log('Oferta cerrada');
+  }
+}
+```
+
+Los demás archivos quedan igual que en el ejemplo 2.
+
+Después de esperar 2 segundos y tocar «Cerrar oferta»:
+
+```resultado
+<button>Cerrar oferta</button>
+```
+
+La consola muestra `Quedan 59`, `Quedan 58`, `Oferta cerrada` y no cuenta más. `setInterval` devuelve un número que identifica al reloj; `clearInterval` usa ese número para detenerlo.
 
 ### Tema 3: DestroyRef · Intermedio · 15 min
 
@@ -65,13 +289,116 @@ a09-destroyref
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Dónde se puede usar takeUntilDestroyed()
-paso: Mueve el código del constructor a un método `ngOnInit() { … }` y abre la página.
-paso: La consola muestra `` NG0203: takeUntilDestroyed() can only be used within an injection context such as a constructor, a factory function, a field initializer, or a function used with `runInInjectionContext`. ``
-paso: El **contexto de inyección** es el momento en que se crea la clase: el constructor o la línea donde se declara una propiedad. `inject()` tiene la misma regla.
-paso: Devuelve el código al constructor y el error desaparece.
+**Ejemplo 1 · El reloj con DestroyRef**
+
+La misma oferta del tema 2, sin `ngOnInit` ni `ngOnDestroy`: todo en el constructor.
+
+`src/app/oferta/oferta.ts`
+
+```ts
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-oferta',
+  templateUrl: './oferta.html',
+})
+export class Oferta {
+  segundos = signal(60);
+
+  constructor() {
+    const reloj = setInterval(() => {
+      this.segundos.update(s => s - 1);
+      console.log('Quedan ' + this.segundos());
+    }, 1000);
+
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(reloj);
+      console.log('Oferta cerrada');
+    });
+  }
+}
 ```
+
+`oferta.html`, `app.ts` y `app.html` quedan igual que en el ejemplo 2 del tema 2.
+
+Después de esperar 2 segundos y tocar «Cerrar oferta»:
+
+```resultado
+<button>Cerrar oferta</button>
+```
+
+La consola muestra `Quedan 59`, `Quedan 58` y `Oferta cerrada`, y se detiene. Igual que con `ngOnDestroy`, pero el reloj y su limpieza están uno debajo del otro.
+
+**Ejemplo 2 · El atajo de RxJS: takeUntilDestroyed()**
+
+`interval(1000)` de RxJS avisa cada segundo, y `takeUntilDestroyed()` corta ese aviso cuando el componente se destruye.
+
+`src/app/oferta/oferta.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval } from 'rxjs';
+
+@Component({
+  selector: 'app-oferta',
+  templateUrl: './oferta.html',
+})
+export class Oferta {
+  segundos = signal(60);
+
+  constructor() {
+    interval(1000).pipe(takeUntilDestroyed()).subscribe(() => {
+      this.segundos.update(s => s - 1);
+      console.log('Quedan ' + this.segundos());
+    });
+  }
+}
+```
+
+Los demás archivos quedan igual que en el ejemplo 1.
+
+Después de esperar 2 segundos y tocar «Cerrar oferta»:
+
+```resultado
+<button>Cerrar oferta</button>
+```
+
+La consola muestra `Quedan 59` y `Quedan 58`, y no cuenta más. No hubo que escribir ninguna limpieza: `takeUntilDestroyed()` la hizo sola.
+
+**Ejemplo 3 · El error de usarlo en ngOnInit**
+
+El mismo código, movido del constructor a `ngOnInit`.
+
+`src/app/oferta/oferta.ts`
+
+```ts
+import { Component, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval } from 'rxjs';
+
+@Component({
+  selector: 'app-oferta',
+  templateUrl: './oferta.html',
+})
+export class Oferta implements OnInit {
+  segundos = signal(60);
+
+  ngOnInit() {
+    interval(1000).pipe(takeUntilDestroyed()).subscribe(() => {
+      this.segundos.update(s => s - 1);
+      console.log('Quedan ' + this.segundos());
+    });
+  }
+}
+```
+
+```resultado
+<p></p>
+<button>Cerrar oferta</button>
+```
+
+`ng build` no se queja, pero el reloj no arranca y la consola dice: `` ERROR RuntimeError: NG0203: takeUntilDestroyed() can only be used within an injection context such as a constructor, a factory function, a field initializer, or a function used with `runInInjectionContext`. `` El **contexto de inyección** es el momento en que se crea la clase: el constructor o la línea donde se declara una propiedad. Se arregla volviendo al constructor, como en el ejemplo 2.
 
 ### Tema 4: afterNextRender y afterEveryRender · Intermedio · 15 min
 
@@ -87,12 +414,116 @@ a09-after-render
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Por qué no en el constructor
-paso: Prueba poner `this.campo().nativeElement.focus();` directo en el constructor, sin `afterNextRender`.
-paso: `ng build` responde: `` NG8118: `campo` is a required `viewChild` and does not have a value in this context. ``
-paso: Al ejecutarse el constructor, el `<input>` todavía no existe. Dentro de `afterNextRender` ya existe, y el cursor queda en el buscador.
+**Ejemplo 1 · El cursor en el buscador al abrir**
+
+Apenas se dibuja la página, el cursor queda dentro del buscador.
+
+`src/app/app.ts`
+
+```ts
+import { Component, ElementRef, afterNextRender, viewChild } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  buscador = viewChild.required<ElementRef<HTMLInputElement>>('buscador');
+
+  constructor() {
+    afterNextRender(() => {
+      this.buscador().nativeElement.focus();
+    });
+  }
+}
 ```
+
+`src/app/app.html`
+
+```html
+<input #buscador placeholder="Buscar pan" />
+```
+
+```resultado
+<input placeholder="Buscar pan">
+```
+
+Al abrir la página, el cursor ya está en el campo y puedes escribir sin hacer clic. `afterNextRender` esperó a que el `<input>` existiera.
+
+**Ejemplo 2 · Algo que corre después de cada dibujo**
+
+Un contador del carrito, y una línea en la consola cada vez que la página se vuelve a dibujar.
+
+`src/app/app.ts`
+
+```ts
+import { Component, afterEveryRender, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  cantidad = signal(0);
+
+  constructor() {
+    afterEveryRender(() => {
+      console.log('Dibujada con ' + this.cantidad());
+    });
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<p>En el carrito: {{ cantidad() }}</p>
+<button (click)="cantidad.update(n => n + 1)">Agregar</button>
+```
+
+Después de tocar «Agregar» dos veces:
+
+```resultado
+<p>En el carrito: 2</p>
+<button>Agregar</button>
+```
+
+La consola muestra `Dibujada con 0` (al abrir), `Dibujada con 1` y `Dibujada con 2`: una línea por cada dibujo.
+
+**Ejemplo 3 · El error de hacerlo en el constructor**
+
+El ejemplo 1 sin `afterNextRender`: el foco se pide directo en el constructor.
+
+`src/app/app.ts`
+
+```ts
+import { Component, ElementRef, viewChild } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  buscador = viewChild.required<ElementRef<HTMLInputElement>>('buscador');
+
+  constructor() {
+    this.buscador().nativeElement.focus();
+  }
+}
+```
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+```salida
+$ ng build
+✘ [ERROR] NG8118: `buscador` is a required `viewChild` and does not have a value in this context. [plugin angular-compiler]
+
+    src/app/app.ts:11:4:
+      11 │     this.buscador().nativeElement.focus();
+         ╵     ~~~~~~~~~~~~~
+```
+
+Cuando corre el constructor, el `<input>` todavía no existe. Se arregla volviendo a envolverlo en `afterNextRender`, como en el ejemplo 1.
 
 ### Tema 5: @defer · Básico · 15 min
 
@@ -108,13 +539,101 @@ a09-defer
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El error que no avisa
-paso: Además del `@defer`, escribe `<app-comentarios />` al final de `app.html`.
-paso: `ng build` termina sin errores ni avisos.
-paso: Pero ya no aparece «Lazy chunk files»: como `Comentarios` también se usa afuera, su código vuelve al inicial.
-paso: Bórralo de afuera y `ng build` vuelve a mostrar `comentarios` como Lazy chunk. Revisa siempre esa lista.
+**Ejemplo 1 · Los comentarios, en un trozo aparte**
+
+Un componente `Comentarios` (créalo con `ng g c comentarios`) que App carga con `@defer`.
+
+`src/app/comentarios/comentarios.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-comentarios',
+  templateUrl: './comentarios.html',
+})
+export class Comentarios {}
 ```
+
+`src/app/comentarios/comentarios.html`
+
+```html
+<h2>Comentarios</h2>
+<p>Ana: el pan de bono, delicioso.</p>
+<p>Luis: las almojábanas, siempre calientes.</p>
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Comentarios } from './comentarios/comentarios';
+
+@Component({
+  selector: 'app-root',
+  imports: [Comentarios],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@defer {
+  <app-comentarios />
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<h2>Comentarios</h2>
+<p>Ana: el pan de bono, delicioso.</p>
+<p>Luis: las almojábanas, siempre calientes.</p>
+```
+
+```salida
+$ ng build
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+chunk-LZNM3SDL.js   | -             | 113.20 kB |                33.92 kB
+main-RGXGB3OG.js    | main          |  89.97 kB |                22.84 kB
+styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
+
+                    | Initial total | 203.17 kB |                56.76 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-7FM7A4JL.js   | comentarios   | 426 bytes |               426 bytes
+```
+
+En la página no se nota nada, pero `ng build` muestra la diferencia: `comentarios` salió a «Lazy chunk files», un archivo aparte que se descarga después.
+
+**Ejemplo 2 · El error que no avisa**
+
+Además del `@defer`, alguien usa `<app-comentarios />` afuera.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@defer {
+  <app-comentarios />
+}
+<app-comentarios />
+```
+
+Los demás archivos quedan igual que en el ejemplo 1.
+
+```salida
+$ ng build
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-TXISHMPG.js    | main          | 202.37 kB |                55.33 kB
+styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
+
+                    | Initial total | 202.37 kB |                55.33 kB
+```
+
+`ng build` termina sin errores ni avisos, pero ya no aparece «Lazy chunk files»: como `Comentarios` también se usa afuera, su código volvió al inicial. Revisa siempre esa lista.
 
 ### Tema 6: Disparadores de @defer · Básico · 15 min
 
@@ -130,19 +649,109 @@ a09-defer-disparadores
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Dos disparadores a la vez
-paso: Separa los disparadores con punto y coma: `@defer (on interaction; on timer(3s)) { <app-comentarios /> } @placeholder { <button>Ver comentarios</button> }`.
-paso: Si tocas «Ver comentarios», cargan de una.
-paso: Si no tocas nada, cargan solos a los 3 segundos. Gana el primero que ocurra.
+**Ejemplo 1 · Cargar al tocar: on interaction**
+
+Mientras nadie toque, se ve un botón; ese botón va en `@placeholder`.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@defer (on interaction) {
+  <app-comentarios />
+} @placeholder {
+  <button>Ver comentarios</button>
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · when se cumple una sola vez
-paso: Al ejemplo de `when` agrégale `<button (click)="verComentarios.set(false)">Ocultar</button>`.
-paso: Toca «Mostrar comentarios»: aparecen.
-paso: Toca «Ocultar»: siguen ahí. Un `@defer` carga una sola vez y no se devuelve. Para mostrar y esconder, se usa `@if` (capítulo 7).
+Los demás archivos quedan igual que en el ejemplo 1 del tema 5.
+
+Al abrir:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<button>Ver comentarios</button>
 ```
+
+Después de tocar «Ver comentarios»:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<h2>Comentarios</h2>
+<p>Ana: el pan de bono, delicioso.</p>
+<p>Luis: las almojábanas, siempre calientes.</p>
+```
+
+`@placeholder` es lo que se ve antes de cargar; `on interaction` vigila ese botón.
+
+**Ejemplo 2 · Dos disparadores a la vez**
+
+Se agrega `on timer(3s)`, separado con punto y coma.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@defer (on interaction; on timer(3s)) {
+  <app-comentarios />
+} @placeholder {
+  <button>Ver comentarios</button>
+}
+```
+
+Sin tocar nada, a los 3 segundos:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<h2>Comentarios</h2>
+<p>Ana: el pan de bono, delicioso.</p>
+<p>Luis: las almojábanas, siempre calientes.</p>
+```
+
+Si tocas «Ver comentarios» antes, cargan de una. Gana el primero que ocurra.
+
+**Ejemplo 3 · when se cumple una sola vez**
+
+Un signal decide cuándo cargar, con dos botones para mostrar y ocultar.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Comentarios } from './comentarios/comentarios';
+
+@Component({
+  selector: 'app-root',
+  imports: [Comentarios],
+  templateUrl: './app.html',
+})
+export class App {
+  verComentarios = signal(false);
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<button (click)="verComentarios.set(true)">Mostrar comentarios</button>
+<button (click)="verComentarios.set(false)">Ocultar</button>
+@defer (when verComentarios()) {
+  <app-comentarios />
+}
+```
+
+Después de tocar «Mostrar comentarios» y luego «Ocultar»:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<button>Mostrar comentarios</button><button>Ocultar</button>
+<h2>Comentarios</h2>
+<p>Ana: el pan de bono, delicioso.</p>
+<p>Luis: las almojábanas, siempre calientes.</p>
+```
+
+Los comentarios siguen ahí: un `@defer` carga una sola vez y no se devuelve. Para mostrar y esconder, se usa `@if` (capítulo 7).
 
 ### Tema 7: @placeholder, @loading y @error · Intermedio · 15 min
 
@@ -158,27 +767,70 @@ a09-defer-loading
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Lo que pasó con una descarga de medio segundo
-paso: A los 50 ms del toque: todavía el placeholder, «Ver comentarios». Aún no se cumplen los 100 ms de `after`.
-paso: A los 300 ms: «Cargando comentarios…».
-paso: A los 900 ms: sigue «Cargando comentarios…», aunque los comentarios ya llegaron. Es el `minimum 1s`.
-paso: A los 1300 ms: los comentarios.
+**Ejemplo 1 · Un aviso mientras carga**
+
+Se agrega `@loading` al ejemplo de `on interaction`. Para verlo, la red se puso lenta: medio segundo por descarga.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@defer (on interaction) {
+  <app-comentarios />
+} @placeholder {
+  <button>Ver comentarios</button>
+} @loading (after 100ms; minimum 1s) {
+  <p>Cargando comentarios…</p>
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Por qué con npm start no se ve el @loading
-paso: Con `npm start`, la consola muestra: `` NG0751: Angular has detected that this application contains `@defer` blocks and the hot module replacement (HMR) mode is enabled. All `@defer` block dependencies will be loaded eagerly. ``
-paso: **HMR** (reemplazo en caliente) es lo que actualiza la página al guardar. Mientras está activo, Angular descarga el código de los `@defer` desde el principio: los disparadores funcionan, pero `@loading` y `@error` no alcanzan a verse.
-paso: Para probarlos, detén el servidor con Ctrl+C y arráncalo sin HMR: `npx ng serve --no-hmr`.
+`src/app/app.ts` y los archivos de `comentarios` quedan igual que en el ejemplo 1 del tema 5.
+
+A los 300 ms de tocar «Ver comentarios»:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Cargando comentarios…</p>
 ```
 
-```pasos
-titulo: Ejemplo 3 · Ver el @error en tu computador
-paso: Con `npx ng serve --no-hmr` corriendo, abre la página y las herramientas del navegador con F12.
-paso: En la pestaña **Network** (Red), cambia «No throttling» por «Offline».
-paso: Toca «Ver comentarios»: se ve «No se pudieron cargar los comentarios».
+A los 1300 ms:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<h2>Comentarios</h2>
+<p>Ana: el pan de bono, delicioso.</p>
+<p>Luis: las almojábanas, siempre calientes.</p>
 ```
+
+A los 50 ms todavía se veía el botón: no habían pasado los 100 ms de `after`. A los 900 ms seguía «Cargando comentarios…» aunque la descarga ya había terminado: es el `minimum 1s`.
+
+**Ejemplo 2 · Un aviso si la descarga falla**
+
+Se agrega `@error`. Para probarlo, el navegador se desconectó de la red antes de tocar el botón.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@defer (on interaction) {
+  <app-comentarios />
+} @placeholder {
+  <button>Ver comentarios</button>
+} @loading (after 100ms; minimum 1s) {
+  <p>Cargando comentarios…</p>
+} @error {
+  <p>No se pudieron cargar los comentarios</p>
+}
+```
+
+Después de tocar «Ver comentarios» sin red:
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>No se pudieron cargar los comentarios</p>
+```
+
+En tu computador: abre F12, pestaña **Network** (Red), cambia «No throttling» por «Offline» y toca el botón. Ojo: con `npm start` la consola avisa `` NG0751: Angular has detected that this application contains `@defer` blocks and the hot module replacement (HMR) mode is enabled. All `@defer` block dependencies will be loaded eagerly. `` y `@loading` y `@error` no alcanzan a verse. Prueba con `npx ng serve --no-hmr`.
 
 ### Tema 8: El error más común: @defer sin @placeholder · Básico · 10 min
 
@@ -194,9 +846,67 @@ a09-defer-sin-placeholder
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el mensaje
-paso: `Trigger with no target`: un disparador sin elemento que vigilar.
-paso: `can only be placed on an @defer that has a @placeholder block`: solo vale en un `@defer` que tenga `@placeholder`.
-paso: `src/app/app.html:1:8`: la línea 1 de `app.html`, donde está `on viewport`.
+**Ejemplo 1 · Provocar el error**
+
+Los comentarios con `on viewport`, sin `@placeholder`.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@defer (on viewport) {
+  <app-comentarios />
+}
 ```
+
+Solo cambia `app.html`; `app.ts` y los archivos de `comentarios` siguen como en el tema 5.
+
+```salida
+$ ng build
+✘ [ERROR] Angular compilation emit failed. [plugin angular-compiler]
+
+  Error: defer on trigger with no target name must have a placeholder block
+      at resolveTrigger (file:///tmp/ngp/viejo/node_modules/@angular/compiler/fesm2022/compiler.mjs:9682:19)
+      at Object.resolveDeferTargetNames [as fn] (file:///tmp/ngp/viejo/node_modules/@angular/compiler/fesm2022/compiler.mjs:9734:11)
+      at transform (file:///tmp/ngp/viejo/node_modules/@angular/compiler/fesm2022/compiler.mjs:19305:13)
+      at compileComponentFromMetadata (file:///tmp/ngp/viejo/node_modules/@angular/compiler/fesm2022/compiler.mjs:22642:3)
+      at ComponentDecoratorHandler.compileFull (file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:13422:17)
+      at TraitCompiler.compile (file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1438:38)
+      at IvyCompilationVisitor.visitClassDeclaration (file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1739:37)
+      at file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1683:68
+      at IvyCompilationVisitor._visitListEntryNode (file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1661:20)
+      at IvyCompilationVisitor._visit (file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1683:26)
+
+
+✘ [ERROR] NG8019: Trigger with no target can only be placed on an @defer that has a @placeholder block [plugin angular-compiler]
+
+    src/app/app.html:2:8:
+      2 │ @defer (on viewport) {
+        ╵         ~~~~~~~~~~~
+```
+
+Se lee así: un disparador sin elemento que vigilar (`Trigger with no target`) solo vale en un `@defer` con `@placeholder`. El problema está en `app.html`, línea 2, donde dice `on viewport`.
+
+**Ejemplo 2 · Arreglarlo**
+
+Se agrega un `@placeholder`, aunque sea un texto corto.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+@defer (on viewport) {
+  <app-comentarios />
+} @placeholder {
+  <p>Comentarios</p>
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<h2>Comentarios</h2>
+<p>Ana: el pan de bono, delicioso.</p>
+<p>Luis: las almojábanas, siempre calientes.</p>
+```
+
+Como la página es corta, el placeholder ya está en pantalla al abrir, así que los comentarios cargan enseguida.

@@ -1,10 +1,10 @@
 # Módulo 29: SSR e hidratación
 
-**Objetivo:** agregar SSR a la panadería, entender los archivos que crea, hidratar la página (completa o por partes), evitar pedir los datos dos veces, elegir cómo se arma cada ruta y no usar en el servidor lo que solo existe en el navegador.
+**Objetivo:** agregar SSR a la panadería, construir y encender su servidor, hidratar la página (completa o por partes), evitar pedir los datos dos veces, elegir cómo se arma cada ruta y no usar en el servidor lo que solo existe en el navegador.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3 y `@angular/ssr` 22.3.0: el esquema de `ng add` (con `--skip-install`, porque en el laboratorio no se instalan paquetes), la construcción y el servidor, el error de `allowedHosts`, la hidratación, `hydrate on viewport`, la caché de transferencia, `TransferState`, los modos de render y el error de `localStorage`. `ng new --ssr` no se pudo correr aquí; usa el mismo esquema.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3 y `@angular/ssr` 22.3.0: cada ejemplo se construyó con `ng build`, se encendió el servidor con Node y se pidió la página con `curl` (lo que manda el servidor) y con Chromium (lo que se ve después de hidratar). La salida de `ng add` es la del mismo esquema con `--skip-install` (en el laboratorio no se instalan paquetes); `ng new --ssr` no se corrió. De cada `curl` se dejó solo `<app-root>`.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+En cada ejemplo está el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
 
@@ -12,7 +12,9 @@ En cada ejemplo, el último paso tiene el código completo: escríbelo en tu apl
 
 #### Explicación
 
-Sin SSR, el servidor entrega un `index.html` casi vacío y el navegador arma la página con JavaScript. Con **SSR** (Server-Side Rendering, renderizado en el servidor), un programa en Node arma el HTML completo antes de enviarlo: se ve más rápido y los buscadores leen el contenido. Una aplicación nueva se crea con `ng new tienda --ssr`; a una que ya existe se le agrega con `ng add @angular/ssr`.
+Sin SSR, el servidor entrega un `index.html` casi vacío y el navegador arma la página con JavaScript. Con **SSR** (Server-Side Rendering, renderizado en el servidor), un programa en Node arma el HTML completo antes de enviarlo: se ve más rápido y los buscadores leen el contenido.
+
+Una aplicación nueva se crea con `ng new tienda --ssr`; a una que ya existe se le agrega con `ng add @angular/ssr`. Los dos crean los mismos archivos.
 
 #### Ejemplos
 
@@ -22,26 +24,33 @@ a29-ng-add
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Lo que cambia en package.json
-paso: Aparecen tres paquetes nuevos: `@angular/platform-server`, `@angular/ssr` y `express`, el servidor web de Node que usa `server.ts`.
-paso: Aparece el script `"serve:ssr:mi-primera-app": "node dist/mi-primera-app/server/server.mjs"`.
-paso: En `angular.json` aparecen `"server"`, `"outputMode": "server"`, `"security"` y `"ssr": { "entry": "src/server.ts" }`.
+**Ejemplo 1 · Agregar SSR a la tienda**
+
+1. Abre la terminal en la carpeta de tu aplicación (la del capítulo 0).
+2. Escribe `ng add @angular/ssr` y acepta con Enter: instala `@angular/ssr`, `@angular/platform-server` y `express` (el servidor web de Node).
+3. Mira las líneas `CREATE` (archivos nuevos) y `UPDATE` (archivos cambiados).
+
+```salida
+$ ng add @angular/ssr
+CREATE src/main.server.ts (292 bytes)
+CREATE src/app/app.config.server.ts (426 bytes)
+CREATE src/app/app.routes.server.ts (166 bytes)
+CREATE src/server.ts (1609 bytes)
+UPDATE angular.json (2156 bytes)
+UPDATE tsconfig.app.json (416 bytes)
+UPDATE package.json (1029 bytes)
+UPDATE src/app/app.config.ts (406 bytes)
 ```
 
-```pasos
-titulo: Ejemplo 2 · Qué hace server.ts
-paso: Crea un servidor Express y un `AngularNodeAppEngine`, el motor que arma las páginas.
-paso: Primero entrega los archivos de la carpeta `browser` (JavaScript, CSS, imágenes) con `express.static`.
-paso: Cualquier otra dirección se la pasa a `angularApp.handle(req)`, que arma la página de esa ruta.
-paso: Escucha en el puerto de la variable `PORT` o, si no hay, en el 4000.
-```
+`src/server.ts` es el servidor Express; `main.server.ts` arranca Angular dentro de él. En `package.json` aparece el script `serve:ssr:mi-primera-app`, que lo enciende.
 
 ### Tema 2: Construir y servir con SSR · Básico · 15 min
 
 #### Explicación
 
-Con SSR, `ng build` crea dos programas: el del navegador, en `dist/<app>/browser`, y el del servidor, en `dist/<app>/server`. Además **prerenderiza**: arma por adelantado el HTML de las rutas y lo guarda como archivos. Por seguridad, el servidor solo responde a los nombres de dominio que pongas en `allowedHosts`; con la lista vacía, responde 400 a todo.
+Con SSR, `ng build` crea dos programas: el del navegador, en `dist/<app>/browser`, y el del servidor, en `dist/<app>/server`. Además **prerenderiza**: arma por adelantado el HTML de las rutas y lo guarda como archivos.
+
+Por seguridad, el servidor solo responde a los nombres de dominio que pongas en `allowedHosts` (en `angular.json`). `ng add` deja la lista vacía, y con la lista vacía el servidor responde 400 (petición rechazada).
 
 #### Ejemplos
 
@@ -51,18 +60,97 @@ a29-servir
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Permitir el dominio de producción
-paso: Cuando publiques la tienda en `laespiga.co`, agrega ese nombre: `"allowedHosts": ["localhost", "laespiga.co"]`.
-paso: Vuelve a correr `ng build`: la lista queda guardada dentro del programa del servidor.
-paso: Si en el servidor no puedes volver a construir, la variable de entorno `NG_ALLOWED_HOSTS` también la define.
+**Ejemplo 1 · Construir**
+
+Una página mínima, recién agregado SSR.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {}
 ```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<p>Pan de bono recién horneado.</p>
+```
+
+```salida
+$ ng build
+Browser bundles
+Initial chunk files  | Names            |  Raw size | Estimated transfer size
+main-VEPJGUXM.js     | main             | 232.56 kB |                64.74 kB
+styles-5INURTSO.css  | styles           |   0 bytes |                 0 bytes
+                     | Initial total    | 232.56 kB |                64.74 kB
+Server bundles
+Initial chunk files  | Names            |  Raw size
+server.mjs           | server           | 968.92 kB |
+main.server.mjs      | main.server      | 280.90 kB |
+polyfills.server.mjs | polyfills.server | 250.03 kB |
+chunk-C2KJ4ATU.mjs   | -                |   1.54 kB |
+chunk-KYQQYI4M.mjs   | -                |   1.01 kB |
+Lazy chunk files     | Names            |  Raw size
+chunk-Q67QTYMB.mjs   | xhr2             |  12.17 kB |
+chunk-W3EKM3DM.mjs   | xhr2             |  12.08 kB |
+Prerendered 1 static route.
+Application bundle generation complete. [30.966 seconds]
+```
+
+`Browser bundles` es lo del navegador; `Server bundles`, lo de Node. `Prerendered 1 static route.`: la página de inicio ya quedó armada en `dist/mi-primera-app/browser/index.html`.
+
+**Ejemplo 2 · Encender el servidor: error 400**
+
+Con el mismo código, se enciende el servidor (aquí en el puerto 4629; sin `PORT` usa el 4000) y se pide la página desde otra terminal.
+
+```salida
+$ PORT=4629 node dist/mi-primera-app/server/server.mjs
+Node Express server listening on http://localhost:4629
+ERROR: Bad Request ("http://localhost:4629/").
+Header "host" with value "localhost:4629" is not allowed.
+
+For more information, see https://angular.dev/best-practices/security#preventing-server-side-request-forgery-ssrf
+```
+
+```salida
+$ curl http://localhost:4629/
+Header "host" with value "localhost:4629" is not allowed.
+```
+
+`localhost` no está en `allowedHosts`, así que el servidor no arma la página: responde 400 con ese mensaje.
+
+**Ejemplo 3 · Permitir localhost**
+
+1. En `angular.json`, busca `"allowedHosts": []`.
+2. Cámbialo por `"allowedHosts": ["localhost"]`. Cuando publiques la tienda, agrega también su dominio: `["localhost", "laespiga.co"]`.
+3. Vuelve a correr `ng build` y enciende el servidor.
+
+```salida
+$ curl http://localhost:4629/
+<app-root ng-version="22.3.2" ngh="0" ng-server-context="ssg"><h1>Panadería La Espiga</h1><p>Pan de bono recién horneado.</p></app-root>
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pan de bono recién horneado.</p>
+```
+
+El HTML ya trae el título y el párrafo: lo armó el servidor. `ssg` quiere decir que se armó al construir (prerenderizado).
 
 ### Tema 3: provideClientHydration · Intermedio · 15 min
 
 #### Explicación
 
-La **hidratación** (hydration) es el paso en que Angular, ya en el navegador, toma el HTML que mandó el servidor y le conecta los eventos y los signals, sin borrarlo ni volver a dibujarlo. Se activa con `provideClientHydration()` en `app.config.ts`. En Angular 22, `withIncrementalHydration()` está marcada como obsoleta porque ya viene activada, y con ella el **event replay** (repetición de eventos): un clic hecho antes de hidratar se ejecuta después.
+La **hidratación** (hydration) es el paso en que Angular, ya en el navegador, toma el HTML que mandó el servidor y le conecta los eventos y los signals, sin borrarlo ni volver a dibujarlo. Se activa con `provideClientHydration()` en `app.config.ts`; `ng add` ya lo deja puesto.
+
+En Angular 22 también vienen activadas la hidratación por partes (tema 4) y el **event replay** (repetición de eventos): un clic hecho antes de hidratar se ejecuta después.
 
 #### Ejemplos
 
@@ -72,25 +160,80 @@ a29-hidratacion
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el mensaje de la consola
-paso: Construye en modo desarrollo: `ng build --configuration development`, y abre la página servida.
-paso: En la consola (F12) busca la línea que empieza con `Angular hydrated`.
-paso: «2 component(s)… 0 component(s) were skipped» quiere decir que los dos componentes se aprovecharon del servidor y ninguno se tuvo que rehacer.
+**Ejemplo 1 · Un botón que funciona después de hidratar**
+
+`src/app/app.config.ts` queda como lo dejó `ng add`:
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { provideClientHydration } from '@angular/platform-browser';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    provideClientHydration(),
+  ],
+};
 ```
 
-```pasos
-titulo: Ejemplo 2 · Apagar algo que viene activado
-paso: `provideClientHydration(withNoIncrementalHydration())` apaga la hidratación por partes.
-paso: `provideClientHydration(withNoHttpTransferCache())` apaga la caché de transferencia del tema 5.
-paso: Úsalos solo si algo falla: lo normal es dejar `provideClientHydration()` sin nada.
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  unidades = signal(0);
+}
 ```
+
+`src/app/app.html`
+
+```html
+<h1>Pan de bono</h1>
+<button (click)="unidades.set(unidades() + 1)">Agregar</button>
+<p>Unidades: {{ unidades() }}</p>
+```
+
+```salida
+$ curl http://localhost:4629/
+<app-root ng-version="22.3.2" ngh="0" ng-server-context="ssg"><h1>Pan de bono</h1><button jsaction="click:;">Agregar</button><p>Unidades: 0</p></app-root>
+```
+
+```resultado
+<h1>Pan de bono</h1>
+<button>Agregar</button>
+<p>Unidades: 2</p>
+```
+
+El servidor mandó «Unidades: 0»; en el navegador se tocó «Agregar» dos veces y dice 2. `ngh` y `jsaction` son marcas que Angular usa para hidratar.
+
+**Ejemplo 2 · Lo que dice la consola**
+
+El mismo código, construido en modo desarrollo: `ng build --configuration development`.
+
+```salida
+Consola del navegador (F12):
+Angular hydrated 1 component(s) and 7 node(s), 0 component(s) were skipped. 0 defer block(s) were configured to use incremental hydration. Learn more at https://v22.angular.dev/guide/hydration.
+```
+
+Se aprovechó 1 componente con sus 7 nodos (etiquetas y textos) y ninguno se tuvo que rehacer. Para apagar algo que viene activado existen `withNoIncrementalHydration()` y `withNoHttpTransferCache()`; lo normal es dejar `provideClientHydration()` sin nada.
 
 ### Tema 4: @defer (hydrate on ...) · Intermedio · 15 min
 
 #### Explicación
 
-La **hidratación incremental** (incremental hydration) hidrata la página por partes. Con `@defer (hydrate on viewport)`, el servidor arma el bloque y la persona lo ve de inmediato, pero su JavaScript se descarga y se conecta solo cuando el bloque aparece en pantalla. Otros momentos: `hydrate on interaction` (al tocarlo), `hydrate on idle`, `hydrate on timer(5s)` y `hydrate never` (nunca, para lo que no tiene botones).
+La **hidratación incremental** (incremental hydration) hidrata la página por partes. Con `@defer (hydrate on viewport)`, el servidor arma el bloque y la persona lo ve de inmediato, pero su JavaScript se descarga y se conecta solo cuando el bloque aparece en pantalla.
+
+Otros momentos: `hydrate on interaction` (al tocarlo), `hydrate on idle`, `hydrate on timer(5s)` y `hydrate never` (nunca, para lo que no tiene botones).
 
 #### Ejemplos
 
@@ -100,25 +243,101 @@ a29-hydrate-on
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Hidratar al tocar
-paso: Cambia `@defer (hydrate on viewport)` por `@defer (hydrate on interaction)`.
-paso: Las opiniones se ven desde el principio, armadas en el servidor.
-paso: El código del botón «Me gusta» se descarga cuando la persona lo toca, y ese primer clic se repite cuando el código llega.
+**Ejemplo 1 · Hidratar las opiniones al bajar**
+
+Las opiniones están muy abajo, con su botón «Me gusta».
+
+`src/app/opiniones.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-opiniones',
+  template: `
+    <h2>Opiniones</h2>
+    <p>«El mejor pan de bono de Bogotá»</p>
+    <button (click)="likes.set(likes() + 1)">Me gusta ({{ likes() }})</button>
+  `,
+})
+export class Opiniones {
+  likes = signal(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · La diferencia con @defer (on viewport)
-paso: `@defer (on viewport)` muestra el `@placeholder` y arma el bloque en el navegador al bajar.
-paso: `@defer (hydrate on viewport)` muestra el bloque completo desde el servidor y solo lo activa al bajar.
-paso: Con SSR, usa `hydrate`: la persona ve el contenido sin esperar.
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Opiniones } from './opiniones';
+
+@Component({
+  selector: 'app-root',
+  imports: [Opiniones],
+  templateUrl: './app.html',
+})
+export class App {}
 ```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<div style="height: 1500px">Más abajo están las opiniones.</div>
+@defer (hydrate on viewport) {
+  <app-opiniones />
+}
+```
+
+```salida
+$ ng build
+Lazy chunk files     | Names            |  Raw size | Estimated transfer size
+chunk-TY3HESUX.js    | opiniones        | 550 bytes |               550 bytes
+$ curl http://localhost:4629/
+<app-root ng-version="22.3.2" ngh="1" ng-server-context="ssg"><h1>Panadería La Espiga</h1><div style="height: 1500px;">Más abajo están las opiniones.</div><!----><app-opiniones ngh="0"><h2>Opiniones</h2><p>«El mejor pan de bono de Bogotá»</p><button jsaction="click:;" ngb="d0">Me gusta (0)</button></app-opiniones><!--ngh=d0--></app-root>
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<div>Más abajo están las opiniones.</div>
+<h2>Opiniones</h2>
+<p>«El mejor pan de bono de Bogotá»</p>
+<button>Me gusta (1)</button>
+```
+
+El servidor ya mandó las opiniones. En F12 → Red, `chunk-TY3HESUX.js` (el código de opiniones) se descargó solo al bajar; después, tocar «Me gusta» sumó 1.
+
+**Ejemplo 2 · Hidratar al tocar**
+
+`src/app/opiniones.ts` y `src/app/app.ts` quedan igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<div style="height: 1500px">Más abajo están las opiniones.</div>
+@defer (hydrate on interaction) {
+  <app-opiniones />
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<div>Más abajo están las opiniones.</div>
+<h2>Opiniones</h2>
+<p>«El mejor pan de bono de Bogotá»</p>
+<button>Me gusta (1)</button>
+```
+
+Al bajar no se descargó nada. El código de opiniones se pidió al tocar «Me gusta», y ese primer clic no se perdió: el event replay lo repitió y el botón dice 1.
 
 ### Tema 5: Caché de transferencia de HttpClient · Intermedio · 15 min
 
 #### Explicación
 
-Con SSR, la petición de datos se haría dos veces: una en el servidor al armar la página y otra en el navegador al hidratar. La **caché de transferencia** (HTTP transfer cache) lo evita: el servidor guarda las respuestas dentro del HTML, en un `<script id="ng-state">`, y en el navegador `HttpClient` las toma de ahí. `httpResource` usa `HttpClient` por dentro, así que también la aprovecha. Viene activada con `provideClientHydration()`.
+Con SSR, la petición de datos se haría dos veces: una en el servidor al armar la página y otra en el navegador al hidratar. La **caché de transferencia** (HTTP transfer cache) lo evita: el servidor guarda las respuestas dentro del HTML, en un `<script id="ng-state">`, y en el navegador `HttpClient` las toma de ahí.
+
+`httpResource` usa `HttpClient` por dentro, así que también la aprovecha. Viene activada con `provideClientHydration()`.
 
 #### Ejemplos
 
@@ -128,18 +347,101 @@ a29-transfer-cache
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Comprobarlo con HttpClient
-paso: En `app.config.ts` agrega `provideHttpClient(withFetch())`.
-paso: En Inicio, cambia el `httpResource` por `productos = toSignal(inject(HttpClient).get<Producto[]>('/productos.json'), { initialValue: [] });` y en la plantilla usa `productos()`.
-paso: Abre F12, pestaña «Red», y recarga: tampoco aparece `productos.json`. La caché funciona igual con `HttpClient`.
+**Ejemplo 1 · Los productos viajan dentro del HTML**
+
+`public/productos.json`
+
+```json
+[
+  { "id": 1, "nombre": "Pan de bono", "precio": 2500 },
+  { "id": 2, "nombre": "Almojábana", "precio": 2200 },
+  { "id": 3, "nombre": "Mantecada", "precio": 3000 }
+]
 ```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  productos = httpResource<Producto[]>(() => '/productos.json');
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<ul>
+  @for (p of productos.value(); track p.id) {
+    <li>{{ p.nombre }}: {{ p.precio }}</li>
+  }
+</ul>
+```
+
+```salida
+$ curl http://localhost:4629/ | grep ng-state
+<script id="ng-state" type="application/json">{"6ef9fd3d4ea637734299286e1469a77abaf0b1d50276559fcba12c35b69bcaa7":{"b":[{"id":1,"nombre":"Pan de bono","precio":2500},{"id":2,"nombre":"Almojábana","precio":2200},{"id":3,"nombre":"Mantecada","precio":3000}],"h":{},"s":200,"st":"OK","u":"/productos.json","rt":"json"},"__nghData__":[{"t":{"4":"t0"},"c":{"4":[{"i":"t0","r":1,"x":3}]}}]}</script>
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<ul>
+  <li>Pan de bono: 2500</li>
+  <li>Almojábana: 2200</li>
+  <li>Mantecada: 3000</li>
+</ul>
+```
+
+`"b"` es la respuesta guardada. En F12 → Red el navegador pidió `/`, `main-….js` y `styles-….css`, pero no `productos.json`: lo tomó del `ng-state`.
+
+**Ejemplo 2 · Apagar la caché**
+
+`public/productos.json`, `src/app/app.ts` y `src/app/app.html` quedan igual que en el ejemplo 1.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { provideClientHydration, withNoHttpTransferCache } from '@angular/platform-browser';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    provideClientHydration(withNoHttpTransferCache()),
+  ],
+};
+```
+
+```salida
+$ curl http://localhost:4629/ | grep ng-state
+<script id="ng-state" type="application/json">{"__nghData__":[{"t":{"4":"t0"},"c":{"4":[{"i":"t0","r":1,"x":3}]}}]}</script>
+```
+
+La página se ve igual, pero el `ng-state` ya no trae los productos, y en F12 → Red aparece `GET /productos.json`: el navegador lo volvió a pedir.
 
 ### Tema 6: TransferState · Avanzado · 15 min
 
 #### Explicación
 
-**TransferState** es la caja donde viaja la caché del tema anterior, y también la puedes usar tú para cualquier dato. `makeStateKey` crea una llave con nombre; en el servidor, `estado.set(llave, valor)` guarda el dato en el HTML; en el navegador, `estado.get(llave, valorPorDefecto)` lo lee. Sirve para algo calculado en el servidor que no viene de una petición HTTP.
+**TransferState** es la caja donde viaja la caché del tema anterior, y también la puedes usar tú para cualquier dato. `makeStateKey` crea una llave con nombre; en el servidor, `estado.set(llave, valor)` guarda el dato en el HTML; en el navegador, `estado.get(llave, valorPorDefecto)` lo lee.
+
+Para saber dónde corre el código: `isPlatformServer(inject(PLATFORM_ID))` es `true` en el servidor y `false` en el navegador (`isPlatformBrowser` es lo contrario).
 
 #### Ejemplos
 
@@ -149,12 +451,126 @@ a29-transfer-state
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Saber dónde está corriendo el código
-paso: `isPlatformServer(inject(PLATFORM_ID))` es `true` en el servidor y `false` en el navegador.
-paso: `isPlatformBrowser(inject(PLATFORM_ID))` es lo contrario. Los dos se importan de `@angular/common`.
-paso: En el ejemplo, la hora se calcula solo en el servidor; el navegador la recibe por TransferState.
+**Ejemplo 1 · El mismo código corre en dos lados**
+
+`src/app/app.ts`
+
+```ts
+import { Component, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  lugar = isPlatformServer(inject(PLATFORM_ID)) ? 'el servidor' : 'el navegador';
+}
 ```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<p>Este texto lo escribió {{ lugar }}.</p>
+```
+
+```salida
+$ curl http://localhost:4629/
+<app-root ng-version="22.3.2" ngh="0" ng-server-context="ssg"><h1>Panadería La Espiga</h1><p>Este texto lo escribió el servidor.</p></app-root>
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Este texto lo escribió el navegador.</p>
+```
+
+El componente se crea dos veces: en el servidor y, al hidratar, en el navegador. Cada uno calculó su propio `lugar`.
+
+**Ejemplo 2 · Un dato que se pierde**
+
+La hora de horneado se calcula solo en el servidor.
+
+`src/app/app.ts`
+
+```ts
+import { Component, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  horneado = 'sin dato';
+
+  constructor() {
+    if (isPlatformServer(inject(PLATFORM_ID))) {
+      this.horneado = new Date().toLocaleTimeString('es-CO', { timeZone: 'America/Bogota' });
+    }
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Pan de bono</h1>
+<p>Horneado a las {{ horneado }}</p>
+```
+
+```salida
+$ curl http://localhost:4629/
+<app-root ng-version="22.3.2" ngh="0" ng-server-context="ssg"><h1>Pan de bono</h1><p>Horneado a las 10:06:34 p. m.</p></app-root>
+```
+
+```resultado
+<h1>Pan de bono</h1>
+<p>Horneado a las sin dato</p>
+```
+
+El servidor mandó la hora, pero al hidratar el navegador crea el componente de nuevo, no entra al `if` y deja «sin dato».
+
+**Ejemplo 3 · Mandar el dato con TransferState**
+
+`src/app/app.html` queda igual que en el ejemplo 2.
+
+`src/app/app.ts`
+
+```ts
+import { Component, PLATFORM_ID, TransferState, inject, makeStateKey } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+
+const HORNEADO = makeStateKey<string>('horneado');
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private estado = inject(TransferState);
+  horneado = this.estado.get(HORNEADO, 'sin dato');
+
+  constructor() {
+    if (isPlatformServer(inject(PLATFORM_ID))) {
+      this.horneado = new Date().toLocaleTimeString('es-CO', { timeZone: 'America/Bogota' });
+      this.estado.set(HORNEADO, this.horneado);
+    }
+  }
+}
+```
+
+```salida
+$ curl http://localhost:4629/
+<app-root ng-version="22.3.2" ngh="0" ng-server-context="ssg"><h1>Pan de bono</h1><p>Horneado a las 10:07:13 p. m.</p></app-root>
+```
+
+```resultado
+<h1>Pan de bono</h1>
+<p>Horneado a las 10:07:13 p. m.</p>
+```
+
+El servidor guardó la hora con `estado.set`; el navegador la leyó con `estado.get`. Las dos dicen lo mismo.
 
 ### Tema 7: Modos de render por ruta: RenderMode · Intermedio · 20 min
 
@@ -170,13 +586,180 @@ a29-render-mode
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Prerenderizar una ruta con parámetros
-paso: Pon `{ path: 'producto/:id', renderMode: RenderMode.Prerender }` antes de la regla `'**'`.
-paso: `ng build` falla: ``The 'producto/:id' route uses prerendering and includes parameters, but 'getPrerenderParams' is missing.``
-paso: Agrega a esa regla `async getPrerenderParams() { return [{ id: '1' }, { id: '2' }, { id: '3' }]; }`.
-paso: Ahora `ng build` dice `Prerendered 4 static routes.` y crea `browser/producto/1/index.html`, `2` y `3`.
+**Ejemplo 1 · Un modo para cada ruta**
+
+Tres páginas: inicio, pedido y producto. `withComponentInputBinding()` pasa el `:id` de la ruta al `input` `id` (capítulo de rutas).
+
+`src/app/inicio.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-inicio',
+  template: `<h2>Inicio</h2><p>Bienvenido a La Espiga.</p>`,
+})
+export class Inicio {}
 ```
+
+`src/app/pedido.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-pedido',
+  template: `<h2>Tu pedido</h2><p>Todavía no tienes productos.</p>`,
+})
+export class Pedido {}
+```
+
+`src/app/producto.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-producto',
+  template: `<h2>Producto {{ id() }}</h2>`,
+})
+export class Producto {
+  id = input<string>();
+}
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio';
+import { Pedido } from './pedido';
+import { Producto } from './producto';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'pedido', component: Pedido },
+  { path: 'producto/:id', component: Producto },
+];
+```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { routes } from './app.routes';
+import { provideClientHydration } from '@angular/platform-browser';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes, withComponentInputBinding()),
+    provideClientHydration(),
+  ],
+};
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<router-outlet />
+```
+
+`src/app/app.routes.server.ts`
+
+```ts
+import { RenderMode, ServerRoute } from '@angular/ssr';
+
+export const serverRoutes: ServerRoute[] = [
+  { path: '', renderMode: RenderMode.Prerender },
+  { path: 'pedido', renderMode: RenderMode.Client },
+  { path: '**', renderMode: RenderMode.Server },
+];
+```
+
+```salida
+$ ng build
+Prerendered 1 static route.
+$ curl http://localhost:4629/
+<app-root ng-version="22.3.2" ngh="1" ng-server-context="ssg"><h1>Panadería La Espiga</h1><router-outlet></router-outlet><app-inicio ngh="0"><h2>Inicio</h2><p>Bienvenido a La Espiga.</p></app-inicio><!----></app-root>
+$ curl http://localhost:4629/pedido
+<app-root></app-root>
+$ curl http://localhost:4629/producto/7
+<app-root ng-version="22.3.2" ngh="1" ng-server-context="ssr"><h1>Panadería La Espiga</h1><router-outlet></router-outlet><app-producto ngh="0"><h2>Producto 7</h2></app-producto><!----></app-root>
+```
+
+Inicio llega armado desde la construcción (`ssg`); producto, armado en esa visita (`ssr`); pedido llega vacío y lo arma el navegador.
+
+**Ejemplo 2 · Prerenderizar una ruta con parámetros**
+
+Solo cambia `src/app/app.routes.server.ts`: `producto/:id` pasa a `Prerender`.
+
+`src/app/app.routes.server.ts`
+
+```ts
+import { RenderMode, ServerRoute } from '@angular/ssr';
+
+export const serverRoutes: ServerRoute[] = [
+  { path: '', renderMode: RenderMode.Prerender },
+  { path: 'pedido', renderMode: RenderMode.Client },
+  { path: 'producto/:id', renderMode: RenderMode.Prerender },
+  { path: '**', renderMode: RenderMode.Server },
+];
+```
+
+```salida
+$ ng build
+Prerendered 0 static routes.
+Application bundle generation failed. [27.137 seconds]
+✘ [ERROR] The 'producto/:id' route uses prerendering and includes parameters, but 'getPrerenderParams' is missing. Please define 'getPrerenderParams' function for this route in your server routing configuration or specify a different 'renderMode'.
+```
+
+Al construir, Angular no sabe qué productos existen: le falta la lista de valores de `:id`.
+
+**Ejemplo 3 · Darle la lista con getPrerenderParams**
+
+`src/app/app.routes.server.ts`
+
+```ts
+import { RenderMode, ServerRoute } from '@angular/ssr';
+
+export const serverRoutes: ServerRoute[] = [
+  { path: '', renderMode: RenderMode.Prerender },
+  { path: 'pedido', renderMode: RenderMode.Client },
+  {
+    path: 'producto/:id',
+    renderMode: RenderMode.Prerender,
+    async getPrerenderParams() {
+      return [{ id: '1' }, { id: '2' }, { id: '3' }];
+    },
+  },
+  { path: '**', renderMode: RenderMode.Server },
+];
+```
+
+```salida
+$ ng build
+Prerendered 4 static routes.
+Application bundle generation complete. [23.477 seconds]
+```
+
+Cuatro rutas: inicio y los productos 1, 2 y 3, cada uno en su `browser/producto/<id>/index.html`. `/producto/7` no está en la lista, así que lo sigue armando el servidor con la regla `'**'`.
 
 ### Tema 8: El error más común: localStorage y window en el servidor · Intermedio · 15 min
 
@@ -192,9 +775,78 @@ a29-localstorage
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Comprobar la solución
-paso: En la consola del navegador (F12): `localStorage.setItem('cantidad', '3')`.
-paso: Abre `/pedido`. El HTML que mandó el servidor dice «Llevas 0 productos.».
-paso: Al terminar de cargar, `afterNextRender` lee el valor guardado y la página dice «Llevas 3 productos.».
+**Ejemplo 1 · Provocar el error**
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  cantidad = Number(localStorage.getItem('cantidad') ?? 0);
+}
 ```
+
+`src/app/app.html`
+
+```html
+<h1>Tu pedido</h1>
+<p>Llevas {{ cantidad }} productos.</p>
+```
+
+```salida
+$ ng build
+ERROR ReferenceError: localStorage is not defined
+    at <instance_members_initializer> (file:///…/main.server.mjs:44:249)
+Prerendered 0 static routes.
+Application bundle generation failed. [22.533 seconds]
+✘ [ERROR] An error occurred while prerendering route '/'.
+ReferenceError: localStorage is not defined
+```
+
+Al prerenderizar, Node crea el componente y la línea de `cantidad` busca `localStorage`, que en Node no existe.
+
+**Ejemplo 2 · Leerlo con afterNextRender**
+
+`src/app/app.ts`
+
+```ts
+import { Component, afterNextRender, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  cantidad = signal(0);
+
+  constructor() {
+    afterNextRender(() => {
+      this.cantidad.set(Number(localStorage.getItem('cantidad') ?? 0));
+    });
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Tu pedido</h1>
+<p>Llevas {{ cantidad() }} productos.</p>
+```
+
+```salida
+$ curl http://localhost:4629/
+<app-root ng-version="22.3.2" ngh="0" ng-server-context="ssg"><h1>Tu pedido</h1><p>Llevas 0 productos.</p></app-root>
+```
+
+```resultado
+<h1>Tu pedido</h1>
+<p>Llevas 3 productos.</p>
+```
+
+En la prueba, el navegador tenía guardado `cantidad = 3` (en la consola: `localStorage.setItem('cantidad', '3')`). El servidor mandó 0; después de dibujar, `afterNextRender` leyó el 3.

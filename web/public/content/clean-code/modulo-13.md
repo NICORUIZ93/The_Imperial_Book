@@ -1,191 +1,714 @@
-# Módulo 13: Probar cada capa
+# Módulo 13: El adaptador web paso a paso
 
-**Objetivo:** escribir la prueba adecuada para cada capa del servicio de pedidos: dominio con JUnit puro, casos de uso con adaptadores falsos, adaptador web con `@WebMvcTest`, persistencia con `@DataJpaTest` y H2, el cliente HTTP con `MockRestServiceServer`, y vigilar la arquitectura con ArchUnit.
+**Objetivo:** conectar el servicio de Reparto con HTTP: agregar Spring Web, escribir `PedidoController` con `@RestController`, separar el JSON del dominio con records de request y response, traducir los errores del dominio a respuestas HTTP con `ProblemDetail` y probar todo con `curl`.
 
-**Fuente:** ideas de Tom Hombergs («Get Your Hands Dirty on Clean Architecture») y Robert C. Martin («Clean Code»), y documentación oficial de Spring Boot 4.2 y de ArchUnit. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0, Gradle 9.2.1, JUnit 6.1.3 y ArchUnit 1.5.1: todas las pruebas, la falla real de `@WebMvcTest` sin un `@MockitoBean` y la de ArchUnit. Testcontainers 2.0.5 compila pero no se ejecutó: no hay Docker en la máquina de prueba (se muestra el error real).
+**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: el adaptador web), y documentación oficial de Spring Boot 4.2 (Spring Web MVC, `@RestControllerAdvice` y `ProblemDetail`). Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: cada `./gradlew bootRun` y cada petición `curl` de este capítulo, con sus respuestas reales.
 
-Para practicar: el proyecto `reparto` de tres módulos del capítulo 12. Las pruebas van en `src/test/java` de cada módulo, en el mismo paquete que la clase que prueban. Ejecuta `./gradlew test` desde la raíz.
+**Para practicar:** el proyecto `reparto` del capítulo 12. Cada ejemplo muestra los archivos completos que cambian. Después de guardarlos, detén la aplicación con Ctrl+C, vuelve a ejecutar `./gradlew bootRun` y, en otra terminal, la petición `curl` del ejemplo. Tu id será distinto: es un UUID nuevo en cada pedido.
 
 ## Aprende construyendo
 
-### Tema 1: Pruebas del dominio con JUnit puro · Básico · 15 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
 #### Explicación
 
-Cada capa se prueba con la herramienta más liviana que alcance. El **dominio** es la capa con más reglas, y como es Java puro, sus pruebas son las más rápidas y las más numerosas. Esa forma (muchas pruebas abajo, pocas arriba) se llama **pirámide de pruebas** (test pyramid).
+Al final del capítulo 12, `reparto` es un proyecto de Spring Boot con el dominio, los puertos, `PedidoService`, dos adaptadores de salida (en memoria y en consola) y `PedidoConfig`, que los conecta. Pero nadie de afuera lo puede usar: no hay **adaptador de entrada**. En este capítulo agregas el primero, el adaptador web, a la izquierda del hexágono.
 
-Una **prueba parametrizada** (`@ParameterizedTest`) ejecuta el mismo método con varios datos. Con `@CsvSource` cada texto `"2, 9000"` es un caso: los valores llegan a los parámetros del método en orden.
+```mermaid
+flowchart LR
+    curl["curl / navegador"] -->|HTTP| web["PedidoController<br/>(nuevo)"]
+    web --> uc["CrearPedidoUseCase<br/>ConsultarPedidoUseCase"]
+    subgraph hex["el hexágono (ya existe)"]
+        uc --> svc["PedidoService"] --> dom["Pedido"]
+    end
+    svc --> mem["PedidoRepositoryEnMemoria"]
+    style web fill:#ffe9a8
+```
 
 #### Ejemplos
 
 ```animacion
-cc13-pruebas-dominio
+cc13-donde-estamos
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Elegir los casos de una regla
-paso: Para «entre 1 y 50 kg», prueba los bordes: 1 y 50 deben pasar.
-paso: Prueba justo afuera: 0 y 51 deben fallar.
-paso: Un caso del medio (10) basta para el resto. Los errores casi siempre están en los bordes.
+**Ejemplo 1 · El proyecto del capítulo 12 arranca y se apaga**
+
+Ejecuta el proyecto tal como quedó en el capítulo 12. Este es su `build.gradle`:
+
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'co.reparto'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+    }
+}
 ```
 
-### Tema 2: Casos de uso con adaptadores falsos · Básico · 15 min
+```salida
+$ ./gradlew bootRun
+2026-12-08T22:02:22.684-05:00  INFO 6658 --- [reparto] [           main] co.reparto.pedidos.RepartoApplication    : Started RepartoApplication in 5.937 seconds (process running for 7.204)
+BUILD SUCCESSFUL in 2m 2s
+4 actionable tasks: 3 executed, 1 up-to-date
+```
+
+La aplicación crea sus beans (`PedidoService`, los adaptadores), dice `Started` y termina: `BUILD SUCCESSFUL`. No se queda esperando porque no hay ningún servidor que escuche peticiones. Eso es lo que agrega este capítulo.
+
+### Tema 2: Spring Web: el servidor que escucha HTTP · Básico · 10 min
 
 #### Explicación
 
-Para probar un **caso de uso** se crea el servicio real con adaptadores falsos en sus puertos de salida: `new PedidoService(new PedidoRepositoryEnMemoria(), new NotificadorFalso())`. Así se prueba la coordinación completa (buscar, cambiar, guardar, avisar) sin Spring, sin base de datos y sin red.
+**Qué es:** una tienda necesita una puerta abierta y alguien en el mostrador; sin eso, adentro puede estar todo listo, pero nadie entra. **Spring Web MVC** es esa puerta: un servidor web (Tomcat) que escucha peticiones HTTP en el puerto 8080 y se las entrega a tus clases. Llega con la dependencia `spring-boot-starter-webmvc`.
 
-Después de actuar, la prueba revisa dos cosas: lo que respondió el caso de uso y lo que pasó en los puertos (qué quedó guardado, qué aviso salió).
+**Para qué sirve:** sin servidor, Reparto no recibe pedidos de ninguna aplicación: ni del celular del cliente ni de la página de la empresa. Con él, `curl localhost:8080/...` llega a tu código.
+
+**Cómo se hace:** en `build.gradle` cambias `spring-boot-starter` por `spring-boot-starter-webmvc` (y el de pruebas por `spring-boot-starter-webmvc-test`), ejecutas `./gradlew bootRun` y lo pruebas con `curl`.
 
 #### Ejemplos
 
 ```animacion
-cc13-casos-de-uso
+cc13-spring-web
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Falso o mock
-paso: Un adaptador falso es una clase tuya que de verdad guarda y busca, en memoria.
-paso: Un mock (con Mockito) es un objeto vacío al que le dices qué responder en cada prueba.
-paso: Para los puertos de salida, el falso suele ser más claro: se escribe una vez y sirve para todas las pruebas del servicio.
+**Ejemplo 1 · Tomcat en el puerto 8080**
+
+Solo cambia `build.gradle`: dos líneas de `dependencies`.
+
+`build.gradle` <!-- v2 -->
+
+```groovy
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'co.reparto'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+    }
+}
 ```
 
-### Tema 3: Adaptador web con @WebMvcTest · Intermedio · 25 min
+```salida
+$ ./gradlew bootRun
+> Task :bootRun
+2026-12-08T22:24:44.013-05:00  INFO 8501 --- [reparto] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-08T22:24:44.356-05:00  INFO 8501 --- [reparto] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:24:44.361-05:00  INFO 8501 --- [reparto] [           main] co.reparto.pedidos.RepartoApplication    : Started RepartoApplication in 1.512 seconds (process running for 1.891)
+```
+
+Aparecen dos líneas nuevas: `Tomcat initialized with port 8080` y `Tomcat started on port 8080`. Esta vez la aplicación no termina: Gradle se queda en `bootRun` mientras el servidor espera. Para detenerla, Ctrl+C.
+
+**Ejemplo 2 · La primera petición**
+
+Con la aplicación encendida, abre otra terminal y pide `/pedidos`.
+
+```salida
+$ curl -si localhost:8080/pedidos
+HTTP/1.1 404 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 03:24:46 GMT
+
+{"timestamp":"2026-12-09T03:24:46.242Z","status":404,"error":"Not Found","path":"/pedidos"}
+```
+
+`-i` muestra también la línea de estado y los encabezados. El servidor responde, pero con `404 Not Found`: todavía no hay ninguna clase que atienda `/pedidos`. Eso es el tema 3.
+
+### Tema 3: @RestController y @PostMapping · Básico · 15 min
 
 #### Explicación
 
-**`@WebMvcTest`** es una **prueba por porción** (test slice): Spring crea solo la parte web (el controlador, Jackson, el `@RestControllerAdvice`) y nada de JPA ni de la configuración. En Spring Boot 4.2 la anotación está en el paquete `org.springframework.boot.webmvc.test.autoconfigure` y llega con el starter `spring-boot-starter-webmvc-test`.
+**Qué es:** el mesero de un restaurante toma tu pedido en la mesa y lo lleva a la cocina; él no cocina. Un **controlador REST** (`@RestController`) hace lo mismo: recibe la petición HTTP, llama al caso de uso y devuelve la respuesta en JSON. `@PostMapping` dice qué método atiende un `POST`.
 
-Los puertos de entrada se reemplazan con **`@MockitoBean`** (de Spring Framework), y las peticiones se hacen con **`MockMvcTester`**, que simula HTTP sin abrir un puerto y se revisa con `assertThat`. Se prueba lo que es del adaptador: rutas, JSON, códigos HTTP y traducción de excepciones.
+**Para qué sirve:** en Reparto, `PedidoController` es el **adaptador de entrada** web: traduce HTTP al puerto `CrearPedidoUseCase`. Las reglas siguen en `Pedido` y `PedidoService`; si mañana llegan pedidos por otra vía, el controlador cambia y el hexágono no.
+
+**Cómo se hace:** creas `PedidoController` en `adapter.in.web`, recibes `CrearPedidoUseCase` por el constructor, escribes un método con `@PostMapping` y `@RequestBody`, y le pones `@ResponseStatus(HttpStatus.CREATED)`.
 
 #### Ejemplos
 
 ```animacion
-cc13-webmvctest
+cc13-rest-controller
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El cambio de paquete en Boot 4
-paso: En Spring Boot 3 el import era `org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest`.
-paso: En Spring Boot 4.2 es `org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest`.
-paso: Si copias una prueba vieja y no compila, revisa primero este import y que esté `spring-boot-starter-webmvc-test` en el `build.gradle`.
+**Ejemplo 1 · POST /pedidos llama al caso de uso**
+
+Un archivo nuevo. Spring lo encuentra solo porque está dentro de `co.reparto.pedidos` y tiene `@RestController`; el `CrearPedidoUseCase` que pide en el constructor es el `PedidoService` del `@Bean` de `PedidoConfig`.
+
+`src/main/java/co/reparto/pedidos/adapter/in/web/PedidoController.java`
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Adaptador de entrada: traduce HTTP a casos de uso. */
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final CrearPedidoUseCase crearPedido;
+
+    public PedidoController(CrearPedidoUseCase crearPedido) {
+        this.crearPedido = crearPedido;
+    }
+
+    @PostMapping
+    PedidoCreado crear(@RequestBody CrearPedidoCommand comando) {
+        return crearPedido.crear(comando);
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Comparar JSON sin importar el orden
-paso: `.bodyJson().isLenientlyEqualTo("{…}")` compara el JSON sin importar el orden de las claves.
-paso: `.bodyJson().extractingPath("$.detail")` saca un solo campo con una ruta JSONPath.
-paso: Revisa solo lo que importa en cada prueba: si comparas todo el JSON, cualquier campo nuevo rompe pruebas que no tenían que ver.
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+{"id":{"valor":"6fb20212-c96d-49a2-b045-57c793812ca3"},"tarifa":{"pesos":9000}}
 ```
 
-### Tema 4: Adaptador de persistencia con @DataJpaTest y H2 · Intermedio · 20 min
+El caso de uso creó el pedido y respondió su id y su tarifa. Pero mira la forma del JSON: `{"id":{"valor":...}}` y `{"tarifa":{"pesos":9000}}`. Spring convirtió tal cual los records `PedidoId` y `Dinero` del dominio.
+
+**Ejemplo 2 · Responder 201 Created**
+
+Crear algo en HTTP se responde con `201 Created`, no con `200 OK`. Cambia solo `PedidoController.java`:
+
+`src/main/java/co/reparto/pedidos/adapter/in/web/PedidoController.java` <!-- v2 -->
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Adaptador de entrada: traduce HTTP a casos de uso. */
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final CrearPedidoUseCase crearPedido;
+
+    public PedidoController(CrearPedidoUseCase crearPedido) {
+        this.crearPedido = crearPedido;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    PedidoCreado crear(@RequestBody CrearPedidoCommand comando) {
+        return crearPedido.crear(comando);
+    }
+}
+```
+
+```salida
+$ curl -si -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+HTTP/1.1 201 
+Content-Type: application/json
+Content-Length: 79
+Date: Tue, 08 Dec 2026 23:01:10 GMT
+
+{"id":{"valor":"73974e7d-3671-455e-b0b7-1a884527f6ed"},"tarifa":{"pesos":9000}}
+```
+
+La primera línea ahora dice `201`. El cuerpo sigue mostrando el dominio por dentro; el tema 4 lo separa.
+
+### Tema 4: DTOs de request y response y su mapeo · Básico · 20 min
 
 #### Explicación
 
-**`@DataJpaTest`** es la porción de JPA: crea las entidades, los repositorios de Spring Data y una base de datos en memoria (H2), y deshace los cambios al final de cada prueba (**rollback**). En Spring Boot 4.2 está en `org.springframework.boot.data.jpa.test.autoconfigure` y llega con `spring-boot-starter-data-jpa-test`.
+**Qué es:** en una ventanilla del banco llenas un formulario; el banco no te deja escribir en su libro de cuentas. Un **DTO** (objeto de transferencia de datos) es ese formulario: un record con la forma exacta del JSON. El **request** es el que llega; el **response**, el que sale. **Mapear** es copiar los datos de una forma a la otra.
 
-Lo que se prueba es el **mapeo** del adaptador: que un `Pedido` guardado y vuelto a leer llegue igual. Como el adaptador es un `@Component`, se agrega con `@Import`.
+**Para qué sirve:** si el JSON es el dominio, cambiar `Dinero` o `PedidoId` rompe a todos los clientes de la API, y un cliente podría mandar campos que el dominio no debe aceptar. Con DTOs, el dominio y el JSON cambian por separado.
+
+**Cómo se hace:** creas `CrearPedidoRequest` y `PedidoCreadoResponse` en `adapter.in.web`, y en el controlador mapeas request → `CrearPedidoCommand` y `PedidoCreado` → response. Para consultar, agregas `ConsultarPedidoUseCase` y `PedidoResponse`.
 
 #### Ejemplos
 
 ```animacion
-cc13-datajpatest
+cc13-dtos
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Qué no probar aquí
-paso: No pruebes `save` o `findById` de Spring Data: ya los probó Spring.
-paso: Prueba tu código: `aEntidad`, `aDominio` y cualquier consulta que escribas tú.
-paso: Las reglas del pedido no se prueban aquí: ya las cubren las pruebas del dominio.
+**Ejemplo 1 · El JSON deja de ser el dominio**
+
+Dos records nuevos y el controlador que los usa.
+
+`src/main/java/co/reparto/pedidos/adapter/in/web/CrearPedidoRequest.java`
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+/** El JSON que llega en POST /pedidos. */
+public record CrearPedidoRequest(String cliente, String calle, String ciudad, int pesoKg) {
+}
 ```
 
-### Tema 5: Adaptador externo con MockRestServiceServer · Intermedio · 15 min
+`src/main/java/co/reparto/pedidos/adapter/in/web/PedidoCreadoResponse.java`
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+
+public record PedidoCreadoResponse(String id, long tarifa) {
+
+    static PedidoCreadoResponse desde(PedidoCreado creado) {
+        return new PedidoCreadoResponse(creado.id().toString(), creado.tarifa().pesos());
+    }
+}
+```
+
+`src/main/java/co/reparto/pedidos/adapter/in/web/PedidoController.java` <!-- v3 -->
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Adaptador de entrada: traduce HTTP a casos de uso. */
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final CrearPedidoUseCase crearPedido;
+
+    public PedidoController(CrearPedidoUseCase crearPedido) {
+        this.crearPedido = crearPedido;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    PedidoCreadoResponse crear(@RequestBody CrearPedidoRequest request) {
+        var comando = new CrearPedidoCommand(
+                request.cliente(), request.calle(), request.ciudad(), request.pesoKg());
+        PedidoCreado creado = crearPedido.crear(comando);
+        return PedidoCreadoResponse.desde(creado);
+    }
+}
+```
+
+```salida
+$ curl -si -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+HTTP/1.1 201 
+Content-Type: application/json
+Content-Length: 59
+Date: Tue, 08 Dec 2026 23:02:14 GMT
+
+{"id":"9285d117-ae8c-4798-bbb2-57594c1743c9","tarifa":9000}
+```
+
+Ahora `id` es un texto y `tarifa` un número. `PedidoCreadoResponse.desde(...)` es el único lugar que sabe convertir el resultado del caso de uso en JSON; el dominio no se enteró.
+
+**Ejemplo 2 · GET /pedidos/{id}: consultar un pedido**
+
+Para leer un pedido hace falta otro puerto de entrada, `ConsultarPedidoUseCase`, que `PedidoService` implementa. Cambian `PedidoService.java` y `PedidoController.java`; los otros dos archivos son nuevos.
+
+`src/main/java/co/reparto/pedidos/application/port/in/ConsultarPedidoUseCase.java`
+
+```java
+package co.reparto.pedidos.application.port.in;
+
+import co.reparto.pedidos.domain.Pedido;
+import co.reparto.pedidos.domain.PedidoId;
+
+public interface ConsultarPedidoUseCase {
+
+    Pedido consultar(PedidoId id);
+}
+```
+
+`src/main/java/co/reparto/pedidos/application/service/PedidoService.java`
+
+```java
+package co.reparto.pedidos.application.service;
+
+import co.reparto.pedidos.application.port.in.ConsultarPedidoUseCase;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+import co.reparto.pedidos.domain.PedidoId;
+import co.reparto.pedidos.domain.PedidoNoEncontradoException;
+
+/** Servicio de aplicación: coordina el dominio y los puertos de salida. */
+public class PedidoService implements CrearPedidoUseCase, ConsultarPedidoUseCase {
+
+    private final PedidoRepository repositorio;
+    private final Notificador notificador;
+
+    public PedidoService(PedidoRepository repositorio, Notificador notificador) {
+        this.repositorio = repositorio;
+        this.notificador = notificador;
+    }
+
+    @Override
+    public PedidoCreado crear(CrearPedidoCommand comando) {
+        Direccion destino = new Direccion(comando.calle(), comando.ciudad());
+        Pedido pedido = Pedido.crear(comando.cliente(), destino, comando.pesoKg());
+        repositorio.guardar(pedido);
+        return new PedidoCreado(pedido.id(), pedido.tarifa());
+    }
+
+    @Override
+    public Pedido consultar(PedidoId id) {
+        return repositorio.buscar(id).orElseThrow(() -> new PedidoNoEncontradoException(id));
+    }
+}
+```
+
+`src/main/java/co/reparto/pedidos/adapter/in/web/PedidoResponse.java`
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+import co.reparto.pedidos.domain.Pedido;
+
+/** El JSON que sale: solo lo que el cliente necesita ver. */
+public record PedidoResponse(String id, String cliente, String destino, int pesoKg,
+                             long tarifa, String estado, String conductor) {
+
+    static PedidoResponse desde(Pedido pedido) {
+        return new PedidoResponse(
+                pedido.id().toString(),
+                pedido.cliente(),
+                pedido.destino().toString(),
+                pedido.pesoKg(),
+                pedido.tarifa().pesos(),
+                pedido.estado().name(),
+                pedido.conductor());
+    }
+}
+```
+
+`src/main/java/co/reparto/pedidos/adapter/in/web/PedidoController.java` <!-- v4 -->
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+import co.reparto.pedidos.application.port.in.ConsultarPedidoUseCase;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.domain.PedidoId;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Adaptador de entrada: traduce HTTP a casos de uso. */
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final CrearPedidoUseCase crearPedido;
+    private final ConsultarPedidoUseCase consultarPedido;
+
+    public PedidoController(CrearPedidoUseCase crearPedido,
+                            ConsultarPedidoUseCase consultarPedido) {
+        this.crearPedido = crearPedido;
+        this.consultarPedido = consultarPedido;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    PedidoCreadoResponse crear(@RequestBody CrearPedidoRequest request) {
+        var comando = new CrearPedidoCommand(
+                request.cliente(), request.calle(), request.ciudad(), request.pesoKg());
+        PedidoCreado creado = crearPedido.crear(comando);
+        return PedidoCreadoResponse.desde(creado);
+    }
+
+    @GetMapping("/{id}")
+    PedidoResponse consultar(@PathVariable String id) {
+        return PedidoResponse.desde(consultarPedido.consultar(PedidoId.de(id)));
+    }
+}
+```
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+{"id":"46362ee0-2ac3-4ed8-a562-0b8c19204b79","tarifa":9000}
+$ curl -s localhost:8080/pedidos/46362ee0-2ac3-4ed8-a562-0b8c19204b79
+{"id":"46362ee0-2ac3-4ed8-a562-0b8c19204b79","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"CREADO","conductor":null}
+```
+
+El primer `curl` crea el pedido; el segundo usa su id (el tuyo será otro). `PedidoResponse` decide qué se muestra: el destino como texto, el estado como `CREADO` y el conductor en `null` porque todavía no tiene uno.
+
+### Tema 5: Errores del dominio a HTTP con ProblemDetail · Intermedio · 20 min
 
 #### Explicación
 
-Para probar un adaptador que llama por HTTP a otro servicio no hace falta el otro servicio. **`MockRestServiceServer`** (de `spring-test`) se engancha a un `RestClient.Builder` y responde lo que le digas, sin red.
+**Qué es:** cuando un trámite no se puede hacer, la ventanilla te devuelve una nota con el motivo, no un «error del sistema». **`ProblemDetail`** es esa nota en HTTP: un JSON estándar con `status`, `title` y `detail`. Una clase con **`@RestControllerAdvice`** atrapa las excepciones de todos los controladores y las convierte en esa respuesta.
 
-Se le dice qué petición debe llegar (URL, método, JSON del cuerpo) y qué contestar (éxito o error). Al final, `verify()` falla si la petición esperada nunca llegó.
+**Para qué sirve:** sin ella, un pedido de 80 kg (`ReglaDeNegocioException`) o un id que no existe (`PedidoNoEncontradoException`) responden `500 Internal Server Error`, y el cliente no sabe qué corregir. Con ella, responden `422` y `404` con el mensaje de la regla.
+
+**Cómo se hace:** creas `ErroresWeb` en `adapter.in.web` con `@RestControllerAdvice` y un método `@ExceptionHandler` por cada excepción del dominio, que devuelve `ProblemDetail.forStatusAndDetail(...)`.
 
 #### Ejemplos
 
 ```animacion
-cc13-restclient-test
+cc13-problem-detail
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Comparar el JSON que sale
-paso: `content().json("{…}")` compara el cuerpo enviado con el JSON esperado, sin importar el orden ni los espacios.
-paso: Si el adaptador manda `"mensaje"` en vez de `"texto"`, la prueba falla con `Expected: texto` y `but none found`: falta el campo que el servicio espera.
-paso: Así el contrato con el servicio externo queda escrito en una prueba.
+**Ejemplo 1 · Sin manejo de errores: 500**
+
+Con el código del tema 4, pide un pedido de 80 kg y un pedido que no existe.
+
+```salida
+$ curl -si -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":80}'
+HTTP/1.1 500 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 08 Dec 2026 23:08:12 GMT
+Connection: close
+
+{"timestamp":"2026-12-08T23:08:12.328Z","status":500,"error":"Internal Server Error","path":"/pedidos"}
+$ curl -si localhost:8080/pedidos/00000000-0000-0000-0000-000000000001
+HTTP/1.1 500 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 08 Dec 2026 23:08:12 GMT
+Connection: close
+
+{"timestamp":"2026-12-08T23:08:12.807Z","status":500,"error":"Internal Server Error","path":"/pedidos/00000000-0000-0000-0000-000000000001"}
 ```
 
-### Tema 6: Testcontainers (explicado, sin ejecutar) · Avanzado · 20 min
+Las dos respuestas dicen `500` y ninguna dice por qué. El motivo solo aparece en la terminal de `bootRun`:
+
+```salida
+$ ./gradlew bootRun
+co.reparto.pedidos.domain.ReglaDeNegocioException: El peso debe estar entre 1 y 50 kg: 80
+co.reparto.pedidos.domain.PedidoNoEncontradoException: No existe el pedido 00000000-0000-0000-0000-000000000001
+```
+
+**Ejemplo 2 · La regla rota responde 422**
+
+Un archivo nuevo, `ErroresWeb.java`, con el primer `@ExceptionHandler`.
+
+`src/main/java/co/reparto/pedidos/adapter/in/web/ErroresWeb.java`
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+import co.reparto.pedidos.domain.ReglaDeNegocioException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/** Traduce las excepciones del dominio a respuestas HTTP. */
+@RestControllerAdvice
+class ErroresWeb {
+
+    @ExceptionHandler(ReglaDeNegocioException.class)
+    ProblemDetail reglaRota(ReglaDeNegocioException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+    }
+}
+```
+
+```salida
+$ curl -si -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":80}'
+HTTP/1.1 422 
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Date: Tue, 08 Dec 2026 23:09:24 GMT
+
+{"detail":"El peso debe estar entre 1 y 50 kg: 80","status":422,"title":"Unprocessable Content"}
+$ curl -si localhost:8080/pedidos/00000000-0000-0000-0000-000000000001
+HTTP/1.1 500 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 08 Dec 2026 23:09:24 GMT
+Connection: close
+
+{"timestamp":"2026-12-08T23:09:24.827Z","status":500,"error":"Internal Server Error","path":"/pedidos/00000000-0000-0000-0000-000000000001"}
+```
+
+El pedido de 80 kg ahora responde `422 Unprocessable Content` y `detail` trae el mensaje exacto de `Pedido`: el cliente sabe qué corregir. El pedido que no existe sigue en `500`: esa excepción todavía no tiene su traducción.
+
+**Ejemplo 3 · El pedido que no existe responde 404**
+
+Se agrega el segundo método en `ErroresWeb.java`:
+
+`src/main/java/co/reparto/pedidos/adapter/in/web/ErroresWeb.java` <!-- v2 -->
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+import co.reparto.pedidos.domain.PedidoNoEncontradoException;
+import co.reparto.pedidos.domain.ReglaDeNegocioException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/** Traduce las excepciones del dominio a respuestas HTTP. */
+@RestControllerAdvice
+class ErroresWeb {
+
+    @ExceptionHandler(ReglaDeNegocioException.class)
+    ProblemDetail reglaRota(ReglaDeNegocioException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+    }
+
+    @ExceptionHandler(PedidoNoEncontradoException.class)
+    ProblemDetail noExiste(PedidoNoEncontradoException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+}
+```
+
+```salida
+$ curl -si localhost:8080/pedidos/00000000-0000-0000-0000-000000000001
+HTTP/1.1 404 
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Date: Tue, 08 Dec 2026 23:10:14 GMT
+
+{"detail":"No existe el pedido 00000000-0000-0000-0000-000000000001","status":404,"title":"Not Found"}
+```
+
+Cada excepción del dominio tiene su código HTTP en un solo lugar del adaptador web. `Pedido` y `PedidoService` siguen sin saber que existe HTTP.
+
+### Tema 6: El error más común: el JSON no coincide con el request · Básico · 10 min
 
 #### Explicación
 
-H2 es cómodo, pero no es la base de datos de producción: hay SQL que funciona en H2 y no en PostgreSQL, y al revés. **Testcontainers** es una librería que, durante la prueba, arranca un contenedor de **Docker** con la base de datos real y lo apaga al terminar.
+**Qué es:** si en el formulario del banco escribes tu cédula en la casilla del teléfono, el cajero no la encuentra donde la busca. Jackson, la librería que convierte JSON en objetos, busca cada dato por su **nombre exacto**: el nombre del componente del record `CrearPedidoRequest`.
 
-Con Spring Boot se usa `@ServiceConnection`: Spring lee la dirección, el usuario y la clave del contenedor y configura la conexión sola. Necesita Docker instalado y encendido. En la máquina donde se probó este curso no hay Docker: la prueba compila, pero al ejecutarla falla con el error que ves en la animación.
+**Para qué sirve:** reconocer este error te ahorra horas. Si el JSON dice `"peso"` y el record dice `pesoKg`, el dato no llega; como `pesoKg` es un `int`, que no puede quedar vacío, Spring responde `400 Bad Request`.
+
+**Cómo se hace:** compara letra por letra los nombres del JSON con los del record, mira el `WARN` en la terminal de `bootRun` y corrige el lado que esté mal (normalmente, quien envía el JSON).
 
 #### Ejemplos
 
 ```animacion
-cc13-testcontainers
+cc13-json-campos
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Los nombres de Testcontainers 2
-paso: En Testcontainers 2 las librerías se llaman `testcontainers-postgresql` y `testcontainers-junit-jupiter` (antes `postgresql` y `junit-jupiter`).
-paso: La clase está en `org.testcontainers.postgresql.PostgreSQLContainer` y ya no lleva `<?>`.
-paso: Spring Boot 4.2 fija la versión 2.0.5: en el `build.gradle` no se escribe el número.
+**Ejemplo 1 · "peso" en vez de "pesoKg"**
+
+El código es el del tema 5. Solo cambia el JSON que envías:
+
+```salida
+$ curl -si -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","peso":2}'
+HTTP/1.1 400 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 08 Dec 2026 23:10:57 GMT
+Connection: close
+
+{"timestamp":"2026-12-08T23:10:57.654Z","status":400,"error":"Bad Request","path":"/pedidos"}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cuándo vale la pena
-paso: Si solo usas `save` y `findById`, H2 basta.
-paso: Si escribes SQL propio, usas funciones de PostgreSQL o migraciones con Flyway, usa Testcontainers en esas pruebas.
-paso: Con Docker encendido, la primera ejecución descarga la imagen `postgres:18-alpine`; las siguientes arrancan en segundos.
+La respuesta es `400` y no dice mucho. La pista está en la terminal de `bootRun`:
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T18:10:57.558-05:00  WARN 26502 --- [reparto] [nio-8080-exec-1] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)]
 ```
 
-### Tema 7: ArchUnit para vigilar las reglas · Avanzado · 25 min
+`Cannot map null into type int`: Jackson no encontró `pesoKg` en el JSON y no puede dejar un `int` en `null`.
 
-#### Explicación
+**Ejemplo 2 · El nombre correcto**
 
-**ArchUnit** es una librería que revisa la arquitectura con pruebas de JUnit: lee las clases compiladas y comprueba reglas como «ninguna clase de `..domain..` depende de `org.springframework..`». Si alguien rompe la regla, la prueba falla y dice qué clase, qué línea y qué dependencia.
+```salida
+$ curl -si -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+HTTP/1.1 201 
+Content-Type: application/json
+Content-Length: 59
+Date: Tue, 08 Dec 2026 23:10:58 GMT
 
-Complementa a los módulos de Gradle: el compilador vigila lo que está entre módulos, y ArchUnit vigila lo que está dentro de un mismo módulo, como «el controlador solo usa puertos de entrada, nunca `PedidoService`». En el patrón `..domain..`, los dos puntos significan «cualquier paquete antes o después».
-
-#### Ejemplos
-
-```animacion
-cc13-archunit
+{"id":"32f7d573-8c99-44a8-af5e-344ab880a708","tarifa":9000}
 ```
 
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · Agregar ArchUnit
-paso: En `adapters/build.gradle`, agrega `testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'`.
-paso: Crea `ArquitecturaTest` con `@AnalyzeClasses(packages = "co.reparto.pedidos")`.
-paso: `ImportOption.DoNotIncludeTests.class` deja afuera las clases de prueba, que sí pueden usar cualquier cosa.
-```
-
-```pasos
-titulo: Ejemplo 2 · Leer la falla
-paso: La primera línea repite la regla en inglés: `no classes that reside in a package '..adapter.in..' should depend on …`.
-paso: `was violated (3 times)` cuenta los lugares: el parámetro del constructor, el campo y la llamada al método.
-paso: `(PedidoController.java:47)` dice la línea. La solución es volver a pedir `CrearPedidoUseCase` en el constructor.
-```
+Con `"pesoKg"`, el mismo pedido responde `201`. El record `CrearPedidoRequest` es el contrato de tu API: quien la use debe enviar exactamente esos nombres.

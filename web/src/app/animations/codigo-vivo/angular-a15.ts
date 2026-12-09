@@ -6,6 +6,7 @@ import { LiveCodeConfig, LiveFile, TERMINAL } from './codigo-vivo-model';
 // computed (cantidad y total con reduce); agregar(), quitar() y vaciar() desde un
 // componente mientras otro muestra el resumen; effect() que guarda en localStorage y la
 // lista que se lee al recargar; y el error TS2339 al intentar set() sobre items.
+// Revisado el 8 dic 2026 (segunda ronda): cada paso muestra la página o la terminal.
 
 const f = (name: string, ...lines: string[]): LiveFile => ({ name, code: lines.join('\n') });
 const ITEM = ['export interface Item {', '  nombre: string;', '  precio: number;', '}'];
@@ -50,27 +51,33 @@ const BTN_PAN = "<button (click)=\"carrito.agregar({ nombre: 'Pan de bono', prec
 const pan = { kind: 'boton' as const, text: 'Agregar pan de bono', op: 'sumar' as const };
 
 // Tema 1: @Service() y ng generate service
+const SIMPLE = f('carrito.ts', "import { Service, signal } from '@angular/core';", '', '@Service()', 'export class Carrito {', '  items = signal<string[]>([]);', '', '  agregar(nombre: string) {', '    this.items.update(lista => [...lista, nombre]);', '  }', '}');
+const CATALOGO_SIMPLE = comp('catalogo.ts', 'Catalogo', ["<button (click)=\"carrito.agregar('Pan de bono')\">Agregar pan de bono</button>", '<p>En el carrito: {{ carrito.items().length }}</p>']);
 const VACIO = f('carrito.ts', "import { Service } from '@angular/core';", '', '@Service()', 'export class Carrito {}');
 
 export const A15_SERVICE: LiveCodeConfig = {
   title: 'ng g s crea un servicio con @Service()',
   steps: [
     {
-      caption: 'ng g s carrito crea el servicio y su archivo de pruebas.',
-      files: [f(TERMINAL, '$ ng g s carrito', 'CREATE src/app/carrito.spec.ts (325 bytes)', 'CREATE src/app/carrito.ts (78 bytes)')],
-      active: TERMINAL,
-      highlight: [0],
-    },
-    {
-      caption: '@Service() es nuevo en Angular 22: marca la clase como servicio y la registra sola en la raíz. Una copia para toda la aplicación.',
+      caption: 'ng g s carrito crea carrito.ts (y su archivo de pruebas). La clase sale con @Service(): ya está registrada en la raíz, una copia para toda la aplicación.',
       files: [VACIO],
       active: 'carrito.ts',
       highlight: [0, 2],
+      output: { cmd: 'ng g s carrito', lines: ['CREATE src/app/carrito.spec.ts (325 bytes)', 'CREATE src/app/carrito.ts (78 bytes)'] },
     },
     {
-      caption: 'Adentro va el estado que se comparte: la lista del carrito, como signal.',
-      files: [servicio(['signal'], '[]', [], [], [AGREGAR])],
+      caption: 'Líneas 5 a 9: el estado que se comparte, la lista como signal, y un método para agregar. Catalogo lo pide con inject(Carrito): «En el carrito: 0».',
+      files: [SIMPLE, CATALOGO_SIMPLE],
       active: 'carrito.ts',
+      preview: '<span class="cv-btn-falso">Agregar pan de bono</span><p>En el carrito: 0</p>',
+    },
+    {
+      caption: 'Tu turno: toca el botón. Catalogo llama agregar() del servicio y el número sube.',
+      files: [SIMPLE, CATALOGO_SIMPLE],
+      active: 'catalogo.ts',
+      highlight: [6, 7],
+      preview: '%controles%<p>En el carrito: %n%</p>',
+      controls: [{ kind: 'boton', text: 'Agregar pan de bono', op: 'sumar' }],
     },
   ],
 };
@@ -105,51 +112,62 @@ const MENU = f('menu.ts',
   '}',
 );
 
+const FAVORITOS_SERVICE = f('favoritos.ts', ...FAVORITOS.code.split('\n').map(l => l
+  .replace("import { Injectable, signal }", "import { Service, signal }")
+  .replace("@Injectable({ providedIn: 'root' })", '@Service()')));
+const FAV = { kind: 'boton' as const, text: 'Me gusta la mantecada', op: 'sumar' as const };
+
 export const A15_INJECTABLE: LiveCodeConfig = {
   title: "@Injectable({ providedIn: 'root' }): la forma de los proyectos existentes",
   steps: [
     {
-      caption: "Antes de Angular 22, los servicios se escribían con @Injectable({ providedIn: 'root' }). Hace lo mismo que @Service().",
-      files: [FAVORITOS],
+      caption: "Línea 3: así se escribían los servicios antes de Angular 22, con @Injectable({ providedIn: 'root' }). Menu lo pide con inject(), como cualquier servicio.",
+      files: [FAVORITOS, MENU],
       active: 'favoritos.ts',
       highlight: [0, 2],
+      preview: '<span class="cv-btn-falso">Me gusta la mantecada</span><p>Favoritos: 0</p>',
     },
     {
-      caption: "providedIn: 'root' lo registra en la raíz: una sola copia. Se pide con inject(), igual que cualquier servicio.",
+      caption: 'Tu turno: marca la mantecada como favorita. El número sube.',
       files: [FAVORITOS, MENU],
       active: 'menu.ts',
-      highlight: [1, 11],
-    },
-    {
-      caption: 'Tu turno: marca la mantecada como favorita.',
-      files: [FAVORITOS, MENU],
-      active: 'menu.ts',
+      highlight: [6, 7],
       preview: '%controles%<p>Favoritos: %n%</p>',
-      controls: [{ kind: 'boton', text: 'Me gusta la mantecada', op: 'sumar' }],
+      controls: [FAV],
+    },
+    {
+      caption: 'Líneas 1 y 3: cambia a @Service(). Menu no cambió ni una letra. Tu turno: el botón funciona igual.',
+      files: [FAVORITOS_SERVICE, MENU],
+      active: 'favoritos.ts',
+      preview: '%controles%<p>Favoritos: %n%</p>',
+      controls: [FAV],
     },
   ],
 };
 
 // Tema 3: estado privado con asReadonly()
+const PUBLICO = f('carrito.ts', ...servicio(['signal'], '[]', [], [], [AGREGAR]).code.split('\n').map(l => l.replace('  private readonly _items = ', '  items = ').replace('this._items.update', 'this.items.update')));
 const RESUMEN_ITEMS = comp('resumen.ts', 'Resumen', ['<p>Productos: {{ carrito.items().length }}</p>']);
 
 export const A15_ASREADONLY: LiveCodeConfig = {
   title: 'Estado privado con asReadonly(): solo el servicio lo cambia',
   steps: [
     {
-      caption: 'private hace que _items solo se pueda usar dentro del servicio. Ningún componente puede tocarla.',
-      files: [servicio(['signal'], '[]', [], [], [AGREGAR])],
+      caption: 'Así funciona, pero items es público: cualquier componente podría cambiar la lista. Resumen la lee: «Productos: 0».',
+      files: [PUBLICO, comp('resumen.ts', 'Resumen', [BTN_PAN, '<p>Productos: {{ carrito.items().length }}</p>'])],
       active: 'carrito.ts',
       highlight: [9],
+      preview: '<span class="cv-btn-falso">Agregar pan de bono</span><p>Productos: 0</p>',
     },
     {
-      caption: 'asReadonly() da una versión de solo lectura del mismo signal: items. Se puede leer, no cambiar.',
-      files: [servicio(['signal'], '[]', [READONLY], [], [AGREGAR])],
+      caption: 'Línea 10: la lista pasa a _items, privada. Línea 11: items = _items.asReadonly(), una copia que se lee pero no se cambia. Resumen no nota la diferencia.',
+      files: [servicio(['signal'], '[]', [READONLY], [], [AGREGAR]), comp('resumen.ts', 'Resumen', [BTN_PAN, '<p>Productos: {{ carrito.items().length }}</p>'])],
       active: 'carrito.ts',
-      highlight: [10],
+      highlight: [9, 10, 13],
+      preview: '<span class="cv-btn-falso">Agregar pan de bono</span><p>Productos: 0</p>',
     },
     {
-      caption: 'Tu turno: el componente lee items(). Para cambiar la lista, le pide al servicio con agregar().',
+      caption: 'Tu turno: Resumen lee items() y, para cambiar la lista, le pide al servicio con agregar().',
       files: [servicio(['signal'], '[]', [READONLY], [], [AGREGAR]), comp('resumen.ts', 'Resumen', [BTN_PAN, '<p>Productos: {{ carrito.items().length }}</p>'])],
       active: 'resumen.ts',
       highlight: [6, 7],
@@ -161,29 +179,34 @@ export const A15_ASREADONLY: LiveCodeConfig = {
 
 // Tema 4: computed() en el servicio
 const CON_COMPUTED = servicio(['computed', 'signal'], '[]', [READONLY, CANTIDAD, TOTAL], [], [AGREGAR]);
+const SOLO_CANTIDAD = servicio(['computed', 'signal'], '[]', [READONLY, CANTIDAD], [], [AGREGAR]);
+const RESUMEN_CANT = comp('resumen.ts', 'Resumen', [BTN_PAN, '<p>Cantidad: {{ carrito.cantidad() }}</p>']);
+const RESUMEN_TOTAL = comp('resumen.ts', 'Resumen', [BTN_PAN, '<p>Cantidad: {{ carrito.cantidad() }}</p>', '<p>Total: {{ carrito.total() }}</p>']);
 const RESUMEN = comp('resumen.ts', 'Resumen', ['<p>Cantidad: {{ carrito.cantidad() }}</p>', '<p>Total: {{ carrito.total() }}</p>']);
 
 export const A15_COMPUTED: LiveCodeConfig = {
   title: 'computed() en el servicio: datos que salen del estado',
   steps: [
     {
-      caption: 'La cantidad y el total no se guardan aparte: se calculan de la lista con computed().',
-      files: [CON_COMPUTED],
+      caption: 'Línea 12: cantidad = computed(() => this._items().length). No se guarda aparte: se calcula de la lista. Resumen muestra «Cantidad: 0».',
+      files: [SOLO_CANTIDAD, RESUMEN_CANT],
       active: 'carrito.ts',
-      highlight: [0, 11, 12],
+      highlight: [0, 11],
+      preview: '<span class="cv-btn-falso">Agregar pan de bono</span><p>Cantidad: 0</p>',
     },
     {
-      caption: 'reduce recorre la lista y va sumando los precios, empezando en 0.',
-      files: [CON_COMPUTED],
+      caption: 'Línea 13: total con reduce, que recorre la lista y va sumando los precios desde 0. Resumen agrega «Total: 0».',
+      files: [CON_COMPUTED, RESUMEN_TOTAL],
       active: 'carrito.ts',
       highlight: [12],
+      preview: '<span class="cv-btn-falso">Agregar pan de bono</span><p>Cantidad: 0</p><p>Total: 0</p>',
     },
     {
-      caption: 'Tu turno: cada componente que los lea ve siempre el valor al día.',
-      files: [CON_COMPUTED, RESUMEN],
+      caption: 'Tu turno: agrega panes de bono. Los dos computed se recalculan solos en cada cambio.',
+      files: [CON_COMPUTED, RESUMEN_TOTAL],
       active: 'resumen.ts',
-      highlight: [6, 7],
-      preview: '<p>Cantidad: %n%</p><p>Total: %n*2500%</p>%controles%',
+      highlight: [7, 8],
+      preview: '%controles%<p>Cantidad: %n%</p><p>Total: %n*2500%</p>',
       controls: [pan],
     },
   ],
@@ -192,6 +215,7 @@ export const A15_COMPUTED: LiveCodeConfig = {
 // Tema 5: métodos que cambian el estado
 const COMPLETO = (core: string[], inicial: string, ctor: string[]) => servicio(core, inicial, [READONLY, CANTIDAD, TOTAL], ctor, [AGREGAR, QUITAR, VACIAR]);
 const CATALOGO = comp('catalogo.ts', 'Catalogo', [BTN_PAN, '<button (click)="carrito.vaciar()">Vaciar</button>']);
+const CATALOGO_QUITAR = comp('catalogo.ts', 'Catalogo', [BTN_PAN, "<button (click)=\"carrito.quitar('Pan de bono')\">Quitar pan de bono</button>", '<button (click)="carrito.vaciar()">Vaciar</button>']);
 const APP_HTML = f('app.html', '<app-catalogo />', '<app-resumen />');
 const PREVIEW = '%controles%<p>Cantidad: %n%</p><p>Total: %n*2500%</p>';
 const vaciar = { kind: 'boton' as const, text: 'Vaciar', op: 'reiniciar' as const };
@@ -200,29 +224,26 @@ export const A15_METODOS: LiveCodeConfig = {
   title: 'Métodos que cambian el estado',
   steps: [
     {
-      caption: 'Cada cambio permitido es un método del servicio: agregar, quitar y vaciar. update() parte de la lista anterior; set() la reemplaza.',
-      files: [COMPLETO(['computed', 'signal'], '[]', [])],
-      active: 'carrito.ts',
-      highlight: [14, 15, 16, 18, 19, 20, 22, 23, 24],
-    },
-    {
-      caption: 'Un componente, Catalogo, solo tiene botones que llaman a los métodos.',
-      files: [COMPLETO(['computed', 'signal'], '[]', []), CATALOGO],
+      caption: 'Carrito tiene tres métodos: agregar, quitar y vaciar. Catalogo solo tiene botones que los llaman; Resumen solo muestra. Los dos reciben el mismo Carrito.',
+      files: [COMPLETO(['computed', 'signal'], '[]', []), CATALOGO, RESUMEN, APP_HTML],
       active: 'catalogo.ts',
       highlight: [6, 7],
+      preview: '<span class="cv-btn-falso">Agregar pan de bono</span><span class="cv-btn-falso">Vaciar</span><p>Cantidad: 0</p><p>Total: 0</p>',
     },
     {
-      caption: 'Otro componente, Resumen, solo muestra. Los dos reciben el mismo Carrito.',
+      caption: 'Tu turno: agrega y vacía desde Catalogo. Resumen cambia solo. vaciar() usa set([]): no importa lo que había.',
       files: [COMPLETO(['computed', 'signal'], '[]', []), CATALOGO, RESUMEN, APP_HTML],
-      active: 'app.html',
-      highlight: [0, 1],
-    },
-    {
-      caption: 'Tu turno: agrega y vacía desde Catalogo; Resumen cambia solo.',
-      files: [COMPLETO(['computed', 'signal'], '[]', []), CATALOGO, RESUMEN, APP_HTML],
-      active: 'catalogo.ts',
+      active: 'carrito.ts',
+      highlight: [22, 23, 24],
       preview: PREVIEW,
       controls: [pan, vaciar],
+    },
+    {
+      caption: 'Línea 8 de catalogo.ts: un botón que llama quitar(). Tu turno: quita los panes de bono (filter deja los que no se llaman así).',
+      files: [COMPLETO(['computed', 'signal'], '[]', []), CATALOGO_QUITAR, RESUMEN, APP_HTML],
+      active: 'catalogo.ts',
+      preview: PREVIEW,
+      controls: [pan, { kind: 'boton', text: 'Quitar pan de bono', op: 'reiniciar' }, vaciar],
     },
   ],
 };
@@ -242,22 +263,18 @@ export const A15_LOCALSTORAGE: LiveCodeConfig = {
       controls: [pan, recargar('reiniciar')],
     },
     {
-      caption: 'effect() se ejecuta al empezar y cada vez que cambia un signal que lee. Este guarda la lista, como texto JSON, en localStorage.',
-      files: [COMPLETO(['computed', 'effect', 'signal'], '[]', EFFECT)],
+      caption: 'Líneas 15 a 17: un effect() guarda la lista, como texto JSON, en cada cambio. Tu turno: recarga. Aún vuelve a 0: al empezar, la lista no lee lo guardado.',
+      files: [COMPLETO(['computed', 'effect', 'signal'], '[]', EFFECT), CATALOGO, RESUMEN],
       active: 'carrito.ts',
       highlight: [0, 14, 15, 16],
+      preview: PREVIEW,
+      controls: [pan, recargar('reiniciar')],
     },
     {
-      caption: "Al crear el servicio, la lista se lee de localStorage. ?? '[]' significa «si no hay nada guardado, una lista vacía».",
-      files: [COMPLETO(['computed', 'effect', 'signal'], GUARDADO, EFFECT)],
-      active: 'carrito.ts',
-      highlight: [9],
-    },
-    {
-      caption: 'Tu turno otra vez: ahora el carrito sigue ahí después de recargar.',
+      caption: "Línea 10: la lista empieza con lo guardado; ?? '[]' es «si no hay nada, una lista vacía». Tu turno: agrega y recarga: el carrito sigue ahí.",
       files: [COMPLETO(['computed', 'effect', 'signal'], GUARDADO, EFFECT), CATALOGO, RESUMEN],
       active: 'carrito.ts',
-      highlight: [9, 15],
+      highlight: [9],
       preview: PREVIEW,
       controls: [pan, recargar('nada')],
     },

@@ -152,28 +152,37 @@ export const NG_COMPONER: LiveCodeConfig = {
   ],
 };
 
-/** Nivel final: lo mismo, pero en tu computador. */
+/** Nivel final: lo mismo, pero en tu computador (capítulo 0). Salidas reales del 8 dic 2026. */
 export const NG_INSTALAR: LiveCodeConfig = {
   title: 'Crear la aplicación en tu computador',
   steps: [
     {
-      caption: 'Revisa Node: Angular 22 pide la versión 22.22.3 o más nueva.',
-      files: [f(TERMINAL, '$ node -v', 'v22.23.5')],
+      caption: 'node -v revisa Node.js. Angular 22 pide la 22.22.3 o más nueva dentro de la 22 (o la 24.15 o más nueva).',
+      files: [f(TERMINAL, '$ node -v')],
       active: TERMINAL,
+      output: { cmd: 'node -v', lines: ['v22.23.5'] },
     },
     {
-      caption: 'Instala el comando ng (una sola vez por computador).',
-      files: [f(TERMINAL, '$ node -v', 'v22.23.5', '$ npm install -g @angular/cli')],
+      caption: 'Línea 2 instala el comando ng una sola vez por computador. Línea 3: ng version confirma Angular CLI 22.3.0.',
+      files: [f(TERMINAL, '$ node -v', '$ npm install -g @angular/cli', '$ ng version')],
       active: TERMINAL,
+      output: { cmd: 'ng version', lines: ['', 'Angular CLI       : 22.3.0', 'Node.js           : 22.23.5', 'Package Manager   : npm 10.9.9', 'Operating System  : linux x64'] },
     },
     {
-      caption: 'Crea la aplicación. Si te pregunta algo, Enter acepta lo que viene por defecto.',
-      files: [f(TERMINAL, '$ npm install -g @angular/cli', '$ ng new mi-primera-app', '✔ Packages installed successfully.')],
+      caption: 'Línea 4: ng new mi-primera-app. A sus tres preguntas, Enter. Crea los archivos e instala los paquetes.',
+      files: [f(TERMINAL, '$ node -v', '$ npm install -g @angular/cli', '$ ng version', '$ ng new mi-primera-app')],
       active: TERMINAL,
+      output: { cmd: 'ng new mi-primera-app', lines: ['CREATE mi-primera-app/angular.json (1927 bytes)', 'CREATE mi-primera-app/package.json (789 bytes)', 'CREATE mi-primera-app/src/main.ts (222 bytes)', 'CREATE mi-primera-app/src/index.html (298 bytes)', 'CREATE mi-primera-app/src/app/app.ts (297 bytes)', 'CREATE mi-primera-app/src/app/app.html (20144 bytes)', '✔ Packages installed successfully.'] },
     },
     {
-      caption: 'Entra a la carpeta y arranca la aplicación.',
-      files: [f(TERMINAL, '$ ng new mi-primera-app', '$ cd mi-primera-app', '$ npm start', '  ➜  Local:   http://localhost:4200/')],
+      caption: 'Líneas 5 y 6: cd entra a la carpeta y npm start enciende el servidor. Espera la línea Local.',
+      files: [f(TERMINAL, '$ ng new mi-primera-app', '$ cd mi-primera-app', '$ npm start')],
+      active: TERMINAL,
+      output: { cmd: 'npm start', lines: ['', '> mi-primera-app@0.0.0 start', '> ng serve', '', '✔ Building...', 'Application bundle generation complete. [17.215 seconds]', '', 'Watch mode enabled. Watching for file changes...', '  ➜  Local:   http://localhost:4200/'] },
+    },
+    {
+      caption: 'Abre http://localhost:4200/ en el navegador: esa es tu aplicación funcionando.',
+      files: [f(TERMINAL, '$ ng new mi-primera-app', '$ cd mi-primera-app', '$ npm start')],
       active: TERMINAL,
       preview: '<h1>Hello, mi-primera-app</h1><p>Congratulations! Your app is running. 🎉</p>',
     },

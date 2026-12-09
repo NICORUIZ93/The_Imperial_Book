@@ -1,10 +1,10 @@
 # Módulo 30: Accesibilidad (a11y)
 
-**Objetivo:** hacer que la tienda se pueda usar con teclado y con lector de pantalla: HTML con el elemento correcto, el foco en su sitio al cambiar de página y en los modales, avisos que se oyen y pruebas que lo revisan.
+**Objetivo:** hacer que la tienda se pueda usar con teclado y con lector de pantalla: HTML con el elemento correcto, el foco en su sitio al cambiar de página y en los modales, avisos que se oyen, componentes accesibles de Angular Aria y pruebas que lo revisan.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev) y de Angular CDK. Probado el 8 de diciembre de 2026 con Angular 22.3 y `@angular/cdk` 22.3, recorriendo la página con Playwright: el orden de Tab, el foco al cambiar de ruta, `cdkTrapFocus`, `LiveAnnouncer`, `[aria-label]` y la prueba por rol con Testing Library. `@angular/aria` y `axe-core` **no** están instalados en el laboratorio: esos dos temas explican lo que dice su documentación oficial, sin ejecutarlo.
+**Fuente:** documentación oficial de Angular 22 (angular.dev), de Angular CDK y de Angular Aria. Probado el 8 de diciembre de 2026 con Angular 22.3, `@angular/cdk` 22.3, `@angular/aria` 22.3.2, `axe-core` y `@axe-core/playwright` 4.14.1 y Playwright 1.58: cada página se construyó y se recorrió con el teclado en Chromium; las pruebas se corrieron con `ng test` y `npx playwright test`. Lo que «lee» el lector se tomó del árbol de accesibilidad del navegador.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+En cada ejemplo está el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
 
@@ -24,20 +24,81 @@ a30-semantico
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Cambiar un div por un button
-paso: En `app.ts`: `n = signal(0);`.
-paso: En `app.html`, escribe primero `<div (click)="n.set(n() + 1)">Agregar</div>` y `<p>Unidades: {{ n() }}</p>`.
-paso: Presiona Tab varias veces: el foco nunca llega a «Agregar».
-paso: Cambia `<div` por `<button` (y `</div>` por `</button>`). Ahora Tab llega al botón y Enter o Espacio suman: «Unidades: 1», «Unidades: 2».
+**Ejemplo 1 · Un div que parece botón**
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  unidades = signal(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Etiqueta y texto alternativo
-paso: Encierra el campo en su etiqueta: `<label>Correo <input type="email" /></label>`.
-paso: Toca la palabra «Correo»: el cursor salta al campo. El lector de pantalla dice «Correo» al entrar.
-paso: Agrega `<img src="pan.jpg" alt="Pan de bono recién horneado" />`. Si una imagen es solo adorno, usa `alt=""` para que el lector la salte.
+`src/app/app.html`
+
+```html
+<h1>Pan de bono</h1>
+<div (click)="unidades.set(unidades() + 1)">Agregar</div>
+<p>Unidades: {{ unidades() }}</p>
 ```
+
+```resultado
+<h1>Pan de bono</h1>
+<div>Agregar</div>
+<p>Unidades: 1</p>
+```
+
+Con el mouse funciona: un clic dio «Unidades: 1». Pero en la prueba, tres Tab seguidos nunca llevaron el foco a «Agregar», y Enter no sumó nada. El lector lo lee como texto suelto, no como botón.
+
+**Ejemplo 2 · Cambiarlo por un button**
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<h1>Pan de bono</h1>
+<button (click)="unidades.set(unidades() + 1)">Agregar</button>
+<p>Unidades: {{ unidades() }}</p>
+```
+
+```resultado
+<h1>Pan de bono</h1>
+<button>Agregar</button>
+<p>Unidades: 2</p>
+```
+
+El primer Tab llevó el foco al botón; Enter sumó 1 y Espacio sumó otro. El lector lo anuncia como «Agregar, botón».
+
+**Ejemplo 3 · Etiqueta y texto alternativo**
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<h1>Pan de bono</h1>
+<img src="pan-de-bono.jpg" alt="Pan de bono recién horneado" />
+<button (click)="unidades.set(unidades() + 1)">Agregar</button>
+<p>Unidades: {{ unidades() }}</p>
+<label>Correo para avisarte <input type="email" /></label>
+```
+
+```resultado
+<h1>Pan de bono</h1>
+<img alt="Pan de bono recién horneado">
+<button>Agregar</button>
+<p>Unidades: 0</p>
+<label>Correo para avisarte <input type="email"></label>
+```
+
+Como `pan-de-bono.jpg` no existe, el navegador muestra el `alt` en su lugar. Tocar «Correo para avisarte» puso el cursor en el campo, y el lector lo nombra igual. Una imagen que es solo adorno lleva `alt=""`, para que el lector la salte.
 
 ### Tema 2: Gestión del foco al cambiar de ruta · Intermedio · 20 min
 
@@ -45,7 +106,7 @@ paso: Agrega `<img src="pan.jpg" alt="Pan de bono recién horneado" />`. Si una 
 
 El **foco** es el elemento que recibe el teclado en este momento (el que tiene el borde resaltado). Cuando el router cambia de página, el foco se queda en el enlace del menú, y quien usa lector de pantalla no se entera de que la página cambió.
 
-La solución que propone la guía de Angular: escuchar **NavigationEnd**, el evento del router que avisa «la navegación terminó», y ahí mover el foco al título `<h1>` de la página nueva.
+La solución que propone la guía de Angular: escuchar **NavigationEnd**, el evento del router que avisa «la navegación terminó», y ahí mover el foco al título `<h1>` de la página nueva. El `<h1>` lleva `tabindex="-1"`: sin eso no acepta el foco.
 
 #### Ejemplos
 
@@ -55,20 +116,122 @@ a30-foco-ruta
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Escuchar el final de la navegación
-paso: En `app.ts`: `private router = inject(Router);` (con `Router` desde `@angular/router`).
-paso: En el `constructor`: `this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => { … });` (con `filter` desde `rxjs`).
-paso: `filter` deja pasar solo el evento `NavigationEnd`: los demás eventos del router se ignoran.
+**Ejemplo 1 · El foco se queda en el menú**
+
+Dos páginas con su título, y un menú.
+
+`src/app/inicio.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-inicio',
+  template: `<h1 tabindex="-1">Inicio</h1><p>Bienvenido a La Espiga.</p>`,
+})
+export class Inicio {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Darle el foco al título
-paso: Dentro del `subscribe`: `const titulo = document.querySelector('main h1') as HTMLElement | null;`.
-paso: Después: `titulo?.focus();`. El `?.` evita un error si la página no tiene `<h1>`.
-paso: En cada página, el título lleva `tabindex="-1"`: `<h1 tabindex="-1">Productos</h1>`. Sin eso, un `<h1>` no acepta el foco.
-paso: Toca «Productos» en el menú y presiona Tab: el siguiente elemento con foco es el primero después del título, no el siguiente enlace del menú.
+`src/app/productos.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-productos',
+  template: `<h1 tabindex="-1">Productos</h1><button>Agregar pan de bono</button>`,
+})
+export class Productos {}
 ```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio';
+import { Productos } from './productos';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', component: Productos },
+];
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, RouterLink],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<nav>
+  <a routerLink="/">Inicio</a>
+  <a routerLink="/productos">Productos</a>
+</nav>
+<main>
+  <router-outlet />
+</main>
+```
+
+```resultado
+<nav><a href="/">Inicio</a> <a href="/productos">Productos</a></nav>
+<main>
+  <h1>Productos</h1>
+  <button>Agregar pan de bono</button>
+</main>
+```
+
+Es la página después de tocar «Productos». En la prueba, el foco siguió en el enlace «Productos» del menú: el lector no anunció nada nuevo.
+
+**Ejemplo 2 · Llevar el foco al título**
+
+`inicio.ts`, `productos.ts`, `app.routes.ts` y `app.html` quedan igual que en el ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, RouterLink],
+  templateUrl: './app.html',
+})
+export class App {
+  private router = inject(Router);
+
+  constructor() {
+    this.router.events
+      .pipe(filter(e => e instanceof NavigationEnd))
+      .subscribe(() => {
+        const titulo = document.querySelector('main h1') as HTMLElement | null;
+        titulo?.focus();
+      });
+  }
+}
+```
+
+```resultado
+<nav><a href="/">Inicio</a> <a href="/productos">Productos</a></nav>
+<main>
+  <h1>Productos</h1>
+  <button>Agregar pan de bono</button>
+</main>
+```
+
+Se ve igual, pero ahora, al tocar «Productos», el foco quedó en `<h1 tabindex="-1">Productos</h1>`: el lector dice «Productos, encabezado». `filter` deja pasar solo `NavigationEnd`, y el `?.` evita un error si la página no tiene `<h1>`.
 
 ### Tema 3: cdkTrapFocus en modales · Intermedio · 20 min
 
@@ -76,7 +239,7 @@ paso: Toca «Productos» en el menú y presiona Tab: el siguiente elemento con f
 
 Un **modal** es una ventana que aparece encima de la página y pide una respuesta antes de seguir. Mientras está abierto, Tab no debe salir de él. La directiva **cdkTrapFocus** (trampa de foco), de `@angular/cdk/a11y`, encierra el foco dentro del elemento donde la pones.
 
-Con **cdkTrapFocusAutoCapture**, al abrir el modal el foco entra solo, y al cerrarlo vuelve al botón que lo abrió. En la prueba con Playwright, al presionar Escape el foco regresó a «Hacer pedido».
+Con **cdkTrapFocusAutoCapture**, al abrir el modal el foco entra solo, y al cerrarlo vuelve al botón que lo abrió.
 
 #### Ejemplos
 
@@ -86,21 +249,86 @@ a30-trap-focus
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El modal con sus atributos
-paso: En `app.ts`: `abierto = signal(false);`.
-paso: En `app.html`: `<button (click)="abierto.set(true)">Hacer pedido</button>`.
-paso: Debajo: `@if (abierto()) { <div role="dialog" aria-modal="true" aria-labelledby="t"> <h2 id="t">Confirmar pedido</h2> <button (click)="abierto.set(false)">Confirmar</button> <button (click)="abierto.set(false)">Cancelar</button> </div> }`.
-paso: `aria-labelledby="t"` apunta al `id` del título: el lector anuncia «Confirmar pedido, diálogo».
+**Ejemplo 1 · Un modal sin trampa**
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  abierto = signal(false);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Encerrar el foco
-paso: En `app.ts`: `import { CdkTrapFocus } from '@angular/cdk/a11y';` y `imports: [CdkTrapFocus]`.
-paso: En el `<div role="dialog" …>` agrega `cdkTrapFocus [cdkTrapFocusAutoCapture]="true"`.
-paso: Agrega también `(keydown.escape)="abierto.set(false)"` para cerrar con la tecla Escape.
-paso: Abre el modal: el foco está en «Confirmar». Tab va a «Cancelar» y de ahí vuelve a «Confirmar». Escape lo cierra y el foco regresa a «Hacer pedido».
+`src/app/app.html`
+
+```html
+<button (click)="abierto.set(true)">Hacer pedido</button>
+@if (abierto()) {
+  <div role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+    <h2 id="titulo-modal">Confirmar pedido</h2>
+    <button (click)="abierto.set(false)">Confirmar</button>
+    <button (click)="abierto.set(false)">Cancelar</button>
+  </div>
+}
+<a href="/ayuda">Ayuda</a>
 ```
+
+```resultado
+<button>Hacer pedido</button>
+<h2>Confirmar pedido</h2>
+<button>Confirmar</button> <button>Cancelar</button>
+<p><a href="/ayuda">Ayuda</a></p>
+```
+
+Es la página con el modal abierto. `role="dialog"` y `aria-labelledby` hacen que el lector diga «Confirmar pedido, diálogo». Pero el foco se quedó en «Hacer pedido», y el tercer Tab ya salió del modal: llegó a «Ayuda».
+
+**Ejemplo 2 · Encerrar el foco**
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+
+@Component({
+  selector: 'app-root',
+  imports: [CdkTrapFocus],
+  templateUrl: './app.html',
+})
+export class App {
+  abierto = signal(false);
+}
+```
+
+`src/app/app.html`
+
+```html
+<button (click)="abierto.set(true)">Hacer pedido</button>
+@if (abierto()) {
+  <div role="dialog" aria-modal="true" aria-labelledby="titulo-modal"
+       cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (keydown.escape)="abierto.set(false)">
+    <h2 id="titulo-modal">Confirmar pedido</h2>
+    <button (click)="abierto.set(false)">Confirmar</button>
+    <button (click)="abierto.set(false)">Cancelar</button>
+  </div>
+}
+<a href="/ayuda">Ayuda</a>
+```
+
+```resultado
+<button>Hacer pedido</button>
+<h2>Confirmar pedido</h2>
+<button>Confirmar</button> <button>Cancelar</button>
+<p><a href="/ayuda">Ayuda</a></p>
+```
+
+Al abrir, el foco entró solo a «Confirmar». Tab fue a «Cancelar» y de ahí volvió a «Confirmar», sin llegar nunca a «Ayuda». Escape cerró el modal y el foco regresó a «Hacer pedido».
 
 ### Tema 4: aria-live y LiveAnnouncer · Intermedio · 15 min
 
@@ -118,19 +346,71 @@ a30-live-announcer
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Una zona viva
-paso: En `app.ts`: `cantidad = signal(0);` y `agregar() { this.cantidad.update(n => n + 1); }`.
-paso: En `app.html`: `<button (click)="agregar()">Agregar al carrito</button>`.
-paso: Debajo: `<p aria-live="polite">Carrito: {{ cantidad() }} productos</p>`. Cada vez que cambia el número, el lector lo anuncia.
+**Ejemplo 1 · Una zona viva**
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  cantidad = signal(0);
+
+  agregar() {
+    this.cantidad.update(n => n + 1);
+  }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Anunciar desde el código
-paso: En `app.ts`: `import { LiveAnnouncer } from '@angular/cdk/a11y';` y `private announcer = inject(LiveAnnouncer);`.
-paso: Dentro de `agregar()`, al final: `this.announcer.announce('Pan de bono agregado al carrito');`.
-paso: Abre F12, pestaña Elementos: al final del `<body>` aparece `<div class="cdk-live-announcer-element cdk-visually-hidden" aria-atomic="true" aria-live="polite" …>Pan de bono agregado al carrito</div>`.
+`src/app/app.html`
+
+```html
+<button (click)="agregar()">Agregar pan de bono</button>
+<p aria-live="polite">Carrito: {{ cantidad() }} productos</p>
 ```
+
+```resultado
+<button>Agregar pan de bono</button>
+<p>Carrito: 2 productos</p>
+```
+
+Es la página después de dos clics. Cada vez que el número cambia, el lector dice «Carrito: 2 productos» sin que el foco se mueva del botón.
+
+**Ejemplo 2 · Anunciar desde el código**
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject, signal } from '@angular/core';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  private announcer = inject(LiveAnnouncer);
+  cantidad = signal(0);
+
+  agregar() {
+    this.cantidad.update(n => n + 1);
+    this.announcer.announce('Pan de bono agregado al carrito');
+  }
+}
+```
+
+```resultado
+<button>Agregar pan de bono</button>
+<p>Carrito: 1 productos</p>
+```
+
+Lo anunciado no se ve. En F12 (Elementos), al final del `<body>` apareció `<div class="cdk-live-announcer-element cdk-visually-hidden" aria-atomic="true" aria-live="polite" id="cdk-live-announcer-0">Pan de bono agregado al carrito</div>`.
 
 ### Tema 5: Angular Aria · Avanzado · 20 min
 
@@ -138,7 +418,7 @@ paso: Abre F12, pestaña Elementos: al final del `<body>` aparece `<div class="c
 
 **Angular Aria** es el paquete `@angular/aria` del equipo de Angular: directivas **headless** (sin estilos) para piezas difíciles de hacer accesibles a mano, como pestañas, acordeones, menús, listas de selección, árboles y barras de herramientas. Ellas ponen los roles ARIA y el manejo del teclado; tú pones el HTML y el CSS.
 
-En Angular 22 la versión publicada es la 22.3.2. **No viene con `ng new` ni se instaló en el laboratorio de este curso**: este tema enseña lo que dice su documentación oficial, sin haberlo ejecutado.
+No viene con `ng new`: se instala con `npm install @angular/aria` (en el laboratorio, la versión 22.3.2). Cada pieza se importa de su propia ruta; las pestañas, de `@angular/aria/tabs`.
 
 #### Ejemplos
 
@@ -148,28 +428,66 @@ a30-angular-aria
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Instalar e importar
-paso: En la terminal, dentro del proyecto: `npm install @angular/aria`.
-paso: Cada pieza se importa de su propia ruta. Las pestañas: `import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';`.
-paso: Se agregan al componente como siempre: `imports: [Tabs, TabList, Tab, TabPanel, TabContent]`.
+**Ejemplo 1 · Pestañas accesibles**
+
+`ngTabs` envuelve todo, `ngTabList` agrupa las pestañas, cada `ngTab` se une con el `ngTabPanel` del mismo `value`, y `ngTabContent` dibuja el contenido solo cuando su pestaña se abre.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
+
+@Component({
+  selector: 'app-root',
+  imports: [Tabs, TabList, Tab, TabPanel, TabContent],
+  templateUrl: './app.html',
+})
+export class App {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Lo que hace por ti, según la documentación
-paso: `<div ngTabList selectedTab="bono">` elige la pestaña que se ve al abrir.
-paso: Cada `<div ngTab value="…">` se une con el `<div ngTabPanel value="…">` que tenga el mismo `value`.
-paso: Con el foco en las pestañas, las flechas izquierda y derecha cambian de pestaña, e Inicio y Fin van a la primera y a la última.
-paso: `<ng-template ngTabContent>` hace que el contenido de un panel se dibuje solo cuando se abre su pestaña.
+`src/app/app.html`
+
+```html
+<div ngTabs>
+  <div ngTabList selectedTab="bono">
+    <button ngTab value="bono">Pan de bono</button>
+    <button ngTab value="almojabana">Almojábana</button>
+  </div>
+  <div ngTabPanel value="bono">
+    <ng-template ngTabContent>Queso costeño y almidón de yuca.</ng-template>
+  </div>
+  <div ngTabPanel value="almojabana">
+    <ng-template ngTabContent>Cuajada y harina de maíz.</ng-template>
+  </div>
+</div>
 ```
+
+```resultado
+<button>Pan de bono</button> <button>Almojábana</button>
+<p>Queso costeño y almidón de yuca.</p>
+```
+
+`selectedTab="bono"` abrió la primera pestaña. En F12, cada `ngTab` recibió `role="tab"` y `aria-selected="true"` o `"false"`, y cada panel `role="tabpanel"`: no escribiste ninguno de esos atributos.
+
+**Ejemplo 2 · Manejarlas con el teclado**
+
+El mismo código del ejemplo 1. Se presionó Tab y después la flecha derecha.
+
+```resultado
+<button>Pan de bono</button> <button>Almojábana</button>
+<p>Cuajada y harina de maíz.</p>
+```
+
+Tab llegó a la pestaña elegida y la flecha derecha pasó a «Almojábana», que se abrió sola. Otra flecha derecha volvió a «Pan de bono» (da la vuelta), e Inicio y Fin van a la primera y a la última.
 
 ### Tema 6: Pruebas con axe-core · Avanzado · 15 min
 
 #### Explicación
 
-**axe-core** es una biblioteca que revisa una página con cientos de reglas de accesibilidad: contraste de colores, imágenes sin `alt`, campos sin etiqueta, botones sin nombre. Para usarla en pruebas de Playwright (capítulo 23) se instala su adaptador, `@axe-core/playwright`.
+**axe-core** es una biblioteca que revisa una página con cientos de reglas de accesibilidad: imágenes sin `alt`, botones sin nombre, campos sin etiqueta, contraste de colores. Para usarla en las pruebas de Playwright (capítulo 23) se instala su adaptador: `npm install -D @axe-core/playwright`.
 
-Una revisión automática encuentra solo una parte de los problemas: el resto se prueba a mano, con teclado y lector. **axe-core no está instalado en el laboratorio**, así que esta prueba no se ejecutó aquí.
+Una revisión automática encuentra solo una parte de los problemas: el resto se prueba a mano, con teclado y lector.
 
 #### Ejemplos
 
@@ -179,20 +497,115 @@ a30-axe
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · La prueba más corta
-paso: Instala el adaptador: `npm i -D @axe-core/playwright`.
-paso: En `e2e/a11y.spec.ts`: `import AxeBuilder from '@axe-core/playwright';`.
-paso: Dentro de la prueba, después de `await page.goto(…)`: `const resultado = await new AxeBuilder({ page }).analyze();`.
-paso: Exige cero problemas: `expect(resultado.violations).toEqual([]);`. Si falla, cada elemento de `violations` dice la regla rota y el HTML culpable.
+**Ejemplo 1 · Una página con dos problemas**
+
+Una imagen sin `alt` y un botón que solo tiene un ícono vacío. La aplicación debe estar encendida en `http://localhost:4200` (por ejemplo, con `ng serve` en otra terminal).
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  unidades = signal(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Lo que sí probaste en este laboratorio
-paso: Testing Library (capítulo 22) busca con `getByRole('button', { name: 'Agregar pan de bono' })`, igual que un lector de pantalla.
-paso: Si esa consulta encuentra el botón, el botón tiene rol y nombre accesibles.
-paso: Úsalas juntas: Testing Library en cada componente, axe-core en las páginas completas.
+`src/app/app.html`
+
+```html
+<main>
+  <h1>Pan de bono</h1>
+  <img src="pan-de-bono.jpg" />
+  <button (click)="unidades.set(unidades() + 1)"><span class="icono-mas"></span></button>
+  <p>Unidades: {{ unidades() }}</p>
+</main>
 ```
+
+`playwright.config.ts`
+
+```ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './e2e',
+  use: { baseURL: 'http://localhost:4200' },
+});
+```
+
+`e2e/a11y.spec.ts`
+
+```ts
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('la página no tiene problemas de accesibilidad', async ({ page }) => {
+  await page.goto('/');
+  const resultado = await new AxeBuilder({ page }).analyze();
+  const reglasRotas = resultado.violations.map(v => v.id);
+  expect(reglasRotas).toEqual([]);
+});
+```
+
+```salida
+$ npx playwright test e2e/a11y.spec.ts
+Running 1 test using 1 worker
+
+  ✘  1 e2e/a11y.spec.ts:4:5 › la página no tiene problemas de accesibilidad (599ms)
+
+  1) e2e/a11y.spec.ts:4:5 › la página no tiene problemas de accesibilidad ──────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "button-name",
+    +   "image-alt",
+    + ]
+
+       6 |   const resultado = await new AxeBuilder({ page }).analyze();
+       7 |   const reglasRotas = resultado.violations.map(v => v.id);
+    >  8 |   expect(reglasRotas).toEqual([]);
+         |                       ^
+       9 | });
+
+  1 failed
+```
+
+`violations` es la lista de reglas rotas; aquí se guardó solo su nombre (`id`). `button-name`: un botón sin nombre. `image-alt`: una imagen sin `alt`.
+
+**Ejemplo 2 · Arreglarlos**
+
+`src/app/app.ts`, `playwright.config.ts` y `e2e/a11y.spec.ts` quedan igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<main>
+  <h1>Pan de bono</h1>
+  <img src="pan-de-bono.jpg" alt="Pan de bono recién horneado" />
+  <button (click)="unidades.set(unidades() + 1)" aria-label="Agregar pan de bono"><span class="icono-mas"></span></button>
+  <p>Unidades: {{ unidades() }}</p>
+</main>
+```
+
+```salida
+$ npx playwright test e2e/a11y.spec.ts
+Running 1 test using 1 worker
+
+  ✓  1 e2e/a11y.spec.ts:4:5 › la página no tiene problemas de accesibilidad (849ms)
+
+  1 passed (2.2s)
+```
+
+El `alt` describe la imagen y `aria-label` le da nombre al botón: axe ya no encuentra nada.
 
 ### Tema 7: Navegación solo con teclado · Básico · 15 min
 
@@ -210,25 +623,74 @@ a30-teclado
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Recorrer la página
-paso: Abre tu tienda, haz clic en la barra de direcciones y presiona Tab.
-paso: Cada Tab marca el siguiente elemento. En la prueba de este capítulo el orden fue: «Agregar», «+», el campo Correo y después los enlaces del menú.
-paso: Si un elemento que se puede tocar con el mouse nunca recibe el foco, es un `<div>` o un `<span>` con `(click)`: cámbialo por `<button>`.
+**Ejemplo 1 · Recorrer la página con Tab**
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  unidades = signal(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Que el foco se vea
-paso: En `styles.css`: `:focus-visible { outline: 3px solid #8a4b08; outline-offset: 2px; }`.
-paso: `:focus-visible` aplica el borde cuando el foco llega con teclado, no al hacer clic con el mouse.
-paso: Nunca escribas `outline: none` sin poner otro borde: quien usa teclado se queda sin saber dónde está.
+`src/app/app.html`
+
+```html
+<nav>
+  <a href="/">Inicio</a>
+  <a href="/pedido">Pedido</a>
+</nav>
+<h1>Pan de bono</h1>
+<span (click)="unidades.set(unidades() + 1)">Agregar (span)</span>
+<button (click)="unidades.set(unidades() + 1)">Agregar</button>
+<label>Cantidad <input type="number" /></label>
+<p>Unidades: {{ unidades() }}</p>
 ```
+
+```resultado
+<nav><a href="/">Inicio</a> <a href="/pedido">Pedido</a></nav>
+<h1>Pan de bono</h1>
+<span>Agregar (span)</span> <button>Agregar</button>
+<label>Cantidad <input type="number"></label>
+<p>Unidades: 0</p>
+```
+
+En la prueba, Tab recorrió en este orden: «Inicio», «Pedido», «Agregar», el campo Cantidad. El título y «Agregar (span)» se saltaron: un `<span>` con `(click)` no recibe el foco. Shift+Tab volvió del campo hacia atrás.
+
+**Ejemplo 2 · Que el foco se vea**
+
+`src/app/app.ts` y `src/app/app.html` quedan igual que en el ejemplo 1.
+
+`src/styles.css`
+
+```css
+:focus-visible {
+  outline: 3px solid #8a4b08;
+  outline-offset: 2px;
+}
+```
+
+```resultado
+<nav><a href="/">Inicio</a> <a href="/pedido">Pedido</a></nav>
+<h1>Pan de bono</h1>
+<span>Agregar (span)</span> <button>Agregar</button>
+<label>Cantidad <input type="number"></label>
+<p>Unidades: 0</p>
+```
+
+Al llegar con Tab, el botón «Agregar» mostró un borde café de 3 px, separado 2 px. Con un clic del mouse no apareció: `:focus-visible` solo se aplica cuando el foco llega con el teclado. Nunca escribas `outline: none` sin poner otro borde.
 
 ### Tema 8: El error más común · Básico · 10 min
 
 #### Explicación
 
-Un botón que solo muestra un ícono o un signo (`+`, `×`, una papelera) no tiene **nombre accesible**: el lector de pantalla no sabe qué hace. No aparece ningún error al construir; se descubre con una prueba por rol o escuchando la página.
+Un botón que solo muestra un ícono o un signo (`+`, `×`, una papelera) no tiene **nombre accesible**: el lector de pantalla no sabe qué hace. No aparece ningún error al construir; se descubre con una prueba por rol (Testing Library, capítulo 22) o escuchando la página.
 
 #### Ejemplos
 
@@ -238,16 +700,108 @@ a30-boton-sin-nombre
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Provocar el error
-paso: En `boton.ts`: `template: `` `<button>+</button>` ``,`.
-paso: En `boton.spec.ts`: `await render(Boton);` y `expect(screen.getByRole('button', { name: 'Agregar pan de bono' })).toBeTruthy();`.
-paso: `ng test --watch=false` responde: `TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Agregar pan de bono"`, y debajo lista el botón que sí encontró: `Name "+"`.
+**Ejemplo 1 · Provocar el error**
+
+`src/app/boton.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-boton',
+  template: `<button>+</button>`,
+})
+export class Boton {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Darle nombre
-paso: Cambia el botón por `<button aria-label="Agregar pan de bono">+</button>`. La prueba pasa: `Tests  1 passed (1)`.
-paso: Si el nombre depende de un dato, usa el enlace de propiedad: `<button [aria-label]="'Agregar ' + p.nombre">+</button>`. En Angular 22.3 compila y pone el atributo.
-paso: Si el botón ya tiene texto visible («Agregar al carrito»), no le pongas `aria-label`: el texto ya es su nombre.
+`src/app/boton.spec.ts`
+
+```ts
+import { render, screen } from '@testing-library/angular';
+import { Boton } from './boton';
+
+describe('Boton', () => {
+  it('tiene un botón para agregar pan de bono', async () => {
+    await render(Boton);
+    expect(screen.getByRole('button', { name: 'Agregar pan de bono' })).toBeTruthy();
+  });
+});
 ```
+
+```salida
+$ ng test --watch=false
+ FAIL   mi-primera-app  src/app/boton.spec.ts > Boton > tiene un botón para agregar pan de bono
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Agregar pan de bono"
+Here are the accessible roles:
+  button:
+  Name "+":
+  <button />
+  --------------------------------------------------
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+```
+
+Testing Library encontró un botón, pero su nombre es «+». Así lo lee también el lector de pantalla.
+
+**Ejemplo 2 · Darle nombre con aria-label**
+
+`src/app/boton.spec.ts` queda igual que en el ejemplo 1.
+
+`src/app/boton.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-boton',
+  template: `<button aria-label="Agregar pan de bono">+</button>`,
+})
+export class Boton {}
+```
+
+```salida
+$ ng test --watch=false
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+El botón sigue mostrando «+», pero su nombre es «Agregar pan de bono». Si el botón ya tiene texto visible («Agregar al carrito»), no le pongas `aria-label`: el texto ya es su nombre.
+
+**Ejemplo 3 · Un nombre que depende de un dato**
+
+`src/app/boton.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-boton',
+  template: `<button [aria-label]="'Agregar ' + producto()">+</button>`,
+})
+export class Boton {
+  producto = input('pan de bono');
+}
+```
+
+`src/app/boton.spec.ts`
+
+```ts
+import { render, screen } from '@testing-library/angular';
+import { Boton } from './boton';
+
+describe('Boton', () => {
+  it('nombra el producto que agrega', async () => {
+    await render(Boton, { inputs: { producto: 'almojábana' } });
+    expect(screen.getByRole('button', { name: 'Agregar almojábana' })).toBeTruthy();
+  });
+});
+```
+
+```salida
+$ ng test --watch=false
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+`[aria-label]` enlaza el atributo a una expresión: con el input `almojábana`, el botón se llama «Agregar almojábana».

@@ -2,9 +2,9 @@
 
 **Objetivo:** hacer formularios con Signal Forms: un modelo en un signal, campos unidos con `[formField]`, reglas propias, reutilizables y asíncronas, y un formulario que se envía y se limpia leyendo su estado como signals.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build` y se recorrió en el navegador con Playwright (`form()`, `[formField]`, las reglas, `schema()`, `validate()`, `validateAsync()`, el estado, el envío con `[formRoot]` y `reset()`), y el error NG8002 se provocó de verdad.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build` y se recorrió en el navegador con Playwright (escribir, elegir, salir de un campo, esperar la revisión del cupón, enviar); lo que muestra cada resultado es lo que se vio, y el error NG8002 es el que dio el compilador.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
 
@@ -22,19 +22,63 @@ a21-form
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El modelo manda
-paso: Agrega un botón: `<button (click)="modelo.set({ nombre: 'Ana', cantidad: 6 })">Poner</button>`.
-paso: Guarda y tócalo.
-paso: La página dice «Ana pide 6». El formulario siempre muestra lo que tiene el modelo.
+**Ejemplo 1 · Un modelo convertido en formulario**
+
+Un pedido con nombre y cantidad, y un párrafo que lo muestra.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ nombre: 'Ana', cantidad: 1 });
+  pedido = form(this.modelo);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Una casilla
-paso: Agrega al modelo `acepta: false`.
-paso: En el HTML: `<input type="checkbox" [formField]="pedido.acepta" />` (lo verás en el tema 2).
-paso: Al marcarla, `modelo().acepta` pasa a `true`.
+`src/app/app.html`
+
+```html
+<p>{{ modelo().nombre }} pide {{ modelo().cantidad }}</p>
+<p>El campo nombre vale: {{ pedido.nombre().value() }}</p>
 ```
+
+```resultado
+<p>Ana pide 1</p>
+<p>El campo nombre vale: Ana</p>
+```
+
+`pedido.nombre` es el campo; `pedido.nombre()` es su estado, y `value()` su valor. Los dos párrafos dicen lo mismo porque el campo lee del modelo.
+
+**Ejemplo 2 · El modelo manda**
+
+Se agrega un botón que cambia el modelo.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<p>{{ modelo().nombre }} pide {{ modelo().cantidad }}</p>
+<p>El campo nombre vale: {{ pedido.nombre().value() }}</p>
+<button (click)="modelo.set({ nombre: 'Luis', cantidad: 6 })">Cambiar el modelo</button>
+```
+
+Después de tocar «Cambiar el modelo»:
+
+```resultado
+<p>Luis pide 6</p>
+<p>El campo nombre vale: Luis</p>
+<button>Cambiar el modelo</button>
+```
+
+Nadie tocó el formulario, y aun así el campo dice Luis: el formulario siempre muestra lo que tiene el modelo.
 
 ### Tema 2: [formField] y FormField · Básico · 15 min
 
@@ -50,19 +94,112 @@ a21-formfield
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un número de verdad
-paso: Escribe 3 en la cantidad.
-paso: En el HTML: `<p>{{ modelo().cantidad + 1 }}</p>`.
-paso: Dice 4, no «31»: el campo guardó el número 3.
+**Ejemplo 1 · Un input unido al modelo**
+
+Un campo de texto para el nombre.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ nombre: '', cantidad: 1 });
+  pedido = form(this.modelo);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un select
-paso: Agrega al modelo `producto: 'Pan de bono'`.
-paso: En el HTML: `<select [formField]="pedido.producto"><option>Pan de bono</option><option>Almojábana</option></select>`.
-paso: Al elegir Almojábana, `modelo().producto` dice «Almojábana».
+`src/app/app.html`
+
+```html
+<input [formField]="pedido.nombre" />
+<p>{{ modelo().nombre }} pide {{ modelo().cantidad }}</p>
 ```
+
+Después de escribir «Ana»:
+
+```resultado
+<input value="Ana">
+<p>Ana pide 1</p>
+```
+
+Lo escrito entra solo al modelo: no hay ningún código que lo copie.
+
+**Ejemplo 2 · Un número de verdad**
+
+Se agrega un input de número para la cantidad y una cuenta con ella.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<input [formField]="pedido.nombre" />
+<input type="number" [formField]="pedido.cantidad" />
+<p>{{ modelo().nombre }} pide {{ modelo().cantidad }}</p>
+<p>Con uno más serían {{ modelo().cantidad + 1 }}</p>
+```
+
+Después de escribir «Ana» y cambiar la cantidad a 3:
+
+```resultado
+<input value="Ana">
+<input type="number" value="3">
+<p>Ana pide 3</p>
+<p>Con uno más serían 4</p>
+```
+
+Dice 4, no «31»: con `type="number"`, el campo guardó el número 3.
+
+**Ejemplo 3 · Una lista para elegir**
+
+Se agrega el producto al modelo y un `<select>` para elegirlo.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ nombre: '', cantidad: 1, producto: 'Pan de bono' });
+  pedido = form(this.modelo);
+}
+```
+
+`src/app/app.html`
+
+```html
+<input [formField]="pedido.nombre" />
+<input type="number" [formField]="pedido.cantidad" />
+<select [formField]="pedido.producto">
+  <option>Pan de bono</option>
+  <option>Almojábana</option>
+</select>
+<p>{{ modelo().nombre }} pide {{ modelo().cantidad }} de {{ modelo().producto }}</p>
+```
+
+Después de escribir «Ana», poner 3 y elegir Almojábana:
+
+```resultado
+<input value="Ana">
+<input type="number" value="3">
+<select><option>Almojábana</option></select>
+<p>Ana pide 3 de Almojábana</p>
+```
+
+`[formField]` funciona igual en un input de texto, de número o en un `<select>`.
 
 ### Tema 3: Reglas: required, email, min, minLength y pattern · Básico · 20 min
 
@@ -78,19 +215,127 @@ a21-reglas
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Qué regla falló
-paso: En la clase, un método: `tipos() { return this.cliente.nombre().errors().map(e => e.kind); }`.
-paso: En el HTML: `<p>{{ tipos() }}</p>`.
-paso: Vacío dice `required`; con «An» dice `minLength`; con «Ana» no dice nada.
+**Ejemplo 1 · Un nombre obligatorio**
+
+Una regla y su mensaje.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, FormField, required } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ nombre: '' });
+  cliente = form(this.modelo, (campo) => {
+    required(campo.nombre, { message: 'Escribe tu nombre' });
+  });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un error sin texto
-paso: Si escribes `required(campo.correo)` sin `{ message: '…' }`, el error llega con `message` vacío.
-paso: Con el `@for` de errores, la página pinta un párrafo en blanco.
-paso: Por eso cada regla del ejemplo lleva su `message`.
+`src/app/app.html`
+
+```html
+<input [formField]="cliente.nombre" />
+@for (error of cliente.nombre().errors(); track error.kind) {
+  <p>{{ error.message }}</p>
+}
 ```
+
+Al abrir la página, con el campo vacío:
+
+```resultado
+<input value="">
+<p>Escribe tu nombre</p>
+```
+
+`errors()` es una lista: con el nombre vacío tiene un error, el de `required`. Al escribir «Ana», la lista queda vacía y el mensaje desaparece.
+
+**Ejemplo 2 · Una segunda regla en el mismo campo**
+
+Se agrega `minLength`: mínimo 3 letras.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, FormField, minLength, required } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ nombre: '' });
+  cliente = form(this.modelo, (campo) => {
+    required(campo.nombre, { message: 'Escribe tu nombre' });
+    minLength(campo.nombre, 3, { message: 'Mínimo 3 letras' });
+  });
+}
+```
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+Después de escribir «An»:
+
+```resultado
+<input value="An">
+<p>Mínimo 3 letras</p>
+```
+
+Con «An» ya no falla `required`, pero sí `minLength`. Con «Ana» no sale nada.
+
+**Ejemplo 3 · Ver qué regla falló con kind**
+
+Se agrega un correo con dos reglas, y el mensaje muestra también el `kind`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { email, form, FormField, minLength, required } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ nombre: '', correo: '' });
+  cliente = form(this.modelo, (campo) => {
+    required(campo.nombre, { message: 'Escribe tu nombre' });
+    minLength(campo.nombre, 3, { message: 'Mínimo 3 letras' });
+    required(campo.correo, { message: 'El correo es obligatorio' });
+    email(campo.correo, { message: 'Correo no válido' });
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<input [formField]="cliente.nombre" />
+<input [formField]="cliente.correo" />
+@for (error of cliente.correo().errors(); track error.kind) {
+  <p>{{ error.kind }}: {{ error.message }}</p>
+}
+```
+
+Después de escribir «Ana» y el correo «ana@»:
+
+```resultado
+<input value="Ana">
+<input value="ana@">
+<p>email: Correo no válido</p>
+```
+
+`kind` es el nombre de la regla. `min(campo.cantidad, 1)` y `pattern(campo.celular, /^3\d{9}$/)` se escriben igual, como en la animación.
 
 ### Tema 4: schema() · Intermedio · 15 min
 
@@ -106,19 +351,151 @@ a21-schema
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El mismo schema en dos formularios
-paso: En el HTML del pedido: `<input [formField]="pedido.cliente.nombre" />` y `<input [formField]="pedido.cliente.correo" />`.
-paso: Debajo: `<p>{{ pedido().invalid() }}</p>`. Empieza en `true`.
-paso: Llena nombre y un correo válido: cambia a `false`. Las reglas vienen de `reglasCliente`.
+**Ejemplo 1 · Las reglas guardadas en un schema**
+
+Un registro de cliente cuyas reglas viven fuera del componente.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { email, form, FormField, required, schema } from '@angular/forms/signals';
+
+interface Cliente {
+  nombre: string;
+  correo: string;
+}
+
+export const reglasCliente = schema<Cliente>((c) => {
+  required(c.nombre);
+  required(c.correo);
+  email(c.correo);
+});
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal<Cliente>({ nombre: '', correo: '' });
+  registro = form(this.modelo, reglasCliente);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Guardarlo en su propio archivo
-paso: Mueve `interface Cliente` y `reglasCliente` a `src/app/reglas-cliente.ts`.
-paso: En el componente: `import { reglasCliente } from './reglas-cliente';`.
-paso: Así el registro, el pedido y el perfil usan exactamente las mismas reglas.
+`src/app/app.html`
+
+```html
+<input [formField]="registro.nombre" />
+<input [formField]="registro.correo" />
+<p>¿Falta algo? {{ registro().invalid() }}</p>
 ```
+
+Después de escribir «Ana» y «ana@correo.com»:
+
+```resultado
+<input value="Ana">
+<input value="ana@correo.com">
+<p>¿Falta algo? false</p>
+```
+
+Al abrir decía `true`. `form(this.modelo, reglasCliente)` usa las reglas guardadas en lugar de escribirlas ahí mismo.
+
+**Ejemplo 2 · El schema en su propio archivo**
+
+Las mismas reglas, en un archivo que cualquier componente puede importar.
+
+`src/app/reglas-cliente.ts`
+
+```ts
+import { email, required, schema } from '@angular/forms/signals';
+
+export interface Cliente {
+  nombre: string;
+  correo: string;
+}
+
+export const reglasCliente = schema<Cliente>((c) => {
+  required(c.nombre);
+  required(c.correo);
+  email(c.correo);
+});
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
+import { Cliente, reglasCliente } from './reglas-cliente';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal<Cliente>({ nombre: '', correo: '' });
+  registro = form(this.modelo, reglasCliente);
+}
+```
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+Después de escribir «Ana» y «ana@»:
+
+```resultado
+<input value="Ana">
+<input value="ana@">
+<p>¿Falta algo? true</p>
+```
+
+El correo «ana@» no cumple `email`, así que sigue faltando algo. El registro, el pedido y el perfil pueden importar este mismo archivo.
+
+**Ejemplo 3 · apply(): el schema dentro de otro formulario**
+
+Un pedido que lleva un cliente adentro, con las mismas reglas.
+
+`src/app/reglas-cliente.ts` queda igual que en el ejemplo 2.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { apply, form, FormField, required } from '@angular/forms/signals';
+import { reglasCliente } from './reglas-cliente';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ cliente: { nombre: '', correo: '' }, producto: 'Pan de bono' });
+  pedido = form(this.modelo, (p) => {
+    apply(p.cliente, reglasCliente);
+    required(p.producto);
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<input [formField]="pedido.cliente.nombre" />
+<input [formField]="pedido.cliente.correo" />
+<p>¿Falta algo? {{ pedido().invalid() }}</p>
+```
+
+Después de escribir «Ana» y «ana@correo.com»:
+
+```resultado
+<input value="Ana">
+<input value="ana@correo.com">
+<p>¿Falta algo? false</p>
+```
+
+`apply(p.cliente, reglasCliente)` pone las reglas del cliente en la parte `cliente` del pedido.
 
 ### Tema 5: validate() · Intermedio · 15 min
 
@@ -134,18 +511,107 @@ a21-validate
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Preguntar por esa regla
-paso: En la clase: `porDocena() { return this.pedido.cantidad().errors().some(e => e.kind === 'docena'); }`.
-paso: En el HTML: `@if (porDocena()) { <p>Pide 6, 12 o 18</p> }`.
-paso: Con 7 sale el mensaje; con 12 desaparece.
+**Ejemplo 1 · Solo por media docena**
+
+Una cantidad que debe ser 6, 12, 18…
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, FormField, validate } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ cantidad: 6 });
+  pedido = form(this.modelo, (campo) => {
+    validate(campo.cantidad, ({ value }) => {
+      if (value() % 6 !== 0) {
+        return { kind: 'docena', message: 'Se vende por media docena: 6, 12, 18…' };
+      }
+      return null;
+    });
+  });
+}
 ```
+
+`src/app/app.html`
+
+```html
+<input type="number" [formField]="pedido.cantidad" />
+@for (error of pedido.cantidad().errors(); track error.kind) {
+  <p>{{ error.message }}</p>
+}
+```
+
+Después de cambiar la cantidad a 7:
+
+```resultado
+<input type="number" value="7">
+<p>Se vende por media docena: 6, 12, 18…</p>
+```
+
+`value() % 6` es el residuo de dividir entre 6: con 7 da 1, así que la función devuelve el error. Con 12 da 0 y devuelve `null`.
+
+**Ejemplo 2 · Preguntar por esa regla**
+
+Un método que dice si falló justo la regla `docena`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, FormField, validate } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ cantidad: 6 });
+  pedido = form(this.modelo, (campo) => {
+    validate(campo.cantidad, ({ value }) => {
+      if (value() % 6 !== 0) {
+        return { kind: 'docena', message: 'Se vende por media docena: 6, 12, 18…' };
+      }
+      return null;
+    });
+  });
+
+  porDocena() {
+    return this.pedido.cantidad().errors().some((e) => e.kind === 'docena');
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<input type="number" [formField]="pedido.cantidad" />
+@if (porDocena()) {
+  <p>Pide 6, 12 o 18</p>
+}
+```
+
+Después de cambiar la cantidad a 7:
+
+```resultado
+<input type="number" value="7">
+<p>Pide 6, 12 o 18</p>
+```
+
+`some` pregunta si al menos un error de la lista cumple la condición. El `kind` que diste es el que preguntas aquí.
 
 ### Tema 6: validateAsync() · Avanzado · 20 min
 
 #### Explicación
 
-Algunas reglas tienen que esperar una respuesta, como saber si un cupón existe. **validateAsync()** recibe `params` (qué revisar), `factory` (un `resource` que hace la revisión), `onSuccess` (convierte la respuesta en error o `null`) y `onError` (si la revisión falló). Mientras espera, el campo responde **pending()** con `true`.
+Algunas reglas tienen que esperar una respuesta, como saber si un cupón existe. **validateAsync()** recibe `params` (qué revisar), `factory` (un `resource` que hace la revisión), `onSuccess` (convierte la respuesta en error o `null`) y `onError` (si la revisión falló). Mientras espera, el campo responde **pending()** con `true`. Si la revisión es una petición HTTP, existe **validateHttp()**, que hace lo mismo con `httpResource`.
 
 #### Ejemplos
 
@@ -155,19 +621,91 @@ a21-validate-async
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Mientras revisa, no es válido
-paso: En el HTML: `<p>Válido: {{ pedido.cupon().valid() }}</p>`.
-paso: Escribe GRATIS: mientras revisa dice `false`, y después también, porque el cupón no existe.
-paso: Escribe ESPIGA10: al terminar la revisión dice `true`.
+**Ejemplo 1 · Revisar si un cupón existe**
+
+Una función que tarda 800 ms en responder hace de servidor.
+
+`src/app/app.ts`
+
+```ts
+import { Component, resource, signal } from '@angular/core';
+import { form, FormField, validateAsync } from '@angular/forms/signals';
+
+const CUPONES = ['ESPIGA10', 'PANDEBONO'];
+
+function existeCupon(codigo: string): Promise<boolean> {
+  return new Promise((ok) => setTimeout(() => ok(CUPONES.includes(codigo)), 800));
+}
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ cupon: '' });
+  pedido = form(this.modelo, (campo) => {
+    validateAsync(campo.cupon, {
+      params: ({ value }) => value() || undefined,
+      factory: (codigo) => resource({
+        params: codigo,
+        loader: ({ params }) => existeCupon(params),
+      }),
+      onSuccess: (existe) => (existe ? null : { kind: 'cupon', message: 'Ese cupón no existe' }),
+      onError: () => ({ kind: 'red', message: 'No se pudo revisar el cupón' }),
+    });
+  });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Con un servidor de verdad
-paso: Si la revisión es una petición HTTP, existe **validateHttp()**, que usa `httpResource` por dentro.
-paso: La idea es la misma: qué pedir, y cómo convertir la respuesta en error o `null`.
-paso: `validateAsync` con `resource` sirve para cualquier cosa que devuelva una Promise.
+`src/app/app.html`
+
+```html
+<input [formField]="pedido.cupon" />
+@if (pedido.cupon().pending()) {
+  <p>Revisando cupón…</p>
+}
+@for (error of pedido.cupon().errors(); track error.kind) {
+  <p>{{ error.message }}</p>
+}
 ```
+
+Justo después de escribir «GRATIS»:
+
+```resultado
+<input value="GRATIS">
+<p>Revisando cupón…</p>
+```
+
+Un segundo después, «Revisando cupón…» desaparece y sale «Ese cupón no existe». `params` devuelve `undefined` con el campo vacío: así no revisa nada.
+
+**Ejemplo 2 · Válido solo cuando termina la revisión**
+
+Se agrega un párrafo con `valid()`.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<input [formField]="pedido.cupon" />
+@if (pedido.cupon().pending()) {
+  <p>Revisando cupón…</p>
+}
+@for (error of pedido.cupon().errors(); track error.kind) {
+  <p>{{ error.message }}</p>
+}
+<p>Válido: {{ pedido.cupon().valid() }}</p>
+```
+
+Un segundo después de escribir «ESPIGA10»:
+
+```resultado
+<input value="ESPIGA10">
+<p>Válido: true</p>
+```
+
+Mientras revisaba decía `false`: un campo que está esperando todavía no es válido.
 
 ### Tema 7: El estado del formulario como signal · Intermedio · 15 min
 
@@ -183,19 +721,95 @@ a21-estado
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Los errores de cada momento
-paso: En la clase: `tipos() { return this.cliente.correo().errors().map(e => e.kind).join(', '); }`.
-paso: En el HTML: `<p>{{ tipos() }}</p>`.
-paso: Vacío dice `required`; con `ana@` dice `email`; con `ana@correo.com` no dice nada.
+**Ejemplo 1 · El estado al abrir**
+
+Un correo con dos reglas y una línea con su estado.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { email, form, FormField, required } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ correo: '' });
+  cliente = form(this.modelo, (c) => {
+    required(c.correo);
+    email(c.correo);
+  });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El formulario entero
-paso: `cliente()` (sin `.correo`) es el estado de todo el formulario.
-paso: `cliente().valid()` es `true` solo si todos los campos cumplen sus reglas.
-paso: Úsalo en el botón: `<button [disabled]="cliente().invalid()">Guardar</button>`.
+`src/app/app.html`
+
+```html
+<input [formField]="cliente.correo" />
+<p>valid: {{ cliente.correo().valid() }} · touched: {{ cliente.correo().touched() }} · dirty: {{ cliente.correo().dirty() }}</p>
 ```
+
+Al abrir la página:
+
+```resultado
+<input value="">
+<p>valid: false · touched: false · dirty: false</p>
+```
+
+Vacío no cumple `required`, y nadie ha entrado ni escrito: todo en `false`.
+
+**Ejemplo 2 · Un mensaje que espera a touched**
+
+Se agrega el mensaje, solo si el campo fue tocado y es inválido.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<input [formField]="cliente.correo" />
+<p>valid: {{ cliente.correo().valid() }} · touched: {{ cliente.correo().touched() }} · dirty: {{ cliente.correo().dirty() }}</p>
+@if (cliente.correo().touched() && cliente.correo().invalid()) {
+  <p>Revisa el correo</p>
+}
+```
+
+Después de escribir «ana@» y salir del campo:
+
+```resultado
+<input value="ana@">
+<p>valid: false · touched: true · dirty: true</p>
+<p>Revisa el correo</p>
+```
+
+Escribir lo puso `dirty`; salir lo puso `touched`. Con «ana@correo.com», `valid` pasa a `true` y el mensaje se va.
+
+**Ejemplo 3 · El estado del formulario entero**
+
+`cliente()` (sin `.correo`) es el estado de todo el formulario.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<input [formField]="cliente.correo" />
+<button [disabled]="cliente().invalid()">Guardar</button>
+<p>Formulario válido: {{ cliente().valid() }}</p>
+```
+
+Después de escribir «ana@correo.com»:
+
+```resultado
+<input value="ana@correo.com">
+<button>Guardar</button>
+<p>Formulario válido: true</p>
+```
+
+`cliente().valid()` es `true` solo si todos los campos cumplen sus reglas; con el correo vacío, el botón Guardar está apagado.
 
 ### Tema 8: Enviar y limpiar · Intermedio · 20 min
 
@@ -211,19 +825,164 @@ a21-enviar
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Comprobar que quedó limpio
-paso: En el HTML: `<p>touched: {{ pedido.nombre().touched() }} · dirty: {{ pedido.nombre().dirty() }}</p>`.
-paso: Escribe «Ana»: dice `dirty: true`.
-paso: Envía y espera: el campo queda vacío y dice `touched: false · dirty: false`.
+**Ejemplo 1 · Enviar con [formRoot]**
+
+Un pedido con nombre obligatorio y un botón que lo envía.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField, FormRoot],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ nombre: '' });
+  mensaje = signal('');
+  pedido = form(this.modelo, (c) => { required(c.nombre); }, {
+    submission: {
+      action: async (campo) => {
+        this.mensaje.set('Pedido recibido para ' + campo.nombre().value());
+        return undefined;
+      },
+      onInvalid: () => this.mensaje.set('Completa el formulario'),
+    },
+  });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Sin etiqueta form
-paso: Un botón también puede enviar solo: `<button [disabled]="pedido().invalid()" (click)="enviar()">Enviar</button>`.
-paso: En `enviar()`, haz lo que necesites con `this.modelo()`.
-paso: Al final, `this.modelo.set({ nombre: '' });` vacía los campos, porque el formulario sigue al modelo.
+`src/app/app.html`
+
+```html
+<form [formRoot]="pedido">
+  <input [formField]="pedido.nombre" />
+  <button type="submit">Hacer pedido</button>
+</form>
+<p>{{ mensaje() }}</p>
 ```
+
+Después de escribir «Ana» y tocar «Hacer pedido»:
+
+```resultado
+<input value="Ana">
+<button>Hacer pedido</button>
+<p>Pedido recibido para Ana</p>
+```
+
+Con el nombre vacío, el mismo botón corre `onInvalid` y dice «Completa el formulario».
+
+**Ejemplo 2 · Limpiar después de enviar**
+
+`action` termina con `reset()`, y una línea muestra `touched` y `dirty`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField, FormRoot],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ nombre: '' });
+  mensaje = signal('');
+  pedido = form(this.modelo, (c) => { required(c.nombre); }, {
+    submission: {
+      action: async (campo) => {
+        this.mensaje.set('Pedido recibido para ' + campo.nombre().value());
+        this.pedido().reset({ nombre: '' });
+        return undefined;
+      },
+      onInvalid: () => this.mensaje.set('Completa el formulario'),
+    },
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<form [formRoot]="pedido">
+  <input [formField]="pedido.nombre" />
+  <button type="submit">Hacer pedido</button>
+</form>
+<p>{{ mensaje() }}</p>
+<p>touched: {{ pedido.nombre().touched() }} · dirty: {{ pedido.nombre().dirty() }}</p>
+```
+
+Después de escribir «Ana» y tocar «Hacer pedido»:
+
+```resultado
+<input value="">
+<button>Hacer pedido</button>
+<p>Pedido recibido para Ana</p>
+<p>touched: false · dirty: false</p>
+```
+
+Antes de enviar decía `dirty: true`. `reset({ nombre: '' })` vació el campo y borró las marcas.
+
+**Ejemplo 3 · Enviando… mientras action trabaja**
+
+`action` espera medio segundo, como si hablara con un servidor, y la página lo avisa con `submitting()`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField, FormRoot],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ nombre: '' });
+  mensaje = signal('');
+  pedido = form(this.modelo, (c) => { required(c.nombre); }, {
+    submission: {
+      action: async (campo) => {
+        await new Promise((ok) => setTimeout(ok, 500));
+        this.mensaje.set('Pedido recibido para ' + campo.nombre().value());
+        this.pedido().reset({ nombre: '' });
+        return undefined;
+      },
+      onInvalid: () => this.mensaje.set('Completa el formulario'),
+    },
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<form [formRoot]="pedido">
+  <input [formField]="pedido.nombre" />
+  <button type="submit">Hacer pedido</button>
+</form>
+@if (pedido().submitting()) {
+  <p>Enviando…</p>
+}
+<p>{{ mensaje() }}</p>
+```
+
+Justo después de escribir «Ana» y tocar «Hacer pedido»:
+
+```resultado
+<input value="Ana">
+<button>Hacer pedido</button>
+<p>Enviando…</p>
+<p></p>
+```
+
+Medio segundo después, «Enviando…» desaparece, el campo queda vacío y sale «Pedido recibido para Ana».
 
 ### Tema 9: El error más común: olvidar FormField · Básico · 10 min
 
@@ -239,9 +998,75 @@ a21-sin-formfield
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Dónde mirar
-paso: El mensaje dice el archivo y la línea: `src/app/app.html:1:7`.
-paso: La marca `~~~` señala `[formField]="pedido.nombre"`.
-paso: Revisa `imports` del componente de ese HTML: ahí falta `FormField`.
+**Ejemplo 1 · El error**
+
+El formulario del tema 2, con `imports` vacío.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ nombre: '', cantidad: 1 });
+  pedido = form(this.modelo);
+}
 ```
+
+`src/app/app.html`
+
+```html
+<input [formField]="pedido.nombre" />
+<p>{{ modelo().nombre }} pide {{ modelo().cantidad }}</p>
+```
+
+```salida
+$ ng build
+✘ [ERROR] NG8002: Can't bind to 'formField' since it isn't a known property of 'input'. Find more at https://next.angular.dev/errors/NG8002 [plugin angular-compiler]
+
+    src/app/app.html:1:7:
+      1 │ <input [formField]="pedido.nombre" />
+        ╵        ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  Error occurs in the template of component App.
+```
+
+El mensaje dice el archivo y la línea (`src/app/app.html:1:7`), y la marca `~~~` señala `[formField]`. Revisa `imports` del componente de ese HTML: ahí falta `FormField`.
+
+**Ejemplo 2 · El arreglo**
+
+Se importa `FormField` y se pone en `imports`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  modelo = signal({ nombre: '', cantidad: 1 });
+  pedido = form(this.modelo);
+}
+```
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+Después de escribir «Ana»:
+
+```resultado
+<input value="Ana">
+<p>Ana pide 1</p>
+```
+
+`FormField` va en `imports`; `form` no, porque es una función que se usa en la clase, no en el HTML.

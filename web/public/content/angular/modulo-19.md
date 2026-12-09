@@ -2,9 +2,9 @@
 
 **Objetivo:** que cada página se descargue solo cuando alguien la visita, y controlar quién entra o sale de una ruta: pedir sesión antes de ver la cuenta, avisar de cambios sin guardar, esconder el panel del administrador y tener los datos listos antes de mostrar una página.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: `loadComponent` (con `.then` y con `export default`), `loadChildren` con un archivo de rutas, la salida real de `ng build` con sus Lazy chunk files, las descargas de cada chunk en el navegador, `CanActivateFn` con `createUrlTree`, `CanDeactivateFn` con `confirm()`, `CanMatchFn`, `ResolveFn` contra el servidor local del capítulo 16, `ng g guard` y `ng g resolver` y el error de importar arriba una página perezosa.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build` y se recorrió con Playwright, mirando qué archivos `.js` pide el navegador: `loadComponent` (con `.then` y con `export default`), `loadChildren`, los Lazy chunk files, `CanActivateFn`, `CanDeactivateFn` con `confirm()`, `CanMatchFn`, `ResolveFn` contra el servidor de práctica del capítulo 16, `ng g guard`, `ng g resolver` y el error de importar arriba una página perezosa.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de los archivos que necesita: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como en el recuadro «Así se ve». Como en el capítulo 18, cada página lleva su HTML dentro del componente, con `template`. Cada componente nuevo se crea con `ng g c <nombre>`.
 
 ## Aprende construyendo
 
@@ -22,19 +22,111 @@ a19-load-component
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Volver perezosa una página
-paso: En `app.routes.ts`, borra la línea `import { Productos } from './productos/productos';`.
-paso: Cambia la ruta por `{ path: 'productos', loadComponent: () => import('./productos/productos').then(m => m.Productos) },`.
-paso: Abre la pestaña Network de F12 y entra a `/productos`: aparece una petición nueva a un archivo `chunk-….js`. Al volver a entrar no se repite.
+**Ejemplo 1 · Volver perezosa la página de productos**
+
+Dos páginas: Inicio se carga normal y Productos, perezosa. Fíjate que `app.routes.ts` no tiene `import { Productos }` arriba.
+
+`src/app/inicio/inicio.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-inicio',
+  template: '<h1>Bienvenido a La Espiga</h1>',
+})
+export class Inicio {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Sin .then, con export default
-paso: En `productos.ts`, cambia `export class Productos` por `export default class Productos`.
-paso: En la ruta, quita el `.then`: `loadComponent: () => import('./productos/productos')`.
-paso: Funciona igual: si el archivo tiene un `export default`, Angular lo toma solo.
+`src/app/productos/productos.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-productos',
+  template: '<h1>Productos</h1>',
+})
+export class Productos {}
 ```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', loadComponent: () => import('./productos/productos').then(m => m.Productos) },
+];
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterOutlet, RouterLink],
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<nav>
+  <a routerLink="/">Inicio</a>
+  <a routerLink="/productos">Productos</a>
+</nav>
+<router-outlet />
+```
+
+```resultado
+<nav><a>Inicio</a> <a>Productos</a></nav>
+<h1>Productos</h1>
+```
+
+Así se ve en `localhost:4200/productos`. En la pestaña Network de F12, al abrir la tienda se descargan `main-….js` y un `chunk-….js`; al tocar Productos aparece otro `chunk-….js` nuevo: es la página de productos. Si vuelves a Inicio y otra vez a Productos, no se descarga de nuevo.
+
+**Ejemplo 2 · Sin .then, con export default**
+
+En `productos.ts` solo cambia la última línea: `export default class`. En la ruta se quita el `.then`.
+
+`src/app/productos/productos.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-productos',
+  template: '<h1>Productos</h1>',
+})
+export default class Productos {}
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', loadComponent: () => import('./productos/productos') },
+];
+```
+
+```resultado
+<nav><a>Inicio</a> <a>Productos</a></nav>
+<h1>Productos</h1>
+```
+
+Funciona igual: si el archivo tiene un `export default`, Angular lo toma solo.
 
 ### Tema 2: loadChildren con un archivo de rutas · Intermedio · 20 min
 
@@ -50,20 +142,84 @@ a19-load-children
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Armar el grupo de la cuenta
-paso: `ng g c pedidos`.
-paso: Después: `ng g c datos`.
-paso: Crea `src/app/cuenta/cuenta.routes.ts` con `export const CUENTA_ROUTES: Routes = [ { path: '', component: Pedidos }, { path: 'datos', component: Datos } ];` y sus `import` (con `../` porque está en otra carpeta).
-paso: En `app.routes.ts`: `{ path: 'cuenta', loadChildren: () => import('./cuenta/cuenta.routes').then(m => m.CUENTA_ROUTES) },`.
-paso: `/cuenta` muestra «Tienes 2 pedidos» y `/cuenta/datos` muestra «Ana Gómez, Bogotá».
+**Ejemplo 1 · El grupo de la cuenta**
+
+Dos páginas nuevas (`ng g c pedidos` y `ng g c datos`) y el archivo de rutas de la cuenta, que se crea a mano. `inicio.ts`, `productos.ts` y `app.ts` quedan iguales que en el tema 1.
+
+`src/app/pedidos/pedidos.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-pedidos',
+  template: '<h1>Tienes 2 pedidos</h1>',
+})
+export class Pedidos {}
 ```
+
+`src/app/datos/datos.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-datos',
+  template: '<h1>Ana Gómez, Bogotá</h1>',
+})
+export class Datos {}
+```
+
+`src/app/cuenta/cuenta.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Pedidos } from '../pedidos/pedidos';
+import { Datos } from '../datos/datos';
+
+export const CUENTA_ROUTES: Routes = [
+  { path: '', component: Pedidos },
+  { path: 'datos', component: Datos },
+];
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', loadComponent: () => import('./productos/productos').then(m => m.Productos) },
+  { path: 'cuenta', loadChildren: () => import('./cuenta/cuenta.routes').then(m => m.CUENTA_ROUTES) },
+];
+```
+
+`src/app/app.html`
+
+```html
+<nav>
+  <a routerLink="/">Inicio</a>
+  <a routerLink="/productos">Productos</a>
+  <a routerLink="/cuenta">Mi cuenta</a>
+  <a routerLink="/cuenta/datos">Mis datos</a>
+</nav>
+<router-outlet />
+```
+
+```resultado
+<nav><a>Inicio</a> <a>Productos</a> <a>Mi cuenta</a> <a>Mis datos</a></nav>
+<h1>Ana Gómez, Bogotá</h1>
+```
+
+Así se ve en `localhost:4200/cuenta/datos`; en `/cuenta` dice «Tienes 2 pedidos». En `cuenta.routes.ts` los `import` llevan `../` porque está en otra carpeta, y `path: ''` es `/cuenta` mismo. Al tocar Mi cuenta se descarga un solo chunk nuevo, que sirve para las dos páginas.
 
 ### Tema 3: Los Lazy chunks en ng build · Básico · 10 min
 
 #### Explicación
 
-Un **chunk** (trozo) es cada archivo `.js` en que `ng build` parte la aplicación. **Initial chunk files** son los que se descargan al abrir la página; **Lazy chunk files**, los que esperan a que alguien visite su ruta. La columna Names dice de dónde salió cada uno: `productos` de `productos.ts`, `cuenta-routes` de `cuenta.routes.ts`.
+Un **chunk** (trozo) es cada archivo `.js` en que `ng build` parte la aplicación. **Initial chunk files** son los que se descargan al abrir la página; **Lazy chunk files**, los que esperan a que alguien visite su ruta. La columna Names dice de dónde salió cada uno: `productos` de `productos.ts`, `cuenta-routes` de `cuenta.routes.ts`. Raw size es lo que pesa el archivo; Estimated transfer size, lo que viaja comprimido por la red.
 
 #### Ejemplos
 
@@ -73,13 +229,53 @@ a19-lazy-chunks
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer la tabla
-paso: En la terminal: `ng build`.
-paso: Busca la sección `Lazy chunk files`: debe haber una fila por cada página perezosa.
-paso: Raw size es lo que pesa el archivo; Estimated transfer size, lo que viaja comprimido por la red.
-paso: Si una página que hiciste perezosa no aparece ahí, o pesa 64 bytes, revisa el tema 9.
+**Ejemplo 1 · Todo con component**
+
+Las páginas del tema 1, pero con la ruta normal. El resto de archivos queda igual.
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', component: Productos },
+];
 ```
+
+```salida
+$ ng build
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-OLW72RSA.js    | main          | 206.18 kB |                56.30 kB
+styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
+
+                    | Initial total | 206.18 kB |                56.30 kB
+```
+
+Solo hay Initial chunk files: todo se descarga al abrir la tienda.
+
+**Ejemplo 2 · Con loadComponent y loadChildren**
+
+Los archivos del tema 2, sin cambios.
+
+```salida
+$ ng build
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+chunk-XOGDBNMN.js   | -             | 111.88 kB |                33.84 kB
+main-HDW4SD6B.js    | main          |  95.66 kB |                24.14 kB
+styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
+
+                    | Initial total | 207.53 kB |                57.98 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-S5KI3EK6.js   | cuenta-routes | 593 bytes |               593 bytes
+chunk-M2U3VATI.js   | productos     | 303 bytes |               303 bytes
+```
+
+Aparece Lazy chunk files, con una fila por cada grupo perezoso. El chunk sin nombre (`-`) es el código de Angular, separado de `main`. Estas páginas son diminutas, así que el total inicial casi no cambia; con páginas grandes, la diferencia se nota. Los nombres de los archivos cambian en cada compilación.
 
 ### Tema 4: Guards funcionales: CanActivateFn · Intermedio · 20 min
 
@@ -95,20 +291,97 @@ a19-can-activate
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Proteger la cuenta
-paso: Crea `sesion.ts` con `@Injectable({ providedIn: 'root' }) export class Sesion { activa = signal(false); }`.
-paso: `ng g guard sesion` y elige CanActivate con Enter.
-paso: En el guard: `if (inject(Sesion).activa()) { return true; }`.
-paso: Debajo: `return inject(Router).createUrlTree(['/entrar']);`.
-paso: En la ruta de la cuenta: `canActivate: [sesionGuard],`. Sin sesión, `/cuenta` te lleva a `/entrar`.
+**Ejemplo 1 · Proteger la cuenta**
+
+Un servicio dice si hay sesión, el guard lo revisa y una página Entrar la abre. Los demás archivos quedan iguales que en el tema 2.
+
+`src/app/sesion.ts`
+
+```ts
+import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Sesion {
+  activa = signal(false);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El guard no ahorra la descarga
-paso: Con `canActivate` en la ruta de `loadChildren`, abre la pestaña Network y toca Mi cuenta sin sesión.
-paso: Aparece la petición del chunk `cuenta-routes`, aunque terminas en `/entrar`: el router descarga las rutas antes de preguntarle al guard.
-paso: Si tampoco quieres que se descargue, usa `canMatch` (tema 6).
+`src/app/sesion-guard.ts`
+
+```ts
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { Sesion } from './sesion';
+
+export const sesionGuard: CanActivateFn = (route, state) => {
+  if (inject(Sesion).activa()) {
+    return true;
+  }
+  return inject(Router).createUrlTree(['/entrar']);
+};
+```
+
+`src/app/entrar/entrar.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { Sesion } from '../sesion';
+
+@Component({
+  selector: 'app-entrar',
+  template: `
+    <h1>Entrar</h1>
+    <button (click)="entrar()">Entrar</button>
+  `,
+})
+export class Entrar {
+  private sesion = inject(Sesion);
+  private router = inject(Router);
+
+  entrar() {
+    this.sesion.activa.set(true);
+    this.router.navigateByUrl('/cuenta');
+  }
+}
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+import { Entrar } from './entrar/entrar';
+import { sesionGuard } from './sesion-guard';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'entrar', component: Entrar },
+  { path: 'productos', loadComponent: () => import('./productos/productos').then(m => m.Productos) },
+  {
+    path: 'cuenta',
+    canActivate: [sesionGuard],
+    loadChildren: () => import('./cuenta/cuenta.routes').then(m => m.CUENTA_ROUTES),
+  },
+];
+```
+
+```resultado
+<nav><a>Inicio</a> <a>Productos</a> <a>Mi cuenta</a> <a>Mis datos</a></nav>
+<h1>Entrar</h1>
+<button>Entrar</button>
+```
+
+Así se ve después de tocar Mi cuenta sin sesión: la dirección es `/entrar`, no `/cuenta`. Al tocar el botón Entrar, la sesión se activa y llegas a `/cuenta`, que dice «Tienes 2 pedidos».
+
+**Ejemplo 2 · El guard no ahorra la descarga**
+
+Con el mismo código, abre la pestaña Network de F12 y toca Mi cuenta sin sesión. Aunque terminas en `/entrar`, aparece la descarga del chunk `cuenta-routes`: el router baja las rutas hijas antes de preguntarle al guard. Si no quieres que se descarguen, usa `canMatch` (tema 6).
+
+```resultado
+<nav><a>Inicio</a> <a>Productos</a> <a>Mi cuenta</a> <a>Mis datos</a></nav>
+<h1>Entrar</h1>
+<button>Entrar</button>
 ```
 
 ### Tema 5: CanDeactivateFn · Intermedio · 15 min
@@ -125,13 +398,73 @@ a19-can-deactivate
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Lo que genera ng g guard para este caso
-paso: `ng g guard cambios --implements CanDeactivate` crea el guard sin preguntar.
-paso: Viene como `CanDeactivateFn<unknown> = (component, currentRoute, currentState, nextState) => { return true; }`.
-paso: Cambia `unknown` por el componente, `CanDeactivateFn<Pedido>`, para que `component.sinGuardar()` se reconozca.
-paso: En la ruta: `{ path: 'pedido', component: Pedido, canDeactivate: [cambiosGuard] }`.
+**Ejemplo 1 · Avisar de cambios sin guardar**
+
+Escribir en la nota pone `sinGuardar` en true; Guardar lo pone en false. `inicio.ts` y `app.ts` son los del tema 1.
+
+`src/app/pedido/pedido.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-pedido',
+  template: `
+    <h1>Tu pedido</h1>
+    <input placeholder="Nota para el panadero" (input)="sinGuardar.set(true)" />
+    <button (click)="sinGuardar.set(false)">Guardar</button>
+  `,
+})
+export class Pedido {
+  sinGuardar = signal(false);
+}
 ```
+
+`src/app/cambios-guard.ts`
+
+```ts
+import { CanDeactivateFn } from '@angular/router';
+import { Pedido } from './pedido/pedido';
+
+export const cambiosGuard: CanDeactivateFn<Pedido> = (component) => {
+  if (component.sinGuardar()) {
+    return confirm('Tienes cambios sin guardar. ¿Salir de todos modos?');
+  }
+  return true;
+};
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+import { Pedido } from './pedido/pedido';
+import { cambiosGuard } from './cambios-guard';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'pedido', component: Pedido, canDeactivate: [cambiosGuard] },
+];
+```
+
+`src/app/app.html`
+
+```html
+<nav>
+  <a routerLink="/">Inicio</a>
+  <a routerLink="/pedido">Tu pedido</a>
+</nav>
+<router-outlet />
+```
+
+```resultado
+<nav><a>Inicio</a> <a>Tu pedido</a></nav>
+<h1>Tu pedido</h1>
+<input placeholder="Nota para el panadero"><button>Guardar</button>
+```
+
+Escribe «Sin azúcar» y toca Inicio: el navegador pregunta «Tienes cambios sin guardar. ¿Salir de todos modos?». Con Cancelar te quedas en `/pedido`, como en el recuadro; con Aceptar vas a Inicio. Si tocas Guardar antes, sales sin pregunta.
 
 ### Tema 6: CanMatchFn · Intermedio · 15 min
 
@@ -147,12 +480,106 @@ a19-can-match
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Comprobar que no se descarga
-paso: Con `canMatch: [adminGuard]` y `loadComponent` en la ruta `admin`, abre la pestaña Network.
-paso: Sin ser admin, entra a `/admin`: ves «Esa página no existe» y ninguna petición de chunk nuevo.
-paso: Vuelve a Inicio, toca «Soy admin» (`sesion.admin.set(true)`) y entra a `/admin`: ahora sí se pide el chunk y aparece «Panel del administrador».
+**Ejemplo 1 · Un panel que solo existe para el admin**
+
+`inicio.ts` es el del tema 1. El botón «Soy admin» hace las veces de entrar como administrador.
+
+`src/app/sesion.ts`
+
+```ts
+import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Sesion {
+  admin = signal(false);
+}
 ```
+
+`src/app/admin-guard.ts`
+
+```ts
+import { inject } from '@angular/core';
+import { CanMatchFn } from '@angular/router';
+import { Sesion } from './sesion';
+
+export const adminGuard: CanMatchFn = (route, segments) => {
+  return inject(Sesion).admin();
+};
+```
+
+`src/app/admin/admin.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-admin',
+  template: '<h1>Panel del administrador</h1>',
+})
+export class Admin {}
+```
+
+`src/app/no-encontrada/no-encontrada.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-no-encontrada',
+  template: '<h1>Esa página no existe</h1>',
+})
+export class NoEncontrada {}
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+import { NoEncontrada } from './no-encontrada/no-encontrada';
+import { adminGuard } from './admin-guard';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'admin', canMatch: [adminGuard], loadComponent: () => import('./admin/admin').then(m => m.Admin) },
+  { path: '**', component: NoEncontrada },
+];
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { Sesion } from './sesion';
+
+@Component({
+  imports: [RouterOutlet, RouterLink],
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  sesion = inject(Sesion);
+}
+```
+
+`src/app/app.html`
+
+```html
+<nav>
+  <a routerLink="/">Inicio</a>
+  <a routerLink="/admin">Admin</a>
+  <button (click)="sesion.admin.set(true)">Soy admin</button>
+</nav>
+<router-outlet />
+```
+
+```resultado
+<nav><a>Inicio</a> <a>Admin</a> <button>Soy admin</button></nav>
+<h1>Esa página no existe</h1>
+```
+
+Así se ve al tocar Admin sin ser admin, y en la pestaña Network no se pide ningún chunk. Vuelve a Inicio, toca «Soy admin» y luego Admin: ahora sí se descarga el chunk y aparece «Panel del administrador».
 
 ### Tema 7: Resolvers: ResolveFn · Intermedio · 20 min
 
@@ -168,19 +595,145 @@ a19-resolver
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Ver la espera
-paso: Cambia la dirección del resolver por `` `http://localhost:4416/api/productos/${id}?espera=800` ``.
-paso: En la lista de productos toca Almojábana.
-paso: Durante casi un segundo la dirección sigue en `/productos` y la lista sigue a la vista. Luego las dos cambian a la vez: `/productos/2` y «Almojábana: 2200».
+**Ejemplo 1 · El detalle de un producto, listo al entrar**
+
+Con el servidor de práctica encendido. `inicio.ts`, `app.ts` y `app.html` son los del tema 1.
+
+`src/app/producto-resolver.ts`
+
+```ts
+import { inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ResolveFn } from '@angular/router';
+
+export interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+export const productoResolver: ResolveFn<Producto> = (route, state) => {
+  const id = route.paramMap.get('id');
+  return inject(HttpClient).get<Producto>(`http://localhost:4416/api/productos/${id}`);
+};
 ```
 
-```pasos
-titulo: Ejemplo 2 · Si el resolver falla
-paso: Escribe en la barra `http://localhost:4200/productos/99`, un producto que no existe.
-paso: El servidor responde 404 y la consola dice `ERROR HttpErrorResponse`.
-paso: El router cancela la navegación: la página de detalle nunca aparece. Por eso el resolver sirve cuando los datos casi siempre llegan; si pueden faltar, usa `httpResource` en la página (capítulo 16) y muestra el error.
+`src/app/detalle/detalle.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+import { Producto } from '../producto-resolver';
+
+@Component({
+  selector: 'app-detalle',
+  template: '<h1>{{ producto().nombre }}: {{ producto().precio }}</h1>',
+})
+export class Detalle {
+  producto = input.required<Producto>();
+}
 ```
+
+`src/app/productos/productos.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+@Component({
+  imports: [RouterLink],
+  selector: 'app-productos',
+  template: `
+    <h1>Productos</h1>
+    <ul>
+      <li><a routerLink="/productos/1">Pan de bono</a></li>
+      <li><a routerLink="/productos/2">Almojábana</a></li>
+      <li><a routerLink="/productos/3">Mantecada</a></li>
+    </ul>
+  `,
+})
+export class Productos {}
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+import { productoResolver } from './producto-resolver';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', loadComponent: () => import('./productos/productos').then(m => m.Productos) },
+  {
+    path: 'productos/:id',
+    loadComponent: () => import('./detalle/detalle').then(m => m.Detalle),
+    resolve: { producto: productoResolver },
+  },
+];
+```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes, withComponentInputBinding())
+  ]
+};
+```
+
+```resultado
+<nav><a>Inicio</a> <a>Productos</a></nav>
+<h1>Almojábana: 2200</h1>
+```
+
+Así se ve después de tocar Almojábana en la lista. `route.paramMap.get('id')` lee el `2` de `/productos/2`. Como `producto` siempre llega antes de mostrar la página, es `input.required` y no hace falta ningún `@if`.
+
+**Ejemplo 2 · Ver la espera**
+
+Solo cambia la dirección del resolver: el servidor tarda 0,8 segundos.
+
+`src/app/producto-resolver.ts`
+
+```ts
+import { inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ResolveFn } from '@angular/router';
+
+export interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
+
+export const productoResolver: ResolveFn<Producto> = (route, state) => {
+  const id = route.paramMap.get('id');
+  return inject(HttpClient).get<Producto>(`http://localhost:4416/api/productos/${id}?espera=800`);
+};
+```
+
+```resultado
+<nav><a>Inicio</a> <a>Productos</a></nav>
+<h1>Productos</h1>
+<ul><li><a>Pan de bono</a></li><li><a>Almojábana</a></li><li><a>Mantecada</a></li></ul>
+```
+
+Así se ve durante casi un segundo después de tocar Almojábana: la dirección sigue en `/productos` y la lista sigue a la vista. Luego cambian las dos a la vez: `/productos/2` y «Almojábana: 2200».
+
+**Ejemplo 3 · Si el resolver falla**
+
+Con el código del ejemplo 1, escribe en la barra `localhost:4200/productos/99`, un producto que no existe.
+
+```resultado
+<nav><a>Inicio</a> <a>Productos</a></nav>
+```
+
+El servidor responde `GET /api/productos/99 -> 404`, la consola muestra un `ERROR` y el router cancela la navegación: la página de detalle nunca aparece. Por eso el resolver sirve cuando los datos casi siempre llegan; si pueden faltar, usa `httpResource` en la página (capítulo 16) y muestra el error.
 
 ### Tema 8: ng g guard y ng g resolver · Básico · 10 min
 
@@ -196,12 +749,72 @@ a19-ng-g-guard
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un guard sin pregunta
-paso: `ng g guard admin --implements CanMatch`.
-paso: Muestra `CREATE src/app/admin-guard.spec.ts (458 bytes)` y `CREATE src/app/admin-guard.ts (126 bytes)`.
-paso: Dentro: `export const adminGuard: CanMatchFn = (route, segments) => { return true; };`. Cambia el `return true` por tu condición.
+**Ejemplo 1 · Un guard sin pregunta, con --implements**
+
+```salida
+$ ng g guard admin --implements CanMatch
+CREATE src/app/admin-guard.spec.ts (458 bytes)
+CREATE src/app/admin-guard.ts (126 bytes)
 ```
+
+`src/app/admin-guard.ts`
+
+```ts
+import { CanMatchFn } from '@angular/router';
+
+export const adminGuard: CanMatchFn = (route, segments) => {
+  return true;
+};
+```
+
+Siempre deja pasar: cambia el `return true` por tu condición, como en el tema 6.
+
+**Ejemplo 2 · El guard de salida**
+
+Con `CanDeactivate` trae los cuatro datos que recibe, cada uno en su línea.
+
+```salida
+$ ng g guard cambios --implements CanDeactivate
+CREATE src/app/cambios-guard.spec.ts (485 bytes)
+CREATE src/app/cambios-guard.ts (180 bytes)
+```
+
+`src/app/cambios-guard.ts`
+
+```ts
+import { CanDeactivateFn } from '@angular/router';
+
+export const cambiosGuard: CanDeactivateFn<unknown> = (
+  component,
+  currentRoute,
+  currentState,
+  nextState,
+) => {
+  return true;
+};
+```
+
+Cambia `unknown` por el componente, `CanDeactivateFn<Pedido>`, para que `component.sinGuardar()` se reconozca (tema 5). Los datos que no uses se pueden borrar.
+
+**Ejemplo 3 · Un resolver**
+
+```salida
+$ ng g resolver producto
+CREATE src/app/producto-resolver.spec.ts (501 bytes)
+CREATE src/app/producto-resolver.ts (136 bytes)
+```
+
+`src/app/producto-resolver.ts`
+
+```ts
+import { ResolveFn } from '@angular/router';
+
+export const productoResolver: ResolveFn<boolean> = (route, state) => {
+  return true;
+};
+```
+
+El tipo viene como `ResolveFn<boolean>`: cámbialo por lo que traiga, como `ResolveFn<Producto>` en el tema 7.
 
 ### Tema 9: El error más común: importar arriba la página perezosa · Básico · 10 min
 
@@ -215,10 +828,82 @@ Nombrar la página perezosa con un `import` normal arriba del archivo, por ejemp
 a19-lazy-roto
 ```
 
-```pasos
-titulo: Cómo revisarlo después de cada cambio de rutas
-paso: **Corre `ng build`** y mira la sección `Lazy chunk files`.
-paso: **Si un chunk pesa 64 bytes,** está vacío: busca un `import { … }` arriba de algún archivo que nombre ese componente.
-paso: **Si te sale `Property 'Producto' does not exist`** al compilar, el nombre dentro del `.then(m => m.…)` está mal escrito: debe ser igual al de la clase exportada.
-paso: **El arreglo:** el componente perezoso solo se nombra dentro de `import()`. Para una segunda dirección, usa `redirectTo`.
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Una segunda dirección que rompe la carga perezosa**
+
+Alguien agregó `/tienda` con `component: Productos` y su `import` arriba. Los demás archivos son los del tema 1.
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+import { Productos } from './productos/productos';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', loadComponent: () => import('./productos/productos').then(m => m.Productos) },
+  { path: 'tienda', component: Productos },
+];
 ```
+
+```salida
+$ ng build
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+chunk-Q753D437.js   | -             | 112.10 kB |                33.95 kB
+main-LGWP4SC7.js    | main          |  95.48 kB |                24.10 kB
+styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
+
+                    | Initial total | 207.58 kB |                58.05 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-PNNWWNBU.js   | productos     |  65 bytes |                65 bytes
+```
+
+Compila sin avisos y la página funciona, pero `productos` bajó de 303 a 65 bytes: está vacío. El código de la página volvió al paquete inicial.
+
+**Ejemplo 2 · El arreglo: redirectTo**
+
+La página perezosa solo se nombra dentro de `import()`. Para la segunda dirección, una redirección.
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', loadComponent: () => import('./productos/productos').then(m => m.Productos) },
+  { path: 'tienda', redirectTo: 'productos' },
+];
+```
+
+```salida
+$ ng build
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+chunk-XOGDBNMN.js   | -             | 111.88 kB |                33.84 kB
+main-USFV3NLX.js    | main          |  95.48 kB |                24.12 kB
+styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
+
+                    | Initial total | 207.36 kB |                57.96 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-M2U3VATI.js   | productos     | 303 bytes |               303 bytes
+```
+
+`productos` volvió a pesar 303 bytes. Después de cada cambio de rutas, corre `ng build` y mira esa tabla.
+
+**Ejemplo 3 · El otro error: el nombre mal escrito en .then**
+
+Aquí `ng build` sí avisa. En `app.routes.ts` del tema 1 se escribió `m.Producto`, sin la s.
+
+```salida
+$ ng build
+✘ [ERROR] TS2551: Property 'Producto' does not exist on type 'typeof import("src/app/productos/productos")'. Did you mean 'Productos'? [plugin angular-compiler]
+    src/app/app.routes.ts:6:88:
+      6 │ ...ent: () => import('./productos/productos').then(m => m.Producto) },
+```
+
+El nombre dentro de `.then(m => m.…)` debe ser igual al de la clase exportada.

@@ -1,10 +1,10 @@
 # Módulo 33: Angular Native (opcional)
 
-**Objetivo:** conocer Angular Native, un proyecto que dibuja componentes Angular como vistas nativas de iOS y Android, crear una aplicación con su plantilla y saber qué cambia respecto a Angular en el navegador.
+**Objetivo:** conocer Angular Native, un proyecto que dibuja componentes Angular como vistas nativas de iOS y Android, crear una aplicación con su plantilla, cambiarla y probarla sin teléfono, y saber qué cambia respecto a Angular en el navegador.
 
-**Fuente:** la plantilla oficial `@ng-native/template` versión 0.33.0 (diciembre de 2026), su README y su guía `AGENTS.md`. El código de este capítulo está copiado de esa plantilla, que se descargó de npm el 8 de diciembre de 2026 solo para leerla. **No se probó en un teléfono ni en un simulador**, ni se instalaron sus dependencias: lo que muestran las animaciones a la derecha es el resultado que describe la documentación del proyecto. Si algo no sale igual, manda esa documentación.
+**Fuente:** la plantilla oficial `@ng-native/template` 0.33.0, su README y su guía `AGENTS.md`. Probado el 8 de diciembre de 2026: se creó el proyecto con `create-expo-app`, se instalaron sus dependencias y cada ejemplo se comprobó con `npm test` (sus pruebas corren en Node, contra un teléfono simulado por software) y con `npm run typecheck`. Lo que se ve en un teléfono real (colores, modo oscuro, el lector de pantalla) **se comprueba en el simulador**: aquí no se abrió ninguno.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app` del proyecto creado con la plantilla) y guarda; tu teléfono debería verse igual.
+Cada ejemplo trae el código completo de cada archivo: cópialo en el proyecto creado con la plantilla (carpeta `src/app`), guarda y corre el mismo comando: tu terminal debe verse igual.
 
 ## Aprende construyendo
 
@@ -24,25 +24,37 @@ a33-que-es
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Tres formas de llevar Angular al teléfono
-paso: **Una página web dentro de una aplicación** (Capacitor o Ionic): un navegador escondido muestra tu Angular de siempre, con el mismo HTML.
-paso: **Vistas nativas con Angular Native:** no hay navegador ni HTML; cada etiqueta se vuelve una pieza nativa, sobre el motor de dibujo de React Native.
-paso: **La diferencia que se nota:** con vistas nativas, las listas, los botones y el desplazamiento se comportan como en las demás aplicaciones del teléfono.
+**Ejemplo 1 · Tres formas de llevar Angular al teléfono**
+
+De la más parecida al navegador a la más nativa.
+
+1. **Una página web dentro de una aplicación** (Capacitor o Ionic): un navegador escondido muestra tu Angular de siempre, con el mismo HTML.
+2. **Vistas nativas con Angular Native:** no hay navegador ni HTML; cada etiqueta se vuelve una pieza nativa, sobre el motor de dibujo de React Native.
+3. **La diferencia que se nota:** con vistas nativas, las listas, los botones y el desplazamiento se comportan como en las demás aplicaciones del teléfono.
+
+**Ejemplo 2 · Lo que instala la plantilla 0.33.0**
+
+Las versiones que quedaron instaladas en el proyecto de prueba.
+
+```salida
+$ npm ls @ng-native/components @angular/core expo react-native typescript --depth=0
+mi-app@1.0.0 /tmp/stage/lab-f32/mi-app
++-- @angular/core@22.3.2
++-- @ng-native/components@0.33.0
++-- expo@58.1.1
++-- react-native@0.88.1
+`-- typescript@6.0.3
 ```
 
-```pasos
-titulo: Ejemplo 2 · Lo que pide la plantilla 0.33.0
-paso: Angular 22 (el de este curso) y TypeScript 6.
-paso: Expo 58 y React Native 0.88.1. **Expo** es la herramienta que crea, arranca y empaqueta la aplicación del teléfono.
-paso: Para probar en tu teléfono basta la aplicación **Expo Go** (App Store o Google Play). Para empezar no hace falta Xcode ni Android Studio.
-```
+Angular 22.3 es el mismo del curso. **Expo** es la herramienta que crea, arranca y empaqueta la aplicación del teléfono; **React Native** pone el motor que dibuja las vistas nativas.
 
 ### Tema 2: Crear el proyecto con @ng-native/template · Avanzado · 20 min
 
 #### Explicación
 
-La **plantilla** `@ng-native/template` es el punto de partida oficial: `create-expo-app` la copia y deja un proyecto con un componente `App` que cuenta toques. `npm start` arranca **Metro**, el servidor de desarrollo de React Native, que muestra un código QR para abrir la aplicación en el teléfono con Expo Go.
+La **plantilla** `@ng-native/template` es el punto de partida oficial: `create-expo-app` la copia, instala todo y deja un proyecto con un componente `App` que cuenta toques. `npm start` arranca **Metro**, el servidor de desarrollo de React Native, que muestra un código QR para abrir la aplicación en el teléfono con **Expo Go**.
+
+Sin teléfono también se trabaja: `npm test` corre las pruebas en Node y `npm run typecheck` revisa los tipos y los templates.
 
 #### Ejemplos
 
@@ -52,20 +64,71 @@ a33-crear
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Crear y abrir el proyecto
-paso: En la terminal: `npx create-expo-app@latest mi-app --template @ng-native/template`.
-paso: Entra a la carpeta: `cd mi-app`.
-paso: Arranca: `npm start`. En la terminal aparece un código QR.
-paso: Escanéalo con Expo Go (teléfono y computador en la misma red Wi-Fi). Según la documentación, abre con el texto «Angular, natively» y un botón azul.
+**Ejemplo 1 · Crear el proyecto**
+
+Un proyecto nuevo llamado `mi-app`, con la plantilla de Angular Native.
+
+```salida
+$ npx create-expo-app@latest mi-app --template @ng-native/template
+Creating mi-app using the @ng-native/template template.
+✔ Downloaded and extracted project files.
+> npm install
+added 596 packages, and audited 597 packages in 2m
+✅ Your project is ready!
 ```
 
-```pasos
-titulo: Ejemplo 2 · Los comandos que trae
-paso: `npm run ios` y `npm run android` abren directo el simulador de iOS o el emulador de Android, si los tienes instalados.
-paso: `npm test` corre la prueba de ejemplo en Node, sin teléfono (tema 7).
-paso: `npm run web` no sirve aquí: la plantilla está hecha para iOS y Android, y ese comando solo lo avisa y termina.
+Ocupó 826 MB en `node_modules`. Para verlo en tu teléfono: `cd mi-app`, `npm start` y escanea el código QR con Expo Go (teléfono y computador en la misma red Wi-Fi); eso **se comprueba en el teléfono o el simulador**.
+
+**Ejemplo 2 · Comprobar que todo funciona, sin teléfono**
+
+La prueba y la revisión de tipos que trae la plantilla, sin cambiar nada.
+
+```salida
+$ npm test
+> vitest run --project node
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+$ npm run typecheck
+> node metro.config.js && ngc -p tsconfig.json --noEmit
 ```
+
+`typecheck` no imprime nada cuando todo está bien. Ojo: `create-expo-app` sugiere `npm run web`, pero esta plantilla es solo para iOS y Android, y ese comando responde `This app targets iOS and Android: use npm start, npm run ios or npm run android.`
+
+**Ejemplo 3 · Ver lo que recibe el teléfono**
+
+Una prueba que no revisa nada: solo imprime el árbol de vistas nativas que dibuja `App`.
+
+`src/app/ver.test.ts`
+
+```ts
+import { render, screen } from '@ng-native/testing';
+import { test } from 'vitest';
+import { App } from './app.ts';
+
+test('ver lo que recibe el teléfono', async () => {
+  await render(App);
+  screen.debug();
+});
+```
+
+```salida
+$ npx vitest run --project node --silent=false src/app/ver.test.ts
+stdout | src/app/ver.test.ts > ver lo que recibe el teléfono
+View
+  RNCSafeAreaProvider
+    RNCSafeAreaView
+      View
+        Paragraph
+          RawText "Angular, natively"
+        Paragraph
+          RawText "Real native views. React is never in the render path."
+        View accessibilityRole="button"
+          Paragraph
+            RawText "Tapped 0 times"
+ Test Files  1 passed (1)
+```
+
+`screen.debug()` muestra las vistas nativas que recibiría el teléfono: `View` es una caja y `Paragraph` un texto. En el resto del capítulo, esta salida es el «resultado» de cada ejemplo.
 
 ### Tema 3: Componentes nativos: view, text y pressable · Avanzado · 20 min
 
@@ -81,20 +144,88 @@ a33-componentes
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el componente de la plantilla
-paso: En `src/app/app.ts`: `imports: [Pressable, SafeAreaProvider, SafeAreaView, Text, View]`, desde `@ng-native/components`.
-paso: `<safe-area-view>` deja el contenido fuera de la muesca y de la barra de estado del teléfono.
-paso: El botón: `<pressable accessibilityRole="button" class="button" (press)="count.set(count() + 1)">` con un `<text class="label">Tapped {{ count() }} times</text>` adentro.
-paso: `count = signal(0)` y `{{ count() }}` son los del capítulo 10: el mismo Angular de siempre.
+**Ejemplo 1 · La panadería en el teléfono**
+
+El componente de la plantilla, reducido a un título y un botón que cuenta pedidos.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Pressable, Text, View } from '@ng-native/components';
+
+@Component({
+  selector: 'app-root',
+  imports: [Pressable, Text, View],
+  template: `
+    <view class="body">
+      <text class="title">Panadería La Espiga</text>
+      <pressable accessibilityRole="button" class="button" (press)="count.set(count() + 1)">
+        <text class="label">Pedidos: {{ count() }}</text>
+      </pressable>
+    </view>
+  `,
+  styles: `
+    :host { flex: 1; }
+    .body { flex: 1; justify-content: center; gap: 12px; padding: 24px; }
+    .title { font-size: 28px; font-weight: 700; }
+    .button { align-items: center; padding: 14px; border-radius: 10px; background-color: #3b6ef5; }
+    .label { color: #ffffff; font-size: 16px; font-weight: 600; }
+  `,
+})
+export class App {
+  protected readonly count = signal(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cambiarlo a la panadería
-paso: Cambia `Angular, natively` por `Panadería La Espiga` y guarda: según la documentación, el teléfono se actualiza solo.
-paso: Cambia el texto del botón por `Pedidos: {{ count() }}`.
-paso: Toca el botón tres veces: debería decir «Pedidos: 3».
+```salida
+$ npx vitest run --project node --silent=false src/app/ver.test.ts
+View
+  View
+    Paragraph
+      RawText "Panadería La Espiga"
+    View accessibilityRole="button"
+      Paragraph
+        RawText "Pedidos: 0"
+ Test Files  1 passed (1)
 ```
+
+`<view>` llegó como `View` y cada `<text>` como `Paragraph`. `count = signal(0)` y `{{ count() }}` son los del capítulo 10: el mismo Angular de siempre. Quitamos `<safe-area-view>`, que en el teléfono aleja el contenido de la muesca; eso se comprueba en el simulador.
+
+**Ejemplo 2 · Tocar el botón tres veces**
+
+El mismo `app.ts`, con una prueba que toca tres veces y después imprime el árbol.
+
+`src/app/tres.test.ts`
+
+```ts
+import { render, screen, userEvent } from '@ng-native/testing';
+import { test } from 'vitest';
+import { App } from './app.ts';
+
+test('tres toques', async () => {
+  await render(App);
+  const usuario = userEvent.setup();
+  await usuario.press(screen.getByRole('button'));
+  await usuario.press(screen.getByRole('button'));
+  await usuario.press(screen.getByRole('button'));
+  screen.debug();
+});
+```
+
+```salida
+$ npx vitest run --project node --silent=false src/app/tres.test.ts
+View
+  View
+    Paragraph
+      RawText "Panadería La Espiga"
+    View accessibilityRole="button"
+      Paragraph
+        RawText "Pedidos: 3"
+ Test Files  1 passed (1)
+```
+
+`src/app/app.ts` queda igual que en el ejemplo 1. Cada `press` dispara `(press)` y el signal sube: «Pedidos: 3».
 
 ### Tema 4: Eventos nativos: (press) y (changeText) · Avanzado · 15 min
 
@@ -110,20 +241,105 @@ a33-eventos
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un campo de texto
-paso: En `imports`: `[Text, TextInput, View]`.
-paso: En la clase: `nombre = signal('');`.
-paso: En el template: `<text-input [(value)]="nombre" />` y debajo `<text>Hola, {{ nombre() }}</text>`.
-paso: Escribe «Ana» en el campo: debajo se lee «Hola, Ana».
+**Ejemplo 1 · Un campo de texto con [(value)]**
+
+Un campo para el nombre y un saludo que lo repite.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Text, TextInput, View } from '@ng-native/components';
+
+@Component({
+  selector: 'app-root',
+  imports: [Text, TextInput, View],
+  template: `
+    <view class="body">
+      <text-input placeholder="Tu nombre" [(value)]="nombre" />
+      <text>Hola, {{ nombre() }}</text>
+    </view>
+  `,
+  styles: `
+    :host { flex: 1; }
+    .body { flex: 1; justify-content: center; gap: 12px; padding: 24px; }
+  `,
+})
+export class App {
+  protected readonly nombre = signal('');
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Navegación y datos en el teléfono
-paso: Las rutas son las de `@angular/router`, sobre pilas y pestañas nativas: `provideNativeRouter(routes)` de `@ng-native/router` y `<native-stack-outlet />` en el template.
-paso: Para HTTP se usa `provideNativeHttpClient()` de `@ng-native/platform/http`, no `provideHttpClient()`.
-paso: Los formularios son Signal Forms (capítulo 21): `[formField]` funciona en `<text-input>` y en `<switch>`.
+`src/app/escribir.test.ts`
+
+```ts
+import { render, screen, userEvent } from '@ng-native/testing';
+import { test } from 'vitest';
+import { App } from './app.ts';
+
+test('escribir Ana', async () => {
+  await render(App);
+  await userEvent.setup().type(screen.getByPlaceholderText('Tu nombre'), 'Ana');
+  screen.debug();
+});
 ```
+
+```salida
+$ npx vitest run --project node --silent=false src/app/escribir.test.ts
+View
+  View
+    TextInput placeholder="Tu nombre" value="Ana"
+    Paragraph
+      RawText "Hola, Ana"
+ Test Files  1 passed (1)
+```
+
+La prueba escribe «Ana» como una persona; `[(value)]` lleva el texto al signal `nombre` y el saludo cambia solo.
+
+**Ejemplo 2 · Contar los cambios con (changeText)**
+
+El mismo campo, ahora con un contador de cambios.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Text, TextInput, View } from '@ng-native/components';
+
+@Component({
+  selector: 'app-root',
+  imports: [Text, TextInput, View],
+  template: `
+    <view class="body">
+      <text-input placeholder="Tu nombre" [(value)]="nombre" (changeText)="cambios.set(cambios() + 1)" />
+      <text>Hola, {{ nombre() }}</text>
+      <text>Cambios: {{ cambios() }}</text>
+    </view>
+  `,
+  styles: `
+    :host { flex: 1; }
+    .body { flex: 1; justify-content: center; gap: 12px; padding: 24px; }
+  `,
+})
+export class App {
+  protected readonly nombre = signal('');
+  protected readonly cambios = signal(0);
+}
+```
+
+```salida
+$ npx vitest run --project node --silent=false src/app/escribir.test.ts
+View
+  View
+    TextInput placeholder="Tu nombre" value="Ana"
+    Paragraph
+      RawText "Hola, Ana"
+    Paragraph
+      RawText "Cambios: 3"
+ Test Files  1 passed (1)
+```
+
+`src/app/escribir.test.ts` queda igual que en el ejemplo 1. «Ana» son tres letras: `(changeText)` se disparó una vez por cada una.
 
 ### Tema 5: Estilos con CSS · Avanzado · 15 min
 
@@ -139,25 +355,135 @@ a33-estilos
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El botón azul de la plantilla
-paso: `.button { align-items: center; padding: 14px; border-radius: 10px; background-color: #3b6ef5; }`.
-paso: `.label { color: #ffffff; font-size: 16px; font-weight: 600; }` pinta el texto del botón.
-paso: Cambia `#3b6ef5` por el café de la panadería, `#8a4b08`, y guarda.
+**Ejemplo 1 · El botón café de la panadería**
+
+El `app.ts` del tema 3 con un solo cambio: `#3b6ef5` (azul) pasa a `#8a4b08` (café). Una prueba lee el estilo que recibió el botón.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Pressable, Text, View } from '@ng-native/components';
+
+@Component({
+  selector: 'app-root',
+  imports: [Pressable, Text, View],
+  template: `
+    <view class="body">
+      <text class="title">Panadería La Espiga</text>
+      <pressable accessibilityRole="button" class="button" (press)="count.set(count() + 1)">
+        <text class="label">Pedidos: {{ count() }}</text>
+      </pressable>
+    </view>
+  `,
+  styles: `
+    :host { flex: 1; }
+    .body { flex: 1; justify-content: center; gap: 12px; padding: 24px; }
+    .title { font-size: 28px; font-weight: 700; }
+    .button { align-items: center; padding: 14px; border-radius: 10px; background-color: #8a4b08; }
+    .label { color: #ffffff; font-size: 16px; font-weight: 600; }
+  `,
+})
+export class App {
+  protected readonly count = signal(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Modo oscuro y tamaño
-paso: La plantilla trae `@media (prefers-color-scheme: dark) { .screen { background-color: #101014; } }`.
-paso: Pon el teléfono en modo oscuro: según la documentación, el fondo cambia sin reiniciar la aplicación.
-paso: Un componente que debe llenar el espacio que le dan necesita `:host { flex: 1; }`; sin eso, una lista adentro puede quedar con altura cero.
+`src/app/color.test.ts`
+
+```ts
+import { render, screen } from '@ng-native/testing';
+import { expect, test } from 'vitest';
+import { App } from './app.ts';
+
+test('el botón es café', async () => {
+  await render(App);
+  const boton = screen.getByRole('button');
+  console.log(boton.props);
+  expect(boton.props['backgroundColor']).toBe('rgb(138, 75, 8)');
+});
 ```
+
+```salida
+$ npx vitest run --project node --silent=false src/app/color.test.ts
+{
+  alignItems: 'center',
+  paddingTop: 14,
+  paddingRight: 14,
+  paddingBottom: 14,
+  paddingLeft: 14,
+  borderTopLeftRadius: 10,
+  borderTopRightRadius: 10,
+  borderBottomLeftRadius: 10,
+  borderBottomRightRadius: 10,
+  backgroundColor: 'rgb(138, 75, 8)',
+  accessible: true,
+  accessibilityRole: 'button',
+  focusable: true,
+  collapsable: false,
+  onLayout: true,
+  onPointerEnter: true,
+  onPointerLeave: true
+}
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+Así se ve la traducción: `padding: 14px` llegó como cuatro paddings y `#8a4b08` como `rgb(138, 75, 8)`. Cómo luce el café en la pantalla se comprueba en el simulador.
+
+**Ejemplo 2 · Modo oscuro**
+
+El `app.ts` del ejemplo 1 con una regla `@media (prefers-color-scheme: dark)`, como la que trae la plantilla.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Pressable, Text, View } from '@ng-native/components';
+
+@Component({
+  selector: 'app-root',
+  imports: [Pressable, Text, View],
+  template: `
+    <view class="body">
+      <text class="title">Panadería La Espiga</text>
+      <pressable accessibilityRole="button" class="button" (press)="count.set(count() + 1)">
+        <text class="label">Pedidos: {{ count() }}</text>
+      </pressable>
+    </view>
+  `,
+  styles: `
+    :host { flex: 1; }
+    .body { flex: 1; justify-content: center; gap: 12px; padding: 24px; }
+    .title { font-size: 28px; font-weight: 700; }
+    .button { align-items: center; padding: 14px; border-radius: 10px; background-color: #8a4b08; }
+    .label { color: #ffffff; font-size: 16px; font-weight: 600; }
+    @media (prefers-color-scheme: dark) {
+      .body { background-color: #101014; }
+      .title { color: #ffffff; }
+    }
+  `,
+})
+export class App {
+  protected readonly count = signal(0);
+}
+```
+
+```salida
+$ npx vitest run --project node src/app/color.test.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+$ npm run typecheck
+> node metro.config.js && ngc -p tsconfig.json --noEmit
+```
+
+`src/app/color.test.ts` queda igual que en el ejemplo 1: compila y el botón sigue café. El cambio de colores al activar el modo oscuro del teléfono **se comprueba en el simulador**: la prueba en Node no tiene ese interruptor.
 
 ### Tema 6: Accesibilidad: accessibilityRole y accessibilityLabel · Avanzado · 10 min
 
 #### Explicación
 
-En el teléfono, la accesibilidad (capítulo 30) se da con **propiedades**: `accessibilityRole` dice qué es un elemento («button») y `accessibilityLabel` le da nombre. Según la documentación, también entiende `role` y los `aria-*` más comunes como alias. El lector de pantalla del teléfono y las pruebas con `getByRole` los leen.
+En el teléfono, la accesibilidad (capítulo 30) se da con **propiedades**: `accessibilityRole` dice qué es un elemento («button») y `accessibilityLabel` le da nombre. Un botón que solo muestra «+» necesita nombre: sin él, el lector de pantalla no sabe qué hace. Las pruebas lo buscan igual que el lector: `getByRole('button', { name: … })`.
 
 #### Ejemplos
 
@@ -167,18 +493,120 @@ a33-accesibilidad
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un botón con nombre
-paso: Un botón que solo muestra «+»: `<pressable accessibilityRole="button" (press)="agregar()"><text>+</text></pressable>`.
-paso: Agrega `accessibilityLabel="Agregar pan de bono"` al `<pressable>`.
-paso: El lector del teléfono anuncia «Agregar pan de bono, botón», igual que `aria-label` en el navegador.
+**Ejemplo 1 · Un botón «+» sin nombre**
+
+Un contador de panes de bono con un botón que solo dice «+», y una prueba que lo busca por su nombre.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Pressable, Text, View } from '@ng-native/components';
+
+@Component({
+  selector: 'app-root',
+  imports: [Pressable, Text, View],
+  template: `
+    <view class="body">
+      <text>Panes de bono: {{ panes() }}</text>
+      <pressable accessibilityRole="button" (press)="panes.set(panes() + 1)">
+        <text>+</text>
+      </pressable>
+    </view>
+  `,
+  styles: `
+    :host { flex: 1; }
+    .body { flex: 1; justify-content: center; gap: 12px; padding: 24px; }
+  `,
+})
+export class App {
+  protected readonly panes = signal(0);
+}
 ```
+
+`src/app/nombre.test.ts`
+
+```ts
+import { render, screen, userEvent } from '@ng-native/testing';
+import { expect, test } from 'vitest';
+import { App } from './app.ts';
+
+test('el botón se llama «Agregar pan de bono»', async () => {
+  await render(App);
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Agregar pan de bono' }));
+  expect(screen.getByText('Panes de bono: 1')).toBeTruthy();
+  screen.debug();
+});
+```
+
+```salida
+$ npx vitest run --project node --silent=false src/app/nombre.test.ts
+ FAIL  |node| src/app/nombre.test.ts > el botón se llama «Agregar pan de bono»
+Error: Unable to find a node with role "button" and name "Agregar pan de bono".
+View
+  View
+    Paragraph
+      RawText "Panes de bono: 0"
+    View accessibilityRole="button"
+      Paragraph
+        RawText "+"
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+```
+
+El botón existe, pero su único nombre posible es «+». Para la prueba, y para quien usa el lector de pantalla, no hay un botón «Agregar pan de bono».
+
+**Ejemplo 2 · Darle nombre con accessibilityLabel**
+
+El mismo componente con un solo cambio en el `<pressable>`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Pressable, Text, View } from '@ng-native/components';
+
+@Component({
+  selector: 'app-root',
+  imports: [Pressable, Text, View],
+  template: `
+    <view class="body">
+      <text>Panes de bono: {{ panes() }}</text>
+      <pressable accessibilityRole="button" accessibilityLabel="Agregar pan de bono" (press)="panes.set(panes() + 1)">
+        <text>+</text>
+      </pressable>
+    </view>
+  `,
+  styles: `
+    :host { flex: 1; }
+    .body { flex: 1; justify-content: center; gap: 12px; padding: 24px; }
+  `,
+})
+export class App {
+  protected readonly panes = signal(0);
+}
+```
+
+```salida
+$ npx vitest run --project node --silent=false src/app/nombre.test.ts
+View
+  View
+    Paragraph
+      RawText "Panes de bono: 1"
+    View accessibilityRole="button" accessibilityLabel="Agregar pan de bono"
+      Paragraph
+        RawText "+"
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+`src/app/nombre.test.ts` queda igual que en el ejemplo 1. Ahora la prueba encuentra el botón, lo toca y el contador llega a 1. Lo que anuncia el lector del teléfono se comprueba en el simulador.
 
 ### Tema 7: Pruebas con @ng-native/testing · Avanzado · 15 min
 
 #### Explicación
 
-La plantilla trae una prueba en `src/app/app.test.ts` hecha con **@ng-native/testing**: se escribe como Testing Library (capítulo 22) y corre con Vitest en Node, contra una capa nativa simulada, sin teléfono. Para probar en un simulador real existen `npx vitest --project ios` y `--project android`, que necesitan Xcode o el SDK de Android.
+La plantilla trae una prueba en `src/app/app.test.ts` hecha con **@ng-native/testing**: se escribe como Testing Library (capítulo 22) y corre con Vitest en Node, contra una capa nativa simulada, sin teléfono. `npm test` corre solo esas pruebas. Para correr pruebas dentro de un simulador real existen `npx vitest --project ios` y `--project android`, que necesitan Xcode o el SDK de Android.
 
 #### Ejemplos
 
@@ -188,26 +616,76 @@ a33-pruebas
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer la prueba de la plantilla
-paso: `await render(App);` dibuja el componente.
-paso: `await userEvent.setup().press(screen.getByRole('button', { name: 'Tapped 0 times' }));` lo toca como una persona.
-paso: `expect(screen.getByText('Tapped 1 times')).toBeTruthy();` revisa que contó el toque.
-paso: Se corre con `npm test`. Al escribir este capítulo no se ejecutó.
+**Ejemplo 1 · La prueba vieja falla con la panadería**
+
+Con el `app.ts` del tema 3 («Pedidos: {{ count() }}»), la prueba que trae la plantilla sin cambios.
+
+`src/app/app.test.ts`
+
+```ts
+import { render, screen, userEvent } from '@ng-native/testing';
+import { expect, test } from 'vitest';
+import { App } from './app.ts';
+
+test('counts taps', async () => {
+  await render(App);
+
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Tapped 0 times' }));
+
+  expect(screen.getByText('Tapped 1 times')).toBeTruthy();
+});
 ```
 
-```pasos
-titulo: Ejemplo 2 · Ajustarla a la panadería
-paso: Si cambiaste el botón a `Pedidos: {{ count() }}`, la prueba vieja debería fallar: ya no hay un botón «Tapped 0 times».
-paso: Cambia la búsqueda por `screen.getByRole('button', { name: 'Pedidos: 0' })`.
-paso: Cambia la revisión por `screen.getByText('Pedidos: 1')`.
+```salida
+$ npm test
+ FAIL  |node| src/app/app.test.ts > counts taps
+Error: Unable to find a node with role "button" and name "Tapped 0 times".
+View
+  View
+    Paragraph
+      RawText "Panadería La Espiga"
+    View accessibilityRole="button"
+      Paragraph
+        RawText "Pedidos: 0"
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
 ```
+
+Bien que falle: la prueba busca un texto que ya no existe. El árbol que imprime muestra lo que sí hay: un botón «Pedidos: 0».
+
+**Ejemplo 2 · Ajustarla a la panadería**
+
+La misma prueba, buscando los textos nuevos.
+
+`src/app/app.test.ts`
+
+```ts
+import { render, screen, userEvent } from '@ng-native/testing';
+import { expect, test } from 'vitest';
+import { App } from './app.ts';
+
+test('cuenta los pedidos', async () => {
+  await render(App);
+
+  await userEvent.setup().press(screen.getByRole('button', { name: 'Pedidos: 0' }));
+
+  expect(screen.getByText('Pedidos: 1')).toBeTruthy();
+});
+```
+
+```salida
+$ npm test
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+El botón no tiene `accessibilityLabel`, así que su nombre es su texto: «Pedidos: 0». Después del toque, el texto es «Pedidos: 1».
 
 ### Tema 8: El error más común · Avanzado · 10 min
 
 #### Explicación
 
-Escribir como en el navegador. En Angular Native no hay HTML ni `document`: no existen `<button>`, `<input>`, `<a>`, `<img>` ni `(click)`. Y las etiquetas van en minúscula: la plantilla avisa en un comentario que `<View>` (como en React) no coincide con ningún componente y hace fallar la construcción.
+Escribir como en el navegador. En Angular Native no hay HTML ni `document`: no existen `<button>`, `<input>`, `<a>`, `<img>` ni `(click)`. Y las etiquetas van en minúscula: `<View>` (como en React) no es ninguna etiqueta. Tampoco hay `window` ni `localStorage`.
 
 #### Ejemplos
 
@@ -217,10 +695,88 @@ a33-error
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Lo que cambia respecto al navegador
-paso: **Minúscula e importada.** `<view>`, `<text>`, `<pressable>`, cada una en `imports`. Si olvidas el import, según la documentación se dibuja una caja vacía, sin avisar.
-paso: **Eventos del teléfono.** `(press)` en vez de `(click)`; `(changeText)` o `[(value)]` en un `<text-input>` en vez de `(input)`.
-paso: **Sin `document`, `window` ni `localStorage`.** No hay DOM: lo del navegador que usaste en el curso para guardar datos no está.
-paso: **Sin comillas invertidas dentro de un template en línea**, ni siquiera en un comentario: cierran el texto del template y la construcción falla con un error confuso.
+**Ejemplo 1 · `<View>` en mayúscula**
+
+El `app.ts` del tema 3 con `<view>` escrito como en React.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Pressable, Text, View } from '@ng-native/components';
+
+@Component({
+  selector: 'app-root',
+  imports: [Pressable, Text, View],
+  template: `
+    <View class="body">
+      <text class="title">Panadería La Espiga</text>
+      <pressable accessibilityRole="button" class="button" (press)="count.set(count() + 1)">
+        <text class="label">Pedidos: {{ count() }}</text>
+      </pressable>
+    </View>
+  `,
+  styles: `
+    :host { flex: 1; }
+    .body { flex: 1; justify-content: center; gap: 12px; padding: 24px; }
+  `,
+})
+export class App {
+  protected readonly count = signal(0);
+}
 ```
+
+```salida
+$ npx vitest run --project node src/app/ver.test.ts
+ FAIL  |node| src/app/ver.test.ts [ src/app/ver.test.ts ]
+Error: /tmp/stage/lab-f32/mi-app/src/app/app.ts: element <View> is capitalized; element names in a template are lowercase, such as <view>.
+ Test Files  1 failed (1)
+$ npm run typecheck
+src/app/app.ts:8:5 - error NG8001: 'View' is not a known element:
+1. If 'View' is an Angular component, then verify that it is included in the '@Component.imports' of this component.
+8     <View class="body">
+      ~~~~~~~~~~~~~~~~~~~
+```
+
+Las dos herramientas lo detectan. Se arregla escribiendo `<view>` y `</view>` en minúscula, como en el tema 3.
+
+**Ejemplo 2 · `<button>` y `(click)` del navegador**
+
+Un botón escrito como en el resto del curso.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Text, View } from '@ng-native/components';
+
+@Component({
+  selector: 'app-root',
+  imports: [Text, View],
+  template: `
+    <view class="body">
+      <text class="title">Panadería La Espiga</text>
+      <button (click)="count.set(count() + 1)">Pedidos: {{ count() }}</button>
+    </view>
+  `,
+})
+export class App {
+  protected readonly count = signal(0);
+}
+```
+
+```salida
+$ npx vitest run --project node --silent=false src/app/ver.test.ts
+[angular-native] /tmp/stage/lab-f32/mi-app/src/app/app.ts: (click) on <button> is a DOM event and never fires on a device. Use (press) on a <pressable>, or <text pressable (press)="...">.
+[angular-native] <button> is not a known element: no component, directive or registered native view claims it, so it renders as an empty view. Check the spelling, or import the component that owns it.
+View
+  View
+    Paragraph
+      RawText "Panadería La Espiga"
+    View
+      Paragraph
+        RawText "Pedidos: 0"
+ Test Files  1 passed (1)
+```
+
+Este es peor: la prueba pasa y `npm run typecheck` no da error. Solo los dos avisos lo dicen: el `<button>` quedó como una caja vacía (`View` sin rol) que nunca responde al toque. El arreglo es el `<pressable>` con `(press)` del tema 3.

@@ -2,9 +2,9 @@
 
 **Objetivo:** acomodar el contenido de tus componentes con CSS: medir cajas con el modelo de caja, poner elementos en fila o en columna con Flexbox, armar cuadrículas con CSS Grid, adaptar la página al celular con unidades y media queries, y reutilizar valores con variables CSS.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev) y especificaciones de CSS. Probado el 8 de diciembre de 2026 con Angular 22.3 y Chromium: cada medida que se menciona (240 px, 200 px, columnas, 24 px) se midió en el navegador, la media query se probó a 500 y a 1000 px de ancho, y el `:host` sin `display: block` se comprobó en F12.
+**Fuente:** documentación oficial de Angular 22 (angular.dev) y especificaciones de CSS. Probado el 8 de diciembre de 2026 con Angular 22.3.2 y Chromium en una ventana de 1000 px de ancho (salvo donde se dice otra): cada ejemplo se construyó con `ng build` y cada medida que se menciona (anchos, posiciones, colores, columnas) se leyó en el navegador.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de cada archivo que cambia: cópialo en tu proyecto `mi-primera-app` (capítulo 0), guarda y tu página debe verse como el resultado. El resultado muestra el contenido; el texto de abajo dice cómo queda acomodado, porque eso lo decide el CSS.
 
 ## Aprende construyendo
 
@@ -22,20 +22,95 @@ a05-modelo-caja
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un componente para practicar
-paso: En la terminal escribe `ng g c vitrina`.
-paso: En `app.ts`, importa `Vitrina` y agrégala a `imports` (capítulo 4, tema 5).
-paso: En `app.html`, escribe `<app-vitrina />` y guarda. Todos los ejemplos de este capítulo van dentro de `vitrina.html` y `vitrina.css`.
+**Ejemplo 1 · Cuánto mide de verdad una caja**
+
+Una caja de 200 px de ancho con relleno y borde. En este capítulo todo va en `App`, con este `app.ts`.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cuánto mide de verdad una caja
-paso: En `vitrina.html`: `<div class="caja">Pan de bono</div>`.
-paso: En `vitrina.css`: `.caja { width: 200px; padding: 16px; border: 4px solid tan; }`.
-paso: Guarda y abre F12 → Elements. Al pasar el mouse por la caja, mide 240 px de ancho: 200 de contenido, 16 + 16 de padding y 4 + 4 de borde.
-paso: Agrega `box-sizing: border-box;` dentro de `.caja` y guarda. Ahora mide 200 px en total y el contenido se encoge a 160.
+`src/app/app.html`
+
+```html
+<div class="caja">Pan de bono</div>
 ```
+
+`src/app/app.css`
+
+```css
+.caja {
+  width: 200px;
+  padding: 16px;
+  border: 4px solid tan;
+}
+```
+
+```resultado
+<div class="caja">Pan de bono</div>
+```
+
+En el navegador la caja mide 240 px de ancho: 200 de contenido, 16 + 16 de padding y 4 + 4 de borde. Compruébalo en F12 → Elements pasando el mouse por la caja.
+
+**Ejemplo 2 · box-sizing: border-box**
+
+La misma caja, con una línea más. `app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.css`
+
+```css
+.caja {
+  width: 200px;
+  padding: 16px;
+  border: 4px solid tan;
+  box-sizing: border-box;
+}
+```
+
+```resultado
+<div class="caja">Pan de bono</div>
+```
+
+Ahora la caja mide 200 px en total y el contenido se encoge a 160. Con `border-box`, `width` incluye el padding y el borde.
+
+**Ejemplo 3 · El margen entre dos cajas**
+
+Dos cajas, cada una con `margin: 24px`.
+
+`src/app/app.html`
+
+```html
+<div class="caja">Pan de bono</div>
+<div class="caja">Almojábana</div>
+```
+
+`src/app/app.css`
+
+```css
+.caja {
+  width: 200px;
+  padding: 16px;
+  border: 4px solid tan;
+  margin: 24px;
+}
+```
+
+```resultado
+<div class="caja">Pan de bono</div>
+<div class="caja">Almojábana</div>
+```
+
+Entre las dos cajas quedan 24 px, no 48: cuando una caja va encima de otra, sus márgenes de arriba y abajo se juntan y gana el mayor.
 
 ### Tema 2: Flexbox: display: flex y flex-direction · Básico · 20 min
 
@@ -51,19 +126,102 @@ a05-flexbox
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · La vitrina en fila
-paso: En `vitrina.html`, cambia todo por `<div class="vitrina">` con tres `<div class="producto">` adentro: Pan de bono, Almojábana y Mantecada.
-paso: En `vitrina.css`, cambia todo por `.producto { padding: 8px; border: 2px solid tan; }`.
-paso: Agrega `.vitrina { display: flex; gap: 12px; }` y guarda: los tres productos quedan en fila.
+**Ejemplo 1 · La vitrina en fila**
+
+Tres productos dentro de un contenedor flex. `app.ts` es el del tema 1.
+
+`src/app/app.html`
+
+```html
+<div class="vitrina">
+  <div class="producto">Pan de bono</div>
+  <div class="producto">Almojábana</div>
+  <div class="producto">Mantecada</div>
+</div>
 ```
 
-```pasos
-titulo: Ejemplo 2 · Que bajen cuando no caben
-paso: Dentro de `.producto`, agrega `width: 150px;`.
-paso: Achica la ventana del navegador hasta unos 400 px de ancho: los productos se aprietan y ya no miden 150 px.
-paso: Dentro de `.vitrina`, agrega `flex-wrap: wrap;` y guarda: los que no caben bajan a otra fila y todos conservan su ancho.
+`src/app/app.css`
+
+```css
+.vitrina {
+  display: flex;
+  gap: 12px;
+}
+
+.producto {
+  padding: 8px;
+  border: 2px solid tan;
+}
 ```
+
+```resultado
+<div class="vitrina">
+  <div class="producto">Pan de bono</div>
+  <div class="producto">Almojábana</div>
+  <div class="producto">Mantecada</div>
+</div>
+```
+
+Los tres quedan en una fila, a la misma altura, separados 12 px. Cada uno mide lo que necesita su texto. Sin `display: flex`, cada `div` ocuparía todo el ancho y quedarían uno debajo del otro.
+
+**Ejemplo 2 · En columna**
+
+Una línea más en `.vitrina`. `app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.css`
+
+```css
+.vitrina {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.producto {
+  padding: 8px;
+  border: 2px solid tan;
+}
+```
+
+```resultado
+<div class="vitrina">
+  <div class="producto">Pan de bono</div>
+  <div class="producto">Almojábana</div>
+  <div class="producto">Mantecada</div>
+</div>
+```
+
+Ahora van uno debajo del otro, con 12 px entre cada uno: `gap` funciona en las dos direcciones.
+
+**Ejemplo 3 · Que bajen cuando no caben**
+
+Cada producto pide 150 px y la ventana mide 400 px. `app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.css`
+
+```css
+.vitrina {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.producto {
+  width: 150px;
+  padding: 8px;
+  border: 2px solid tan;
+}
+```
+
+```resultado
+<div class="vitrina">
+  <div class="producto">Pan de bono</div>
+  <div class="producto">Almojábana</div>
+  <div class="producto">Mantecada</div>
+</div>
+```
+
+Dos productos quedan arriba y la Mantecada baja a una segunda fila; los tres conservan su ancho (170 px con relleno y borde). Sin `flex-wrap: wrap`, los tres se aprietan en una fila de 120 px cada uno.
 
 ### Tema 3: Flexbox: justify-content y align-items · Básico · 20 min
 
@@ -79,19 +237,69 @@ a05-flex-alinear
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Centrar algo en el medio exacto
-paso: En `vitrina.html`, escribe `<div class="portada"><h1>Panadería La Espiga</h1></div>`.
-paso: En `vitrina.css`: `.portada { display: flex; justify-content: center; align-items: center; height: 200px; background: cornsilk; }`.
-paso: Guarda: el título queda en el centro de la franja, a lo ancho y a lo alto.
+**Ejemplo 1 · Centrar algo en el medio exacto**
+
+Un título en una franja de 200 px de alto. `app.ts` es el del tema 1.
+
+`src/app/app.html`
+
+```html
+<div class="portada">
+  <h1>Panadería La Espiga</h1>
+</div>
 ```
 
-```pasos
-titulo: Ejemplo 2 · Nombre a un lado, menú al otro
-paso: En `vitrina.html`: `<header class="encabezado"><strong>La Espiga</strong><nav>Inicio · Productos · Pedidos</nav></header>`.
-paso: En `vitrina.css`: `.encabezado { display: flex; justify-content: space-between; align-items: center; }`.
-paso: Guarda: el nombre queda pegado a la izquierda y el menú a la derecha. `space-between` pone todo el espacio libre entre los hijos.
+`src/app/app.css`
+
+```css
+.portada {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  background: cornsilk;
+}
 ```
+
+```resultado
+<div class="portada">
+  <h1>Panadería La Espiga</h1>
+</div>
+```
+
+El título queda en el centro de la franja crema, a lo ancho (`justify-content`) y a lo alto (`align-items`).
+
+**Ejemplo 2 · Nombre a un lado, menú al otro**
+
+Un encabezado con dos hijos.
+
+`src/app/app.html`
+
+```html
+<header class="encabezado">
+  <strong>La Espiga</strong>
+  <nav>Inicio · Productos · Pedidos</nav>
+</header>
+```
+
+`src/app/app.css`
+
+```css
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+```
+
+```resultado
+<header class="encabezado">
+  <strong>La Espiga</strong>
+  <nav>Inicio · Productos · Pedidos</nav>
+</header>
+```
+
+El nombre queda pegado a la izquierda y el menú pegado a la derecha. `space-between` pone todo el espacio libre entre los hijos.
 
 ### Tema 4: CSS Grid · Básico · 20 min
 
@@ -107,19 +315,76 @@ a05-grid
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El catálogo de la panadería
-paso: En `vitrina.html`: `<div class="catalogo">` con cuatro `<div class="producto">`: Pan de bono, Almojábana, Mantecada y Roscón.
-paso: En `vitrina.css`: `.catalogo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }`.
-paso: Guarda: tres columnas iguales; el Roscón baja solo a la segunda fila.
+**Ejemplo 1 · El catálogo de la panadería**
+
+Cuatro productos en tres columnas. `app.ts` es el del tema 1.
+
+`src/app/app.html`
+
+```html
+<div class="catalogo">
+  <div class="producto">Pan de bono</div>
+  <div class="producto">Almojábana</div>
+  <div class="producto">Mantecada</div>
+  <div class="producto">Roscón</div>
+</div>
 ```
 
-```pasos
-titulo: Ejemplo 2 · Tantas columnas como quepan
-paso: Cambia la línea de columnas por `grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));`.
-paso: `minmax(150px, 1fr)` pide columnas de al menos 150 px; `auto-fill`, tantas como quepan en el ancho.
-paso: Guarda y cambia el ancho de la ventana: en una ventana de 1000 px caben seis columnas; en una angosta, menos.
+`src/app/app.css`
+
+```css
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.producto {
+  padding: 8px;
+  border: 2px solid tan;
+}
 ```
+
+```resultado
+<div class="catalogo">
+  <div class="producto">Pan de bono</div>
+  <div class="producto">Almojábana</div>
+  <div class="producto">Mantecada</div>
+  <div class="producto">Roscón</div>
+</div>
+```
+
+Tres columnas iguales de 320 px; el Roscón baja solo a la segunda fila, en la primera columna. `repeat(3, 1fr)` es lo mismo que `1fr 1fr 1fr`.
+
+**Ejemplo 2 · Tantas columnas como quepan**
+
+Solo cambia la línea de columnas. `app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.css`
+
+```css
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.producto {
+  padding: 8px;
+  border: 2px solid tan;
+}
+```
+
+```resultado
+<div class="catalogo">
+  <div class="producto">Pan de bono</div>
+  <div class="producto">Almojábana</div>
+  <div class="producto">Mantecada</div>
+  <div class="producto">Roscón</div>
+</div>
+```
+
+`minmax(150px, 1fr)` pide columnas de al menos 150 px; `auto-fill`, tantas como quepan. En la ventana de 1000 px caben seis columnas de 154 px (los cuatro productos quedan en una fila); a 400 px, solo dos.
 
 ### Tema 5: Unidades: px, %, rem y vw · Básico · 15 min
 
@@ -135,19 +400,72 @@ a05-unidades
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un aviso de media página
-paso: En `vitrina.html`: `<div class="aviso">Envío gratis desde 50.000</div>`.
-paso: En `vitrina.css`: `.aviso { width: 50%; font-size: 1.5rem; background: cornsilk; }`.
-paso: Guarda: el aviso ocupa la mitad del ancho de la página y su letra mide 24 px.
+**Ejemplo 1 · Un aviso de media página**
+
+`app.ts` es el del tema 1.
+
+`src/app/app.html`
+
+```html
+<div class="aviso">Envío gratis desde 50.000</div>
 ```
 
-```pasos
-titulo: Ejemplo 2 · Medir con la ventana
-paso: Cambia `width: 50%;` por `width: 50vw;` y guarda.
-paso: Se ve casi igual, pero `50vw` es la mitad de la ventana, no del contenedor.
-paso: La diferencia aparece cuando el contenedor es más angosto que la ventana: `%` se ajusta a él; `vw`, no.
+`src/app/app.css`
+
+```css
+.aviso {
+  width: 50%;
+  font-size: 1.5rem;
+  background: cornsilk;
+}
 ```
+
+```resultado
+<div class="aviso">Envío gratis desde 50.000</div>
+```
+
+La página tiene 984 px de ancho útil y el aviso mide 492: la mitad. Su letra mide 24 px (1,5 × 16).
+
+**Ejemplo 2 · % contra vw**
+
+Dos cajas dentro de una columna de 400 px: una mide `50%` y la otra `50vw`.
+
+`src/app/app.html`
+
+```html
+<div class="columna">
+  <div class="porcentaje">50%</div>
+  <div class="ventana">50vw</div>
+</div>
+```
+
+`src/app/app.css`
+
+```css
+.columna {
+  width: 400px;
+  border: 2px solid tan;
+}
+
+.porcentaje {
+  width: 50%;
+  background: cornsilk;
+}
+
+.ventana {
+  width: 50vw;
+  background: lightblue;
+}
+```
+
+```resultado
+<div class="columna">
+  <div class="porcentaje">50%</div>
+  <div class="ventana">50vw</div>
+</div>
+```
+
+La de `50%` mide 200 px, la mitad de la columna. La de `50vw` mide 500 px, la mitad de la ventana, y se sale de la columna. `%` se ajusta al contenedor; `vw`, no.
 
 ### Tema 6: Media queries (diseño responsive) · Intermedio · 20 min
 
@@ -163,19 +481,77 @@ a05-media-queries
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Una columna en el celular
-paso: Debajo de la regla `.catalogo` del tema 4 (con `repeat(3, 1fr)`), escribe `@media (max-width: 600px) { .catalogo { grid-template-columns: 1fr; } }`.
-paso: Guarda y abre F12. Toca el ícono de celular (Ctrl + Shift + M) y elige un ancho de 400 px.
-paso: El catálogo queda en una sola columna. Con más de 600 px de ancho vuelve a tres.
+**Ejemplo 1 · Una columna en el celular**
+
+El catálogo del tema 4, ejemplo 1, con una media query al final. `app.html` es el de ese ejemplo.
+
+`src/app/app.css`
+
+```css
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.producto {
+  padding: 8px;
+  border: 2px solid tan;
+}
+
+@media (max-width: 600px) {
+  .catalogo {
+    grid-template-columns: 1fr;
+  }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Primero el celular
-paso: Cambia la regla `.catalogo` para que diga `grid-template-columns: 1fr;`.
-paso: Cambia la media query por `@media (min-width: 601px) { .catalogo { grid-template-columns: repeat(3, 1fr); } }`.
-paso: Guarda: se ve igual que antes. Así se escribe pensando primero en el celular («mobile first») y agregando columnas cuando hay espacio.
+```resultado
+<div class="catalogo">
+  <div class="producto">Pan de bono</div>
+  <div class="producto">Almojábana</div>
+  <div class="producto">Mantecada</div>
+  <div class="producto">Roscón</div>
+</div>
 ```
+
+A 1000 px de ancho hay tres columnas; a 400 px, una sola. Para probarlo, abre F12, toca el ícono de celular (Ctrl + Shift + M) y escribe 400 en el ancho.
+
+**Ejemplo 2 · Primero el celular**
+
+Lo mismo, escrito al revés: una columna por defecto y tres cuando hay espacio.
+
+`src/app/app.css`
+
+```css
+.catalogo {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.producto {
+  padding: 8px;
+  border: 2px solid tan;
+}
+
+@media (min-width: 601px) {
+  .catalogo {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+```
+
+```resultado
+<div class="catalogo">
+  <div class="producto">Pan de bono</div>
+  <div class="producto">Almojábana</div>
+  <div class="producto">Mantecada</div>
+  <div class="producto">Roscón</div>
+</div>
+```
+
+Se ve igual que el ejemplo 1: tres columnas a 601 px o más, una a 600 px o menos. Así se escribe pensando primero en el celular («mobile first»).
 
 ### Tema 7: Variables CSS (custom properties) · Intermedio · 15 min
 
@@ -191,25 +567,116 @@ a05-variables
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un color de marca para toda la aplicación
-paso: En `src/styles.css`, escribe `:root { --color-marca: saddlebrown; }`. `:root` es la raíz de la página.
-paso: En `vitrina.css`, escribe `h1 { color: var(--color-marca); }` y guarda: el título se ve café.
-paso: Cambia `saddlebrown` por `darkgreen` en `styles.css` y guarda: cambia el color en todos los componentes que usen la variable.
+**Ejemplo 1 · Un color de marca para toda la aplicación**
+
+La variable se define en el CSS global y `App` la lee. `app.ts` es el del tema 1.
+
+`src/styles.css`
+
+```css
+:root {
+  --color-marca: saddlebrown;
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un valor de respaldo
-paso: En `vitrina.css`, escribe `p { color: var(--color-texto, gray); }`.
-paso: `--color-texto` no existe en ninguna parte, así que se usa lo que va después de la coma: `gray`.
-paso: Guarda: los párrafos se ven grises. El respaldo evita que el estilo se pierda si alguien olvida definir la variable.
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
 ```
+
+`src/app/app.css`
+
+```css
+h1 {
+  color: var(--color-marca);
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+```
+
+El título sale café (`saddlebrown`). `:root` es la raíz de la página: lo que se define ahí lo pueden leer todos los componentes. Cambia el valor en `styles.css` y cambia en todos.
+
+**Ejemplo 2 · Un valor de respaldo**
+
+`styles.css` queda igual que en el ejemplo 1; se agrega un párrafo que usa una variable que nadie definió.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<p>Pan fresco todos los días</p>
+```
+
+`src/app/app.css`
+
+```css
+h1 {
+  color: var(--color-marca);
+}
+
+p {
+  color: var(--color-texto, gray);
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pan fresco todos los días</p>
+```
+
+`--color-texto` no existe, así que se usa lo que va después de la coma: el párrafo sale gris. El respaldo evita que el estilo se pierda si alguien olvida definir la variable.
+
+**Ejemplo 3 · El padre le cambia el color a un hijo**
+
+La tarjeta del capítulo 4 lee `--color-marca` con respaldo café; `App` la cambia a verde en una sola tarjeta. Quita lo que agregaste a `styles.css` en el ejemplo 1. `app.ts` es el del capítulo 4, tema 5, ejemplo 1 (importa `TarjetaProducto`).
+
+`src/app/tarjeta-producto/tarjeta-producto.html`
+
+```html
+<h2>Pan de bono</h2>
+<p>Precio: 2500</p>
+```
+
+`src/app/tarjeta-producto/tarjeta-producto.css`
+
+```css
+h2 {
+  color: var(--color-marca, saddlebrown);
+}
+```
+
+`src/app/app.html`
+
+```html
+<app-tarjeta-producto />
+<app-tarjeta-producto class="verde" />
+```
+
+`src/app/app.css`
+
+```css
+.verde {
+  --color-marca: green;
+}
+```
+
+```resultado
+<h2>Pan de bono</h2>
+<p>Precio: 2500</p>
+<h2>Pan de bono</h2>
+<p>Precio: 2500</p>
+```
+
+El primer «Pan de bono» sale café y el segundo verde. La regla `.verde` es de `App`, pero la variable baja hasta el `h2` de la tarjeta: las variables atraviesan la encapsulación.
 
 ### Tema 8: El error más común · Básico · 15 min
 
 #### Explicación
 
-Darle borde, ancho o padding al `:host` sin `display: block`. Las etiquetas de los componentes, como `<app-tarjeta>`, son **inline** por defecto: se comportan como un pedazo de texto, igual que un `<span>`. Por eso el navegador ignora `width` y parte el borde en pedazos.
+Darle borde, ancho o padding al `:host` sin `display: block`. Las etiquetas de los componentes, como `<app-tarjeta-producto>`, son **inline** por defecto: se comportan como un pedazo de texto, igual que un `<span>`. Por eso el navegador ignora `width` y parte el borde en pedazos.
 
 #### Ejemplos
 
@@ -219,16 +686,100 @@ a05-host-inline
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Encontrarlo en F12
-paso: Con el error en pantalla, abre F12 → Elements y selecciona la etiqueta `<app-tarjeta>`.
-paso: En la pestaña Computed, busca `display`: dice `inline`.
-paso: En el CSS del componente, agrega `display: block;` dentro de `:host` y guarda: el borde rodea toda la tarjeta y `width` funciona.
+**Ejemplo 1 · El error: borde y ancho sin display: block**
+
+La tarjeta del capítulo 4 con borde, relleno y 200 px de ancho en su `:host`. `app.ts` es el del capítulo 4, tema 5, ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<app-tarjeta-producto />
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cuando la tarjeta va dentro de un contenedor flex o grid
-paso: Si `App` pone las tarjetas dentro de un `display: flex` o `display: grid`, cada tarjeta pasa a ser una caja aunque falte `display: block`.
-paso: Por eso a veces el error no aparece, y aparece al mover la tarjeta a otra página.
-paso: Escribe `display: block` en el `:host` de todo componente al que le des borde, ancho o margen.
+`src/app/tarjeta-producto/tarjeta-producto.html`
+
+```html
+<h2>Pan de bono</h2>
+<p>Precio: 2500</p>
 ```
+
+`src/app/tarjeta-producto/tarjeta-producto.css`
+
+```css
+:host {
+  border: 2px solid tan;
+  padding: 8px;
+  width: 200px;
+}
+```
+
+```salida
+Consola del navegador (F12):
+> getComputedStyle(document.querySelector('app-tarjeta-producto')).display
+< 'inline'
+> document.querySelector('app-tarjeta-producto').getClientRects().length
+< 3
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<h2>Pan de bono</h2>
+<p>Precio: 2500</p>
+```
+
+No sale ningún error en la terminal: el problema se ve. La etiqueta es `inline`, el borde se parte en 3 pedazos y la tarjeta ocupa todo el ancho (984 px), no 200.
+
+**Ejemplo 2 · El arreglo**
+
+Una línea al comienzo del `:host`. Los demás archivos quedan igual que en el ejemplo 1.
+
+`src/app/tarjeta-producto/tarjeta-producto.css`
+
+```css
+:host {
+  display: block;
+  border: 2px solid tan;
+  padding: 8px;
+  width: 200px;
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<h2>Pan de bono</h2>
+<p>Precio: 2500</p>
+```
+
+Ahora es una sola caja: el borde rodea toda la tarjeta y mide 220 px (200 de contenido, 8 + 8 de relleno y 2 + 2 de borde).
+
+**Ejemplo 3 · Por qué a veces no se nota**
+
+La tarjeta sin `display: block` (el CSS del ejemplo 1), pero dentro de un contenedor flex.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<div class="fila">
+  <app-tarjeta-producto />
+</div>
+```
+
+`src/app/app.css`
+
+```css
+.fila {
+  display: flex;
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<div class="fila">
+  <h2>Pan de bono</h2>
+  <p>Precio: 2500</p>
+</div>
+```
+
+Dentro de un `display: flex` (o `grid`), cada hijo pasa a ser una caja: la tarjeta mide 220 px aunque falte `display: block`. Si la mueves a otra página sin flex, el error aparece. Por eso escribe `display: block` en el `:host` de todo componente al que le des borde, ancho o margen.

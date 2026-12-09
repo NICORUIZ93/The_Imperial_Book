@@ -2,9 +2,9 @@
 
 **Objetivo:** tener varias aplicaciones y una librería compartida en un mismo workspace con la CLI de Angular, saber qué agregan Nx y Native Federation, y decidir con criterio cuándo vale la pena cada cosa.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev), de Nx (nx.dev) y de Native Federation (`@angular-architects/native-federation`). Probado el 8 de diciembre de 2026 con Angular CLI 22.3: `ng generate application`, `ng generate library`, `ng build` de la librería y de cada aplicación, `ng serve admin` y la prueba de la librería; las salidas están copiadas tal cual. **Nx y Native Federation no se instalaron en el laboratorio**: esos temas muestran el código de su documentación, sin ejecutarlo.
+**Fuente:** documentación oficial de Angular 22 (angular.dev), de Nx (nx.dev) y de Native Federation. Probado el 8 de diciembre de 2026: con Angular CLI 22.3, los workspaces, `ng generate application` y `library`, el error de usar la librería sin construirla, `ng build`, `ng serve` y `ng test`; con Nx 24.1.1, `create-nx-workspace`, sus generadores, la caché y `nx affected`; con Native Federation 22.3.0, un host que carga un remoto en el navegador y el error con el remoto apagado. Las salidas están copiadas tal cual.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de cada archivo: cópialo en tu workspace, guarda y tu página o tu terminal deben verse como el resultado.
 
 ## Aprende construyendo
 
@@ -14,7 +14,7 @@ En cada ejemplo, el último paso tiene el código completo: escríbelo en tu apl
 
 Un **monorepo** (repositorio único) guarda varios proyectos en el mismo repositorio de Git: por ejemplo, la tienda, una aplicación para administrar pedidos y una **librería** con los componentes que usan las dos. Todos comparten un solo `package.json`, así que usan las mismas versiones de Angular.
 
-Se justifica cuando hay varias aplicaciones que comparten código. Con una sola aplicación, un workspace normal (el de todo el curso) es lo correcto.
+En la CLI, la lista de proyectos vive en `angular.json`, dentro de `projects`. Se justifica cuando hay varias aplicaciones que comparten código. Con una sola aplicación, un workspace normal (el de todo el curso) es lo correcto.
 
 #### Ejemplos
 
@@ -24,27 +24,70 @@ a32-monorepo
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Lo que se gana
-paso: **Un cambio, un lugar.** Si cambias la tarjeta de producto en la librería, la tienda y la administración la reciben a la vez.
-paso: **Una versión.** `ng update` (capítulo 25) actualiza Angular para todos los proyectos de una vez.
-paso: **Un solo lugar para las pruebas.** Cada proyecto tiene su `ng test`, pero todos viven en el mismo repositorio.
+**Ejemplo 1 · Un workspace vacío, listo para varios proyectos**
+
+Un workspace sin ninguna aplicación adentro: solo la configuración compartida.
+
+```salida
+$ ng new espiga --no-create-application --skip-install --skip-git --defaults --ai-config=none
+CREATE espiga/.prettierrc (161 bytes)
+CREATE espiga/README.md (1459 bytes)
+CREATE espiga/.editorconfig (314 bytes)
+CREATE espiga/.gitignore (622 bytes)
+CREATE espiga/angular.json (183 bytes)
+CREATE espiga/package.json (701 bytes)
+CREATE espiga/tsconfig.json (787 bytes)
+CREATE espiga/.vscode/extensions.json (130 bytes)
+CREATE espiga/.vscode/launch.json (470 bytes)
+CREATE espiga/.vscode/tasks.json (978 bytes)
 ```
 
-```pasos
-titulo: Ejemplo 2 · Lo que cuesta
-paso: Construir todo tarda más a medida que crecen los proyectos.
-paso: Hay que cuidar quién importa a quién (capítulo 27): una librería no debe importar una aplicación.
-paso: Si solo tienes una aplicación, nada de esto te sirve todavía.
+`angular.json`
+
+```json
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+  }
+}
 ```
+
+No hay `src/`: `projects` está vacío. `newProjectRoot` dice dónde irá cada proyecto que generes: en la carpeta `projects/`.
+
+**Ejemplo 2 · El workspace de la tienda al final del capítulo**
+
+La tienda, que sigue en `src/`, más los dos proyectos que vas a crear en los temas 2 y 3.
+
+```salida
+$ ls
+README.md
+angular.json
+dist
+node_modules
+package.json
+projects
+public
+src
+tsconfig.app.json
+tsconfig.json
+tsconfig.spec.json
+$ ls projects
+admin
+ui-espiga
+```
+
+Un solo `package.json` y un solo `node_modules` para los tres proyectos (`dist/` aparece al construir): la tienda (`src/`), la administración (`projects/admin`) y la librería (`projects/ui-espiga`).
 
 ### Tema 2: ng generate application · Intermedio · 15 min
 
 #### Explicación
 
-`ng generate application <nombre>` crea otra aplicación dentro del mismo workspace, en la carpeta `projects/<nombre>`, y la registra en `angular.json`. Desde ahí, cada comando de la CLI recibe el nombre del proyecto: `ng build admin`, `ng serve admin`, `ng test admin`.
-
-Para un workspace que nace sin aplicación en la raíz existe `ng new espiga --no-create-application`; en este laboratorio no se pudo ejecutar `ng new`, así que trabajamos dentro del workspace de la tienda.
+`ng generate application <nombre>` crea otra aplicación dentro del mismo workspace, en `projects/<nombre>`, y la registra en `angular.json`. Desde ahí, cada comando de la CLI recibe el nombre del proyecto: `ng build admin`, `ng serve admin`, `ng test admin`. Sin nombre, los comandos usan la aplicación de la raíz (la tienda).
 
 #### Ejemplos
 
@@ -54,19 +97,85 @@ a32-ng-g-application
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Crear la administración
-paso: En la carpeta de la tienda: `ng generate application admin`.
-paso: Entre otras líneas, imprime `CREATE projects/admin/src/main.ts (222 bytes)`, `UPDATE angular.json (3734 bytes)` y `UPDATE tsconfig.json (1037 bytes)`.
-paso: Abre `angular.json`: en `projects` ahora hay dos nombres, el de la tienda y `admin`, cada uno con su `root` y su `sourceRoot`.
+**Ejemplo 1 · Crear la administración**
+
+Dentro de la carpeta de la tienda (creada con `ng new tienda`), una segunda aplicación.
+
+```salida
+$ ng generate application admin
+CREATE projects/admin/src/app/app.css (0 bytes)
+CREATE projects/admin/src/app/app.spec.ts (679 bytes)
+CREATE projects/admin/src/app/app.ts (288 bytes)
+CREATE projects/admin/src/app/app.html (20144 bytes)
+CREATE projects/admin/src/main.ts (222 bytes)
+CREATE projects/admin/src/app/app.config.ts (312 bytes)
+CREATE projects/admin/src/app/app.routes.ts (77 bytes)
+CREATE projects/admin/tsconfig.app.json (402 bytes)
+CREATE projects/admin/tsconfig.spec.json (413 bytes)
+CREATE projects/admin/public/favicon.ico (15086 bytes)
+CREATE projects/admin/src/index.html (291 bytes)
+CREATE projects/admin/src/styles.css (80 bytes)
+UPDATE angular.json (3710 bytes)
+UPDATE tsconfig.json (1037 bytes)
 ```
 
-```pasos
-titulo: Ejemplo 2 · Trabajar con cada una
-paso: En `projects/admin/src/app/app.ts`, cambia el `template` por `` `<h1>Administración</h1>` `` (y quita `templateUrl` y `styleUrl`).
-paso: `ng serve admin --port 4201`. En el navegador, `http://localhost:4201/` muestra «Administración». La pestaña dice «Admin».
-paso: `ng build admin` deja la aplicación en `dist/admin`. En la prueba, «Initial total» fue 194,41 kB (53,06 kB comprimidos).
+Es la misma estructura de `ng new`, pero dentro de `projects/admin`. En `angular.json` ahora hay dos proyectos: `tienda` (con `"root": ""`) y `admin` (con `"root": "projects/admin"`).
+
+**Ejemplo 2 · Su página y su construcción**
+
+La administración con un título propio, construida por su nombre.
+
+`projects/admin/src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  template: `<h1>Administración</h1>`,
+})
+export class App {}
 ```
+
+```salida
+$ ng build admin
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-NR4P4G6C.js    | main          | 192.24 kB |                52.30 kB
+styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
+
+                    | Initial total | 192.24 kB |                52.30 kB
+
+Application bundle generation complete. [15.790 seconds]
+
+Output location: /tmp/stage/lab-f32/tienda/dist/admin
+```
+
+```resultado
+<h1>Administración</h1>
+```
+
+Como el `template` va dentro del archivo, puedes borrar `app.html` y `app.css` de `admin`. Cada aplicación se construye en su propia carpeta: `dist/admin` y `dist/tienda`.
+
+**Ejemplo 3 · Las dos aplicaciones a la vez**
+
+`ng serve admin` en otro puerto, para que la tienda siga en el 4200.
+
+```salida
+$ ng serve admin --port 4201
+Initial chunk files | Names         |  Raw size
+main.js             | main          |   4.70 kB |
+styles.css          | styles        | 110 bytes |
+
+                    | Initial total |   4.81 kB
+
+Application bundle generation complete. [12.203 seconds]
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://localhost:4201/
+```
+
+En otra terminal, `ng serve` (sin nombre) sigue sirviendo la tienda en `http://localhost:4200/`.
 
 ### Tema 3: ng generate library · Intermedio · 20 min
 
@@ -84,34 +193,116 @@ a32-ng-g-library
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Crear la librería
-paso: `ng generate library ui-espiga`.
-paso: Imprime, entre otras, `CREATE projects/ui-espiga/src/public-api.ts (76 bytes)` y `CREATE projects/ui-espiga/src/lib/ui-espiga.ts (203 bytes)`.
-paso: Trae un componente de ejemplo con el selector `lib-ui-espiga` que dice «ui-espiga works!». El prefijo de las librerías es `lib`, no `app`.
+**Ejemplo 1 · Crear la librería**
+
+La librería `ui-espiga`, para los componentes compartidos.
+
+```salida
+$ ng generate library ui-espiga
+CREATE projects/ui-espiga/README.md (1440 bytes)
+CREATE projects/ui-espiga/package.json (217 bytes)
+CREATE projects/ui-espiga/tsconfig.lib.json (419 bytes)
+CREATE projects/ui-espiga/tsconfig.spec.json (441 bytes)
+CREATE projects/ui-espiga/src/public-api.ts (76 bytes)
+CREATE projects/ui-espiga/src/lib/ui-espiga.spec.ts (547 bytes)
+CREATE projects/ui-espiga/src/lib/ui-espiga.ts (203 bytes)
+UPDATE angular.json (4435 bytes)
+UPDATE tsconfig.json (1252 bytes)
 ```
 
-```pasos
-titulo: Ejemplo 2 · La tarjeta de producto
-paso: En `projects/ui-espiga/src/lib/ui-espiga.ts`, reemplaza la clase por `export class TarjetaProducto { nombre = input.required<string>(); precio = input.required<number>(); }`.
-paso: Cambia el selector a `lib-tarjeta-producto` y el `template` a `` `<article class="tarjeta"><h2>{{ nombre() }}</h2><p>{{ precio() }}</p></article>` ``.
-paso: `public-api.ts` ya tiene `export * from './lib/ui-espiga';`: la tarjeta queda a la vista.
-paso: `ng build ui-espiga` imprime `Library bundle generation complete.` y la deja en `dist/ui-espiga`.
+`projects/ui-espiga/src/lib/ui-espiga.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'lib-ui-espiga',
+  styles: ``,
+  template: ` <p>ui-espiga works!</p> `,
+})
+export class UiEspiga {}
 ```
 
-```pasos
-titulo: Ejemplo 3 · La prueba de la librería
-paso: En `ui-espiga.spec.ts`: `const fixture = TestBed.createComponent(TarjetaProducto);`.
-paso: Dale sus datos: `fixture.componentRef.setInput('nombre', 'Pan de bono');` y `fixture.componentRef.setInput('precio', 2500);`.
-paso: `await fixture.whenStable();` y `expect(fixture.nativeElement.textContent).toContain('Pan de bono');`.
-paso: `ng test ui-espiga --watch=false`: `Tests  1 passed (1)`.
+El componente de ejemplo usa el prefijo `lib`, no `app`: así se distingue lo que viene de la librería.
+
+**Ejemplo 2 · La tarjeta de producto**
+
+El componente de ejemplo se cambia por una tarjeta con dos `input.required` (capítulo 8), y se construye.
+
+`projects/ui-espiga/src/lib/ui-espiga.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'lib-tarjeta-producto',
+  template: `
+    <article class="tarjeta">
+      <h2>{{ nombre() }}</h2>
+      <p>{{ precio() }}</p>
+    </article>
+  `,
+})
+export class TarjetaProducto {
+  nombre = input.required<string>();
+  precio = input.required<number>();
+}
 ```
+
+`projects/ui-espiga/src/public-api.ts`
+
+```ts
+/*
+ * Public API Surface of ui-espiga
+ */
+
+export * from './lib/ui-espiga';
+```
+
+```salida
+$ ng build ui-espiga
+Compiling ui-espiga...
+Library bundle generation complete. [11.310 seconds]
+Output location: /tmp/stage/lab-f32/tienda/dist/ui-espiga
+```
+
+`public-api.ts` no cambió: ya exportaba todo lo de `ui-espiga.ts`, así que `TarjetaProducto` queda a la vista. La librería construida queda en `dist/ui-espiga`.
+
+**Ejemplo 3 · La prueba de la librería**
+
+La prueba que generó la CLI, cambiada para la tarjeta.
+
+`projects/ui-espiga/src/lib/ui-espiga.spec.ts`
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { TarjetaProducto } from './ui-espiga';
+
+describe('TarjetaProducto', () => {
+  it('muestra el nombre y el precio', async () => {
+    const fixture = TestBed.createComponent(TarjetaProducto);
+    fixture.componentRef.setInput('nombre', 'Pan de bono');
+    fixture.componentRef.setInput('precio', 2500);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Pan de bono');
+  });
+});
+```
+
+```salida
+$ ng test ui-espiga --watch=false
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+`setInput` le da a la tarjeta los datos que normalmente le pasaría la aplicación (capítulo 22).
 
 ### Tema 4: Importar una librería del workspace · Intermedio · 15 min
 
 #### Explicación
 
-La CLI agregó en `tsconfig.json` un **alias de ruta** (paths): `"ui-espiga": ["./dist/ui-espiga"]`. Gracias a él, cualquier aplicación del workspace escribe `import { TarjetaProducto } from 'ui-espiga'`, como si fuera un paquete de npm. El alias apunta a la carpeta **construida**: la librería se construye primero.
+La CLI agregó en `tsconfig.json` un **alias de ruta** (paths): `"ui-espiga": ["./dist/ui-espiga"]`. Gracias a él, cualquier aplicación del workspace escribe `import { TarjetaProducto } from 'ui-espiga'`, como si fuera un paquete de npm. El alias apunta a la carpeta **construida**: primero se construye la librería y después la aplicación.
 
 #### Ejemplos
 
@@ -121,28 +312,98 @@ a32-usar-libreria
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Usarla en la administración
-paso: En `projects/admin/src/app/app.ts`: `import { TarjetaProducto } from 'ui-espiga';` e `imports: [TarjetaProducto]`.
-paso: En el `template`: `<lib-tarjeta-producto nombre="Pan de bono" [precio]="2500" />`.
-paso: Si todavía no corriste `ng build ui-espiga`, `ng build admin` falla con `✘ [ERROR] Could not resolve "ui-espiga"` y `TS2307: Cannot find module 'ui-espiga' or its corresponding type declarations.`
-paso: Construye la librería y después `ng build admin`: la página muestra «Administración», «Pan de bono» y «2500».
+**Ejemplo 1 · El error: usarla sin construirla**
+
+La administración importa la tarjeta, pero `dist/ui-espiga` todavía no existe.
+
+`projects/admin/src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { TarjetaProducto } from 'ui-espiga';
+
+@Component({
+  selector: 'app-root',
+  imports: [TarjetaProducto],
+  template: `
+    <h1>Administración</h1>
+    <lib-tarjeta-producto nombre="Pan de bono" [precio]="2500" />
+  `,
+})
+export class App {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · La misma tarjeta en la tienda
-paso: En `src/app/app.ts` de la tienda, el mismo `import` y el mismo `imports`.
-paso: En su `template`: `<lib-tarjeta-producto nombre="Almojábana" [precio]="2200" />`.
-paso: `ng build` construye la tienda: se ve «Almojábana» con la misma tarjeta. Un cambio en la librería, después de `ng build ui-espiga`, llega a las dos.
+```salida
+$ ng build admin
+✘ [ERROR] Could not resolve "ui-espiga"
+
+    projects/admin/src/app/app.ts:2:32:
+      2 │ import { TarjetaProducto } from 'ui-espiga';
+        ╵                                 ~~~~~~~~~~~
+
+✘ [ERROR] TS2307: Cannot find module 'ui-espiga' or its corresponding type declarations. [plugin angular-compiler]
+
+✘ [ERROR] NG1010: 'imports' must be an array of components, directives, pipes, or NgModules.
+  Value could not be determined statically. [plugin angular-compiler]
 ```
+
+Los tres errores tienen la misma causa: no hay nada en `dist/ui-espiga`. El tercero sale porque, sin la librería, Angular no sabe qué es `TarjetaProducto`.
+
+**Ejemplo 2 · Construir primero la librería**
+
+El mismo `app.ts`, con la librería construida antes.
+
+```salida
+$ ng build ui-espiga
+Library bundle generation complete.
+$ ng build admin
+                    | Initial total | 194.34 kB |                52.99 kB
+Application bundle generation complete.
+Output location: /tmp/stage/lab-f32/tienda/dist/admin
+```
+
+```resultado
+<h1>Administración</h1>
+<article class="tarjeta"><h2>Pan de bono</h2><p>2500</p></article>
+```
+
+`projects/admin/src/app/app.ts` queda igual que en el ejemplo 1. Si cambias la tarjeta, vuelve a correr `ng build ui-espiga` antes de construir la aplicación.
+
+**Ejemplo 3 · La misma tarjeta en la tienda**
+
+La tienda, en `src/`, usa la misma librería con otro producto.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { TarjetaProducto } from 'ui-espiga';
+
+@Component({
+  selector: 'app-root',
+  imports: [TarjetaProducto],
+  template: `
+    <h1>Panadería La Espiga</h1>
+    <lib-tarjeta-producto nombre="Almojábana" [precio]="2200" />
+  `,
+})
+export class App {}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<article class="tarjeta"><h2>Almojábana</h2><p>2200</p></article>
+```
+
+Dos aplicaciones, un solo componente: lo que cambies en la librería llega a las dos después de `ng build ui-espiga`.
 
 ### Tema 5: Nx · Avanzado · 15 min
 
 #### Explicación
 
-**Nx** es una herramienta de la empresa Nrwl (no del equipo de Angular) para monorepos grandes. Usa los mismos builders de Angular por debajo y agrega tres cosas: **affected** (correr pruebas y builds solo de los proyectos que tu cambio tocó), una **caché** que no repite lo que ya se construyó y un **grafo** de quién depende de quién.
+**Nx** es una herramienta de la empresa Nrwl (no del equipo de Angular) para monorepos grandes. Usa los mismos builders de Angular por debajo y agrega tres cosas: una **caché** que no repite lo que ya se construyó, **affected** (trabajar solo en los proyectos que tu cambio tocó) y un **grafo** de quién depende de quién.
 
-**Nx no se instaló en el laboratorio**: los comandos son los de su documentación oficial (versión 24.1 en npm al escribir esto).
+En Nx las aplicaciones van en `apps/` y las librerías en `libs/`. Su alias apunta al **código fuente** de la librería, no a `dist/`: no hay que construirla primero.
 
 #### Ejemplos
 
@@ -152,19 +413,101 @@ a32-nx
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Empezar con Nx
-paso: Un workspace nuevo con Angular: `npx create-nx-workspace@latest espiga --template=nrwl/angular-template`.
-paso: En Nx las aplicaciones van en `apps/` y las librerías en `libs/`: `nx g @nx/angular:app apps/admin` y `nx g @nx/angular:lib libs/ui-espiga`.
-paso: Para un workspace de la CLI que ya existe, su documentación indica `nx add @nx/angular`.
+**Ejemplo 1 · Un workspace de Nx con la tienda**
+
+`create-nx-workspace` crea el workspace, instala todo y genera la aplicación `tienda` en `apps/`.
+
+```salida
+$ npx create-nx-workspace@24.1.1 espiga-nx --preset=angular-monorepo --appName=tienda --style=css --bundler=esbuild --e2eTestRunner=none --unitTestRunner=vitest --ssr=false --nxCloud=skip --interactive=false --aiAgents=none --linter=none --formatter=none
+
+ NX   Creating your v24.1.1 workspace.
+
+✔ Installing dependencies with npm
+✔ Successfully created the workspace: espiga-nx
 ```
 
-```pasos
-titulo: Ejemplo 2 · Lo que gana un equipo grande
-paso: `nx affected -t test` corre `test` solo en los proyectos afectados por tu cambio. Con 40 librerías, eso ahorra mucho tiempo.
-paso: `nx graph` abre un dibujo de los proyectos y sus dependencias.
-paso: Con reglas por etiquetas, Nx impide que una librería importe a otra que no debe (lo del capítulo 27, pero revisado por la herramienta).
+Las opciones responden de una vez las preguntas que haría. Ojo: Nx 24.1.1 instaló Angular `~22.2.0`, no la 22.3 del curso; Nx trae la versión de Angular que él soporta.
+
+**Ejemplo 2 · La administración y la librería**
+
+Los generadores de Nx hacen lo mismo que `ng generate`, en `apps/` y `libs/`.
+
+```salida
+$ npx nx g @nx/angular:application apps/admin --unitTestRunner=none
+ NX  Generating @nx/angular:application
+CREATE apps/admin/project.json
+CREATE apps/admin/src/app/app.ts
+CREATE apps/admin/src/main.ts
+$ npx nx g @nx/angular:library libs/ui-espiga --unitTestRunner=none
+ NX  Generating @nx/angular:library
+CREATE libs/ui-espiga/project.json
+CREATE libs/ui-espiga/src/index.ts
+UPDATE tsconfig.base.json
+CREATE libs/ui-espiga/src/lib/ui-espiga/ui-espiga.ts
 ```
+
+`libs/ui-espiga/src/lib/ui-espiga/ui-espiga.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'lib-tarjeta-producto',
+  template: `
+    <article class="tarjeta">
+      <h2>{{ nombre() }}</h2>
+      <p>{{ precio() }}</p>
+    </article>
+  `,
+})
+export class TarjetaProducto {
+  nombre = input.required<string>();
+  precio = input.required<number>();
+}
+```
+
+`apps/admin/src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { TarjetaProducto } from '@espiga-nx/ui-espiga';
+
+@Component({
+  selector: 'app-root',
+  imports: [TarjetaProducto],
+  template: `
+    <h1>Administración</h1>
+    <lib-tarjeta-producto nombre="Pan de bono" [precio]="2500" />
+  `,
+})
+export class App {}
+```
+
+```resultado
+<h1>Administración</h1>
+<article class="tarjeta"><h2>Pan de bono</h2><p>2500</p></article>
+```
+
+`--unitTestRunner=none` hizo falta: sin él, el generador falla con `Property 'unitTestRunner' does not match the schema. 'vitest' should be one of vitest-angular,vitest-analog,jest,none.`, porque el `nx.json` que creó el ejemplo 1 guardó `vitest`. El alias `@espiga-nx/ui-espiga` apunta a `libs/ui-espiga/src/index.ts`.
+
+**Ejemplo 3 · La caché y affected**
+
+Construir dos veces, y preguntar qué proyectos toca un cambio en la librería.
+
+```salida
+$ npx nx run-many -t build
+ NX   2 tasks: 2 succeeded
+  Cache:             0/2 hit (0%)
+$ npx nx run-many -t build --output-style=static
+> nx run tienda:build:production  [local cache]
+ NX   Successfully ran target build for 2 projects
+Nx read the output from the cache instead of running the command for 2 out of 2 tasks.
+  Run duration:      47ms
+$ npx nx show projects --affected
+["ui-espiga","tienda","admin"]
+```
+
+La segunda construcción tardó 47 ms: nada cambió, así que Nx copió el resultado guardado. El último comando se corrió con un cambio en la tarjeta todavía sin commit en Git: como `tienda` y `admin` dependen de `ui-espiga`, las tres quedan afectadas. Con un cambio solo en `apps/admin`, la respuesta fue `["admin"]`.
 
 ### Tema 6: Microfrontends y Native Federation · Avanzado · 20 min
 
@@ -172,7 +515,7 @@ paso: Con reglas por etiquetas, Nx impide que una librería importe a otra que n
 
 Un **microfrontend** es un pedazo de la aplicación que un equipo construye y **publica por su cuenta**, en su propio servidor; la aplicación principal (el **host**) lo carga cuando hace falta. El pedazo que se carga se llama **remoto**.
 
-**Native Federation** (`@angular-architects/native-federation`) hace eso con estándares del navegador (módulos ES y mapas de importación) sobre el builder de esbuild de la CLI. Su versión para Angular 22 es la 22.3. **No se instaló ni se ejecutó en el laboratorio**: el código es el de su documentación.
+**Native Federation** (`@angular-architects/native-federation`) hace eso con estándares del navegador (módulos ES y mapas de importación). Su versión para Angular 22.3 es la 22.3.0. Un **manifiesto** (`federation.manifest.json`) le dice al host dónde está publicado cada remoto.
 
 #### Ejemplos
 
@@ -182,27 +525,127 @@ a32-native-federation
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Preparar el remoto y el host
-paso: Instalar: `npm i @angular-architects/native-federation -D`.
-paso: Convertir un proyecto en remoto: `ng g @angular-architects/native-federation:init --project pedidos --port 4201 --type remote`.
-paso: Convertir la tienda en host: `ng g @angular-architects/native-federation:init --project tienda --port 4200 --type dynamic-host`.
-paso: Según su documentación, el esquema cambia `angular.json`, mueve el arranque a `bootstrap.ts` y crea `federation.config.mjs`.
+**Ejemplo 1 · El remoto: la aplicación de pedidos**
+
+En el workspace de la tienda, `ng generate application pedidos` y después `ng add` la convierte en remoto.
+
+```salida
+$ ng add @angular-architects/native-federation@22.3.0 --project pedidos --port 4201 --type remote
+✔ Installing package
+Switching project to the application builder using esbuild ...
+CREATE projects/pedidos/tsconfig.federation.json (78 bytes)
+CREATE projects/pedidos/federation.config.mjs (812 bytes)
+CREATE projects/pedidos/src/bootstrap.ts (219 bytes)
+UPDATE angular.json (3912 bytes)
+UPDATE projects/pedidos/src/main.ts (255 bytes)
+UPDATE package.json (928 bytes)
+√ Packages installed successfully.
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cargar el remoto en una ruta
-paso: En `federation.config.mjs` del remoto: `exposes: { './Component': './projects/pedidos/src/app/app.ts' }`.
-paso: En `public/federation.manifest.json` del host: `{ "pedidos": "http://localhost:4201/remoteEntry.json" }`.
-paso: En las rutas del host: `loadComponent: () => loadRemoteModule('pedidos', './Component').then(m => m.App)`.
-paso: Se corren los dos: `ng serve pedidos` y `ng serve tienda`. Cambiar el manifiesto apunta a otro servidor sin volver a construir.
+`projects/pedidos/src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-pedidos',
+  template: `
+    <h2>Pedidos</h2>
+    <p>Pan de bono x 2</p>
+  `,
+})
+export class App {}
 ```
+
+En `federation.config.mjs`, el esquema ya dejó `exposes: { './Component': './projects/pedidos/src/app/app.ts' }`: ese archivo es lo que el remoto ofrece. `ng build pedidos` deja en `dist/pedidos/browser` un `remoteEntry.json`, la «ficha» que lee el host.
+
+**Ejemplo 2 · El host carga el remoto en una ruta**
+
+La tienda se convierte en host y carga `pedidos` en `/pedidos`.
+
+```salida
+$ ng g @angular-architects/native-federation:init --project tienda --port 4200 --type dynamic-host
+CREATE public/federation.manifest.json (56 bytes)
+CREATE tsconfig.federation.json (78 bytes)
+CREATE federation.config.mjs (735 bytes)
+CREATE src/bootstrap.ts (222 bytes)
+UPDATE angular.json (4803 bytes)
+UPDATE src/main.ts (279 bytes)
+UPDATE package.json (928 bytes)
+```
+
+`public/federation.manifest.json`
+
+```json
+{
+  "pedidos": "http://localhost:4201/remoteEntry.json"
+}
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { loadRemoteModule } from '@angular-architects/native-federation';
+
+export const routes: Routes = [
+  {
+    path: 'pedidos',
+    loadComponent: () => loadRemoteModule('pedidos', './Component').then((m) => m.App),
+  },
+];
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterLink, RouterOutlet],
+  template: `
+    <h1>Panadería La Espiga</h1>
+    <a routerLink="/pedidos">Ver pedidos</a>
+    <router-outlet />
+  `,
+})
+export class App {}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<a href="/pedidos">Ver pedidos</a>
+<h2>Pedidos</h2>
+<p>Pan de bono x 2</p>
+```
+
+Eso se ve después de tocar «Ver pedidos», con la tienda construida y `dist/pedidos/browser` servido en el puerto 4201. «Pedidos» llegó de otro servidor: cambiar la dirección del manifiesto apunta a otro sin volver a construir la tienda.
+
+**Ejemplo 3 · El remoto apagado**
+
+Los mismos archivos del ejemplo 2, pero sin nada en el puerto 4201.
+
+```salida
+Consola del navegador (F12):
+Failed to load resource: net::ERR_CONNECTION_REFUSED
+[NF][6]: Failed to load module pedidos/./Component:  {error: NFError: Remote 'pedidos' is not initialized.
+ERROR NFError: Failed to load module pedidos/./Component
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<a href="/pedidos">Ver pedidos</a>
+```
+
+La tienda sigue funcionando, pero la ruta `/pedidos` no abre: el clic no lleva a ningún lado. Ese es el costo nuevo: cada remoto es un servidor más que tiene que estar arriba.
 
 ### Tema 7: El error más común · Avanzado · 10 min
 
 #### Explicación
 
-Partir la aplicación antes de tiempo. Los microfrontends resuelven un problema de **organización** (varios equipos que no quieren esperarse para publicar), no de código. Con un solo equipo, agregan servidores, versiones que deben coincidir y errores que solo aparecen al juntar las partes. La regla: solo si el tamaño del equipo lo justifica.
+Partir la aplicación antes de tiempo. Los microfrontends resuelven un problema de **organización** (varios equipos que no quieren esperarse para publicar), no de código. Con un solo equipo, agregan servidores, versiones que deben coincidir y errores que solo aparecen al juntar las partes, como el del remoto apagado del tema 6. La regla: solo si el tamaño del equipo lo justifica.
 
 #### Ejemplos
 
@@ -212,17 +655,19 @@ a32-criterio
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Preguntas antes de dividir
-paso: ¿Cuántas aplicaciones hay? Si es una, sigue con un workspace normal.
-paso: ¿Comparten código? Si sí, un monorepo con la CLI (`projects/`) y una librería.
-paso: ¿Las pruebas y builds del monorepo ya tardan demasiado? Ahí entra Nx.
-paso: ¿Hay varios equipos que necesitan publicar su parte sin esperar a los demás? Solo entonces, microfrontends.
-```
+**Ejemplo 1 · Preguntas antes de dividir**
 
-```pasos
-titulo: Ejemplo 2 · La Panadería La Espiga
-paso: Hoy: una persona, una tienda. Lo correcto es un workspace normal.
-paso: Si mañana llega la aplicación de administración: `ng generate application admin` y una librería `ui-espiga`.
-paso: Microfrontends tendrían sentido si, por ejemplo, la tienda, los pagos y los domicilios los hicieran tres empresas distintas.
-```
+Cuatro preguntas, en orden; la primera que responda «no» te dice dónde quedarte.
+
+1. ¿Hay más de una aplicación? Si no, sigue con un workspace normal.
+2. ¿Comparten código? Si sí, un monorepo con la CLI (`projects/`) y una librería (temas 2 a 4).
+3. ¿Las pruebas y construcciones del monorepo ya tardan demasiado? Ahí entra Nx, con su caché y `affected` (tema 5).
+4. ¿Hay varios equipos que necesitan publicar su parte sin esperar a los demás? Solo entonces, microfrontends (tema 6).
+
+**Ejemplo 2 · La Panadería La Espiga**
+
+Las mismas preguntas, aplicadas a la panadería.
+
+1. Hoy: una persona, una tienda. Lo correcto es un workspace normal.
+2. Si llega la aplicación de administración: `ng generate application admin` y la librería `ui-espiga`.
+3. Microfrontends tendrían sentido si la tienda, los pagos y los domicilios los hicieran tres empresas distintas, cada una con su servidor.

@@ -24,36 +24,38 @@ const APP_DECO = ['  imports: [],', "  selector: 'app-root',", "  styleUrl: './a
 const APP = (body: string[] = []) => comp('app.ts', { deco: APP_DECO, clase: 'App', body });
 const H1 = '<h1>Panadería La Espiga</h1>';
 
+const P_FRESCO = '<p>Pan fresco todos los días</p>';
+
 export const A04_COMPONENT: LiveCodeConfig = {
   title: '@Component: una clase que sabe dibujarse',
   steps: [
     {
-      caption: 'Un componente es una clase de TypeScript con @Component encima. Esta se llama App y es la página principal.',
+      caption: 'App es una clase con @Component encima. templateUrl (línea 7) apunta a app.html, y la página muestra su título.',
       files: [APP(), f('app.html', H1)],
       active: 'app.ts',
       highlight: [2, 3, 4, 5, 6, 7, 8],
       preview: H1,
     },
     {
-      caption: '@Component le da a Angular los datos para dibujarla: su etiqueta (selector), su HTML y su CSS.',
-      files: [APP(), f('app.html', H1)],
+      caption: 'app.html, línea 2: se agrega un párrafo. La página lo muestra debajo del título; app.ts no cambió.',
+      files: [APP(), f('app.html', H1, P_FRESCO)],
+      active: 'app.html',
+      highlight: [1],
+      preview: H1 + P_FRESCO,
+    },
+    {
+      caption: 'app.ts, línea 5: el selector app-root es la etiqueta donde se dibuja App (está en index.html). La página no cambia.',
+      files: [APP(), f('app.html', H1, P_FRESCO)],
       active: 'app.ts',
-      highlight: [4, 5, 6],
-      preview: H1,
+      highlight: [4],
+      preview: H1 + P_FRESCO,
     },
     {
-      caption: 'templateUrl apunta a app.html. Lo que escribes ahí es lo que se ve.',
-      files: [APP(), f('app.html', H1)],
+      caption: 'Tu turno: cambia el texto del título en app.html y mira la página.',
+      files: [APP(), f('app.html', H1, P_FRESCO)],
       active: 'app.html',
       highlight: [0],
-      preview: H1,
-    },
-    {
-      caption: 'Tu turno: cambia el texto del título y mira la página.',
-      files: [APP(), f('app.html', H1)],
-      active: 'app.html',
-      highlight: [0],
-      preview: '<h1>%valor%</h1>',
+      preview: '<h1>%valor%</h1>' + P_FRESCO,
       edit: { file: 'app.html', line: 0, prefix: '<h1>', suffix: '</h1>', initial: 'Panadería La Espiga', label: 'Texto del título', maxLength: 40 },
     },
   ],
@@ -140,35 +142,48 @@ const CREATE = [
   'CREATE src/app/tarjeta-producto/tarjeta-producto.html (31 bytes)',
 ];
 
+const IMPORT_T = "import { TarjetaProducto } from './tarjeta-producto/tarjeta-producto';";
+const APP_T = comp('app.ts', { top: [IMPORT_T], deco: ['  imports: [TarjetaProducto],', ...APP_DECO.slice(1)], clase: 'App' });
+const TARJETA_SEL = (sel: string) => comp('tarjeta-producto.ts', { deco: ['  imports: [],', `  selector: '${sel}',`, "  styleUrl: './tarjeta-producto.css',", "  templateUrl: './tarjeta-producto.html',"], clase: 'TarjetaProducto' });
+const DOS = (tag: string) => f('app.html', H1, `<${tag} />`, `<${tag} />`);
+const WORKS_2 = '<p>tarjeta-producto works!</p><p>tarjeta-producto works!</p>';
+
 export const A04_SELECTOR: LiveCodeConfig = {
   title: 'selector: la etiqueta del componente',
   steps: [
     {
-      caption: 'ng g c tarjeta-producto crea un componente nuevo con sus cuatro archivos.',
-      files: [f(TERMINAL, ...CREATE), TARJETA_TS, TARJETA_HTML],
+      caption: 'ng g c tarjeta-producto crea un componente con sus cuatro archivos.',
+      files: [f(TERMINAL, '$ ng g c tarjeta-producto')],
       active: TERMINAL,
-      preview: H1,
+      output: { cmd: 'ng g c tarjeta-producto', lines: CREATE.slice(1) },
     },
     {
-      caption: 'Su selector es app-tarjeta-producto: «app-» más el nombre que le diste. Esa será su etiqueta en el HTML.',
-      files: [TARJETA_TS, TARJETA_HTML],
+      caption: 'tarjeta-producto.ts, línea 5: su selector es app-tarjeta-producto. Esa es su etiqueta.',
+      files: [TARJETA_SEL('app-tarjeta-producto'), TARJETA_HTML],
       active: 'tarjeta-producto.ts',
       highlight: [4],
-      preview: H1,
+      output: { cmd: 'ng g c tarjeta-producto', lines: CREATE.slice(1) },
     },
     {
-      caption: 'La clase se llama TarjetaProducto: el mismo nombre, sin guiones y con mayúsculas.',
-      files: [TARJETA_TS, TARJETA_HTML],
+      caption: 'app.html, líneas 2 y 3: la etiqueta escrita dos veces (App la tiene en imports, tema 5). Se ven dos tarjetas.',
+      files: [APP_T, DOS('app-tarjeta-producto'), TARJETA_SEL('app-tarjeta-producto'), TARJETA_HTML],
+      active: 'app.html',
+      highlight: [1, 2],
+      preview: H1 + WORKS_2,
+    },
+    {
+      caption: 'tarjeta-producto.ts, línea 5: el selector pasa a app-producto. app.html sigue con la etiqueta vieja y la página no se construye.',
+      files: [APP_T, DOS('app-tarjeta-producto'), TARJETA_SEL('app-producto'), TARJETA_HTML],
       active: 'tarjeta-producto.ts',
-      highlight: [8],
-      preview: H1,
+      highlight: [4],
+      previewError: "NG8001: 'app-tarjeta-producto' is not a known element",
     },
     {
-      caption: 'App también tiene selector, app-root. Por eso index.html trae la etiqueta <app-root>: ahí se dibuja App.',
-      files: [f('index.html', '<body>', '  <app-root></app-root>', '</body>'), APP()],
-      active: 'index.html',
-      highlight: [1],
-      preview: H1,
+      caption: 'app.html, líneas 2 y 3: ahora dicen <app-producto />. Etiqueta y selector coinciden y las tarjetas vuelven.',
+      files: [APP_T, DOS('app-producto'), TARJETA_SEL('app-producto'), TARJETA_HTML],
+      active: 'app.html',
+      highlight: [1, 2],
+      preview: H1 + WORKS_2,
     },
   ],
 };
@@ -228,20 +243,20 @@ export const A04_ENCAPSULACION: LiveCodeConfig = {
   title: 'ViewEncapsulation: el CSS de cada componente se queda en casa',
   steps: [
     {
-      caption: 'app.css pinta de rojo los <p>… pero solo los de App. El <p> de la tarjeta sigue negro.',
+      caption: 'app.css, línea 1: p { color: red; }. Pinta de rojo los <p> de App; el <p> de la tarjeta sigue negro.',
       files: [APP_CON('TarjetaProducto', true), APP_HTML_ENC, f('app.css', 'p { color: red; }'), TARJETA_PRECIO],
       active: 'app.css',
       highlight: [0],
       preview: H1 + '<p class="cv-c-red">Texto de App</p><p>Precio: 2500</p>',
     },
     {
-      caption: 'En F12 → Elements se ve el truco: Angular marca los elementos de App con un atributo propio y la regla solo busca ese atributo.',
+      caption: 'En F12 → Elements se ve el truco: los elementos de App llevan el atributo _ngcontent-ng-c1306108865 y la regla p solo busca ese atributo. El <p> de la tarjeta no lo tiene.',
       files: [f('Elements (F12)',
         '<style>p[_ngcontent-ng-c1306108865]{color:red}</style>',
         '<h1 _ngcontent-ng-c1306108865="">Panadería La Espiga</h1>',
         '<p _ngcontent-ng-c1306108865="">Texto de App</p>',
-        '<app-tarjeta-producto _ngcontent-ng-c1306108865="" _nghost-ng-c471031808="">',
-        '  <p _ngcontent-ng-c471031808="">Precio: 2500</p>',
+        '<app-tarjeta-producto _ngcontent-ng-c1306108865="">',
+        '  <p>Precio: 2500</p>',
         '</app-tarjeta-producto>',
       ), APP_HTML_ENC, f('app.css', 'p { color: red; }')],
       active: 'Elements (F12)',

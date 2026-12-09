@@ -1,20 +1,67 @@
-# Módulo 12: Ensamblar con Spring y Gradle
+# Módulo 12: Llevarlo a Spring Boot
 
-**Objetivo:** crear el proyecto de Spring Boot 4.2, ordenar los paquetes por capa, unir puertos y adaptadores con `@Configuration` y `@Bean` sin anotar el dominio, y partir el proyecto en módulos de Gradle para que el compilador no deje mezclar capas.
+**Objetivo:** crear el proyecto de Spring Boot 4.2 con start.spring.io, mover a él el dominio, los puertos y los adaptadores del capítulo 11 sin cambiarlos, conectarlos con `@Configuration` y `@Bean` sin poner Spring en el dominio, y ver el servicio funcionando con `./gradlew bootRun`.
 
-**Fuente:** ideas de Robert C. Martin («Clean Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: ensamblar la aplicación y cuidar las fronteras con módulos), y documentación oficial de Spring Boot 4.2 y de Gradle. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: el proyecto generado con la API de start.spring.io, el proyecto de tres módulos, el error real de compilación cuando el dominio usa Spring y el error real de arranque cuando falta un bean.
+**Fuente:** ideas de Robert C. Martin («Clean Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: ensamblar la aplicación), y documentación oficial de Spring Boot 4.2. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: el proyecto generado con la API de start.spring.io, `./gradlew build`, `./gradlew test`, `./gradlew bootRun` y el error real de arranque cuando falta un bean. start.spring.io entrega hoy el wrapper de Gradle 9.9.3; los ejemplos se ejecutaron con el 9.2.1 y se usan igual.
 
-Para practicar: genera el proyecto como dice el tema 1 y luego reorganízalo en tres carpetas (`domain`, `application`, `adapters`) como en el tema 4. Ejecuta los comandos de Gradle desde la carpeta raíz del proyecto.
+**Para practicar:** genera el proyecto `reparto` como dice el tema 2, junto a la carpeta `reparto-nucleo` del capítulo 11. En cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa y ejecuta los comandos desde la carpeta `reparto` (en Windows, `gradlew` en vez de `./gradlew`).
 
 ## Aprende construyendo
 
-### Tema 1: Crear el proyecto con Spring Initializr (start.spring.io) · Básico · 15 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
 #### Explicación
 
-**Spring Initializr** es el servicio oficial que arma un proyecto de Spring Boot listo para abrir: en la página start.spring.io eliges Gradle, Java 25, Spring Boot 4.2.0, el paquete y las dependencias, y descargas un `.zip`. La misma página tiene una API que se puede llamar con `curl`, con las mismas opciones.
+En el capítulo 11 conectaste las piezas a mano, en el `main` de la consola. Ahora llevas el mismo código a un proyecto de **Spring Boot**: Spring crea los objetos y los conecta, y `./gradlew bootRun` lo arranca. El dominio, los puertos y el servicio no cambian. Lo nuevo (resaltado) es el proyecto de Spring y la clase `PedidoConfig`, que reemplaza al `main` de la consola.
 
-Para Reparto se piden tres dependencias: **Spring Web** (`web`), **Spring Data JPA** (`data-jpa`) y **H2** (`h2`). El proyecto trae el **Gradle Wrapper** (`gradlew`), un script que descarga la versión de Gradle que el proyecto necesita: no hace falta instalar Gradle.
+```mermaid
+flowchart LR
+    app["RepartoApplication<br/>arranca Spring"] --> config["PedidoConfig<br/>@Configuration"]
+    config -->|"@Bean"| servicio["PedidoService"]
+    config -->|"@Bean"| mem["PedidoRepositoryEnMemoria"]
+    config -->|"@Bean"| cons["NotificadorEnConsola"]
+    servicio --> dominio["dominio<br/>(capítulo 10)"]
+    mem -.-> repo(["PedidoRepository"])
+    cons -.-> notif(["Notificador"])
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class app,config nuevo
+```
+
+#### Ejemplos
+
+```animacion
+cc12-donde-estamos
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El punto de partida funciona**
+
+Antes de mover nada, abre una terminal en `reparto-nucleo` (el proyecto del capítulo 11) y comprueba que el programa y las pruebas funcionan. No cambia ningún archivo.
+
+```salida
+$ ./gradlew -q run
+Pedido a4473a2a-2239-41a8-b975-596b2dd0146b, tarifa $9.000
+¿Quedó guardado? true
+Rechazado: El peso debe estar entre 1 y 50 kg: 51
+
+$ ./gradlew test
+PedidoServiceTest > noSeCreaUnPedidoDeMasDe50Kilos() PASSED
+PedidoServiceTest > crearGuardaElPedidoYDevuelveSuTarifa() PASSED
+BUILD SUCCESSFUL in 10s
+```
+
+Esta es la foto de antes. Al final del capítulo, el mismo dominio, los mismos puertos y el mismo servicio estarán dentro de Spring Boot, sin una sola anotación de Spring en ellos.
+
+### Tema 2: Crear el proyecto con Spring Initializr (start.spring.io) · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** es como comprar un mueble que llega con las piezas cortadas y los tornillos contados. **Spring Initializr** (start.spring.io) es la página oficial que arma un proyecto de Spring Boot listo para abrir: eliges Gradle, Java, la versión y el paquete, y descargas un `.zip`.
+
+**Para qué sirve:** armar a mano un proyecto de Spring Boot exige saber qué plugins y versiones van juntos. Para Reparto, la página entrega el `build.gradle` correcto para Spring Boot 4.2.0, el wrapper de Gradle y la clase que arranca la aplicación.
+
+**Cómo se hace:** eliges las opciones en la página (o las mandas con `curl` a su API), descomprimes el `.zip` y ejecutas `./gradlew bootRun` para ver que arranca.
 
 #### Ejemplos
 
@@ -24,147 +71,515 @@ cc12-initializr
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Las opciones de la página
-paso: Project: Gradle - Groovy. Language: Java. Spring Boot: 4.2.0.
-paso: Group: `co.reparto`. Artifact: `reparto`. Package name: `co.reparto.pedidos`. Java: 25.
-paso: Dependencies: Spring Web, Spring Data JPA y H2 Database. Botón GENERATE: descarga `reparto.zip`.
+**Ejemplo 1 · Generar el proyecto**
+
+En la página start.spring.io elige:
+
+1. Project: **Gradle - Groovy**. Language: **Java**. Spring Boot: **4.2.0**.
+2. Group: `co.reparto`. Artifact: `reparto`. Package name: `co.reparto.pedidos`. Java: **25**.
+3. Dependencies: ninguna por ahora (Spring Web llega en el capítulo 13). Botón **GENERATE**: descarga `reparto.zip`.
+
+La página tiene una API con las mismas opciones; así se ve hecho desde la terminal:
+
+```salida
+$ curl -s https://start.spring.io/starter.zip -d type=gradle-project -d language=java -d bootVersion=4.2.0 -d groupId=co.reparto -d artifactId=reparto -d name=reparto -d packageName=co.reparto.pedidos -d javaVersion=25 -o reparto.zip && ls reparto.zip
+reparto.zip
+
+$ unzip -q reparto.zip -d reparto && cd reparto && find . -type f -not -path "./gradle/*" | sort
+./.gitattributes
+./.gitignore
+./HELP.md
+./build.gradle
+./gradlew
+./gradlew.bat
+./settings.gradle
+./src/main/java/co/reparto/pedidos/RepartoApplication.java
+./src/main/resources/application.properties
+./src/test/java/co/reparto/pedidos/RepartoApplicationTests.java
 ```
 
-```pasos
-titulo: Ejemplo 2 · La primera vez con el wrapper
-paso: Descomprime el `.zip` y abre una terminal en la carpeta `reparto`.
-paso: En Linux o macOS ejecuta `./gradlew bootRun`; en Windows, `gradlew.bat bootRun`.
-paso: La primera vez descarga Gradle 9.9.3 y las librerías, y tarda unos minutos. Las siguientes veces arranca en segundos.
+El `.zip` trae el **Gradle Wrapper** (`gradlew` y `gradlew.bat`), así que no necesitas instalar Gradle, una clase `RepartoApplication` con su `main` y una prueba que solo revisa que Spring arranca.
+
+**Ejemplo 2 · El proyecto vacío arranca**
+
+Sin cambiar nada de lo que se descargó, ejecuta el proyecto. Estos son los archivos que generó start.spring.io (con tabulaciones, tal como vienen):
+
+`build.gradle`
+
+```groovy
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.2.0'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'co.reparto'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
 ```
 
-### Tema 2: Estructura de paquetes: domain, application, adapter · Básico · 15 min
+`src/main/java/co/reparto/pedidos/RepartoApplication.java` <!-- h12-vacio -->
+
+```java
+package co.reparto.pedidos;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class RepartoApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(RepartoApplication.class, args);
+	}
+
+}
+```
+
+```salida
+$ ./gradlew bootRun
+> Task :bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:04:04.832-05:00  INFO 9868 --- [reparto] [           main] co.reparto.pedidos.RepartoApplication    : Started RepartoApplication in 1.739 seconds (process running for 2.732)
+BUILD SUCCESSFUL in 44s
+```
+
+Aparece el logo de Spring, la versión 4.2.0 y `Started RepartoApplication`. Después el programa termina solo: sin Spring Web no hay un servidor que se quede escuchando. Ese servidor llega en el capítulo 13.
+
+### Tema 3: Mover el código sin cambiarlo · Básico · 15 min
 
 #### Explicación
 
-Los paquetes cuentan la arquitectura. Debajo de `co.reparto.pedidos` van cuatro: `domain` (el negocio), `application` (con `port.in`, `port.out` y `service`), `adapter` (con `in.web`, `out.persistence` y `out.notificacion`) y `config` (lo que une las piezas).
+**Qué es:** mudarse de casa con las cajas cerradas: los objetos llegan iguales, solo cambia la casa. Aquí la casa nueva es el proyecto de Spring Boot y las cajas son los paquetes `domain`, `application` y `adapter`. Que lleguen sin cambios demuestra que el centro es **independiente del framework** (framework-independent).
 
-Quien abre el proyecto ve en segundos qué hace la aplicación (los nombres en `port.in`) y con qué tecnologías habla (los nombres en `adapter`). `RepartoApplication` queda en el paquete raíz para que Spring encuentre todo lo que está debajo.
+**Para qué sirve:** si el dominio de Reparto dependiera de Spring, cambiar de versión o de framework obligaría a reescribir las reglas. Como no depende, se copia tal cual y se sigue probando sin Spring.
+
+**Cómo se hace:** copias las carpetas al mismo paquete `co.reparto.pedidos`, ajustas `build.gradle` y compilas. Solo cambia un adaptador: el notificador pasa a escribir en el log de Spring.
 
 #### Ejemplos
 
 ```animacion
-cc12-paquetes
+cc12-mover
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Dónde va una clase nueva
-paso: Un adaptador que lee pedidos desde un archivo CSV: `adapter.in.csv`.
-paso: Un puerto para consultar el clima antes de despachar: `application.port.out`.
-paso: Su implementación con RestClient: `adapter.out.clima`. La regla del negocio que use el clima: `domain`.
+**Ejemplo 1 · Copiar las carpetas y compilar**
+
+Copia de `reparto-nucleo/src/main/java/co/reparto/pedidos/` a la misma ruta de `reparto` las carpetas `domain`, `application` y `adapter/out`, sin cambiarles nada. La consola (`adapter/in/consola`) y su prueba no se copian: en Spring, quien arranca es `RepartoApplication`. Reemplaza `build.gradle` por este (el mismo, con espacios y con `testLogging` para ver cada prueba) y deja `RepartoApplication.java` con la misma sangría de espacios que el resto del código:
+
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'co.reparto'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+    }
+}
 ```
 
-### Tema 3: Configuración con @Configuration y @Bean · Intermedio · 20 min
+`src/main/java/co/reparto/pedidos/RepartoApplication.java` <!-- h12-mover -->
+
+```java
+package co.reparto.pedidos;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class RepartoApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(RepartoApplication.class, args);
+    }
+}
+```
+
+```salida
+$ find src -name "*.java" | sort
+src/main/java/co/reparto/pedidos/RepartoApplication.java
+src/main/java/co/reparto/pedidos/adapter/out/notificacion/NotificadorEnConsola.java
+src/main/java/co/reparto/pedidos/adapter/out/persistence/PedidoRepositoryEnMemoria.java
+src/main/java/co/reparto/pedidos/application/port/in/CrearPedidoCommand.java
+src/main/java/co/reparto/pedidos/application/port/in/CrearPedidoUseCase.java
+src/main/java/co/reparto/pedidos/application/port/in/PedidoCreado.java
+src/main/java/co/reparto/pedidos/application/port/out/Notificador.java
+src/main/java/co/reparto/pedidos/application/port/out/PedidoRepository.java
+src/main/java/co/reparto/pedidos/application/service/PedidoService.java
+src/main/java/co/reparto/pedidos/domain/Dinero.java
+src/main/java/co/reparto/pedidos/domain/Direccion.java
+src/main/java/co/reparto/pedidos/domain/EstadoPedido.java
+src/main/java/co/reparto/pedidos/domain/Pedido.java
+src/main/java/co/reparto/pedidos/domain/PedidoId.java
+src/main/java/co/reparto/pedidos/domain/PedidoNoEncontradoException.java
+src/main/java/co/reparto/pedidos/domain/ReglaDeNegocioException.java
+src/test/java/co/reparto/pedidos/RepartoApplicationTests.java
+
+$ ./gradlew build
+RepartoApplicationTests > contextLoads() PASSED
+BUILD SUCCESSFUL in 30s
+```
+
+Las quince clases compilan dentro de un proyecto de Spring Boot sin tocarlas: ninguna sabía que Spring existía. La única prueba es la que trajo start.spring.io, `contextLoads`.
+
+**Ejemplo 2 · El adaptador de consola pasa al log**
+
+Un adaptador sí puede cambiar al llegar a Spring. `NotificadorEnConsola` deja `System.out` y escribe con el **log** (SLF4J), que Spring Boot ya trae y que muestra hora, nivel y clase. El puerto `Notificador` y el servicio no cambian.
+
+`src/main/java/co/reparto/pedidos/adapter/out/notificacion/NotificadorEnConsola.java` <!-- h12-log -->
+
+```java
+package co.reparto.pedidos.adapter.out.notificacion;
+
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.domain.Pedido;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Adaptador de salida para trabajar en tu computador: escribe el aviso en el log. */
+public class NotificadorEnConsola implements Notificador {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificadorEnConsola.class);
+
+    @Override
+    public void avisar(Pedido pedido, String mensaje) {
+        log.info("Aviso para {}: {}", pedido.cliente(), mensaje);
+    }
+}
+```
+
+```salida
+$ ./gradlew build
+RepartoApplicationTests > contextLoads() PASSED
+BUILD SUCCESSFUL in 21s
+```
+
+`{}` en `log.info` se reemplaza por cada valor, en orden. Cambiar el adaptador no obligó a abrir ningún archivo de `domain` ni de `application`.
+
+### Tema 4: Configuración con @Configuration y @Bean · Intermedio · 20 min
 
 #### Explicación
 
-Un **bean** es un objeto que Spring crea y guarda para pasárselo a quien lo pida. Hay dos formas de declararlo: anotar la clase (`@Component`, `@RestController`) o escribir un método con **`@Bean`** dentro de una clase con **`@Configuration`**, que devuelve el objeto creado con `new`.
+**Qué es:** el electricista que conecta cada aparato a su toma antes de entregar la casa. En Spring, un **bean** es un objeto que Spring crea y guarda. Una clase con **@Configuration** tiene métodos con **@Bean** que crean esos objetos con `new`; Spring les pasa lo que piden. Eso se llama **inyección de dependencias** (dependency injection).
 
-Los adaptadores pueden llevar anotaciones, porque ya dependen de Spring. El dominio y la aplicación no: `PedidoService` se crea en `PedidoConfig` con un `@Bean`. Así el centro sigue siendo Java puro y se puede usar igual en una prueba o en otro framework.
+**Para qué sirve:** alguien tiene que hacer lo que hacía el `main` de la consola: elegir los adaptadores y crear el servicio. Si se anotara `PedidoService` con `@Service`, Spring entraría a la capa de aplicación. Con `PedidoConfig`, el centro de Reparto sigue en Java puro.
+
+**Cómo se hace:** escribes `PedidoConfig` en el paquete `config` con tres métodos `@Bean`, uno por pieza, y una prueba con `@SpringBootTest` comprueba que Spring logra conectarlas.
 
 #### Ejemplos
 
 ```animacion
-cc12-configuracion
+cc12-config
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un bean, varias interfaces
-paso: El método `@Bean` devuelve `PedidoService`, que implementa los cuatro puertos de entrada.
-paso: Cuando `PedidoController` pide un `CrearPedidoUseCase`, Spring busca un bean que lo implemente y encuentra ese.
-paso: Lo mismo para `AsignarConductorUseCase`, `MarcarEntregadoUseCase` y `ConsultarPedidoUseCase`: es el mismo objeto.
+**Ejemplo 1 · PedidoConfig conecta las piezas**
+
+Se agrega `PedidoConfig` en el paquete `config`. En la prueba, el método `contextLoads` pasa a llamarse `laAplicacionArranca`, que dice lo que revisa.
+
+`src/main/java/co/reparto/pedidos/config/PedidoConfig.java` <!-- h12-config -->
+
+```java
+package co.reparto.pedidos.config;
+
+import co.reparto.pedidos.adapter.out.notificacion.NotificadorEnConsola;
+import co.reparto.pedidos.adapter.out.persistence.PedidoRepositoryEnMemoria;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.application.service.PedidoService;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/** Aquí se conectan los puertos con sus adaptadores. El dominio no sabe que Spring existe. */
+@Configuration
+class PedidoConfig {
+
+    @Bean
+    PedidoService pedidoService(PedidoRepository repositorio, Notificador notificador) {
+        return new PedidoService(repositorio, notificador);
+    }
+
+    @Bean
+    PedidoRepository pedidoRepository() {
+        return new PedidoRepositoryEnMemoria();
+    }
+
+    @Bean
+    Notificador notificador() {
+        return new NotificadorEnConsola();
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Elegir el adaptador con una propiedad
-paso: `@Value("${reparto.notificaciones.url:}") String url` lee la propiedad; lo que va después de `:` es el valor si no existe (aquí, vacío).
-paso: Si `url` está vacía, el método devuelve `new NotificadorEnConsola()`.
-paso: Si tiene una dirección, devuelve `new NotificadorRestClient(RestClient.create(url))`. El servicio no se entera del cambio.
+`src/test/java/co/reparto/pedidos/RepartoApplicationTests.java` <!-- h12-config -->
+
+```java
+package co.reparto.pedidos;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class RepartoApplicationTests {
+
+    @Test
+    void laAplicacionArranca() {
+    }
+}
 ```
 
-### Tema 4: Gradle multimódulo · Intermedio · 25 min
+```salida
+$ ./gradlew test
+RepartoApplicationTests > laAplicacionArranca() PASSED
+BUILD SUCCESSFUL in 21s
+```
+
+`@SpringBootTest` arranca Spring con todos los beans. Para crear `pedidoService`, Spring ve que el método pide un `PedidoRepository` y un `Notificador`, busca los beans de esos tipos y se los pasa: es lo mismo que hacía `main` en la consola, pero automático.
+
+**Ejemplo 2 · Spring se quedó afuera del centro**
+
+¿En qué archivos aparece Spring? `grep` busca el texto `org.springframework` en todo `src/main/java`. No cambia ningún archivo.
+
+```salida
+$ grep -rl "org.springframework" src/main/java | sort
+src/main/java/co/reparto/pedidos/RepartoApplication.java
+src/main/java/co/reparto/pedidos/config/PedidoConfig.java
+
+$ grep -rl "org.springframework" src/main/java/co/reparto/pedidos/domain src/main/java/co/reparto/pedidos/application | wc -l
+0
+```
+
+Solo dos archivos nombran Spring: el que arranca la aplicación y el que conecta las piezas. El dominio y la aplicación tienen cero: se pueden probar y reusar sin Spring, como en el capítulo 11.
+
+### Tema 5: Ejecutar con ./gradlew bootRun · Básico · 15 min
 
 #### Explicación
 
-Un **proyecto multimódulo** de Gradle está partido en varios **módulos** (subproyectos): cada uno es una carpeta con su `build.gradle`, sus fuentes y sus dependencias. `settings.gradle` dice cuáles existen con `include`.
+**Qué es:** prender la máquina y ver que se mueve. **`./gradlew bootRun`** compila y arranca la aplicación de Spring Boot. Un **CommandLineRunner** es un bean cuyo método `run` Spring ejecuta justo después de arrancar: sirve como adaptador de entrada de prueba.
 
-Reparto tiene tres: `domain` (sin dependencias), `application` (depende de `domain`) y `adapters` (depende de los dos y de Spring Boot). Una dependencia entre módulos se escribe `implementation project(':domain')`. Lo importante es lo que **no** está: ni `domain` ni `application` tienen Spring en su lista.
+**Para qué sirve:** la prueba del tema 4 dice que Spring conectó las piezas, pero no muestra un pedido. Con un adaptador de entrada de prueba ves en la terminal el caso de uso de Reparto funcionando dentro de Spring, antes de que exista la web.
+
+**Cómo se hace:** agregas `PedidosDeEjemplo` con `@Component`, ejecutas `./gradlew bootRun` y lees la salida. Después lo borras: la web lo reemplaza en el capítulo 13.
 
 #### Ejemplos
 
 ```animacion
-cc12-multimodulo
+cc12-bootrun
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Mover las carpetas del proyecto generado
-paso: Crea las carpetas `domain`, `application` y `adapters` en la raíz.
-paso: Mueve `src/` dentro de `adapters/`, junto con el `build.gradle` generado.
-paso: Crea `domain/src/main/java/co/reparto/pedidos/domain/` y pasa ahí las clases del capítulo 9, con `package co.reparto.pedidos.domain;` arriba.
-paso: Crea `application/src/main/java/co/reparto/pedidos/application/` con `port/in`, `port/out` y `service`, y pasa ahí las clases del capítulo 10.
-paso: Reemplaza `settings.gradle` y los cuatro `build.gradle` (raíz, `domain`, `application`, `adapters`) por los de la animación, y ejecuta `./gradlew projects` para ver los tres módulos.
+**Ejemplo 1 · Un adaptador de entrada que usa el caso de uso**
+
+Para ver el servicio trabajando dentro de Spring, se agrega un adaptador de entrada de prueba: `PedidosDeEjemplo`. Spring lo crea por su `@Component` y, al arrancar, ejecuta su método `run`.
+
+`src/main/java/co/reparto/pedidos/adapter/in/consola/PedidosDeEjemplo.java` <!-- h12-bootrun -->
+
+```java
+package co.reparto.pedidos.adapter.in.consola;
+
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.domain.ReglaDeNegocioException;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+/** Adaptador de entrada de prueba: al arrancar, crea dos pedidos por el puerto de entrada. */
+@Component
+class PedidosDeEjemplo implements CommandLineRunner {
+
+    private final CrearPedidoUseCase crearPedido;
+
+    PedidosDeEjemplo(CrearPedidoUseCase crearPedido) {
+        this.crearPedido = crearPedido;
+    }
+
+    @Override
+    public void run(String... args) {
+        PedidoCreado creado = crearPedido.crear(
+                new CrearPedidoCommand("Ana Gómez", "Calle 80 # 15-20", "Bogotá", 2));
+        System.out.println("Pedido " + creado.id() + ", tarifa " + creado.tarifa());
+
+        try {
+            crearPedido.crear(new CrearPedidoCommand("Luis Peña", "Carrera 7 # 72-10", "Bogotá", 51));
+        } catch (ReglaDeNegocioException error) {
+            System.out.println("Rechazado: " + error.getMessage());
+        }
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Ejecutar una tarea de un solo módulo
-paso: `./gradlew :domain:test` corre solo las pruebas del dominio: segundos, sin Spring.
-paso: `./gradlew test` corre las de los tres módulos.
-paso: `./gradlew bootRun` funciona desde la raíz: Gradle busca la tarea en los módulos y solo `adapters` la tiene.
+```salida
+$ ./gradlew bootRun
+> Task :bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:12:38.948-05:00  INFO 24826 --- [reparto] [           main] co.reparto.pedidos.RepartoApplication    : Started RepartoApplication in 1.724 seconds (process running for 3.674)
+Pedido a3cc9cb6-f9c1-41b5-bb58-2085dd5ff441, tarifa $9.000
+Rechazado: El peso debe estar entre 1 y 50 kg: 51
+BUILD SUCCESSFUL in 9s
 ```
 
-### Tema 5: El compilador impide mezclar capas · Intermedio · 15 min
+`PedidosDeEjemplo` pide un `CrearPedidoUseCase` y Spring le entrega el `PedidoService` del `@Bean`, porque lo implementa. Los adaptadores sí pueden llevar anotaciones de Spring (`@Component`): ya están afuera del hexágono.
+
+**Ejemplo 2 · Quitar el adaptador de prueba**
+
+En el capítulo 13 la web toma el lugar de este adaptador, así que se borra `PedidosDeEjemplo.java` (y su carpeta `adapter/in/consola`). Nada más cambia.
+
+```salida
+$ ./gradlew bootRun
+> Task :bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:12:48.602-05:00  INFO 25247 --- [reparto] [           main] co.reparto.pedidos.RepartoApplication    : Started RepartoApplication in 2.384 seconds (process running for 3.171)
+BUILD SUCCESSFUL in 9s
+
+$ ./gradlew test
+RepartoApplicationTests > laAplicacionArranca() PASSED
+BUILD SUCCESSFUL in 24s
+```
+
+Spring arranca igual y la prueba sigue en verde. Quitar un adaptador de entrada no tocó el dominio, el servicio ni los otros adaptadores: así funciona un hexágono.
+
+### Tema 6: El error más común: falta un bean · Básico · 10 min
 
 #### Explicación
 
-Con módulos separados, la regla de dependencias deja de ser un acuerdo y pasa a ser una ley: si el dominio importa algo de Spring o de la aplicación, **no compila**, porque esas clases no están en su lista de dependencias. El error aparece en tu computador antes de que el cambio llegue a nadie.
+**Qué es:** el electricista se olvidó de conectar la nevera y la casa no pasa la inspección. Si un `@Bean` pide un puerto y ningún bean lo cumple, Spring se niega a arrancar con el mensaje **APPLICATION FAILED TO START**.
 
-Es la protección más fuerte y la más barata: no necesita pruebas extra. Su costo es tener más archivos `build.gradle` que mantener.
+**Para qué sirve reconocerlo:** en Reparto pasa al borrar o renombrar un método de `PedidoConfig`, o al olvidar el adaptador de un puerto nuevo. El mensaje dice qué método, qué parámetro y qué tipo faltan; leerlo ahorra buscar el error en el servicio.
+
+**Cómo se hace:** borras el bean del repositorio, ejecutas `./gradlew bootRun` y lees el error real; después lo devuelves y el proyecto queda listo para el capítulo 13.
 
 #### Ejemplos
 
 ```animacion
-cc12-compilador-vigila
+cc12-error-bean
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el error
-paso: `Pedido.java:4: error: package org.springframework.stereotype does not exist` dice archivo, línea y causa.
-paso: «does not exist» no significa que Spring no esté instalado: significa que este módulo no lo tiene en sus dependencias.
-paso: La solución no es agregar Spring a `domain/build.gradle`: es quitar la anotación del dominio y declarar el bean en `PedidoConfig`.
+**Ejemplo 1 · Falta el bean del repositorio**
+
+En `PedidoConfig` se borra el método `pedidoRepository()` (y su `import`). Compila sin errores.
+
+`src/main/java/co/reparto/pedidos/config/PedidoConfig.java` <!-- h12-sin-bean -->
+
+```java
+package co.reparto.pedidos.config;
+
+import co.reparto.pedidos.adapter.out.notificacion.NotificadorEnConsola;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.application.service.PedidoService;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/** Aquí se conectan los puertos con sus adaptadores. El dominio no sabe que Spring existe. */
+@Configuration
+class PedidoConfig {
+
+    @Bean
+    PedidoService pedidoService(PedidoRepository repositorio, Notificador notificador) {
+        return new PedidoService(repositorio, notificador);
+    }
+
+    @Bean
+    Notificador notificador() {
+        return new NotificadorEnConsola();
+    }
+}
 ```
 
-### Tema 6: El error más común: falta un bean · Básico · 15 min
-
-#### Explicación
-
-Al sacar las anotaciones del dominio y de la aplicación, Spring ya no encuentra esas clases solo. Si se olvida el `@Bean` en la configuración, la aplicación no arranca y muestra `APPLICATION FAILED TO START` con la frase «required a bean of type … that could not be found».
-
-El mensaje dice exactamente qué falta: quién lo pidió (el parámetro y el constructor) y de qué tipo. La solución es declarar ese bean en una clase `@Configuration`.
-
-#### Ejemplos
-
-```animacion
-cc12-bean-faltante
+```salida
+$ ./gradlew bootRun
+***************************
+APPLICATION FAILED TO START
+***************************
+Description:
+Parameter 0 of method pedidoService in co.reparto.pedidos.config.PedidoConfig required a bean of type 'co.reparto.pedidos.application.port.out.PedidoRepository' that could not be found.
+Action:
+Consider defining a bean of type 'co.reparto.pedidos.application.port.out.PedidoRepository' in your configuration.
+BUILD FAILED in 16s
 ```
 
-Más ejemplos, de a un escalón:
+Spring no arranca y el mensaje (en inglés) dice exactamente qué pasa: el parámetro 0 del método `pedidoService` necesita un `PedidoRepository` y no hay ninguno. Es el mismo error del capítulo 11 (un puerto sin adaptador), pero ahora aparece al arrancar, no en medio de una venta.
 
-```pasos
-titulo: Ejemplo 1 · El mismo error en una prueba
-paso: `@WebMvcTest` solo crea el controlador, no la configuración.
-paso: Si a la prueba le falta un `@MockitoBean` de algún puerto, falla con `No qualifying bean of type 'co.reparto.pedidos.application.port.in.ConsultarPedidoUseCase' available`.
-paso: Es el mismo problema con otras palabras: alguien pide un bean que nadie declaró. Lo verás en el capítulo 13.
+**Ejemplo 2 · El arreglo y el proyecto final del capítulo**
+
+`PedidoConfig.java` vuelve a ser el del tema 4, con sus tres `@Bean`. Así queda el proyecto con el que empieza el capítulo 13.
+
+```salida
+$ ./gradlew test
+RepartoApplicationTests > laAplicacionArranca() PASSED
+BUILD SUCCESSFUL in 38s
+
+$ find src -name "*.java" | sort
+src/main/java/co/reparto/pedidos/RepartoApplication.java
+src/main/java/co/reparto/pedidos/adapter/out/notificacion/NotificadorEnConsola.java
+src/main/java/co/reparto/pedidos/adapter/out/persistence/PedidoRepositoryEnMemoria.java
+src/main/java/co/reparto/pedidos/application/port/in/CrearPedidoCommand.java
+src/main/java/co/reparto/pedidos/application/port/in/CrearPedidoUseCase.java
+src/main/java/co/reparto/pedidos/application/port/in/PedidoCreado.java
+src/main/java/co/reparto/pedidos/application/port/out/Notificador.java
+src/main/java/co/reparto/pedidos/application/port/out/PedidoRepository.java
+src/main/java/co/reparto/pedidos/application/service/PedidoService.java
+src/main/java/co/reparto/pedidos/config/PedidoConfig.java
+src/main/java/co/reparto/pedidos/domain/Dinero.java
+src/main/java/co/reparto/pedidos/domain/Direccion.java
+src/main/java/co/reparto/pedidos/domain/EstadoPedido.java
+src/main/java/co/reparto/pedidos/domain/Pedido.java
+src/main/java/co/reparto/pedidos/domain/PedidoId.java
+src/main/java/co/reparto/pedidos/domain/PedidoNoEncontradoException.java
+src/main/java/co/reparto/pedidos/domain/ReglaDeNegocioException.java
+src/test/java/co/reparto/pedidos/RepartoApplicationTests.java
 ```
+
+Un solo módulo de Gradle, con los paquetes `domain`, `application`, `adapter` y `config`. En el capítulo 13 se agrega el primer adaptador web: un `@RestController` que llama a `CrearPedidoUseCase`.

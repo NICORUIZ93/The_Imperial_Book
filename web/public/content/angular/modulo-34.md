@@ -2,9 +2,9 @@
 
 **Objetivo:** construir de principio a fin la tienda de la Panadería La Espiga uniendo todo el curso: componentes, maquetación responsive, signals, servicios, `httpResource` contra un JSON, rutas con carga perezosa y un guard, el formulario de pedido con Signal Forms, un interceptor, pruebas y la construcción para publicarla.
 
-**Fuente:** lo que viste en los capítulos 4 a 33, con la documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: la tienda completa se construyó con `ng build`, se recorrió con Playwright en pantalla de escritorio (1024 px) y de teléfono (375 px), y sus 12 pruebas pasan con `ng test`. Los números y mensajes son los de esas pruebas.
+**Fuente:** lo que viste en los capítulos 4 a 33, con la documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: la tienda se construyó tema por tema desde `ng new tienda`, cada etapa se compiló con `ng build` y se recorrió con Playwright (también a 375 px de ancho), y la tienda terminada pasa sus 12 pruebas con `ng test`. Cada resultado, número y mensaje es el de esas pruebas.
 
-Cada tema agrega una parte a la misma aplicación. En cada ejemplo, el último paso tiene el código completo: escríbelo en tu proyecto y guarda; tu página debe verse igual.
+Cada tema agrega una parte a la misma aplicación. Cada ejemplo trae el código completo de los archivos que cambian; los demás quedan como en el ejemplo anterior. Cópialos en tu proyecto, guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
 
@@ -22,27 +22,156 @@ a34-rutas
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Crear el proyecto y las páginas
-paso: `ng new tienda` y, dentro de la carpeta, `ng g c inicio`, `ng g c productos`, `ng g c detalle`, `ng g c carrito-pagina`, `ng g c pedido` y `ng g c no-encontrada`.
-paso: En `src/index.html`: `<html lang="es">` y `<title>Panadería La Espiga</title>`. El `lang` le dice al lector de pantalla en qué idioma leer.
-paso: En `inicio/inicio.html`: `<h1>Panadería La Espiga</h1>` y `<p>Pan fresco todos los días.</p>`. En `no-encontrada/no-encontrada.html`: `<p>Esta página no existe.</p>`.
+**Ejemplo 1 · El proyecto y sus seis páginas**
+
+`ng new tienda` y, dentro de la carpeta, un componente por página.
+
+```salida
+$ ng g c inicio
+CREATE src/app/inicio/inicio.css (0 bytes)
+CREATE src/app/inicio/inicio.spec.ts (532 bytes)
+CREATE src/app/inicio/inicio.ts (185 bytes)
+CREATE src/app/inicio/inicio.html (21 bytes)
+$ ng g c productos
+CREATE src/app/productos/productos.ts (197 bytes)
+$ ng g c detalle
+CREATE src/app/detalle/detalle.ts (189 bytes)
+$ ng g c carrito-pagina
+CREATE src/app/carrito-pagina/carrito-pagina.ts (216 bytes)
+$ ng g c pedido
+CREATE src/app/pedido/pedido.ts (185 bytes)
+$ ng g c no-encontrada
+CREATE src/app/no-encontrada/no-encontrada.ts (212 bytes)
 ```
 
-```pasos
-titulo: Ejemplo 2 · Las rutas
-paso: En `app.config.ts`: `provideRouter(routes, withComponentInputBinding())`, para leer el `:id` del detalle con `input()`.
-paso: En `app.routes.ts`, las que cargan al abrir: `{ path: '', component: Inicio }` y, al final, `{ path: '**', component: NoEncontrada }`.
-paso: Las demás, al visitarlas: `{ path: 'productos', loadComponent: () => import('./productos/productos').then(m => m.Productos) }`, y lo mismo para `productos/:id` (Detalle), `carrito` (CarritoPagina) y `pedido` (Pedido).
+Cada uno crea sus cuatro archivos (aquí se recortó la lista). Cada página nueva dice, por ahora, «productos works!», «detalle works!», etc.
+
+**Ejemplo 2 · Las rutas y el menú**
+
+El idioma de la página, el texto de Inicio y de la página «no encontrada», las rutas y el menú.
+
+`src/index.html`
+
+```html
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Panadería La Espiga</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
 ```
 
-```pasos
-titulo: Ejemplo 3 · El menú
-paso: En `app.ts`: `imports: [RouterOutlet, RouterLink, RouterLinkActive]`.
-paso: En `app.html`: `<header class="barra"> <span class="marca">La Espiga</span> <nav aria-label="Principal"> … </nav> </header>` y debajo `<main> <router-outlet /> </main>`.
-paso: Dentro del `<nav>`: `<a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>` y `<a routerLink="/productos" routerLinkActive="activo">Productos</a>`.
-paso: `npm start`, toca Productos y luego escribe `/xyz` en la dirección: «Esta página no existe».
+`src/app/inicio/inicio.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<p>Pan fresco todos los días.</p>
 ```
+
+`src/app/no-encontrada/no-encontrada.html`
+
+```html
+<p>Esta página no existe.</p>
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+import { NoEncontrada } from './no-encontrada/no-encontrada';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', loadComponent: () => import('./productos/productos').then(m => m.Productos) },
+  { path: 'productos/:id', loadComponent: () => import('./detalle/detalle').then(m => m.Detalle) },
+  { path: 'carrito', loadComponent: () => import('./carrito-pagina/carrito-pagina').then(m => m.CarritoPagina) },
+  { path: 'pedido', loadComponent: () => import('./pedido/pedido').then(m => m.Pedido) },
+  { path: '**', component: NoEncontrada },
+];
+```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes, withComponentInputBinding()),
+  ]
+};
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<header class="barra">
+  <span class="marca">La Espiga</span>
+  <nav aria-label="Principal">
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+    <a routerLink="/productos" routerLinkActive="activo">Productos</a>
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>
+```
+
+```resultado
+<header class="barra"><span class="marca">La Espiga</span><nav aria-label="Principal"><a href="/" class="activo">Inicio</a><a href="/productos">Productos</a></nav></header>
+<main>
+<h1>Panadería La Espiga</h1>
+<p>Pan fresco todos los días.</p>
+</main>
+```
+
+`lang="es"` le dice al lector de pantalla en qué idioma leer. `withComponentInputBinding()` servirá en el tema 3 para leer el `:id` del detalle con `input()`. `ng build` muestra `productos`, `detalle`, `carrito-pagina` y `pedido` en «Lazy chunk files»: se descargan aparte.
+
+**Ejemplo 3 · Recorrer las rutas**
+
+Los mismos archivos. Toca «Productos» y después escribe `/xyz` en la barra de direcciones.
+
+```resultado
+<header class="barra"><span class="marca">La Espiga</span><nav aria-label="Principal"><a href="/">Inicio</a><a href="/productos" class="activo">Productos</a></nav></header>
+<main>
+<p>productos works!</p>
+</main>
+```
+
+```resultado
+<header class="barra"><span class="marca">La Espiga</span><nav aria-label="Principal"><a href="/">Inicio</a><a href="/productos">Productos</a></nav></header>
+<main>
+<p>Esta página no existe.</p>
+</main>
+```
+
+En `/productos`, el enlace recibe la clase `activo` (la barra lo subraya). En `/xyz` ninguna ruta coincide, así que gana la última, `'**'`.
 
 ### Tema 2: Maquetación responsive con Flexbox y CSS Grid · Avanzado · 25 min
 
@@ -58,19 +187,74 @@ a34-responsive
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Colores y la barra
-paso: En `src/styles.css`: `:root { --espiga: #8a4b08; --crema: #fff7ec; }` y `body { margin: 0; font-family: system-ui, sans-serif; background: var(--crema); color: #2b1a07; }`.
-paso: En `app.css`: `.barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; background: var(--espiga); color: #fff; }`.
-paso: También en `app.css`: `nav { display: flex; gap: 16px; }`, `nav a { color: #fff; }`, `.activo { font-weight: bold; text-decoration: underline; }` y `main { max-width: 960px; margin: 0 auto; padding: 16px; }`.
+**Ejemplo 1 · Colores y la barra**
+
+Los colores de la panadería en variables, y la barra con Flexbox.
+
+`src/styles.css`
+
+```css
+:root {
+  --espiga: #8a4b08;
+  --crema: #fff7ec;
+}
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--crema); color: #2b1a07; }
 ```
 
-```pasos
-titulo: Ejemplo 2 · La cuadrícula del catálogo
-paso: En `productos/productos.css`: `.catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; padding: 0; list-style: none; }`.
-paso: Cada tarjeta: `.tarjeta { padding: 16px; border: 1px solid #e0c9a6; border-radius: 8px; background: #fff; }`.
-paso: En la prueba con Playwright, a 1024 px de ancho quedaron 4 columnas de 228 px; a 375 px, una sola columna de 343 px.
+`src/app/app.css`
+
+```css
+.barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; background: var(--espiga); color: #fff; }
+.marca { font-weight: bold; font-size: 1.25rem; }
+nav { display: flex; gap: 16px; }
+nav a { color: #fff; }
+.activo { font-weight: bold; text-decoration: underline; }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
 ```
+
+```resultado
+<header class="barra"><span class="marca">La Espiga</span><nav aria-label="Principal"><a href="/" class="activo">Inicio</a><a href="/productos">Productos</a></nav></header>
+<main>
+<h1>Panadería La Espiga</h1>
+<p>Pan fresco todos los días.</p>
+</main>
+```
+
+El HTML no cambió: cambió cómo se ve. La barra queda café con letras blancas, la marca a la izquierda y el menú a la derecha; `main` no pasa de 960 px de ancho.
+
+**Ejemplo 2 · La cuadrícula del catálogo**
+
+Tres tarjetas escritas a mano (en el tema 3 llegarán del JSON) y la cuadrícula.
+
+`src/app/productos/productos.html`
+
+```html
+<h1>Productos</h1>
+<ul class="catalogo">
+  <li class="tarjeta"><h2>Pan de bono</h2><p>2500</p></li>
+  <li class="tarjeta"><h2>Almojábana</h2><p>2200</p></li>
+  <li class="tarjeta"><h2>Mantecada</h2><p>3000</p></li>
+</ul>
+```
+
+`src/app/productos/productos.css`
+
+```css
+.catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; padding: 0; list-style: none; }
+.tarjeta { padding: 16px; border: 1px solid #e0c9a6; border-radius: 8px; background: #fff; }
+.tarjeta h2 { margin: 0 0 8px; font-size: 1.1rem; }
+```
+
+```resultado
+<h1>Productos</h1>
+<ul class="catalogo">
+<li class="tarjeta"><h2>Pan de bono</h2><p>2500</p></li>
+<li class="tarjeta"><h2>Almojábana</h2><p>2200</p></li>
+<li class="tarjeta"><h2>Mantecada</h2><p>3000</p></li>
+</ul>
+```
+
+Playwright midió la cuadrícula: a 1024 px de ancho, `grid-template-columns` quedó en `228px 228px 228px 228px` (cuatro columnas, la cuarta vacía); a 375 px, en `343px` (una sola). Ninguna `@media`.
 
 ### Tema 3: httpResource · Avanzado · 25 min
 
@@ -86,34 +270,229 @@ a34-catalogo
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Los datos
-paso: En `src/app/producto.ts`: `export interface Producto { id: number; nombre: string; precio: number; }`.
-paso: En `public/api/productos.json`: `[{ "id": 1, "nombre": "Pan de bono", "precio": 2500 }, { "id": 2, "nombre": "Almojábana", "precio": 2200 }, { "id": 3, "nombre": "Mantecada", "precio": 3000 }]`.
-paso: Uno por producto en `public/api/productos/`: `1.json` con `{ "id": 1, "nombre": "Pan de bono", "precio": 2500 }`, y así el 2 y el 3.
-paso: Van en `api/` para que ninguna carpeta se llame igual que una ruta: en nuestro servidor de prueba, una carpeta `public/productos` hizo que recargar `/productos` mostrara la carpeta en vez de la tienda.
+**Ejemplo 1 · El catálogo desde el JSON**
+
+La forma de un producto, los datos y la lista que los pide.
+
+`src/app/producto.ts`
+
+```ts
+export interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El idioma de los precios
-paso: En `app.config.ts`: `registerLocaleData(localeEsCo);` (con `localeEsCo` desde `@angular/common/locales/es-CO`).
-paso: En `providers`: `{ provide: LOCALE_ID, useValue: 'es-CO' }`.
-paso: En el HTML: `{{ p.precio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}`, con `CurrencyPipe` en `imports`. Se ve `$ 2.500`.
+`public/api/productos.json`
+
+```json
+[
+  { "id": 1, "nombre": "Pan de bono", "precio": 2500 },
+  { "id": 2, "nombre": "Almojábana", "precio": 2200 },
+  { "id": 3, "nombre": "Mantecada", "precio": 3000 }
+]
 ```
 
-```pasos
-titulo: Ejemplo 3 · La lista y el detalle
-paso: En `Productos`: `productos = httpResource<Producto[]>(() => '/api/productos.json');` y `imports: [RouterLink, CurrencyPipe]`.
-paso: En el HTML, dentro del `@else`: `<ul class="catalogo"> @for (p of productos.value(); track p.id) { <li class="tarjeta"> <h2><a [routerLink]="['/productos', p.id]">{{ p.nombre }}</a></h2> <p>{{ p.precio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p> </li> } </ul>`.
-paso: En `Detalle`: `id = input.required<string>();` y `producto = httpResource<Producto>(() => '/api/productos/' + this.id() + '.json');`.
-paso: En su HTML: `@if (producto.error()) { <p>Ese producto no existe.</p> } @else if (producto.hasValue()) { <h1>{{ producto.value().nombre }}</h1> … }`. En `/productos/1` se ve «Pan de bono» y «Precio: $ 2.500».
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes, withComponentInputBinding()),
+    provideHttpClient(withFetch()),
+  ]
+};
 ```
+
+`src/app/productos/productos.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
+import { Producto } from '../producto';
+
+@Component({
+  imports: [RouterLink],
+  selector: 'app-productos',
+  styleUrl: './productos.css',
+  templateUrl: './productos.html',
+})
+export class Productos {
+  productos = httpResource<Producto[]>(() => '/api/productos.json');
+}
+```
+
+`src/app/productos/productos.html`
+
+```html
+<h1>Productos</h1>
+@if (productos.isLoading()) {
+  <p>Cargando…</p>
+} @else if (productos.error()) {
+  <p>No se pudieron cargar los productos.</p>
+  <button (click)="productos.reload()">Reintentar</button>
+} @else {
+  <ul class="catalogo">
+    @for (p of productos.value(); track p.id) {
+      <li class="tarjeta">
+        <h2><a [routerLink]="['/productos', p.id]">{{ p.nombre }}</a></h2>
+        <p>{{ p.precio }}</p>
+      </li>
+    }
+  </ul>
+}
+```
+
+```resultado
+<h1>Productos</h1>
+<ul class="catalogo">
+<li class="tarjeta"><h2><a href="/productos/1">Pan de bono</a></h2><p>2500</p></li>
+<li class="tarjeta"><h2><a href="/productos/2">Almojábana</a></h2><p>2200</p></li>
+<li class="tarjeta"><h2><a href="/productos/3">Mantecada</a></h2><p>3000</p></li>
+</ul>
+```
+
+`httpResource` no necesita `provideHttpClient`, pero lo ponemos ya: el interceptor del tema 7 se registra ahí. Los datos van en `api/` para que ninguna carpeta se llame igual que una ruta como `/productos`.
+
+**Ejemplo 2 · Los precios en pesos**
+
+El idioma `es-CO` para toda la aplicación y `CurrencyPipe` en la lista.
+
+`src/app/app.config.ts`
+
+```ts
+import { registerLocaleData } from '@angular/common';
+import localeEsCo from '@angular/common/locales/es-CO';
+import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { routes } from './app.routes';
+
+registerLocaleData(localeEsCo);
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    { provide: LOCALE_ID, useValue: 'es-CO' },
+    provideRouter(routes, withComponentInputBinding()),
+    provideHttpClient(withFetch()),
+  ]
+};
+```
+
+`src/app/productos/productos.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { httpResource } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
+import { Producto } from '../producto';
+
+@Component({
+  imports: [RouterLink, CurrencyPipe],
+  selector: 'app-productos',
+  styleUrl: './productos.css',
+  templateUrl: './productos.html',
+})
+export class Productos {
+  productos = httpResource<Producto[]>(() => '/api/productos.json');
+}
+```
+
+`src/app/productos/productos.html`
+
+```html
+<h1>Productos</h1>
+@if (productos.isLoading()) {
+  <p>Cargando…</p>
+} @else if (productos.error()) {
+  <p>No se pudieron cargar los productos.</p>
+  <button (click)="productos.reload()">Reintentar</button>
+} @else {
+  <ul class="catalogo">
+    @for (p of productos.value(); track p.id) {
+      <li class="tarjeta">
+        <h2><a [routerLink]="['/productos', p.id]">{{ p.nombre }}</a></h2>
+        <p>{{ p.precio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
+      </li>
+    }
+  </ul>
+}
+```
+
+```resultado
+<h1>Productos</h1>
+<ul class="catalogo">
+<li class="tarjeta"><h2><a href="/productos/1">Pan de bono</a></h2><p>$ 2.500</p></li>
+<li class="tarjeta"><h2><a href="/productos/2">Almojábana</a></h2><p>$ 2.200</p></li>
+<li class="tarjeta"><h2><a href="/productos/3">Mantecada</a></h2><p>$ 3.000</p></li>
+</ul>
+```
+
+`'COP'` es la moneda, `'symbol-narrow'` usa `$` en vez de `COP` y `'1.0-0'` quita los decimales. El punto de miles lo pone `es-CO`.
+
+**Ejemplo 3 · El detalle de un producto**
+
+Un archivo JSON por producto y la página que lee el `:id` de la ruta.
+
+`public/api/productos/1.json`
+
+```json
+{ "id": 1, "nombre": "Pan de bono", "precio": 2500 }
+```
+
+`src/app/detalle/detalle.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { httpResource } from '@angular/common/http';
+import { Producto } from '../producto';
+
+@Component({
+  imports: [CurrencyPipe],
+  selector: 'app-detalle',
+  styleUrl: './detalle.css',
+  templateUrl: './detalle.html',
+})
+export class Detalle {
+  id = input.required<string>();
+  producto = httpResource<Producto>(() => '/api/productos/' + this.id() + '.json');
+}
+```
+
+`src/app/detalle/detalle.html`
+
+```html
+@if (producto.error()) {
+  <p>Ese producto no existe.</p>
+} @else if (producto.hasValue()) {
+  <h1>{{ producto.value().nombre }}</h1>
+  <p>Precio: {{ producto.value().precio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
+}
+```
+
+```resultado
+<h1>Pan de bono</h1>
+<p>Precio: $ 2.500</p>
+```
+
+Eso se ve al tocar «Pan de bono» (`/productos/1`). Crea también `2.json` y `3.json` con la Almojábana y la Mantecada. En `/productos/9` el archivo no existe y la página dice «Ese producto no existe.».
 
 ### Tema 4: Servicios que exponen signals · Avanzado · 25 min
 
 #### Explicación
 
-El carrito lo usan el detalle, el menú, la página del carrito y el pedido: va en un **servicio** (capítulo 15). Guarda la lista en un signal privado y expone una versión de solo lectura; solo sus métodos la cambian. Un `effect` lo guarda en el navegador para que sobreviva a recargar.
+El carrito lo usan el detalle, el menú, la página del carrito y el pedido: va en un **servicio** (capítulo 15). Guarda la lista en un signal privado y expone una versión de solo lectura; solo sus métodos la cambian. Un `effect` lo guarda en `localStorage` para que sobreviva a recargar.
 
 `ng g s carrito` en Angular 22 crea la clase con `@Service()`. En proyectos existentes verás `@Injectable({ providedIn: 'root' })`: hace lo mismo.
 
@@ -125,22 +504,181 @@ a34-carrito
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El servicio
-paso: `ng g s carrito`. En la clase: `private readonly _items = signal<Producto[]>(JSON.parse(localStorage.getItem('carrito') ?? '[]'));` y `readonly items = this._items.asReadonly();`.
-paso: `readonly total = computed(() => this._items().reduce((suma, p) => suma + p.precio, 0));`.
-paso: En el `constructor`: `effect(() => localStorage.setItem('carrito', JSON.stringify(this._items())));`.
-paso: Tres métodos: `agregar(producto: Producto) { this._items.update(lista => [...lista, producto]); }`, `quitar(id: number) { this._items.update(lista => lista.filter(p => p.id !== id)); }` y `vaciar() { this._items.set([]); }`.
+**Ejemplo 1 · El servicio y el contador del menú**
+
+El carrito y un tercer enlace en el menú que muestra cuántos productos tiene.
+
+`src/app/carrito.ts`
+
+```ts
+import { Service, computed, effect, signal } from '@angular/core';
+import { Producto } from './producto';
+
+@Service()
+export class Carrito {
+  private readonly _items = signal<Producto[]>(JSON.parse(localStorage.getItem('carrito') ?? '[]'));
+  readonly items = this._items.asReadonly();
+  readonly total = computed(() => this._items().reduce((suma, p) => suma + p.precio, 0));
+
+  constructor() {
+    effect(() => localStorage.setItem('carrito', JSON.stringify(this._items())));
+  }
+
+  agregar(producto: Producto) {
+    this._items.update(lista => [...lista, producto]);
+  }
+
+  quitar(id: number) {
+    this._items.update(lista => lista.filter(p => p.id !== id));
+  }
+
+  vaciar() {
+    this._items.set([]);
+  }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Usarlo en las páginas
-paso: En `Detalle`: `carrito = inject(Carrito);` y `<button (click)="carrito.agregar(producto.value())">Agregar al carrito</button>`.
-paso: En `App`: `carrito = inject(Carrito);` y en el menú `<a routerLink="/carrito" routerLinkActive="activo">Carrito ({{ carrito.items().length }})</a>`.
-paso: En `CarritoPagina`: `@for (p of carrito.items(); track $index) { <p>{{ p.nombre }} · {{ p.precio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }} <button (click)="carrito.quitar(p.id)">Quitar</button></p> } @empty { <p>El carrito está vacío.</p> }`.
-paso: Debajo, el total con el mismo pipe y `@if (carrito.items().length > 0) { <a routerLink="/pedido">Hacer el pedido</a> }`.
-paso: Agrega dos panes de bono y una mantecada: «Carrito (3)» y «Total: $ 8.000». Quita la mantecada: «Total: $ 5.000». Recarga y sigue igual.
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Carrito } from './carrito';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {
+  carrito = inject(Carrito);
+}
 ```
+
+`src/app/app.html`
+
+```html
+<header class="barra">
+  <span class="marca">La Espiga</span>
+  <nav aria-label="Principal">
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+    <a routerLink="/productos" routerLinkActive="activo">Productos</a>
+    <a routerLink="/carrito" routerLinkActive="activo">Carrito ({{ carrito.items().length }})</a>
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>
+```
+
+```resultado
+<header class="barra"><span class="marca">La Espiga</span><nav aria-label="Principal"><a href="/" class="activo">Inicio</a><a href="/productos">Productos</a><a href="/carrito">Carrito (0)</a></nav></header>
+<main>
+<h1>Panadería La Espiga</h1>
+<p>Pan fresco todos los días.</p>
+</main>
+```
+
+`asReadonly()` deja leer `items` desde afuera, pero no cambiarlo con `set`: para eso están `agregar`, `quitar` y `vaciar`.
+
+**Ejemplo 2 · Agregar desde el detalle**
+
+Un botón en el detalle que llama a `carrito.agregar`.
+
+`src/app/detalle/detalle.ts`
+
+```ts
+import { Component, inject, input } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { httpResource } from '@angular/common/http';
+import { Carrito } from '../carrito';
+import { Producto } from '../producto';
+
+@Component({
+  imports: [CurrencyPipe],
+  selector: 'app-detalle',
+  styleUrl: './detalle.css',
+  templateUrl: './detalle.html',
+})
+export class Detalle {
+  id = input.required<string>();
+  carrito = inject(Carrito);
+  producto = httpResource<Producto>(() => '/api/productos/' + this.id() + '.json');
+}
+```
+
+`src/app/detalle/detalle.html`
+
+```html
+@if (producto.error()) {
+  <p>Ese producto no existe.</p>
+} @else if (producto.hasValue()) {
+  <h1>{{ producto.value().nombre }}</h1>
+  <p>Precio: {{ producto.value().precio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
+  <button (click)="carrito.agregar(producto.value())">Agregar al carrito</button>
+}
+```
+
+```resultado
+<header class="barra"><span class="marca">La Espiga</span><nav aria-label="Principal"><a href="/">Inicio</a><a href="/productos" class="activo">Productos</a><a href="/carrito">Carrito (2)</a></nav></header>
+<main>
+<h1>Pan de bono</h1>
+<p>Precio: $ 2.500</p>
+<button>Agregar al carrito</button>
+</main>
+```
+
+Eso se ve después de tocar el botón dos veces en `/productos/1`. El menú lee `carrito.items().length` y se actualiza solo, aunque está en otro componente.
+
+**Ejemplo 3 · La página del carrito**
+
+La lista con su botón «Quitar», el total y el enlace al pedido.
+
+`src/app/carrito-pagina/carrito-pagina.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { Carrito } from '../carrito';
+
+@Component({
+  imports: [RouterLink, CurrencyPipe],
+  selector: 'app-carrito-pagina',
+  styleUrl: './carrito-pagina.css',
+  templateUrl: './carrito-pagina.html',
+})
+export class CarritoPagina {
+  carrito = inject(Carrito);
+}
+```
+
+`src/app/carrito-pagina/carrito-pagina.html`
+
+```html
+<h1>Carrito</h1>
+@for (p of carrito.items(); track $index) {
+  <p>{{ p.nombre }} · {{ p.precio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }} <button (click)="carrito.quitar(p.id)">Quitar</button></p>
+} @empty {
+  <p>El carrito está vacío.</p>
+}
+<p>Total: {{ carrito.total() | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
+@if (carrito.items().length > 0) {
+  <a routerLink="/pedido">Hacer el pedido</a>
+}
+```
+
+```resultado
+<h1>Carrito</h1>
+<p>Pan de bono · $ 2.500 <button>Quitar</button></p>
+<p>Pan de bono · $ 2.500 <button>Quitar</button></p>
+<p>Mantecada · $ 3.000 <button>Quitar</button></p>
+<p>Total: $ 8.000</p>
+<a href="/pedido">Hacer el pedido</a>
+```
+
+Eso es con dos panes de bono y una mantecada. Al tocar «Quitar» en la mantecada, el total baja a `$ 5.000`; al recargar la página, sigue en `$ 5.000` gracias al `effect`. Con el carrito vacío dice «El carrito está vacío.».
 
 ### Tema 5: Guards funcionales: CanActivateFn · Avanzado · 20 min
 
@@ -156,19 +694,71 @@ a34-guard
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Generar y escribir el guard
-paso: `ng g guard pedido --implements CanActivate` crea `pedido-guard.ts` con `export const pedidoGuard: CanActivateFn = (route, state) => { return true; };`.
-paso: Cambia el cuerpo: `const carrito = inject(Carrito);` y `const router = inject(Router);`.
-paso: Y la respuesta: `return carrito.items().length > 0 ? true : router.parseUrl('/carrito');`.
+**Ejemplo 1 · Generar el guard**
+
+El guard que crea la CLI deja pasar siempre.
+
+```salida
+$ ng g guard pedido --implements CanActivate
+CREATE src/app/pedido-guard.spec.ts (468 bytes)
+CREATE src/app/pedido-guard.ts (130 bytes)
 ```
 
-```pasos
-titulo: Ejemplo 2 · Ponerlo en la ruta
-paso: En `app.routes.ts`: `{ path: 'pedido', canActivate: [pedidoGuard], loadComponent: () => import('./pedido/pedido').then(m => m.Pedido) }`.
-paso: Con el carrito vacío, escribe `/pedido` en la dirección: terminas en `/carrito`, con «El carrito está vacío.».
-paso: Con productos en el carrito, «Hacer el pedido» sí abre `/pedido`.
+`src/app/pedido-guard.ts`
+
+```ts
+import { CanActivateFn } from '@angular/router';
+
+export const pedidoGuard: CanActivateFn = (route, state) => {
+  return true;
+};
 ```
+
+`route` y `state` dicen a qué ruta se quiere entrar; este guard no los necesita.
+
+**Ejemplo 2 · Mandar al carrito si está vacío**
+
+El guard revisa el carrito, y la ruta del pedido lo usa.
+
+`src/app/pedido-guard.ts`
+
+```ts
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { Carrito } from './carrito';
+
+export const pedidoGuard: CanActivateFn = () => {
+  const carrito = inject(Carrito);
+  const router = inject(Router);
+  return carrito.items().length > 0 ? true : router.parseUrl('/carrito');
+};
+```
+
+`src/app/app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+import { Inicio } from './inicio/inicio';
+import { NoEncontrada } from './no-encontrada/no-encontrada';
+import { pedidoGuard } from './pedido-guard';
+
+export const routes: Routes = [
+  { path: '', component: Inicio },
+  { path: 'productos', loadComponent: () => import('./productos/productos').then(m => m.Productos) },
+  { path: 'productos/:id', loadComponent: () => import('./detalle/detalle').then(m => m.Detalle) },
+  { path: 'carrito', loadComponent: () => import('./carrito-pagina/carrito-pagina').then(m => m.CarritoPagina) },
+  { path: 'pedido', canActivate: [pedidoGuard], loadComponent: () => import('./pedido/pedido').then(m => m.Pedido) },
+  { path: '**', component: NoEncontrada },
+];
+```
+
+```resultado
+<h1>Carrito</h1>
+<p>El carrito está vacío.</p>
+<p>Total: $ 0</p>
+```
+
+Eso se ve al escribir `/pedido` en la barra con el carrito vacío: la dirección termina en `/carrito`. Con un producto, «Hacer el pedido» sí abre `/pedido` (por ahora dice «pedido works!»).
 
 ### Tema 6: Signal Forms · Avanzado · 25 min
 
@@ -184,21 +774,117 @@ a34-pedido
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El formulario
-paso: En `Pedido`: `carrito = inject(Carrito);`, `modelo = signal({ nombre: '', correo: '' });` e `imports: [FormField, CurrencyPipe]`.
-paso: Las reglas: `datos = form(this.modelo, (campo) => { required(campo.nombre); required(campo.correo); email(campo.correo); });`.
-paso: En el HTML: `<label>Nombre <input [formField]="datos.nombre" /></label>` y `<label>Correo <input type="email" [formField]="datos.correo" /></label>`.
-paso: El mensaje, solo después de salir del campo: `@if (datos.correo().invalid() && datos.correo().touched()) { <p>Escribe un correo válido</p> }`.
+**Ejemplo 1 · El formulario y sus reglas**
+
+Nombre y correo obligatorios, el correo con forma de correo, y el botón apagado mientras no sirvan.
+
+`src/app/pedido/pedido.ts`
+
+```ts
+import { Component, inject, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { email, form, FormField, required } from '@angular/forms/signals';
+import { Carrito } from '../carrito';
+
+@Component({
+  imports: [FormField, CurrencyPipe],
+  selector: 'app-pedido',
+  styleUrl: './pedido.css',
+  templateUrl: './pedido.html',
+})
+export class Pedido {
+  carrito = inject(Carrito);
+  modelo = signal({ nombre: '', correo: '' });
+  datos = form(this.modelo, (campo) => {
+    required(campo.nombre);
+    required(campo.correo);
+    email(campo.correo);
+  });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Enviar
-paso: `mensaje = signal('');` y `enviar() { this.mensaje.set('Gracias, ' + this.modelo().nombre + '. Tu pedido de ' + this.carrito.total() + ' va en camino.'); this.carrito.vaciar(); this.modelo.set({ nombre: '', correo: '' }); }`.
-paso: El botón: `<button [disabled]="datos().invalid() || carrito.items().length === 0" (click)="enviar()">Enviar pedido</button>`.
-paso: Encierra el formulario en `@if (mensaje()) { <p>{{ mensaje() }}</p> } @else { … }`.
-paso: Con Ana, `ana@correo.co` y 5000 en el carrito: «Gracias, Ana. Tu pedido de 5000 va en camino.», y el menú vuelve a «Carrito (0)».
+`src/app/pedido/pedido.html`
+
+```html
+<h1>Tu pedido</h1>
+<p>Total: {{ carrito.total() | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
+<label>Nombre <input [formField]="datos.nombre" /></label>
+<label>Correo <input type="email" [formField]="datos.correo" /></label>
+@if (datos.correo().invalid() && datos.correo().touched()) { <p>Escribe un correo válido</p> }
+<button [disabled]="datos().invalid()">Enviar pedido</button>
 ```
+
+```resultado
+<h1>Tu pedido</h1>
+<p>Total: $ 5.500</p>
+<label>Nombre <input value="Ana"></label>
+<label>Correo <input value="ana@"></label>
+<p>Escribe un correo válido</p>
+<button disabled>Enviar pedido</button>
+```
+
+Eso es con un pan de bono y una mantecada, «Ana» en el nombre y «ana@» en el correo, después de salir del campo. El mensaje espera a `touched()` para no regañar antes de tiempo.
+
+**Ejemplo 2 · Enviar el pedido**
+
+Un mensaje de gracias, que reemplaza al formulario, y el carrito vacío.
+
+`src/app/pedido/pedido.ts`
+
+```ts
+import { Component, inject, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { email, form, FormField, required } from '@angular/forms/signals';
+import { Carrito } from '../carrito';
+
+@Component({
+  imports: [FormField, CurrencyPipe],
+  selector: 'app-pedido',
+  styleUrl: './pedido.css',
+  templateUrl: './pedido.html',
+})
+export class Pedido {
+  carrito = inject(Carrito);
+  modelo = signal({ nombre: '', correo: '' });
+  datos = form(this.modelo, (campo) => {
+    required(campo.nombre);
+    required(campo.correo);
+    email(campo.correo);
+  });
+  mensaje = signal('');
+
+  enviar() {
+    this.mensaje.set('Gracias, ' + this.modelo().nombre + '. Tu pedido de ' + this.carrito.total() + ' va en camino.');
+    this.carrito.vaciar();
+    this.modelo.set({ nombre: '', correo: '' });
+  }
+}
+```
+
+`src/app/pedido/pedido.html`
+
+```html
+<h1>Tu pedido</h1>
+@if (mensaje()) {
+  <p>{{ mensaje() }}</p>
+} @else {
+  <p>Total: {{ carrito.total() | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
+  <label>Nombre <input [formField]="datos.nombre" /></label>
+  <label>Correo <input type="email" [formField]="datos.correo" /></label>
+  @if (datos.correo().invalid() && datos.correo().touched()) { <p>Escribe un correo válido</p> }
+  <button [disabled]="datos().invalid() || carrito.items().length === 0" (click)="enviar()">Enviar pedido</button>
+}
+```
+
+```resultado
+<header class="barra"><span class="marca">La Espiga</span><nav aria-label="Principal"><a href="/">Inicio</a><a href="/productos">Productos</a><a href="/carrito">Carrito (0)</a></nav></header>
+<main>
+<h1>Tu pedido</h1>
+<p>Gracias, Ana. Tu pedido de 5500 va en camino.</p>
+</main>
+```
+
+Con `ana@correo.co` el botón se enciende; al tocarlo, `vaciar()` deja el menú en «Carrito (0)». El total va sin formato porque se arma con `+` en TypeScript, no con el pipe.
 
 ### Tema 7: Interceptores funcionales: HttpInterceptorFn · Avanzado · 20 min
 
@@ -214,27 +900,86 @@ a34-interceptor
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Generar y escribir el interceptor
-paso: `ng g interceptor registro` crea `registro-interceptor.ts` con `export const registroInterceptor: HttpInterceptorFn = (req, next) => { return next(req); };`.
-paso: Cambia el `return` por `return next(req).pipe(tap({ error: (error) => console.error('Error HTTP', error.status, req.url) }));` (con `tap` desde `rxjs`).
-paso: En `app.config.ts`: `provideHttpClient(withFetch(), withInterceptors([registroInterceptor]))`.
-paso: Abre `/productos/9`: la página dice «Ese producto no existe.» y la consola muestra `Error HTTP 404 /api/productos/9.json`.
+**Ejemplo 1 · Generar el interceptor**
+
+El interceptor que crea la CLI deja pasar cada petición sin tocarla.
+
+```salida
+$ ng g interceptor registro
+CREATE src/app/registro-interceptor.spec.ts (491 bytes)
+CREATE src/app/registro-interceptor.ts (153 bytes)
 ```
 
-```pasos
-titulo: Ejemplo 2 · Su prueba
-paso: En `registro-interceptor.spec.ts`: `providers: [provideHttpClient(withInterceptors([registroInterceptor])), provideHttpClientTesting()]`.
-paso: Espía la consola: `const espia = vi.spyOn(console, 'error').mockImplementation(() => {});`.
-paso: Pide `/api/productos/9.json` con `HttpClient` y respóndela con `HttpTestingController`: `.flush('', { status: 404, statusText: 'Not Found' })`.
-paso: Revisa: `expect(espia).toHaveBeenCalledWith('Error HTTP', 404, '/api/productos/9.json');`. Pasa.
+`src/app/registro-interceptor.ts`
+
+```ts
+import { HttpInterceptorFn } from '@angular/common/http';
+
+export const registroInterceptor: HttpInterceptorFn = (req, next) => {
+  return next(req);
+};
 ```
+
+`next(req)` manda la petición a su destino. Todo lo que el interceptor haga va antes o después de esa línea.
+
+**Ejemplo 2 · Registrar los errores**
+
+`tap` mira el error sin cambiarlo, y el interceptor se registra en `provideHttpClient`.
+
+`src/app/registro-interceptor.ts`
+
+```ts
+import { HttpInterceptorFn } from '@angular/common/http';
+import { tap } from 'rxjs';
+
+export const registroInterceptor: HttpInterceptorFn = (req, next) => {
+  return next(req).pipe(
+    tap({ error: (error) => console.error('Error HTTP', error.status, req.url) }),
+  );
+};
+```
+
+`src/app/app.config.ts`
+
+```ts
+import { registerLocaleData } from '@angular/common';
+import localeEsCo from '@angular/common/locales/es-CO';
+import { LOCALE_ID, ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+
+import { routes } from './app.routes';
+import { registroInterceptor } from './registro-interceptor';
+
+registerLocaleData(localeEsCo);
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    { provide: LOCALE_ID, useValue: 'es-CO' },
+    provideRouter(routes, withComponentInputBinding()),
+    provideHttpClient(withFetch(), withInterceptors([registroInterceptor])),
+  ]
+};
+```
+
+```resultado
+<p>Ese producto no existe.</p>
+```
+
+```salida
+Consola del navegador (F12):
+Failed to load resource: the server responded with a status of 404 (File not found)
+Error HTTP 404 /api/productos/9.json
+```
+
+Eso se ve en `/productos/9`. La primera línea la escribe el navegador; la segunda, nuestro interceptor. La página sigue recibiendo el error y muestra su mensaje.
 
 ### Tema 8: Pruebas y ng build · Avanzado · 25 min
 
 #### Explicación
 
-Antes de publicar: pruebas que revisan lo importante (capítulo 22) y `ng build` (capítulo 25). La tienda terminada tiene 12 pruebas en 10 archivos: el carrito, el guard, el interceptor, el formulario de pedido con Testing Library y las páginas.
+Antes de publicar: pruebas que revisan lo importante (capítulo 22) y `ng build` (capítulo 25). Las pruebas que crea `ng g` solo revisan que el componente se cree; las nuevas revisan el carrito, el guard, el interceptor y el formulario. Al final, la tienda tiene 12 pruebas en 10 archivos.
 
 #### Ejemplos
 
@@ -244,28 +989,158 @@ a34-pruebas-build
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Probar el carrito y el guard
-paso: En `carrito.spec.ts`: `beforeEach(() => localStorage.clear());`, para que cada prueba empiece con el carrito vacío.
-paso: Agrega un pan de bono (2500) y una mantecada (3000) y revisa `expect(carrito.total()).toBe(5500);`. Después `carrito.quitar(3);` y `expect(carrito.total()).toBe(2500);`.
-paso: En `pedido-guard.spec.ts`: con el carrito vacío, `expect(resultado.toString()).toBe('/carrito');`; con un producto, `expect(executeGuard(ruta, estado)).toBe(true);`.
+**Ejemplo 1 · Probar el carrito y el guard**
+
+Dos archivos de prueba, que empiezan cada prueba con `localStorage` limpio.
+
+`src/app/carrito.spec.ts`
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { Carrito } from './carrito';
+
+describe('Carrito', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('suma y quita', () => {
+    const carrito = TestBed.inject(Carrito);
+    carrito.agregar({ id: 1, nombre: 'Pan de bono', precio: 2500 });
+    carrito.agregar({ id: 3, nombre: 'Mantecada', precio: 3000 });
+    expect(carrito.total()).toBe(5500);
+    carrito.quitar(3);
+    expect(carrito.total()).toBe(2500);
+  });
+});
 ```
 
-```pasos
-titulo: Ejemplo 2 · Probar el formulario como una persona
-paso: En `pedido.spec.ts`: `const { fixture } = await render(Pedido);` y agrega un pan de bono con `TestBed.inject(Carrito).agregar(…)`.
-paso: El botón empieza apagado: `expect(boton.disabled).toBe(true);`, con `boton = screen.getByRole('button', { name: 'Enviar pedido' })`.
-paso: Escribe con `fireEvent.input(screen.getByRole('textbox', { name: 'Nombre' }), { target: { value: 'Ana' } });` y lo mismo en «Correo» con `ana@correo.co`.
-paso: Después de `await fixture.whenStable();` el botón se enciende; al hacer clic aparece «Gracias, Ana. Tu pedido de 2500 va en camino.».
+`src/app/pedido-guard.spec.ts`
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, CanActivateFn, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { Carrito } from './carrito';
+import { pedidoGuard } from './pedido-guard';
+
+describe('pedidoGuard', () => {
+  const executeGuard: CanActivateFn = (...guardParameters) =>
+    TestBed.runInInjectionContext(() => pedidoGuard(...guardParameters));
+  const ruta = {} as ActivatedRouteSnapshot;
+  const estado = {} as RouterStateSnapshot;
+
+  beforeEach(() => localStorage.clear());
+
+  it('con el carrito vacío manda al carrito', () => {
+    const resultado = executeGuard(ruta, estado) as UrlTree;
+    expect(resultado.toString()).toBe('/carrito');
+  });
+
+  it('con productos deja pasar', () => {
+    TestBed.inject(Carrito).agregar({ id: 1, nombre: 'Pan de bono', precio: 2500 });
+    expect(executeGuard(ruta, estado)).toBe(true);
+  });
+});
 ```
 
-```pasos
-titulo: Ejemplo 3 · Construir y revisar
-paso: `ng test --watch=false`: `Test Files  10 passed (10)` y `Tests  12 passed (12)`.
-paso: `ng build`: «Initial total» quedó en 290,82 kB (79,11 kB comprimidos).
-paso: En «Lazy chunk files» aparecen `pedido` (54,30 kB, porque trae los formularios), `productos`, `carrito-pagina` y `detalle`: quien solo mira productos no descarga el formulario.
-paso: Sube `dist/tienda/browser` al servidor con el respaldo a `index.html` (capítulo 25) y recarga en `/productos/1`: debe abrir.
+```salida
+$ ng test --watch=false --reporters=verbose
+ ✓ |tienda| src/app/pedido-guard.spec.ts > pedidoGuard > con el carrito vacío manda al carrito 4ms
+ ✓ |tienda| src/app/pedido-guard.spec.ts > pedidoGuard > con productos deja pasar 2ms
+ ✓ |tienda| src/app/carrito.spec.ts > Carrito > suma y quita 2ms
+ Test Files  10 passed (10)
+      Tests  12 passed (12)
 ```
+
+Sin `localStorage.clear()`, lo que dejó una prueba en el carrito pasaría a la siguiente (el `effect` lo guarda). Aquí se muestran solo las tres pruebas nuevas.
+
+**Ejemplo 2 · Probar el formulario y el interceptor**
+
+El formulario como lo usaría una persona (Testing Library) y el interceptor con un error 404 de mentira.
+
+`src/app/pedido/pedido.spec.ts`
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { render, screen, fireEvent } from '@testing-library/angular';
+import { Carrito } from '../carrito';
+import { Pedido } from './pedido';
+
+describe('Pedido', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('envía el pedido cuando los datos están bien', async () => {
+    const { fixture } = await render(Pedido);
+    TestBed.inject(Carrito).agregar({ id: 1, nombre: 'Pan de bono', precio: 2500 });
+    await fixture.whenStable();
+    const boton = screen.getByRole('button', { name: 'Enviar pedido' }) as HTMLButtonElement;
+    expect(boton.disabled).toBe(true);
+
+    fireEvent.input(screen.getByRole('textbox', { name: 'Nombre' }), { target: { value: 'Ana' } });
+    fireEvent.input(screen.getByRole('textbox', { name: 'Correo' }), { target: { value: 'ana@correo.co' } });
+    await fixture.whenStable();
+    expect(boton.disabled).toBe(false);
+
+    fireEvent.click(boton);
+    await fixture.whenStable();
+    expect(screen.getByText('Gracias, Ana. Tu pedido de 2500 va en camino.')).toBeTruthy();
+  });
+});
+```
+
+`src/app/registro-interceptor.spec.ts`
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { registroInterceptor } from './registro-interceptor';
+
+describe('registroInterceptor', () => {
+  it('registra el error en la consola', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(withInterceptors([registroInterceptor])), provideHttpClientTesting()],
+    });
+    const espia = vi.spyOn(console, 'error').mockImplementation(() => {});
+    TestBed.inject(HttpClient).get('/api/productos/9.json').subscribe({ error: () => {} });
+    TestBed.inject(HttpTestingController).expectOne('/api/productos/9.json').flush('', { status: 404, statusText: 'Not Found' });
+    expect(espia).toHaveBeenCalledWith('Error HTTP', 404, '/api/productos/9.json');
+  });
+});
+```
+
+```salida
+$ ng test --watch=false --reporters=verbose
+ ✓ |tienda| src/app/pedido/pedido.spec.ts > Pedido > envía el pedido cuando los datos están bien 164ms
+ ✓ |tienda| src/app/registro-interceptor.spec.ts > registroInterceptor > registra el error en la consola 4ms
+ Test Files  10 passed (10)
+      Tests  12 passed (12)
+```
+
+`mockImplementation(() => {})` evita que el error ensucie la terminal mientras el espía lo cuenta. El 404 no viaja por la red: lo responde `HttpTestingController`.
+
+**Ejemplo 3 · Construir para publicar**
+
+La tienda terminada, lista para subir al servidor.
+
+```salida
+$ ng build
+Initial chunk files | Names          |  Raw size | Estimated transfer size
+main-NVSAEK36.js    | main           | 290.69 kB |                78.94 kB
+styles-UOXLJHUC.css | styles         | 127 bytes |               127 bytes
+
+                    | Initial total  | 290.82 kB |                79.06 kB
+
+Lazy chunk files    | Names          |  Raw size | Estimated transfer size
+chunk-DsYmokzq.js   | pedido         |  54.30 kB |                14.18 kB
+chunk-CEQiLwqy.js   | productos      |   1.66 kB |               854 bytes
+chunk-CC-urroq.js   | carrito-pagina |   1.22 kB |               663 bytes
+chunk-amCkUB-5.js   | detalle        |   1.06 kB |               608 bytes
+
+Application bundle generation complete. [3.273 seconds]
+
+Output location: /tmp/stage/lab-f32/p34/tienda/dist/tienda
+```
+
+`pedido` pesa 54,30 kB porque trae los formularios: quien solo mira productos no lo descarga. Se sube `dist/tienda/browser` con el respaldo a `index.html` (capítulo 25), para que recargar en `/productos/1` abra la tienda.
 
 ### Tema 9: El error más común · Avanzado · 10 min
 
@@ -281,16 +1156,137 @@ a34-ng0201
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el error
-paso: `ng test --watch=false` responde: ``NG0201: No provider found for `ActivatedRoute`. Source: DynamicTestModule.``
-paso: Fallan las 2 pruebas de `app.spec.ts`: `Tests  2 failed | 10 passed (12)`.
-paso: `DynamicTestModule` es el módulo que arma `TestBed` para la prueba: el que no tiene el router.
+**Ejemplo 1 · La prueba de ng new, sin tocar**
+
+La tienda terminada con el `app.spec.ts` que creó `ng new`.
+
+`src/app/app.spec.ts`
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { App } from './app';
+
+describe('App', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+    })
+      .compileComponents();
+  });
+
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    expect(app).toBeTruthy();
+  });
+
+  it('should render title', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, tienda');
+  });
+});
 ```
 
-```pasos
-titulo: Ejemplo 2 · Arreglarlo
-paso: En `app.spec.ts`, dentro de `configureTestingModule`: `providers: [provideRouter([])]` (con su `import` desde `@angular/router`).
-paso: La otra prueba de `ng new` busca el título que ya no existe. Cámbiala por algo que sí está: `expect(fixture.nativeElement.textContent).toContain('Carrito (0)');`.
-paso: `ng test --watch=false`: `Tests  12 passed (12)`.
+```salida
+$ ng test --watch=false
+ ❯ |tienda| src/app/app.spec.ts (2 tests | 2 failed) 57ms
+     × should create the app 49ms
+     × should render title 7ms
+ɵNotFound: NG0201: No provider found for `ActivatedRoute`. Source: DynamicTestModule. Find more at https://v22.angular.dev/errors/NG0201
+ ❯ NodeInjectorFactory.RouterLink_Factory [as factory] ng:/RouterLink/ɵfac.js:5:92
+ Test Files  1 failed | 9 passed (10)
+      Tests  2 failed | 10 passed (12)
 ```
+
+`RouterLink_Factory` dice quién pidió `ActivatedRoute`: el `routerLink` del menú. `DynamicTestModule` es el módulo que arma `TestBed` para la prueba, el que no tiene router.
+
+**Ejemplo 2 · Darle un router a la prueba**
+
+`provideRouter([])` en los `providers` de la prueba: un router sin rutas, suficiente para `routerLink`.
+
+`src/app/app.spec.ts`
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { App } from './app';
+
+describe('App', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter([])],
+    })
+      .compileComponents();
+  });
+
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    expect(app).toBeTruthy();
+  });
+
+  it('should render title', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, tienda');
+  });
+});
+```
+
+```salida
+$ ng test --watch=false
+ ❯ |tienda| src/app/app.spec.ts (2 tests | 1 failed) 84ms
+     × should render title 19ms
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ src/app/app.spec.ts:24:55
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 11 passed (12)
+```
+
+NG0201 desapareció. Queda un fallo distinto: la segunda prueba busca un `<h1>` con «Hello, tienda» en `App`, y el `App` de la tienda no tiene `<h1>` (`undefined`).
+
+**Ejemplo 3 · Revisar algo que sí existe**
+
+La segunda prueba ahora busca el contador del menú.
+
+`src/app/app.spec.ts`
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { App } from './app';
+
+describe('App', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter([])],
+    }).compileComponents();
+  });
+
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    expect(app).toBeTruthy();
+  });
+
+  it('muestra el carrito en el menú', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('Carrito (0)');
+  });
+});
+```
+
+```salida
+$ ng test --watch=false
+ Test Files  10 passed (10)
+      Tests  12 passed (12)
+```
+
+Una prueba debe revisar lo que la página realmente muestra: «Carrito (0)» está en el menú de toda la tienda.

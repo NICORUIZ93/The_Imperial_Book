@@ -1,20 +1,65 @@
-# Módulo 8: El problema: el controlador que lo hace todo
+# Módulo 8: Qué es la arquitectura hexagonal (desde cero)
 
-**Objetivo:** reconocer un controlador de Spring que mezcla validación, reglas del negocio, SQL y HTTP; explicar por qué cuesta cambiarlo y probarlo, y entender la idea de puertos y adaptadores que lo resuelve.
+**Objetivo:** entender, sin escribir Spring todavía, qué problema resuelve la arquitectura hexagonal: el adentro con las reglas y el afuera con la tecnología, los puertos (interfaces) y los adaptadores (clases que conectan una tecnología), y la regla de que todas las dependencias apuntan hacia adentro.
 
-**Fuente:** ideas de Robert C. Martin («Clean Architecture»), Alistair Cockburn («Hexagonal Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»), y documentación oficial de Spring Boot 4.2. Probado el 8 de diciembre de 2026 con Java 25 y Spring Boot 4.2.0 (Gradle 9.2.1): el controlador gordo con H2 y sus respuestas reales con `curl`, el tiempo real de su prueba con `@SpringBootTest`, y los ejemplos de Java puro con `java Archivo.java`.
+**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture»), Robert C. Martin («Clean Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»), y documentación oficial de Spring Boot 4.2. Probado el 8 de diciembre de 2026 con Java 25 y Spring Boot 4.2.0 (Gradle 9.2.1): el controlador que lo hace todo y el servicio final con `./gradlew bootRun` y sus respuestas reales con `curl`, y cada ejemplo de Java puro con `java Archivo.java`, incluido el error real de compilación.
 
-Para practicar: los ejemplos de Java puro van en un archivo suelto (por ejemplo `Tarifas.java`) y se ejecutan con `java Tarifas.java`. El controlador gordo es un proyecto de Spring Boot con Web, JPA y H2; cómo crearlo se explica en el capítulo 12, tema 1.
+**Para practicar:** los ejemplos de Java puro van en una carpeta `hexagonal-idea`: crea el archivo que dice cada ejemplo (`Hexagono.java`, `Entregas.java` o `Main.java` con sus carpetas `adentro` y `afuera`) y ejecútalo con `java` y el nombre del archivo. El controlador de Spring y el servicio final solo se leen: se construyen en los capítulos 12 a 18.
 
 ## Aprende construyendo
 
-### Tema 1: El controlador que lo hace todo · Básico · 15 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
 #### Explicación
 
-Un **controlador** (controller) es la clase de Spring que recibe las peticiones HTTP. Lo normal al empezar es meter todo ahí: leer el JSON, validarlo, aplicar las **reglas del negocio** (qué se permite y cuánto cuesta), escribir el SQL y armar la respuesta. Funciona, y por eso se hace tanto. El problema aparece después, cuando hay que cambiar algo.
+En la Parte 1 aprendiste a escribir funciones, clases y pruebas limpias. La Parte 2 responde otra pregunta: ¿dónde va cada clase en un servicio de verdad, con web, base de datos y avisos? La respuesta es la **arquitectura hexagonal**. Este capítulo explica la idea sin Spring; del 9 al 12 construyes el servicio de Reparto paso a paso, desde un archivo de pocas líneas hasta Spring Boot.
 
-En Reparto, crear un pedido tiene cuatro trabajos distintos: validar los datos, aplicar las reglas (máximo 50 kg; tarifa de $6.000 más $1.500 por kilo), guardar en la base de datos y responder por HTTP. En este controlador los cuatro viven en el mismo método.
+```mermaid
+flowchart LR
+    c8["8 · La idea"] --> c9["9 · Un solo archivo"] --> c10["10 · El dominio"] --> c11["11 · Casos de uso y puertos"] --> c12["12 · Spring Boot"] --> c13["13 a 18 · Web, base de datos, pruebas"]
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class c8 nuevo
+```
+
+#### Ejemplos
+
+```animacion
+cc08-donde-estamos
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Lo que tendrás al final de la Parte 2**
+
+Así responde el servicio de pedidos de Reparto que terminas en el capítulo 18. No tienes que escribir nada todavía: mira qué hace.
+
+1. `./gradlew bootRun` arranca el servicio en el puerto 8080.
+2. Un pedido de 2 kg se crea y responde su id y su tarifa.
+3. Un pedido de 51 kg se rechaza con un mensaje que explica la regla.
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T22:27:23.609-05:00  INFO 11117 --- [reparto] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:27:23.616-05:00  INFO 11117 --- [reparto] [           main] co.reparto.pedidos.RepartoApplication    : Started RepartoApplication in 5.309 seconds (process running for 5.673)
+
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+{"id":"5fba15de-e2ed-403f-a6db-b1b8bffdb576","tarifa":9000}
+
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Luis Peña","calle":"Carrera 7 # 72-10","ciudad":"Bogotá","pesoKg":51}'
+{"detail":"El peso debe estar entre 1 y 50 kg: 51","status":422,"title":"Unprocessable Content"}
+```
+
+Por fuera se parece a cualquier servicio web. La diferencia está por dentro: la regla de los 50 kg y la tarifa viven en una clase de Java puro que no sabe que existe HTTP. Los capítulos 9 a 18 lo construyen pieza por pieza.
+
+### Tema 2: El problema: el controlador que lo hace todo · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** imagina un restaurante donde una sola persona toma el pedido, cocina, cobra y lava los platos. Funciona hasta que algo cambia. Un **controlador que lo hace todo** (fat controller) es la clase de Spring que recibe la petición HTTP y además valida, aplica las reglas del negocio, escribe el SQL y arma la respuesta.
+
+**Para qué sirve reconocerlo:** en Reparto, cambiar la tarifa, la base de datos o el formato del JSON obliga a tocar el mismo método. Y para probar la regla de los 50 kg hay que arrancar Spring, la base de datos y una petición HTTP.
+
+**Cómo se hace:** lees el controlador real, cuentas sus cuatro trabajos y lo llamas con `curl`: un pedido bueno, uno de 51 kg y uno con el peso escrito como texto.
 
 #### Ejemplos
 
@@ -24,167 +69,778 @@ cc08-controlador-gordo
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Contar los trabajos de un método
-paso: Abre el método `crear` del controlador y busca los comentarios `// 1.` a `// 4.`.
-paso: Escribe al lado de cada bloque qué lo haría cambiar: un campo nuevo en el JSON, una tarifa nueva, otra base de datos, otro código HTTP.
-paso: Son cuatro motivos de cambio distintos en un mismo método. Cada cambio obliga a leer y arriesgar los otros tres.
+**Ejemplo 1 · Un controlador con cuatro trabajos**
+
+Este es un proyecto real de Spring Boot (Spring Web, JDBC y H2) con un solo controlador. Solo lo vas a leer: cómo se crea un proyecto así se ve en el capítulo 12. La tabla la crea `schema.sql` al arrancar.
+
+`src/main/java/co/reparto/pedidos/PedidoController.java`
+
+```java
+package co.reparto.pedidos;
+
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class PedidoController {
+
+    private final JdbcClient db;
+
+    public PedidoController(JdbcClient db) {
+        this.db = db;
+    }
+
+    @PostMapping("/pedidos")
+    ResponseEntity<?> crear(@RequestBody Map<String, Object> body) {
+        // 1. Validación
+        String cliente = (String) body.get("cliente");
+        String ciudad = (String) body.get("ciudad");
+        int pesoKg = (Integer) body.get("pesoKg");
+        if (cliente == null || cliente.isBlank()) {
+            return ResponseEntity.badRequest().body("Falta el cliente");
+        }
+        // 2. Reglas del negocio
+        if (pesoKg < 1 || pesoKg > 50) {
+            return ResponseEntity.badRequest().body("El peso debe estar entre 1 y 50 kg");
+        }
+        long tarifa = 6000 + 1500L * pesoKg;
+        // 3. SQL
+        db.sql("INSERT INTO pedidos (cliente, ciudad, peso_kg, tarifa, estado) VALUES (?, ?, ?, ?, 'CREADO')")
+                .params(cliente, ciudad, pesoKg, tarifa)
+                .update();
+        // 4. HTTP
+        return ResponseEntity.status(201).body(Map.of("cliente", cliente, "tarifa", tarifa));
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un dato con otro tipo rompe todo
-paso: Envía el peso como texto: `"pesoKg":"2"` en vez de `"pesoKg":2`.
-paso: La línea `int pesoKg = (Integer) body.get("pesoKg");` lanza `ClassCastException`, porque el `Map` trae un `String`.
-paso: El cliente recibe `"status":500,"error":"Internal Server Error"`, sin decirle qué hizo mal. La validación quedó revuelta con todo lo demás y nadie la vio.
+`src/main/resources/schema.sql`
+
+```sql
+CREATE TABLE pedidos (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  cliente VARCHAR(100),
+  ciudad VARCHAR(100),
+  peso_kg INT,
+  tarifa BIGINT,
+  estado VARCHAR(20)
+);
 ```
 
-### Tema 2: Por qué duele cambiarlo y probarlo · Básico · 15 min
+```salida
+$ curl -i -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","ciudad":"Bogotá","pesoKg":2}'
+HTTP/1.1 201
+{"cliente":"Ana Gómez","tarifa":9000}
+```
+
+Funciona: `201` y la tarifa de 2 kg, $9.000. Pero en el método `crear` hay cuatro trabajos distintos, marcados con los comentarios `// 1.` a `// 4.`: leer y validar el JSON, aplicar las reglas, escribir el SQL y armar la respuesta HTTP.
+
+**Ejemplo 2 · La regla está escondida en el HTTP**
+
+El mismo controlador, sin cambios, con un pedido de 51 kg.
+
+```salida
+$ curl -i -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Luis Peña","ciudad":"Bogotá","pesoKg":51}'
+HTTP/1.1 400
+El peso debe estar entre 1 y 50 kg
+```
+
+La regla «máximo 50 kg» se cumple, pero solo existe dentro de un método que recibe un `Map` de HTTP y devuelve un `ResponseEntity`. Para usarla desde otro lugar (una app, un proceso nocturno, una prueba) hay que pasar por HTTP.
+
+**Ejemplo 3 · Un detalle del JSON rompe todo**
+
+Ahora el peso llega como texto: `"pesoKg":"2"` en vez de `"pesoKg":2`.
+
+```salida
+$ curl -i -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","ciudad":"Bogotá","pesoKg":"2"}'
+HTTP/1.1 500
+{"timestamp":"2026-12-09T03:28:00.657Z","status":500,"error":"Internal Server Error","path":"/pedidos"}
+```
+
+La línea `int pesoKg = (Integer) body.get("pesoKg");` falla con `ClassCastException` y el cliente recibe un `500` que no explica nada. Leer el JSON, validar y decidir están revueltos, así que un error de formato parece un error del servidor.
+
+### Tema 3: La idea del hexágono: adentro y afuera · Básico · 15 min
 
 #### Explicación
 
-Una **prueba unitaria** (unit test) revisa una pieza pequeña de código en milisegundos. Pero si la regla «máximo 50 kg» vive dentro del controlador, no hay forma de llamarla sola: hay que levantar Spring, la base de datos y una petición HTTP de mentira. Esa prueba es lenta y se rompe por motivos que no tienen nada que ver con la regla.
+**Qué es:** en un restaurante, la cocina guarda las recetas; los meseros, los domiciliarios y la caja están afuera y cambian sin que cambien las recetas. La **arquitectura hexagonal** (hexagonal architecture), también llamada **puertos y adaptadores** (ports and adapters), pone adentro las reglas del negocio, el **dominio**, y afuera la tecnología: web, base de datos, correo.
 
-Lo mismo pasa al cambiar: pasar de `JdbcClient` a JPA obliga a tocar el archivo donde está la tarifa. Cada cambio técnico pone en riesgo el negocio.
+**Para qué sirve:** la regla de los 50 kg y la tarifa de Reparto son las mismas si el pedido llega por la web o por WhatsApp, y si se guarda en H2 o en PostgreSQL. Separarlas permite cambiar lo de afuera sin tocarlas y probarlas en milisegundos.
 
-#### Ejemplos
-
-```animacion
-cc08-probar-duele
-```
-
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · Leer cuánto tarda cada prueba
-paso: Ejecuta `./gradlew test` en el proyecto.
-paso: Abre `build/test-results/test/` y busca el archivo XML de la prueba.
-paso: El atributo `time` dice los segundos de cada prueba: `time="2.9"` para revisar un `if`.
-```
-
-```pasos
-titulo: Ejemplo 2 · Qué arranca @SpringBootTest
-paso: Mira la salida completa de la prueba gorda: al final aparecen `HikariPool-1 - Shutdown completed.` y `Closing JPA EntityManagerFactory`.
-paso: Se cierran porque se habían abierto: el pool de conexiones y JPA arrancaron solo para revisar el peso de un pedido.
-paso: Si la base de datos o la configuración fallan, falla también la prueba de la regla, aunque la regla esté bien.
-```
-
-### Tema 3: Acoplamiento y cohesión · Básico · 15 min
-
-#### Explicación
-
-El **acoplamiento** (coupling) mide cuánto depende una clase de otra: si para usar A necesitas que B exista y funcione, están acopladas. La **cohesión** (cohesion) mide qué tan relacionado está lo que hay dentro de una clase: alta cohesión es que todo hable de lo mismo.
-
-El código fácil de cambiar tiene **bajo acoplamiento y alta cohesión**. El controlador gordo es lo contrario: depende del JSON, de la base de datos y de HTTP, y mezcla cuatro temas en un método.
-
-#### Ejemplos
-
-```animacion
-cc08-acoplamiento
-```
-
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · La pregunta del acoplamiento
-paso: Toma una clase y pregunta: ¿qué tiene que existir para que yo pueda llamar a este método?
-paso: Para `CalculadoraTarifa` con `new BaseDeDatosMySql()` adentro, la respuesta es «un MySQL encendido».
-paso: Para la versión que recibe `precioPorKilo` en el constructor, la respuesta es «un número». Ese es el acoplamiento bajo.
-```
-
-```pasos
-titulo: Ejemplo 2 · La pregunta de la cohesión
-paso: Lista los métodos de la clase: `calcular` y `conRecargoNocturno`.
-paso: Pregunta si todos hablan del mismo tema. Los dos hablan de tarifas: cohesión alta.
-paso: Si alguien agrega `enviarSms`, la respuesta cambia: ese método va en otra clase.
-```
-
-### Tema 4: Arquitectura en capas (layered architecture) · Intermedio · 20 min
-
-#### Explicación
-
-La **arquitectura en capas** reparte el código en web, negocio y datos, y cada capa solo llama a la de abajo. Es el arreglo más común en Spring (`@Controller`, `@Service`, `@Repository`) y ya mejora mucho al controlador gordo.
-
-Su límite está en la dirección de la flecha: el negocio depende de la capa de datos. Si la capa de datos cambia, el negocio se rompe, y para probar el negocio necesitas la capa de datos. Lo más importante (las reglas) depende de lo más cambiante (la base de datos).
-
-```mermaid
-flowchart TD
-  W["Capa web<br/>PedidoController"] --> N["Capa de negocio<br/>PedidoService"]
-  N --> D["Capa de datos<br/>PedidoRepositoryJdbc"]
-  D --> BD[("Base de datos")]
-```
-
-#### Ejemplos
-
-```animacion
-cc08-capas
-```
-
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · Seguir la flecha
-paso: En `PedidoService`, busca el tipo del campo: `private final PedidoRepositoryJdbc repositorio;`.
-paso: Es una clase concreta de la capa de datos, con JDBC en el nombre.
-paso: El negocio conoce cómo se guardan los pedidos. En el capítulo 10 esa flecha se invierte con una interfaz.
-```
-
-```pasos
-titulo: Ejemplo 2 · La pista de JPA
-paso: En muchos proyectos en capas, la clase `Pedido` del negocio lleva `@Entity` y `@Table`.
-paso: Eso significa que la forma de la tabla decide la forma del negocio.
-paso: El capítulo 11 separa las dos: `Pedido` (dominio) y `PedidoJpaEntity` (tabla).
-```
-
-### Tema 5: Puertos y adaptadores (Alistair Cockburn) · Intermedio · 20 min
-
-#### Explicación
-
-Alistair Cockburn propuso en 2005 la **arquitectura hexagonal**, también llamada **puertos y adaptadores** (ports and adapters). En el centro está la aplicación con sus reglas. Un **puerto** (port) es una interfaz que el centro define para hablar con el mundo. Un **adaptador** (adapter) es la clase que conecta ese puerto con una tecnología concreta: HTTP, una base de datos, un servicio de SMS.
-
-Hay dos tipos. Los **puertos de entrada** dicen qué se le puede pedir a la aplicación (crear un pedido); los usa, por ejemplo, el controlador web. Los **puertos de salida** dicen qué necesita la aplicación de afuera (guardar, avisar); los cumplen los adaptadores de base de datos o de mensajes. El hexágono es solo un dibujo: no importa que tenga seis lados.
+**Cómo se hace:** sacas las reglas a una clase que no importa nada de Spring ni de SQL, y lo de afuera la llama. El hexágono es solo un dibujo: no importa que tenga seis lados.
 
 ```mermaid
 flowchart LR
-  subgraph Afuera_entrada["Adaptadores de entrada"]
-    WEB["Controlador REST"]
-    PRU["Prueba JUnit"]
-  end
-  subgraph Hexagono["Aplicación (el hexágono)"]
-    PE(["Puerto de entrada<br/>CrearPedidoUseCase"])
-    NU["Dominio y casos de uso"]
-    PS(["Puerto de salida<br/>PedidoRepository, Notificador"])
-    PE --> NU --> PS
-  end
-  subgraph Afuera_salida["Adaptadores de salida"]
-    JPA["JPA + base de datos"]
-    SMS["Servicio de mensajes"]
-    MEM["Repositorio en memoria"]
-  end
-  WEB --> PE
-  PRU --> PE
-  JPA -.->|implementa| PS
-  SMS -.->|implementa| PS
-  MEM -.->|implementa| PS
+    subgraph afuera1["Afuera: quien usa la aplicación"]
+        web["Web (HTTP)"]
+        cons["Consola"]
+        prueba["Pruebas"]
+    end
+    subgraph hexagono["Adentro: el hexágono"]
+        reglas["Reglas de Reparto<br/>peso máximo, tarifa"]
+    end
+    subgraph afuera2["Afuera: lo que la aplicación usa"]
+        bd[("Base de datos")]
+        correo["Correo / SMS"]
+    end
+    web --> reglas
+    cons --> reglas
+    prueba --> reglas
+    reglas --> bd
+    reglas --> correo
 ```
 
 #### Ejemplos
 
 ```animacion
-cc08-puertos-adaptadores
+cc08-hexagono
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Nombrar las piezas
-paso: En `Entregas.java`, la interfaz `Notificador` es el puerto: dice «necesito avisar» sin decir cómo.
-paso: `ServicioEntregas` es el núcleo: solo conoce la interfaz.
-paso: `NotificadorConsola`, `NotificadorSms` y `NotificadorFalso` son adaptadores: cada uno cumple el puerto con una tecnología distinta.
+**Ejemplo 1 · Las reglas, solas**
+
+Las dos reglas del controlador salen a una clase `Reglas` que no sabe nada de HTTP ni de SQL. La consola es lo de afuera: solo muestra.
+
+`Hexagono.java`
+
+```java
+public class Hexagono {
+
+    // Afuera: la consola. Muestra resultados y no decide nada.
+    public static void main(String[] args) {
+        System.out.println("2 kg cuestan $" + Reglas.tarifa(2));
+        System.out.println("¿Se aceptan 51 kg? " + Reglas.pesoPermitido(51));
+    }
+}
+
+// Adentro: las reglas de Reparto. Sin pantallas, sin internet, sin base de datos.
+class Reglas {
+
+    static boolean pesoPermitido(int pesoKg) {
+        return pesoKg >= 1 && pesoKg <= 50;
+    }
+
+    static long tarifa(int pesoKg) {
+        return 6_000 + 1_500L * pesoKg;
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Quién elige el adaptador
-paso: Mira `main`: ahí se escribe `new ServicioEntregas(new NotificadorSms("300 123 4567"))`.
-paso: El núcleo nunca hace `new` de un adaptador: lo recibe.
-paso: En Spring, ese `main` lo hace una clase `@Configuration` (capítulo 12). En las pruebas lo haces tú con el adaptador falso (capítulo 13).
+```salida
+$ java Hexagono.java
+2 kg cuestan $9000
+¿Se aceptan 51 kg? false
 ```
+
+`Reglas` es el **adentro**: se puede usar y probar sin arrancar nada. `main` es el **afuera**: hoy es la consola, mañana puede ser un controlador web que llama a los mismos dos métodos.
+
+**Ejemplo 2 · Dos de afuera, unas mismas reglas**
+
+Dos piezas de afuera distintas usan las mismas reglas: una pantalla de consola y una prueba rápida.
+
+`Hexagono.java`
+
+```java
+public class Hexagono {
+
+    public static void main(String[] args) {
+        PantallaDeConsola.mostrar(2);
+        PruebaRapida.revisar();
+    }
+}
+
+// Afuera 1: una pantalla de consola.
+class PantallaDeConsola {
+
+    static void mostrar(int pesoKg) {
+        System.out.println(pesoKg + " kg cuestan $" + Reglas.tarifa(pesoKg));
+    }
+}
+
+// Afuera 2: una prueba rápida, sin pantalla de por medio.
+class PruebaRapida {
+
+    static void revisar() {
+        boolean bien = Reglas.tarifa(2) == 9_000 && !Reglas.pesoPermitido(51);
+        System.out.println(bien ? "Prueba de las reglas: OK" : "Prueba de las reglas: FALLÓ");
+    }
+}
+
+// Adentro: las reglas de Reparto. Sin pantallas, sin internet, sin base de datos.
+class Reglas {
+
+    static boolean pesoPermitido(int pesoKg) {
+        return pesoKg >= 1 && pesoKg <= 50;
+    }
+
+    static long tarifa(int pesoKg) {
+        return 6_000 + 1_500L * pesoKg;
+    }
+}
+```
+
+```salida
+$ java Hexagono.java
+2 kg cuestan $9000
+Prueba de las reglas: OK
+```
+
+`Reglas` no cambió ni una línea. Mientras el adentro no dependa de quién lo llama, puedes sumar piezas de afuera (web, consola, pruebas) sin tocarlo. Esa es la idea entera del hexágono.
+
+### Tema 4: Puertos: los enchufes · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** el enchufe de la pared dice qué forma debe tener lo que se conecta, sin importarle si es una nevera o un cargador. Un **puerto** (port) es una interfaz de Java que el centro define para hablar con el mundo. Hay dos: el **puerto de entrada** dice qué ofrece el centro y el **puerto de salida** dice qué necesita de afuera.
+
+**Para qué sirve:** cuando un pedido de Reparto se entrega, hay que avisarle al cliente. Con el puerto de salida `Notificador`, el centro dice «avisa» sin elegir correo, SMS o WhatsApp. Con el puerto de entrada `EntregarPedido`, quien lo usa no ve cómo funciona por dentro.
+
+**Cómo se hace:** escribes la interfaz `Notificador` y el servicio la recibe en su constructor; después escribes la interfaz `EntregarPedido` y el servicio la implementa.
+
+#### Ejemplos
+
+```animacion
+cc08-puertos
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Un puerto de salida: Notificador**
+
+Cuando se entrega un pedido, Reparto le avisa al cliente. El centro define el puerto `Notificador` y lo recibe en su constructor. Para poder ejecutarlo hace falta algo que lo cumpla: un adaptador mínimo que escribe en la consola.
+
+`Entregas.java`
+
+```java
+public class Entregas {
+
+    public static void main(String[] args) {
+        ServicioEntregas servicio = new ServicioEntregas(new NotificadorConsola());
+        servicio.entregar("Ana Gómez");
+    }
+}
+
+// Adentro: el puerto de salida. Dice QUÉ necesita el centro, no CÓMO se hace.
+interface Notificador {
+    void avisar(String cliente, String mensaje);
+}
+
+// Adentro: el centro solo conoce el puerto.
+class ServicioEntregas {
+
+    private final Notificador notificador;
+
+    ServicioEntregas(Notificador notificador) {
+        this.notificador = notificador;
+    }
+
+    void entregar(String cliente) {
+        notificador.avisar(cliente, "Tu pedido fue entregado");
+    }
+}
+
+// Afuera: un adaptador que cumple el puerto escribiendo en la consola.
+class NotificadorConsola implements Notificador {
+    public void avisar(String cliente, String mensaje) {
+        System.out.println("[consola] " + cliente + ": " + mensaje);
+    }
+}
+```
+
+```salida
+$ java Entregas.java
+[consola] Ana Gómez: Tu pedido fue entregado
+```
+
+`ServicioEntregas` dice «avísale al cliente» sin saber cómo. Quien decide el cómo es `main`, con `new NotificadorConsola()`. El puerto es la interfaz; el adaptador es la clase que la cumple.
+
+**Ejemplo 2 · Un puerto de entrada: EntregarPedido**
+
+El centro también dice qué ofrece: el puerto de entrada `EntregarPedido`. `ServicioEntregas` lo cumple, y la consola solo conoce ese puerto.
+
+`Entregas.java`
+
+```java
+public class Entregas {
+
+    public static void main(String[] args) {
+        // La consola es un adaptador de entrada: solo conoce el puerto EntregarPedido.
+        EntregarPedido entregarPedido = new ServicioEntregas(new NotificadorConsola());
+        entregarPedido.entregar("Ana Gómez");
+        entregarPedido.entregar("Luis Peña");
+    }
+}
+
+// Adentro: el puerto de entrada. Dice QUÉ ofrece el centro a quien lo use.
+interface EntregarPedido {
+    void entregar(String cliente);
+}
+
+// Adentro: el puerto de salida. Dice QUÉ necesita el centro, no CÓMO se hace.
+interface Notificador {
+    void avisar(String cliente, String mensaje);
+}
+
+// Adentro: el centro cumple el puerto de entrada y usa el de salida.
+class ServicioEntregas implements EntregarPedido {
+
+    private final Notificador notificador;
+
+    ServicioEntregas(Notificador notificador) {
+        this.notificador = notificador;
+    }
+
+    public void entregar(String cliente) {
+        notificador.avisar(cliente, "Tu pedido fue entregado");
+    }
+}
+
+// Afuera: un adaptador que cumple el puerto escribiendo en la consola.
+class NotificadorConsola implements Notificador {
+    public void avisar(String cliente, String mensaje) {
+        System.out.println("[consola] " + cliente + ": " + mensaje);
+    }
+}
+```
+
+```salida
+$ java Entregas.java
+[consola] Ana Gómez: Tu pedido fue entregado
+[consola] Luis Peña: Tu pedido fue entregado
+```
+
+Ahora hay un puerto a cada lado del centro: por `EntregarPedido` entran los pedidos (lo usa la consola) y por `Notificador` salen los avisos (lo cumple el adaptador). Los dos los define el centro.
+
+### Tema 5: Adaptadores: los adaptadores de viaje · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** en otro país tu cargador no entra en la pared, así que pones un adaptador de viaje en medio. Un **adaptador** (adapter) es la clase que conecta un puerto con una tecnología concreta. Los **adaptadores de entrada** (un controlador web, la consola) llaman a un puerto de entrada; los **adaptadores de salida** (base de datos, SMS) cumplen un puerto de salida.
+
+**Para qué sirve:** Reparto puede pasar de avisar por consola a avisar por SMS cambiando una línea, y probar el servicio con un adaptador falso, sin tocar `ServicioEntregas`.
+
+**Cómo se hace:** escribes otra clase que hace `implements Notificador`, cambias en `main` la línea que elige el adaptador y ejecutas.
+
+#### Ejemplos
+
+```animacion
+cc08-adaptadores
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Cambiar la consola por SMS**
+
+Se agrega un segundo adaptador para el mismo puerto: `NotificadorSms` (aquí el SMS se simula en la pantalla). En `main` cambia solo la línea que elige el adaptador.
+
+`Entregas.java`
+
+```java
+public class Entregas {
+
+    public static void main(String[] args) {
+        EntregarPedido entregarPedido = new ServicioEntregas(new NotificadorSms("300 123 4567"));
+        entregarPedido.entregar("Ana Gómez");
+    }
+}
+
+// Adentro: el puerto de entrada. Dice QUÉ ofrece el centro a quien lo use.
+interface EntregarPedido {
+    void entregar(String cliente);
+}
+
+// Adentro: el puerto de salida. Dice QUÉ necesita el centro, no CÓMO se hace.
+interface Notificador {
+    void avisar(String cliente, String mensaje);
+}
+
+// Adentro: el centro cumple el puerto de entrada y usa el de salida.
+class ServicioEntregas implements EntregarPedido {
+
+    private final Notificador notificador;
+
+    ServicioEntregas(Notificador notificador) {
+        this.notificador = notificador;
+    }
+
+    public void entregar(String cliente) {
+        notificador.avisar(cliente, "Tu pedido fue entregado");
+    }
+}
+
+// Afuera: un adaptador que cumple el puerto escribiendo en la consola.
+class NotificadorConsola implements Notificador {
+    public void avisar(String cliente, String mensaje) {
+        System.out.println("[consola] " + cliente + ": " + mensaje);
+    }
+}
+
+// Afuera: otro adaptador para el mismo puerto (el SMS se simula en pantalla).
+class NotificadorSms implements Notificador {
+
+    private final String celular;
+
+    NotificadorSms(String celular) {
+        this.celular = celular;
+    }
+
+    public void avisar(String cliente, String mensaje) {
+        System.out.println("[SMS a " + celular + "] " + mensaje + ", " + cliente);
+    }
+}
+```
+
+```salida
+$ java Entregas.java
+[SMS a 300 123 4567] Tu pedido fue entregado, Ana Gómez
+```
+
+`ServicioEntregas`, `Notificador` y `EntregarPedido` quedaron iguales. Un adaptador es como el adaptador de enchufe de un viaje: cambias la pieza que toca la pared y el aparato sigue igual.
+
+**Ejemplo 2 · Un adaptador falso para probar**
+
+Un tercer adaptador, `NotificadorFalso`, no envía nada: anota los avisos en una lista para revisarlos.
+
+`Entregas.java`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Entregas {
+
+    public static void main(String[] args) {
+        NotificadorFalso falso = new NotificadorFalso();
+        EntregarPedido entregarPedido = new ServicioEntregas(falso);
+
+        entregarPedido.entregar("Ana Gómez");
+
+        System.out.println("Avisos anotados: " + falso.avisos);
+        System.out.println(falso.avisos.size() == 1 ? "Prueba: OK" : "Prueba: FALLÓ");
+    }
+}
+
+// Adentro: el puerto de entrada. Dice QUÉ ofrece el centro a quien lo use.
+interface EntregarPedido {
+    void entregar(String cliente);
+}
+
+// Adentro: el puerto de salida. Dice QUÉ necesita el centro, no CÓMO se hace.
+interface Notificador {
+    void avisar(String cliente, String mensaje);
+}
+
+// Adentro: el centro cumple el puerto de entrada y usa el de salida.
+class ServicioEntregas implements EntregarPedido {
+
+    private final Notificador notificador;
+
+    ServicioEntregas(Notificador notificador) {
+        this.notificador = notificador;
+    }
+
+    public void entregar(String cliente) {
+        notificador.avisar(cliente, "Tu pedido fue entregado");
+    }
+}
+
+// Afuera: un adaptador que cumple el puerto escribiendo en la consola.
+class NotificadorConsola implements Notificador {
+    public void avisar(String cliente, String mensaje) {
+        System.out.println("[consola] " + cliente + ": " + mensaje);
+    }
+}
+
+// Afuera: otro adaptador para el mismo puerto (el SMS se simula en pantalla).
+class NotificadorSms implements Notificador {
+
+    private final String celular;
+
+    NotificadorSms(String celular) {
+        this.celular = celular;
+    }
+
+    public void avisar(String cliente, String mensaje) {
+        System.out.println("[SMS a " + celular + "] " + mensaje + ", " + cliente);
+    }
+}
+
+// Afuera: un adaptador para pruebas. No envía nada: anota los avisos en una lista.
+class NotificadorFalso implements Notificador {
+
+    final List<String> avisos = new ArrayList<>();
+
+    public void avisar(String cliente, String mensaje) {
+        avisos.add(cliente + ": " + mensaje);
+    }
+}
+```
+
+```salida
+$ java Entregas.java
+Avisos anotados: [Ana Gómez: Tu pedido fue entregado]
+Prueba: OK
+```
+
+Con el adaptador falso se revisa el centro sin SMS, sin red y en milisegundos. Es la base de las pruebas de los capítulos 11 y 17.
+
+### Tema 6: La regla de dependencias (Dependency Rule) · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** el enchufe de la pared no sabe qué aparatos existen; cada aparato sí sabe la forma del enchufe. La **regla de dependencias** (Dependency Rule) dice que en el código pasa lo mismo: los `import`, los `new` y los tipos apuntan siempre hacia adentro. El centro no nombra nada de afuera.
+
+**Para qué sirve:** en Reparto, si el centro importa la clase del proveedor de SMS, un cambio del proveedor rompe la clase de las reglas. Con las flechas hacia adentro, ese cambio solo toca el adaptador.
+
+**Cómo se hace:** pones el centro en el paquete `adentro` y la tecnología en `afuera`, revisas los `import` con `grep`, provocas el error real y lo arreglas con un puerto que define el centro.
+
+#### Ejemplos
+
+```animacion
+cc08-dependencias
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El centro importa al de afuera**
+
+Tres archivos en una carpeta: `Main.java`, `adentro/ServicioEntregas.java` y `afuera/NotificadorSms.java`. El centro importa la clase del proveedor de SMS y crea su propio objeto.
+
+`Main.java`
+
+```java
+import adentro.ServicioEntregas;
+
+public class Main {
+
+    public static void main(String[] args) {
+        new ServicioEntregas().entregar("Ana Gómez");
+    }
+}
+```
+
+`adentro/ServicioEntregas.java`
+
+```java
+package adentro;
+
+import afuera.NotificadorSms;
+
+public class ServicioEntregas {
+
+    private final NotificadorSms sms = new NotificadorSms("300 123 4567");
+
+    public void entregar(String cliente) {
+        sms.enviar("Tu pedido fue entregado, " + cliente);
+    }
+}
+```
+
+`afuera/NotificadorSms.java`
+
+```java
+package afuera;
+
+public class NotificadorSms {
+
+    private final String celular;
+
+    public NotificadorSms(String celular) {
+        this.celular = celular;
+    }
+
+    public void enviar(String texto) {
+        System.out.println("[SMS a " + celular + "] " + texto);
+    }
+}
+```
+
+```salida
+$ java Main.java
+[SMS a 300 123 4567] Tu pedido fue entregado, Ana Gómez
+
+$ grep -rn "^import" adentro afuera | sort
+adentro/ServicioEntregas.java:3:import afuera.NotificadorSms;
+```
+
+Funciona, pero `grep` muestra la flecha al revés: `adentro` importa `afuera`. El centro depende de un detalle técnico que no controla.
+
+**Ejemplo 2 · Cambia el proveedor y se rompe el centro**
+
+El proveedor de SMS renombra su método `enviar` por `mandar`. Solo cambia `afuera/NotificadorSms.java`.
+
+En `afuera/NotificadorSms.java` la línea `public void enviar(String texto) {` pasa a ser `public void mandar(String texto) {`. Los otros dos archivos quedan igual que en el ejemplo 1.
+
+```salida
+$ java Main.java
+adentro/ServicioEntregas.java:10: error: cannot find symbol
+        sms.enviar("Tu pedido fue entregado, " + cliente);
+           ^
+  symbol:   method enviar(String)
+  location: variable sms of type NotificadorSms
+1 error
+error: compilation failed
+```
+
+El error está en `adentro/ServicioEntregas.java`, aunque ninguna regla de Reparto cambió. Cuando las dependencias apuntan hacia afuera, cada cambio de afuera rompe el centro.
+
+**Ejemplo 3 · Las flechas hacia adentro**
+
+El arreglo: el centro define el puerto `adentro/Notificador.java` y lo recibe. El adaptador de afuera lo cumple y traduce al método del proveedor. `main` conecta las piezas.
+
+`adentro/Notificador.java`
+
+```java
+package adentro;
+
+/** Puerto de salida: lo define el centro, con sus propias palabras. */
+public interface Notificador {
+    void avisar(String cliente, String mensaje);
+}
+```
+
+`adentro/ServicioEntregas.java`
+
+```java
+package adentro;
+
+public class ServicioEntregas {
+
+    private final Notificador notificador;
+
+    public ServicioEntregas(Notificador notificador) {
+        this.notificador = notificador;
+    }
+
+    public void entregar(String cliente) {
+        notificador.avisar(cliente, "Tu pedido fue entregado");
+    }
+}
+```
+
+`afuera/NotificadorSms.java`
+
+```java
+package afuera;
+
+import adentro.Notificador;
+
+/** Adaptador: traduce el puerto del centro al método del proveedor de SMS. */
+public class NotificadorSms implements Notificador {
+
+    private final String celular;
+
+    public NotificadorSms(String celular) {
+        this.celular = celular;
+    }
+
+    @Override
+    public void avisar(String cliente, String mensaje) {
+        mandar(mensaje + ", " + cliente);
+    }
+
+    private void mandar(String texto) {
+        System.out.println("[SMS a " + celular + "] " + texto);
+    }
+}
+```
+
+`Main.java`
+
+```java
+import adentro.ServicioEntregas;
+import afuera.NotificadorSms;
+
+public class Main {
+
+    public static void main(String[] args) {
+        ServicioEntregas servicio = new ServicioEntregas(new NotificadorSms("300 123 4567"));
+        servicio.entregar("Ana Gómez");
+    }
+}
+```
+
+```salida
+$ java Main.java
+[SMS a 300 123 4567] Tu pedido fue entregado, Ana Gómez
+
+$ grep -rn "^import" adentro afuera | sort
+afuera/NotificadorSms.java:3:import adentro.Notificador;
+```
+
+Ahora `adentro` no importa nada y `afuera` importa `adentro`: todas las flechas apuntan hacia el centro. Si el proveedor cambia otra vez su método, solo se toca `NotificadorSms`.
+
+### Tema 7: El mapa de Reparto: dónde va cada pieza · Básico · 10 min
+
+#### Explicación
+
+**Qué es:** el plano de una casa antes de construirla: dice dónde va la cocina y dónde los baños. Este es el plano del servicio de pedidos de Reparto, con los nombres reales de sus clases: `Pedido` (dominio), `CrearPedidoUseCase` (puerto de entrada), `PedidoService` (servicio), `PedidoRepository` y `Notificador` (puertos de salida) y sus adaptadores.
+
+**Para qué sirve:** en los capítulos 9 a 18 vas a escribir estas clases una por una. Con el plano sabes en todo momento qué pieza estás haciendo y de qué lado del hexágono va.
+
+**Cómo se hace:** lees el diagrama de izquierda a derecha y lo comparas con los archivos del proyecto final, agrupados por paquete.
+
+```mermaid
+flowchart LR
+    web["PedidoController<br/>adaptador de entrada"] --> uc(["CrearPedidoUseCase<br/>puerto de entrada"])
+    uc --> servicio["PedidoService<br/>servicio de aplicación"]
+    servicio --> pedido["Pedido, Dinero, Direccion<br/>dominio"]
+    servicio --> repo(["PedidoRepository<br/>puerto de salida"])
+    servicio --> notif(["Notificador<br/>puerto de salida"])
+    jpa["PedidoPersistenceAdapter<br/>adaptador de salida"] -.-> repo
+    aviso["NotificadorEnConsola<br/>adaptador de salida"] -.-> notif
+    config["PedidoConfig<br/>conecta las piezas"] -.-> servicio
+```
+
+#### Ejemplos
+
+```animacion
+cc08-mapa
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Las piezas en el proyecto del capítulo 18**
+
+Así se reparten las clases de producción del servicio final en paquetes. Cada nombre del diagrama de arriba es un archivo.
+
+```salida
+$ find . -path "*/src/main/*" -name "*.java" | sed "s|.*/co/reparto/pedidos/||" | sort
+RepartoApplication.java
+adapter/in/web/AsignarConductorRequest.java
+adapter/in/web/CrearPedidoRequest.java
+adapter/in/web/ErroresWeb.java
+adapter/in/web/PedidoController.java
+adapter/in/web/PedidoCreadoResponse.java
+adapter/in/web/PedidoResponse.java
+adapter/out/notificacion/NotificadorEnConsola.java
+adapter/out/notificacion/NotificadorRestClient.java
+adapter/out/persistence/PedidoJpaEntity.java
+adapter/out/persistence/PedidoJpaRepository.java
+adapter/out/persistence/PedidoPersistenceAdapter.java
+application/port/in/AsignarConductorCommand.java
+application/port/in/AsignarConductorUseCase.java
+application/port/in/ConsultarPedidoUseCase.java
+application/port/in/CrearPedidoCommand.java
+application/port/in/CrearPedidoUseCase.java
+application/port/in/MarcarEntregadoUseCase.java
+application/port/in/PedidoCreado.java
+application/port/out/Notificador.java
+application/port/out/PedidoRepository.java
+application/service/PedidoService.java
+config/PedidoConfig.java
+domain/Dinero.java
+domain/Direccion.java
+domain/EstadoPedido.java
+domain/Pedido.java
+domain/PedidoId.java
+domain/PedidoNoEncontradoException.java
+domain/ReglaDeNegocioException.java
+```
+
+`domain` es el centro; `application/port/in` y `application/port/out` son los puertos; `application/service` cumple los casos de uso; `adapter/in` y `adapter/out` son los adaptadores; `config` los conecta. En el capítulo 9 empiezas a escribir los primeros, en un solo archivo.

@@ -2,9 +2,9 @@
 
 **Objetivo:** pasarle datos a un componente con `input()` e `input.required()`, recibir sus avisos con `output()`, compartir un dato en las dos direcciones con `model()`, meterle contenido con `<ng-content />` y tomar un componente hijo desde el padre con `viewChild()`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se construyó con `ng build` y la página se recorrió en el navegador; los errores NG8008, NG5002 y TS2322 son los que dio el compilador.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build`, se abrió en el navegador y se tocaron sus botones; lo que muestra cada resultado es lo que se vio, y los errores NG8008, NG5002 y TS2322 son los que dio el compilador.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
 
@@ -22,23 +22,100 @@ a08-input
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Crear el componente hijo
-paso: En la terminal: `ng g c producto`. Se crea la carpeta `src/app/producto` con `producto.ts`, `producto.html` y `producto.css`.
-paso: En `producto.ts`, agrega `input` al import: `import { Component, input } from '@angular/core';`.
-paso: Dentro de la clase: `nombre = input('Producto');` y `precio = input(0);`.
-paso: En `producto.html`: `<p>{{ nombre() }}: {{ precio() }}</p>`.
-paso: En `app.ts`: `import { Producto } from './producto/producto';` y `imports: [Producto]`.
-paso: En `app.html`: `<app-producto nombre="Pan de bono" [precio]="2500" />`. La página muestra «Pan de bono: 2500».
+**Ejemplo 1 · Un producto que recibe su nombre y su precio**
+
+Un componente hijo, `Producto`, que App usa dos veces: una con datos y otra sin ninguno. Créalo con `ng g c producto` y deja sus archivos así:
+
+`src/app/producto/producto.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-producto',
+  templateUrl: './producto.html',
+})
+export class Producto {
+  nombre = input('Producto');
+  precio = input(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un input dentro de un computed
-paso: En `producto.ts`, agrega `computed` al import de `@angular/core`.
-paso: Dentro de la clase: `docena = computed(() => this.precio() * 12);`.
-paso: En `producto.html`, debajo: `<p>La docena: {{ docena() }}</p>`.
-paso: Con `<app-producto nombre="Pan de bono" [precio]="2500" />` la página muestra «La docena: 30000». Como el input es un signal, el computed se recalcula si el precio cambia.
+`src/app/producto/producto.html`
+
+```html
+<p>{{ nombre() }}: {{ precio() }}</p>
 ```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Producto } from './producto/producto';
+
+@Component({
+  selector: 'app-root',
+  imports: [Producto],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<app-producto nombre="Pan de bono" [precio]="2500" />
+<app-producto />
+```
+
+```resultado
+<p>Pan de bono: 2500</p>
+<p>Producto: 0</p>
+```
+
+El primero muestra lo que le pasó App. El segundo no recibió nada y usa los valores por defecto: `'Producto'` y `0`.
+
+**Ejemplo 2 · Un input dentro de un computed**
+
+El producto calcula cuánto cuesta la docena a partir de su precio. App muestra solo el pan de bono.
+
+`src/app/producto/producto.ts`
+
+```ts
+import { Component, computed, input } from '@angular/core';
+
+@Component({
+  selector: 'app-producto',
+  templateUrl: './producto.html',
+})
+export class Producto {
+  nombre = input('Producto');
+  precio = input(0);
+  docena = computed(() => this.precio() * 12);
+}
+```
+
+`src/app/producto/producto.html`
+
+```html
+<p>{{ nombre() }}: {{ precio() }}</p>
+<p>La docena: {{ docena() }}</p>
+```
+
+`src/app/app.html`
+
+```html
+<app-producto nombre="Pan de bono" [precio]="2500" />
+```
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+```resultado
+<p>Pan de bono: 2500</p>
+<p>La docena: 30000</p>
+```
+
+Un input es un signal, así que `computed` lo puede leer: si el padre cambia el precio, la docena se recalcula sola.
 
 ### Tema 2: input.required() · Básico · 10 min
 
@@ -54,19 +131,79 @@ a08-input-required
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Volver obligatorio el nombre
-paso: En `producto.ts`, cambia `nombre = input('Producto');` por `nombre = input.required<string>();`.
-paso: `<string>` dice el tipo del dato. Hay que escribirlo porque ya no hay un valor por defecto del que TypeScript lo deduzca.
-paso: En `app.html`: `<app-producto nombre="Almojábana" />`. Muestra «Almojábana: 0»: `precio` sigue siendo opcional.
+**Ejemplo 1 · Volver obligatorio el nombre**
+
+`nombre` pasa a ser obligatorio; `precio` sigue siendo opcional.
+
+`src/app/producto/producto.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-producto',
+  templateUrl: './producto.html',
+})
+export class Producto {
+  nombre = input.required<string>();
+  precio = input(0);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Por qué precio lleva corchetes
-paso: Sin corchetes, `precio="2500"` le pasa el texto "2500", no el número.
-paso: `ng build` responde: `TS2322: Type 'string' is not assignable to type 'number'.`
-paso: Con corchetes, `[precio]="2500"`, Angular evalúa lo de adentro y llega el número 2500. El texto fijo (`nombre="Pan de bono"`) no necesita corchetes.
+`src/app/app.html`
+
+```html
+<app-producto nombre="Almojábana" />
 ```
+
+`src/app/producto/producto.html` y `src/app/app.ts` quedan igual que en el ejemplo 1 del tema 1.
+
+```resultado
+<p>Almojábana: 0</p>
+```
+
+`<string>` dice el tipo del dato. Hay que escribirlo porque ya no hay un valor por defecto del que TypeScript lo deduzca. El precio no llegó, así que vale 0.
+
+**Ejemplo 2 · El error de pasar el precio sin corchetes**
+
+Ahora App sí le pasa el precio, pero escrito como un texto fijo.
+
+`src/app/app.html`
+
+```html
+<app-producto nombre="Almojábana" precio="2200" />
+```
+
+Los demás archivos quedan igual que en el ejemplo 1.
+
+```salida
+$ ng build
+✘ [ERROR] TS2322: Type 'string' is not assignable to type 'number'. [plugin angular-compiler]
+
+    src/app/app.html:1:34:
+      1 │ <app-producto nombre="Almojábana" precio="2200" />
+        ╵                                  ~~~~~~
+```
+
+Sin corchetes, `precio="2200"` entrega el texto `"2200"`, y `precio` espera un número.
+
+**Ejemplo 3 · Arreglarlo con corchetes**
+
+La misma línea, con `[precio]`.
+
+`src/app/app.html`
+
+```html
+<app-producto nombre="Almojábana" [precio]="2200" />
+```
+
+Los demás archivos quedan igual que en el ejemplo 1.
+
+```resultado
+<p>Almojábana: 2200</p>
+```
+
+Con corchetes, Angular evalúa lo de adentro y llega el número 2200. El texto fijo (`nombre="Almojábana"`) no necesita corchetes.
 
 ### Tema 3: output() · Básico · 15 min
 
@@ -82,21 +219,132 @@ a08-output
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Ver qué hay en el carrito
-paso: Usa el carrito del ejemplo animado: `carrito = signal<string[]>([]);` en `app.ts`.
-paso: En `app.html`, debajo del contador: `<p>{{ carrito().join(', ') }}</p>`.
-paso: Toca «Agregar» en el pan de bono, luego en la mantecada y otra vez en el pan de bono.
-paso: La página muestra «En el carrito: 3» y «Pan de bono, Mantecada, Pan de bono».
+**Ejemplo 1 · Un aviso sin dato**
+
+El producto tiene un botón «Agregar». Al tocarlo, avisa a App, y App suma uno al carrito.
+
+`src/app/producto/producto.ts`
+
+```ts
+import { Component, input, output } from '@angular/core';
+
+@Component({
+  selector: 'app-producto',
+  templateUrl: './producto.html',
+})
+export class Producto {
+  nombre = input.required<string>();
+  precio = input(0);
+  agregar = output();
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un output que no lleva dato
-paso: En `producto.ts`: `quitar = output();`. Sin `<tipo>`, el aviso no lleva dato.
-paso: En `producto.html`: `<button (click)="quitar.emit()">Quitar todo</button>`.
-paso: En `app.html`, en el pan de bono: `(quitar)="carrito.set([])"`.
-paso: Al tocar «Quitar todo», el carrito vuelve a 0. Aquí no hace falta `$event` porque no llega nada.
+`src/app/producto/producto.html`
+
+```html
+<p>{{ nombre() }}: {{ precio() }}</p>
+<button (click)="agregar.emit()">Agregar</button>
 ```
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Producto } from './producto/producto';
+
+@Component({
+  selector: 'app-root',
+  imports: [Producto],
+  templateUrl: './app.html',
+})
+export class App {
+  cantidad = signal(0);
+}
+```
+
+`src/app/app.html`
+
+```html
+<app-producto nombre="Pan de bono" [precio]="2500" (agregar)="cantidad.update(n => n + 1)" />
+<p>En el carrito: {{ cantidad() }}</p>
+```
+
+Después de tocar «Agregar» dos veces:
+
+```resultado
+<p>Pan de bono: 2500</p>
+<button>Agregar</button>
+<p>En el carrito: 2</p>
+```
+
+`output()` sin `<tipo>` crea un aviso que no lleva nada. App lo escucha con `(agregar)`, igual que escucharía un `(click)`.
+
+**Ejemplo 2 · Un aviso que lleva el nombre**
+
+Ahora el aviso lleva el nombre del producto, y App guarda la lista de lo que se agregó.
+
+`src/app/producto/producto.ts`
+
+```ts
+import { Component, input, output } from '@angular/core';
+
+@Component({
+  selector: 'app-producto',
+  templateUrl: './producto.html',
+})
+export class Producto {
+  nombre = input.required<string>();
+  precio = input(0);
+  agregar = output<string>();
+}
+```
+
+`src/app/producto/producto.html`
+
+```html
+<p>{{ nombre() }}: {{ precio() }}</p>
+<button (click)="agregar.emit(nombre())">Agregar</button>
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Producto } from './producto/producto';
+
+@Component({
+  selector: 'app-root',
+  imports: [Producto],
+  templateUrl: './app.html',
+})
+export class App {
+  carrito = signal<string[]>([]);
+
+  guardar(nombre: string) {
+    this.carrito.update(lista => [...lista, nombre]);
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<app-producto nombre="Pan de bono" [precio]="2500" (agregar)="guardar($event)" />
+<app-producto nombre="Mantecada" [precio]="3000" (agregar)="guardar($event)" />
+<p>En el carrito: {{ carrito().join(', ') }}</p>
+```
+
+Después de tocar «Agregar» en el pan de bono, en la mantecada y otra vez en el pan de bono:
+
+```resultado
+<p>Pan de bono: 2500</p>
+<button>Agregar</button>
+<p>Mantecada: 3000</p>
+<button>Agregar</button>
+<p>En el carrito: Pan de bono, Mantecada, Pan de bono</p>
+```
+
+`emit(nombre())` manda el nombre. En App, `$event` es ese nombre y `guardar($event)` lo agrega a la lista.
 
 ### Tema 4: model() y two-way binding · Intermedio · 20 min
 
@@ -112,20 +360,109 @@ a08-model
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El padre también cambia al hijo
-paso: Con `<app-cantidad [(valor)]="panes" />` del ejemplo animado, agrega en `app.html`: `<button (click)="panes.set(6)">Media docena</button>`.
-paso: Toca «Media docena»: el selector del hijo muestra 6.
-paso: El texto del padre dice «Pides 6 panes de bono: 15000 pesos». El dato es uno solo, compartido.
+**Ejemplo 1 · Un selector de cantidad unido al padre**
+
+`Cantidad` tiene los botones - y +. App le pasa sus `panes` con `[(valor)]` y muestra cuánto cuestan. Crea el hijo con `ng g c cantidad`.
+
+`src/app/cantidad/cantidad.ts`
+
+```ts
+import { Component, model } from '@angular/core';
+
+@Component({
+  selector: 'app-cantidad',
+  templateUrl: './cantidad.html',
+})
+export class Cantidad {
+  valor = model(1);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Lo que model() crea por dentro
-paso: `valor = model(1)` crea un input `valor` y, además, un output `valorChange`: el nombre más `Change`.
-paso: En `app.ts`: `ultimo = signal(0);`. En `app.html`, otro selector: `<app-cantidad (valorChange)="ultimo.set($event)" />` y `<p>Último cambio: {{ ultimo() }}</p>`.
-paso: Toca + en ese selector: «Último cambio: 2». `[(valor)]` es la forma corta de escribir `[valor]` y `(valorChange)` juntos.
-paso: Ojo: dentro de `[( )]` va el signal sin paréntesis. `[(valor)]="panes()"` da `NG5002: Unsupported expression in a two-way binding`.
+`src/app/cantidad/cantidad.html`
+
+```html
+<button (click)="valor.update(v => v - 1)">-</button>
+{{ valor() }}
+<button (click)="valor.update(v => v + 1)">+</button>
 ```
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Cantidad } from './cantidad/cantidad';
+
+@Component({
+  selector: 'app-root',
+  imports: [Cantidad],
+  templateUrl: './app.html',
+})
+export class App {
+  panes = signal(2);
+}
+```
+
+`src/app/app.html`
+
+```html
+<app-cantidad [(valor)]="panes" />
+<p>Pides {{ panes() }} panes de bono: {{ panes() * 2500 }} pesos</p>
+```
+
+Después de tocar + dos veces:
+
+```resultado
+<button>-</button> 4 <button>+</button>
+<p>Pides 4 panes de bono: 10000 pesos</p>
+```
+
+El hijo cambió `valor` de 2 a 4, y `panes` del padre cambió con él. Por dentro, `model()` crea un input `valor` y un output `valorChange`; `[(valor)]` usa los dos.
+
+**Ejemplo 2 · El padre también cambia al hijo**
+
+Un botón de App pone media docena.
+
+`src/app/app.html`
+
+```html
+<app-cantidad [(valor)]="panes" />
+<p>Pides {{ panes() }} panes de bono: {{ panes() * 2500 }} pesos</p>
+<button (click)="panes.set(6)">Media docena</button>
+```
+
+`src/app/app.ts` y los archivos de `cantidad` quedan igual que en el ejemplo 1.
+
+Después de tocar «Media docena»:
+
+```resultado
+<button>-</button> 6 <button>+</button>
+<p>Pides 6 panes de bono: 15000 pesos</p>
+<button>Media docena</button>
+```
+
+El selector del hijo también muestra 6: el dato es uno solo, compartido.
+
+**Ejemplo 3 · El error de poner paréntesis dentro de [( )]**
+
+El mismo `app.html` del ejemplo 1, pero con `panes()`.
+
+`src/app/app.html`
+
+```html
+<app-cantidad [(valor)]="panes()" />
+<p>Pides {{ panes() }} panes de bono: {{ panes() * 2500 }} pesos</p>
+```
+
+```salida
+$ ng build
+✘ [ERROR] NG5002: Unsupported expression in a two-way binding [plugin angular-compiler]
+
+    src/app/app.html:1:14:
+      1 │ <app-cantidad [(valor)]="panes()" />
+        ╵               ~~~~~~~~~~~~~~~~~~~
+```
+
+Dentro de `[( )]` va el signal sin paréntesis, para que el hijo pueda cambiarlo. Con `panes()` solo llegaría el número. Se arregla volviendo a `[(valor)]="panes"`.
 
 ### Tema 5: Proyección de contenido con ng-content · Básico · 15 min
 
@@ -141,12 +478,130 @@ a08-ng-content
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un componente dentro de la tarjeta
-paso: Importa los dos en `app.ts`: `imports: [Tarjeta, Producto]`.
-paso: En `app.html`: `<app-tarjeta>`, adentro `<app-producto nombre="Mantecada" [precio]="3000" />` y cierra con `</app-tarjeta>`.
-paso: La tarjeta muestra «Mantecada: 3000» dentro del marco. Lo proyectado puede ser cualquier cosa: texto, botones u otros componentes.
+**Ejemplo 1 · Una tarjeta con borde**
+
+`Tarjeta` dibuja un marco y deja un hueco con `<ng-content />`. Créala con `ng g c tarjeta`.
+
+`src/app/tarjeta/tarjeta.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-tarjeta',
+  templateUrl: './tarjeta.html',
+  styleUrl: './tarjeta.css',
+})
+export class Tarjeta {}
 ```
+
+`src/app/tarjeta/tarjeta.html`
+
+```html
+<div class="tarjeta">
+  <ng-content />
+</div>
+```
+
+`src/app/tarjeta/tarjeta.css`
+
+```css
+.tarjeta {
+  border: 2px solid #c58b2b;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Tarjeta } from './tarjeta/tarjeta';
+
+@Component({
+  selector: 'app-root',
+  imports: [Tarjeta],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<app-tarjeta>
+  <p>Pan de bono recién horneado</p>
+</app-tarjeta>
+```
+
+```resultado
+<table border="1" cellpadding="10" width="100%"><tr><td>
+<p>Pan de bono recién horneado</p>
+</td></tr></table>
+```
+
+El párrafo que App escribió entre `<app-tarjeta>` y `</app-tarjeta>` sale donde estaba `<ng-content />`, dentro del marco.
+
+**Ejemplo 2 · Un componente dentro de la tarjeta**
+
+Dentro de la tarjeta va el `Producto` del tema 2 y un botón.
+
+`src/app/producto/producto.ts`
+
+```ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-producto',
+  templateUrl: './producto.html',
+})
+export class Producto {
+  nombre = input.required<string>();
+  precio = input(0);
+}
+```
+
+`src/app/producto/producto.html`
+
+```html
+<p>{{ nombre() }}: {{ precio() }}</p>
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Producto } from './producto/producto';
+import { Tarjeta } from './tarjeta/tarjeta';
+
+@Component({
+  selector: 'app-root',
+  imports: [Producto, Tarjeta],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<app-tarjeta>
+  <app-producto nombre="Mantecada" [precio]="3000" />
+  <button>Agregar</button>
+</app-tarjeta>
+```
+
+Los archivos de `tarjeta` quedan igual que en el ejemplo 1.
+
+```resultado
+<table border="1" cellpadding="10" width="100%"><tr><td>
+<p>Mantecada: 3000</p>
+<button>Agregar</button></td></tr></table>
+```
+
+Lo proyectado puede ser cualquier cosa: texto, botones u otros componentes.
 
 ### Tema 6: ng-content con select · Intermedio · 15 min
 
@@ -162,12 +617,74 @@ a08-ng-content-select
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un hueco por atributo
-paso: En `tarjeta.html`, dentro del `<footer>`, debajo del precio: `<ng-content select="[boton]" />`.
-paso: En `app.html`, dentro de la tarjeta: `<button boton>Agregar</button>`. La palabra `boton` es un atributo inventado, sin valor.
-paso: El botón queda abajo, junto al precio, aunque en `app.html` lo hayas escrito arriba.
+**Ejemplo 1 · Un hueco para el título**
+
+App escribe el título al final, pero la tarjeta lo pone arriba.
+
+`src/app/tarjeta/tarjeta.html`
+
+```html
+<div class="tarjeta">
+  <ng-content select="h2" />
+  <ng-content />
+</div>
 ```
+
+`src/app/app.html`
+
+```html
+<app-tarjeta>
+  <p>Horneado hoy</p>
+  <h2>Pan de bono</h2>
+</app-tarjeta>
+```
+
+`tarjeta.ts`, `tarjeta.css` y `app.ts` quedan igual que en el ejemplo 1 del tema 5.
+
+```resultado
+<table border="1" cellpadding="10" width="100%"><tr><td>
+<h2>Pan de bono</h2>
+<p>Horneado hoy</p>
+</td></tr></table>
+```
+
+El `<h2>` cumple `select="h2"` y va al primer hueco. El párrafo no cumple ningún `select`, así que va al `<ng-content />` sin `select`.
+
+**Ejemplo 2 · Un hueco por atributo**
+
+Se agrega un pie con un hueco para lo que tenga el atributo `boton`.
+
+`src/app/tarjeta/tarjeta.html`
+
+```html
+<div class="tarjeta">
+  <ng-content select="h2" />
+  <ng-content />
+  <footer>
+    <ng-content select="[boton]" />
+  </footer>
+</div>
+```
+
+`src/app/app.html`
+
+```html
+<app-tarjeta>
+  <button boton>Agregar</button>
+  <p>Horneado hoy</p>
+  <h2>Pan de bono</h2>
+</app-tarjeta>
+```
+
+```resultado
+<table border="1" cellpadding="10" width="100%"><tr><td>
+<h2>Pan de bono</h2>
+<p>Horneado hoy</p>
+<footer><button boton>Agregar</button></footer>
+</td></tr></table>
+```
+
+`boton` es un atributo inventado, sin valor. El botón queda abajo, en el pie, aunque en `app.html` está escrito primero.
 
 ### Tema 7: viewChild() · Intermedio · 20 min
 
@@ -183,20 +700,146 @@ a08-viewchild
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Poner el cursor en un campo
-paso: En `app.html`: `<input #campo placeholder="Nota para el pedido" />`. `#campo` le pone nombre al elemento.
-paso: En `app.ts`, agrega `ElementRef` al import de `@angular/core` y en la clase: `campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');`.
-paso: Un método: `escribirNota() { this.campo().nativeElement.focus(); }`. `nativeElement` es el `<input>` real del navegador.
-paso: En `app.html`: `<button (click)="escribirNota()">Escribir nota</button>`. Al tocarlo, el cursor queda dentro del campo.
+**Ejemplo 1 · Poner el cursor en un campo**
+
+Un botón que lleva el cursor al campo de la nota.
+
+`src/app/app.ts`
+
+```ts
+import { Component, ElementRef, viewChild } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
+
+  escribirNota() {
+    this.campo().nativeElement.focus();
+  }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un hijo que a veces no está
-paso: En `app.ts`: `verSelector = signal(true);` y `selector = viewChild(Cantidad);`, sin `required`.
-paso: En `app.html`: `@if (verSelector()) { <app-cantidad /> }`.
-paso: En `empezarDeNuevo()`: `this.selector()?.reiniciar();`. El `?.` evita el error cuando el selector está oculto y `selector()` vale `undefined`.
+`src/app/app.html`
+
+```html
+<input #campo placeholder="Nota para el pedido" />
+<button (click)="escribirNota()">Escribir nota</button>
 ```
+
+```resultado
+<input placeholder="Nota para el pedido">
+<button>Escribir nota</button>
+```
+
+Al tocar «Escribir nota», el cursor queda dentro del campo. `#campo` le pone nombre al `<input>`; `viewChild.required('campo')` lo busca por ese nombre y `nativeElement` es el `<input>` real del navegador.
+
+**Ejemplo 2 · Llamar un método del hijo**
+
+`Cantidad` (del tema 4) tiene un método `reiniciar()`, y App lo llama desde su botón.
+
+`src/app/cantidad/cantidad.ts`
+
+```ts
+import { Component, model } from '@angular/core';
+
+@Component({
+  selector: 'app-cantidad',
+  templateUrl: './cantidad.html',
+})
+export class Cantidad {
+  valor = model(1);
+
+  reiniciar() {
+    this.valor.set(1);
+  }
+}
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component, viewChild } from '@angular/core';
+import { Cantidad } from './cantidad/cantidad';
+
+@Component({
+  selector: 'app-root',
+  imports: [Cantidad],
+  templateUrl: './app.html',
+})
+export class App {
+  selector = viewChild.required(Cantidad);
+
+  empezarDeNuevo() {
+    this.selector().reiniciar();
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<app-cantidad />
+<button (click)="empezarDeNuevo()">Empezar de nuevo</button>
+```
+
+`src/app/cantidad/cantidad.html` queda igual que en el ejemplo 1 del tema 4.
+
+Después de tocar + tres veces (llega a 4) y luego «Empezar de nuevo»:
+
+```resultado
+<button>-</button> 1 <button>+</button><button>Empezar de nuevo</button>
+```
+
+`viewChild.required(Cantidad)` busca el `<app-cantidad>` de la plantilla de App. Con él, App llama `reiniciar()` y el hijo vuelve a 1.
+
+**Ejemplo 3 · Un hijo que a veces no está**
+
+El selector ahora se puede ocultar con `@if`, así que `viewChild` va sin `required`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal, viewChild } from '@angular/core';
+import { Cantidad } from './cantidad/cantidad';
+
+@Component({
+  selector: 'app-root',
+  imports: [Cantidad],
+  templateUrl: './app.html',
+})
+export class App {
+  verSelector = signal(true);
+  selector = viewChild(Cantidad);
+
+  empezarDeNuevo() {
+    this.selector()?.reiniciar();
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+@if (verSelector()) {
+  <app-cantidad />
+}
+<button (click)="verSelector.set(false)">Ocultar</button>
+<button (click)="verSelector.set(true)">Mostrar</button>
+<button (click)="empezarDeNuevo()">Empezar de nuevo</button>
+```
+
+Los archivos de `cantidad` quedan igual que en el ejemplo 2.
+
+Después de tocar «Ocultar» y luego «Empezar de nuevo»:
+
+```resultado
+<button>Ocultar</button><button>Mostrar</button><button>Empezar de nuevo</button>
+```
+
+No sale ningún error. Con el selector oculto, `selector()` vale `undefined`, y `?.` hace que `reiniciar()` simplemente no se llame.
 
 ### Tema 8: El error más común: olvidar un input obligatorio · Básico · 10 min
 
@@ -212,9 +855,39 @@ a08-input-falta
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el mensaje
-paso: `Required input 'nombre'`: el input que falta se llama `nombre`.
-paso: `from component Producto`: es del componente `Producto`, el de `<app-producto>`.
-paso: `src/app/app.html:1:1`: el problema está en `app.html`, línea 1, columna 1. Ahí se agrega `nombre="…"`.
+**Ejemplo 1 · Provocar el error**
+
+El `Producto` del tema 2 (con `nombre` obligatorio), usado sin `nombre`.
+
+`src/app/app.html`
+
+```html
+<app-producto [precio]="2500" />
 ```
+
+```salida
+$ ng build
+✘ [ERROR] NG8008: Required input 'nombre' from component Producto must be specified. [plugin angular-compiler]
+
+    src/app/app.html:1:1:
+      1 │ <app-producto [precio]="2500" />
+        ╵  ~~~~~~~~~~~~
+```
+
+Se lee así: falta el input `nombre` (`Required input 'nombre'`), del componente `Producto`, en `app.html`, línea 1, columna 1.
+
+**Ejemplo 2 · Arreglarlo**
+
+Se agrega `nombre` en esa línea.
+
+`src/app/app.html`
+
+```html
+<app-producto nombre="Pan de bono" [precio]="2500" />
+```
+
+```resultado
+<p>Pan de bono: 2500</p>
+```
+
+Con el dato obligatorio puesto, `ng build` termina sin errores y la página vuelve.

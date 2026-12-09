@@ -4,21 +4,10 @@ import { ANIMATION_TITLES } from './animation-names';
 import { SlopeFieldComponent } from './slope-field/slope-field';
 import { CAMPO_XY } from './slope-field/slope-field-model';
 import { CodigoVivoComponent } from './codigo-vivo/codigo-vivo';
-import { NG_COMPONENTE, NG_COMPONER, NG_INSTALAR, NG_INTERPOLACION } from './codigo-vivo/angular-ejemplos';
-import { NG_CAMPO, NG_COMPUTED, NG_EVENTO, NG_OLVIDO, NG_SET } from './codigo-vivo/angular-cap1';
-import { NG_CLASE, NG_CONDICION, NG_ESTILO, NG_PROPIEDAD, NG_PROPIEDAD_MAL } from './codigo-vivo/angular-cap2';
-import { NG_FOR, NG_IF, NG_SIN_TRACK, NG_SWITCH } from './codigo-vivo/angular-cap3';
-import { NG_INPUT, NG_INPUT_FALTA, NG_OUTPUT, NG_SIN_EVENT } from './codigo-vivo/angular-cap4';
-import { NG_EMAIL, NG_ENVIAR, NG_FORM, NG_REQUIRED, NG_SIN_FORMFIELD } from './codigo-vivo/angular-cap5';
-import { NG_INJECT_MAL, NG_SERVICIO, NG_SERVICIO_MAS, NG_SERVICIO_METODO } from './codigo-vivo/angular-cap6';
-import { NG_PARAMETRO, NG_RUTAS, NG_RUTA_404 } from './codigo-vivo/angular-cap7';
-import { NG_HTTP, NG_HTTP_404, NG_HTTP_ESTADOS, NG_HTTP_SIGNAL } from './codigo-vivo/angular-cap8';
-import { NG_RX, NG_RX_DEBOUNCE, NG_RX_INICIAL, NG_RX_MAP } from './codigo-vivo/angular-cap9';
-import { NG_ESTADO, NG_ESTADO_GUARDAR, NG_ESTADO_SOLO_LECTURA } from './codigo-vivo/angular-cap10';
-import { NG_PRUEBA, NG_PRUEBA_COMPONENTE, NG_PRUEBA_FALLA } from './codigo-vivo/angular-cap11';
-import { NG_DEFER, NG_DEFER_ROTO, NG_RUTA_LAZY } from './codigo-vivo/angular-cap12';
-import { NG_BUILD, NG_SEGURIDAD, NG_SPA_404 } from './codigo-vivo/angular-cap13';
-import { NG_UPDATE, NG_UPDATE_SUCIO, NG_VERSION } from './codigo-vivo/angular-cap14';
+import { NG_INSTALAR } from './codigo-vivo/angular-ejemplos';
+import { NG_OUTPUT } from './codigo-vivo/angular-cap4';
+import { NG_BUILD, NG_SPA_404 } from './codigo-vivo/angular-cap13';
+import { NG_UPDATE, NG_VERSION } from './codigo-vivo/angular-cap14';
 import { A34_CARRITO, A34_CATALOGO, A34_GUARD, A34_INTERCEPTOR, A34_NG0201, A34_PEDIDO, A34_PRUEBAS_BUILD, A34_RESPONSIVE, A34_RUTAS } from './codigo-vivo/angular-a34';
 import { A33_ACCESIBILIDAD, A33_COMPONENTES, A33_CREAR, A33_ERROR, A33_ESTILOS, A33_EVENTOS, A33_PRUEBAS, A33_QUE_ES } from './codigo-vivo/angular-a33';
 import { A32_CRITERIO, A32_MONOREPO, A32_NATIVE_FEDERATION, A32_NG_G_APPLICATION, A32_NG_G_LIBRARY, A32_NX, A32_USAR_LIBRERIA } from './codigo-vivo/angular-a32';
@@ -50,7 +39,7 @@ import { A07_ELSE_IF, A07_EMPTY, A07_FOR, A07_INDEX, A07_IF, A07_SWITCH, A07_SIN
 import { A06_ATRIBUTO, A06_INTERPOLACION, A06_LET, A06_PIPES, A06_TWO_WAY, A06_EVENTO, A06_PROPIEDAD, A06_CLASE, A06_ESTILO, A06_CAMPO, A06_PROPIEDAD_MAL } from './codigo-vivo/angular-a06';
 import { A05_FLEXBOX, A05_FLEX_ALINEAR, A05_GRID, A05_HOST_INLINE, A05_MEDIA, A05_MODELO_CAJA, A05_UNIDADES, A05_VARIABLES } from './codigo-vivo/angular-a05';
 import { A04_COMPONENT, A04_ENCAPSULACION, A04_HOST, A04_IMPORTS, A04_NG8001, A04_SELECTOR, A04_STYLES, A04_TEMPLATE } from './codigo-vivo/angular-a04';
-import { NG_ARRANQUE, NG_ESTRUCTURA, NG_GENERATE, NG_NEW_PREGUNTAS, NG_NODE, NG_STANDALONE } from './codigo-vivo/angular-fundamentos';
+import { A00_VSCODE, A03_APP_CONFIG, NG_ARRANQUE, NG_ESTRUCTURA, NG_GENERATE, NG_NEW_PREGUNTAS, NG_NODE, NG_STANDALONE } from './codigo-vivo/angular-fundamentos';
 import { TS_ASYNC, TS_CLASES, TS_DECORADORES, TS_GENERICOS, TS_INTERFACE, TS_TIPOS, TS_UNION, TS_UTILITARIOS } from './codigo-vivo/angular-ts';
 import { JS_ARREGLOS, JS_ARROW, JS_ASYNC, JS_DESTRUCTURING, JS_LET_CONST, JS_MODULOS, JS_OPTIONAL, JS_SPREAD, JS_TEMPLATE } from './codigo-vivo/angular-js';
 import { CC00_BOY_SCOUT, CC00_DEUDA, CC00_ENTORNO, CC00_ERROR_COMUN, CC00_LEER, CC00_SUCIO_LIMPIO } from './codigo-vivo/clean-code-00';
@@ -61,14 +50,17 @@ import { CC04_CATCH_VACIO, CC04_EXCEPCIONES, CC04_MENSAJES, CC04_NO_PASAR_NULL, 
 import { CC05_COHESION, CC05_COMPOSICION, CC05_DIP, CC05_ISP, CC05_LSP, CC05_OCP, CC05_RECORDS, CC05_SRP } from './codigo-vivo/clean-code-05';
 import { CC06_AAA, CC06_ASSERTJ, CC06_ERROR_LAUNCHER, CC06_INDEPENDIENTES, CC06_NOMBRES, CC06_PARAMETRIZADAS, CC06_PROYECTO, CC06_TDD } from './codigo-vivo/clean-code-06';
 import { CC07_CONDICIONALES, CC07_DUPLICACION, CC07_METODO_LARGO, CC07_POLIMORFISMO, CC07_PRIMITIVOS, CC07_RED_DE_SEGURIDAD, CC07_REFACTOR_COMPLETO, CC07_SEGURAS } from './codigo-vivo/clean-code-07';
-import { CC08_ACOPLAMIENTO, CC08_CAPAS, CC08_CONTROLADOR_GORDO, CC08_PROBAR_DUELE, CC08_PUERTOS_ADAPTADORES } from './codigo-vivo/clean-code-08';
-import { CC09_ANEMICO, CC09_DINERO, CC09_DIRECCION, CC09_ENTIDAD, CC09_EXCEPCIONES, CC09_INVARIANTES, CC09_PRUEBAS_DOMINIO } from './codigo-vivo/clean-code-09';
-import { CC10_COMANDO_RESULTADO, CC10_PUERTO_ENTRADA, CC10_PUERTO_NOTIFICADOR, CC10_PUERTO_REPOSITORIO, CC10_REGLA_DEPENDENCIAS, CC10_SERVICIO_APLICACION } from './codigo-vivo/clean-code-10';
-import { CC11_ADAPTADOR_FALSO, CC11_ADAPTADOR_WEB, CC11_DTOS, CC11_ERRORES_HTTP, CC11_MAPEO_JPA, CC11_PERSISTENCIA_JPA, CC11_RESTCLIENT } from './codigo-vivo/clean-code-11';
-import { CC12_BEAN_FALTANTE, CC12_COMPILADOR_VIGILA, CC12_CONFIGURACION, CC12_INITIALIZR, CC12_MULTIMODULO, CC12_PAQUETES } from './codigo-vivo/clean-code-12';
-import { CC13_ARCHUNIT, CC13_CASOS_DE_USO, CC13_DATAJPATEST, CC13_PRUEBAS_DOMINIO, CC13_RESTCLIENT_TEST, CC13_TESTCONTAINERS, CC13_WEBMVCTEST } from './codigo-vivo/clean-code-13';
-import { CC14_CAPAS_PASAN_DATOS, CC14_CUANDO_NO, CC14_HEXAGONAL_MENTIRA, CC14_MAPEO_MINIMO, CC14_UN_MODULO_ARCHUNIT } from './codigo-vivo/clean-code-14';
-import { CC15_ASIGNAR_CONDUCTOR, CC15_CREAR_PEDIDO, CC15_EJECUTAR, CC15_MAPA, CC15_MARCAR_ENTREGADO, CC15_PRUEBAS, CC15_PUERTO_OCUPADO } from './codigo-vivo/clean-code-15';
+import { CC08_ADAPTADORES, CC08_CONTROLADOR_GORDO, CC08_DEPENDENCIAS, CC08_DONDE_ESTAMOS, CC08_HEXAGONO, CC08_MAPA, CC08_PUERTOS } from './codigo-vivo/clean-code-08';
+import { CC09_CAMBIAR_ADAPTADOR, CC09_DONDE_ESTAMOS, CC09_ERROR_NEW, CC09_PUERTO_ENTRADA, CC09_PUERTO_SALIDA, CC09_REGLA } from './codigo-vivo/clean-code-09';
+import { CC10_DINERO, CC10_DIRECCION, CC10_DONDE_ESTAMOS, CC10_ENTIDAD, CC10_ESTADO, CC10_EXCEPCIONES, CC10_INVARIANTES } from './codigo-vivo/clean-code-10';
+import { CC11_CASO_DE_USO, CC11_COMANDO, CC11_DONDE_ESTAMOS, CC11_ERROR_NULL, CC11_NOTIFICADOR, CC11_PRUEBA, CC11_REPOSITORIO } from './codigo-vivo/clean-code-11';
+import { CC12_BOOTRUN, CC12_CONFIG, CC12_DONDE_ESTAMOS, CC12_ERROR_BEAN, CC12_INITIALIZR, CC12_MOVER } from './codigo-vivo/clean-code-12';
+import { CC13_DONDE_ESTAMOS, CC13_DTOS, CC13_JSON_CAMPOS, CC13_PROBLEM_DETAIL, CC13_REST_CONTROLLER, CC13_SPRING_WEB } from './codigo-vivo/clean-code-13';
+import { CC14_ADAPTADOR_JPA, CC14_DEPENDENCIAS, CC14_DONDE_ESTAMOS, CC14_DOS_ADAPTADORES, CC14_ENTIDAD_JPA } from './codigo-vivo/clean-code-14';
+import { CC15_DONDE_ESTAMOS, CC15_ELEGIR_BEAN, CC15_RESTCLIENT, CC15_SERVICIO_AVISA, CC15_SERVICIO_CAIDO } from './codigo-vivo/clean-code-15';
+import { CC16_ARCHUNIT, CC16_COMPILADOR, CC16_DONDE_ESTAMOS, CC16_FALTA_DEPENDENCIA, CC16_MULTIMODULO } from './codigo-vivo/clean-code-16';
+import { CC17_DATAJPATEST, CC17_DOMINIO, CC17_DONDE_ESTAMOS, CC17_MOCKREST, CC17_SERVICIO, CC17_TESTCONTAINERS, CC17_WEBMVCTEST } from './codigo-vivo/clean-code-17';
+import { CC18_CAPAS_PASAN_DATOS, CC18_CUANDO_NO, CC18_DONDE_ESTAMOS, CC18_HEXAGONAL_MENTIRA, CC18_PRUEBAS_VERDE, CC18_RECORRIDO, CC18_REGLAS_HTTP } from './codigo-vivo/clean-code-18';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -80,63 +72,12 @@ import { CC15_ASIGNAR_CONDUCTOR, CC15_CREAR_PEDIDO, CC15_EJECUTAR, CC15_MAPA, CC
 export const ANIMATIONS: Record<string, { title: string; component: Type<unknown>; inputs?: Record<string, unknown> }> = {
   'carga-capacitor': { title: ANIMATION_TITLES['carga-capacitor'], component: RcAnimationComponent },
   'campo-xy': { title: ANIMATION_TITLES['campo-xy'], component: SlopeFieldComponent, inputs: { config: CAMPO_XY } },
-  'ng-componente': { title: ANIMATION_TITLES['ng-componente'], component: CodigoVivoComponent, inputs: { config: NG_COMPONENTE } },
-  'ng-interpolacion': { title: ANIMATION_TITLES['ng-interpolacion'], component: CodigoVivoComponent, inputs: { config: NG_INTERPOLACION } },
-  'ng-componer': { title: ANIMATION_TITLES['ng-componer'], component: CodigoVivoComponent, inputs: { config: NG_COMPONER } },
   'ng-instalar': { title: ANIMATION_TITLES['ng-instalar'], component: CodigoVivoComponent, inputs: { config: NG_INSTALAR } },
-  'ng-evento': { title: ANIMATION_TITLES['ng-evento'], component: CodigoVivoComponent, inputs: { config: NG_EVENTO } },
-  'ng-set': { title: ANIMATION_TITLES['ng-set'], component: CodigoVivoComponent, inputs: { config: NG_SET } },
-  'ng-computed': { title: ANIMATION_TITLES['ng-computed'], component: CodigoVivoComponent, inputs: { config: NG_COMPUTED } },
-  'ng-campo': { title: ANIMATION_TITLES['ng-campo'], component: CodigoVivoComponent, inputs: { config: NG_CAMPO } },
-  'ng-olvido': { title: ANIMATION_TITLES['ng-olvido'], component: CodigoVivoComponent, inputs: { config: NG_OLVIDO } },
-  'ng-propiedad': { title: ANIMATION_TITLES['ng-propiedad'], component: CodigoVivoComponent, inputs: { config: NG_PROPIEDAD } },
-  'ng-clase': { title: ANIMATION_TITLES['ng-clase'], component: CodigoVivoComponent, inputs: { config: NG_CLASE } },
-  'ng-estilo': { title: ANIMATION_TITLES['ng-estilo'], component: CodigoVivoComponent, inputs: { config: NG_ESTILO } },
-  'ng-condicion': { title: ANIMATION_TITLES['ng-condicion'], component: CodigoVivoComponent, inputs: { config: NG_CONDICION } },
-  'ng-propiedad-mal': { title: ANIMATION_TITLES['ng-propiedad-mal'], component: CodigoVivoComponent, inputs: { config: NG_PROPIEDAD_MAL } },
-  'ng-if': { title: ANIMATION_TITLES['ng-if'], component: CodigoVivoComponent, inputs: { config: NG_IF } },
-  'ng-for': { title: ANIMATION_TITLES['ng-for'], component: CodigoVivoComponent, inputs: { config: NG_FOR } },
-  'ng-switch': { title: ANIMATION_TITLES['ng-switch'], component: CodigoVivoComponent, inputs: { config: NG_SWITCH } },
-  'ng-sin-track': { title: ANIMATION_TITLES['ng-sin-track'], component: CodigoVivoComponent, inputs: { config: NG_SIN_TRACK } },
-  'ng-input': { title: ANIMATION_TITLES['ng-input'], component: CodigoVivoComponent, inputs: { config: NG_INPUT } },
   'ng-output': { title: ANIMATION_TITLES['ng-output'], component: CodigoVivoComponent, inputs: { config: NG_OUTPUT } },
-  'ng-input-falta': { title: ANIMATION_TITLES['ng-input-falta'], component: CodigoVivoComponent, inputs: { config: NG_INPUT_FALTA } },
-  'ng-sin-event': { title: ANIMATION_TITLES['ng-sin-event'], component: CodigoVivoComponent, inputs: { config: NG_SIN_EVENT } },
-  'ng-form': { title: ANIMATION_TITLES['ng-form'], component: CodigoVivoComponent, inputs: { config: NG_FORM } },
-  'ng-required': { title: ANIMATION_TITLES['ng-required'], component: CodigoVivoComponent, inputs: { config: NG_REQUIRED } },
-  'ng-email': { title: ANIMATION_TITLES['ng-email'], component: CodigoVivoComponent, inputs: { config: NG_EMAIL } },
-  'ng-enviar': { title: ANIMATION_TITLES['ng-enviar'], component: CodigoVivoComponent, inputs: { config: NG_ENVIAR } },
-  'ng-sin-formfield': { title: ANIMATION_TITLES['ng-sin-formfield'], component: CodigoVivoComponent, inputs: { config: NG_SIN_FORMFIELD } },
-  'ng-servicio': { title: ANIMATION_TITLES['ng-servicio'], component: CodigoVivoComponent, inputs: { config: NG_SERVICIO } },
-  'ng-servicio-metodo': { title: ANIMATION_TITLES['ng-servicio-metodo'], component: CodigoVivoComponent, inputs: { config: NG_SERVICIO_METODO } },
-  'ng-servicio-mas': { title: ANIMATION_TITLES['ng-servicio-mas'], component: CodigoVivoComponent, inputs: { config: NG_SERVICIO_MAS } },
-  'ng-inject-mal': { title: ANIMATION_TITLES['ng-inject-mal'], component: CodigoVivoComponent, inputs: { config: NG_INJECT_MAL } },
-  'ng-rutas': { title: ANIMATION_TITLES['ng-rutas'], component: CodigoVivoComponent, inputs: { config: NG_RUTAS } },
-  'ng-parametro': { title: ANIMATION_TITLES['ng-parametro'], component: CodigoVivoComponent, inputs: { config: NG_PARAMETRO } },
-  'ng-ruta-404': { title: ANIMATION_TITLES['ng-ruta-404'], component: CodigoVivoComponent, inputs: { config: NG_RUTA_404 } },
-  'ng-http': { title: ANIMATION_TITLES['ng-http'], component: CodigoVivoComponent, inputs: { config: NG_HTTP } },
-  'ng-http-estados': { title: ANIMATION_TITLES['ng-http-estados'], component: CodigoVivoComponent, inputs: { config: NG_HTTP_ESTADOS } },
-  'ng-http-signal': { title: ANIMATION_TITLES['ng-http-signal'], component: CodigoVivoComponent, inputs: { config: NG_HTTP_SIGNAL } },
-  'ng-http-404': { title: ANIMATION_TITLES['ng-http-404'], component: CodigoVivoComponent, inputs: { config: NG_HTTP_404 } },
-  'ng-rx': { title: ANIMATION_TITLES['ng-rx'], component: CodigoVivoComponent, inputs: { config: NG_RX } },
-  'ng-rx-map': { title: ANIMATION_TITLES['ng-rx-map'], component: CodigoVivoComponent, inputs: { config: NG_RX_MAP } },
-  'ng-rx-debounce': { title: ANIMATION_TITLES['ng-rx-debounce'], component: CodigoVivoComponent, inputs: { config: NG_RX_DEBOUNCE } },
-  'ng-rx-inicial': { title: ANIMATION_TITLES['ng-rx-inicial'], component: CodigoVivoComponent, inputs: { config: NG_RX_INICIAL } },
-  'ng-estado': { title: ANIMATION_TITLES['ng-estado'], component: CodigoVivoComponent, inputs: { config: NG_ESTADO } },
-  'ng-estado-guardar': { title: ANIMATION_TITLES['ng-estado-guardar'], component: CodigoVivoComponent, inputs: { config: NG_ESTADO_GUARDAR } },
-  'ng-estado-solo-lectura': { title: ANIMATION_TITLES['ng-estado-solo-lectura'], component: CodigoVivoComponent, inputs: { config: NG_ESTADO_SOLO_LECTURA } },
-  'ng-prueba': { title: ANIMATION_TITLES['ng-prueba'], component: CodigoVivoComponent, inputs: { config: NG_PRUEBA } },
-  'ng-prueba-componente': { title: ANIMATION_TITLES['ng-prueba-componente'], component: CodigoVivoComponent, inputs: { config: NG_PRUEBA_COMPONENTE } },
-  'ng-prueba-falla': { title: ANIMATION_TITLES['ng-prueba-falla'], component: CodigoVivoComponent, inputs: { config: NG_PRUEBA_FALLA } },
-  'ng-defer': { title: ANIMATION_TITLES['ng-defer'], component: CodigoVivoComponent, inputs: { config: NG_DEFER } },
-  'ng-ruta-lazy': { title: ANIMATION_TITLES['ng-ruta-lazy'], component: CodigoVivoComponent, inputs: { config: NG_RUTA_LAZY } },
-  'ng-defer-roto': { title: ANIMATION_TITLES['ng-defer-roto'], component: CodigoVivoComponent, inputs: { config: NG_DEFER_ROTO } },
   'ng-build': { title: ANIMATION_TITLES['ng-build'], component: CodigoVivoComponent, inputs: { config: NG_BUILD } },
-  'ng-seguridad': { title: ANIMATION_TITLES['ng-seguridad'], component: CodigoVivoComponent, inputs: { config: NG_SEGURIDAD } },
   'ng-spa-404': { title: ANIMATION_TITLES['ng-spa-404'], component: CodigoVivoComponent, inputs: { config: NG_SPA_404 } },
   'ng-version': { title: ANIMATION_TITLES['ng-version'], component: CodigoVivoComponent, inputs: { config: NG_VERSION } },
   'ng-update': { title: ANIMATION_TITLES['ng-update'], component: CodigoVivoComponent, inputs: { config: NG_UPDATE } },
-  'ng-update-sucio': { title: ANIMATION_TITLES['ng-update-sucio'], component: CodigoVivoComponent, inputs: { config: NG_UPDATE_SUCIO } },
   'js-let-const': { title: ANIMATION_TITLES['js-let-const'], component: CodigoVivoComponent, inputs: { config: JS_LET_CONST } },
   'js-template-literals': { title: ANIMATION_TITLES['js-template-literals'], component: CodigoVivoComponent, inputs: { config: JS_TEMPLATE } },
   'js-arrow': { title: ANIMATION_TITLES['js-arrow'], component: CodigoVivoComponent, inputs: { config: JS_ARROW } },
@@ -158,6 +99,8 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ng-new-preguntas': { title: ANIMATION_TITLES['ng-new-preguntas'], component: CodigoVivoComponent, inputs: { config: NG_NEW_PREGUNTAS } },
   'ng-estructura': { title: ANIMATION_TITLES['ng-estructura'], component: CodigoVivoComponent, inputs: { config: NG_ESTRUCTURA } },
   'ng-arranque': { title: ANIMATION_TITLES['ng-arranque'], component: CodigoVivoComponent, inputs: { config: NG_ARRANQUE } },
+  'a00-vscode': { title: ANIMATION_TITLES['a00-vscode'], component: CodigoVivoComponent, inputs: { config: A00_VSCODE } },
+  'a03-app-config': { title: ANIMATION_TITLES['a03-app-config'], component: CodigoVivoComponent, inputs: { config: A03_APP_CONFIG } },
   'ng-generate': { title: ANIMATION_TITLES['ng-generate'], component: CodigoVivoComponent, inputs: { config: NG_GENERATE } },
   'ng-standalone': { title: ANIMATION_TITLES['ng-standalone'], component: CodigoVivoComponent, inputs: { config: NG_STANDALONE } },
   'a04-component': { title: ANIMATION_TITLES['a04-component'], component: CodigoVivoComponent, inputs: { config: A04_COMPONENT } },
@@ -464,54 +407,72 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'cc07-seguras': { title: ANIMATION_TITLES['cc07-seguras'], component: CodigoVivoComponent, inputs: { config: CC07_SEGURAS } },
   'cc07-polimorfismo': { title: ANIMATION_TITLES['cc07-polimorfismo'], component: CodigoVivoComponent, inputs: { config: CC07_POLIMORFISMO } },
   'cc07-refactor-completo': { title: ANIMATION_TITLES['cc07-refactor-completo'], component: CodigoVivoComponent, inputs: { config: CC07_REFACTOR_COMPLETO } },
+  'cc08-donde-estamos': { title: ANIMATION_TITLES['cc08-donde-estamos'], component: CodigoVivoComponent, inputs: { config: CC08_DONDE_ESTAMOS } },
   'cc08-controlador-gordo': { title: ANIMATION_TITLES['cc08-controlador-gordo'], component: CodigoVivoComponent, inputs: { config: CC08_CONTROLADOR_GORDO } },
-  'cc08-probar-duele': { title: ANIMATION_TITLES['cc08-probar-duele'], component: CodigoVivoComponent, inputs: { config: CC08_PROBAR_DUELE } },
-  'cc08-acoplamiento': { title: ANIMATION_TITLES['cc08-acoplamiento'], component: CodigoVivoComponent, inputs: { config: CC08_ACOPLAMIENTO } },
-  'cc08-capas': { title: ANIMATION_TITLES['cc08-capas'], component: CodigoVivoComponent, inputs: { config: CC08_CAPAS } },
-  'cc08-puertos-adaptadores': { title: ANIMATION_TITLES['cc08-puertos-adaptadores'], component: CodigoVivoComponent, inputs: { config: CC08_PUERTOS_ADAPTADORES } },
-  'cc09-entidad': { title: ANIMATION_TITLES['cc09-entidad'], component: CodigoVivoComponent, inputs: { config: CC09_ENTIDAD } },
-  'cc09-dinero': { title: ANIMATION_TITLES['cc09-dinero'], component: CodigoVivoComponent, inputs: { config: CC09_DINERO } },
-  'cc09-direccion': { title: ANIMATION_TITLES['cc09-direccion'], component: CodigoVivoComponent, inputs: { config: CC09_DIRECCION } },
-  'cc09-invariantes': { title: ANIMATION_TITLES['cc09-invariantes'], component: CodigoVivoComponent, inputs: { config: CC09_INVARIANTES } },
-  'cc09-excepciones': { title: ANIMATION_TITLES['cc09-excepciones'], component: CodigoVivoComponent, inputs: { config: CC09_EXCEPCIONES } },
-  'cc09-pruebas-dominio': { title: ANIMATION_TITLES['cc09-pruebas-dominio'], component: CodigoVivoComponent, inputs: { config: CC09_PRUEBAS_DOMINIO } },
-  'cc09-anemico': { title: ANIMATION_TITLES['cc09-anemico'], component: CodigoVivoComponent, inputs: { config: CC09_ANEMICO } },
-  'cc10-puerto-entrada': { title: ANIMATION_TITLES['cc10-puerto-entrada'], component: CodigoVivoComponent, inputs: { config: CC10_PUERTO_ENTRADA } },
-  'cc10-comando-resultado': { title: ANIMATION_TITLES['cc10-comando-resultado'], component: CodigoVivoComponent, inputs: { config: CC10_COMANDO_RESULTADO } },
-  'cc10-puerto-repositorio': { title: ANIMATION_TITLES['cc10-puerto-repositorio'], component: CodigoVivoComponent, inputs: { config: CC10_PUERTO_REPOSITORIO } },
-  'cc10-puerto-notificador': { title: ANIMATION_TITLES['cc10-puerto-notificador'], component: CodigoVivoComponent, inputs: { config: CC10_PUERTO_NOTIFICADOR } },
-  'cc10-servicio-aplicacion': { title: ANIMATION_TITLES['cc10-servicio-aplicacion'], component: CodigoVivoComponent, inputs: { config: CC10_SERVICIO_APLICACION } },
-  'cc10-regla-dependencias': { title: ANIMATION_TITLES['cc10-regla-dependencias'], component: CodigoVivoComponent, inputs: { config: CC10_REGLA_DEPENDENCIAS } },
-  'cc11-adaptador-web': { title: ANIMATION_TITLES['cc11-adaptador-web'], component: CodigoVivoComponent, inputs: { config: CC11_ADAPTADOR_WEB } },
-  'cc11-dtos': { title: ANIMATION_TITLES['cc11-dtos'], component: CodigoVivoComponent, inputs: { config: CC11_DTOS } },
-  'cc11-errores-http': { title: ANIMATION_TITLES['cc11-errores-http'], component: CodigoVivoComponent, inputs: { config: CC11_ERRORES_HTTP } },
-  'cc11-persistencia-jpa': { title: ANIMATION_TITLES['cc11-persistencia-jpa'], component: CodigoVivoComponent, inputs: { config: CC11_PERSISTENCIA_JPA } },
-  'cc11-mapeo-jpa': { title: ANIMATION_TITLES['cc11-mapeo-jpa'], component: CodigoVivoComponent, inputs: { config: CC11_MAPEO_JPA } },
-  'cc11-restclient': { title: ANIMATION_TITLES['cc11-restclient'], component: CodigoVivoComponent, inputs: { config: CC11_RESTCLIENT } },
-  'cc11-adaptador-falso': { title: ANIMATION_TITLES['cc11-adaptador-falso'], component: CodigoVivoComponent, inputs: { config: CC11_ADAPTADOR_FALSO } },
+  'cc08-hexagono': { title: ANIMATION_TITLES['cc08-hexagono'], component: CodigoVivoComponent, inputs: { config: CC08_HEXAGONO } },
+  'cc08-puertos': { title: ANIMATION_TITLES['cc08-puertos'], component: CodigoVivoComponent, inputs: { config: CC08_PUERTOS } },
+  'cc08-adaptadores': { title: ANIMATION_TITLES['cc08-adaptadores'], component: CodigoVivoComponent, inputs: { config: CC08_ADAPTADORES } },
+  'cc08-dependencias': { title: ANIMATION_TITLES['cc08-dependencias'], component: CodigoVivoComponent, inputs: { config: CC08_DEPENDENCIAS } },
+  'cc08-mapa': { title: ANIMATION_TITLES['cc08-mapa'], component: CodigoVivoComponent, inputs: { config: CC08_MAPA } },
+  'cc09-donde-estamos': { title: ANIMATION_TITLES['cc09-donde-estamos'], component: CodigoVivoComponent, inputs: { config: CC09_DONDE_ESTAMOS } },
+  'cc09-regla': { title: ANIMATION_TITLES['cc09-regla'], component: CodigoVivoComponent, inputs: { config: CC09_REGLA } },
+  'cc09-puerto-salida': { title: ANIMATION_TITLES['cc09-puerto-salida'], component: CodigoVivoComponent, inputs: { config: CC09_PUERTO_SALIDA } },
+  'cc09-puerto-entrada': { title: ANIMATION_TITLES['cc09-puerto-entrada'], component: CodigoVivoComponent, inputs: { config: CC09_PUERTO_ENTRADA } },
+  'cc09-cambiar-adaptador': { title: ANIMATION_TITLES['cc09-cambiar-adaptador'], component: CodigoVivoComponent, inputs: { config: CC09_CAMBIAR_ADAPTADOR } },
+  'cc09-error-new': { title: ANIMATION_TITLES['cc09-error-new'], component: CodigoVivoComponent, inputs: { config: CC09_ERROR_NEW } },
+  'cc10-donde-estamos': { title: ANIMATION_TITLES['cc10-donde-estamos'], component: CodigoVivoComponent, inputs: { config: CC10_DONDE_ESTAMOS } },
+  'cc10-entidad': { title: ANIMATION_TITLES['cc10-entidad'], component: CodigoVivoComponent, inputs: { config: CC10_ENTIDAD } },
+  'cc10-dinero': { title: ANIMATION_TITLES['cc10-dinero'], component: CodigoVivoComponent, inputs: { config: CC10_DINERO } },
+  'cc10-direccion': { title: ANIMATION_TITLES['cc10-direccion'], component: CodigoVivoComponent, inputs: { config: CC10_DIRECCION } },
+  'cc10-invariantes': { title: ANIMATION_TITLES['cc10-invariantes'], component: CodigoVivoComponent, inputs: { config: CC10_INVARIANTES } },
+  'cc10-estado': { title: ANIMATION_TITLES['cc10-estado'], component: CodigoVivoComponent, inputs: { config: CC10_ESTADO } },
+  'cc10-excepciones': { title: ANIMATION_TITLES['cc10-excepciones'], component: CodigoVivoComponent, inputs: { config: CC10_EXCEPCIONES } },
+  'cc11-donde-estamos': { title: ANIMATION_TITLES['cc11-donde-estamos'], component: CodigoVivoComponent, inputs: { config: CC11_DONDE_ESTAMOS } },
+  'cc11-comando': { title: ANIMATION_TITLES['cc11-comando'], component: CodigoVivoComponent, inputs: { config: CC11_COMANDO } },
+  'cc11-caso-de-uso': { title: ANIMATION_TITLES['cc11-caso-de-uso'], component: CodigoVivoComponent, inputs: { config: CC11_CASO_DE_USO } },
+  'cc11-repositorio': { title: ANIMATION_TITLES['cc11-repositorio'], component: CodigoVivoComponent, inputs: { config: CC11_REPOSITORIO } },
+  'cc11-notificador': { title: ANIMATION_TITLES['cc11-notificador'], component: CodigoVivoComponent, inputs: { config: CC11_NOTIFICADOR } },
+  'cc11-prueba': { title: ANIMATION_TITLES['cc11-prueba'], component: CodigoVivoComponent, inputs: { config: CC11_PRUEBA } },
+  'cc11-error-null': { title: ANIMATION_TITLES['cc11-error-null'], component: CodigoVivoComponent, inputs: { config: CC11_ERROR_NULL } },
+  'cc12-donde-estamos': { title: ANIMATION_TITLES['cc12-donde-estamos'], component: CodigoVivoComponent, inputs: { config: CC12_DONDE_ESTAMOS } },
   'cc12-initializr': { title: ANIMATION_TITLES['cc12-initializr'], component: CodigoVivoComponent, inputs: { config: CC12_INITIALIZR } },
-  'cc12-paquetes': { title: ANIMATION_TITLES['cc12-paquetes'], component: CodigoVivoComponent, inputs: { config: CC12_PAQUETES } },
-  'cc12-configuracion': { title: ANIMATION_TITLES['cc12-configuracion'], component: CodigoVivoComponent, inputs: { config: CC12_CONFIGURACION } },
-  'cc12-multimodulo': { title: ANIMATION_TITLES['cc12-multimodulo'], component: CodigoVivoComponent, inputs: { config: CC12_MULTIMODULO } },
-  'cc12-compilador-vigila': { title: ANIMATION_TITLES['cc12-compilador-vigila'], component: CodigoVivoComponent, inputs: { config: CC12_COMPILADOR_VIGILA } },
-  'cc12-bean-faltante': { title: ANIMATION_TITLES['cc12-bean-faltante'], component: CodigoVivoComponent, inputs: { config: CC12_BEAN_FALTANTE } },
-  'cc13-pruebas-dominio': { title: ANIMATION_TITLES['cc13-pruebas-dominio'], component: CodigoVivoComponent, inputs: { config: CC13_PRUEBAS_DOMINIO } },
-  'cc13-casos-de-uso': { title: ANIMATION_TITLES['cc13-casos-de-uso'], component: CodigoVivoComponent, inputs: { config: CC13_CASOS_DE_USO } },
-  'cc13-webmvctest': { title: ANIMATION_TITLES['cc13-webmvctest'], component: CodigoVivoComponent, inputs: { config: CC13_WEBMVCTEST } },
-  'cc13-datajpatest': { title: ANIMATION_TITLES['cc13-datajpatest'], component: CodigoVivoComponent, inputs: { config: CC13_DATAJPATEST } },
-  'cc13-restclient-test': { title: ANIMATION_TITLES['cc13-restclient-test'], component: CodigoVivoComponent, inputs: { config: CC13_RESTCLIENT_TEST } },
-  'cc13-testcontainers': { title: ANIMATION_TITLES['cc13-testcontainers'], component: CodigoVivoComponent, inputs: { config: CC13_TESTCONTAINERS } },
-  'cc13-archunit': { title: ANIMATION_TITLES['cc13-archunit'], component: CodigoVivoComponent, inputs: { config: CC13_ARCHUNIT } },
-  'cc14-hexagonal-mentira': { title: ANIMATION_TITLES['cc14-hexagonal-mentira'], component: CodigoVivoComponent, inputs: { config: CC14_HEXAGONAL_MENTIRA } },
-  'cc14-capas-pasan-datos': { title: ANIMATION_TITLES['cc14-capas-pasan-datos'], component: CodigoVivoComponent, inputs: { config: CC14_CAPAS_PASAN_DATOS } },
-  'cc14-cuando-no': { title: ANIMATION_TITLES['cc14-cuando-no'], component: CodigoVivoComponent, inputs: { config: CC14_CUANDO_NO } },
-  'cc14-mapeo-minimo': { title: ANIMATION_TITLES['cc14-mapeo-minimo'], component: CodigoVivoComponent, inputs: { config: CC14_MAPEO_MINIMO } },
-  'cc14-un-modulo-archunit': { title: ANIMATION_TITLES['cc14-un-modulo-archunit'], component: CodigoVivoComponent, inputs: { config: CC14_UN_MODULO_ARCHUNIT } },
-  'cc15-mapa': { title: ANIMATION_TITLES['cc15-mapa'], component: CodigoVivoComponent, inputs: { config: CC15_MAPA } },
-  'cc15-crear-pedido': { title: ANIMATION_TITLES['cc15-crear-pedido'], component: CodigoVivoComponent, inputs: { config: CC15_CREAR_PEDIDO } },
-  'cc15-asignar-conductor': { title: ANIMATION_TITLES['cc15-asignar-conductor'], component: CodigoVivoComponent, inputs: { config: CC15_ASIGNAR_CONDUCTOR } },
-  'cc15-marcar-entregado': { title: ANIMATION_TITLES['cc15-marcar-entregado'], component: CodigoVivoComponent, inputs: { config: CC15_MARCAR_ENTREGADO } },
-  'cc15-pruebas': { title: ANIMATION_TITLES['cc15-pruebas'], component: CodigoVivoComponent, inputs: { config: CC15_PRUEBAS } },
-  'cc15-ejecutar': { title: ANIMATION_TITLES['cc15-ejecutar'], component: CodigoVivoComponent, inputs: { config: CC15_EJECUTAR } },
-  'cc15-puerto-ocupado': { title: ANIMATION_TITLES['cc15-puerto-ocupado'], component: CodigoVivoComponent, inputs: { config: CC15_PUERTO_OCUPADO } },
+  'cc12-mover': { title: ANIMATION_TITLES['cc12-mover'], component: CodigoVivoComponent, inputs: { config: CC12_MOVER } },
+  'cc12-config': { title: ANIMATION_TITLES['cc12-config'], component: CodigoVivoComponent, inputs: { config: CC12_CONFIG } },
+  'cc12-bootrun': { title: ANIMATION_TITLES['cc12-bootrun'], component: CodigoVivoComponent, inputs: { config: CC12_BOOTRUN } },
+  'cc12-error-bean': { title: ANIMATION_TITLES['cc12-error-bean'], component: CodigoVivoComponent, inputs: { config: CC12_ERROR_BEAN } },
+  'cc13-donde-estamos': { title: ANIMATION_TITLES['cc13-donde-estamos'], component: CodigoVivoComponent, inputs: { config: CC13_DONDE_ESTAMOS } },
+  'cc13-spring-web': { title: ANIMATION_TITLES['cc13-spring-web'], component: CodigoVivoComponent, inputs: { config: CC13_SPRING_WEB } },
+  'cc13-rest-controller': { title: ANIMATION_TITLES['cc13-rest-controller'], component: CodigoVivoComponent, inputs: { config: CC13_REST_CONTROLLER } },
+  'cc13-dtos': { title: ANIMATION_TITLES['cc13-dtos'], component: CodigoVivoComponent, inputs: { config: CC13_DTOS } },
+  'cc13-problem-detail': { title: ANIMATION_TITLES['cc13-problem-detail'], component: CodigoVivoComponent, inputs: { config: CC13_PROBLEM_DETAIL } },
+  'cc13-json-campos': { title: ANIMATION_TITLES['cc13-json-campos'], component: CodigoVivoComponent, inputs: { config: CC13_JSON_CAMPOS } },
+  'cc14-donde-estamos': { title: ANIMATION_TITLES['cc14-donde-estamos'], component: CodigoVivoComponent, inputs: { config: CC14_DONDE_ESTAMOS } },
+  'cc14-dependencias': { title: ANIMATION_TITLES['cc14-dependencias'], component: CodigoVivoComponent, inputs: { config: CC14_DEPENDENCIAS } },
+  'cc14-entidad-jpa': { title: ANIMATION_TITLES['cc14-entidad-jpa'], component: CodigoVivoComponent, inputs: { config: CC14_ENTIDAD_JPA } },
+  'cc14-adaptador-jpa': { title: ANIMATION_TITLES['cc14-adaptador-jpa'], component: CodigoVivoComponent, inputs: { config: CC14_ADAPTADOR_JPA } },
+  'cc14-dos-adaptadores': { title: ANIMATION_TITLES['cc14-dos-adaptadores'], component: CodigoVivoComponent, inputs: { config: CC14_DOS_ADAPTADORES } },
+  'cc15-donde-estamos': { title: ANIMATION_TITLES['cc15-donde-estamos'], component: CodigoVivoComponent, inputs: { config: CC15_DONDE_ESTAMOS } },
+  'cc15-servicio-avisa': { title: ANIMATION_TITLES['cc15-servicio-avisa'], component: CodigoVivoComponent, inputs: { config: CC15_SERVICIO_AVISA } },
+  'cc15-restclient': { title: ANIMATION_TITLES['cc15-restclient'], component: CodigoVivoComponent, inputs: { config: CC15_RESTCLIENT } },
+  'cc15-elegir-bean': { title: ANIMATION_TITLES['cc15-elegir-bean'], component: CodigoVivoComponent, inputs: { config: CC15_ELEGIR_BEAN } },
+  'cc15-servicio-caido': { title: ANIMATION_TITLES['cc15-servicio-caido'], component: CodigoVivoComponent, inputs: { config: CC15_SERVICIO_CAIDO } },
+  'cc16-donde-estamos': { title: ANIMATION_TITLES['cc16-donde-estamos'], component: CodigoVivoComponent, inputs: { config: CC16_DONDE_ESTAMOS } },
+  'cc16-multimodulo': { title: ANIMATION_TITLES['cc16-multimodulo'], component: CodigoVivoComponent, inputs: { config: CC16_MULTIMODULO } },
+  'cc16-compilador': { title: ANIMATION_TITLES['cc16-compilador'], component: CodigoVivoComponent, inputs: { config: CC16_COMPILADOR } },
+  'cc16-archunit': { title: ANIMATION_TITLES['cc16-archunit'], component: CodigoVivoComponent, inputs: { config: CC16_ARCHUNIT } },
+  'cc16-falta-dependencia': { title: ANIMATION_TITLES['cc16-falta-dependencia'], component: CodigoVivoComponent, inputs: { config: CC16_FALTA_DEPENDENCIA } },
+  'cc17-donde-estamos': { title: ANIMATION_TITLES['cc17-donde-estamos'], component: CodigoVivoComponent, inputs: { config: CC17_DONDE_ESTAMOS } },
+  'cc17-dominio': { title: ANIMATION_TITLES['cc17-dominio'], component: CodigoVivoComponent, inputs: { config: CC17_DOMINIO } },
+  'cc17-servicio': { title: ANIMATION_TITLES['cc17-servicio'], component: CodigoVivoComponent, inputs: { config: CC17_SERVICIO } },
+  'cc17-webmvctest': { title: ANIMATION_TITLES['cc17-webmvctest'], component: CodigoVivoComponent, inputs: { config: CC17_WEBMVCTEST } },
+  'cc17-datajpatest': { title: ANIMATION_TITLES['cc17-datajpatest'], component: CodigoVivoComponent, inputs: { config: CC17_DATAJPATEST } },
+  'cc17-mockrest': { title: ANIMATION_TITLES['cc17-mockrest'], component: CodigoVivoComponent, inputs: { config: CC17_MOCKREST } },
+  'cc17-testcontainers': { title: ANIMATION_TITLES['cc17-testcontainers'], component: CodigoVivoComponent, inputs: { config: CC17_TESTCONTAINERS } },
+  'cc18-donde-estamos': { title: ANIMATION_TITLES['cc18-donde-estamos'], component: CodigoVivoComponent, inputs: { config: CC18_DONDE_ESTAMOS } },
+  'cc18-recorrido': { title: ANIMATION_TITLES['cc18-recorrido'], component: CodigoVivoComponent, inputs: { config: CC18_RECORRIDO } },
+  'cc18-reglas-http': { title: ANIMATION_TITLES['cc18-reglas-http'], component: CodigoVivoComponent, inputs: { config: CC18_REGLAS_HTTP } },
+  'cc18-pruebas-verde': { title: ANIMATION_TITLES['cc18-pruebas-verde'], component: CodigoVivoComponent, inputs: { config: CC18_PRUEBAS_VERDE } },
+  'cc18-hexagonal-mentira': { title: ANIMATION_TITLES['cc18-hexagonal-mentira'], component: CodigoVivoComponent, inputs: { config: CC18_HEXAGONAL_MENTIRA } },
+  'cc18-capas-pasan-datos': { title: ANIMATION_TITLES['cc18-capas-pasan-datos'], component: CodigoVivoComponent, inputs: { config: CC18_CAPAS_PASAN_DATOS } },
+  'cc18-cuando-no': { title: ANIMATION_TITLES['cc18-cuando-no'], component: CodigoVivoComponent, inputs: { config: CC18_CUANDO_NO } },
 };

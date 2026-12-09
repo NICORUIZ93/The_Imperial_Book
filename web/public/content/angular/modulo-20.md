@@ -2,9 +2,9 @@
 
 **Objetivo:** armar formularios con `FormControl`, `FormGroup` y `FormArray`, ponerles reglas con `Validators` y con validadores propios, y mostrar cada error solo cuando corresponde.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build` y se recorrió en el navegador con Playwright (escribir, tocar botones, limpiar, agregar y quitar productos), y el error NG8002 se provocó de verdad.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build` y se recorrió en el navegador con Playwright (escribir, salir de un campo, tocar botones, limpiar, agregar y quitar productos); lo que muestra cada resultado es lo que se vio, y el error NG8002 es el que dio el compilador.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
 
@@ -24,19 +24,101 @@ a20-formcontrol
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Cambiar el valor desde la clase
-paso: En `app.html`, debajo del input, agrega `<button (click)="nombre.setValue('Ana')">Poner Ana</button>`.
-paso: Guarda y toca el botón.
-paso: El campo se llena con «Ana» y el párrafo dice «Hola, Ana». `setValue` cambia el valor y el input lo sigue solo.
+**Ejemplo 1 · Un campo que saluda**
+
+Un campo de texto y un párrafo que repite lo que escribes.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  nombre = new FormControl('');
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un campo de número
-paso: En la clase: `cantidad = new FormControl(1);`.
-paso: En el HTML: `<input type="number" [formControl]="cantidad" />`.
-paso: Debajo: `<p>Unidades: {{ cantidad.value }}</p>`. Al escribir 3, dice «Unidades: 3».
+`src/app/app.html`
+
+```html
+<input [formControl]="nombre" />
+<p>Hola, {{ nombre.value }}</p>
 ```
+
+Después de escribir «Ana» en el campo:
+
+```resultado
+<input value="Ana">
+<p>Hola, Ana</p>
+```
+
+`[formControl]="nombre"` une el input con el control de la clase, y `nombre.value` es lo que tiene escrito en ese momento.
+
+**Ejemplo 2 · Cambiar el valor desde la clase**
+
+Se agrega un botón que llena el campo sin escribir.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<input [formControl]="nombre" />
+<p>Hola, {{ nombre.value }}</p>
+<button (click)="nombre.setValue('Ana')">Poner Ana</button>
+```
+
+Después de tocar «Poner Ana»:
+
+```resultado
+<input value="Ana">
+<p>Hola, Ana</p>
+<button>Poner Ana</button>
+```
+
+`setValue` cambia el valor del control, y el input lo sigue solo: la unión funciona en las dos direcciones.
+
+**Ejemplo 3 · Un campo de número**
+
+Un segundo control, esta vez con un número.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  cantidad = new FormControl(1);
+}
+```
+
+`src/app/app.html`
+
+```html
+<input type="number" [formControl]="cantidad" />
+<p>Unidades: {{ cantidad.value }}</p>
+```
+
+Después de cambiar el 1 por un 3:
+
+```resultado
+<input type="number" value="3">
+<p>Unidades: 3</p>
+```
+
+El valor inicial (`1`) le dice a TypeScript que el control guarda números.
 
 ### Tema 2: FormGroup · Básico · 15 min
 
@@ -52,19 +134,144 @@ a20-formgroup
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Ver todo el valor del grupo
-paso: En el componente, importa `JsonPipe` de `@angular/common` y agrégalo a `imports`.
-paso: En el HTML: `<p>{{ pedido.value | json }}</p>`.
-paso: Escribe «Ana» y «ana@correo.com». La página muestra `{ "nombre": "Ana", "correo": "ana@correo.com" }`.
+**Ejemplo 1 · Dos campos en un grupo**
+
+Un pedido con nombre y correo.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  pedido = new FormGroup({
+    nombre: new FormControl(''),
+    correo: new FormControl(''),
+  });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Leer un solo control del grupo
-paso: `pedido.controls.correo` es el `FormControl` del correo, con todo lo que aprendiste en el tema 1.
-paso: En el HTML: `<p>Te escribiremos a {{ pedido.controls.correo.value }}</p>`.
-paso: TypeScript conoce los nombres: si escribes `pedido.controls.corro`, `ng build` te avisa el error antes de abrir la página.
+`src/app/app.html`
+
+```html
+<form [formGroup]="pedido">
+  <input formControlName="nombre" />
+  <input formControlName="correo" />
+</form>
+<p>Pedido de {{ pedido.value.nombre }}</p>
+<p>Te escribiremos a {{ pedido.controls.correo.value }}</p>
 ```
+
+Después de escribir «Ana» y «ana@correo.com»:
+
+```resultado
+<input value="Ana">
+<input value="ana@correo.com">
+<p>Pedido de Ana</p>
+<p>Te escribiremos a ana@correo.com</p>
+```
+
+`pedido.value.nombre` lee del objeto con todos los valores; `pedido.controls.correo` es el `FormControl` del correo, con todo lo del tema 1.
+
+**Ejemplo 2 · Ver todo el valor del grupo**
+
+Se agrega el pipe `json` para ver el objeto completo.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule, JsonPipe],
+  templateUrl: './app.html',
+})
+export class App {
+  pedido = new FormGroup({
+    nombre: new FormControl(''),
+    correo: new FormControl(''),
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<form [formGroup]="pedido">
+  <input formControlName="nombre" />
+  <input formControlName="correo" />
+</form>
+<p>{{ pedido.value | json }}</p>
+```
+
+Después de escribir «Ana» y «ana@correo.com»:
+
+```resultado
+<input value="Ana">
+<input value="ana@correo.com">
+<p>{ "nombre": "Ana", "correo": "ana@correo.com" }</p>
+```
+
+El pipe `json` convierte el objeto en texto. Sirve mucho mientras aprendes: ves al instante qué guarda el formulario.
+
+**Ejemplo 3 · Enviar con (ngSubmit)**
+
+Se agrega un botón que envía el pedido y un mensaje.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  pedido = new FormGroup({
+    nombre: new FormControl(''),
+    correo: new FormControl(''),
+  });
+  mensaje = signal('');
+
+  enviar() {
+    this.mensaje.set('Pedido recibido para ' + this.pedido.value.nombre);
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<form [formGroup]="pedido" (ngSubmit)="enviar()">
+  <input formControlName="nombre" />
+  <input formControlName="correo" />
+  <button>Enviar</button>
+</form>
+<p>{{ mensaje() }}</p>
+```
+
+Después de escribir «Ana» y tocar «Enviar»:
+
+```resultado
+<input value="Ana">
+<input value="">
+<button>Enviar</button>
+<p>Pedido recibido para Ana</p>
+```
+
+Un `<button>` dentro de un `<form>` envía el formulario. `(ngSubmit)` atrapa ese envío y corre `enviar()` sin recargar la página.
 
 ### Tema 3: FormBuilder y NonNullableFormBuilder · Básico · 15 min
 
@@ -80,19 +287,122 @@ a20-formbuilder
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Comprobar la diferencia
-paso: Con `inject(FormBuilder)`, un grupo `{ nombre: 'Pan de bono' }` y el botón Limpiar, el valor queda `{ "nombre": null }`.
-paso: Cambia a `inject(NonNullableFormBuilder)` y guarda.
-paso: Escribe «Mantecada» y toca Limpiar: el valor vuelve a `{ "nombre": "Pan de bono", "cantidad": 1 }`.
+**Ejemplo 1 · FormBuilder: limpiar deja null**
+
+Un grupo creado con `fb.group` y un botón que lo limpia.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule, JsonPipe],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(FormBuilder);
+  pedido = this.fb.group({ nombre: 'Pan de bono' });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un campo con valor y reglas
-paso: Cuando un campo lleva reglas, se escribe como lista: `nombre: ['', Validators.required]`.
-paso: Lo primero es el valor inicial; lo segundo, la regla (o una lista de reglas).
-paso: Lo verás en el tema 4: es la forma más común en los proyectos.
+`src/app/app.html`
+
+```html
+<form [formGroup]="pedido">
+  <input formControlName="nombre" />
+</form>
+<button (click)="pedido.reset()">Limpiar</button>
+<p>{{ pedido.value | json }}</p>
 ```
+
+Después de tocar «Limpiar»:
+
+```resultado
+<input value="">
+<button>Limpiar</button>
+<p>{ "nombre": null }</p>
+```
+
+`fb.group({ nombre: 'Pan de bono' })` hace lo mismo que `new FormGroup({ nombre: new FormControl('Pan de bono') })`, y `reset()` lo deja en `null`.
+
+**Ejemplo 2 · NonNullableFormBuilder: limpiar vuelve al inicio**
+
+Solo cambia el servicio que se pide con `inject`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule, JsonPipe],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(NonNullableFormBuilder);
+  pedido = this.fb.group({ nombre: 'Pan de bono' });
+}
+```
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+Después de escribir «Mantecada» y tocar «Limpiar»:
+
+```resultado
+<input value="Pan de bono">
+<button>Limpiar</button>
+<p>{ "nombre": "Pan de bono" }</p>
+```
+
+El campo vuelve a «Pan de bono», su valor inicial. Por eso en este capítulo usamos `NonNullableFormBuilder`.
+
+**Ejemplo 3 · Un campo con valor y reglas**
+
+Cuando un campo lleva reglas, se escribe como lista: primero el valor inicial y luego la regla.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(NonNullableFormBuilder);
+  pedido = this.fb.group({
+    nombre: ['', Validators.required],
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<form [formGroup]="pedido">
+  <input formControlName="nombre" />
+</form>
+<p>¿Está bien? {{ pedido.valid }}</p>
+```
+
+Al abrir la página, con el campo vacío:
+
+```resultado
+<input value="">
+<p>¿Está bien? false</p>
+```
+
+`Validators.required` exige que el campo no esté vacío. Al escribir algo, el párrafo cambia a `true`. Las reglas son el tema 4.
 
 ### Tema 4: Validators · Básico · 20 min
 
@@ -108,21 +418,129 @@ a20-validators
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Ver qué regla falló
-paso: En el HTML: `<p>{{ cliente.controls.nombre.errors | json }}</p>` (con `JsonPipe` en `imports`).
-paso: Con el nombre vacío dice `{ "required": true }`.
-paso: Con «An» dice `{ "minlength": { "requiredLength": 3, "actualLength": 2 } }`: pide 3 letras y hay 2.
-paso: Con «Ana» dice `null`: sin errores.
+**Ejemplo 1 · Ver qué regla falló**
+
+Un nombre obligatorio y sus errores en pantalla.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule, JsonPipe],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(NonNullableFormBuilder);
+  cliente = this.fb.group({
+    nombre: ['', Validators.required],
+  });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El celular con pattern
-paso: La regla `Validators.pattern(/^3\d{9}$/)` pide un 3 y nueve dígitos más.
-paso: Escribe `123`. `cliente.controls.celular.errors` dice `{ "pattern": { "requiredPattern": "/^3\\d{9}$/", "actualValue": "123" } }`.
-paso: Escribe `3001234567`. Los errores pasan a `null`.
-paso: Como el celular no tiene `required`, vacío también es válido.
+`src/app/app.html`
+
+```html
+<form [formGroup]="cliente">
+  <input formControlName="nombre" />
+</form>
+<p>Errores: {{ cliente.controls.nombre.errors | json }}</p>
 ```
+
+Al abrir la página, con el campo vacío:
+
+```resultado
+<input value="">
+<p>Errores: { "required": true }</p>
+```
+
+`errors` es un objeto con una entrada por cada regla que falla. Al escribir «Ana» pasa a `null`: no hay errores.
+
+**Ejemplo 2 · Dos reglas en el mismo campo**
+
+Se agrega `minLength(3)`. Varias reglas van dentro de una lista.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule, JsonPipe],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(NonNullableFormBuilder);
+  cliente = this.fb.group({
+    nombre: ['', [Validators.required, Validators.minLength(3)]],
+  });
+}
+```
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+Después de escribir «An»:
+
+```resultado
+<input value="An">
+<p>Errores: { "minlength": { "requiredLength": 3, "actualLength": 2 } }</p>
+```
+
+El error trae datos: pide 3 letras (`requiredLength`) y hay 2 (`actualLength`).
+
+**Ejemplo 3 · Un celular con pattern**
+
+Se agrega un celular: un 3 y nueve dígitos más.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule, JsonPipe],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(NonNullableFormBuilder);
+  cliente = this.fb.group({
+    nombre: ['', [Validators.required, Validators.minLength(3)]],
+    celular: ['', Validators.pattern(/^3\d{9}$/)],
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<form [formGroup]="cliente">
+  <input formControlName="nombre" />
+  <input formControlName="celular" />
+</form>
+<p>Errores del celular: {{ cliente.controls.celular.errors | json }}</p>
+<p>¿Se puede pedir? {{ cliente.valid }}</p>
+```
+
+Después de escribir «Ana» y el celular «123»:
+
+```resultado
+<input value="Ana">
+<input value="123">
+<p>Errores del celular: { "pattern": { "requiredPattern": "/^3\\d{9}$/", "actualValue": "123" } }</p>
+<p>¿Se puede pedir? false</p>
+```
+
+Con «3001234567» el celular queda en `null` y el grupo en `true`. Como el celular no lleva `required`, vacío también es válido.
 
 ### Tema 5: Mostrar errores: touched, invalid y hasError · Básico · 15 min
 
@@ -138,20 +556,105 @@ a20-errores
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Probar el orden
-paso: Abre la página: no hay mensajes.
-paso: Haz clic en el correo y luego afuera, sin escribir: sale «El correo es obligatorio».
-paso: Escribe `ana@`: cambia a «Correo no válido».
-paso: Escribe `ana@correo.com`: el mensaje desaparece.
+**Ejemplo 1 · El mensaje que regaña antes de tiempo**
+
+Un correo obligatorio con un mensaje que solo mira `invalid`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(NonNullableFormBuilder);
+  cliente = this.fb.group({
+    correo: ['', [Validators.required, Validators.email]],
+  });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · dirty, el otro estado
-paso: **dirty** (modificado) es `true` cuando la persona cambió el valor.
-paso: En el HTML: `<p>Modificado: {{ cliente.controls.correo.dirty }}</p>`.
-paso: Dice `false` hasta que escribes la primera letra. Algunos equipos usan `dirty` en vez de `touched` para mostrar errores.
+`src/app/app.html`
+
+```html
+<form [formGroup]="cliente">
+  <input formControlName="correo" />
+  @if (cliente.controls.correo.invalid) {
+    <p>Revisa el correo</p>
+  }
+</form>
 ```
+
+Al abrir la página, sin haber tocado nada:
+
+```resultado
+<input value="">
+<p>Revisa el correo</p>
+```
+
+El campo vacío ya es inválido, así que el mensaje sale antes de que la persona escriba.
+
+**Ejemplo 2 · Esperar a touched**
+
+Solo cambia la condición del `@if`.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<form [formGroup]="cliente">
+  <input formControlName="correo" />
+  @if (cliente.controls.correo.touched && cliente.controls.correo.invalid) {
+    <p>Revisa el correo</p>
+  }
+</form>
+```
+
+Al abrir la página no hay mensaje. Después de hacer clic en el campo y luego afuera, sin escribir:
+
+```resultado
+<input value="">
+<p>Revisa el correo</p>
+```
+
+Salir del campo lo marca como `touched`; ahí sí tiene sentido avisar.
+
+**Ejemplo 3 · Un mensaje por cada regla**
+
+Dentro del `@if`, `hasError` elige el mensaje.
+
+`src/app/app.ts` queda igual que en el ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<form [formGroup]="cliente">
+  <input formControlName="correo" />
+  @if (cliente.controls.correo.touched && cliente.controls.correo.invalid) {
+    @if (cliente.controls.correo.hasError('required')) {
+      <p>El correo es obligatorio</p>
+    }
+    @if (cliente.controls.correo.hasError('email')) {
+      <p>Correo no válido</p>
+    }
+  }
+</form>
+```
+
+Después de escribir «ana@» y salir del campo:
+
+```resultado
+<input value="ana@">
+<p>Correo no válido</p>
+```
+
+Vacío diría «El correo es obligatorio»; con «ana@correo.com» no sale ningún mensaje.
 
 ### Tema 6: FormArray · Intermedio · 20 min
 
@@ -167,20 +670,163 @@ a20-formarray
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Ver la lista de productos
-paso: En el HTML: `<p>{{ pedido.value.productos }}</p>`.
-paso: Al empezar dice «Pan de bono».
-paso: Toca Agregar producto y escribe «Almojábana»: dice «Pan de bono,Almojábana».
-paso: Toca el primer Quitar: dice «Almojábana» y «Productos: 1».
+**Ejemplo 1 · Una lista con un producto**
+
+Un pedido cuya lista de productos empieza con Pan de bono.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(NonNullableFormBuilder);
+  pedido = this.fb.group({
+    productos: this.fb.array(['Pan de bono']),
+  });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un producto vacío no deja pedir
-paso: Cada control nuevo lleva `Validators.required`.
-paso: En el HTML: `<button [disabled]="pedido.invalid">Pedir</button>`.
-paso: Al agregar un producto sin escribirlo, el botón se apaga; al escribirlo, se enciende.
+`src/app/app.html`
+
+```html
+<form [formGroup]="pedido">
+  <div formArrayName="productos">
+    @for (producto of pedido.controls.productos.controls; track producto) {
+      <input [formControlName]="$index" />
+    }
+  </div>
+</form>
+<p>Productos: {{ pedido.controls.productos.length }}</p>
 ```
+
+Al abrir la página:
+
+```resultado
+<input value="Pan de bono">
+<p>Productos: 1</p>
+```
+
+`@for` pinta un input por cada control de la lista, y `$index` (0, 1, 2…) le dice a cada input cuál le toca.
+
+**Ejemplo 2 · Agregar con push**
+
+Se agrega un método y un botón que suman un producto vacío.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(NonNullableFormBuilder);
+  pedido = this.fb.group({
+    productos: this.fb.array(['Pan de bono']),
+  });
+
+  agregar() {
+    this.pedido.controls.productos.push(this.fb.control(''));
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<form [formGroup]="pedido">
+  <div formArrayName="productos">
+    @for (producto of pedido.controls.productos.controls; track producto) {
+      <input [formControlName]="$index" />
+    }
+  </div>
+</form>
+<button (click)="agregar()">Agregar producto</button>
+<p>Productos: {{ pedido.controls.productos.length }}</p>
+<p>{{ pedido.value.productos }}</p>
+```
+
+Después de tocar «Agregar producto» y escribir «Almojábana» en el campo nuevo:
+
+```resultado
+<input value="Pan de bono">
+<input value="Almojábana">
+<button>Agregar producto</button>
+<p>Productos: 2</p>
+<p>Pan de bono,Almojábana</p>
+```
+
+`push` pone el control nuevo al final de la lista, y `@for` pinta su input.
+
+**Ejemplo 3 · Quitar con removeAt**
+
+Cada producto tiene su botón «Quitar».
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(NonNullableFormBuilder);
+  pedido = this.fb.group({
+    productos: this.fb.array(['Pan de bono']),
+  });
+
+  agregar() {
+    this.pedido.controls.productos.push(this.fb.control(''));
+  }
+
+  quitar(i: number) {
+    this.pedido.controls.productos.removeAt(i);
+  }
+}
+```
+
+`src/app/app.html`
+
+```html
+<form [formGroup]="pedido">
+  <div formArrayName="productos">
+    @for (producto of pedido.controls.productos.controls; track producto) {
+      <input [formControlName]="$index" />
+      <button type="button" (click)="quitar($index)">Quitar</button>
+    }
+  </div>
+</form>
+<button (click)="agregar()">Agregar producto</button>
+<p>Productos: {{ pedido.controls.productos.length }}</p>
+<p>{{ pedido.value.productos }}</p>
+```
+
+Después de agregar «Almojábana» y tocar el primer «Quitar»:
+
+```resultado
+<input value="Almojábana">
+<button>Quitar</button>
+<button>Agregar producto</button>
+<p>Productos: 1</p>
+<p>Almojábana</p>
+```
+
+`type="button"` evita que «Quitar» envíe el formulario: solo corre `quitar($index)`.
 
 ### Tema 7: Validadores propios tipados: ValidatorFn · Intermedio · 20 min
 
@@ -196,19 +842,101 @@ a20-validador-propio
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un validador con un número
-paso: Una función que recibe el máximo y devuelve el validador: `export function maximo(max: number): ValidatorFn { … }`.
-paso: Dentro: `return (control: AbstractControl): ValidationErrors | null => control.value > max ? { maximo: { max, actual: control.value } } : null;`.
-paso: En el grupo: `cantidad: [1, maximo(24)]`.
+**Ejemplo 1 · Una nota que no puede ser solo espacios**
+
+`Validators.required` acepta «   », porque no está vacío. Esta regla propia no.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn } from '@angular/forms';
+
+export const noSoloEspacios: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const texto = control.value as string;
+  return texto.length > 0 && texto.trim() === '' ? { soloEspacios: true } : null;
+};
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(NonNullableFormBuilder);
+  pedido = this.fb.group({
+    nota: ['', noSoloEspacios],
+  });
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Usar los datos del error
-paso: En el HTML: `@if (pedido.controls.cantidad.errors?.['maximo']; as e) { <p>Máximo {{ e.max }} unidades (pediste {{ e.actual }})</p> }`.
-paso: Escribe 30 en la cantidad.
-paso: La página dice «Máximo 24 unidades (pediste 30)». El objeto del error lleva los datos para armar el mensaje.
+`src/app/app.html`
+
+```html
+<form [formGroup]="pedido">
+  <input formControlName="nota" />
+</form>
+@if (pedido.controls.nota.hasError('soloEspacios')) {
+  <p>La nota no puede ser solo espacios</p>
+}
 ```
+
+Después de escribir tres espacios:
+
+```resultado
+<input value=" ">
+<p>La nota no puede ser solo espacios</p>
+```
+
+`trim()` quita los espacios de los extremos: si no queda nada, la función devuelve `{ soloEspacios: true }`, y `hasError('soloEspacios')` lo encuentra.
+
+**Ejemplo 2 · Un validador que recibe un número**
+
+Una función que recibe el máximo y devuelve el validador; el error lleva los datos para el mensaje.
+
+`src/app/app.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn } from '@angular/forms';
+
+export function maximo(max: number): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null =>
+    control.value > max ? { maximo: { max, actual: control.value } } : null;
+}
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  private fb = inject(NonNullableFormBuilder);
+  pedido = this.fb.group({
+    cantidad: [1, maximo(24)],
+  });
+}
+```
+
+`src/app/app.html`
+
+```html
+<form [formGroup]="pedido">
+  <input type="number" formControlName="cantidad" />
+</form>
+@if (pedido.controls.cantidad.errors?.['maximo']; as e) {
+  <p>Máximo {{ e.max }} unidades (pediste {{ e.actual }})</p>
+}
+```
+
+Después de cambiar la cantidad a 30:
+
+```resultado
+<input type="number" value="30">
+<p>Máximo 24 unidades (pediste 30)</p>
+```
+
+`maximo(24)` crea una regla nueva con el 24 adentro; con otra cantidad, `maximo(12)` sirve igual.
 
 ### Tema 8: El error más común: olvidar ReactiveFormsModule · Básico · 10 min
 
@@ -224,9 +952,79 @@ a20-sin-reactive
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el mensaje
-paso: `Can't bind to 'formGroup'`: no se puede enlazar `formGroup`.
-paso: `since it isn't a known property of 'form'`: porque la etiqueta `<form>` no tiene esa propiedad.
-paso: Es el mismo NG8002 de una propiedad mal escrita: la directiva que la agrega no está importada.
+**Ejemplo 1 · El error**
+
+El formulario del tema 2, con `imports` vacío.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [],
+  templateUrl: './app.html',
+})
+export class App {
+  pedido = new FormGroup({
+    nombre: new FormControl(''),
+  });
+}
 ```
+
+`src/app/app.html`
+
+```html
+<form [formGroup]="pedido">
+  <input formControlName="nombre" />
+</form>
+<p>Pedido de {{ pedido.value.nombre }}</p>
+```
+
+```salida
+$ ng build
+✘ [ERROR] NG8002: Can't bind to 'formGroup' since it isn't a known property of 'form'. Find more at https://next.angular.dev/errors/NG8002 [plugin angular-compiler]
+
+    src/app/app.html:1:6:
+      1 │ <form [formGroup]="pedido">
+        ╵       ~~~~~~~~~~~~~~~~~~~~
+
+  Error occurs in the template of component App.
+```
+
+Léelo por partes: `Can't bind to 'formGroup'` (no se puede enlazar `formGroup`) `since it isn't a known property of 'form'` (porque `<form>` no tiene esa propiedad). La directiva que la agrega no está importada.
+
+**Ejemplo 2 · El arreglo**
+
+Se importa `ReactiveFormsModule` y se pone en `imports`.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule],
+  templateUrl: './app.html',
+})
+export class App {
+  pedido = new FormGroup({
+    nombre: new FormControl(''),
+  });
+}
+```
+
+`src/app/app.html` queda igual que en el ejemplo 1.
+
+Después de escribir «Ana»:
+
+```resultado
+<input value="Ana">
+<p>Pedido de Ana</p>
+```
+
+Si ves NG8002 con `formGroup`, `formControl` o `formControlName`, revisa primero `imports` del componente de ese HTML.

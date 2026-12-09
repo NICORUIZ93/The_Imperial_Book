@@ -1,213 +1,941 @@
-# Módulo 11: Adaptadores
+# Módulo 11: Casos de uso y puertos paso a paso
 
-**Objetivo:** escribir los adaptadores del servicio de pedidos con Spring: el controlador REST con sus DTOs, el adaptador de persistencia con Spring Data JPA y H2, el adaptador que llama a un servicio externo con RestClient y el adaptador falso en memoria para las pruebas.
+**Objetivo:** construir alrededor del dominio la capa de aplicación de Reparto: el comando `CrearPedidoCommand`, el puerto de entrada `CrearPedidoUseCase` con su servicio `PedidoService`, los puertos de salida `PedidoRepository` y `Notificador` con adaptadores sencillos, y la primera prueba con JUnit, en un proyecto Gradle sin Spring.
 
-**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: adaptadores web y de persistencia), y documentación oficial de Spring Boot 4.2 y Spring Framework 7.1 (Spring Web MVC, Spring Data JPA, RestClient, ProblemDetail). Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: respuestas reales con `curl` contra `./gradlew bootRun`, el SQL real que escribe Hibernate 7.4 en H2 2.5, el mensaje real que recibe un servicio externo de prueba y las pruebas del módulo `application`.
+**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: casos de uso, comandos y puertos), y la guía de usuario de JUnit. Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5), Gradle 9.2.1, JUnit 6.1.3 y AssertJ 3.27.7: cada ejemplo se ejecutó con `./gradlew -q run` o `./gradlew test` y las salidas son las reales, incluidos la prueba que falla y el `NullPointerException`.
 
-Para practicar: el proyecto `reparto` con los módulos `domain`, `application` y `adapters` (cómo crearlo y unirlo se explica en el capítulo 12; puedes leerlo primero). Estos archivos van en `adapters/src/main/java/co/reparto/pedidos/adapter/…`, y el adaptador falso en `application/src/test/java/…`.
+**Para practicar:** crea el proyecto `reparto-nucleo` del tema 1 y, en cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa. Ejecuta los comandos desde la carpeta `reparto-nucleo` (en Windows, `gradlew` en vez de `./gradlew`). Al final tendrás el código que el capítulo 12 lleva a Spring Boot.
 
 ## Aprende construyendo
 
-### Tema 1: Adaptador web con Spring Web (@RestController) · Básico · 20 min
+### Tema 1: Dónde estamos · Básico · 10 min
 
 #### Explicación
 
-Un **adaptador de entrada** traduce algo de afuera en una llamada a un puerto de entrada. El adaptador web traduce HTTP: `@RestController` le dice a Spring que la clase atiende peticiones y responde JSON, `@RequestMapping("/pedidos")` fija la ruta base y `@PostMapping`, `@GetMapping` o `@PutMapping` eligen el método HTTP.
+En el capítulo 10 escribiste el centro del hexágono: el dominio. Ahora construyes la capa que lo rodea, la **aplicación**: el comando con los datos de entrada, el puerto de entrada con su servicio, los dos puertos de salida con adaptadores sencillos y la primera prueba. Todo en un proyecto Gradle de un módulo, todavía sin Spring. Las piezas resaltadas son las nuevas.
 
-El controlador recibe los puertos de entrada por el constructor y hace tres cosas por método: leer la petición, llamar al caso de uso y armar la respuesta. No tiene reglas del negocio ni SQL.
+```mermaid
+flowchart LR
+    consola["RepartoConsola<br/>adaptador de entrada"] --> uc(["CrearPedidoUseCase<br/>puerto de entrada"])
+    uc --> servicio["PedidoService"]
+    servicio --> dominio["Pedido, Dinero, Direccion…<br/>dominio (capítulo 10)"]
+    servicio --> repo(["PedidoRepository<br/>puerto de salida"])
+    servicio --> notif(["Notificador<br/>puerto de salida"])
+    mem["PedidoRepositoryEnMemoria"] -.-> repo
+    cons["NotificadorEnConsola"] -.-> notif
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class consola,uc,servicio,repo,notif,mem,cons nuevo
+```
 
 #### Ejemplos
 
 ```animacion
-cc11-adaptador-web
+cc11-donde-estamos
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer datos de la ruta
-paso: En `@GetMapping("/{id}")`, la parte `{id}` es una variable de la ruta.
-paso: `@PathVariable String id` la recibe como texto.
-paso: `PedidoId.de(id)` la convierte al tipo del dominio antes de llamar al caso de uso.
+**Ejemplo 1 · El proyecto Gradle con el dominio adentro**
+
+Crea la carpeta `reparto-nucleo` con `settings.gradle`, `build.gradle` y el wrapper de Gradle (copia `gradlew`, `gradlew.bat` y la carpeta `gradle/` del proyecto del capítulo 6, o ejecuta `gradle wrapper` si tienes Gradle instalado). Luego copia los siete archivos del dominio del capítulo 10 a `src/main/java/co/reparto/pedidos/domain/`, sin cambiarles nada.
+
+`settings.gradle`
+
+```groovy
+rootProject.name = 'reparto-nucleo'
 ```
 
-```pasos
-titulo: Ejemplo 2 · Elegir el código de respuesta
-paso: Por defecto, Spring responde 200 OK.
-paso: `@ResponseStatus(HttpStatus.CREATED)` sobre el método de creación cambia la respuesta a 201.
-paso: Con `curl -i` se ve la primera línea: `HTTP/1.1 201`.
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+}
+
+group = 'co.reparto'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
 ```
 
-### Tema 2: DTOs y mapeo en el adaptador web · Básico · 15 min
+```salida
+$ ./gradlew build
+BUILD SUCCESSFUL in 34s
+
+$ find src -name "*.java" | sort
+src/main/java/co/reparto/pedidos/domain/Dinero.java
+src/main/java/co/reparto/pedidos/domain/Direccion.java
+src/main/java/co/reparto/pedidos/domain/EstadoPedido.java
+src/main/java/co/reparto/pedidos/domain/Pedido.java
+src/main/java/co/reparto/pedidos/domain/PedidoId.java
+src/main/java/co/reparto/pedidos/domain/PedidoNoEncontradoException.java
+src/main/java/co/reparto/pedidos/domain/ReglaDeNegocioException.java
+```
+
+`BUILD SUCCESSFUL`: Gradle compiló el dominio tal como quedó en el capítulo 10. Ningún archivo del dominio necesitó una librería: por eso `build.gradle` todavía no tiene la sección `dependencies`.
+
+### Tema 2: Comandos: CrearPedidoCommand · Básico · 10 min
 
 #### Explicación
 
-Un **DTO** (Data Transfer Object, objeto de transferencia de datos) es una clase que solo describe la forma de los datos que viajan por la red. `CrearPedidoRequest` es el JSON que entra y `PedidoResponse` el que sale; son records.
+**Qué es:** en la oficina de envíos llenas un formulario: nombre, dirección, peso. El formulario no revisa nada; solo lleva los datos a la ventanilla. Un **comando** (command) es eso en código: un record con los datos de entrada de un caso de uso, escritos con tipos simples (`String`, `int`).
 
-El **mapeo** es copiar datos de un objeto a otro: del DTO al comando, y del dominio a la respuesta. Hacerlo en el adaptador permite que el JSON cambie sin tocar el dominio, y que el dominio cambie sin romper a quien usa la API.
+**Para qué sirve:** la consola hoy y la web en el capítulo 13 no tienen que saber armar un `Pedido` ni una `Direccion`. Llenan `CrearPedidoCommand` y se lo entregan al caso de uso. Si mañana `Pedido` cambia por dentro, los adaptadores de entrada no se enteran.
+
+**Cómo se hace:** escribes el record `CrearPedidoCommand(cliente, calle, ciudad, pesoKg)` en el paquete `application.port.in`, lo creas desde la consola y lo imprimes.
 
 #### Ejemplos
 
 ```animacion
-cc11-dtos
+cc11-comando
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El nombre del campo es el nombre en el JSON
-paso: El record `CrearPedidoRequest(String cliente, String calle, String ciudad, int pesoKg)` espera las claves `cliente`, `calle`, `ciudad` y `pesoKg`.
-paso: Envía el JSON con `"peso":2` en vez de `"pesoKg":2`.
-paso: La respuesta es `"status":400,"error":"Bad Request"`: falta `pesoKg` y un `int` no puede quedar vacío.
-paso: El log de Spring dice la causa: ``Cannot map `null` into type `int` ``. Jackson 3, el que trae Spring Boot 4.2, rechaza por defecto un número primitivo que no llegó.
+**Ejemplo 1 · Un comando con los datos del pedido**
+
+Se agrega el comando `CrearPedidoCommand` y una clase de consola para usarlo. En `build.gradle` se suma el plugin `application`, que permite ejecutar el programa con `./gradlew run`.
+
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'co.reparto'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+application {
+    mainClass = 'co.reparto.pedidos.adapter.in.consola.RepartoConsola'
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un método desde en vez de una clase mapeadora
-paso: `PedidoResponse.desde(pedido)` está dentro del mismo record de respuesta.
-paso: Es un método `static` de paquete: solo lo usa el controlador.
-paso: No hace falta una clase `PedidoMapper` aparte para copiar siete campos. En el capítulo 14 verás cuándo sí.
+`src/main/java/co/reparto/pedidos/application/port/in/CrearPedidoCommand.java` <!-- h11-comando -->
+
+```java
+package co.reparto.pedidos.application.port.in;
+
+/** Los datos que hacen falta para crear un pedido. */
+public record CrearPedidoCommand(String cliente, String calle, String ciudad, int pesoKg) {
+}
 ```
 
-### Tema 3: Excepciones del dominio a HTTP (@RestControllerAdvice y ProblemDetail) · Intermedio · 15 min
+`src/main/java/co/reparto/pedidos/adapter/in/consola/RepartoConsola.java` <!-- h11-comando -->
+
+```java
+package co.reparto.pedidos.adapter.in.consola;
+
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+
+/** Adaptador de entrada: la consola. */
+public class RepartoConsola {
+
+    public static void main(String[] args) {
+        CrearPedidoCommand comando =
+                new CrearPedidoCommand("Ana Gómez", "Calle 80 # 15-20", "Bogotá", 2);
+
+        System.out.println(comando);
+        System.out.println("Cliente: " + comando.cliente() + ", peso: " + comando.pesoKg() + " kg");
+    }
+}
+```
+
+```salida
+$ ./gradlew -q run
+CrearPedidoCommand[cliente=Ana Gómez, calle=Calle 80 # 15-20, ciudad=Bogotá, pesoKg=2]
+Cliente: Ana Gómez, peso: 2 kg
+```
+
+Un record se imprime solo, con sus cuatro datos. `-q` (silencioso) le pide a Gradle que no muestre sus tareas, solo lo que imprime el programa.
+
+**Ejemplo 2 · El comando no revisa reglas**
+
+Un comando con la calle en blanco y 51 kg. Solo cambia `RepartoConsola.java`.
+
+`src/main/java/co/reparto/pedidos/adapter/in/consola/RepartoConsola.java` <!-- h11-comando-51 -->
+
+```java
+package co.reparto.pedidos.adapter.in.consola;
+
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+
+/** Adaptador de entrada: la consola. */
+public class RepartoConsola {
+
+    public static void main(String[] args) {
+        CrearPedidoCommand comando =
+                new CrearPedidoCommand("Luis Peña", "   ", "Bogotá", 51);
+
+        System.out.println(comando);
+    }
+}
+```
+
+```salida
+$ ./gradlew -q run
+CrearPedidoCommand[cliente=Luis Peña, calle=   , ciudad=Bogotá, pesoKg=51]
+```
+
+El comando se crea sin quejarse: solo transporta datos. Las reglas (calle obligatoria, máximo 50 kg) siguen en `Direccion` y en `Pedido`, y se revisarán cuando el caso de uso arme el pedido.
+
+### Tema 3: Puertos de entrada (casos de uso): CrearPedidoUseCase y PedidoService · Básico · 15 min
 
 #### Explicación
 
-El dominio lanza `ReglaDeNegocioException` y `PedidoNoEncontradoException`, pero no sabe de códigos HTTP. Esa traducción es trabajo del adaptador web.
+**Qué es:** el menú de un restaurante dice qué puedes pedir, no cómo se cocina. Un **puerto de entrada** (input port), también llamado **caso de uso** (use case), es la interfaz con lo que la aplicación ofrece: `CrearPedidoUseCase`. El **servicio de aplicación** (application service) es la clase que la cumple: `PedidoService`.
 
-`@RestControllerAdvice` marca una clase que atiende excepciones de todos los controladores. Cada método con `@ExceptionHandler(Tipo.class)` recibe la excepción y devuelve la respuesta. **ProblemDetail** es la clase de Spring para el formato estándar de errores HTTP (RFC 9457): un JSON con `status`, `title` y `detail`, y el tipo `application/problem+json`.
+**Para qué sirve:** en Reparto, crear un pedido tiene pasos (armar la dirección, crear el pedido, devolver id y tarifa). Si cada adaptador los repitiera, la consola y la web harían lo mismo de dos formas. Con el caso de uso, los pasos viven en un solo lugar.
+
+**Cómo se hace:** escribes el resultado `PedidoCreado`, la interfaz `CrearPedidoUseCase` con el método `crear`, y `PedidoService implements CrearPedidoUseCase`. La consola declara la variable con el tipo del puerto.
 
 #### Ejemplos
 
 ```animacion
-cc11-errores-http
+cc11-caso-de-uso
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Qué código para cada excepción
-paso: Una regla del negocio rota (peso, estado): 422, «no se puede procesar este contenido».
-paso: Un pedido que no existe: 404.
-paso: Cualquier otra excepción: Spring responde 500 por su cuenta. No la atrapes para disimularla; arregla el error.
+**Ejemplo 1 · El caso de uso y su servicio**
+
+Se agregan el resultado `PedidoCreado`, el puerto de entrada `CrearPedidoUseCase` y el servicio `PedidoService`, que lo cumple. La consola ahora pide el pedido por el puerto.
+
+`src/main/java/co/reparto/pedidos/application/port/in/PedidoCreado.java` <!-- h11-servicio -->
+
+```java
+package co.reparto.pedidos.application.port.in;
+
+import co.reparto.pedidos.domain.Dinero;
+import co.reparto.pedidos.domain.PedidoId;
+
+/** Lo que responde el caso de uso al crear un pedido. */
+public record PedidoCreado(PedidoId id, Dinero tarifa) {
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El nombre nuevo de 422 en Spring 7
-paso: En Spring Framework 7, la constante es `HttpStatus.UNPROCESSABLE_CONTENT`.
-paso: El nombre viejo, `UNPROCESSABLE_ENTITY`, sigue existiendo pero está marcado como obsoleto.
-paso: Por eso la respuesta dice `"title":"Unprocessable Content"`.
+`src/main/java/co/reparto/pedidos/application/port/in/CrearPedidoUseCase.java` <!-- h11-servicio -->
+
+```java
+package co.reparto.pedidos.application.port.in;
+
+public interface CrearPedidoUseCase {
+
+    PedidoCreado crear(CrearPedidoCommand comando);
+}
 ```
 
-### Tema 4: Adaptador de persistencia con Spring Data JPA · Intermedio · 20 min
+`src/main/java/co/reparto/pedidos/application/service/PedidoService.java` <!-- h11-servicio -->
+
+```java
+package co.reparto.pedidos.application.service;
+
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+
+/** Servicio de aplicación: cumple el caso de uso usando el dominio. */
+public class PedidoService implements CrearPedidoUseCase {
+
+    @Override
+    public PedidoCreado crear(CrearPedidoCommand comando) {
+        Direccion destino = new Direccion(comando.calle(), comando.ciudad());
+        Pedido pedido = Pedido.crear(comando.cliente(), destino, comando.pesoKg());
+        return new PedidoCreado(pedido.id(), pedido.tarifa());
+    }
+}
+```
+
+`src/main/java/co/reparto/pedidos/adapter/in/consola/RepartoConsola.java` <!-- h11-servicio -->
+
+```java
+package co.reparto.pedidos.adapter.in.consola;
+
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.application.service.PedidoService;
+
+/** Adaptador de entrada: la consola. Solo conoce el puerto de entrada. */
+public class RepartoConsola {
+
+    public static void main(String[] args) {
+        CrearPedidoUseCase crearPedido = new PedidoService();
+
+        PedidoCreado creado = crearPedido.crear(
+                new CrearPedidoCommand("Ana Gómez", "Calle 80 # 15-20", "Bogotá", 2));
+        System.out.println("Pedido " + creado.id() + ", tarifa " + creado.tarifa());
+    }
+}
+```
+
+```salida
+$ ./gradlew -q run
+Pedido 3dd9c313-44aa-45d6-8634-47377b81abb9, tarifa $9.000
+```
+
+La variable de la consola es del tipo del puerto (`CrearPedidoUseCase`), no del servicio. El id cambia en cada ejecución porque `Pedido.crear` lo genera al azar; la tarifa la calculó el dominio.
+
+**Ejemplo 2 · Un pedido que rompe la regla**
+
+La consola intenta crear un pedido de 51 kg y atrapa la excepción del dominio. Solo cambia `RepartoConsola.java`.
+
+`src/main/java/co/reparto/pedidos/adapter/in/consola/RepartoConsola.java` <!-- h11-servicio-51 -->
+
+```java
+package co.reparto.pedidos.adapter.in.consola;
+
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.application.service.PedidoService;
+import co.reparto.pedidos.domain.ReglaDeNegocioException;
+
+/** Adaptador de entrada: la consola. Solo conoce el puerto de entrada. */
+public class RepartoConsola {
+
+    public static void main(String[] args) {
+        CrearPedidoUseCase crearPedido = new PedidoService();
+
+        PedidoCreado creado = crearPedido.crear(
+                new CrearPedidoCommand("Ana Gómez", "Calle 80 # 15-20", "Bogotá", 2));
+        System.out.println("Pedido " + creado.id() + ", tarifa " + creado.tarifa());
+
+        try {
+            crearPedido.crear(new CrearPedidoCommand("Luis Peña", "Carrera 7 # 72-10", "Bogotá", 51));
+        } catch (ReglaDeNegocioException error) {
+            System.out.println("Rechazado: " + error.getMessage());
+        }
+    }
+}
+```
+
+```salida
+$ ./gradlew -q run
+Pedido d2f617bb-e0f8-4dc1-99c1-58876f4ecbf2, tarifa $9.000
+Rechazado: El peso debe estar entre 1 y 50 kg: 51
+```
+
+El servicio no repite la regla del peso: arma el `Pedido` y el dominio la revisa. La consola traduce la excepción a un mensaje para quien la usa, que es el trabajo de un adaptador de entrada.
+
+### Tema 4: Puertos de salida: PedidoRepository y el adaptador en memoria · Básico · 15 min
 
 #### Explicación
 
-Un **adaptador de salida** cumple un puerto de salida con una tecnología. El de persistencia cumple `PedidoRepository` con **Spring Data JPA**, que guarda objetos Java en una base de datos relacional y escribe el SQL por ti.
+**Qué es:** la bodega de Reparto puede ser un estante, un contenedor o un edificio; quien despacha solo dice «guárdalo» y «búscalo». Un **puerto de salida** (output port) es la interfaz que la aplicación define para lo que necesita de afuera. `PedidoRepository` tiene `guardar` y `buscar`.
 
-Necesita dos piezas propias del adaptador: una **entidad JPA** (`@Entity`), que describe la tabla, y un **repositorio de Spring Data**, una interfaz que extiende `JpaRepository` y trae `save` y `findById` listos. **H2** es una base de datos que corre dentro del mismo programa; sin configurar nada, Spring Boot la crea en memoria al arrancar y la borra al apagar.
+**Para qué sirve:** el servicio tiene que guardar el pedido, pero la base de datos llega en el capítulo 14. Con el puerto, el servicio ya funciona hoy con un `Map` y no cambiará cuando llegue JPA.
+
+**Cómo se hace:** escribes `PedidoRepository` en `application.port.out`, el adaptador `PedidoRepositoryEnMemoria` en `adapter.out.persistence`, y el servicio recibe el puerto en su constructor. La consola elige el adaptador.
 
 #### Ejemplos
 
 ```animacion
-cc11-persistencia-jpa
+cc11-repositorio
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Por qué un select antes del insert
-paso: Mira el SQL: antes del `insert into pedidos` aparece un `select … where pje1_0.id=?`.
-paso: El id lo pone el dominio (`PedidoId.nuevo()`), así que `save` no sabe si el pedido es nuevo o viejo.
-paso: Spring Data pregunta primero si existe: si no existe lo inserta; si existe lo actualiza. Así sirve el mismo `guardar` para crear y para cambiar el estado.
+**Ejemplo 1 · Guardar el pedido por el puerto**
+
+Se agregan el puerto de salida `PedidoRepository`, su adaptador en memoria y el constructor del servicio que lo recibe. La consola elige el adaptador y pregunta si el pedido quedó guardado.
+
+`src/main/java/co/reparto/pedidos/application/port/out/PedidoRepository.java` <!-- h11-repositorio -->
+
+```java
+package co.reparto.pedidos.application.port.out;
+
+import co.reparto.pedidos.domain.Pedido;
+import co.reparto.pedidos.domain.PedidoId;
+import java.util.Optional;
+
+/** Puerto de salida: guardar y buscar pedidos, sin decir dónde. */
+public interface PedidoRepository {
+
+    void guardar(Pedido pedido);
+
+    Optional<Pedido> buscar(PedidoId id);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · La tabla la crea Hibernate
-paso: Con H2 en memoria, Spring Boot le pide a Hibernate crear las tablas al arrancar.
-paso: El nombre de la tabla sale de `@Table(name = "pedidos")` y las columnas, de los campos (`pesoKg` se vuelve `peso_kg`).
-paso: Con una base de datos real (PostgreSQL) las tablas se crean con migraciones, por ejemplo con Flyway.
+`src/main/java/co/reparto/pedidos/adapter/out/persistence/PedidoRepositoryEnMemoria.java` <!-- h11-repositorio -->
+
+```java
+package co.reparto.pedidos.adapter.out.persistence;
+
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.domain.Pedido;
+import co.reparto.pedidos.domain.PedidoId;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/** Adaptador de salida: guarda los pedidos en un Map mientras la aplicación está encendida. */
+public class PedidoRepositoryEnMemoria implements PedidoRepository {
+
+    private final Map<PedidoId, Pedido> pedidos = new HashMap<>();
+
+    @Override
+    public void guardar(Pedido pedido) {
+        pedidos.put(pedido.id(), pedido);
+    }
+
+    @Override
+    public Optional<Pedido> buscar(PedidoId id) {
+        return Optional.ofNullable(pedidos.get(id));
+    }
+}
 ```
 
-### Tema 5: Entidades JPA separadas del dominio y su mapeo · Intermedio · 20 min
+`src/main/java/co/reparto/pedidos/application/service/PedidoService.java` <!-- h11-repositorio -->
+
+```java
+package co.reparto.pedidos.application.service;
+
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+
+/** Servicio de aplicación: coordina el dominio y los puertos de salida. */
+public class PedidoService implements CrearPedidoUseCase {
+
+    private final PedidoRepository repositorio;
+
+    public PedidoService(PedidoRepository repositorio) {
+        this.repositorio = repositorio;
+    }
+
+    @Override
+    public PedidoCreado crear(CrearPedidoCommand comando) {
+        Direccion destino = new Direccion(comando.calle(), comando.ciudad());
+        Pedido pedido = Pedido.crear(comando.cliente(), destino, comando.pesoKg());
+        repositorio.guardar(pedido);
+        return new PedidoCreado(pedido.id(), pedido.tarifa());
+    }
+}
+```
+
+`src/main/java/co/reparto/pedidos/adapter/in/consola/RepartoConsola.java` <!-- h11-repositorio -->
+
+```java
+package co.reparto.pedidos.adapter.in.consola;
+
+import co.reparto.pedidos.adapter.out.persistence.PedidoRepositoryEnMemoria;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.application.service.PedidoService;
+import co.reparto.pedidos.domain.ReglaDeNegocioException;
+
+/** Adaptador de entrada: la consola. Arma las piezas y usa el caso de uso. */
+public class RepartoConsola {
+
+    public static void main(String[] args) {
+        // 1. Conectar: el puerto de salida con su adaptador.
+        PedidoRepository repositorio = new PedidoRepositoryEnMemoria();
+        CrearPedidoUseCase crearPedido = new PedidoService(repositorio);
+
+        // 2. Usar: la consola solo llama al puerto de entrada.
+        PedidoCreado creado = crearPedido.crear(
+                new CrearPedidoCommand("Ana Gómez", "Calle 80 # 15-20", "Bogotá", 2));
+        System.out.println("Pedido " + creado.id() + ", tarifa " + creado.tarifa());
+        System.out.println("¿Quedó guardado? " + repositorio.buscar(creado.id()).isPresent());
+
+        try {
+            crearPedido.crear(new CrearPedidoCommand("Luis Peña", "Carrera 7 # 72-10", "Bogotá", 51));
+        } catch (ReglaDeNegocioException error) {
+            System.out.println("Rechazado: " + error.getMessage());
+        }
+    }
+}
+```
+
+```salida
+$ ./gradlew -q run
+Pedido 330784ef-2a9a-49db-a768-a1fa46652a8d, tarifa $9.000
+¿Quedó guardado? true
+Rechazado: El peso debe estar entre 1 y 50 kg: 51
+```
+
+`PedidoService` solo conoce la interfaz `PedidoRepository`. La única línea que nombra el `Map` es `new PedidoRepositoryEnMemoria()`, en la consola. El pedido de 51 kg no llegó a `guardar`: el dominio lo rechazó antes.
+
+**Ejemplo 2 · Buscar lo que no existe**
+
+`buscar` devuelve un `Optional`: una caja que puede venir vacía. Se busca un id que nadie guardó. Solo cambia `RepartoConsola.java`.
+
+`src/main/java/co/reparto/pedidos/adapter/in/consola/RepartoConsola.java` <!-- h11-repositorio-buscar -->
+
+```java
+package co.reparto.pedidos.adapter.in.consola;
+
+import co.reparto.pedidos.adapter.out.persistence.PedidoRepositoryEnMemoria;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.application.service.PedidoService;
+import co.reparto.pedidos.domain.PedidoId;
+import co.reparto.pedidos.domain.ReglaDeNegocioException;
+
+/** Adaptador de entrada: la consola. Arma las piezas y usa el caso de uso. */
+public class RepartoConsola {
+
+    public static void main(String[] args) {
+        // 1. Conectar: el puerto de salida con su adaptador.
+        PedidoRepository repositorio = new PedidoRepositoryEnMemoria();
+        CrearPedidoUseCase crearPedido = new PedidoService(repositorio);
+
+        // 2. Usar: la consola solo llama al puerto de entrada.
+        PedidoCreado creado = crearPedido.crear(
+                new CrearPedidoCommand("Ana Gómez", "Calle 80 # 15-20", "Bogotá", 2));
+        System.out.println("Pedido " + creado.id() + ", tarifa " + creado.tarifa());
+        System.out.println("¿Quedó guardado? " + repositorio.buscar(creado.id()).isPresent());
+
+        PedidoId inventado = PedidoId.de("00000000-0000-0000-0000-000000000001");
+        System.out.println("Buscar un id inventado: " + repositorio.buscar(inventado));
+
+        try {
+            crearPedido.crear(new CrearPedidoCommand("Luis Peña", "Carrera 7 # 72-10", "Bogotá", 51));
+        } catch (ReglaDeNegocioException error) {
+            System.out.println("Rechazado: " + error.getMessage());
+        }
+    }
+}
+```
+
+```salida
+$ ./gradlew -q run
+Pedido 4bcd22b0-69d9-4b3c-8fc3-83a9a77d6b29, tarifa $9.000
+¿Quedó guardado? true
+Buscar un id inventado: Optional.empty
+Rechazado: El peso debe estar entre 1 y 50 kg: 51
+```
+
+`Optional.empty` dice «no está» sin devolver `null`. En el capítulo 13 el servicio convierte esa caja vacía en `PedidoNoEncontradoException`, la excepción del dominio del capítulo 10.
+
+### Tema 5: Puertos de salida: el Notificador · Básico · 10 min
 
 #### Explicación
 
-`PedidoJpaEntity` y `Pedido` son clases distintas a propósito. La entidad JPA necesita un constructor vacío, campos que JPA pueda llenar y anotaciones; el `Pedido` del dominio tiene constructor privado, reglas y ninguna anotación.
+**Qué es:** cuando un paquete llega, alguien le avisa al cliente: por correo, por SMS o por WhatsApp. El **puerto de salida** `Notificador` dice «avísale a este cliente este mensaje» sin decir por dónde. `NotificadorEnConsola` es su primer adaptador: escribe el aviso en la consola.
 
-El adaptador `PedidoPersistenceAdapter` hace el **mapeo** en los dos sentidos: `aEntidad` al guardar y `aDominio` al leer (con `Pedido.reconstruir`). Todo el paquete es **de paquete** (sin `public`): desde afuera solo se ve el puerto `PedidoRepository`.
+**Para qué sirve:** en Reparto el canal cambiará (consola para trabajar, un servicio de mensajes en el capítulo 15). Con el puerto, el servicio no tendrá que cambiar cuando cambie el canal.
+
+**Cómo se hace:** escribes la interfaz `Notificador` con el método `avisar(Pedido, String)`, el adaptador `NotificadorEnConsola`, y el servicio recibe los dos puertos de salida en su constructor.
 
 #### Ejemplos
 
 ```animacion
-cc11-mapeo-jpa
+cc11-notificador
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · La tabla y el dominio no tienen la misma forma
-paso: En el dominio, el destino es un solo objeto: `Direccion destino`.
-paso: En la tabla son dos columnas: `calle varchar(255)` y `ciudad varchar(255)`, como se ve en el `create table` de Hibernate.
-paso: `@Enumerated(EnumType.STRING)` guarda el nombre del estado (`'CREADO'`), no su posición (0, 1, 2); en H2 la columna queda `estado enum ('ASIGNADO','CREADO','ENTREGADO')`. Esas decisiones son de la tabla y viven solo en el adaptador.
+**Ejemplo 1 · El puerto Notificador y su adaptador de consola**
+
+Se agregan el puerto `Notificador`, el adaptador `NotificadorEnConsola` y el segundo parámetro del constructor del servicio. La consola conecta los dos puertos de salida.
+
+`src/main/java/co/reparto/pedidos/application/port/out/Notificador.java` <!-- h11-notificador -->
+
+```java
+package co.reparto.pedidos.application.port.out;
+
+import co.reparto.pedidos.domain.Pedido;
+
+/** Puerto de salida: avisarle al cliente, sin decir cómo. */
+public interface Notificador {
+
+    void avisar(Pedido pedido, String mensaje);
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Por qué flush y clear en la prueba
-paso: JPA guarda en memoria lo que ya leyó o guardó (su caché de primer nivel).
-paso: Sin `em.clear()`, `buscar` devolvería el objeto de esa caché y no pasaría por la base de datos.
-paso: `em.flush()` manda el `insert`; `em.clear()` vacía la caché. Así la prueba lee de verdad desde H2 y comprueba `aDominio`.
+`src/main/java/co/reparto/pedidos/adapter/out/notificacion/NotificadorEnConsola.java` <!-- h11-notificador -->
+
+```java
+package co.reparto.pedidos.adapter.out.notificacion;
+
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.domain.Pedido;
+
+/** Adaptador de salida para trabajar en tu computador: escribe el aviso en la consola. */
+public class NotificadorEnConsola implements Notificador {
+
+    @Override
+    public void avisar(Pedido pedido, String mensaje) {
+        System.out.println("Aviso para " + pedido.cliente() + ": " + mensaje);
+    }
+}
 ```
 
-### Tema 6: Adaptador de un servicio externo con RestClient · Intermedio · 20 min
+`src/main/java/co/reparto/pedidos/application/service/PedidoService.java` <!-- h11-notificador -->
+
+```java
+package co.reparto.pedidos.application.service;
+
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+
+/** Servicio de aplicación: coordina el dominio y los puertos de salida. */
+public class PedidoService implements CrearPedidoUseCase {
+
+    private final PedidoRepository repositorio;
+    private final Notificador notificador;
+
+    public PedidoService(PedidoRepository repositorio, Notificador notificador) {
+        this.repositorio = repositorio;
+        this.notificador = notificador;
+    }
+
+    @Override
+    public PedidoCreado crear(CrearPedidoCommand comando) {
+        Direccion destino = new Direccion(comando.calle(), comando.ciudad());
+        Pedido pedido = Pedido.crear(comando.cliente(), destino, comando.pesoKg());
+        repositorio.guardar(pedido);
+        return new PedidoCreado(pedido.id(), pedido.tarifa());
+    }
+}
+```
+
+`src/main/java/co/reparto/pedidos/adapter/in/consola/RepartoConsola.java` <!-- h11-notificador -->
+
+```java
+package co.reparto.pedidos.adapter.in.consola;
+
+import co.reparto.pedidos.adapter.out.notificacion.NotificadorEnConsola;
+import co.reparto.pedidos.adapter.out.persistence.PedidoRepositoryEnMemoria;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.application.service.PedidoService;
+import co.reparto.pedidos.domain.ReglaDeNegocioException;
+
+/** Adaptador de entrada: la consola. Arma las piezas y usa el caso de uso. */
+public class RepartoConsola {
+
+    public static void main(String[] args) {
+        // 1. Conectar: cada puerto de salida con su adaptador.
+        PedidoRepository repositorio = new PedidoRepositoryEnMemoria();
+        Notificador notificador = new NotificadorEnConsola();
+        CrearPedidoUseCase crearPedido = new PedidoService(repositorio, notificador);
+
+        // 2. Usar: la consola solo llama al puerto de entrada.
+        PedidoCreado creado = crearPedido.crear(
+                new CrearPedidoCommand("Ana Gómez", "Calle 80 # 15-20", "Bogotá", 2));
+        System.out.println("Pedido " + creado.id() + ", tarifa " + creado.tarifa());
+        System.out.println("¿Quedó guardado? " + repositorio.buscar(creado.id()).isPresent());
+
+        try {
+            crearPedido.crear(new CrearPedidoCommand("Luis Peña", "Carrera 7 # 72-10", "Bogotá", 51));
+        } catch (ReglaDeNegocioException error) {
+            System.out.println("Rechazado: " + error.getMessage());
+        }
+    }
+}
+```
+
+```salida
+$ ./gradlew -q run
+Pedido 9851c3ea-58f1-4071-a192-35cccdcc9efe, tarifa $9.000
+¿Quedó guardado? true
+Rechazado: El peso debe estar entre 1 y 50 kg: 51
+```
+
+La salida no tiene ningún aviso, y es lo esperado: Reparto avisa al cliente cuando el pedido se **entrega**, y ese caso de uso llega en el capítulo 15. Hoy el puerto, su adaptador y la conexión quedan listos, y crear un pedido sigue igual.
+
+### Tema 6: La primera prueba con JUnit · Intermedio · 20 min
 
 #### Explicación
 
-**RestClient** es el cliente HTTP de Spring Framework para llamar a otros servicios: `post()`, `uri(…)`, `body(…)` y `retrieve()` se encadenan y se leen como una frase. Convierte el objeto del `body` a JSON con Jackson.
+**Qué es:** un inspector que revisa el formulario en la ventanilla sin esperar a que salga el camión. Una **prueba unitaria** (unit test) con **JUnit** ejecuta el caso de uso y revisa el resultado con **AssertJ** (`assertThat`). Gradle la corre con `./gradlew test`.
 
-`NotificadorRestClient` cumple el puerto `Notificador` llamando a un servicio de mensajes externo. La URL no está escrita en el adaptador: llega en el `RestClient` que le pasa la configuración, a partir de la propiedad `reparto.notificaciones.url`.
+**Para qué sirve:** el capítulo 8 mostró que probar una regla dentro de un controlador exige Spring, base de datos y HTTP. Aquí el caso de uso se prueba con los adaptadores en memoria, en milisegundos, y la prueba avisa si alguien rompe la tarifa o el peso máximo.
+
+**Cómo se hace:** agregas JUnit y AssertJ a `build.gradle`, escribes `PedidoServiceTest` en `src/test/java` y lo ejecutas. Después lees una prueba que falla a propósito.
 
 #### Ejemplos
 
 ```animacion
-cc11-restclient
+cc11-prueba
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Pasar la URL al arrancar
-paso: Ejecuta `./gradlew bootRun --args='--reparto.notificaciones.url=http://localhost:9099'`.
-paso: Todo lo que va después de `--` en `--args` es una propiedad de Spring, igual que si estuviera en `application.properties`.
-paso: Sin esa propiedad, `PedidoConfig` enchufa `NotificadorEnConsola` y el aviso sale en el log como `Aviso para Ana Gómez: …`.
+**Ejemplo 1 · La primera prueba del caso de uso**
+
+`build.gradle` suma JUnit (en su versión 6, la que trae Spring Boot 4.2; se escribe igual que JUnit 5) y AssertJ. La prueba va en `src/test/java`, en el mismo paquete del servicio.
+
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'co.reparto'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+application {
+    mainClass = 'co.reparto.pedidos.adapter.in.consola.RepartoConsola'
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:6.1.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.assertj:assertj-core:3.27.7'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Si el servicio externo falla
-paso: Si el servicio de mensajes responde 500, `retrieve()` lanza `HttpServerErrorException`.
-paso: Esa excepción es del adaptador: no la atrapes en el dominio.
-paso: Decide en el adaptador qué hacer (reintentar, registrar en el log, ignorar el aviso) según lo que pida Reparto.
+`src/test/java/co/reparto/pedidos/application/service/PedidoServiceTest.java` <!-- h11-prueba -->
+
+```java
+package co.reparto.pedidos.application.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import co.reparto.pedidos.adapter.out.notificacion.NotificadorEnConsola;
+import co.reparto.pedidos.adapter.out.persistence.PedidoRepositoryEnMemoria;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.domain.Dinero;
+import org.junit.jupiter.api.Test;
+
+class PedidoServiceTest {
+
+    private final PedidoRepositoryEnMemoria repositorio = new PedidoRepositoryEnMemoria();
+    private final PedidoService servicio = new PedidoService(repositorio, new NotificadorEnConsola());
+
+    @Test
+    void crearGuardaElPedidoYDevuelveSuTarifa() {
+        PedidoCreado creado = servicio.crear(
+                new CrearPedidoCommand("Ana Gómez", "Calle 80 # 15-20", "Bogotá", 2));
+
+        assertThat(creado.tarifa()).isEqualTo(Dinero.pesos(9_000));
+        assertThat(repositorio.buscar(creado.id())).isPresent();
+    }
+}
 ```
 
-### Tema 7: Adaptador falso en memoria para pruebas · Básico · 15 min
+```salida
+$ ./gradlew test
+PedidoServiceTest > crearGuardaElPedidoYDevuelveSuTarifa() PASSED
+BUILD SUCCESSFUL in 30s
+```
+
+La prueba arma el servicio con los mismos adaptadores que la consola, sin pantalla ni base de datos, y revisa dos cosas: la tarifa y que el pedido quedó guardado.
+
+**Ejemplo 2 · Probar que la regla se cumple**
+
+Una segunda prueba: el caso de uso no acepta 51 kg. Solo cambia `PedidoServiceTest.java`.
+
+`src/test/java/co/reparto/pedidos/application/service/PedidoServiceTest.java` <!-- h11-prueba-regla -->
+
+```java
+package co.reparto.pedidos.application.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import co.reparto.pedidos.adapter.out.notificacion.NotificadorEnConsola;
+import co.reparto.pedidos.adapter.out.persistence.PedidoRepositoryEnMemoria;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.domain.Dinero;
+import co.reparto.pedidos.domain.ReglaDeNegocioException;
+import org.junit.jupiter.api.Test;
+
+class PedidoServiceTest {
+
+    private final PedidoRepositoryEnMemoria repositorio = new PedidoRepositoryEnMemoria();
+    private final PedidoService servicio = new PedidoService(repositorio, new NotificadorEnConsola());
+
+    @Test
+    void crearGuardaElPedidoYDevuelveSuTarifa() {
+        PedidoCreado creado = servicio.crear(
+                new CrearPedidoCommand("Ana Gómez", "Calle 80 # 15-20", "Bogotá", 2));
+
+        assertThat(creado.tarifa()).isEqualTo(Dinero.pesos(9_000));
+        assertThat(repositorio.buscar(creado.id())).isPresent();
+    }
+
+    @Test
+    void noSeCreaUnPedidoDeMasDe50Kilos() {
+        CrearPedidoCommand pesado =
+                new CrearPedidoCommand("Luis Peña", "Carrera 7 # 72-10", "Bogotá", 51);
+
+        assertThatThrownBy(() -> servicio.crear(pesado))
+                .isInstanceOf(ReglaDeNegocioException.class)
+                .hasMessage("El peso debe estar entre 1 y 50 kg: 51");
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+PedidoServiceTest > noSeCreaUnPedidoDeMasDe50Kilos() PASSED
+PedidoServiceTest > crearGuardaElPedidoYDevuelveSuTarifa() PASSED
+BUILD SUCCESSFUL in 26s
+```
+
+`assertThatThrownBy` ejecuta el código de la flecha y revisa la excepción: su tipo y su mensaje exacto. Las dos pruebas tardan milisegundos porque no arrancan nada de afuera.
+
+**Ejemplo 3 · Cómo se ve una prueba que falla**
+
+Para aprender a leer una falla, cambia en la primera prueba `Dinero.pesos(9_000)` por `Dinero.pesos(8_000)` y ejecuta de nuevo.
+
+El resto de `PedidoServiceTest.java` queda igual que en el ejemplo 2.
+
+```salida
+$ ./gradlew test
+PedidoServiceTest > noSeCreaUnPedidoDeMasDe50Kilos() PASSED
+PedidoServiceTest > crearGuardaElPedidoYDevuelveSuTarifa() FAILED
+    org.opentest4j.AssertionFailedError:
+    expected: $8.000
+     but was: $9.000
+> Task :test FAILED
+2 tests completed, 1 failed
+BUILD FAILED in 18s
+```
+
+La salida dice qué prueba falló, qué esperaba (`$8.000`), qué recibió (`$9.000`) y la línea del archivo. Vuelve a poner `9_000`: la tarifa está bien y la prueba era la equivocada.
+
+### Tema 7: El error más común: un puerto sin adaptador · Básico · 10 min
 
 #### Explicación
 
-Un **adaptador falso** (fake) cumple el puerto de verdad, pero de la forma más simple posible: `PedidoRepositoryEnMemoria` guarda en un `HashMap` y `NotificadorFalso` anota los avisos en una lista. No es un mock: tiene comportamiento real, solo que sin tecnología.
+**Qué es:** un televisor nuevo con el cable sin enchufar: está bien hecho, pero no prende. El error es dejar un puerto sin adaptador (`null`) al armar las piezas. Java no lo detecta al compilar y explota al ejecutar con un **NullPointerException**.
 
-Va en `src/test`, junto a las pruebas del servicio. Con él, el caso de uso completo se prueba sin Spring, sin base de datos y sin red, y la prueba puede revisar qué quedó guardado y qué avisos salieron.
+**Para qué sirve reconocerlo:** el mensaje apunta a `PedidoService.crear`, y es fácil creer que el servicio tiene un error. En Reparto, el servicio está bien: lo que falta está en quien conecta las piezas, la consola.
+
+**Cómo se hace:** primero ves la consola con el repositorio en `null` y el error real; después conectas el adaptador y todo vuelve a funcionar, pruebas incluidas.
 
 #### Ejemplos
 
 ```animacion
-cc11-adaptador-falso
+cc11-error-null
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Agregar ayudas solo para la prueba
-paso: El falso puede tener métodos que el puerto no tiene, como `int cantidad()`.
-paso: La prueba los usa para revisar: `assertThat(repositorio.cantidad()).isEqualTo(1);`.
-paso: El servicio no los ve, porque solo conoce la interfaz `PedidoRepository`.
+**Ejemplo 1 · Un puerto sin adaptador**
+
+En la consola, el repositorio quedó en `null`: alguien olvidó elegir el adaptador. Compila sin errores.
+
+`src/main/java/co/reparto/pedidos/adapter/in/consola/RepartoConsola.java` <!-- h11-null -->
+
+```java
+package co.reparto.pedidos.adapter.in.consola;
+
+import co.reparto.pedidos.adapter.out.notificacion.NotificadorEnConsola;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.application.service.PedidoService;
+import co.reparto.pedidos.domain.ReglaDeNegocioException;
+
+/** Adaptador de entrada: la consola. Arma las piezas y usa el caso de uso. */
+public class RepartoConsola {
+
+    public static void main(String[] args) {
+        // 1. Conectar: cada puerto de salida con su adaptador.
+        PedidoRepository repositorio = null; // falta elegir el adaptador
+        Notificador notificador = new NotificadorEnConsola();
+        CrearPedidoUseCase crearPedido = new PedidoService(repositorio, notificador);
+
+        // 2. Usar: la consola solo llama al puerto de entrada.
+        PedidoCreado creado = crearPedido.crear(
+                new CrearPedidoCommand("Ana Gómez", "Calle 80 # 15-20", "Bogotá", 2));
+        System.out.println("Pedido " + creado.id() + ", tarifa " + creado.tarifa());
+        System.out.println("¿Quedó guardado? " + repositorio.buscar(creado.id()).isPresent());
+
+        try {
+            crearPedido.crear(new CrearPedidoCommand("Luis Peña", "Carrera 7 # 72-10", "Bogotá", 51));
+        } catch (ReglaDeNegocioException error) {
+            System.out.println("Rechazado: " + error.getMessage());
+        }
+    }
+}
 ```
+
+```salida
+$ ./gradlew -q run
+Exception in thread "main" java.lang.NullPointerException: Cannot invoke "co.reparto.pedidos.application.port.out.PedidoRepository.guardar(co.reparto.pedidos.domain.Pedido)" because "this.repositorio" is null
+	at co.reparto.pedidos.application.service.PedidoService.crear(PedidoService.java:26)
+	at co.reparto.pedidos.adapter.in.consola.RepartoConsola.main(RepartoConsola.java:22)
+FAILURE: Build failed with an exception.
+* What went wrong:
+> Process 'command '/usr/lib/jvm/java-25-openjdk-amd64/bin/java'' finished with non-zero exit value 1
+```
+
+Compila porque `null` cabe en cualquier variable de tipo interfaz. El error aparece al ejecutar, dentro de `PedidoService.crear`, aunque el servicio está bien: lo que faltó fue conectar el puerto.
+
+**Ejemplo 2 · El arreglo: conectar el adaptador**
+
+La línea vuelve a ser `PedidoRepository repositorio = new PedidoRepositoryEnMemoria();` (y vuelve su `import`). `RepartoConsola.java` queda igual que en el tema 5.
+
+```salida
+$ ./gradlew -q run
+Pedido 4b72b4a9-bf56-4cd3-bb09-cf8c79611fdc, tarifa $9.000
+¿Quedó guardado? true
+Rechazado: El peso debe estar entre 1 y 50 kg: 51
+
+$ ./gradlew test
+PedidoServiceTest > noSeCreaUnPedidoDeMasDe50Kilos() PASSED
+PedidoServiceTest > crearGuardaElPedidoYDevuelveSuTarifa() PASSED
+BUILD SUCCESSFUL in 18s
+```
+
+Así queda el proyecto del capítulo: el dominio, un puerto de entrada con su servicio, dos puertos de salida, tres adaptadores y dos pruebas en verde. En el capítulo 12, Spring Boot hace el trabajo de conectar y, si falta un adaptador, no deja ni arrancar.

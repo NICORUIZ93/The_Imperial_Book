@@ -2,9 +2,9 @@
 
 **Objetivo:** crear un proyecto Gradle con JUnit 5 y AssertJ, escribir pruebas con la estructura Dado-Cuando-Entonces y nombres que explican, usar pruebas parametrizadas, construir un cálculo de tarifa con TDD (rojo, verde, refactor) y lograr que las pruebas no dependan unas de otras.
 
-**Fuente:** ideas de Robert C. Martin («Clean Code», capítulo 9) y de Kent Beck (TDD), la guía de usuario de JUnit 5, la documentación de AssertJ y la de Gradle. Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5), Gradle 9.2.1, JUnit 5.14.5 y AssertJ 3.27.7: cada paso se ejecutó con `./gradlew test`; la terminal muestra la salida real, recortada a las pruebas y al resultado del build.
+**Fuente:** ideas de Robert C. Martin («Clean Code», capítulo 9) y de Kent Beck (TDD), la guía de usuario de JUnit 5, la documentación de AssertJ y la de Gradle. Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5), Gradle 9.2.1, JUnit 5.14.5 y AssertJ 3.27.7: cada ejemplo se ejecutó con `./gradlew test` en el proyecto `reparto-pruebas`; las salidas son las reales, recortadas a las pruebas y al resultado del build.
 
-**Para practicar:** crea el proyecto `reparto-pruebas` del tema 1. El código va en `src/main/java/co/reparto/` y las pruebas en `src/test/java/co/reparto/`. Ejecuta `./gradlew test` en macOS y Linux, o `gradlew test` en Windows.
+**Para practicar:** crea el proyecto `reparto-pruebas` del tema 1. El código va en `src/main/java/co/reparto/` y las pruebas en `src/test/java/co/reparto/`. Copia los archivos completos de cada ejemplo (la ruta de arriba de cada bloque dice dónde va) y ejecuta `./gradlew test` en macOS y Linux, o `gradlew test` en Windows. Debe salir lo mismo que en el bloque de salida (solo cambian los segundos).
 
 ## Aprende construyendo
 
@@ -12,7 +12,11 @@
 
 #### Explicación
 
-**Gradle** es la herramienta que compila el proyecto, descarga las librerías y corre las pruebas. **JUnit 5** (JUnit Jupiter) es el marco de pruebas: `@Test` marca un método como prueba. **AssertJ** da las **aserciones** (las líneas que revisan un resultado) con `assertThat`. El **wrapper** (`gradlew`) descarga la versión correcta de Gradle, así que cualquiera puede compilar el proyecto sin instalar nada más que Java.
+En un taller, el jefe consigue los repuestos, arma la moto y la prueba antes de entregarla. **Gradle** hace eso con tu proyecto: descarga las librerías, compila y corre las pruebas. **JUnit 5** (JUnit Jupiter) es el marco de pruebas: `@Test` marca un método como prueba. **AssertJ** da las **aserciones** (las líneas que revisan un resultado) con `assertThat`.
+
+En Reparto, sin pruebas automáticas, cada cambio en la tarifa se revisa a mano, con calculadora. Con Gradle, `./gradlew test` revisa todas las tarifas en segundos, y el **wrapper** (`gradlew`) hace que todo el equipo use la misma versión de Gradle sin instalarla.
+
+Se crean las carpetas `src/main/java` (el código) y `src/test/java` (las pruebas) y los archivos `settings.gradle` y `build.gradle`; se genera el wrapper una sola vez, y desde ahí todo se hace con `./gradlew test`.
 
 #### Ejemplos
 
@@ -22,28 +26,164 @@ cc06-proyecto
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Crear el proyecto a mano
-paso: Crea la carpeta `reparto-pruebas` con las subcarpetas `src/main/java/co/reparto` y `src/test/java/co/reparto`.
-paso: Crea `settings.gradle` con una línea: `rootProject.name = 'reparto-pruebas'`.
-paso: Crea `build.gradle` con el contenido del paso 2 de la animación.
-paso: Con Gradle instalado, ejecuta una vez `gradle wrapper` en la carpeta: crea `gradlew`, `gradlew.bat` y la carpeta `gradle/`.
-paso: Desde ahí, usa siempre `./gradlew test`. La primera vez descarga Gradle y las librerías; tarda un poco más.
+**Ejemplo 1 · Crear el proyecto**
+
+Las carpetas, los dos archivos de Gradle y el wrapper. Para este paso necesitas Gradle instalado una sola vez (IntelliJ IDEA lo hace por ti si eliges File → New → Project con Build system Gradle).
+
+1. Crea la carpeta `reparto-pruebas` y entra en ella.
+2. Crea `settings.gradle` y `build.gradle` con el contenido de abajo.
+3. Crea las carpetas del código y de las pruebas, y genera el wrapper (los comandos del bloque de salida).
+
+`settings.gradle`
+
+```groovy
+rootProject.name = 'reparto-pruebas'
 ```
 
-```pasos
-titulo: Ejemplo 2 · Crear el proyecto con IntelliJ IDEA
-paso: Elige File → New → Project, lenguaje Java y Build system Gradle (DSL Groovy).
-paso: En JDK elige el 25 y escribe `reparto-pruebas` como nombre. IntelliJ crea el wrapper y las carpetas.
-paso: Reemplaza el contenido de `build.gradle` por el del paso 2 de la animación.
-paso: Abre la prueba y haz clic en el triángulo verde junto a `class`: corre las pruebas con Gradle y muestra el resultado.
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.14.5')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.assertj:assertj-core:3.27.7'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+        showStackTraces = false
+    }
+}
 ```
+
+```salida
+$ mkdir -p src/main/java/co/reparto src/test/java/co/reparto
+$ gradle wrapper --gradle-version 9.2.1
+
+BUILD SUCCESSFUL in 26s
+$ ls
+build.gradle
+gradle
+gradlew
+gradlew.bat
+settings.gradle
+src
+```
+
+`testImplementation` trae JUnit y AssertJ solo para las pruebas. `testLogging` pide a Gradle escribir cada prueba con `PASSED` o `FAILED`. El wrapper creó `gradlew`, `gradlew.bat` y la carpeta `gradle`.
+
+**Ejemplo 2 · La primera prueba**
+
+Una prueba que solo revisa una suma, para comprobar que todo está bien conectado. `settings.gradle` y `build.gradle` quedan iguales que en el ejemplo 1.
+
+`src/test/java/co/reparto/PrimeraPruebaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class PrimeraPruebaTest {
+    @Test
+    void sumaDePrueba() {
+        assertThat(5000 + 1200).isEqualTo(6200);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+PrimeraPruebaTest > sumaDePrueba() PASSED
+
+BUILD SUCCESSFUL in 39s
+```
+
+La primera vez, `./gradlew` descarga Gradle y las librerías: tarda más. `PASSED` quiere decir que la aserción se cumplió.
+
+**Ejemplo 3 · Probar una clase de verdad**
+
+Ahora se prueba código de Reparto: la clase va en `src/main`, su prueba en `src/test`, las dos en el paquete `co.reparto`. `PrimeraPruebaTest.java` sigue ahí.
+
+`src/main/java/co/reparto/CalculadoraDeTarifa.java`
+
+```java
+package co.reparto;
+
+public class CalculadoraDeTarifa {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1200;
+    static final long RECARGO_EXPRESS = 4000;
+
+    public long calcular(long kilos, boolean esExpress) {
+        if (kilos <= 0) {
+            throw new IllegalArgumentException("El peso debe ser mayor que cero: " + kilos);
+        }
+        long tarifa = TARIFA_BASE + kilos * PRECIO_POR_KILO;
+        return esExpress ? tarifa + RECARGO_EXPRESS : tarifa;
+    }
+}
+```
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    @Test
+    void envioNormalDe3KilosCuesta8600() {
+        CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+        long tarifa = calculadora.calcular(3, false);
+
+        assertThat(tarifa).isEqualTo(8600);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > envioNormalDe3KilosCuesta8600() PASSED
+PrimeraPruebaTest > sumaDePrueba() PASSED
+
+BUILD SUCCESSFUL in 11s
+```
+
+Gradle corre todas las clases de prueba que encuentra en `src/test/java`: por eso salen las dos.
 
 ### Tema 2: Estructura Arrange-Act-Assert (Dado-Cuando-Entonces) · Básico · 15 min
 
 #### Explicación
 
-**Arrange-Act-Assert** (preparar, actuar, afirmar), también llamado **Dado-Cuando-Entonces**, ordena cada prueba en tres bloques. **Dado**: se prepara lo necesario. **Cuando**: se ejecuta una sola acción, la que se prueba. **Entonces**: se revisa el resultado. Una prueba revisa un solo caso; así, si falla, su nombre dice qué se rompió.
+Una receta tiene tres partes: los ingredientes, la preparación y cómo debe quedar el plato. **Arrange-Act-Assert** (preparar, actuar, afirmar), también llamado **Dado-Cuando-Entonces**, ordena cada prueba igual: **Dado** prepara lo necesario, **Cuando** ejecuta la única acción que se prueba y **Entonces** revisa el resultado.
+
+En Reparto, una prueba que revisa el envío normal y el express a la vez, si falla, no dice cuál de los dos se dañó. Con un caso por prueba, el nombre de la que falla ya señala la regla rota.
+
+Se escribe una prueba por caso, con sus tres bloques: al principio con los comentarios `// Dado`, `// Cuando` y `// Entonces`, y con la costumbre, solo separados por una línea en blanco.
 
 #### Ejemplos
 
@@ -53,19 +193,158 @@ cc06-aaa
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Escribir una prueba con los tres bloques
-paso: Dado: `CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();`.
-paso: Cuando: `long tarifa = calculadora.calcular(3, true);`.
-paso: Entonces: `assertThat(tarifa).isEqualTo(12600);`.
-paso: Separa los tres bloques con una línea en blanco y ejecuta `./gradlew test`: sale `PASSED`.
+**Ejemplo 1 · Una prueba con los tres bloques**
+
+La tarifa de un envío normal de 3 kilos, con cada bloque marcado por un comentario.
+
+`src/main/java/co/reparto/CalculadoraDeTarifa.java`
+
+```java
+package co.reparto;
+
+public class CalculadoraDeTarifa {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1200;
+    static final long RECARGO_EXPRESS = 4000;
+
+    public long calcular(long kilos, boolean esExpress) {
+        if (kilos <= 0) {
+            throw new IllegalArgumentException("El peso debe ser mayor que cero: " + kilos);
+        }
+        long tarifa = TARIFA_BASE + kilos * PRECIO_POR_KILO;
+        return esExpress ? tarifa + RECARGO_EXPRESS : tarifa;
+    }
+}
 ```
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    @Test
+    void envioNormal() {
+        // Dado
+        CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+        // Cuando
+        long tarifa = calculadora.calcular(3, false);
+        // Entonces
+        assertThat(tarifa).isEqualTo(8600);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > envioNormal() PASSED
+
+BUILD SUCCESSFUL in 1m 8s
+```
+
+Una sola acción en el bloque Cuando: `calcular(3, false)`.
+
+**Ejemplo 2 · Un caso por prueba**
+
+Se agrega el envío express como otra prueba. Los comentarios se cambian por líneas en blanco. `CalculadoraDeTarifa.java` queda igual que en el ejemplo 1.
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    @Test
+    void envioNormal() {
+        CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+        long tarifa = calculadora.calcular(3, false);
+
+        assertThat(tarifa).isEqualTo(8600);
+    }
+
+    @Test
+    void envioExpress() {
+        CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+        long tarifa = calculadora.calcular(3, true);
+
+        assertThat(tarifa).isEqualTo(12600);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > envioExpress() PASSED
+CalculadoraDeTarifaTest > envioNormal() PASSED
+
+BUILD SUCCESSFUL in 10s
+```
+
+Dos pruebas, dos líneas en la salida. JUnit no promete un orden: aquí corrió primero la express.
+
+**Ejemplo 3 · Cuando algo se daña, se sabe qué**
+
+Alguien borró el recargo express de `CalculadoraDeTarifa`. La prueba queda igual que en el ejemplo 2.
+
+`src/main/java/co/reparto/CalculadoraDeTarifa.java`
+
+```java
+package co.reparto;
+
+public class CalculadoraDeTarifa {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1200;
+    static final long RECARGO_EXPRESS = 4000;
+
+    public long calcular(long kilos, boolean esExpress) {
+        if (kilos <= 0) {
+            throw new IllegalArgumentException("El peso debe ser mayor que cero: " + kilos);
+        }
+        long tarifa = TARIFA_BASE + kilos * PRECIO_POR_KILO;
+        return tarifa;
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > envioExpress() FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: 12600L
+     but was: 8600L
+CalculadoraDeTarifaTest > envioNormal() PASSED
+2 tests completed, 1 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///home/estudiante/reparto-pruebas/build/reports/tests/test/index.html
+
+BUILD FAILED in 16s
+```
+
+Solo falla `envioExpress`, y dice qué esperaba (`12600`) y qué recibió (`8600`): el problema está en el recargo, no en la tarifa base.
 
 ### Tema 3: Nombres de pruebas y @DisplayName · Básico · 10 min
 
 #### Explicación
 
-El nombre de una prueba dice el caso y el resultado esperado: `envioExpressSumaRecargoDe4000`. Cuando falla, la salida ya explica qué regla del negocio se rompió, sin abrir el código. **@DisplayName** pone en su lugar una frase con espacios y tildes, y Gradle la muestra en la salida.
+En una bodega, una caja marcada «caja 2» no dice nada; una marcada «repuestos de frenos» se entiende sin abrirla. El nombre de una prueba es esa etiqueta: dice el caso y el resultado esperado, como `envioExpressSumaRecargoDe4000`. **@DisplayName** permite escribir la etiqueta como una frase, con espacios y tildes.
+
+En Reparto, cuando una prueba llamada `test2` falla, hay que abrir el código para saber qué regla se rompió. Con un buen nombre, la salida de Gradle ya lo dice.
+
+Se piensa la frase «cuando pasa X, resulta Y» y se escribe en camelCase como nombre del método o, tal cual, dentro de `@DisplayName("...")` encima del método.
 
 #### Ejemplos
 
@@ -75,18 +354,152 @@ cc06-nombres
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Nombrar con una plantilla
-paso: Piensa la frase «cuando pasa X, entonces Y»: «un envío de peso cero se rechaza».
-paso: Escríbela en camelCase como nombre del método: `envioDePesoCeroSeRechaza()`.
-paso: O déjala tal cual con `@DisplayName("Un envío de peso cero se rechaza")` encima del método.
+**Ejemplo 1 · Nombres que no dicen nada**
+
+Dos pruebas llamadas `test1` y `test2`.
+
+`src/main/java/co/reparto/CalculadoraDeTarifa.java`
+
+```java
+package co.reparto;
+
+public class CalculadoraDeTarifa {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1200;
+    static final long RECARGO_EXPRESS = 4000;
+
+    public long calcular(long kilos, boolean esExpress) {
+        if (kilos <= 0) {
+            throw new IllegalArgumentException("El peso debe ser mayor que cero: " + kilos);
+        }
+        long tarifa = TARIFA_BASE + kilos * PRECIO_POR_KILO;
+        return esExpress ? tarifa + RECARGO_EXPRESS : tarifa;
+    }
+}
 ```
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+    @Test
+    void test1() {
+        assertThat(calculadora.calcular(3, false)).isEqualTo(8600);
+    }
+
+    @Test
+    void test2() {
+        assertThat(calculadora.calcular(3, true)).isEqualTo(12600);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > test1() PASSED
+CalculadoraDeTarifaTest > test2() PASSED
+
+BUILD SUCCESSFUL in 14s
+```
+
+Pasan, pero la salida no dice qué se probó.
+
+**Ejemplo 2 · El nombre dice el caso y el resultado**
+
+Solo cambian los nombres de los métodos. `CalculadoraDeTarifa.java` queda igual que en el ejemplo 1.
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+    @Test
+    void envioNormalDe3KilosCuesta8600() {
+        assertThat(calculadora.calcular(3, false)).isEqualTo(8600);
+    }
+
+    @Test
+    void envioExpressSumaRecargoDe4000() {
+        assertThat(calculadora.calcular(3, true)).isEqualTo(12600);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > envioNormalDe3KilosCuesta8600() PASSED
+CalculadoraDeTarifaTest > envioExpressSumaRecargoDe4000() PASSED
+
+BUILD SUCCESSFUL in 16s
+```
+
+La salida ya se lee como una lista de reglas del negocio.
+
+**Ejemplo 3 · Una frase con @DisplayName**
+
+Cada prueba lleva encima su frase. `CalculadoraDeTarifa.java` queda igual que en el ejemplo 1.
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+    @Test
+    @DisplayName("Un envío normal de 3 kg cuesta 8600")
+    void envioNormal() {
+        assertThat(calculadora.calcular(3, false)).isEqualTo(8600);
+    }
+
+    @Test
+    @DisplayName("Un envío express suma 4000 de recargo")
+    void envioExpress() {
+        assertThat(calculadora.calcular(3, true)).isEqualTo(12600);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > Un envío express suma 4000 de recargo PASSED
+CalculadoraDeTarifaTest > Un envío normal de 3 kg cuesta 8600 PASSED
+
+BUILD SUCCESSFUL in 15s
+```
+
+Gradle muestra la frase en lugar del nombre del método.
 
 ### Tema 4: Aserciones con AssertJ · Básico · 15 min
 
 #### Explicación
 
-`assertThat(valor)` de AssertJ empieza una aserción que se lee como frase y se completa con un método: `isEqualTo`, `isPositive`, `isBetween`, `contains`. Se pueden encadenar varias. Para excepciones, `assertThatThrownBy(() -> ...)` recibe el código que debe fallar y revisa su tipo y su mensaje. Se importan con `import static org.assertj.core.api.Assertions.*`.
+Un inspector de calidad no dice solo «está bien»: revisa que la caja pese más de cero, que quepa en el camión y que tenga la etiqueta correcta. Una **aserción** es esa revisión dentro de una prueba. Con **AssertJ**, `assertThat(valor)` empieza una aserción que se lee como frase y se completa con métodos como `isEqualTo`, `isBetween` o `contains`.
+
+En Reparto se revisan números (tarifas), errores (un peso de cero kilos que se debe rechazar) y listas (los pedidos de una bodega). AssertJ tiene métodos para cada caso y, si algo falla, dice qué esperaba y qué recibió.
+
+Se importa `assertThat` con `import static org.assertj.core.api.Assertions.assertThat;` y se encadenan los métodos que hagan falta. Para excepciones se usa `assertThatThrownBy(() -> ...)` con el código que debe fallar.
 
 #### Ejemplos
 
@@ -96,19 +509,175 @@ cc06-assertj
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Aserciones sobre listas
-paso: Escribe `List<String> pedidos = List.of("P-104", "P-105");`.
-paso: Escribe `assertThat(pedidos).hasSize(2);`.
-paso: Escribe `assertThat(pedidos).contains("P-105");`.
-paso: Escribe `assertThat(pedidos).containsExactly("P-104", "P-105");`: revisa también el orden.
+**Ejemplo 1 · Varias aserciones encadenadas**
+
+La tarifa express es positiva, está entre 10000 y 20000 y es exactamente 12600.
+
+`src/main/java/co/reparto/CalculadoraDeTarifa.java`
+
+```java
+package co.reparto;
+
+public class CalculadoraDeTarifa {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1200;
+    static final long RECARGO_EXPRESS = 4000;
+
+    public long calcular(long kilos, boolean esExpress) {
+        if (kilos <= 0) {
+            throw new IllegalArgumentException("El peso debe ser mayor que cero: " + kilos);
+        }
+        long tarifa = TARIFA_BASE + kilos * PRECIO_POR_KILO;
+        return esExpress ? tarifa + RECARGO_EXPRESS : tarifa;
+    }
+}
 ```
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+    @Test
+    void envioExpressDe3Kilos() {
+        assertThat(calculadora.calcular(3, true))
+                .isPositive()
+                .isBetween(10000L, 20000L)
+                .isEqualTo(12600);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > envioExpressDe3Kilos() PASSED
+
+BUILD SUCCESSFUL in 13s
+```
+
+`isBetween` recibe `10000L` y `20000L` (con `L`) porque la tarifa es `long`.
+
+**Ejemplo 2 · Revisar una excepción**
+
+Se agrega una prueba: un peso de cero kilos se rechaza. `CalculadoraDeTarifa.java` queda igual que en el ejemplo 1.
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class CalculadoraDeTarifaTest {
+    CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+    @Test
+    void envioExpressDe3Kilos() {
+        assertThat(calculadora.calcular(3, true))
+                .isPositive()
+                .isBetween(10000L, 20000L)
+                .isEqualTo(12600);
+    }
+
+    @Test
+    void pesoCeroSeRechaza() {
+        assertThatThrownBy(() -> calculadora.calcular(0, false))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("El peso debe ser mayor que cero: 0");
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > pesoCeroSeRechaza() PASSED
+CalculadoraDeTarifaTest > envioExpressDe3Kilos() PASSED
+
+BUILD SUCCESSFUL in 15s
+```
+
+`() -> calculadora.calcular(0, false)` es el código que debe lanzar la excepción. AssertJ lo ejecuta y revisa su tipo y su mensaje.
+
+**Ejemplo 3 · Aserciones sobre listas**
+
+Una clase nueva, `Bodega`, guarda los códigos de los pedidos que recibe. Su prueba revisa la lista.
+
+`src/main/java/co/reparto/Bodega.java`
+
+```java
+package co.reparto;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Bodega {
+    private final List<String> pedidos = new ArrayList<>();
+
+    public void recibir(String pedido) {
+        pedidos.add(pedido);
+    }
+
+    public List<String> pedidos() {
+        return List.copyOf(pedidos);
+    }
+}
+```
+
+`src/test/java/co/reparto/BodegaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class BodegaTest {
+    @Test
+    void guardaLosPedidosEnElOrdenEnQueLlegan() {
+        Bodega bodega = new Bodega();
+
+        bodega.recibir("P-104");
+        bodega.recibir("P-105");
+
+        assertThat(bodega.pedidos())
+                .hasSize(2)
+                .contains("P-105")
+                .containsExactly("P-104", "P-105");
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+BodegaTest > guardaLosPedidosEnElOrdenEnQueLlegan() PASSED
+CalculadoraDeTarifaTest > pesoCeroSeRechaza() PASSED
+CalculadoraDeTarifaTest > envioExpressDe3Kilos() PASSED
+
+BUILD SUCCESSFUL in 1m 49s
+```
+
+`contains` revisa que esté, sin importar dónde; `containsExactly` revisa todos los elementos y también el orden.
 
 ### Tema 5: Pruebas parametrizadas con @ParameterizedTest · Intermedio · 15 min
 
 #### Explicación
 
-Una **prueba parametrizada** corre el mismo método varias veces con datos distintos. Se marca con **@ParameterizedTest** (en vez de `@Test`) y se le da una fuente de datos: **@CsvSource** (cada fila es un caso, con valores separados por coma) o **@ValueSource** (un valor por caso). Reemplaza pruebas copiadas y pegadas que solo cambian los números.
+Un cajero que revisa diez billetes usa la misma máquina para todos: solo cambia el billete. Una **prueba parametrizada** es un solo método de prueba que JUnit ejecuta varias veces con datos distintos. Se marca con **@ParameterizedTest** y recibe los datos de **@CsvSource** (cada fila es un caso) o de **@ValueSource** (un valor por caso).
+
+En Reparto, la tarifa tiene muchos casos: 1 kilo, 3 kilos, normal, express. Un método por caso llena la clase de pruebas copiadas y pegadas; con una tabla, agregar un caso es agregar una fila.
+
+Se cambia `@Test` por `@ParameterizedTest`, se escribe la tabla en `@CsvSource` y el método recibe un parámetro por columna. Con `name`, cada caso se muestra con sus datos.
 
 #### Ejemplos
 
@@ -118,18 +687,154 @@ cc06-parametrizadas
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Agregar un caso
-paso: En `@CsvSource`, agrega la fila `"10, true, 21000"`.
-paso: Ejecuta `./gradlew test`.
-paso: Sale un caso más: `10 kg, express: true -> 21000 PASSED`. No hubo que escribir otro método.
+**Ejemplo 1 · Una tabla de casos**
+
+Tres casos de tarifa en un solo método. Cada fila trae los kilos, si es express y la tarifa esperada.
+
+`src/main/java/co/reparto/CalculadoraDeTarifa.java`
+
+```java
+package co.reparto;
+
+public class CalculadoraDeTarifa {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1200;
+    static final long RECARGO_EXPRESS = 4000;
+
+    public long calcular(long kilos, boolean esExpress) {
+        if (kilos <= 0) {
+            throw new IllegalArgumentException("El peso debe ser mayor que cero: " + kilos);
+        }
+        long tarifa = TARIFA_BASE + kilos * PRECIO_POR_KILO;
+        return esExpress ? tarifa + RECARGO_EXPRESS : tarifa;
+    }
+}
 ```
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+    @ParameterizedTest
+    @CsvSource({
+            "1, false, 6200",
+            "3, false, 8600",
+            "3, true, 12600"
+    })
+    void calculaLaTarifa(long kilos, boolean esExpress, long esperada) {
+        assertThat(calculadora.calcular(kilos, esExpress)).isEqualTo(esperada);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > calculaLaTarifa(long, boolean, long) > [1] 1, false, 6200 PASSED
+CalculadoraDeTarifaTest > calculaLaTarifa(long, boolean, long) > [2] 3, false, 8600 PASSED
+CalculadoraDeTarifaTest > calculaLaTarifa(long, boolean, long) > [3] 3, true, 12600 PASSED
+
+BUILD SUCCESSFUL in 1m 1s
+```
+
+Un método, tres casos: `[1]`, `[2]` y `[3]` son las filas de la tabla, en orden.
+
+**Ejemplo 2 · Cada caso con su nombre**
+
+`name` arma el texto de cada caso: `{0}`, `{1}` y `{2}` son el primer, segundo y tercer valor de la fila. Se agrega también una fila de 10 kilos. `CalculadoraDeTarifa.java` queda igual que en el ejemplo 1.
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+    @ParameterizedTest(name = "{0} kg, express: {1} -> {2}")
+    @CsvSource({
+            "1, false, 6200",
+            "3, false, 8600",
+            "3, true, 12600",
+            "10, true, 21000"
+    })
+    void calculaLaTarifa(long kilos, boolean esExpress, long esperada) {
+        assertThat(calculadora.calcular(kilos, esExpress)).isEqualTo(esperada);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > calculaLaTarifa(long, boolean, long) > 1 kg, express: false -> 6200 PASSED
+CalculadoraDeTarifaTest > calculaLaTarifa(long, boolean, long) > 3 kg, express: false -> 8600 PASSED
+CalculadoraDeTarifaTest > calculaLaTarifa(long, boolean, long) > 3 kg, express: true -> 12600 PASSED
+CalculadoraDeTarifaTest > calculaLaTarifa(long, boolean, long) > 10 kg, express: true -> 21000 PASSED
+
+BUILD SUCCESSFUL in 44s
+```
+
+El caso nuevo fue solo una fila: no hubo que escribir otro método.
+
+**Ejemplo 3 · Un valor por caso con @ValueSource**
+
+Tres pesos que se deben rechazar. Cada caso es un solo valor, así que basta `@ValueSource`. `CalculadoraDeTarifa.java` queda igual que en el ejemplo 1.
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class CalculadoraDeTarifaTest {
+    CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+    @ParameterizedTest(name = "{0} kg se rechaza")
+    @ValueSource(longs = {0, -1, -50})
+    void rechazaPesosQueNoSonPositivos(long kilos) {
+        assertThatThrownBy(() -> calculadora.calcular(kilos, false))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > rechazaPesosQueNoSonPositivos(long) > 0 kg se rechaza PASSED
+CalculadoraDeTarifaTest > rechazaPesosQueNoSonPositivos(long) > -1 kg se rechaza PASSED
+CalculadoraDeTarifaTest > rechazaPesosQueNoSonPositivos(long) > -50 kg se rechaza PASSED
+
+BUILD SUCCESSFUL in 1m 49s
+```
+
+`longs = {...}` porque el parámetro es `long`; para texto sería `strings = {...}`.
 
 ### Tema 6: TDD: rojo, verde, refactor · Intermedio · 25 min
 
 #### Explicación
 
-**TDD** (Test-Driven Development, desarrollo guiado por pruebas) escribe la prueba antes que el código, en ciclos cortos. **Rojo**: una prueba nueva que falla. **Verde**: el código más simple que la hace pasar. **Refactor**: limpiar el código con todas las pruebas en verde. Ver fallar la prueba primero demuestra que revisa algo de verdad.
+Un sastre toma las medidas antes de cortar la tela. **TDD** (Test-Driven Development, desarrollo guiado por pruebas) es escribir primero la prueba y después el código, en ciclos cortos de tres pasos: **rojo** (una prueba nueva que falla), **verde** (el código más simple que la hace pasar) y **refactor** (limpiar el código con todas las pruebas en verde).
+
+En Reparto llega una regla nueva: el envío express suma 4000. Escribir primero la prueba obliga a decidir cómo se va a usar (`calcular(3, true)`), y verla fallar demuestra que la prueba sí revisa algo.
+
+Se escribe la prueba y se ve en rojo; se cambia el código hasta verla en verde; se limpia (un número suelto pasa a constante) y se ejecuta otra vez para confirmar que sigue en verde.
 
 #### Ejemplos
 
@@ -139,20 +844,186 @@ cc06-tdd
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un ciclo más: el recargo express
-paso: Rojo: escribe la prueba `expressSuma4000()` con `assertThat(new CalculadoraDeTarifa().calcular(3, true)).isEqualTo(12600);`. No compila: `calcular` aún no recibe `esExpress`.
-paso: Verde: agrega el parámetro `boolean esExpress` y suma `4000` cuando sea `true`.
-paso: En las dos pruebas anteriores agrega `false` como segundo argumento.
-paso: Ejecuta `./gradlew test`: las tres pruebas en `PASSED`.
-paso: Refactor: cambia el `4000` por la constante `RECARGO_EXPRESS` y vuelve a ejecutar. Siguen en verde.
+**Ejemplo 1 · Rojo: la prueba del recargo express**
+
+Se parte del final de la animación: `calcular` solo recibe los kilos. Se escribe primero la prueba del express, que usa `calcular(3, true)`.
+
+`src/main/java/co/reparto/CalculadoraDeTarifa.java`
+
+```java
+package co.reparto;
+
+public class CalculadoraDeTarifa {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1200;
+
+    public long calcular(long kilos) {
+        return TARIFA_BASE + kilos * PRECIO_POR_KILO;
+    }
+}
 ```
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    @Test
+    void unKiloCuesta6200() {
+        assertThat(new CalculadoraDeTarifa().calcular(1)).isEqualTo(6200);
+    }
+
+    @Test
+    void tresKilosCuestan8600() {
+        assertThat(new CalculadoraDeTarifa().calcular(3)).isEqualTo(8600);
+    }
+
+    @Test
+    void expressSuma4000() {
+        assertThat(new CalculadoraDeTarifa().calcular(3, true)).isEqualTo(12600);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+/home/estudiante/reparto-pruebas/src/test/java/co/reparto/CalculadoraDeTarifaTest.java:20: error: method calcular in class CalculadoraDeTarifa cannot be applied to given types;
+        assertThat(new CalculadoraDeTarifa().calcular(3, true)).isEqualTo(12600);
+                                            ^
+  required: long
+  found:    int,boolean
+  reason: actual and formal argument lists differ in length
+1 error
+[Incubating] Problems report is available at: file:///home/estudiante/reparto-pruebas/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileTestJava'.
+> Compilation failed; see the compiler output below.
+  /home/estudiante/reparto-pruebas/src/test/java/co/reparto/CalculadoraDeTarifaTest.java:20: error: method calcular in class CalculadoraDeTarifa cannot be applied to given types;
+          assertThat(new CalculadoraDeTarifa().calcular(3, true)).isEqualTo(12600);
+                                              ^
+    required: long
+    found:    int,boolean
+    reason: actual and formal argument lists differ in length
+  1 error
+
+BUILD FAILED in 14s
+```
+
+Rojo: ni siquiera compila, porque `calcular` todavía no recibe el segundo dato. Un error de compilación también cuenta como rojo.
+
+**Ejemplo 2 · Verde: el código más simple que pasa**
+
+Se agrega el parámetro `esExpress` y se suma 4000 cuando es `true`. Las dos pruebas viejas reciben `false`.
+
+`src/main/java/co/reparto/CalculadoraDeTarifa.java`
+
+```java
+package co.reparto;
+
+public class CalculadoraDeTarifa {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1200;
+
+    public long calcular(long kilos, boolean esExpress) {
+        long tarifa = TARIFA_BASE + kilos * PRECIO_POR_KILO;
+        if (esExpress) {
+            tarifa = tarifa + 4000;
+        }
+        return tarifa;
+    }
+}
+```
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    @Test
+    void unKiloCuesta6200() {
+        assertThat(new CalculadoraDeTarifa().calcular(1, false)).isEqualTo(6200);
+    }
+
+    @Test
+    void tresKilosCuestan8600() {
+        assertThat(new CalculadoraDeTarifa().calcular(3, false)).isEqualTo(8600);
+    }
+
+    @Test
+    void expressSuma4000() {
+        assertThat(new CalculadoraDeTarifa().calcular(3, true)).isEqualTo(12600);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > unKiloCuesta6200() PASSED
+CalculadoraDeTarifaTest > expressSuma4000() PASSED
+CalculadoraDeTarifaTest > tresKilosCuestan8600() PASSED
+
+BUILD SUCCESSFUL in 22s
+```
+
+Verde: las tres pasan. El `4000` suelto se deja así por ahora; se limpia en el paso siguiente.
+
+**Ejemplo 3 · Refactor: nombrar el número**
+
+Con todo en verde, el `4000` pasa a la constante `RECARGO_EXPRESS`. La prueba queda igual que en el ejemplo 2.
+
+`src/main/java/co/reparto/CalculadoraDeTarifa.java`
+
+```java
+package co.reparto;
+
+public class CalculadoraDeTarifa {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1200;
+    static final long RECARGO_EXPRESS = 4000;
+
+    public long calcular(long kilos, boolean esExpress) {
+        long tarifa = TARIFA_BASE + kilos * PRECIO_POR_KILO;
+        if (esExpress) {
+            tarifa = tarifa + RECARGO_EXPRESS;
+        }
+        return tarifa;
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > unKiloCuesta6200() PASSED
+CalculadoraDeTarifaTest > expressSuma4000() PASSED
+CalculadoraDeTarifaTest > tresKilosCuestan8600() PASSED
+
+BUILD SUCCESSFUL in 21s
+```
+
+La misma salida: el refactor cambió cómo se lee el código, no lo que hace. Ese es el ciclo completo.
 
 ### Tema 7: Pruebas que no se pisan · Intermedio · 15 min
 
 #### Explicación
 
-Las pruebas deben ser **independientes**: cada una prepara lo suyo y no depende de lo que dejaron otras. JUnit no promete un orden fijo entre pruebas. Un campo `static` compartido es la trampa clásica: una prueba deja datos y la siguiente los encuentra. **@BeforeEach** marca un método que se ejecuta antes de cada prueba, para empezar siempre desde cero.
+Si dos cocineros usan la misma olla sin lavarla, el segundo encuentra restos del primero. Las pruebas deben ser **independientes**: cada una prepara lo suyo y no depende de lo que dejaron las otras. **@BeforeEach** marca un método que JUnit ejecuta antes de cada prueba, para que todas empiecen desde cero.
+
+En Reparto, si dos pruebas comparten una `Bodega` en un campo `static`, la segunda encuentra el pedido de la primera y falla, aunque el código esté bien. Y pasa o falla según el orden en que corran, que JUnit no promete.
+
+Se crea el objeto dentro de cada prueba o en un método con `@BeforeEach`, nunca en un campo `static`. Para comprobarlo, se corre una prueba sola con `--tests`.
 
 #### Ejemplos
 
@@ -162,18 +1033,176 @@ cc06-independientes
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Correr una sola prueba
-paso: Ejecuta `./gradlew test --tests BodegaTest.recibeOtroPedido`.
-paso: Gradle corre solo esa prueba.
-paso: Si pasa sola y falla con las demás, depende de otra prueba: busca datos compartidos (`static`).
+**Ejemplo 1 · Cada prueba con su propia bodega**
+
+Cada prueba crea su `Bodega` adentro. No comparten nada.
+
+`src/main/java/co/reparto/Bodega.java`
+
+```java
+package co.reparto;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Bodega {
+    private final List<String> pedidos = new ArrayList<>();
+
+    public void recibir(String pedido) {
+        pedidos.add(pedido);
+    }
+
+    public int cantidad() {
+        return pedidos.size();
+    }
+}
 ```
+
+`src/test/java/co/reparto/BodegaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class BodegaTest {
+    @Test
+    void recibeUnPedido() {
+        Bodega bodega = new Bodega();
+        bodega.recibir("P-104");
+        assertThat(bodega.cantidad()).isEqualTo(1);
+    }
+
+    @Test
+    void recibeOtroPedido() {
+        Bodega bodega = new Bodega();
+        bodega.recibir("P-105");
+        assertThat(bodega.cantidad()).isEqualTo(1);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+BodegaTest > recibeUnPedido() PASSED
+BodegaTest > recibeOtroPedido() PASSED
+
+BUILD SUCCESSFUL in 16s
+```
+
+Las dos pasan en cualquier orden: cada una empieza con una bodega vacía.
+
+**Ejemplo 2 · La trampa: una bodega static compartida**
+
+Para no repetir `new Bodega()`, alguien la movió a un campo `static`. `Bodega.java` queda igual que en el ejemplo 1.
+
+`src/test/java/co/reparto/BodegaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class BodegaTest {
+    static Bodega bodega = new Bodega();
+
+    @Test
+    void recibeUnPedido() {
+        bodega.recibir("P-104");
+        assertThat(bodega.cantidad()).isEqualTo(1);
+    }
+
+    @Test
+    void recibeOtroPedido() {
+        bodega.recibir("P-105");
+        assertThat(bodega.cantidad()).isEqualTo(1);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+BodegaTest > recibeUnPedido() PASSED
+BodegaTest > recibeOtroPedido() FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: 1
+     but was: 2
+2 tests completed, 1 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///home/estudiante/reparto-pruebas/build/reports/tests/test/index.html
+
+BUILD FAILED in 16s
+$ ./gradlew test --tests BodegaTest.recibeOtroPedido
+BodegaTest > recibeOtroPedido() PASSED
+
+BUILD SUCCESSFUL in 12s
+```
+
+Con las dos, la segunda encuentra 2 pedidos y falla. Sola, la misma prueba pasa: esa es la señal de que depende de otra.
+
+**Ejemplo 3 · El arreglo: @BeforeEach**
+
+Un campo normal (no `static`) y un método con `@BeforeEach` que crea una bodega nueva antes de cada prueba. `Bodega.java` queda igual que en el ejemplo 1.
+
+`src/test/java/co/reparto/BodegaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class BodegaTest {
+    private Bodega bodega;
+
+    @BeforeEach
+    void prepararBodegaVacia() {
+        bodega = new Bodega();
+    }
+
+    @Test
+    void recibeUnPedido() {
+        bodega.recibir("P-104");
+        assertThat(bodega.cantidad()).isEqualTo(1);
+    }
+
+    @Test
+    void recibeOtroPedido() {
+        bodega.recibir("P-105");
+        assertThat(bodega.cantidad()).isEqualTo(1);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+BodegaTest > recibeUnPedido() PASSED
+BodegaTest > recibeOtroPedido() PASSED
+
+BUILD SUCCESSFUL in 14s
+```
+
+No se repite `new Bodega()` en cada prueba, y aun así ninguna ve lo que dejó la otra.
 
 ### Tema 8: El error más común: build.gradle incompleto · Básico · 10 min
 
 #### Explicación
 
-Dos líneas de `build.gradle` se olvidan con frecuencia. Sin `testRuntimeOnly 'org.junit.platform:junit-platform-launcher'`, Gradle 9 no puede arrancar JUnit (antes de Gradle 9 venía incluido). Sin `useJUnitPlatform()`, Gradle no reconoce las pruebas de JUnit 5 y, desde Gradle 9, falla porque no encontró ninguna.
+Un carro sin llave no arranca, aunque el motor esté perfecto. Al configurar JUnit con Gradle hay dos «llaves»: el **JUnit Platform launcher** (la librería que arranca JUnit, en `dependencies`) y **useJUnitPlatform()** (la orden que le dice a Gradle que las pruebas son de JUnit 5, dentro de `test { }`).
+
+En Reparto, si falta cualquiera de las dos, `./gradlew test` falla antes de correr una sola prueba. Desde Gradle 9 el launcher ya no viene incluido, y sin `useJUnitPlatform()` Gradle no encuentra pruebas y se detiene.
+
+Se lee la línea `* What went wrong:` de la salida: `Failed to load JUnit Platform` pide el launcher; `did not discover any tests` pide `useJUnitPlatform()`. Se agrega la línea que falta y se ejecuta otra vez.
 
 #### Ejemplos
 
@@ -183,9 +1212,192 @@ cc06-error-launcher
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Leer el mensaje de Gradle
-paso: Busca la línea que empieza con `* What went wrong:`.
-paso: Debajo está la causa. Si dice `Failed to load JUnit Platform`, falta el launcher en `dependencies`.
-paso: Si dice `did not discover any tests to execute`, falta `useJUnitPlatform()` dentro de `test { }`.
+**Ejemplo 1 · Falta el launcher**
+
+En `dependencies` no está la línea `testRuntimeOnly 'org.junit.platform:junit-platform-launcher'`.
+
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.14.5')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.assertj:assertj-core:3.27.7'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+        showStackTraces = false
+    }
+}
 ```
+
+`src/main/java/co/reparto/CalculadoraDeTarifa.java`
+
+```java
+package co.reparto;
+
+public class CalculadoraDeTarifa {
+    static final long TARIFA_BASE = 5000;
+    static final long PRECIO_POR_KILO = 1200;
+    static final long RECARGO_EXPRESS = 4000;
+
+    public long calcular(long kilos, boolean esExpress) {
+        if (kilos <= 0) {
+            throw new IllegalArgumentException("El peso debe ser mayor que cero: " + kilos);
+        }
+        long tarifa = TARIFA_BASE + kilos * PRECIO_POR_KILO;
+        return esExpress ? tarifa + RECARGO_EXPRESS : tarifa;
+    }
+}
+```
+
+`src/test/java/co/reparto/CalculadoraDeTarifaTest.java`
+
+```java
+package co.reparto;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CalculadoraDeTarifaTest {
+    @Test
+    void envioNormalDe3KilosCuesta8600() {
+        CalculadoraDeTarifa calculadora = new CalculadoraDeTarifa();
+
+        long tarifa = calculadora.calcular(3, false);
+
+        assertThat(tarifa).isEqualTo(8600);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> Test process encountered an unexpected problem.
+   > Could not start Gradle Test Executor 6: Failed to load JUnit Platform.  Please ensure that all JUnit Platform dependencies are available on the test's runtime classpath, including the JUnit Platform launcher.
+
+BUILD FAILED in 25s
+```
+
+No corrió ninguna prueba: Gradle no pudo arrancar JUnit. El mensaje lo dice al final: `including the JUnit Platform launcher`.
+
+**Ejemplo 2 · Falta useJUnitPlatform()**
+
+El launcher ya está, pero ahora falta `useJUnitPlatform()` dentro de `test { }`. Los dos archivos `.java` quedan iguales que en el ejemplo 1.
+
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.14.5')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.assertj:assertj-core:3.27.7'
+}
+
+test {
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+        showStackTraces = false
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There are test sources present and no filters are applied, but the test task did not discover any tests to execute. This is likely due to a misconfiguration. Please check your test configuration. If this is not a misconfiguration, this error can be disabled by setting the 'failOnNoDiscoveredTests' property to false.
+
+BUILD FAILED in 11s
+```
+
+Sin esa línea, Gradle busca pruebas de otro tipo, no encuentra ninguna y, desde Gradle 9, falla en vez de quedarse callado.
+
+**Ejemplo 3 · Las dos líneas en su lugar**
+
+`build.gradle` vuelve a estar completo, como en el tema 1. Los dos archivos `.java` quedan iguales que en el ejemplo 1.
+
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.14.5')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.assertj:assertj-core:3.27.7'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+        showStackTraces = false
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+CalculadoraDeTarifaTest > envioNormalDe3KilosCuesta8600() PASSED
+
+BUILD SUCCESSFUL in 13s
+```
+
+La prueba corre y pasa. Si alguna vez `./gradlew test` falla sin mostrar ninguna prueba, revisa primero estas dos líneas.

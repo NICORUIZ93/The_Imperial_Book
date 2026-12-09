@@ -1,196 +1,707 @@
-# Módulo 15: Proyecto final: el servicio de pedidos de Reparto
+# Módulo 15: Un adaptador hacia afuera: el notificador
 
-**Objetivo:** tener funcionando de punta a punta el servicio de pedidos de Reparto en arquitectura hexagonal (crear pedido, asignar conductor y marcar entregado), con sus pruebas por capa, ArchUnit, y ejecutarlo con `./gradlew bootRun` y peticiones `curl`.
+**Objetivo:** hacer que Reparto avise al cliente cuando su pedido se entrega: el servicio llama al puerto `Notificador`, `NotificadorEnConsola` escribe el aviso en el log, `NotificadorRestClient` lo envía a otro servicio por HTTP con `RestClient`, y un `@Bean` elige uno u otro con una propiedad.
 
-**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture»), Robert C. Martin («Clean Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»), y documentación oficial de Spring Boot 4.2. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: `./gradlew test` con sus 24 pruebas en verde, `./gradlew bootRun` y cada petición `curl` de este capítulo con su respuesta real, y el error de puerto ocupado provocado de verdad.
+**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture»: adaptadores del lado conducido) y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»), y documentación oficial de Spring Boot 4.2 y Spring Framework 7 (`RestClient`, `@Bean`, `@Value`). Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: cada `curl` con su respuesta real, el aviso real en el log, el mensaje real que recibe un servicio de mensajes de prueba y el error real cuando ese servicio está apagado.
 
-Para practicar: el proyecto `reparto` completo de los capítulos 9 a 13 (tres módulos: `domain`, `application`, `adapters`). Abre dos terminales en la carpeta raíz: una para `./gradlew bootRun` y otra para las peticiones `curl`. En Windows usa `gradlew.bat` y escribe el JSON de `curl` con comillas dobles escapadas.
+**Para practicar:** el proyecto `reparto` como quedó en el capítulo 14. Para el servicio de mensajes de prueba necesitas Python 3 (el ejemplo 1 del tema 4 trae el archivo).
 
 ## Aprende construyendo
 
-### Tema 1: Mapa del servicio de pedidos · Básico · 15 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
 #### Explicación
 
-El servicio tiene tres módulos y un camino claro para cada petición: entra por un **adaptador de entrada** (el controlador REST), cruza un **puerto de entrada** (un caso de uso), el **servicio de aplicación** coordina, el **dominio** aplica las reglas y los **puertos de salida** llevan los datos a sus adaptadores (JPA con H2 y el notificador).
-
-Son 30 clases de producción y 10 archivos de pruebas. Lo que más importa no es cuántas hay, sino que cada una tiene un solo motivo para cambiar.
+Reparto ya tiene un adaptador de entrada (web) y uno de salida (JPA). Falta el otro lado conducido: avisarle al cliente. El puerto `Notificador` y su adaptador `NotificadorEnConsola` existen desde los capítulos 11 y 12, pero ningún caso de uso los llama. En este capítulo el servicio aprende a avisar y escribes un segundo adaptador que avisa por HTTP.
 
 ```mermaid
 flowchart LR
-  C["curl"] --> W["PedidoController<br/>adapter.in.web"]
-  W --> UC(["CrearPedidoUseCase<br/>AsignarConductorUseCase<br/>MarcarEntregadoUseCase<br/>ConsultarPedidoUseCase"])
-  UC --> S["PedidoService<br/>application.service"]
-  S --> D["Pedido, Dinero, Direccion<br/>domain"]
-  S --> R(["PedidoRepository"])
-  S --> N(["Notificador"])
-  JPA["PedidoPersistenceAdapter + H2"] -.->|implementa| R
-  LOG["NotificadorEnConsola / NotificadorRestClient"] -.->|implementa| N
+    web["PedidoController"] --> svc["PedidoService"]
+    svc --> repo(["PedidoRepository"]) --> jpa["PedidoPersistenceAdapter"]
+    svc --> notif(["Notificador<br/>(puerto)"])
+    notif --> consola["NotificadorEnConsola"]
+    notif --> rest["NotificadorRestClient<br/>(nuevo)"] -->|HTTP| msj["servicio de mensajes"]
+    style rest fill:#ffe9a8
 ```
 
 #### Ejemplos
 
 ```animacion
-cc15-mapa
+cc15-donde-estamos
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Encontrar dónde cambiar algo
-paso: «La tarifa por kilo sube a $1.800»: `domain/…/Pedido.java`, constante `POR_KILO`.
-paso: «La respuesta debe incluir la tarifa con formato $9.000»: `adapters/…/adapter/in/web/PedidoResponse.java`.
-paso: «Los avisos ahora salen por un proveedor nuevo»: un adaptador nuevo en `adapter/out/notificacion` y una línea en `PedidoConfig`.
+**Ejemplo 1 · El puerto y su adaptador de consola**
+
+Estos dos archivos no cambian en este capítulo. El puerto dice qué se necesita; el adaptador, cómo se hace en tu computador: desde el capítulo 12 escribe con el log de Spring (SLF4J), así que el aviso sale con fecha, hora y nombre de la clase.
+
+`src/main/java/co/reparto/pedidos/application/port/out/Notificador.java`
+
+```java
+package co.reparto.pedidos.application.port.out;
+
+import co.reparto.pedidos.domain.Pedido;
+
+/** Puerto de salida: avisarle al cliente, sin decir cómo. */
+public interface Notificador {
+
+    void avisar(Pedido pedido, String mensaje);
+}
 ```
 
-### Tema 2: Caso de uso: crear pedido · Intermedio · 20 min
+`src/main/java/co/reparto/pedidos/adapter/out/notificacion/NotificadorEnConsola.java`
+
+```java
+package co.reparto.pedidos.adapter.out.notificacion;
+
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.domain.Pedido;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Adaptador de salida para trabajar en tu computador: escribe el aviso en el log. */
+public class NotificadorEnConsola implements Notificador {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificadorEnConsola.class);
+
+    @Override
+    public void avisar(Pedido pedido, String mensaje) {
+        log.info("Aviso para {}: {}", pedido.cliente(), mensaje);
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T18:13:21.401-05:00  INFO 29403 --- [reparto] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T18:13:21.411-05:00  INFO 29403 --- [reparto] [           main] co.reparto.pedidos.RepartoApplication    : Started RepartoApplication in 7.963 seconds (process running for 9.006)
+```
+
+La aplicación arranca igual que en el capítulo 14 y `PedidoConfig` ya entrega `new NotificadorEnConsola()` a `PedidoService`, pero en el log no hay ningún aviso: ningún caso de uso llama a `avisar`. El cliente se entera cuando su pedido llega, así que el aviso va al marcarlo entregado. Ese caso de uso lo escribes en el tema 2, porque el notificador lo necesita; el capítulo 18 completa el ciclo con sus reglas.
+
+### Tema 2: El servicio usa el puerto: asignar conductor y marcar entregado · Intermedio · 20 min
 
 #### Explicación
 
-Crear un pedido recorre las cuatro capas. El controlador traduce el JSON a `CrearPedidoCommand`. `PedidoService` arma la `Direccion` y llama a `Pedido.crear`, que revisa el cliente y el peso, genera el id y calcula la tarifa ($6.000 más $1.500 por kilo). Luego lo guarda por el puerto `PedidoRepository`, que en ejecución es el adaptador JPA con H2.
+**Qué es:** el jefe de bodega no sabe si el aviso al cliente sale por mensaje de texto o por correo; solo le dice a la secretaria «avísale». En Reparto, **`PedidoService` es el jefe y el puerto `Notificador` es la secretaria**: el servicio decide cuándo avisar y qué decir; el adaptador decide cómo.
 
-La respuesta es `201 Created` con el id y la tarifa. Ese id es el que usarán las demás peticiones.
+**Para qué sirve:** un pedido solo se entrega si tiene conductor (regla de `Pedido` del capítulo 10). Para llegar al aviso hacen falta dos casos de uso: asignar conductor y marcar entregado. Así el aviso nace en el centro y funciona con cualquier adaptador.
+
+**Cómo se hace:** agregas `AsignarConductorCommand`, `AsignarConductorUseCase` y `MarcarEntregadoUseCase`; los implementas en `PedidoService` (el segundo termina con `notificador.avisar(...)`), y abres `PUT /pedidos/{id}/conductor` y `POST /pedidos/{id}/entrega` en el controlador.
 
 #### Ejemplos
 
 ```animacion
-cc15-crear-pedido
+cc15-servicio-avisa
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Las tarifas que puedes comprobar
-paso: 1 kg: $6.000 + $1.500 = $7.500.
-paso: 10 kg: $6.000 + $15.000 = $21.000.
-paso: 50 kg: $6.000 + $75.000 = $81.000. Con 51 kg la respuesta es 422 con `El peso debe estar entre 1 y 50 kg: 51`.
+**Ejemplo 1 · Asignar conductor**
+
+Tres archivos nuevos (el comando, el puerto de entrada y el request) y dos que cambian (`PedidoService` y `PedidoController`).
+
+`src/main/java/co/reparto/pedidos/application/port/in/AsignarConductorCommand.java`
+
+```java
+package co.reparto.pedidos.application.port.in;
+
+import co.reparto.pedidos.domain.PedidoId;
+
+public record AsignarConductorCommand(PedidoId pedidoId, String conductor) {
+}
 ```
 
-### Tema 3: Caso de uso: asignar conductor · Intermedio · 15 min
+`src/main/java/co/reparto/pedidos/application/port/in/AsignarConductorUseCase.java`
+
+```java
+package co.reparto.pedidos.application.port.in;
+
+public interface AsignarConductorUseCase {
+
+    void asignar(AsignarConductorCommand comando);
+}
+```
+
+`src/main/java/co/reparto/pedidos/application/service/PedidoService.java`
+
+```java
+package co.reparto.pedidos.application.service;
+
+import co.reparto.pedidos.application.port.in.AsignarConductorCommand;
+import co.reparto.pedidos.application.port.in.AsignarConductorUseCase;
+import co.reparto.pedidos.application.port.in.ConsultarPedidoUseCase;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+import co.reparto.pedidos.domain.PedidoId;
+import co.reparto.pedidos.domain.PedidoNoEncontradoException;
+
+/** Servicio de aplicación: coordina el dominio y los puertos de salida. */
+public class PedidoService implements CrearPedidoUseCase, AsignarConductorUseCase,
+        ConsultarPedidoUseCase {
+
+    private final PedidoRepository repositorio;
+    private final Notificador notificador;
+
+    public PedidoService(PedidoRepository repositorio, Notificador notificador) {
+        this.repositorio = repositorio;
+        this.notificador = notificador;
+    }
+
+    @Override
+    public PedidoCreado crear(CrearPedidoCommand comando) {
+        Direccion destino = new Direccion(comando.calle(), comando.ciudad());
+        Pedido pedido = Pedido.crear(comando.cliente(), destino, comando.pesoKg());
+        repositorio.guardar(pedido);
+        return new PedidoCreado(pedido.id(), pedido.tarifa());
+    }
+
+    @Override
+    public void asignar(AsignarConductorCommand comando) {
+        Pedido pedido = buscarOFallar(comando.pedidoId());
+        pedido.asignarConductor(comando.conductor());
+        repositorio.guardar(pedido);
+    }
+
+    @Override
+    public Pedido consultar(PedidoId id) {
+        return buscarOFallar(id);
+    }
+
+    private Pedido buscarOFallar(PedidoId id) {
+        return repositorio.buscar(id).orElseThrow(() -> new PedidoNoEncontradoException(id));
+    }
+}
+```
+
+`src/main/java/co/reparto/pedidos/adapter/in/web/AsignarConductorRequest.java`
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+public record AsignarConductorRequest(String conductor) {
+}
+```
+
+`src/main/java/co/reparto/pedidos/adapter/in/web/PedidoController.java`
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+import co.reparto.pedidos.application.port.in.AsignarConductorCommand;
+import co.reparto.pedidos.application.port.in.AsignarConductorUseCase;
+import co.reparto.pedidos.application.port.in.ConsultarPedidoUseCase;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.domain.PedidoId;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Adaptador de entrada: traduce HTTP a casos de uso. */
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final CrearPedidoUseCase crearPedido;
+    private final AsignarConductorUseCase asignarConductor;
+    private final ConsultarPedidoUseCase consultarPedido;
+
+    public PedidoController(CrearPedidoUseCase crearPedido,
+                            AsignarConductorUseCase asignarConductor,
+                            ConsultarPedidoUseCase consultarPedido) {
+        this.crearPedido = crearPedido;
+        this.asignarConductor = asignarConductor;
+        this.consultarPedido = consultarPedido;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    PedidoCreadoResponse crear(@RequestBody CrearPedidoRequest request) {
+        var comando = new CrearPedidoCommand(
+                request.cliente(), request.calle(), request.ciudad(), request.pesoKg());
+        PedidoCreado creado = crearPedido.crear(comando);
+        return PedidoCreadoResponse.desde(creado);
+    }
+
+    @GetMapping("/{id}")
+    PedidoResponse consultar(@PathVariable String id) {
+        return PedidoResponse.desde(consultarPedido.consultar(PedidoId.de(id)));
+    }
+
+    @PutMapping("/{id}/conductor")
+    PedidoResponse asignar(@PathVariable String id, @RequestBody AsignarConductorRequest request) {
+        PedidoId pedidoId = PedidoId.de(id);
+        asignarConductor.asignar(new AsignarConductorCommand(pedidoId, request.conductor()));
+        return PedidoResponse.desde(consultarPedido.consultar(pedidoId));
+    }
+}
+```
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+{"id":"e71a5931-8b8c-434d-bdc0-fa8d1a5474b7","tarifa":9000}
+$ curl -s -X PUT localhost:8080/pedidos/e71a5931-8b8c-434d-bdc0-fa8d1a5474b7/conductor -H 'Content-Type: application/json' -d '{"conductor":"Carlos Ruiz"}'
+{"id":"e71a5931-8b8c-434d-bdc0-fa8d1a5474b7","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"ASIGNADO","conductor":"Carlos Ruiz"}
+```
+
+El pedido pasó a `ASIGNADO` con su conductor. El servicio busca el pedido, le pide a `Pedido` que cambie (la regla vive allá) y lo guarda. `buscarOFallar` reúne la búsqueda que ya hacía `consultar`.
+
+**Ejemplo 2 · Marcar entregado y avisar**
+
+Un archivo nuevo (`MarcarEntregadoUseCase`) y los mismos dos que cambian.
+
+`src/main/java/co/reparto/pedidos/application/port/in/MarcarEntregadoUseCase.java`
+
+```java
+package co.reparto.pedidos.application.port.in;
+
+import co.reparto.pedidos.domain.PedidoId;
+
+public interface MarcarEntregadoUseCase {
+
+    void marcarEntregado(PedidoId id);
+}
+```
+
+`src/main/java/co/reparto/pedidos/application/service/PedidoService.java` <!-- v2 -->
+
+```java
+package co.reparto.pedidos.application.service;
+
+import co.reparto.pedidos.application.port.in.AsignarConductorCommand;
+import co.reparto.pedidos.application.port.in.AsignarConductorUseCase;
+import co.reparto.pedidos.application.port.in.ConsultarPedidoUseCase;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.MarcarEntregadoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+import co.reparto.pedidos.domain.PedidoId;
+import co.reparto.pedidos.domain.PedidoNoEncontradoException;
+
+/** Servicio de aplicación: coordina el dominio y los puertos de salida. */
+public class PedidoService implements CrearPedidoUseCase, AsignarConductorUseCase,
+        MarcarEntregadoUseCase, ConsultarPedidoUseCase {
+
+    private final PedidoRepository repositorio;
+    private final Notificador notificador;
+
+    public PedidoService(PedidoRepository repositorio, Notificador notificador) {
+        this.repositorio = repositorio;
+        this.notificador = notificador;
+    }
+
+    @Override
+    public PedidoCreado crear(CrearPedidoCommand comando) {
+        Direccion destino = new Direccion(comando.calle(), comando.ciudad());
+        Pedido pedido = Pedido.crear(comando.cliente(), destino, comando.pesoKg());
+        repositorio.guardar(pedido);
+        return new PedidoCreado(pedido.id(), pedido.tarifa());
+    }
+
+    @Override
+    public void asignar(AsignarConductorCommand comando) {
+        Pedido pedido = buscarOFallar(comando.pedidoId());
+        pedido.asignarConductor(comando.conductor());
+        repositorio.guardar(pedido);
+    }
+
+    @Override
+    public void marcarEntregado(PedidoId id) {
+        Pedido pedido = buscarOFallar(id);
+        pedido.marcarEntregado();
+        repositorio.guardar(pedido);
+        notificador.avisar(pedido, "Tu pedido fue entregado en " + pedido.destino());
+    }
+
+    @Override
+    public Pedido consultar(PedidoId id) {
+        return buscarOFallar(id);
+    }
+
+    private Pedido buscarOFallar(PedidoId id) {
+        return repositorio.buscar(id).orElseThrow(() -> new PedidoNoEncontradoException(id));
+    }
+}
+```
+
+`src/main/java/co/reparto/pedidos/adapter/in/web/PedidoController.java` <!-- v2 -->
+
+```java
+package co.reparto.pedidos.adapter.in.web;
+
+import co.reparto.pedidos.application.port.in.AsignarConductorCommand;
+import co.reparto.pedidos.application.port.in.AsignarConductorUseCase;
+import co.reparto.pedidos.application.port.in.ConsultarPedidoUseCase;
+import co.reparto.pedidos.application.port.in.CrearPedidoCommand;
+import co.reparto.pedidos.application.port.in.CrearPedidoUseCase;
+import co.reparto.pedidos.application.port.in.MarcarEntregadoUseCase;
+import co.reparto.pedidos.application.port.in.PedidoCreado;
+import co.reparto.pedidos.domain.PedidoId;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Adaptador de entrada: traduce HTTP a casos de uso. */
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final CrearPedidoUseCase crearPedido;
+    private final AsignarConductorUseCase asignarConductor;
+    private final MarcarEntregadoUseCase marcarEntregado;
+    private final ConsultarPedidoUseCase consultarPedido;
+
+    public PedidoController(CrearPedidoUseCase crearPedido,
+                            AsignarConductorUseCase asignarConductor,
+                            MarcarEntregadoUseCase marcarEntregado,
+                            ConsultarPedidoUseCase consultarPedido) {
+        this.crearPedido = crearPedido;
+        this.asignarConductor = asignarConductor;
+        this.marcarEntregado = marcarEntregado;
+        this.consultarPedido = consultarPedido;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    PedidoCreadoResponse crear(@RequestBody CrearPedidoRequest request) {
+        var comando = new CrearPedidoCommand(
+                request.cliente(), request.calle(), request.ciudad(), request.pesoKg());
+        PedidoCreado creado = crearPedido.crear(comando);
+        return PedidoCreadoResponse.desde(creado);
+    }
+
+    @GetMapping("/{id}")
+    PedidoResponse consultar(@PathVariable String id) {
+        return PedidoResponse.desde(consultarPedido.consultar(PedidoId.de(id)));
+    }
+
+    @PutMapping("/{id}/conductor")
+    PedidoResponse asignar(@PathVariable String id, @RequestBody AsignarConductorRequest request) {
+        PedidoId pedidoId = PedidoId.de(id);
+        asignarConductor.asignar(new AsignarConductorCommand(pedidoId, request.conductor()));
+        return PedidoResponse.desde(consultarPedido.consultar(pedidoId));
+    }
+
+    @PostMapping("/{id}/entrega")
+    PedidoResponse entregar(@PathVariable String id) {
+        PedidoId pedidoId = PedidoId.de(id);
+        marcarEntregado.marcarEntregado(pedidoId);
+        return PedidoResponse.desde(consultarPedido.consultar(pedidoId));
+    }
+}
+```
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+{"id":"edaea801-a2a6-4028-b673-a8cf5142019f","tarifa":9000}
+$ curl -s -X PUT localhost:8080/pedidos/edaea801-a2a6-4028-b673-a8cf5142019f/conductor -H 'Content-Type: application/json' -d '{"conductor":"Carlos Ruiz"}'
+{"id":"edaea801-a2a6-4028-b673-a8cf5142019f","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"ASIGNADO","conductor":"Carlos Ruiz"}
+$ curl -s -X POST localhost:8080/pedidos/edaea801-a2a6-4028-b673-a8cf5142019f/entrega
+{"id":"edaea801-a2a6-4028-b673-a8cf5142019f","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"ENTREGADO","conductor":"Carlos Ruiz"}
+```
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T18:14:04.681-05:00  INFO 29941 --- [reparto] [nio-8080-exec-4] c.r.p.a.o.n.NotificadorEnConsola         : Aviso para Ana Gómez: Tu pedido fue entregado en Calle 80 # 15-20, Bogotá
+```
+
+La tercera petición dejó el pedido `ENTREGADO` y en la terminal de `bootRun` apareció el aviso. Lo escribió `NotificadorEnConsola`, el adaptador que `PedidoConfig` conectó al puerto.
+
+### Tema 3: Un adaptador HTTP con RestClient: NotificadorRestClient · Intermedio · 20 min
 
 #### Explicación
 
-Asignar un conductor es `PUT /pedidos/{id}/conductor` con el nombre en el JSON. El controlador arma `AsignarConductorCommand` con el `PedidoId` de la ruta; el servicio busca el pedido, llama a `asignarConductor` y lo guarda.
+**Qué es:** para mandar una carta usas la oficina de correos: le entregas el sobre con la dirección y ella lo lleva. **`RestClient`** es la oficina de correos de Spring: con él tu código hace peticiones HTTP (`post()`, `uri(...)`, `body(...)`, `retrieve()`) a otro servicio y convierte los objetos a JSON.
 
-La regla es del dominio: solo se asigna conductor a un pedido CREADO. Si el pedido ya tiene conductor, el dominio lanza `ReglaDeNegocioException` y el adaptador web responde 422 con el mensaje del negocio.
+**Para qué sirve:** en producción, Reparto no escribe avisos en un log: los envía a un servicio de mensajes de la empresa por HTTP. `NotificadorRestClient` es el adaptador que habla con ese servicio; el resto de Reparto no cambia.
+
+**Cómo se hace:** escribes `NotificadorRestClient` en `adapter.out.notificacion`, que implementa `Notificador` y recibe un `RestClient` por el constructor, con un record `MensajeSaliente` para el JSON; y en `PedidoConfig` lo entregas con `RestClient.create("http://localhost:9090")`.
 
 #### Ejemplos
 
 ```animacion
-cc15-asignar-conductor
+cc15-restclient
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un id que no existe
-paso: Envía el `PUT` con un id inventado, por ejemplo `00000000-0000-0000-0000-000000000001`.
-paso: `buscarOFallar` lanza `PedidoNoEncontradoException`.
-paso: La respuesta es `404` con `"detail":"No existe el pedido 00000000-0000-0000-0000-000000000001"`.
+**Ejemplo 1 · Un servicio de mensajes de prueba**
+
+Para no depender de un servicio real, este programa de Python escucha en el puerto que le digas e imprime lo que recibe. Guárdalo fuera del proyecto, como `mensajes.py`, y déjalo corriendo en otra terminal.
+
+`mensajes.py`
+
+```python
+# Servicio de mensajes de mentira para probar el adaptador RestClient: imprime lo que recibe.
+import http.server, sys
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    def leer(self):
+        if self.headers.get('Transfer-Encoding') == 'chunked':
+            datos = b''
+            while True:
+                n = int(self.rfile.readline().strip(), 16)
+                if n == 0:
+                    self.rfile.readline(); return datos
+                datos += self.rfile.read(n); self.rfile.readline()
+        return self.rfile.read(int(self.headers.get('Content-Length', 0)))
+    def do_POST(self):
+        cuerpo = self.leer().decode()
+        print(f"{self.command} {self.path} {self.headers.get('Content-Type')} {cuerpo}", flush=True)
+        self.send_response(202); self.send_header('Content-Length', '0'); self.end_headers()
+    def log_message(self, *a): pass
+http.server.HTTPServer(('127.0.0.1', int(sys.argv[1])), H).serve_forever()
 ```
 
-### Tema 4: Caso de uso: marcar entregado · Intermedio · 15 min
+```salida
+$ python3 mensajes.py 9090
+```
+
+No imprime nada hasta que alguien le envíe un mensaje.
+
+**Ejemplo 2 · El adaptador y su conexión**
+
+Un archivo nuevo y `PedidoConfig.java` cambia: el `@Bean` del notificador ahora entrega el adaptador HTTP.
+
+`src/main/java/co/reparto/pedidos/adapter/out/notificacion/NotificadorRestClient.java`
+
+```java
+package co.reparto.pedidos.adapter.out.notificacion;
+
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.domain.Pedido;
+import org.springframework.web.client.RestClient;
+
+/** Adaptador de salida: avisa por medio de un servicio de mensajes externo (HTTP). */
+public class NotificadorRestClient implements Notificador {
+
+    private final RestClient http;
+
+    public NotificadorRestClient(RestClient http) {
+        this.http = http;
+    }
+
+    @Override
+    public void avisar(Pedido pedido, String mensaje) {
+        http.post()
+                .uri("/mensajes")
+                .body(new MensajeSaliente(pedido.cliente(), mensaje))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    record MensajeSaliente(String destinatario, String texto) {
+    }
+}
+```
+
+`src/main/java/co/reparto/pedidos/config/PedidoConfig.java`
+
+```java
+package co.reparto.pedidos.config;
+
+import co.reparto.pedidos.adapter.out.notificacion.NotificadorRestClient;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.application.service.PedidoService;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestClient;
+
+/** Aquí se conectan los puertos con sus adaptadores. El dominio no sabe que Spring existe. */
+@Configuration
+class PedidoConfig {
+
+    @Bean
+    PedidoService pedidoService(PedidoRepository repositorio, Notificador notificador) {
+        return new PedidoService(repositorio, notificador);
+    }
+
+    @Bean
+    Notificador notificador() {
+        return new NotificadorRestClient(RestClient.create("http://localhost:9090"));
+    }
+}
+```
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+{"id":"38dbfd0d-392e-48eb-9898-2bf6cfc001ae","tarifa":9000}
+$ curl -s -X PUT localhost:8080/pedidos/38dbfd0d-392e-48eb-9898-2bf6cfc001ae/conductor -H 'Content-Type: application/json' -d '{"conductor":"Carlos Ruiz"}'
+{"id":"38dbfd0d-392e-48eb-9898-2bf6cfc001ae","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"ASIGNADO","conductor":"Carlos Ruiz"}
+$ curl -s -X POST localhost:8080/pedidos/38dbfd0d-392e-48eb-9898-2bf6cfc001ae/entrega
+{"id":"38dbfd0d-392e-48eb-9898-2bf6cfc001ae","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"ENTREGADO","conductor":"Carlos Ruiz"}
+```
+
+Esto apareció en la terminal de `mensajes.py`:
+
+```salida
+$ python3 mensajes.py 9090
+POST /mensajes application/json {"destinatario":"Ana Gómez","texto":"Tu pedido fue entregado en Calle 80 # 15-20, Bogotá"}
+```
+
+El aviso viajó por HTTP: `POST /mensajes` con un JSON que armó `RestClient` desde el record `MensajeSaliente`. `PedidoService` es el mismo del tema 2: llamó a `avisar` sin saber que ahora el aviso sale de la aplicación.
+
+### Tema 4: Elegir el adaptador con @Bean y una propiedad · Intermedio · 15 min
 
 #### Explicación
 
-Marcar entregado es `POST /pedidos/{id}/entrega`. El servicio pide al dominio `marcarEntregado()` (solo se puede si el pedido está ASIGNADO), lo guarda y avisa al cliente por el puerto `Notificador`.
+**Qué es:** un enchufe con un interruptor de dos posiciones. Una **propiedad** de configuración (`reparto.notificaciones.url`) es el interruptor, y un método **`@Bean`** que la lee con **`@Value`** decide qué adaptador conectar al puerto.
 
-Sin configurar nada, el aviso lo hace `NotificadorEnConsola` y sale en el log de la terminal de `bootRun`. Con la propiedad `reparto.notificaciones.url`, el mismo aviso viaja por HTTP con `NotificadorRestClient`, sin cambiar el servicio.
+**Para qué sirve:** en tu computador quieres ver los avisos en la consola, sin levantar otro servicio; en producción, que salgan por HTTP. Escribir la URL dentro del código (como en el tema 3) obliga a cambiar código y recompilar para pasar de un lugar al otro.
+
+**Cómo se hace:** el `@Bean notificador` recibe `@Value("${reparto.notificaciones.url:}") String url`; si está vacía devuelve `NotificadorEnConsola`, si no, `NotificadorRestClient`. La URL se da al arrancar con `--args`.
 
 #### Ejemplos
 
 ```animacion
-cc15-marcar-entregado
+cc15-elegir-bean
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Entregar antes de asignar
-paso: Crea un pedido nuevo y, sin asignarle conductor, envía `POST /pedidos/{id}/entrega`.
-paso: La respuesta es `"detail":"Solo se entrega un pedido ASIGNADO; este está CREADO"` con status 422.
-paso: No sale ningún aviso en el log: la excepción ocurre antes de `notificador.avisar`.
+**Ejemplo 1 · Sin la propiedad: consola**
+
+Solo cambia `PedidoConfig.java`. Los dos puntos al final de `${reparto.notificaciones.url:}` dicen «si nadie la configura, usa un texto vacío».
+
+`src/main/java/co/reparto/pedidos/config/PedidoConfig.java` <!-- v2 -->
+
+```java
+package co.reparto.pedidos.config;
+
+import co.reparto.pedidos.adapter.out.notificacion.NotificadorEnConsola;
+import co.reparto.pedidos.adapter.out.notificacion.NotificadorRestClient;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.application.service.PedidoService;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestClient;
+
+/** Aquí se conectan los puertos con sus adaptadores. El dominio no sabe que Spring existe. */
+@Configuration
+class PedidoConfig {
+
+    @Bean
+    PedidoService pedidoService(PedidoRepository repositorio, Notificador notificador) {
+        return new PedidoService(repositorio, notificador);
+    }
+
+    @Bean
+    Notificador notificador(@Value("${reparto.notificaciones.url:}") String url) {
+        if (url.isBlank()) {
+            return new NotificadorEnConsola();
+        }
+        return new NotificadorRestClient(RestClient.create(url));
+    }
+}
 ```
 
-### Tema 5: Pruebas por capa y ArchUnit · Intermedio · 20 min
+```salida
+$ curl -s -X POST localhost:8080/pedidos/2bd5cba6-874f-4fc2-b58f-f3ba35235d44/entrega
+{"id":"2bd5cba6-874f-4fc2-b58f-f3ba35235d44","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"ENTREGADO","conductor":"Carlos Ruiz"}
+```
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T18:14:26.627-05:00  INFO 30246 --- [reparto] [nio-8080-exec-3] c.r.p.a.o.n.NotificadorEnConsola         : Aviso para Ana Gómez: Tu pedido fue entregado en Calle 80 # 15-20, Bogotá
+```
+
+Sin la propiedad, el aviso sale en el log, como en el tema 2.
+
+**Ejemplo 2 · Con la propiedad: HTTP**
+
+Con `mensajes.py 9090` corriendo, arranca así:
+
+```salida
+$ ./gradlew bootRun --args='--reparto.notificaciones.url=http://localhost:9090'
+2026-12-08T18:14:35.532-05:00  INFO 30358 --- [reparto] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T18:14:35.542-05:00  INFO 30358 --- [reparto] [           main] co.reparto.pedidos.RepartoApplication    : Started RepartoApplication in 4.197 seconds (process running for 4.641)
+```
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos/3259f7cf-b94e-4b03-bac1-f01866b3d7c7/entrega
+{"id":"3259f7cf-b94e-4b03-bac1-f01866b3d7c7","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"ENTREGADO","conductor":"Carlos Ruiz"}
+```
+
+```salida
+$ python3 mensajes.py 9090
+POST /mensajes application/json {"destinatario":"Ana Gómez","texto":"Tu pedido fue entregado en Calle 80 # 15-20, Bogotá"}
+```
+
+El mismo código, otro adaptador. En un servidor, la propiedad se pone en `application.properties` o en la variable de entorno `REPARTO_NOTIFICACIONES_URL`.
+
+### Tema 5: El error más común: el servicio de afuera está apagado · Intermedio · 15 min
 
 #### Explicación
 
-`./gradlew test` corre las pruebas de los tres módulos: 11 del dominio, 3 de los casos de uso con adaptadores falsos y 10 en `adapters` (4 reglas de ArchUnit, el arranque completo, la web con `@WebMvcTest`, RestClient con `MockRestServiceServer` y JPA con `@DataJpaTest`).
+**Qué es:** mandas la carta y la oficina de correos está cerrada. Cuando `RestClient` no puede conectarse, lanza **`ResourceAccessException`** («I/O error on POST request»), y como nadie la atrapa, el controlador responde `500`.
 
-Cada capa se prueba con la herramienta más liviana que alcanza, y ArchUnit vigila lo que el compilador no puede. Con todo en verde, puedes cambiar el código y saber en un minuto si algo se rompió.
+**Para qué sirve:** un adaptador hacia afuera depende de algo que no controlas. Ver el error real te enseña dos cosas: dónde buscar la causa (el log de `bootRun`) y que el pedido ya quedó guardado antes del fallo, porque `marcarEntregado` guarda primero y avisa después.
 
-#### Ejemplos
-
-```animacion
-cc15-pruebas
-```
-
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · Correr solo lo que tocaste
-paso: Cambiaste una regla del dominio: `./gradlew :domain:test`, en segundos.
-paso: Cambiaste el controlador: `./gradlew :adapters:test --tests "*PedidoControllerTest"`.
-paso: Antes de subir el cambio: `./gradlew test` completo.
-```
-
-```pasos
-titulo: Ejemplo 2 · Ver el informe en el navegador
-paso: Abre `adapters/build/reports/tests/test/index.html` en el navegador.
-paso: Ahí ves cada clase de prueba, su tiempo y, si alguna falla, el mensaje completo.
-paso: Cada módulo tiene su propio informe en `<módulo>/build/reports/tests/test/`.
-```
-
-### Tema 6: Ejecutarlo: ./gradlew bootRun y peticiones con curl · Básico · 20 min
-
-#### Explicación
-
-`./gradlew bootRun` compila los tres módulos y arranca la aplicación en `http://localhost:8080`. Cuando aparece `Started RepartoApplication`, ya acepta peticiones. **curl** es un programa de terminal que envía peticiones HTTP: `-X` elige el método, `-H` agrega una cabecera y `-d` envía el cuerpo.
-
-La base de datos es H2 en memoria: vive mientras la aplicación está encendida. Al apagarla con Ctrl+C y volver a arrancar, los pedidos anteriores ya no existen.
+**Cómo se hace:** lees la excepción en el log; confirmas con `GET` en qué estado quedó el pedido; arrancas el servicio de mensajes (o quitas la propiedad para usar la consola) y vuelves a probar.
 
 #### Ejemplos
 
 ```animacion
-cc15-ejecutar
+cc15-servicio-caido
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Guardar el id en una variable
-paso: En Linux o macOS, crea el pedido y guarda la respuesta: `RESP=$(curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}')`.
-paso: Saca el id: `ID=$(echo "$RESP" | cut -d'"' -f4)`.
-paso: Úsalo en las demás peticiones: `curl localhost:8080/pedidos/$ID`.
+**Ejemplo 1 · Entregar con el servicio de mensajes apagado**
+
+El código es el del tema 4, arrancado con la propiedad, pero sin `mensajes.py` corriendo:
+
+```salida
+$ curl -si -X POST localhost:8080/pedidos/b307d4ff-6eff-4bed-8072-877ee8546933/entrega
+HTTP/1.1 500 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 08 Dec 2026 23:14:48 GMT
+Connection: close
+
+{"timestamp":"2026-12-08T23:14:48.381Z","status":500,"error":"Internal Server Error","path":"/pedidos/b307d4ff-6eff-4bed-8072-877ee8546933/entrega"}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Ver los encabezados
-paso: Agrega `-i` a curl para ver la línea de estado y los encabezados.
-paso: Una respuesta correcta empieza con `HTTP/1.1 201` o `HTTP/1.1 200` y trae `Content-Type: application/json`.
-paso: Un error del negocio trae `HTTP/1.1 422` y `Content-Type: application/problem+json`.
+```salida
+$ ./gradlew bootRun
+2026-12-08T18:14:48.368-05:00 ERROR 30475 --- [reparto] [nio-8080-exec-4] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.web.client.ResourceAccessException: I/O error on POST request for "http://localhost:9090/mensajes": null] with root cause
+java.nio.channels.ClosedChannelException
 ```
 
-### Tema 7: El error más común: el puerto 8080 ocupado · Básico · 10 min
+`ResourceAccessException: I/O error on POST request for "http://localhost:9090/mensajes"`: `RestClient` no pudo abrir la conexión (la causa de abajo, `ClosedChannelException`, viene del cliente HTTP de Java). En `localhost:9090` no había nadie escuchando.
 
-#### Explicación
+**Ejemplo 2 · En qué estado quedó el pedido**
 
-El error más común al ejecutar es dejar una copia de la aplicación encendida (en otra terminal o en el IDE) y volver a ejecutar `bootRun`. Tomcat no puede usar un puerto que ya está ocupado, y Spring lo dice con `Web server failed to start. Port 8080 was already in use.`
-
-Hay dos salidas: apagar la otra copia (Ctrl+C en su terminal) o usar otro puerto con la propiedad `server.port`.
-
-#### Ejemplos
-
-```animacion
-cc15-puerto-ocupado
+```salida
+$ curl -s localhost:8080/pedidos/b307d4ff-6eff-4bed-8072-877ee8546933
+{"id":"b307d4ff-6eff-4bed-8072-877ee8546933","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"ENTREGADO","conductor":"Carlos Ruiz"}
 ```
 
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · Encontrar quién usa el puerto
-paso: En Linux o macOS: `lsof -i :8080` muestra el programa y su número de proceso (PID).
-paso: En Windows: `netstat -ano | findstr :8080` muestra el PID en la última columna.
-paso: Si es una copia vieja de Reparto, ciérrala desde su terminal con Ctrl+C.
-```
+El cliente recibió un `500`, pero el pedido quedó `ENTREGADO` y el aviso se perdió. La arquitectura no lo resuelve sola: es una decisión del negocio (reintentar, guardar el aviso para después). Lo que sí logra es que esa decisión se tome en un solo lugar: `PedidoService` o el adaptador, sin tocar el resto.

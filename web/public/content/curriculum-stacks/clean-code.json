@@ -741,59 +741,81 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "El controlador que lo hace todo",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-el-controlador-que-lo-hace-todo"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Por qué duele cambiarlo y probarlo",
+     "title": "El problema: el controlador que lo hace todo",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-por-que-duele-cambiarlo-y-probarlo"
+      "fragment": "tema-2-el-problema-el-controlador-que-lo-hace-todo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Acoplamiento y cohesión",
+     "title": "La idea del hexágono: adentro y afuera",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-acoplamiento-y-cohesion"
+      "fragment": "tema-3-la-idea-del-hexagono-adentro-y-afuera"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Arquitectura en capas (layered architecture)",
+     "title": "Puertos: los enchufes",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 4,
-      "fragment": "tema-4-arquitectura-en-capas-layered-architecture"
+      "fragment": "tema-4-puertos-los-enchufes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Puertos y adaptadores (Alistair Cockburn)",
+     "title": "Adaptadores: los adaptadores de viaje",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 5,
-      "fragment": "tema-5-puertos-y-adaptadores-alistair-cockburn"
+      "fragment": "tema-5-adaptadores-los-adaptadores-de-viaje"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La regla de dependencias (Dependency Rule)",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 6,
+      "fragment": "tema-6-la-regla-de-dependencias-dependency-rule"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El mapa de Reparto: dónde va cada pieza",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 7,
+      "fragment": "tema-7-el-mapa-de-reparto-donde-va-cada-pieza"
      },
      "sources": [],
      "courseSources": []
@@ -804,81 +826,70 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Entidades (Entity)",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-entidades-entity"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Objetos de valor con records: Dinero",
+     "title": "Una regla del negocio: la tarifa",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-objetos-de-valor-con-records-dinero"
+      "fragment": "tema-2-una-regla-del-negocio-la-tarifa"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Objeto de valor: Dirección",
+     "title": "Puerto de salida y adaptador en memoria",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-objeto-de-valor-direccion"
+      "fragment": "tema-3-puerto-de-salida-y-adaptador-en-memoria"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Invariantes: reglas de negocio dentro del dominio",
+     "title": "Puerto de entrada y el servicio",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 4,
-      "fragment": "tema-4-invariantes-reglas-de-negocio-dentro-del-dominio"
+      "fragment": "tema-4-puerto-de-entrada-y-el-servicio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Excepciones del dominio",
+     "title": "Cambiar el adaptador sin tocar las reglas",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 5,
-      "fragment": "tema-5-excepciones-del-dominio"
+      "fragment": "tema-5-cambiar-el-adaptador-sin-tocar-las-reglas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pruebas del dominio sin Spring (JUnit y AssertJ)",
+     "title": "El error más común: el servicio crea su propio adaptador",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 6,
-      "fragment": "tema-6-pruebas-del-dominio-sin-spring-junit-y-assertj"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "El error más común: el modelo de dominio anémico",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 7,
-      "fragment": "tema-7-el-error-mas-comun-el-modelo-de-dominio-anemico"
+      "fragment": "tema-6-el-error-mas-comun-el-servicio-crea-su-propio-adaptador"
      },
      "sources": [],
      "courseSources": []
@@ -889,70 +900,81 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Puertos de entrada (casos de uso)",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-puertos-de-entrada-casos-de-uso"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Comandos y resultados (Command y Result)",
+     "title": "Entidades: Pedido y su identidad PedidoId",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-comandos-y-resultados-command-y-result"
+      "fragment": "tema-2-entidades-pedido-y-su-identidad-pedidoid"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Puertos de salida: el repositorio",
+     "title": "Objetos de valor: Dinero",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-puertos-de-salida-el-repositorio"
+      "fragment": "tema-3-objetos-de-valor-dinero"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Puertos de salida: el notificador",
+     "title": "Objeto de valor: Direccion",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 4,
-      "fragment": "tema-4-puertos-de-salida-el-notificador"
+      "fragment": "tema-4-objeto-de-valor-direccion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Servicios de aplicación (application services)",
+     "title": "Invariantes en el constructor",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 5,
-      "fragment": "tema-5-servicios-de-aplicacion-application-services"
+      "fragment": "tema-5-invariantes-en-el-constructor"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "La regla de dependencias (Dependency Rule)",
+     "title": "EstadoPedido: el pedido cambia por sus métodos",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 6,
-      "fragment": "tema-6-la-regla-de-dependencias-dependency-rule"
+      "fragment": "tema-6-estadopedido-el-pedido-cambia-por-sus-metodos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Excepciones del dominio",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 7,
+      "fragment": "tema-7-excepciones-del-dominio"
      },
      "sources": [],
      "courseSources": []
@@ -966,78 +988,78 @@
    "topicCount": 7,
    "topics": [
     {
-     "title": "Adaptador web con Spring Web (@RestController)",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-adaptador-web-con-spring-web-restcontroller"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "DTOs y mapeo en el adaptador web",
+     "title": "Comandos: CrearPedidoCommand",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-dtos-y-mapeo-en-el-adaptador-web"
+      "fragment": "tema-2-comandos-crearpedidocommand"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Excepciones del dominio a HTTP (@RestControllerAdvice y ProblemDetail)",
+     "title": "Puertos de entrada (casos de uso): CrearPedidoUseCase y PedidoService",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-excepciones-del-dominio-a-http-restcontrolleradvice-y-problemdetail"
+      "fragment": "tema-3-puertos-de-entrada-casos-de-uso-crearpedidousecase-y-pedidoservice"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Adaptador de persistencia con Spring Data JPA",
+     "title": "Puertos de salida: PedidoRepository y el adaptador en memoria",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 4,
-      "fragment": "tema-4-adaptador-de-persistencia-con-spring-data-jpa"
+      "fragment": "tema-4-puertos-de-salida-pedidorepository-y-el-adaptador-en-memoria"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Entidades JPA separadas del dominio y su mapeo",
+     "title": "Puertos de salida: el Notificador",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 5,
-      "fragment": "tema-5-entidades-jpa-separadas-del-dominio-y-su-mapeo"
+      "fragment": "tema-5-puertos-de-salida-el-notificador"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Adaptador de un servicio externo con RestClient",
+     "title": "La primera prueba con JUnit",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 6,
-      "fragment": "tema-6-adaptador-de-un-servicio-externo-con-restclient"
+      "fragment": "tema-6-la-primera-prueba-con-junit"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Adaptador falso en memoria para pruebas",
+     "title": "El error más común: un puerto sin adaptador",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 7,
-      "fragment": "tema-7-adaptador-falso-en-memoria-para-pruebas"
+      "fragment": "tema-7-el-error-mas-comun-un-puerto-sin-adaptador"
      },
      "sources": [],
      "courseSources": []
@@ -1051,23 +1073,34 @@
    "topicCount": 6,
    "topics": [
     {
-     "title": "Crear el proyecto con Spring Initializr (start.spring.io)",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-crear-el-proyecto-con-spring-initializr-start-spring-io"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Estructura de paquetes: domain, application, adapter",
+     "title": "Crear el proyecto con Spring Initializr (start.spring.io)",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-estructura-de-paquetes-domain-application-adapter"
+      "fragment": "tema-2-crear-el-proyecto-con-spring-initializr-start-spring-io"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Mover el código sin cambiarlo",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 3,
+      "fragment": "tema-3-mover-el-codigo-sin-cambiarlo"
      },
      "sources": [],
      "courseSources": []
@@ -1077,30 +1110,19 @@
      "status": "actual",
      "current": {
       "module": "12",
-      "order": 3,
-      "fragment": "tema-3-configuracion-con-configuration-y-bean"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Gradle multimódulo",
-     "status": "actual",
-     "current": {
-      "module": "12",
       "order": 4,
-      "fragment": "tema-4-gradle-multimodulo"
+      "fragment": "tema-4-configuracion-con-configuration-y-bean"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El compilador impide mezclar capas",
+     "title": "Ejecutar con ./gradlew bootRun",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 5,
-      "fragment": "tema-5-el-compilador-impide-mezclar-capas"
+      "fragment": "tema-5-ejecutar-con-gradlew-bootrun"
      },
      "sources": [],
      "courseSources": []
@@ -1122,81 +1144,70 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Pruebas del dominio con JUnit puro",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-pruebas-del-dominio-con-junit-puro"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Casos de uso con adaptadores falsos",
+     "title": "Spring Web: el servidor que escucha HTTP",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-casos-de-uso-con-adaptadores-falsos"
+      "fragment": "tema-2-spring-web-el-servidor-que-escucha-http"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Adaptador web con @WebMvcTest",
+     "title": "@RestController y @PostMapping",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-adaptador-web-con-webmvctest"
+      "fragment": "tema-3-restcontroller-y-postmapping"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Adaptador de persistencia con @DataJpaTest y H2",
+     "title": "DTOs de request y response y su mapeo",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 4,
-      "fragment": "tema-4-adaptador-de-persistencia-con-datajpatest-y-h2"
+      "fragment": "tema-4-dtos-de-request-y-response-y-su-mapeo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Adaptador externo con MockRestServiceServer",
+     "title": "Errores del dominio a HTTP con ProblemDetail",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 5,
-      "fragment": "tema-5-adaptador-externo-con-mockrestserviceserver"
+      "fragment": "tema-5-errores-del-dominio-a-http-con-problemdetail"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Testcontainers (explicado, sin ejecutar)",
+     "title": "El error más común: el JSON no coincide con el request",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 6,
-      "fragment": "tema-6-testcontainers-explicado-sin-ejecutar"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "ArchUnit para vigilar las reglas",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 7,
-      "fragment": "tema-7-archunit-para-vigilar-las-reglas"
+      "fragment": "tema-6-el-error-mas-comun-el-json-no-coincide-con-el-request"
      },
      "sources": [],
      "courseSources": []
@@ -1210,56 +1221,56 @@
    "topicCount": 5,
    "topics": [
     {
-     "title": "La hexagonal de mentira: interfaces para todo",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-la-hexagonal-de-mentira-interfaces-para-todo"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Capas vacías que solo pasan datos",
+     "title": "Spring Data JPA y la base de datos H2",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-capas-vacias-que-solo-pasan-datos"
+      "fragment": "tema-2-spring-data-jpa-y-la-base-de-datos-h2"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cuándo NO usar hexagonal",
+     "title": "La entidad JPA separada del dominio: PedidoJpaEntity",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 3,
-      "fragment": "tema-3-cuando-no-usar-hexagonal"
+      "fragment": "tema-3-la-entidad-jpa-separada-del-dominio-pedidojpaentity"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Atajo aceptable: el mapeo mínimo",
+     "title": "El adaptador de persistencia y su mapeo",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 4,
-      "fragment": "tema-4-atajo-aceptable-el-mapeo-minimo"
+      "fragment": "tema-4-el-adaptador-de-persistencia-y-su-mapeo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Atajo aceptable: un solo módulo con ArchUnit",
+     "title": "El error más común: dos adaptadores para el mismo puerto",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 5,
-      "fragment": "tema-5-atajo-aceptable-un-solo-modulo-con-archunit"
+      "fragment": "tema-5-el-error-mas-comun-dos-adaptadores-para-el-mismo-puerto"
      },
      "sources": [],
      "courseSources": []
@@ -1270,81 +1281,292 @@
    "id": "15",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Mapa del servicio de pedidos",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 1,
-      "fragment": "tema-1-mapa-del-servicio-de-pedidos"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Caso de uso: crear pedido",
+     "title": "El servicio usa el puerto: asignar conductor y marcar entregado",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 2,
-      "fragment": "tema-2-caso-de-uso-crear-pedido"
+      "fragment": "tema-2-el-servicio-usa-el-puerto-asignar-conductor-y-marcar-entregado"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Caso de uso: asignar conductor",
+     "title": "Un adaptador HTTP con RestClient: NotificadorRestClient",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 3,
-      "fragment": "tema-3-caso-de-uso-asignar-conductor"
+      "fragment": "tema-3-un-adaptador-http-con-restclient-notificadorrestclient"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Caso de uso: marcar entregado",
+     "title": "Elegir el adaptador con @Bean y una propiedad",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 4,
-      "fragment": "tema-4-caso-de-uso-marcar-entregado"
+      "fragment": "tema-4-elegir-el-adaptador-con-bean-y-una-propiedad"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pruebas por capa y ArchUnit",
+     "title": "El error más común: el servicio de afuera está apagado",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 5,
-      "fragment": "tema-5-pruebas-por-capa-y-archunit"
+      "fragment": "tema-5-el-error-mas-comun-el-servicio-de-afuera-esta-apagado"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "16",
+   "kind": "current",
+   "title": null,
+   "topicCount": 5,
+   "topics": [
+    {
+     "title": "Dónde estamos",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 1,
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ejecutarlo: ./gradlew bootRun y peticiones con curl",
+     "title": "Gradle multimódulo",
      "status": "actual",
      "current": {
-      "module": "15",
+      "module": "16",
+      "order": 2,
+      "fragment": "tema-2-gradle-multimodulo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El compilador vigila las fronteras",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 3,
+      "fragment": "tema-3-el-compilador-vigila-las-fronteras"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "ArchUnit: pruebas que vigilan la arquitectura",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 4,
+      "fragment": "tema-4-archunit-pruebas-que-vigilan-la-arquitectura"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: olvidar implementation project(...)",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 5,
+      "fragment": "tema-5-el-error-mas-comun-olvidar-implementation-project"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "17",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Dónde estamos",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 1,
+      "fragment": "tema-1-donde-estamos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas del dominio con JUnit puro",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 2,
+      "fragment": "tema-2-pruebas-del-dominio-con-junit-puro"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El servicio con adaptadores falsos",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 3,
+      "fragment": "tema-3-el-servicio-con-adaptadores-falsos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El adaptador web con @WebMvcTest",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 4,
+      "fragment": "tema-4-el-adaptador-web-con-webmvctest"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El adaptador de persistencia con @DataJpaTest",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 5,
+      "fragment": "tema-5-el-adaptador-de-persistencia-con-datajpatest"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El adaptador HTTP con MockRestServiceServer",
+     "status": "actual",
+     "current": {
+      "module": "17",
       "order": 6,
-      "fragment": "tema-6-ejecutarlo-gradlew-bootrun-y-peticiones-con-curl"
+      "fragment": "tema-6-el-adaptador-http-con-mockrestserviceserver"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El error más común: el puerto 8080 ocupado",
+     "title": "Testcontainers con un PostgreSQL de verdad",
      "status": "actual",
      "current": {
-      "module": "15",
+      "module": "17",
       "order": 7,
-      "fragment": "tema-7-el-error-mas-comun-el-puerto-8080-ocupado"
+      "fragment": "tema-7-testcontainers-con-un-postgresql-de-verdad"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "18",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Dónde estamos: el mapa del servicio",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 1,
+      "fragment": "tema-1-donde-estamos-el-mapa-del-servicio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El ciclo completo con bootRun y curl",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 2,
+      "fragment": "tema-2-el-ciclo-completo-con-bootrun-y-curl"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Las reglas del ciclo vistas desde HTTP",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 3,
+      "fragment": "tema-3-las-reglas-del-ciclo-vistas-desde-http"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Todas las pruebas en verde",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 4,
+      "fragment": "tema-4-todas-las-pruebas-en-verde"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: la hexagonal de mentira",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 5,
+      "fragment": "tema-5-el-error-mas-comun-la-hexagonal-de-mentira"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Capas que solo pasan datos",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 6,
+      "fragment": "tema-6-capas-que-solo-pasan-datos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cuándo NO usar hexagonal",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 7,
+      "fragment": "tema-7-cuando-no-usar-hexagonal"
      },
      "sources": [],
      "courseSources": []

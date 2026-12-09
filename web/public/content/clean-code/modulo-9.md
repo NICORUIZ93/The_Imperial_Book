@@ -1,198 +1,838 @@
-# Módulo 9: El dominio en Java puro
+# Módulo 9: Tu primera hexagonal en un solo archivo
 
-**Objetivo:** escribir el corazón del servicio de pedidos de Reparto sin Spring: entidades, objetos de valor con records, reglas que se cuidan solas, excepciones propias y pruebas que corren en milisegundos.
+**Objetivo:** construir, en un solo archivo de Java y sin Spring, una regla del negocio, un puerto de salida con su adaptador, un puerto de entrada con su servicio, y cambiar el adaptador sin tocar las reglas.
 
-**Fuente:** ideas de Robert C. Martin («Clean Architecture»), Eric Evans y Tom Hombergs («Get Your Hands Dirty on Clean Architecture») sobre el modelo de dominio, y documentación oficial de Spring Boot 4.2. Probado el 8 de diciembre de 2026 con Java 25 y Gradle 9.2.1: cada ejemplo con `java Main.java` y las pruebas del módulo `domain` con JUnit 6.1.3 y AssertJ 3.27.7.
+**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»). Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5): cada ejemplo se ejecutó con `java Reparto.java` y las salidas son las reales, incluidos los errores de compilación.
 
-Para practicar: crea una carpeta vacía, escribe ahí los archivos del ejemplo y ejecuta `java Main.java`. Desde Java 22, ese comando también compila los otros archivos `.java` de la misma carpeta, así que `Pedido.java`, `Dinero.java` y los demás pueden vivir en archivos separados. Las pruebas van en el módulo `domain` del proyecto (capítulo 12).
+**Para practicar:** crea la carpeta `hexagonal` con el archivo `Reparto.java`. En cada ejemplo reemplaza todo el contenido del archivo y ejecuta `java Reparto.java` desde esa carpeta. No necesitas Spring, Gradle ni internet.
 
 ## Aprende construyendo
 
-### Tema 1: Entidades (Entity) · Básico · 15 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
 #### Explicación
 
-El **dominio** es la parte del código que habla del negocio: pedidos, tarifas, conductores. No sabe nada de HTTP ni de bases de datos.
+En el capítulo 8 viste la idea: las reglas adentro, la tecnología afuera, y puertos y adaptadores en el borde. Aquí la construyes por primera vez, en un solo archivo `Reparto.java` y sin Spring: primero una regla, luego un puerto de salida, después uno de entrada con su servicio y al final cambias el adaptador sin tocar las reglas. El diagrama muestra lo que tendrás al terminar.
 
-Una **entidad** (entity) es un objeto que se reconoce por su **identidad** y no por sus datos. Un pedido sigue siendo el mismo aunque pase de CREADO a ENTREGADO; dos pedidos con los mismos datos son dos pedidos distintos. Por eso tiene un **id** que nunca cambia, y su `equals` compara solo ese id.
+```mermaid
+flowchart LR
+    consola["main (consola)<br/>adaptador de entrada"] --> uc(["CrearPedidoUseCase<br/>puerto de entrada"])
+    uc --> servicio["PedidoService"]
+    servicio --> pedido["Pedido<br/>las reglas"]
+    servicio --> repo(["PedidoRepository<br/>puerto de salida"])
+    mem["PedidoRepositoryEnMemoria"] -.-> repo
+    arch["PedidoRepositoryEnArchivo"] -.-> repo
+```
 
 #### Ejemplos
 
 ```animacion
-cc09-entidad
+cc09-donde-estamos
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El id como objeto propio
-paso: En vez de un `UUID` suelto, el proyecto usa `record PedidoId(UUID valor)`.
-paso: Así un método que pide `PedidoId` no acepta por error el id de un conductor.
-paso: `PedidoId.nuevo()` crea uno al azar y `PedidoId.de("7f1c…")` lo arma desde el texto que llega por HTTP.
+**Ejemplo 1 · El archivo donde vas a trabajar**
+
+Crea una carpeta `hexagonal` y, dentro, el archivo `Reparto.java`. Todo el capítulo vive en este único archivo.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+
+    public static void main(String[] args) {
+        System.out.println("Reparto: aquí va a vivir nuestro hexágono");
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · equals y hashCode van juntos
-paso: Si escribes `equals`, escribe también `hashCode` con los mismos campos: `Objects.hash(id)`.
-paso: Sin `hashCode`, un `HashMap<PedidoId, Pedido>` o un `HashSet<Pedido>` no encontraría el pedido que ya guardaste.
-paso: El repositorio en memoria del capítulo 11 usa justo un `HashMap`.
+```salida
+$ java Reparto.java
+Reparto: aquí va a vivir nuestro hexágono
 ```
 
-### Tema 2: Objetos de valor con records: Dinero · Básico · 15 min
+Si ves el mensaje, Java 25 ejecuta el archivo directamente, sin compilar aparte ni crear un proyecto. Cada ejemplo del capítulo reemplaza el contenido de este archivo.
+
+### Tema 2: Una regla del negocio: la tarifa · Básico · 10 min
 
 #### Explicación
 
-Un **objeto de valor** (value object) no tiene identidad: lo define lo que vale. Dos billetes de $10.000 son intercambiables. Se usa para conceptos pequeños del negocio, como el dinero, y no cambia nunca después de creado (es **inmutable**).
+**Qué es:** es lo que la empresa decide, sin importar el programa. En Reparto, «un envío cuesta $6.000 más $1.500 por kilo» y «no se lleva nada de más de 50 kg» son reglas: valdrían igual si las anotaras en un cuaderno. En código, una **regla del negocio** (business rule) es un método o una clase que solo calcula o decide, sin pantallas ni bases de datos.
 
-En Java, un **record** es una clase de datos inmutable: el compilador escribe por ti el constructor, los métodos para leer cada campo, `equals`, `hashCode` y `toString`. Su **constructor compacto** (`Dinero { … }`) sirve para revisar los datos antes de crear el objeto.
+**Para qué sirve:** si la tarifa vive dentro de un controlador web, solo se puede usar y probar por internet. Si vive sola, la usa cualquiera: la consola, la web o una prueba.
+
+**Cómo se hace:** primero escribes la regla como un método `tarifa(int pesoKg)`; después la mueves a un `record Pedido` que además se niega a existir si el peso está fuera de 1 a 50 kg.
 
 #### Ejemplos
 
 ```animacion
-cc09-dinero
+cc09-regla
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Por qué no un long suelto
-paso: Con `long tarifa = 9000;` nada impide escribir `tarifa = -9000;`.
-paso: Con `Dinero tarifa = new Dinero(9000);` un valor negativo lanza la excepción en el momento de crearlo.
-paso: Además, el tipo dice qué es: un método `cobrar(Dinero valor)` no acepta por error un peso en kilos.
+**Ejemplo 1 · La regla en un método**
+
+La tarifa de Reparto: $6.000 de base más $1.500 por kilo. La regla es un método que recibe un número y devuelve otro.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+
+    // Adentro del hexágono: la regla del negocio.
+    // No sabe nada de pantallas, de internet ni de bases de datos.
+    static long tarifa(int pesoKg) {
+        return 6_000 + 1_500L * pesoKg;
+    }
+
+    // Afuera del hexágono: quien usa la regla. Por ahora, la consola.
+    public static void main(String[] args) {
+        System.out.println("2 kg cuestan $" + tarifa(2));
+        System.out.println("10 kg cuestan $" + tarifa(10));
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Operaciones que devuelven uno nuevo
-paso: En el proyecto, `Dinero` tiene `sumar(Dinero otro)` y `por(int veces)`.
-paso: La tarifa se escribe con ellas: `TARIFA_BASE.sumar(POR_KILO.por(pesoKg))`.
-paso: Para 2 kg: $6.000 más $1.500 × 2 = $9.000, y `TARIFA_BASE` sigue valiendo $6.000.
+```salida
+$ java Reparto.java
+2 kg cuestan $9000
+10 kg cuestan $21000
 ```
 
-### Tema 3: Objeto de valor: Dirección · Básico · 10 min
+`tarifa` no imprime nada ni lee nada: solo calcula. Por eso cualquiera la puede usar: hoy la consola, mañana un controlador web. Esa separación es la semilla del hexágono.
+
+**Ejemplo 2 · La regla dentro de un Pedido**
+
+Ahora la regla vive en un `record Pedido`, junto con la regla del peso: entre 1 y 50 kg. Un pedido que rompe la regla ni siquiera se puede crear.
+
+`Reparto.java`
+
+```java
+public class Reparto {
+
+    public static void main(String[] args) {
+        Pedido pedido = new Pedido("Ana Gómez", 2);
+        System.out.println(pedido.cliente() + " paga $" + pedido.tarifa());
+
+        try {
+            new Pedido("Luis Peña", 51);
+        } catch (IllegalArgumentException error) {
+            System.out.println("Rechazado: " + error.getMessage());
+        }
+    }
+}
+
+// ---------- Adentro: el dominio (las reglas) ----------
+
+record Pedido(String cliente, int pesoKg) {
+
+    Pedido {
+        if (pesoKg < 1 || pesoKg > 50) {
+            throw new IllegalArgumentException("El peso debe estar entre 1 y 50 kg: " + pesoKg);
+        }
+    }
+
+    long tarifa() {
+        return 6_000 + 1_500L * pesoKg;
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Ana Gómez paga $9000
+Rechazado: El peso debe estar entre 1 y 50 kg: 51
+```
+
+El constructor compacto del record (`Pedido { ... }`) revisa el peso antes de crear el objeto. `Pedido` es el **dominio**: el centro del hexágono, en Java puro.
+
+### Tema 3: Puerto de salida y adaptador en memoria · Básico · 15 min
 
 #### Explicación
 
-`Direccion` es otro objeto de valor: una calle y una ciudad que viajan juntas. Al agruparlas, un método recibe `Direccion destino` en vez de dos `String` que se pueden confundir de orden.
+**Qué es:** piensa en el enchufe de la pared: dice qué forma debe tener lo que se conecta, pero no le importa si es una nevera o un cargador. Un **puerto de salida** (driven port) es una interfaz que dice qué necesita el dominio de afuera; un **adaptador** (adapter) es la clase que la cumple con una tecnología concreta.
 
-Su constructor compacto hace dos trabajos de dominio: rechaza datos vacíos y **normaliza** el texto (quita espacios sobrantes con `strip`). Así, un objeto `Direccion` siempre está limpio y es válido.
+**Para qué sirve:** Reparto tiene que guardar pedidos, pero hoy no sabemos si será una lista, un archivo o una base de datos. Con el puerto `PedidoRepository` el resto del código no depende de esa decisión.
+
+**Cómo se hace:** escribes `interface PedidoRepository` con los métodos `guardar` y `todos`, una clase `PedidoRepositoryEnMemoria implements PedidoRepository` que usa una lista, y en `main` eliges ese adaptador.
 
 #### Ejemplos
 
 ```animacion
-cc09-direccion
+cc09-puerto-salida
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Asignar en el constructor compacto
-paso: Dentro de `Direccion { … }` puedes escribir `calle = calle.strip();`.
-paso: Esa línea cambia el parámetro antes de que el record lo guarde en su campo.
-paso: No escribas `this.calle = …`: el compilador responde `error: cannot assign a value to final variable calle`, porque en un constructor compacto la asignación al campo la hace él al final.
+**Ejemplo 1 · El puerto y un adaptador en memoria**
+
+El dominio necesita guardar pedidos. Se agrega el puerto `PedidoRepository` (una interfaz) y un adaptador que guarda en una lista.
+
+`Reparto.java`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Reparto {
+
+    public static void main(String[] args) {
+        PedidoRepository repositorio = new PedidoRepositoryEnMemoria();
+
+        repositorio.guardar(new Pedido("Ana Gómez", 2));
+        repositorio.guardar(new Pedido("Luis Peña", 10));
+
+        System.out.println("Guardados: " + repositorio.todos());
+    }
+}
+
+// ---------- Adentro: el dominio (las reglas) ----------
+
+record Pedido(String cliente, int pesoKg) {
+
+    Pedido {
+        if (pesoKg < 1 || pesoKg > 50) {
+            throw new IllegalArgumentException("El peso debe estar entre 1 y 50 kg: " + pesoKg);
+        }
+    }
+
+    long tarifa() {
+        return 6_000 + 1_500L * pesoKg;
+    }
+}
+
+// ---------- Puerto de salida: lo que el dominio necesita de afuera ----------
+
+interface PedidoRepository {
+
+    void guardar(Pedido pedido);
+
+    List<Pedido> todos();
+}
+
+// ---------- Afuera: un adaptador que cumple el puerto ----------
+
+class PedidoRepositoryEnMemoria implements PedidoRepository {
+
+    private final List<Pedido> pedidos = new ArrayList<>();
+
+    @Override
+    public void guardar(Pedido pedido) {
+        pedidos.add(pedido);
+    }
+
+    @Override
+    public List<Pedido> todos() {
+        return List.copyOf(pedidos);
+    }
+}
 ```
 
-### Tema 4: Invariantes: reglas de negocio dentro del dominio · Intermedio · 20 min
+```salida
+$ java Reparto.java
+Guardados: [Pedido[cliente=Ana Gómez, pesoKg=2], Pedido[cliente=Luis Peña, pesoKg=10]]
+```
+
+`main` declara la variable con el tipo del puerto (`PedidoRepository`) y elige el adaptador con `new PedidoRepositoryEnMemoria()`. Es la única línea que nombra la tecnología.
+
+**Ejemplo 2 · Un puerto solo no hace nada**
+
+¿Y si se crea el puerto directamente, sin adaptador? Cambia solo la línea 7 por `new PedidoRepository();`.
+
+El resto de `Reparto.java` queda igual que en el ejemplo 1.
+
+```salida
+$ java Reparto.java
+Reparto.java:7: error: PedidoRepository is abstract; cannot be instantiated
+        PedidoRepository repositorio = new PedidoRepository();
+                                       ^
+1 error
+error: compilation failed
+```
+
+Una interfaz es un enchufe sin cables: dice qué se puede hacer, pero no lo hace. Siempre hace falta un adaptador que la cumpla (`implements PedidoRepository`).
+
+### Tema 4: Puerto de entrada y el servicio · Básico · 15 min
 
 #### Explicación
 
-Una **invariante** es una regla que debe cumplirse siempre: «un pedido pesa entre 1 y 50 kg», «solo se entrega un pedido que tiene conductor». Si la regla vive en el objeto, nadie puede crear ni dejar un pedido en un estado inválido.
+**Qué es:** es como la ventanilla de un banco: tú no entras a la bóveda, pides «consignar» y adentro hacen el trabajo. Un **puerto de entrada** (driving port o caso de uso) es una interfaz con lo que la aplicación ofrece, como `CrearPedidoUseCase`. El **servicio de aplicación** (application service) es la clase que la cumple.
 
-Para lograrlo, `Pedido` tiene el constructor **privado**: se crea con `Pedido.crear(…)`, que revisa las reglas. No tiene setters: el estado cambia solo con métodos del negocio (`asignarConductor`, `marcarEntregado`) que revisan antes de cambiar. Esto es un **modelo de dominio rico**.
+**Para qué sirve:** quien usa Reparto (la consola hoy, la web en el capítulo 13) solo conoce la ventanilla. Así puedes cambiar cómo se crea un pedido por dentro sin que la consola ni la web se enteren.
+
+**Cómo se hace:** defines los datos de entrada con `record CrearPedidoCommand`, la interfaz `CrearPedidoUseCase` con el método `crear`, y `PedidoService`, que recibe el puerto de salida en su constructor, crea el `Pedido` y lo guarda.
 
 #### Ejemplos
 
 ```animacion
-cc09-invariantes
+cc09-puerto-entrada
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · crear y reconstruir
-paso: `Pedido.crear` es para pedidos nuevos: genera el id y los deja en CREADO.
-paso: `Pedido.reconstruir` es para volver a armar uno que ya existía, por ejemplo al leerlo de la base de datos.
-paso: `reconstruir` no repite las validaciones de creación: un pedido viejo puede estar ENTREGADO y eso es válido.
+**Ejemplo 1 · El caso de uso Crear pedido**
+
+Se agregan el puerto de entrada `CrearPedidoUseCase`, los datos que recibe (`CrearPedidoCommand`) y el servicio que lo cumple. `main` hace de adaptador de entrada.
+
+`Reparto.java`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Reparto {
+
+    public static void main(String[] args) {
+        // 1. Elegir el adaptador de salida.
+        PedidoRepository repositorio = new PedidoRepositoryEnMemoria();
+        // 2. Conectarlo al servicio por su puerto.
+        CrearPedidoUseCase crearPedido = new PedidoService(repositorio);
+
+        // 3. La consola es el adaptador de entrada: solo conoce CrearPedidoUseCase.
+        long tarifa = crearPedido.crear(new CrearPedidoCommand("Ana Gómez", 2));
+        System.out.println("Ana Gómez paga $" + tarifa);
+        tarifa = crearPedido.crear(new CrearPedidoCommand("Luis Peña", 10));
+        System.out.println("Luis Peña paga $" + tarifa);
+
+        System.out.println("Guardados: " + repositorio.todos().size());
+    }
+}
+
+// ---------- Adentro: el dominio (las reglas) ----------
+
+record Pedido(String cliente, int pesoKg) {
+
+    Pedido {
+        if (pesoKg < 1 || pesoKg > 50) {
+            throw new IllegalArgumentException("El peso debe estar entre 1 y 50 kg: " + pesoKg);
+        }
+    }
+
+    long tarifa() {
+        return 6_000 + 1_500L * pesoKg;
+    }
+}
+
+// ---------- Puerto de salida: lo que el dominio necesita de afuera ----------
+
+interface PedidoRepository {
+
+    void guardar(Pedido pedido);
+
+    List<Pedido> todos();
+}
+
+// ---------- Puerto de entrada: lo que la aplicación ofrece ----------
+
+record CrearPedidoCommand(String cliente, int pesoKg) {
+}
+
+interface CrearPedidoUseCase {
+
+    long crear(CrearPedidoCommand comando);
+}
+
+// ---------- El servicio: cumple el puerto de entrada usando el de salida ----------
+
+class PedidoService implements CrearPedidoUseCase {
+
+    private final PedidoRepository repositorio;
+
+    PedidoService(PedidoRepository repositorio) {
+        this.repositorio = repositorio;
+    }
+
+    @Override
+    public long crear(CrearPedidoCommand comando) {
+        Pedido pedido = new Pedido(comando.cliente(), comando.pesoKg());
+        repositorio.guardar(pedido);
+        return pedido.tarifa();
+    }
+}
+
+// ---------- Afuera: un adaptador que cumple el puerto ----------
+
+class PedidoRepositoryEnMemoria implements PedidoRepository {
+
+    private final List<Pedido> pedidos = new ArrayList<>();
+
+    @Override
+    public void guardar(Pedido pedido) {
+        pedidos.add(pedido);
+    }
+
+    @Override
+    public List<Pedido> todos() {
+        return List.copyOf(pedidos);
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Una regla nueva va al dominio
-paso: Reparto decide que el nombre del conductor no puede estar vacío.
-paso: La regla va dentro de `asignarConductor`, con `conductor.isBlank()`.
-paso: El controlador, la base de datos y las pruebas de los otros casos no cambian.
+```salida
+$ java Reparto.java
+Ana Gómez paga $9000
+Luis Peña paga $21000
+Guardados: 2
 ```
 
-### Tema 5: Excepciones del dominio · Intermedio · 15 min
+`PedidoService` recibe el puerto `PedidoRepository` en su constructor: no sabe si guarda en memoria o en otro lado. Quien decide es `main`, en las líneas 8 y 10.
+
+**Ejemplo 2 · Un pedido que rompe la regla**
+
+El adaptador de entrada procesa la lista de pedidos del día. El segundo pesa 51 kg.
+
+`Reparto.java`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Reparto {
+
+    public static void main(String[] args) {
+        PedidoRepository repositorio = new PedidoRepositoryEnMemoria();
+        CrearPedidoUseCase crearPedido = new PedidoService(repositorio);
+
+        List<CrearPedidoCommand> pedidosDelDia = List.of(
+                new CrearPedidoCommand("Ana Gómez", 2),
+                new CrearPedidoCommand("Luis Peña", 51),
+                new CrearPedidoCommand("Marta Ríos", 10));
+
+        for (CrearPedidoCommand comando : pedidosDelDia) {
+            try {
+                long tarifa = crearPedido.crear(comando);
+                System.out.println(comando.cliente() + " paga $" + tarifa);
+            } catch (IllegalArgumentException error) {
+                System.out.println(comando.cliente() + ": rechazado. " + error.getMessage());
+            }
+        }
+
+        System.out.println("Guardados: " + repositorio.todos().size());
+    }
+}
+
+// ---------- Adentro: el dominio (las reglas) ----------
+
+record Pedido(String cliente, int pesoKg) {
+
+    Pedido {
+        if (pesoKg < 1 || pesoKg > 50) {
+            throw new IllegalArgumentException("El peso debe estar entre 1 y 50 kg: " + pesoKg);
+        }
+    }
+
+    long tarifa() {
+        return 6_000 + 1_500L * pesoKg;
+    }
+}
+
+// ---------- Puerto de salida: lo que el dominio necesita de afuera ----------
+
+interface PedidoRepository {
+
+    void guardar(Pedido pedido);
+
+    List<Pedido> todos();
+}
+
+// ---------- Puerto de entrada: lo que la aplicación ofrece ----------
+
+record CrearPedidoCommand(String cliente, int pesoKg) {
+}
+
+interface CrearPedidoUseCase {
+
+    long crear(CrearPedidoCommand comando);
+}
+
+// ---------- El servicio: cumple el puerto de entrada usando el de salida ----------
+
+class PedidoService implements CrearPedidoUseCase {
+
+    private final PedidoRepository repositorio;
+
+    PedidoService(PedidoRepository repositorio) {
+        this.repositorio = repositorio;
+    }
+
+    @Override
+    public long crear(CrearPedidoCommand comando) {
+        Pedido pedido = new Pedido(comando.cliente(), comando.pesoKg());
+        repositorio.guardar(pedido);
+        return pedido.tarifa();
+    }
+}
+
+// ---------- Afuera: un adaptador que cumple el puerto ----------
+
+class PedidoRepositoryEnMemoria implements PedidoRepository {
+
+    private final List<Pedido> pedidos = new ArrayList<>();
+
+    @Override
+    public void guardar(Pedido pedido) {
+        pedidos.add(pedido);
+    }
+
+    @Override
+    public List<Pedido> todos() {
+        return List.copyOf(pedidos);
+    }
+}
+```
+
+```salida
+$ java Reparto.java
+Ana Gómez paga $9000
+Luis Peña: rechazado. El peso debe estar entre 1 y 50 kg: 51
+Marta Ríos paga $21000
+Guardados: 2
+```
+
+La regla del peso se revisa en `Pedido`, aunque el pedido llegó por el servicio. El adaptador de entrada traduce el error a un mensaje para la consola, y el pedido rechazado no se guardó: `Guardados: 2`.
+
+### Tema 5: Cambiar el adaptador sin tocar las reglas · Intermedio · 15 min
 
 #### Explicación
 
-Una **excepción del dominio** es una clase propia que dice qué regla del negocio falló: `ReglaDeNegocioException` («el peso debe estar entre 1 y 50 kg») o `PedidoNoEncontradoException` («no existe el pedido …»). Extienden `RuntimeException`, así que no obligan a escribir `throws` en cada método.
+**Qué es:** es lo que hace un adaptador de viaje: el mismo cargador sirve en otro país cambiando solo la pieza que va a la pared. Aquí escribes un segundo adaptador para el mismo puerto. Esta es la prueba de que la **arquitectura hexagonal** (hexagonal architecture) funciona: cambiar una tecnología no toca el dominio ni el servicio.
 
-Tener tipos propios sirve para separar los errores del negocio de los errores de programación. El dominio solo las lanza; quien está afuera decide qué hacer con cada una (el adaptador web las convierte en 422 o 404 en el capítulo 11).
+**Para qué sirve:** en Reparto, los pedidos en memoria se pierden al cerrar el programa. Pasar a un archivo (y en el capítulo 14 a una base de datos) no debe obligarte a revisar la tarifa ni el servicio.
+
+**Cómo se hace:** escribes `PedidoRepositoryEnArchivo implements PedidoRepository`, cambias en `main` la línea que elige el adaptador y ejecutas: la salida es la misma.
 
 #### Ejemplos
 
 ```animacion
-cc09-excepciones
+cc09-cambiar-adaptador
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · El mensaje es para personas
-paso: Escribe el mensaje como lo diría alguien de Reparto: `"Solo se entrega un pedido ASIGNADO; este está CREADO"`.
-paso: Incluye el dato que falló (`este está CREADO`, `: 51`).
-paso: Ese texto llega tal cual al JSON de error, así que debe entenderlo quien usa la API.
+**Ejemplo 1 · De memoria a un archivo de texto**
+
+Un segundo adaptador, `PedidoRepositoryEnArchivo`, cumple el mismo puerto guardando cada pedido como una línea de `pedidos.txt`. En `main` cambia una sola línea: la 13.
+
+`Reparto.java`
+
+```java
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Reparto {
+
+    public static void main(String[] args) {
+        // 1. Elegir el adaptador de salida.
+        PedidoRepository repositorio = new PedidoRepositoryEnArchivo();
+        // 2. Conectarlo al servicio por su puerto.
+        CrearPedidoUseCase crearPedido = new PedidoService(repositorio);
+
+        // 3. La consola es el adaptador de entrada: solo conoce CrearPedidoUseCase.
+        long tarifa = crearPedido.crear(new CrearPedidoCommand("Ana Gómez", 2));
+        System.out.println("Ana Gómez paga $" + tarifa);
+        tarifa = crearPedido.crear(new CrearPedidoCommand("Luis Peña", 10));
+        System.out.println("Luis Peña paga $" + tarifa);
+
+        System.out.println("Guardados: " + repositorio.todos().size());
+    }
+}
+
+// ---------- Adentro: el dominio (las reglas) ----------
+
+record Pedido(String cliente, int pesoKg) {
+
+    Pedido {
+        if (pesoKg < 1 || pesoKg > 50) {
+            throw new IllegalArgumentException("El peso debe estar entre 1 y 50 kg: " + pesoKg);
+        }
+    }
+
+    long tarifa() {
+        return 6_000 + 1_500L * pesoKg;
+    }
+}
+
+// ---------- Puerto de salida: lo que el dominio necesita de afuera ----------
+
+interface PedidoRepository {
+
+    void guardar(Pedido pedido);
+
+    List<Pedido> todos();
+}
+
+// ---------- Puerto de entrada: lo que la aplicación ofrece ----------
+
+record CrearPedidoCommand(String cliente, int pesoKg) {
+}
+
+interface CrearPedidoUseCase {
+
+    long crear(CrearPedidoCommand comando);
+}
+
+// ---------- El servicio: cumple el puerto de entrada usando el de salida ----------
+
+class PedidoService implements CrearPedidoUseCase {
+
+    private final PedidoRepository repositorio;
+
+    PedidoService(PedidoRepository repositorio) {
+        this.repositorio = repositorio;
+    }
+
+    @Override
+    public long crear(CrearPedidoCommand comando) {
+        Pedido pedido = new Pedido(comando.cliente(), comando.pesoKg());
+        repositorio.guardar(pedido);
+        return pedido.tarifa();
+    }
+}
+
+// ---------- Afuera: un adaptador que cumple el puerto ----------
+
+class PedidoRepositoryEnMemoria implements PedidoRepository {
+
+    private final List<Pedido> pedidos = new ArrayList<>();
+
+    @Override
+    public void guardar(Pedido pedido) {
+        pedidos.add(pedido);
+    }
+
+    @Override
+    public List<Pedido> todos() {
+        return List.copyOf(pedidos);
+    }
+}
+
+// ---------- Afuera: otro adaptador para el mismo puerto ----------
+
+class PedidoRepositoryEnArchivo implements PedidoRepository {
+
+    private final Path archivo = Path.of("pedidos.txt");
+
+    @Override
+    public void guardar(Pedido pedido) {
+        String linea = pedido.cliente() + ";" + pedido.pesoKg() + System.lineSeparator();
+        try {
+            Files.writeString(archivo, linea, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
+    }
+
+    @Override
+    public List<Pedido> todos() {
+        if (!Files.exists(archivo)) {
+            return List.of();
+        }
+        try {
+            return Files.readAllLines(archivo).stream()
+                    .map(linea -> linea.split(";"))
+                    .map(partes -> new Pedido(partes[0], Integer.parseInt(partes[1])))
+                    .toList();
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
+    }
+}
 ```
 
-### Tema 6: Pruebas del dominio sin Spring (JUnit y AssertJ) · Intermedio · 20 min
+```salida
+$ java Reparto.java
+Ana Gómez paga $9000
+Luis Peña paga $21000
+Guardados: 2
+
+$ cat pedidos.txt
+Ana Gómez;2
+Luis Peña;10
+
+$ java Reparto.java
+Ana Gómez paga $9000
+Luis Peña paga $21000
+Guardados: 4
+```
+
+La primera ejecución imprime lo mismo que el tema 4. `Pedido`, `PedidoService` y los dos puertos no cambiaron ni una letra. La segunda ejecución dice `Guardados: 4`: el archivo sigue en el disco, así que los pedidos de antes siguen ahí.
+
+### Tema 6: El error más común: el servicio crea su propio adaptador · Básico · 10 min
 
 #### Explicación
 
-**JUnit** es la librería que ejecuta las pruebas: cada método con `@Test` es una prueba. **AssertJ** da `assertThat(…)`, que se lee casi como una frase: «afirma que el estado es CREADO». Spring Boot 4.2 trae **JUnit 6** (versión 6.1.3); las pruebas se escriben igual que en JUnit 5, con el mismo paquete `org.junit.jupiter.api`.
+**Qué es:** es como un cargador con el enchufe soldado: funciona, pero solo en un país. El error es que el servicio haga `new PedidoRepositoryEnMemoria()` adentro, en vez de recibir el puerto. Se llama **acoplamiento a una clase concreta** (coupling).
 
-Como el dominio es Java puro, sus pruebas solo hacen `new` o `Pedido.crear` y revisan el resultado. No arrancan Spring ni bases de datos, y cada una tarda milésimas de segundo.
+**Para qué sirve reconocerlo:** en Reparto, el día que cambias de adaptador tienes que abrir `PedidoService`, la clase de las reglas, y el compilador falla ahí aunque la regla no cambió.
+
+**Cómo se hace:** primero ves la versión con el error funcionando; después borras el adaptador en memoria y lees el error real. El arreglo es recibir `PedidoRepository` en el constructor, como en el tema 4.
 
 #### Ejemplos
 
 ```animacion
-cc09-pruebas-dominio
+cc09-error-new
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Probar que algo falla
-paso: Escribe `assertThatThrownBy(() -> Pedido.crear("Ana Gómez", destino, 51))`.
-paso: Encadena `.isInstanceOf(ReglaDeNegocioException.class)` para revisar el tipo.
-paso: Encadena `.hasMessage("El peso debe estar entre 1 y 50 kg: 51")` para revisar el texto exacto.
+**Ejemplo 1 · Un servicio que crea su propio adaptador**
+
+Una versión muy común: `PedidoService` hace `new PedidoRepositoryEnMemoria()` adentro, en vez de recibir el puerto. Funciona.
+
+`Reparto.java`
+
+```java
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Reparto {
+
+    public static void main(String[] args) {
+        CrearPedidoUseCase crearPedido = new PedidoService();
+
+        System.out.println("Ana Gómez paga $" + crearPedido.crear(new CrearPedidoCommand("Ana Gómez", 2)));
+        System.out.println("Luis Peña paga $" + crearPedido.crear(new CrearPedidoCommand("Luis Peña", 10)));
+    }
+}
+
+// ---------- Adentro: el dominio (las reglas) ----------
+
+record Pedido(String cliente, int pesoKg) {
+
+    Pedido {
+        if (pesoKg < 1 || pesoKg > 50) {
+            throw new IllegalArgumentException("El peso debe estar entre 1 y 50 kg: " + pesoKg);
+        }
+    }
+
+    long tarifa() {
+        return 6_000 + 1_500L * pesoKg;
+    }
+}
+
+// ---------- Puerto de salida: lo que el dominio necesita de afuera ----------
+
+interface PedidoRepository {
+
+    void guardar(Pedido pedido);
+
+    List<Pedido> todos();
+}
+
+// ---------- Puerto de entrada: lo que la aplicación ofrece ----------
+
+record CrearPedidoCommand(String cliente, int pesoKg) {
+}
+
+interface CrearPedidoUseCase {
+
+    long crear(CrearPedidoCommand comando);
+}
+
+// ---------- El servicio: crea su propio adaptador (el error) ----------
+
+class PedidoService implements CrearPedidoUseCase {
+
+    private final PedidoRepositoryEnMemoria repositorio = new PedidoRepositoryEnMemoria();
+
+    @Override
+    public long crear(CrearPedidoCommand comando) {
+        Pedido pedido = new Pedido(comando.cliente(), comando.pesoKg());
+        repositorio.guardar(pedido);
+        return pedido.tarifa();
+    }
+}
+
+// ---------- Afuera: un adaptador que cumple el puerto ----------
+
+class PedidoRepositoryEnMemoria implements PedidoRepository {
+
+    private final List<Pedido> pedidos = new ArrayList<>();
+
+    @Override
+    public void guardar(Pedido pedido) {
+        pedidos.add(pedido);
+    }
+
+    @Override
+    public List<Pedido> todos() {
+        return List.copyOf(pedidos);
+    }
+}
+
+// ---------- Afuera: otro adaptador para el mismo puerto ----------
+
+class PedidoRepositoryEnArchivo implements PedidoRepository {
+
+    private final Path archivo = Path.of("pedidos.txt");
+
+    @Override
+    public void guardar(Pedido pedido) {
+        String linea = pedido.cliente() + ";" + pedido.pesoKg() + System.lineSeparator();
+        try {
+            Files.writeString(archivo, linea, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
+    }
+
+    @Override
+    public List<Pedido> todos() {
+        if (!Files.exists(archivo)) {
+            return List.of();
+        }
+        try {
+            return Files.readAllLines(archivo).stream()
+                    .map(linea -> linea.split(";"))
+                    .map(partes -> new Pedido(partes[0], Integer.parseInt(partes[1])))
+                    .toList();
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Los tres pasos de una prueba
-paso: Preparar: `Pedido pedido = Pedido.crear("Ana Gómez", destino, 2);`.
-paso: Actuar: `pedido.asignarConductor("Carlos Ruiz");`.
-paso: Revisar: `assertThat(pedido.estado()).isEqualTo(EstadoPedido.ASIGNADO);`. Deja una línea en blanco entre cada parte para que se vean.
+```salida
+$ java Reparto.java
+Ana Gómez paga $9000
+Luis Peña paga $21000
 ```
 
-### Tema 7: El error más común: el modelo de dominio anémico · Intermedio · 15 min
+La salida es correcta, pero mira la línea del campo `repositorio`: el servicio nombra una tecnología concreta. Ya no hay forma de elegir el adaptador desde afuera.
 
-#### Explicación
+**Ejemplo 2 · El precio: cambiar el adaptador rompe el servicio**
 
-Un **modelo de dominio anémico** (anemic domain model) es una clase con solo campos, getters y setters, y las reglas escritas en otro lado (en un servicio o en el controlador). Parece ordenado, pero cualquiera puede llamar `setEstado("ENTREGADO")` sin conductor, y la regla queda repetida o se olvida.
+Se decide guardar solo en archivo y se borra la clase `PedidoRepositoryEnMemoria` completa. Nada más cambia.
 
-La salida es la del tema 4: quitar los setters y poner métodos con nombres del negocio que revisan la regla antes de cambiar el estado.
+`Reparto.java` es el del ejemplo 1 sin la clase `PedidoRepositoryEnMemoria`.
 
-#### Ejemplos
-
-```animacion
-cc09-anemico
+```salida
+$ java Reparto.java
+Reparto.java:57: error: cannot find symbol
+    private final PedidoRepositoryEnMemoria repositorio = new PedidoRepositoryEnMemoria();
+                  ^
+  symbol:   class PedidoRepositoryEnMemoria
+  location: class PedidoService
+Reparto.java:57: error: cannot find symbol
+    private final PedidoRepositoryEnMemoria repositorio = new PedidoRepositoryEnMemoria();
+                                                              ^
+  symbol:   class PedidoRepositoryEnMemoria
+  location: class PedidoService
+2 errors
+error: compilation failed
 ```
 
-Más ejemplos, de a un escalón:
-
-```pasos
-titulo: Ejemplo 1 · La señal en el código
-paso: Busca en tu proyecto `setEstado(`.
-paso: Cada lugar que lo llama tiene su propia copia (o su olvido) de la regla.
-paso: Reemplaza todas esas llamadas por un método del dominio, como `marcarEntregado()`, y borra el setter.
-```
+El error está en `PedidoService`, la clase de las reglas, aunque el cambio fue de tecnología. El arreglo es el del tema 4: el servicio recibe `PedidoRepository` en su constructor y `main` elige el adaptador.

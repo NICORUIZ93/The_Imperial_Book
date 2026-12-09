@@ -2,9 +2,9 @@
 
 **Objetivo:** crear componentes con `@Component`, decidir dónde va su HTML y su CSS, usarlos unos dentro de otros con `imports`, entender por qué el CSS de un componente no toca a los demás y leer el error NG8001.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: lo que genera `ng g c` (también con `--inline-template --inline-style`), `template` y `templateUrl`, `styles` y `styleUrl`, `imports`, los avisos NG8113, los errores NG8001 y NG05104, los atributos `_ngcontent` de la encapsulación, `ViewEncapsulation.None` y `ShadowDom`, y `:host`.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular CLI 22.3.0 y Angular 22.3.2: cada ejemplo se construyó con `ng build` y se abrió en Chromium; los colores y medidas que se mencionan se leyeron en el navegador, y los avisos NG8113 y el error NG8001 son los que dio el compilador.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de cada archivo que cambia: cópialo en tu proyecto `mi-primera-app` (capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
 
@@ -22,22 +22,71 @@ a04-component
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Tu primera página propia
-paso: Abre `src/app/app.html` y borra todo su contenido.
-paso: Escribe `<h1>Panadería La Espiga</h1>` y guarda.
-paso: La terminal de `npm start` muestra el aviso `NG8113: All imports are unused`: `App` todavía importa `RouterOutlet`, que ya no usas.
-paso: En `src/app/app.ts`, cambia `imports: [RouterOutlet],` por `imports: [],`.
-paso: En el mismo archivo, borra la línea `import { RouterOutlet } from '@angular/router';` y guarda. El aviso desaparece y la página dice «Panadería La Espiga». Las rutas vuelven en el capítulo 18.
+**Ejemplo 1 · Tu primera página propia**
+
+Reemplazas la página de bienvenida por un título. `app.ts` queda como lo creó `ng new`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterOutlet],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly title = signal('mi-primera-app');
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Leer el decorador de App
-paso: `imports: []` es la lista de componentes que usa su HTML (tema 5).
-paso: `selector: 'app-root'` es el nombre de su etiqueta (tema 4).
-paso: `styleUrl: './app.css'` y `templateUrl: './app.html'` dicen dónde están su CSS y su HTML (temas 2 y 3).
-paso: `export class App` es la clase. Lo que guardes dentro (datos y métodos) lo puede usar su HTML.
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
 ```
+
+```salida
+$ ng build
+▲ [WARNING] NG8113: All imports are unused [plugin angular-compiler]
+
+    src/app/app.ts:5:2:
+      5 │   imports: [RouterOutlet],
+        ╵   ~~~~~~~
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+```
+
+La página funciona; el aviso (WARNING) solo dice que `App` importa `RouterOutlet` y su HTML ya no lo usa.
+
+**Ejemplo 2 · App limpio, sin el aviso**
+
+Quitas lo que sobra de `app.ts`. `app.html` queda igual que en el ejemplo 1.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+```
+
+`ng build` ya no muestra avisos. Este `app.ts` es el punto de partida de todo el capítulo: `imports` es lo que usa su HTML (tema 5), `selector` su etiqueta (tema 4), `styleUrl` y `templateUrl` dónde están su CSS y su HTML (temas 2 y 3).
 
 ### Tema 2: template y templateUrl · Básico · 15 min
 
@@ -53,20 +102,93 @@ a04-template
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un dato de la clase en el HTML
-paso: En `app.ts`, dentro de `export class App { … }`, escribe `nombre = 'Panadería La Espiga';`.
-paso: En `app.html`, cambia el título por `<h1>{{ nombre }}</h1>`.
-paso: Guarda los dos archivos: la página dice lo mismo, pero ahora el texto sale de la clase.
+**Ejemplo 1 · Un dato de la clase en el HTML**
+
+El nombre de la panadería pasa a la clase y el HTML lo muestra.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {
+  nombre = 'Panadería La Espiga';
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un componente con la plantilla adentro
-paso: En la terminal escribe `ng g c aviso --inline-template --inline-style`. Crea solo `aviso.ts` y `aviso.spec.ts`, sin `.html` ni `.css`.
-paso: En `aviso.ts` aparece `` template: ` <p>aviso works!</p> `, ``: el HTML está dentro del mismo archivo.
-paso: Cámbialo por `` template: `<p>Hoy hay pan recién horneado</p>`, `` y guarda. Se verá en el tema 5, cuando `App` lo use.
-paso: Usa `template` o `templateUrl`, nunca los dos: si escribes ambos, Angular toma `templateUrl` y no avisa.
+`src/app/app.html`
+
+```html
+<h1>{{ nombre }}</h1>
 ```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+```
+
+Se ve igual que antes, pero el texto sale de la clase: cambia `nombre` y cambia la página.
+
+**Ejemplo 2 · La plantilla dentro del .ts**
+
+El mismo componente con `template` en vez de `templateUrl`, y un párrafo más.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  template: `
+    <h1>{{ nombre }}</h1>
+    <p>Pan fresco todos los días</p>
+  `,
+})
+export class App {
+  nombre = 'Panadería La Espiga';
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pan fresco todos los días</p>
+```
+
+`app.html` ya no se usa: puedes borrarlo. Usa `template` o `templateUrl`, nunca los dos: con ambos, Angular dibujó el de `templateUrl` y no dio ningún aviso.
+
+**Ejemplo 3 · Generar un componente con la plantilla adentro**
+
+`ng g c` con dos opciones crea el componente sin `.html` ni `.css`.
+
+```salida
+$ ng g c aviso --inline-template --inline-style
+CREATE src/app/aviso/aviso.spec.ts (525 bytes)
+CREATE src/app/aviso/aviso.ts (192 bytes)
+```
+
+`src/app/aviso/aviso.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-aviso',
+  styles: ``,
+  template: ` <p>aviso works!</p> `,
+})
+export class Aviso {}
+```
+
+Así lo deja la CLI: el HTML va en `template` y el CSS (vacío) en `styles`. En el tema 5 lo pondrás en la página.
 
 ### Tema 3: styles y styleUrl · Básico · 15 min
 
@@ -82,19 +204,79 @@ a04-styles
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Color para el título
-paso: Abre `src/app/app.css` (está vacío).
-paso: Escribe `h1 { color: brown; }` y guarda.
-paso: El título se ve café. Funciona porque `app.ts` tiene `styleUrl: './app.css'`.
+**Ejemplo 1 · Color para el título**
+
+`app.ts` es el del tema 1, ejemplo 2 (con `styleUrl: './app.css'`).
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<p>Pan fresco todos los días</p>
 ```
 
-```pasos
-titulo: Ejemplo 2 · CSS dentro del componente y CSS global
-paso: En `aviso.ts` (tema 2), cambia `` styles: ``, `` por `` styles: `p { color: green; }`, ``.
-paso: Guarda. El aviso se verá verde cuando aparezca en la página (tema 5).
-paso: En `src/styles.css` escribe `body { font-family: sans-serif; }` y guarda: cambia la letra de toda la página, de todos los componentes.
+`src/app/app.css`
+
+```css
+h1 {
+  color: brown;
+}
 ```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pan fresco todos los días</p>
+```
+
+En tu página el título sale café (`brown`) y el párrafo sigue negro: la regla solo nombra `h1`.
+
+**Ejemplo 2 · El CSS dentro del .ts**
+
+El mismo color, escrito en `styles`. `app.html` queda igual que en el ejemplo 1 y `app.css` ya no se usa.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-root',
+  styles: `
+    h1 {
+      color: brown;
+    }
+  `,
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pan fresco todos los días</p>
+```
+
+El título sigue café. `styles` sirve para CSS corto; si crece, vuelve a `styleUrl`.
+
+**Ejemplo 3 · CSS para toda la aplicación**
+
+Con los archivos del ejemplo 1, cambias la letra de todo el sitio desde `src/styles.css`.
+
+`src/styles.css`
+
+```css
+body {
+  font-family: sans-serif;
+}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pan fresco todos los días</p>
+```
+
+Todo el texto pasa a una letra sin remates (`sans-serif`), en todos los componentes. El título sigue café, porque eso lo dice `app.css`.
 
 ### Tema 4: selector · Básico · 10 min
 
@@ -110,19 +292,108 @@ a04-selector
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Crear la tarjeta de producto
-paso: En una terminal nueva (deja `npm start` corriendo) escribe `ng g c tarjeta-producto`.
-paso: Abre `src/app/tarjeta-producto/tarjeta-producto.ts`: dice `selector: 'app-tarjeta-producto'` y `export class TarjetaProducto {}`.
-paso: Abre `src/index.html`: tiene `<app-root></app-root>`, que es el selector de `App`. Ahí se dibuja toda la aplicación.
+**Ejemplo 1 · Crear la tarjeta de producto**
+
+En una terminal nueva (deja `npm start` corriendo), generas el componente.
+
+```salida
+$ ng g c tarjeta-producto
+CREATE src/app/tarjeta-producto/tarjeta-producto.css (0 bytes)
+CREATE src/app/tarjeta-producto/tarjeta-producto.spec.ts (596 bytes)
+CREATE src/app/tarjeta-producto/tarjeta-producto.ts (224 bytes)
+CREATE src/app/tarjeta-producto/tarjeta-producto.html (31 bytes)
 ```
 
-```pasos
-titulo: Ejemplo 2 · Un selector que no encuentra su etiqueta
-paso: En `app.ts`, cambia `selector: 'app-root'` por `selector: 'app-tienda'` y guarda.
-paso: La página queda en blanco y la consola (F12) dice `NG05104: The selector "app-tienda" did not match any elements`.
-paso: Vuelve a escribir `'app-root'` y guarda: el selector y la etiqueta de `index.html` deben llamarse igual.
+`src/app/tarjeta-producto/tarjeta-producto.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-tarjeta-producto',
+  styleUrl: './tarjeta-producto.css',
+  templateUrl: './tarjeta-producto.html',
+})
+export class TarjetaProducto {}
 ```
+
+`src/app/tarjeta-producto/tarjeta-producto.html`
+
+```html
+<p>tarjeta-producto works!</p>
+```
+
+Selector `app-tarjeta-producto`, clase `TarjetaProducto`: los dos salen del nombre que escribiste.
+
+**Ejemplo 2 · La etiqueta, dos veces**
+
+`App` usa la tarjeta (el `import` y `imports` se explican en el tema 5).
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { TarjetaProducto } from './tarjeta-producto/tarjeta-producto';
+
+@Component({
+  imports: [TarjetaProducto],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<app-tarjeta-producto />
+<app-tarjeta-producto />
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>tarjeta-producto works!</p>
+<p>tarjeta-producto works!</p>
+```
+
+Cada vez que escribes la etiqueta, Angular dibuja otra copia del componente.
+
+**Ejemplo 3 · Otro selector, otra etiqueta**
+
+Le cambias el selector a la tarjeta y usas la etiqueta nueva. `app.ts` queda igual que en el ejemplo 2.
+
+`src/app/tarjeta-producto/tarjeta-producto.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-producto',
+  styleUrl: './tarjeta-producto.css',
+  templateUrl: './tarjeta-producto.html',
+})
+export class TarjetaProducto {}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<app-producto />
+<app-producto />
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>tarjeta-producto works!</p>
+<p>tarjeta-producto works!</p>
+```
+
+La etiqueta es lo que diga `selector`. Si cambias uno y no el otro, sale el error NG8001 (tema 8). Vuelve a dejar `app-tarjeta-producto` en los dos para seguir.
 
 ### Tema 5: imports · Básico · 20 min
 
@@ -138,27 +409,114 @@ a04-imports
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · La tarjeta dentro de App
-paso: En `app.ts`, debajo del primer `import`, escribe `import { TarjetaProducto } from './tarjeta-producto/tarjeta-producto';`.
-paso: En el mismo archivo, cambia `imports: [],` por `imports: [TarjetaProducto],`.
-paso: En `app.html`, debajo del título, escribe `<app-tarjeta-producto />`.
-paso: Guarda: debajo del título aparece «tarjeta-producto works!».
+**Ejemplo 1 · La tarjeta dentro de App**
+
+La tarjeta tal como la generó el tema 4 (selector `app-tarjeta-producto`).
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { TarjetaProducto } from './tarjeta-producto/tarjeta-producto';
+
+@Component({
+  imports: [TarjetaProducto],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Dos componentes en la lista
-paso: En `app.ts`, agrega `import { Aviso } from './aviso/aviso';`.
-paso: Cambia la lista por `imports: [TarjetaProducto, Aviso],`: van separados por coma.
-paso: Guarda sin tocar `app.html`: la terminal avisa `NG8113: Aviso is not used within the template of App`.
-paso: En `app.html`, al final, escribe `<app-aviso />` y guarda: el aviso desaparece y se ve «Hoy hay pan recién horneado» en verde.
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<app-tarjeta-producto />
 ```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>tarjeta-producto works!</p>
+```
+
+Línea 2: el `import` trae la clase desde su archivo (la ruta va sin `.ts`). Línea 5: `imports` le dice a Angular que el HTML de `App` puede usarla.
+
+**Ejemplo 2 · Importar sin usar**
+
+Agregas el `Aviso` del tema 2, con su texto y color, pero aún no escribes su etiqueta. `app.html` queda igual que en el ejemplo 1.
+
+`src/app/aviso/aviso.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-aviso',
+  styles: `p { color: green; }`,
+  template: `<p>Hoy hay pan recién horneado</p>`,
+})
+export class Aviso {}
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { TarjetaProducto } from './tarjeta-producto/tarjeta-producto';
+import { Aviso } from './aviso/aviso';
+
+@Component({
+  imports: [TarjetaProducto, Aviso],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+```salida
+$ ng build
+▲ [WARNING] NG8113: Aviso is not used within the template of App [plugin angular-compiler]
+
+    src/app/app.ts:6:29:
+      6 │   imports: [TarjetaProducto, Aviso],
+        ╵                              ~~~~~
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>tarjeta-producto works!</p>
+```
+
+En la lista, los componentes van separados por coma. El aviso NG8113 dice que `Aviso` está importado y el HTML no lo usa.
+
+**Ejemplo 3 · Usar los dos**
+
+`app.ts` y `aviso.ts` quedan igual que en el ejemplo 2.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<app-tarjeta-producto />
+<app-aviso />
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>tarjeta-producto works!</p>
+<p>Hoy hay pan recién horneado</p>
+```
+
+El aviso NG8113 desaparece. En tu página, «Hoy hay pan recién horneado» sale verde: es el `styles` de `Aviso`.
 
 ### Tema 6: Encapsulación de estilos (ViewEncapsulation) · Intermedio · 20 min
 
 #### Explicación
 
-La **encapsulación de estilos** (ViewEncapsulation) hace que el CSS de un componente solo toque su propio HTML. Angular marca cada elemento con un atributo único, como `_ngcontent-ng-c1306108865`, y reescribe cada regla para que exija ese atributo. Ese modo se llama `ViewEncapsulation.Emulated` y viene por defecto. Con `ViewEncapsulation.None` el CSS se vuelve global; con `ViewEncapsulation.ShadowDom` el navegador aísla el componente por completo, con su propio Shadow DOM.
+La **encapsulación de estilos** (ViewEncapsulation) hace que el CSS de un componente solo toque su propio HTML. Angular marca cada elemento con un atributo único, como `_ngcontent-ng-c1306108865`, y reescribe cada regla para que exija ese atributo. Ese modo se llama `ViewEncapsulation.Emulated` y viene por defecto. Con `ViewEncapsulation.None` el CSS se vuelve global; con `ViewEncapsulation.ShadowDom` el navegador aísla el componente por completo.
 
 #### Ejemplos
 
@@ -168,23 +526,74 @@ a04-encapsulacion
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Comprobarlo en tu página
-paso: En `app.css`, debajo de la regla del título, escribe `p { color: red; }`.
-paso: En `tarjeta-producto.html`, cambia el texto por `<p>Precio: 2500</p>`.
-paso: En `app.html`, debajo del título, escribe `<p>Texto de App</p>` y guarda.
-paso: «Texto de App» sale rojo; «Precio: 2500», dentro de la tarjeta, sigue negro.
-paso: En F12 → Elements cada etiqueta tiene un atributo `_ngcontent-ng-c…`. Los números cambian en cada proyecto.
+**Ejemplo 1 · El CSS de App no toca la tarjeta**
+
+`App` pinta de rojo sus párrafos; la tarjeta también tiene un párrafo. `app.ts` es el del tema 5, ejemplo 1.
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<p>Texto de App</p>
+<app-tarjeta-producto />
 ```
 
-```pasos
-titulo: Ejemplo 2 · Ver una fuga con ViewEncapsulation.None
-paso: En `tarjeta-producto.css` escribe `h1 { color: blue; }` y guarda: el título de App no cambia.
-paso: En `tarjeta-producto.ts`, cambia el primer import por `import { Component, ViewEncapsulation } from '@angular/core';`.
-paso: Dentro de `@Component({ … })`, debajo de `templateUrl`, agrega `encapsulation: ViewEncapsulation.None,` y guarda.
-paso: El título de App se pone azul, aunque la regla está en la tarjeta. Por eso `None` casi nunca se usa.
-paso: Borra la línea de `encapsulation` y guarda: el título vuelve a su color. En el import, `ViewEncapsulation` ya sobra; puedes quitarlo.
+`src/app/app.css`
+
+```css
+p {
+  color: red;
+}
 ```
+
+`src/app/tarjeta-producto/tarjeta-producto.html`
+
+```html
+<p>Precio: 2500</p>
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Texto de App</p>
+<p>Precio: 2500</p>
+```
+
+«Texto de App» sale rojo; «Precio: 2500» sigue negro. En F12 → Elements, los elementos de `App` llevan `_ngcontent-ng-c1306108865` y la regla quedó como `p[_ngcontent-ng-c1306108865]`. Los números cambian en cada proyecto.
+
+**Ejemplo 2 · Una fuga con ViewEncapsulation.None**
+
+La tarjeta pinta de azul los `h1` y apaga la encapsulación. Los archivos de App quedan igual que en el ejemplo 1.
+
+`src/app/tarjeta-producto/tarjeta-producto.css`
+
+```css
+h1 {
+  color: blue;
+}
+```
+
+`src/app/tarjeta-producto/tarjeta-producto.ts`
+
+```ts
+import { Component, ViewEncapsulation } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-tarjeta-producto',
+  styleUrl: './tarjeta-producto.css',
+  templateUrl: './tarjeta-producto.html',
+  encapsulation: ViewEncapsulation.None,
+})
+export class TarjetaProducto {}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Texto de App</p>
+<p>Precio: 2500</p>
+```
+
+El título de `App` se pone azul, aunque la regla está en la tarjeta (sin la línea `encapsulation`, sigue negro). Por eso `None` casi nunca se usa: borra esa línea y quita `ViewEncapsulation` del `import`.
 
 ### Tema 7: :host · Intermedio · 15 min
 
@@ -200,25 +609,80 @@ a04-host
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un borde para toda la tarjeta
-paso: En `tarjeta-producto.html`, escribe `<h2>Pan de bono</h2>` y debajo deja `<p>Precio: 2500</p>`.
-paso: En `tarjeta-producto.css`, cambia lo que hay por `:host { display: block; border: 2px solid tan; border-radius: 8px; padding: 12px; margin-bottom: 12px; }`.
-paso: Guarda: la tarjeta queda dentro de un borde. `display: block` hace falta porque las etiquetas de los componentes se comportan como texto (capítulo 5, «El error más común»).
+**Ejemplo 1 · Un borde para toda la tarjeta**
+
+La tarjeta muestra un producto y se pone su propio borde. `app.ts` y `app.html` son los del tema 5, ejemplo 1.
+
+`src/app/tarjeta-producto/tarjeta-producto.html`
+
+```html
+<h2>Pan de bono</h2>
+<p>Precio: 2500</p>
 ```
 
-```pasos
-titulo: Ejemplo 2 · Una tarjeta destacada
-paso: En el mismo CSS, agrega `:host(.destacado) { background: cornsilk; }`.
-paso: En `app.html`, debajo de la primera tarjeta, escribe `<app-tarjeta-producto class="destacado" />`.
-paso: Guarda: la segunda tarjeta tiene fondo crema y la primera no. El estilo vive en la tarjeta; App solo decide a cuál ponerle la clase.
+`src/app/tarjeta-producto/tarjeta-producto.css`
+
+```css
+:host {
+  display: block;
+  border: 2px solid tan;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
 ```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<h2>Pan de bono</h2>
+<p>Precio: 2500</p>
+```
+
+En tu página, el título y el precio quedan dentro de un borde color arena (`tan`) con esquinas redondeadas. `display: block` hace falta porque la etiqueta de un componente se comporta como texto (capítulo 5, «El error más común»).
+
+**Ejemplo 2 · Una tarjeta destacada**
+
+Dos tarjetas; solo la segunda lleva la clase `destacado`. El HTML de la tarjeta queda igual que en el ejemplo 1.
+
+`src/app/tarjeta-producto/tarjeta-producto.css`
+
+```css
+:host {
+  display: block;
+  border: 2px solid tan;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+:host(.destacado) {
+  background: cornsilk;
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<app-tarjeta-producto />
+<app-tarjeta-producto class="destacado" />
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<h2>Pan de bono</h2>
+<p>Precio: 2500</p>
+<h2>Pan de bono</h2>
+<p>Precio: 2500</p>
+```
+
+La segunda tarjeta tiene fondo crema (`cornsilk`) y la primera no. El estilo vive en la tarjeta; `App` solo decide a cuál ponerle la clase.
 
 ### Tema 8: El error más común · Básico · 10 min
 
 #### Explicación
 
-Escribir la etiqueta de un componente sin agregarlo a `imports`. La página no se construye y la terminal muestra el error **NG8001**: la etiqueta «no es un elemento conocido».
+Escribir la etiqueta de un componente sin agregarlo a `imports`. La página no se construye y la terminal muestra el error **NG8001**: la etiqueta «no es un elemento conocido» (is not a known element).
 
 #### Ejemplos
 
@@ -228,17 +692,92 @@ a04-ng8001
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Provocar el error y arreglarlo
-paso: En `app.ts`, quita `TarjetaProducto` de la lista `imports` y guarda.
-paso: La terminal de `npm start` dice `NG8001: 'app-tarjeta-producto' is not a known element`.
-paso: La sugerencia 1 pide revisar `@Component.imports`. La 2 habla de Web Components, que no es tu caso.
-paso: Vuelve a poner `TarjetaProducto` en `imports` y guarda: el error desaparece.
+**Ejemplo 1 · Provocar el error**
+
+`App` tiene la etiqueta en su HTML (como en el tema 5, ejemplo 1) pero su lista `imports` quedó vacía.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { TarjetaProducto } from './tarjeta-producto/tarjeta-producto';
+
+@Component({
+  imports: [],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
 ```
 
-```pasos
-titulo: Ejemplo 2 · El mismo error por una letra
-paso: En `app.html`, escribe `<app-tarjeta-produto />` (falta una «c») y guarda.
-paso: Sale otra vez NG8001, ahora con `'app-tarjeta-produto'`: Angular no conoce ninguna etiqueta con ese nombre.
-paso: Copia el selector exacto desde `tarjeta-producto.ts` y guarda: la tarjeta vuelve.
+```salida
+$ ng build
+✘ [ERROR] NG8001: 'app-tarjeta-producto' is not a known element:
+1. If 'app-tarjeta-producto' is an Angular component, then verify that it is included in the '@Component.imports' of this component.
+2. If 'app-tarjeta-producto' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@Component.schemas' of this component to suppress this message. Find more at https://next.angular.dev/errors/NG8001 [plugin angular-compiler]
+
+    src/app/app.html:2:0:
+      2 │ <app-tarjeta-producto />
+        ╵ ~~~~~~~~~~~~~~~~~~~~~~~~
+
+  Error occurs in the template of component App.
 ```
+
+Tener el `import` de la línea 2 no basta. La sugerencia 1 pide revisar `@Component.imports`; la 2 habla de Web Components, que no es tu caso.
+
+**Ejemplo 2 · El arreglo**
+
+La clase vuelve a la lista. `app.html` no cambia.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { TarjetaProducto } from './tarjeta-producto/tarjeta-producto';
+
+@Component({
+  imports: [TarjetaProducto],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>tarjeta-producto works!</p>
+```
+
+El error desaparece y la tarjeta vuelve a la página.
+
+**Ejemplo 3 · El mismo error por una letra**
+
+`app.ts` queda igual que en el ejemplo 2; en el HTML falta una «c».
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<app-tarjeta-produto />
+```
+
+```salida
+$ ng build
+▲ [WARNING] NG8113: All imports are unused [plugin angular-compiler]
+
+    src/app/app.ts:5:2:
+      5 │   imports: [TarjetaProducto],
+        ╵   ~~~~~~~
+
+✘ [ERROR] NG8001: 'app-tarjeta-produto' is not a known element:
+1. If 'app-tarjeta-produto' is an Angular component, then verify that it is included in the '@Component.imports' of this component.
+2. If 'app-tarjeta-produto' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@Component.schemas' of this component to suppress this message. Find more at https://next.angular.dev/errors/NG8001 [plugin angular-compiler]
+
+    src/app/app.html:2:0:
+      2 │ <app-tarjeta-produto />
+        ╵ ~~~~~~~~~~~~~~~~~~~~~~~
+```
+
+Angular no conoce ninguna etiqueta con ese nombre, y además avisa que `TarjetaProducto` quedó sin usar. Copia el selector exacto desde `tarjeta-producto.ts` y el error se va.

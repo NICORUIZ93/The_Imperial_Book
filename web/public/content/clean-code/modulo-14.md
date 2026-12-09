@@ -1,145 +1,485 @@
-# Módulo 14: El error más común: la hexagonal de mentira
+# Módulo 14: El adaptador de persistencia paso a paso
 
-**Objetivo:** reconocer la hexagonal de mentira (interfaces y mapeadores para todo, capas que solo pasan datos), decidir cuándo no usar arquitectura hexagonal y aplicar dos atajos aceptables: el mapeo mínimo y un solo módulo vigilado por ArchUnit.
+**Objetivo:** guardar los pedidos de Reparto en una base de datos con Spring Data JPA y H2: escribir `PedidoJpaEntity` separada de `Pedido`, el repositorio de Spring Data, el adaptador `PedidoPersistenceAdapter` con su mapeo, y cambiar el adaptador en memoria por el de JPA sin tocar el dominio ni el servicio.
 
-**Fuente:** ideas de Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: estrategias de mapeo y atajos conscientes), Robert C. Martin («Clean Architecture») y Alistair Cockburn («Hexagonal Architecture»), y documentación oficial de Spring Boot 4.2 y de ArchUnit. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: los ejemplos de Java puro con `java Archivo.java`, el CRUD de ciudades con `curl` y el proyecto de un solo módulo con ArchUnit 1.5.1, incluida su falla real.
+**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: el adaptador de persistencia), y documentación oficial de Spring Boot 4.2 (Spring Data JPA y bases de datos embebidas). Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: cada arranque con el SQL real que escribe Hibernate, cada `curl` con su respuesta y el error real de dos adaptadores para el mismo puerto.
 
-Para practicar: los ejemplos de Java puro en un archivo suelto. El CRUD de ciudades en cualquier proyecto de Spring Boot con Web, JPA y H2 (capítulo 12, tema 1). El proyecto de un solo módulo es el de `reparto` con todo `src/` en la raíz y un solo `build.gradle`.
+**Para practicar:** el proyecto `reparto` como quedó en el capítulo 13. Cada ejemplo muestra los archivos completos que cambian; reinicia `./gradlew bootRun` después de guardarlos.
 
 ## Aprende construyendo
 
-### Tema 1: La hexagonal de mentira: interfaces para todo · Intermedio · 20 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
 #### Explicación
 
-La **hexagonal de mentira** es copiar los nombres sin la idea: `PedidoInputPort`, `PedidoInputPortImpl`, `PedidoOutputPort`, `PedidoOutputAdapter`… cada uno llama al siguiente con los mismos datos y ninguno decide nada. Hay más archivos, más saltos al leer el código y la misma falta de reglas que en el controlador gordo.
+El servicio ya recibe pedidos por HTTP (capítulo 13), pero los guarda `PedidoRepositoryEnMemoria`, un `HashMap` que se borra cada vez que la aplicación se apaga. En este capítulo escribes otro adaptador para el mismo puerto `PedidoRepository`, uno que guarda en una base de datos, y cambias uno por otro en `PedidoConfig`.
 
-La prueba de fuego es preguntar: ¿dónde está la regla del negocio? Si la respuesta es «en ningún lado» o «en el adaptador», hay capas, pero no hay dominio. Lo que protege no son las interfaces: es tener las reglas en el centro y que el centro no dependa de afuera.
+```mermaid
+flowchart LR
+    web["PedidoController"] --> svc["PedidoService"]
+    svc --> puerto(["PedidoRepository<br/>(puerto)"])
+    puerto -.antes.-> mem["PedidoRepositoryEnMemoria"]
+    puerto -->|ahora| jpa["PedidoPersistenceAdapter<br/>(nuevo)"] --> h2[("H2: tabla pedidos")]
+    style jpa fill:#ffe9a8
+```
 
 #### Ejemplos
 
 ```animacion
-cc14-hexagonal-mentira
+cc14-donde-estamos
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · La interfaz con una sola implementación
-paso: `PedidoService` (interfaz) con `PedidoServiceImpl` (única clase que la implementa) es el caso más común.
-paso: Pregunta qué otra implementación tendrá: si la respuesta es «ninguna», la interfaz no aporta.
-paso: En Reparto los puertos de entrada sí aportan: cada llamador ve solo su caso de uso, y en `@WebMvcTest` se reemplazan con `@MockitoBean`.
+**Ejemplo 1 · Crear, apagar y volver a consultar**
+
+Con el proyecto del capítulo 13, crea un pedido:
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+{"id":"650533b8-4e56-4313-bb5e-153c788634ae","tarifa":9000}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Una interfaz que sí vale la pena
-paso: `PedidoRepository` tiene dos implementaciones reales: JPA en producción y el `HashMap` en las pruebas.
-paso: `Notificador` tiene tres: consola, RestClient y el falso.
-paso: Un puerto se justifica cuando hay tecnología que cambia detrás, o una frontera que proteger.
+Apaga la aplicación con Ctrl+C, vuelve a ejecutar `./gradlew bootRun` y consulta el mismo id:
+
+```salida
+$ curl -s localhost:8080/pedidos/650533b8-4e56-4313-bb5e-153c788634ae
+{"detail":"No existe el pedido 650533b8-4e56-4313-bb5e-153c788634ae","status":404,"title":"Not Found"}
 ```
 
-### Tema 2: Capas vacías que solo pasan datos · Intermedio · 15 min
+`404`: el pedido desapareció. El `HashMap` vivía en la memoria del programa y se perdió al apagarlo. El adaptador en memoria sirvió para empezar y servirá para las pruebas, pero Reparto necesita una base de datos.
+
+### Tema 2: Spring Data JPA y la base de datos H2 · Básico · 10 min
 
 #### Explicación
 
-Una **capa de paso** (pass-through) recibe datos y los entrega sin transformarlos. El caso típico son los mapeadores entre clases idénticas: `PedidoRequest` → `PedidoComando` → `PedidoModelo` → `PedidoEntidad`, todas con los mismos campos.
+**Qué es:** un archivador con cajones y fichas, más un secretario que sabe guardar y buscar fichas. **H2** es una base de datos SQL pequeña escrita en Java que corre dentro de tu aplicación: el archivador. **JPA** (con Hibernate) convierte objetos Java en filas de tablas, y **Spring Data JPA** escribe por ti las consultas comunes: el secretario.
 
-Su costo aparece con cada cambio: un dato nuevo obliga a tocar todas las clases y todos los mapeos, aunque nadie lo transforme. Mapear solo vale la pena donde las dos formas son de verdad distintas o cambian por razones distintas.
+**Para qué sirve:** con ellos, el adaptador de persistencia de Reparto guarda y busca pedidos en tablas sin que escribas SQL a mano, y sin instalar un servidor de base de datos para practicar.
+
+**Cómo se hace:** agregas `spring-boot-starter-data-jpa` y `com.h2database:h2` a `build.gradle`, pones `spring.jpa.open-in-view=false` en `application.properties` y arrancas la aplicación.
 
 #### Ejemplos
 
 ```animacion
-cc14-capas-pasan-datos
+cc14-dependencias
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Contar el costo de un campo
-paso: Toma un dato nuevo, como el teléfono del cliente.
-paso: Cuenta cuántos archivos hay que tocar para que viaje del JSON a la base de datos.
-paso: Si son más que las capas donde ese dato tiene un significado distinto, sobran capas de paso.
+**Ejemplo 1 · Las dependencias**
+
+Cambian `build.gradle` (tres líneas nuevas en `dependencies`) y `application.properties`.
+
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'co.reparto'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'com.h2database:h2'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+    }
+}
 ```
 
-### Tema 3: Cuándo NO usar hexagonal · Básico · 15 min
+`src/main/resources/application.properties`
+
+```properties
+spring.application.name=reparto
+spring.jpa.open-in-view=false
+```
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T18:10:40.008-05:00  INFO 26191 --- [reparto] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:ce685481-5c5b-4f06-bc13-94c8670925c4 user=SA
+	Database JDBC URL [jdbc:h2:mem:ce685481-5c5b-4f06-bc13-94c8670925c4]
+	Database dialect: H2Dialect
+	Database version: 2.5.252
+2026-12-08T18:10:48.262-05:00  INFO 26191 --- [reparto] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-08T18:10:52.377-05:00  INFO 26191 --- [reparto] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T18:10:52.450-05:00  INFO 26191 --- [reparto] [           main] co.reparto.pedidos.RepartoApplication    : Started RepartoApplication in 32.564 seconds (process running for 35.601)
+```
+
+Al arrancar aparecen líneas nuevas: `HikariPool-1` abre las conexiones a la base H2 en memoria y `Initialized JPA EntityManagerFactory` dice que JPA está listo. `open-in-view=false` hace que la conexión se cierre al terminar cada consulta, en vez de quedar abierta hasta que se envía la respuesta.
+
+**Ejemplo 2 · Todavía se usa la memoria**
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+{"id":"9f82f212-1892-4f4c-8462-fc77a71c0efb","tarifa":9000}
+$ curl -s localhost:8080/pedidos/9f82f212-1892-4f4c-8462-fc77a71c0efb
+{"id":"9f82f212-1892-4f4c-8462-fc77a71c0efb","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"CREADO","conductor":null}
+```
+
+Todo funciona igual porque `PedidoConfig` sigue entregando `PedidoRepositoryEnMemoria`. Tener la base de datos lista no cambia nada hasta que un adaptador la use.
+
+### Tema 3: La entidad JPA separada del dominio: PedidoJpaEntity · Intermedio · 15 min
 
 #### Explicación
 
-La arquitectura hexagonal se paga con más archivos y más saltos al leer. Se gana cuando hay **reglas del negocio** que proteger y **tecnologías que cambian** alrededor. Si una parte del sistema solo guarda y lista datos (un **CRUD**: crear, leer, actualizar y borrar), no hay nada que proteger.
+**Qué es:** la ficha del archivador no es la persona: tiene casillas con el formato que pide el archivador. Una **entidad JPA** (`@Entity`) es la ficha: una clase cuyos campos son las columnas de una tabla. `PedidoJpaEntity` es la ficha de un `Pedido`, y vive en el adaptador.
 
-En Reparto, la lista de ciudades donde se entrega es un CRUD: una entidad, un repositorio de Spring Data y un controlador. Los pedidos sí tienen reglas (peso, tarifa, estados) y por eso sí usan hexagonal. Las dos formas pueden convivir en el mismo proyecto.
+**Para qué sirve:** JPA exige cosas que el dominio no quiere: un constructor vacío, campos que se puedan llenar desde afuera y anotaciones de `jakarta.persistence`. Si se las pones a `Pedido`, cualquiera podría crear un pedido sin cliente ni peso, y el dominio quedaría atado a JPA.
+
+**Cómo se hace:** creas `PedidoJpaEntity` en `adapter.out.persistence` con `@Entity`, `@Table(name = "pedidos")`, `@Id`, la dirección partida en `calle` y `ciudad`, y el estado con `@Enumerated(EnumType.STRING)`.
 
 #### Ejemplos
 
 ```animacion
-cc14-cuando-no
+cc14-entidad-jpa
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Tres preguntas antes de decidir
-paso: ¿Hay reglas que deben cumplirse siempre (estados, límites, cálculos)? Si no, un CRUD basta.
-paso: ¿Va a cambiar la tecnología de afuera (otra base, otro proveedor de mensajes)? Si sí, los puertos ayudan.
-paso: ¿Lo van a mantener varias personas por años? Si sí, las fronteras claras evitan que se vuelva un controlador gordo.
+**Ejemplo 1 · La tabla nace de la clase**
+
+Un archivo nuevo, y una línea nueva en `application.properties` para ver el SQL que escribe Hibernate.
+
+`src/main/java/co/reparto/pedidos/adapter/out/persistence/PedidoJpaEntity.java`
+
+```java
+package co.reparto.pedidos.adapter.out.persistence;
+
+import co.reparto.pedidos.domain.EstadoPedido;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.util.UUID;
+
+/** La forma de la tabla. Es del adaptador, no del dominio. */
+@Entity
+@Table(name = "pedidos")
+class PedidoJpaEntity {
+
+    @Id
+    private UUID id;
+    private String cliente;
+    private String calle;
+    private String ciudad;
+    private int pesoKg;
+    @Enumerated(EnumType.STRING)
+    private EstadoPedido estado;
+    private String conductor;
+
+    protected PedidoJpaEntity() {
+        // JPA necesita un constructor vacío
+    }
+
+    PedidoJpaEntity(UUID id, String cliente, String calle, String ciudad, int pesoKg,
+                    EstadoPedido estado, String conductor) {
+        this.id = id;
+        this.cliente = cliente;
+        this.calle = calle;
+        this.ciudad = ciudad;
+        this.pesoKg = pesoKg;
+        this.estado = estado;
+        this.conductor = conductor;
+    }
+
+    UUID getId() { return id; }
+    String getCliente() { return cliente; }
+    String getCalle() { return calle; }
+    String getCiudad() { return ciudad; }
+    int getPesoKg() { return pesoKg; }
+    EstadoPedido getEstado() { return estado; }
+    String getConductor() { return conductor; }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cuando el CRUD crece
-paso: Reparto decide que una ciudad no se puede desactivar si tiene pedidos sin entregar.
-paso: Esa es la primera regla del negocio de las ciudades.
-paso: Es el momento de mover `Ciudad` a un dominio con su método `desactivar()` y un caso de uso. No antes.
+`src/main/resources/application.properties` <!-- v2 -->
+
+```properties
+spring.application.name=reparto
+spring.jpa.open-in-view=false
+spring.jpa.show-sql=true
 ```
 
-### Tema 4: Atajo aceptable: el mapeo mínimo · Intermedio · 15 min
+```salida
+$ ./gradlew bootRun
+Hibernate: create table pedidos (peso_kg integer not null, id uuid not null, calle varchar(255), ciudad varchar(255), cliente varchar(255), conductor varchar(255), estado enum ('ASIGNADO','CREADO','ENTREGADO'), primary key (id))
+```
+
+Hibernate leyó `PedidoJpaEntity` y creó la tabla `pedidos`: `pesoKg` se volvió la columna `peso_kg`, el `UUID` una columna `uuid` y el estado un `enum` de texto con sus tres valores. Con H2 en memoria, la tabla se crea en cada arranque.
+
+### Tema 4: El adaptador de persistencia y su mapeo · Intermedio · 20 min
 
 #### Explicación
 
-Tom Hombergs describe varias **estrategias de mapeo**: no mapear, mapear en los dos sentidos en cada frontera, o mapear todo con un modelo por caso de uso. Ninguna es la correcta siempre; se elige por caso.
+**Qué es:** el adaptador de viaje tiene por un lado las patas de tu enchufe y por el otro las del tomacorriente del país. **`PedidoPersistenceAdapter`** tiene por un lado el puerto `PedidoRepository` (lo que el servicio pide) y por el otro `PedidoJpaRepository` (lo que Spring Data ofrece). En el medio, el **mapeo**: `Pedido` ↔ `PedidoJpaEntity`.
 
-Reparto usa el **mapeo mínimo**: se mapea donde las formas cambian por razones distintas (JSON ↔ comando, dominio → JSON, dominio ↔ tabla) y no se mapea donde no aportaría (el caso de uso de consulta devuelve el `Pedido` del dominio). Los mapeos son métodos cortos junto a la clase que los usa, sin clases `Mapper` aparte.
+**Para qué sirve:** `PedidoService` sigue llamando `repositorio.guardar(pedido)` sin saber que existe una tabla. Mañana podrías cambiar H2 por PostgreSQL o por otro sistema y solo cambiaría este adaptador.
+
+**Cómo se hace:** escribes la interfaz `PedidoJpaRepository extends JpaRepository<PedidoJpaEntity, UUID>`, la clase `PedidoPersistenceAdapter` con `@Component` que implementa el puerto, sus métodos `aEntidad` y `aDominio` (con `Pedido.reconstruir`), y quitas el `@Bean` en memoria de `PedidoConfig`.
 
 #### Ejemplos
 
 ```animacion
-cc14-mapeo-minimo
+cc14-adaptador-jpa
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Por qué la tabla sí lleva su propia clase
-paso: `PedidoJpaEntity` necesita un constructor vacío, `@Id` y campos que JPA pueda llenar.
-paso: `Pedido` necesita un constructor privado y reglas en sus métodos.
-paso: Son requisitos opuestos: aquí el mapeo sí paga su costo. Escribirlo una vez en el adaptador es más barato que llenar el dominio de anotaciones.
+**Ejemplo 1 · El repositorio de Spring Data**
+
+Una interfaz sin código: Spring Data escribe la clase cuando arranca la aplicación.
+
+`src/main/java/co/reparto/pedidos/adapter/out/persistence/PedidoJpaRepository.java`
+
+```java
+package co.reparto.pedidos.adapter.out.persistence;
+
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+interface PedidoJpaRepository extends JpaRepository<PedidoJpaEntity, UUID> {
+}
 ```
 
-### Tema 5: Atajo aceptable: un solo módulo con ArchUnit · Intermedio · 20 min
+```salida
+$ ./gradlew bootRun
+2026-12-08T18:12:23.500-05:00  INFO 28358 --- [reparto] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-08T18:12:23.817-05:00  INFO 28358 --- [reparto] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 279 ms. Found 1 JPA repository interface.
+```
+
+`Found 1 JPA repository interface`: Spring encontró tu interfaz y le dará `save`, `findById`, `findAll` y más. Es una herramienta del adaptador; el servicio nunca la verá.
+
+**Ejemplo 2 · El adaptador y el cambio en PedidoConfig**
+
+Un archivo nuevo, `PedidoPersistenceAdapter.java`. En `PedidoConfig.java` se borra el `@Bean pedidoRepository()`, y `PedidoRepositoryEnMemoria.java` ya no se usa: bórralo (en el capítulo 17 vuelve como adaptador falso para las pruebas).
+
+`src/main/java/co/reparto/pedidos/adapter/out/persistence/PedidoPersistenceAdapter.java`
+
+```java
+package co.reparto.pedidos.adapter.out.persistence;
+
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.domain.Direccion;
+import co.reparto.pedidos.domain.Pedido;
+import co.reparto.pedidos.domain.PedidoId;
+import java.util.Optional;
+import org.springframework.stereotype.Component;
+
+/** Adaptador de salida: cumple el puerto PedidoRepository con Spring Data JPA. */
+@Component
+class PedidoPersistenceAdapter implements PedidoRepository {
+
+    private final PedidoJpaRepository jpa;
+
+    PedidoPersistenceAdapter(PedidoJpaRepository jpa) {
+        this.jpa = jpa;
+    }
+
+    @Override
+    public void guardar(Pedido pedido) {
+        jpa.save(aEntidad(pedido));
+    }
+
+    @Override
+    public Optional<Pedido> buscar(PedidoId id) {
+        return jpa.findById(id.valor()).map(this::aDominio);
+    }
+
+    private PedidoJpaEntity aEntidad(Pedido p) {
+        return new PedidoJpaEntity(p.id().valor(), p.cliente(), p.destino().calle(),
+                p.destino().ciudad(), p.pesoKg(), p.estado(), p.conductor());
+    }
+
+    private Pedido aDominio(PedidoJpaEntity e) {
+        return Pedido.reconstruir(new PedidoId(e.getId()), e.getCliente(),
+                new Direccion(e.getCalle(), e.getCiudad()), e.getPesoKg(),
+                e.getEstado(), e.getConductor());
+    }
+}
+```
+
+`src/main/java/co/reparto/pedidos/config/PedidoConfig.java`
+
+```java
+package co.reparto.pedidos.config;
+
+import co.reparto.pedidos.adapter.out.notificacion.NotificadorEnConsola;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.application.service.PedidoService;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/** Aquí se conectan los puertos con sus adaptadores. El dominio no sabe que Spring existe. */
+@Configuration
+class PedidoConfig {
+
+    @Bean
+    PedidoService pedidoService(PedidoRepository repositorio, Notificador notificador) {
+        return new PedidoService(repositorio, notificador);
+    }
+
+    @Bean
+    Notificador notificador() {
+        return new NotificadorEnConsola();
+    }
+}
+```
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+{"id":"0eb97911-862e-47d3-8da6-9d529e2df428","tarifa":9000}
+$ curl -s localhost:8080/pedidos/0eb97911-862e-47d3-8da6-9d529e2df428
+{"id":"0eb97911-862e-47d3-8da6-9d529e2df428","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"CREADO","conductor":null}
+```
+
+```salida
+$ ./gradlew bootRun
+Hibernate: select pje1_0.id,pje1_0.calle,pje1_0.ciudad,pje1_0.cliente,pje1_0.conductor,pje1_0.estado,pje1_0.peso_kg from pedidos pje1_0 where pje1_0.id=?
+Hibernate: insert into pedidos (calle,ciudad,cliente,conductor,estado,peso_kg,id) values (?,?,?,?,?,?,?)
+Hibernate: select pje1_0.id,pje1_0.calle,pje1_0.ciudad,pje1_0.cliente,pje1_0.conductor,pje1_0.estado,pje1_0.peso_kg from pedidos pje1_0 where pje1_0.id=?
+```
+
+El `curl` responde igual que antes, pero ahora Hibernate escribe un `select` (JPA revisa si el id ya existe), un `insert` y, al consultar, otro `select`. `aDominio` usa `Pedido.reconstruir`, que arma un pedido que ya existía sin volver a generar su id.
+
+**Ejemplo 3 · Que sobreviva a un reinicio (opcional)**
+
+Por defecto H2 vive en la memoria. Para verlo guardar de verdad, cambia `application.properties` para que use un archivo dentro de `build/`:
+
+`src/main/resources/application.properties` <!-- v3 -->
+
+```properties
+spring.application.name=reparto
+spring.jpa.open-in-view=false
+spring.jpa.show-sql=true
+spring.datasource.url=jdbc:h2:file:./build/reparto-db
+spring.jpa.hibernate.ddl-auto=update
+```
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","calle":"Calle 80 # 15-20","ciudad":"Bogotá","pesoKg":2}'
+{"id":"fcf556ea-d323-4488-8d4b-b9da7596a33d","tarifa":9000}
+```
+
+Apaga con Ctrl+C, vuelve a ejecutar `./gradlew bootRun` y consulta el mismo id:
+
+```salida
+$ curl -s localhost:8080/pedidos/fcf556ea-d323-4488-8d4b-b9da7596a33d
+{"id":"fcf556ea-d323-4488-8d4b-b9da7596a33d","cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"CREADO","conductor":null}
+```
+
+Esta vez el pedido sigue ahí: se leyó del archivo. Después de probarlo, deja `application.properties` como en el tema 2 (sin `show-sql` ni el archivo): es como sigue el curso, y en el capítulo 17 probarás el adaptador contra PostgreSQL.
+
+### Tema 5: El error más común: dos adaptadores para el mismo puerto · Básico · 10 min
 
 #### Explicación
 
-Los tres módulos de Gradle del capítulo 12 son la protección más fuerte, pero agregan archivos de configuración. Un atajo aceptable es dejar **un solo módulo** con los mismos paquetes y que **ArchUnit** vigile las fronteras en cada `./gradlew test`.
+**Qué es:** si en la mesa hay dos meseros esperando tu pedido, no sabes a quién dárselo. Cuando hay dos beans que cumplen el mismo puerto, Spring tampoco sabe cuál pasarle a `PedidoService`, y la aplicación **no arranca**.
 
-`onionArchitecture()` de ArchUnit describe la arquitectura de una vez: el dominio en el centro, la aplicación alrededor y cada adaptador afuera, sin que los adaptadores se usen entre sí. La diferencia con los módulos: el error aparece al correr las pruebas y no al compilar.
+**Para qué sirve:** pasa siempre que agregas un adaptador nuevo con `@Component` y olvidas quitar el viejo de `PedidoConfig`. Reconocer el mensaje te dice exactamente qué sobra.
+
+**Cómo se hace:** lees el bloque `APPLICATION FAILED TO START`, que nombra el método que pide el puerto y los dos beans que lo cumplen; dejas solo uno, borrando el `@Bean` que sobra.
 
 #### Ejemplos
 
 ```animacion
-cc14-un-modulo-archunit
+cc14-dos-adaptadores
 ```
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · La primera falla de onionArchitecture
-paso: Sin `withOptionalLayers(true)`, la regla falla con `Layer 'domain service' is empty`, porque Reparto no tiene servicios de dominio.
-paso: Sin `ignoreDependency(resideInAPackage("..config.."), alwaysTrue())`, falla por `PedidoConfig`, que crea adaptadores y servicios.
-paso: Con esas dos líneas, la regla describe tu proyecto real y pasa.
+**Ejemplo 1 · El adaptador nuevo sin quitar el viejo**
+
+Es el proyecto del tema 4 con `PedidoPersistenceAdapter.java` ya escrito, pero con `PedidoConfig.java` todavía como en el capítulo 12:
+
+`src/main/java/co/reparto/pedidos/config/PedidoConfig.java` <!-- v2 -->
+
+```java
+package co.reparto.pedidos.config;
+
+import co.reparto.pedidos.adapter.out.notificacion.NotificadorEnConsola;
+import co.reparto.pedidos.adapter.out.persistence.PedidoRepositoryEnMemoria;
+import co.reparto.pedidos.application.port.out.Notificador;
+import co.reparto.pedidos.application.port.out.PedidoRepository;
+import co.reparto.pedidos.application.service.PedidoService;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/** Aquí se conectan los puertos con sus adaptadores. El dominio no sabe que Spring existe. */
+@Configuration
+class PedidoConfig {
+
+    @Bean
+    PedidoService pedidoService(PedidoRepository repositorio, Notificador notificador) {
+        return new PedidoService(repositorio, notificador);
+    }
+
+    @Bean
+    PedidoRepository pedidoRepository() {
+        return new PedidoRepositoryEnMemoria();
+    }
+
+    @Bean
+    Notificador notificador() {
+        return new NotificadorEnConsola();
+    }
+}
 ```
 
-```pasos
-titulo: Ejemplo 2 · Cuándo pasar a módulos
-paso: Si el equipo es pequeño y todos corren las pruebas antes de subir cambios, un módulo con ArchUnit basta.
-paso: Si el proyecto crece o el dominio se va a usar en otra aplicación, separa `domain` en su propio módulo.
-paso: Los paquetes ya están bien puestos, así que el cambio es mover carpetas y escribir los `build.gradle`.
+```salida
+$ ./gradlew bootRun
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Parameter 0 of method pedidoService in co.reparto.pedidos.config.PedidoConfig required a single bean, but 2 were found:
+	- pedidoPersistenceAdapter: defined in file [/home/estudiante/reparto/build/classes/java/main/co/reparto/pedidos/adapter/out/persistence/PedidoPersistenceAdapter.class]
+	- pedidoRepository: defined by method 'pedidoRepository' in class path resource [co/reparto/pedidos/config/PedidoConfig.class]
+
+This may be due to missing parameter name information
+
+Action:
+
+Consider marking one of the beans as @Primary, updating the consumer to accept multiple beans, or using @Qualifier to identify the bean that should be consumed
 ```
+
+Spring lo dice con todas las letras: el parámetro 0 del método `pedidoService` de `PedidoConfig` (el `repositorio`) pide **un** bean y encontró **dos**: `pedidoPersistenceAdapter`, el `@Component` nuevo, y `pedidoRepository`, el `@Bean` viejo.
+
+**Ejemplo 2 · Un solo adaptador**
+
+Con `PedidoConfig.java` como en el tema 4 (sin el `@Bean pedidoRepository()`), la aplicación arranca:
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T18:13:21.401-05:00  INFO 29403 --- [reparto] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T18:13:21.411-05:00  INFO 29403 --- [reparto] [           main] co.reparto.pedidos.RepartoApplication    : Started RepartoApplication in 7.963 seconds (process running for 9.006)
+```
+
+En todo el capítulo no cambió ni una línea de `Pedido`, de `PedidoService` ni del controlador. Eso es lo que promete la arquitectura hexagonal: cambiar la tecnología de afuera cambiando solo un adaptador.

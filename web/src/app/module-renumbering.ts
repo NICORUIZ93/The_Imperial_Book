@@ -655,6 +655,11 @@ export const RENUMBERING_STEPS: RenumberingStep[] = [
     version: 10,
     tracks: { angular: { 5: 10, 9: 21, 10: 15, 11: 18, 12: 16, 13: 12, 14: 15, 15: 22, 16: 9, 17: 25, 18: 25, 19: 33, 20: 34 } },
   },
+  {
+    // Clean Code parte 2: hexagonal desde cero en 11 capítulos (8–18).
+    version: 11,
+    tracks: { 'clean-code': { 9: 10, 10: 11, 11: 13, 13: 17, 14: 18, 15: 18 } },
+  },
 ];
 
 export const RENUMBERING_VERSION_KEY = 'imperial-book-renumbering-version';

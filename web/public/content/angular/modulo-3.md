@@ -2,7 +2,9 @@
 
 **Objetivo:** reconocer cada archivo que crea `ng new`, entender cómo arranca la aplicación (de `index.html` a `main.ts`, `app.config.ts` y el componente `App`), generar piezas con `ng generate` y saber qué significa que todo sea standalone, sin NgModules.
 
-**Fuente:** documentación oficial de Angular 22. Los archivos y mensajes son los que crea Angular CLI 22.3 con `ng new mi-primera-app` (8 de diciembre de 2026).
+**Fuente:** documentación oficial de Angular 22. Probado el 8 de diciembre de 2026 con Angular CLI 22.3.0 y Angular 22.3.2 en el proyecto que crea `ng new mi-primera-app`: cada ejemplo se construyó con `ng build` y se abrió en el navegador; las listas de archivos, los `CREATE` de `ng generate`, los errores NG8001 y NG05104 y el proyecto con NgModule son los reales.
+
+Cada ejemplo trae el código completo de cada archivo que cambia: cópialo en tu proyecto `mi-primera-app` (capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
 
@@ -10,7 +12,7 @@
 
 #### Explicación
 
-El **workspace** es la carpeta del proyecto. En la raíz están los archivos de configuración: `package.json` (paquetes y scripts), `angular.json` (cómo se construye) y los `tsconfig` (opciones de TypeScript). El código de la aplicación vive en `src/`, y en `public/` van las imágenes y archivos que se copian tal cual.
+El **workspace** es la carpeta del proyecto. En la raíz están los archivos de configuración: `package.json` (paquetes y scripts), `angular.json` (cómo se construye) y los `tsconfig` (opciones de TypeScript). El código de la aplicación vive en `src/`; en `public/` van las imágenes y archivos que se copian tal cual, y `node_modules/` guarda los paquetes que instaló npm.
 
 #### Ejemplos
 
@@ -20,18 +22,47 @@ ng-estructura
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Qué carpeta abrir para cada cosa
-paso: **Para escribir componentes:** `src/app/`. Ahí trabajarás casi siempre.
-paso: **Para estilos de toda la aplicación:** `src/styles.css`. **Para imágenes o un JSON de prueba:** `public/` (se sirven desde la raíz: `public/logo.png` se pide como `/logo.png`).
-paso: **No se toca:** `node_modules/`, que es la carpeta de paquetes que instaló npm. Si se daña, se borra y se recrea con `npm install`.
+**Ejemplo 1 · Ver qué hay en el proyecto**
+
+Listas las carpetas con `ls` (en PowerShell también funciona) desde la terminal de VS Code, dentro de `mi-primera-app`.
+
+```salida
+$ ls
+README.md     node_modules  public  tsconfig.app.json  tsconfig.spec.json
+angular.json  package.json  src     tsconfig.json
+$ ls src src/app
+src:
+app  index.html  main.ts  styles.css
+
+src/app:
+app.config.ts  app.css  app.html  app.routes.ts  app.spec.ts  app.ts
 ```
+
+Casi siempre trabajarás en `src/app/`. Los estilos de toda la aplicación van en `src/styles.css`. `node_modules/` no se toca: si se daña, se borra y se recrea con `npm install`.
+
+**Ejemplo 2 · Un archivo en public/**
+
+Pones un archivo de texto en `public/` y lo abres desde el navegador.
+
+`public/horario.txt`
+
+```text
+Horario: de 6 a. m. a 8 p. m.
+```
+
+Con `npm start` encendido, abre `http://localhost:4200/horario.txt`:
+
+```resultado
+<p>Horario: de 6 a. m. a 8 p. m.</p>
+```
+
+Lo que está en `public/` se sirve desde la raíz: `public/horario.txt` se pide como `/horario.txt`. Así se usan imágenes, como `public/logo.png` en `/logo.png`.
 
 ### Tema 2: index.html, main.ts y bootstrapApplication · Básico · 15 min
 
 #### Explicación
 
-El navegador abre `index.html`, que tiene una etiqueta vacía `<app-root>`. Luego se ejecuta `main.ts`, el **punto de entrada**: `bootstrapApplication` arranca el **componente raíz** `App`, que Angular dibuja dentro de `<app-root>` porque ese es su **selector**.
+El navegador abre `index.html`, que tiene una etiqueta vacía `<app-root>`. Luego se ejecuta `main.ts`, el **punto de entrada**: `bootstrapApplication` (arrancar la aplicación) pone en marcha el **componente raíz** `App`, que Angular dibuja dentro de `<app-root>` porque ese es su **selector**.
 
 ```mermaid
 flowchart LR
@@ -49,34 +80,246 @@ ng-arranque
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Cambiar el título de la pestaña
-paso: En `src/index.html`, la línea `<title>MiPrimeraApp</title>`.
-paso: Cámbiala por `<title>Mi tienda</title>` y guarda.
-paso: La pestaña del navegador ahora dice «Mi tienda». `index.html` es la única página HTML real: lo demás lo dibuja Angular dentro de `<app-root>`.
+**Ejemplo 1 · La cadena completa, con tu propio título**
+
+Los cuatro archivos que arrancan la aplicación. Solo cambia `app.html`; los otros tres están como los crea `ng new`.
+
+`src/index.html`
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MiPrimeraApp</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
 ```
+
+`src/main.ts`
+
+```ts
+import { bootstrapApplication } from '@angular/platform-browser';
+import { appConfig } from './app/app.config';
+import { App } from './app/app';
+
+bootstrapApplication(App, appConfig)
+  .catch((err) => console.error(err));
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterOutlet],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly title = signal('mi-primera-app');
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<router-outlet />
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+```
+
+`selector: 'app-root'` coincide con `<app-root>` de `index.html`: ahí se dibuja `app.html`. `<router-outlet />` no muestra nada todavía; sirve para las rutas (capítulo 18).
+
+**Ejemplo 2 · El título de la pestaña**
+
+El texto de la pestaña del navegador sale de `index.html`, no de Angular.
+
+`src/index.html`
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Panadería La Espiga</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+```
+
+La página se ve igual, pero la pestaña ahora dice «Panadería La Espiga». `index.html` es la única página HTML real; todo lo demás lo dibuja Angular dentro de `<app-root>`.
+
+**Ejemplo 3 · Un selector que no encuentra su etiqueta**
+
+`App` cambia su selector a `app-tienda`, pero `index.html` sigue con `<app-root>`.
+
+`src/app/app.ts`
+
+```ts
+import { Component, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterOutlet],
+  selector: 'app-tienda',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly title = signal('mi-primera-app');
+}
+```
+
+```salida
+Consola del navegador (F12):
+ERROR RuntimeError: NG05104: The selector "app-tienda" did not match any elements. Find more at https://v22.angular.dev/errors/NG05104
+```
+
+`ng build` no se queja, pero la página queda en blanco: Angular busca `<app-tienda>` en `index.html` y no la encuentra. Se arregla volviendo a `'app-root'`: el selector y la etiqueta deben llamarse igual.
 
 ### Tema 3: app.config.ts y los providers · Básico · 10 min
 
 #### Explicación
 
-`app.config.ts` guarda la **configuración de la aplicación**: una lista de **providers** (proveedores), que son servicios y funciones disponibles en toda la aplicación. `ng new` trae dos: `provideBrowserGlobalErrorListeners()`, que reporta los errores del navegador, y `provideRouter(routes)`, que activa las rutas.
+`app.config.ts` guarda la **configuración de la aplicación**: una lista de **providers** (proveedores), que son servicios y valores disponibles en toda la aplicación. `ng new` trae dos: `provideBrowserGlobalErrorListeners()`, que reporta los errores del navegador, y `provideRouter(routes)`, que activa las rutas. `main.ts` se la entrega a `bootstrapApplication`.
 
 #### Ejemplos
 
-```pasos
-titulo: Ejemplo 1 · Leer el archivo que trae ng new
-paso: `export const appConfig: ApplicationConfig = { providers: [ … ] };` es un objeto con una lista de providers.
-paso: `provideRouter(routes)` usa la lista `routes` de `app.routes.ts`, que empieza vacía: `export const routes: Routes = [];`.
-paso: `main.ts` le pasa este objeto a `bootstrapApplication(App, appConfig)`. Todo lo que agregues aquí estará disponible en toda la aplicación.
+```animacion
+a03-app-config
 ```
 
-```pasos
-titulo: Ejemplo 2 · Lo que irás agregando
-paso: En el capítulo de HTTP, `provideHttpClient()` para pedir datos a un servidor.
-paso: En el capítulo de pipes, la configuración de idioma para mostrar precios al estilo de Colombia.
-paso: Cada provider nuevo es una línea más dentro de `providers`, separada por coma.
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El archivo como lo crea ng new**
+
+Una página que muestra un precio. No te preocupes por `| currency`: es un pipe (capítulo 6, tema 9) que da formato de moneda; aquí solo importa cómo cambia.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes)
+  ]
+};
 ```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+
+@Component({
+  imports: [CurrencyPipe],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {
+  precio = 2500;
+}
+```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<p>Pan de bono: {{ precio | currency: 'COP' }}</p>
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pan de bono: COP2,500.00</p>
+```
+
+Sin decirle otra cosa, Angular usa el idioma de Estados Unidos (`en-US`): coma para los miles y punto para los decimales.
+
+**Ejemplo 2 · Un provider para toda la aplicación**
+
+Agregas el idioma de Colombia. `app.ts` y `app.html` quedan igual que en el ejemplo 1.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEsCo from '@angular/common/locales/es-CO';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+registerLocaleData(localeEsCo);
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    { provide: LOCALE_ID, useValue: 'es-CO' }
+  ]
+};
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pan de bono: $ 2.500,00</p>
+```
+
+`{ provide: LOCALE_ID, useValue: 'es-CO' }` le da a toda la aplicación el idioma `es-CO`, y `registerLocaleData` carga sus reglas. Cada provider nuevo es una línea más dentro de `providers`, separada por coma.
+
+**Ejemplo 3 · Olvidar registrar el idioma**
+
+El mismo provider, sin las líneas 2, 3 y 7 del ejemplo 2.
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    { provide: LOCALE_ID, useValue: 'es-CO' }
+  ]
+};
+```
+
+```salida
+Consola del navegador (F12):
+ERROR RuntimeError: NG0701: Missing locale data for the locale "es-CO".
+```
+
+`ng build` no se queja, pero en la página solo queda el título: el precio no se puede dibujar sin los datos del idioma. Se arregla con el `registerLocaleData` del ejemplo 2.
 
 ### Tema 4: ng generate · Básico · 15 min
 
@@ -92,19 +335,60 @@ ng-generate
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Generar dentro de una carpeta
-paso: `ng g c paginas/inicio` crea el componente en `src/app/paginas/inicio/`.
-paso: La barra `/` indica la carpeta; si no existe, la crea.
-paso: Así se ordenan los proyectos grandes: una carpeta por grupo de pantallas (capítulo de arquitectura por features).
+**Ejemplo 1 · Generar un componente**
+
+Creas el componente `saludo` y miras el archivo principal que dejó.
+
+```salida
+$ ng g c saludo
+CREATE src/app/saludo/saludo.css (0 bytes)
+CREATE src/app/saludo/saludo.spec.ts (532 bytes)
+CREATE src/app/saludo/saludo.ts (185 bytes)
+CREATE src/app/saludo/saludo.html (21 bytes)
 ```
 
-```pasos
-titulo: Ejemplo 2 · Ver todos los esquemas
-paso: `ng g --help` lista todo lo que se puede generar.
-paso: Entre otros: `component`, `service`, `interface`, `pipe`, `directive`, `guard`, `interceptor`, `resolver`, `environments`.
-paso: Si escribes mal el esquema, por ejemplo `ng g componente inicio`, la CLI responde con un error y no crea nada.
+`src/app/saludo/saludo.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-saludo',
+  styleUrl: './saludo.css',
+  templateUrl: './saludo.html',
+})
+export class Saludo {}
 ```
+
+`c` es el atajo de `component`. El nombre `saludo` da la carpeta, los cuatro archivos, el selector `app-saludo` y la clase `Saludo`. `saludo.html` trae `<p>saludo works!</p>`.
+
+**Ejemplo 2 · Dentro de una carpeta, sin crear nada**
+
+La barra `/` pone el componente en una carpeta; `--dry-run` solo muestra lo que haría.
+
+```salida
+$ ng g c paginas/inicio --dry-run
+CREATE src/app/paginas/inicio/inicio.css (0 bytes)
+CREATE src/app/paginas/inicio/inicio.spec.ts (532 bytes)
+CREATE src/app/paginas/inicio/inicio.ts (185 bytes)
+CREATE src/app/paginas/inicio/inicio.html (21 bytes)
+
+NOTE: The "--dry-run" option means no changes were made.
+```
+
+Si la carpeta `paginas` no existe, la crearía. Quita `--dry-run` cuando la lista sea la que quieres.
+
+**Ejemplo 3 · Un esquema mal escrito**
+
+El esquema se escribe en inglés; en español no existe.
+
+```salida
+$ ng g componente inicio
+Error: Unknown argument: inicio
+```
+
+La CLI no crea nada. Escribe `ng g c inicio` (o `ng g component inicio`). `ng g --help` lista todos los esquemas: `component`, `service`, `interface`, `pipe`, `directive`, `guard`, `interceptor`, `resolver`, `environments` y más.
 
 ### Tema 5: Standalone, sin NgModules · Básico · 10 min
 
@@ -120,9 +404,131 @@ ng-standalone
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Reconocer un proyecto viejo
-paso: Si un proyecto tiene `app.module.ts` con `@NgModule`, usa la forma antigua.
-paso: Su `main.ts` dice `platformBrowserDynamic().bootstrapModule(AppModule)` en vez de `bootstrapApplication(App, appConfig)`.
-paso: Sigue funcionando en Angular 22, así que lo verás en empresas; los proyectos nuevos se hacen standalone.
+**Ejemplo 1 · App usa Saludo**
+
+`App` pone en su `imports` al componente `Saludo` del tema 4.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Saludo } from './saludo/saludo';
+
+@Component({
+  imports: [Saludo],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
 ```
+
+`src/app/app.html`
+
+```html
+<h1>Panadería La Espiga</h1>
+<app-saludo />
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>saludo works!</p>
+```
+
+Nada más registra a `Saludo`: con estar en el `imports` de `App` basta. El capítulo 4 explica esto a fondo.
+
+**Ejemplo 2 · Sin el import**
+
+El mismo `app.html`, pero `App` ya no dice que usa `Saludo`.
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  imports: [],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+```salida
+$ ng build
+✘ [ERROR] NG8001: 'app-saludo' is not a known element:
+1. If 'app-saludo' is an Angular component, then verify that it is included in the '@Component.imports' of this component.
+2. If 'app-saludo' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@Component.schemas' of this component to suppress this message. Find more at https://next.angular.dev/errors/NG8001 [plugin angular-compiler]
+
+    src/app/app.html:2:0:
+      2 │ <app-saludo />
+        ╵ ~~~~~~~~~~~~~~
+```
+
+Cada componente standalone solo conoce lo que tiene en su `imports`. Vuelve a poner el `import` y `imports: [Saludo]` del ejemplo 1.
+
+**Ejemplo 3 · Reconocer un proyecto viejo, con NgModule**
+
+La misma página escrita a la forma antigua. Lo verás en empresas; Angular 22.3 lo sigue construyendo.
+
+`src/app/app.module.ts`
+
+```ts
+import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { App } from './app';
+import { Saludo } from './saludo/saludo';
+
+@NgModule({
+  declarations: [App, Saludo],
+  imports: [BrowserModule],
+  bootstrap: [App],
+})
+export class AppModule {}
+```
+
+`src/main.ts`
+
+```ts
+import { platformBrowser } from '@angular/platform-browser';
+import { AppModule } from './app/app.module';
+
+platformBrowser().bootstrapModule(AppModule)
+  .catch((err) => console.error(err));
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/saludo/saludo.ts`
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-saludo',
+  standalone: false,
+  styleUrl: './saludo.css',
+  templateUrl: './saludo.html',
+})
+export class Saludo {}
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>saludo works!</p>
+```
+
+Las pistas de un proyecto viejo: un archivo `app.module.ts` con `@NgModule`, `standalone: false` y `bootstrapModule` en `main.ts` (muchos usan `platformBrowserDynamic()`, de un paquete que `ng new` ya no instala). Los proyectos nuevos se hacen standalone.

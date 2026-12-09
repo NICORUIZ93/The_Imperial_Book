@@ -2,9 +2,9 @@
 
 **Objetivo:** pedirle a Angular lo que un componente necesita con `inject()`, decidir qué entrega Angular con proveedores (`useClass`, `useValue`, `useFactory`) e `InjectionToken`, y entender cuándo se comparte una copia y cuándo cada componente tiene la suya.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: `inject()` en campos y en el constructor, un servicio que inyecta otro, `providers` en `app.config.ts` y en un componente con `useClass`, `useValue` y `useFactory`, `InjectionToken` con y sin `factory`, dos copias de un servicio con `providers` en el componente, la inyección por constructor, y los errores NG0203 y NG0201.
+**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build`, se abrió en el navegador mirando la consola y se tocaron sus botones; lo que muestra cada resultado es lo que se vio, y el aviso DEPRECATED y los errores NG0203 y NG0201 son los que dio la consola.
 
-En cada ejemplo, el último paso tiene el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
+Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado. Para que se lean más fácil, los componentes de este capítulo tienen la plantilla dentro del mismo archivo, en `template`.
 
 ## Aprende construyendo
 
@@ -22,12 +22,113 @@ a14-di
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Otro precio en el mismo servicio
-paso: En `precios.ts`, dentro de la clase, agrega: `almojabana() { return 2200; }`.
-paso: En la plantilla de `Vitrina`, otra línea: `<p>Almojábana: {{ precios.almojabana() }}</p>`.
-paso: La página muestra «Pan de bono: 2500» y «Almojábana: 2200». La Vitrina usa todo lo que trae el servicio que recibió.
+**Ejemplo 1 · Una vitrina que pide los precios**
+
+Un servicio `Precios` y un componente `Vitrina` que lo pide con `inject()`. Crea los dos archivos dentro de `src/app`.
+
+`src/app/precios.ts`
+
+```ts
+import { Service } from '@angular/core';
+
+@Service()
+export class Precios {
+  pan() {
+    return 2500;
+  }
+}
 ```
+
+`src/app/vitrina.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Precios } from './precios';
+
+@Component({
+  selector: 'app-vitrina',
+  template: `
+    <p>Pan de bono: {{ precios.pan() }}</p>
+  `,
+})
+export class Vitrina {
+  precios = inject(Precios);
+}
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Vitrina } from './vitrina';
+
+@Component({
+  selector: 'app-root',
+  imports: [Vitrina],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<app-vitrina />
+```
+
+```resultado
+<p>Pan de bono: 2500</p>
+```
+
+`Vitrina` nunca escribe `new Precios()`. Angular crea el servicio la primera vez que alguien lo pide y se lo entrega.
+
+**Ejemplo 2 · Otro precio en el mismo servicio**
+
+El servicio aprende un precio más y la vitrina lo muestra.
+
+`src/app/precios.ts`
+
+```ts
+import { Service } from '@angular/core';
+
+@Service()
+export class Precios {
+  pan() {
+    return 2500;
+  }
+
+  almojabana() {
+    return 2200;
+  }
+}
+```
+
+`src/app/vitrina.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Precios } from './precios';
+
+@Component({
+  selector: 'app-vitrina',
+  template: `
+    <p>Pan de bono: {{ precios.pan() }}</p>
+    <p>Almojábana: {{ precios.almojabana() }}</p>
+  `,
+})
+export class Vitrina {
+  precios = inject(Precios);
+}
+```
+
+`src/app/app.ts` y `src/app/app.html` quedan igual que en el ejemplo 1.
+
+```resultado
+<p>Pan de bono: 2500</p>
+<p>Almojábana: 2200</p>
+```
+
+La vitrina usa todo lo que trae el servicio que recibió.
 
 ### Tema 2: inject() · Básico · 15 min
 
@@ -43,13 +144,88 @@ a14-inject
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un servicio que usa otro
-paso: Crea el servicio con `ng g s cajero`.
-paso: En `cajero.ts`, dentro de la clase: `private precios = inject(Precios);` (agrega `inject` al `import` e importa `Precios` de `./precios`).
-paso: Debajo, un método: `cobrar(cantidad: number) { return cantidad * this.precios.pan(); }`.
-paso: En `Vitrina`: `cajero = inject(Cajero);` y en la plantilla `<p>Tres panes: {{ cajero.cobrar(3) }}</p>`. Se ve «Tres panes: 7500».
+**Ejemplo 1 · inject() dentro del constructor**
+
+Además del campo, la vitrina pide `Precios` en su constructor y escribe el precio en la consola.
+
+`src/app/vitrina.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Precios } from './precios';
+
+@Component({
+  selector: 'app-vitrina',
+  template: `
+    <p>Pan de bono: {{ precios.pan() }}</p>
+  `,
+})
+export class Vitrina {
+  precios = inject(Precios);
+
+  constructor() {
+    const otra = inject(Precios);
+    console.log('Precio del pan: ' + otra.pan());
+  }
+}
 ```
+
+Los demás archivos quedan igual que en el ejemplo 1 del tema 1.
+
+```resultado
+<p>Pan de bono: 2500</p>
+```
+
+La consola (F12) dice `Precio del pan: 2500`. El constructor también es contexto de inyección: corre mientras Angular crea el componente.
+
+**Ejemplo 2 · Un servicio que usa otro**
+
+Un `Cajero` que cobra usando los `Precios`.
+
+`src/app/cajero.ts`
+
+```ts
+import { Service, inject } from '@angular/core';
+import { Precios } from './precios';
+
+@Service()
+export class Cajero {
+  private precios = inject(Precios);
+
+  cobrar(cantidad: number) {
+    return cantidad * this.precios.pan();
+  }
+}
+```
+
+`src/app/vitrina.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Cajero } from './cajero';
+import { Precios } from './precios';
+
+@Component({
+  selector: 'app-vitrina',
+  template: `
+    <p>Pan de bono: {{ precios.pan() }}</p>
+    <p>Tres panes: {{ cajero.cobrar(3) }}</p>
+  `,
+})
+export class Vitrina {
+  precios = inject(Precios);
+  cajero = inject(Cajero);
+}
+```
+
+`precios.ts`, `app.ts` y `app.html` quedan igual que en el ejemplo 1 del tema 1.
+
+```resultado
+<p>Pan de bono: 2500</p>
+<p>Tres panes: 7500</p>
+```
+
+`Cajero` pide `Precios` con `inject()` en un campo, igual que un componente. `private` hace que solo el cajero lo use.
 
 ### Tema 3: Proveedores: useClass · Intermedio · 20 min
 
@@ -65,12 +241,83 @@ a14-useclass
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Por qué PreciosNavidad lleva @Injectable()
-paso: Quita `@Injectable()` de `PreciosNavidad` y guarda.
-paso: La página sigue mostrando 2000, pero la consola (F12) avisa: `DEPRECATED: DI is instantiating a token "PreciosNavidad" that inherits its @Injectable decorator but does not provide one itself.`
-paso: El aviso dice que heredar el decorador de `Precios` dejará de funcionar. Vuelve a poner `@Injectable()` y el aviso desaparece.
+**Ejemplo 1 · Precios de Navidad**
+
+`PreciosNavidad` hereda de `Precios` (`extends`) y cambia el precio del pan. Un proveedor en `app.config.ts` la entrega en lugar de `Precios`.
+
+`src/app/precios.ts`
+
+```ts
+import { Injectable, Service } from '@angular/core';
+
+@Service()
+export class Precios {
+  pan() {
+    return 2500;
+  }
+}
+
+@Injectable()
+export class PreciosNavidad extends Precios {
+  override pan() {
+    return 2000;
+  }
+}
 ```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { Precios, PreciosNavidad } from './precios';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    { provide: Precios, useClass: PreciosNavidad },
+  ]
+};
+```
+
+`vitrina.ts`, `app.ts` y `app.html` quedan igual que en el ejemplo 1 del tema 1.
+
+```resultado
+<p>Pan de bono: 2000</p>
+```
+
+La vitrina no cambió ni una letra: sigue pidiendo `Precios`, pero recibe un `PreciosNavidad`. `override` avisa que el método reemplaza al de `Precios`.
+
+**Ejemplo 2 · Por qué PreciosNavidad lleva @Injectable()**
+
+El mismo `precios.ts`, sin `@Injectable()`.
+
+`src/app/precios.ts`
+
+```ts
+import { Service } from '@angular/core';
+
+@Service()
+export class Precios {
+  pan() {
+    return 2500;
+  }
+}
+
+export class PreciosNavidad extends Precios {
+  override pan() {
+    return 2000;
+  }
+}
+```
+
+```resultado
+<p>Pan de bono: 2000</p>
+```
+
+La página funciona, pero la consola avisa: `DEPRECATED: DI is instantiating a token "PreciosNavidad" that inherits its @Injectable decorator but does not provide one itself.` Heredar el decorador de `Precios` dejará de funcionar en una versión futura. Con `@Injectable()`, como en el ejemplo 1, el aviso desaparece.
 
 ### Tema 4: InjectionToken y useValue · Intermedio · 15 min
 
@@ -86,12 +333,136 @@ a14-token
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un token de número
-paso: En `tokens.ts`: `export const PEDIDO_MINIMO = new InjectionToken<number>('PEDIDO_MINIMO');`.
-paso: En `providers` de `app.config.ts`: `{ provide: PEDIDO_MINIMO, useValue: 5000 },` (con su `import` desde `./tokens`).
-paso: En `Encabezado`: `minimo = inject(PEDIDO_MINIMO);` y en la plantilla `<p>Pedido mínimo: {{ minimo }}</p>`. Se ve «Pedido mínimo: 5000».
+**Ejemplo 1 · El nombre de la tienda**
+
+Un token para el nombre, su valor en `app.config.ts` y un `Encabezado` que lo pide.
+
+`src/app/tokens.ts`
+
+```ts
+import { InjectionToken } from '@angular/core';
+
+export const NOMBRE_TIENDA = new InjectionToken<string>('NOMBRE_TIENDA');
 ```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { NOMBRE_TIENDA } from './tokens';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    { provide: NOMBRE_TIENDA, useValue: 'Panadería La Espiga' },
+  ]
+};
+```
+
+`src/app/encabezado.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NOMBRE_TIENDA } from './tokens';
+
+@Component({
+  selector: 'app-encabezado',
+  template: `
+    <h1>{{ tienda }}</h1>
+  `,
+})
+export class Encabezado {
+  tienda = inject(NOMBRE_TIENDA);
+}
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Encabezado } from './encabezado';
+
+@Component({
+  selector: 'app-root',
+  imports: [Encabezado],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<app-encabezado />
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+```
+
+`inject(NOMBRE_TIENDA)` entrega el texto que se registró con `useValue`.
+
+**Ejemplo 2 · Un token de número**
+
+Un segundo token, para el pedido mínimo.
+
+`src/app/tokens.ts`
+
+```ts
+import { InjectionToken } from '@angular/core';
+
+export const NOMBRE_TIENDA = new InjectionToken<string>('NOMBRE_TIENDA');
+export const PEDIDO_MINIMO = new InjectionToken<number>('PEDIDO_MINIMO');
+```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { NOMBRE_TIENDA, PEDIDO_MINIMO } from './tokens';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    { provide: NOMBRE_TIENDA, useValue: 'Panadería La Espiga' },
+    { provide: PEDIDO_MINIMO, useValue: 5000 },
+  ]
+};
+```
+
+`src/app/encabezado.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NOMBRE_TIENDA, PEDIDO_MINIMO } from './tokens';
+
+@Component({
+  selector: 'app-encabezado',
+  template: `
+    <h1>{{ tienda }}</h1>
+    <p>Pedido mínimo: {{ minimo }}</p>
+  `,
+})
+export class Encabezado {
+  tienda = inject(NOMBRE_TIENDA);
+  minimo = inject(PEDIDO_MINIMO);
+}
+```
+
+`app.ts` y `app.html` quedan igual que en el ejemplo 1.
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pedido mínimo: 5000</p>
+```
+
+`<number>` dice que este token entrega un número. Cada token es una etiqueta distinta, con su propio valor.
 
 ### Tema 5: useFactory · Intermedio · 15 min
 
@@ -107,12 +478,108 @@ a14-factory
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Un token con su propia factory
-paso: En `tokens.ts`: `export const IVA = new InjectionToken<number>('IVA', { providedIn: 'root', factory: () => 0.19 });`.
-paso: No agregues nada en `app.config.ts`: la `factory` del token ya dice qué entregar.
-paso: En `Encabezado`: `iva = inject(IVA);` y en la plantilla `<p>Pan con IVA: {{ 2500 + 2500 * iva }}</p>`. Se ve «Pan con IVA: 2975».
+**Ejemplo 1 · Un saludo armado con el nombre**
+
+El token `SALUDO` se calcula con una función que usa `NOMBRE_TIENDA`.
+
+`src/app/tokens.ts`
+
+```ts
+import { InjectionToken } from '@angular/core';
+
+export const NOMBRE_TIENDA = new InjectionToken<string>('NOMBRE_TIENDA');
+export const SALUDO = new InjectionToken<string>('SALUDO');
 ```
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { NOMBRE_TIENDA, SALUDO } from './tokens';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    { provide: NOMBRE_TIENDA, useValue: 'Panadería La Espiga' },
+    { provide: SALUDO, useFactory: () => 'Bienvenido a ' + inject(NOMBRE_TIENDA) },
+  ]
+};
+```
+
+`src/app/encabezado.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NOMBRE_TIENDA, SALUDO } from './tokens';
+
+@Component({
+  selector: 'app-encabezado',
+  template: `
+    <h1>{{ tienda }}</h1>
+    <p>{{ saludo }}</p>
+  `,
+})
+export class Encabezado {
+  tienda = inject(NOMBRE_TIENDA);
+  saludo = inject(SALUDO);
+}
+```
+
+`app.ts` y `app.html` quedan igual que en el ejemplo 1 del tema 4.
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Bienvenido a Panadería La Espiga</p>
+```
+
+Angular ejecutó la función de `useFactory`; dentro, `inject(NOMBRE_TIENDA)` trajo el nombre. Para eso se agregó `inject` al `import` de `app.config.ts`.
+
+**Ejemplo 2 · Un token con su propia factory**
+
+El IVA trae su valor en el mismo token, sin proveedor.
+
+`src/app/tokens.ts`
+
+```ts
+import { InjectionToken } from '@angular/core';
+
+export const NOMBRE_TIENDA = new InjectionToken<string>('NOMBRE_TIENDA');
+export const IVA = new InjectionToken<number>('IVA', {
+  providedIn: 'root',
+  factory: () => 0.19,
+});
+```
+
+`src/app/encabezado.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { IVA, NOMBRE_TIENDA } from './tokens';
+
+@Component({
+  selector: 'app-encabezado',
+  template: `
+    <h1>{{ tienda }}</h1>
+    <p>Pan de bono con IVA: {{ 2500 + 2500 * iva }}</p>
+  `,
+})
+export class Encabezado {
+  tienda = inject(NOMBRE_TIENDA);
+  iva = inject(IVA);
+}
+```
+
+`app.config.ts`, `app.ts` y `app.html` quedan igual que en el ejemplo 1 del tema 4: no se agrega nada para el IVA.
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Pan de bono con IVA: 2975</p>
+```
+
+`providedIn: 'root'` y `factory` le dicen a Angular qué entregar sin tocar `app.config.ts`. 2500 + 2500 × 0,19 = 2975.
 
 ### Tema 6: Jerarquía de inyectores · Intermedio · 20 min
 
@@ -128,13 +595,155 @@ a14-jerarquia
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Una sucursal con otro nombre
-paso: Crea un componente `Sucursal` con `tienda = inject(NOMBRE_TIENDA);` y la plantilla `<p>{{ tienda }}</p>`.
-paso: En su `@Component`, agrega: `providers: [{ provide: NOMBRE_TIENDA, useValue: 'La Espiga Chapinero' }],`.
-paso: Pon `<app-encabezado />` y `<app-sucursal />` en la página.
-paso: El Encabezado muestra «Panadería La Espiga» (de la raíz) y la Sucursal «La Espiga Chapinero» (de su propio inyector).
+**Ejemplo 1 · Dos cajas, un solo contador**
+
+Un servicio `Contador` y un componente `Caja` con un botón que vende. App pone dos cajas.
+
+`src/app/contador.ts`
+
+```ts
+import { Service, signal } from '@angular/core';
+
+@Service()
+export class Contador {
+  vendidos = signal(0);
+
+  vender() {
+    this.vendidos.update(n => n + 1);
+  }
+}
 ```
+
+`src/app/caja.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Contador } from './contador';
+
+@Component({
+  selector: 'app-caja',
+  template: `
+    <button (click)="contador.vender()">Vendidos: {{ contador.vendidos() }}</button>
+  `,
+})
+export class Caja {
+  contador = inject(Contador);
+}
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Caja } from './caja';
+
+@Component({
+  selector: 'app-root',
+  imports: [Caja],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<app-caja />
+<app-caja />
+```
+
+Después de tocar dos veces la primera caja:
+
+```resultado
+<button>Vendidos: 2</button><button>Vendidos: 2</button>
+```
+
+Las dos cajas dicen 2: `@Service()` registró `Contador` en la raíz y las dos recibieron la misma copia.
+
+**Ejemplo 2 · Cada caja con su propio contador**
+
+Se agrega una línea a `Caja`: `providers: [Contador]`.
+
+`src/app/caja.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Contador } from './contador';
+
+@Component({
+  selector: 'app-caja',
+  providers: [Contador],
+  template: `
+    <button (click)="contador.vender()">Vendidos: {{ contador.vendidos() }}</button>
+  `,
+})
+export class Caja {
+  contador = inject(Contador);
+}
+```
+
+Los demás archivos quedan igual que en el ejemplo 1.
+
+Después de tocar dos veces la primera caja:
+
+```resultado
+<button>Vendidos: 2</button><button>Vendidos: 0</button>
+```
+
+Ahora cada caja tiene su inyector propio, y en él un `Contador` nuevo. La segunda sigue en 0.
+
+**Ejemplo 3 · Una sucursal con otro nombre**
+
+Un componente que cambia el valor de un token solo para él. Parte del ejemplo 1 del tema 4.
+
+`src/app/sucursal.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NOMBRE_TIENDA } from './tokens';
+
+@Component({
+  selector: 'app-sucursal',
+  providers: [{ provide: NOMBRE_TIENDA, useValue: 'La Espiga Chapinero' }],
+  template: `
+    <p>{{ tienda }}</p>
+  `,
+})
+export class Sucursal {
+  tienda = inject(NOMBRE_TIENDA);
+}
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Encabezado } from './encabezado';
+import { Sucursal } from './sucursal';
+
+@Component({
+  selector: 'app-root',
+  imports: [Encabezado, Sucursal],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<app-encabezado />
+<app-sucursal />
+```
+
+`tokens.ts`, `app.config.ts` y `encabezado.ts` quedan igual que en el ejemplo 1 del tema 4.
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>La Espiga Chapinero</p>
+```
+
+El encabezado recibe el nombre de la raíz. La sucursal encuentra `NOMBRE_TIENDA` primero en su propio inyector y no sigue buscando.
 
 ### Tema 7: Inyección por constructor · Básico · 10 min
 
@@ -150,12 +759,120 @@ a14-constructor
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Pasar de la forma antigua a la moderna
-paso: Parte de `constructor(private precios: Precios, private contador: Contador) {}`.
-paso: Escribe un campo por cada parámetro: `private precios = inject(Precios);` y `private contador = inject(Contador);`.
-paso: Borra el constructor, que quedó vacío, y agrega `inject` al `import` de `@angular/core`. La página se ve igual.
+**Ejemplo 1 · La vitrina a la forma antigua**
+
+La `Vitrina` del tema 1, pidiendo `Precios` en el constructor.
+
+`src/app/vitrina.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Precios } from './precios';
+
+@Component({
+  selector: 'app-vitrina',
+  template: `
+    <p>Pan de bono: {{ precios.pan() }}</p>
+  `,
+})
+export class Vitrina {
+  constructor(private precios: Precios) {}
+}
 ```
+
+`precios.ts`, `app.ts` y `app.html` no cambian: son los del ejemplo 1 del tema 1.
+
+```resultado
+<p>Pan de bono: 2500</p>
+```
+
+`private precios: Precios` hace dos cosas: le dice a Angular qué entregar (por el tipo) y crea el campo `precios`. Por eso el constructor queda vacío.
+
+**Ejemplo 2 · Dos dependencias en el constructor**
+
+La vitrina también recibe el `Contador` del tema 6 y vende panes.
+
+`src/app/contador.ts`
+
+```ts
+import { Service, signal } from '@angular/core';
+
+@Service()
+export class Contador {
+  vendidos = signal(0);
+
+  vender() {
+    this.vendidos.update(n => n + 1);
+  }
+}
+```
+
+`src/app/vitrina.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { Contador } from './contador';
+import { Precios } from './precios';
+
+@Component({
+  selector: 'app-vitrina',
+  template: `
+    <p>Pan de bono: {{ precios.pan() }}</p>
+    <button (click)="contador.vender()">Vender</button>
+    <p>Vendidos: {{ contador.vendidos() }}</p>
+  `,
+})
+export class Vitrina {
+  constructor(private precios: Precios, protected contador: Contador) {}
+}
+```
+
+`precios.ts`, `app.ts` y `app.html` siguen igual.
+
+Después de tocar «Vender» dos veces:
+
+```resultado
+<p>Pan de bono: 2500</p>
+<button>Vender</button>
+<p>Vendidos: 2</p>
+```
+
+Cada dependencia es un parámetro más, separado por coma.
+
+**Ejemplo 3 · Pasarla a inject()**
+
+La misma vitrina, a la forma moderna: un campo por parámetro.
+
+`src/app/vitrina.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Contador } from './contador';
+import { Precios } from './precios';
+
+@Component({
+  selector: 'app-vitrina',
+  template: `
+    <p>Pan de bono: {{ precios.pan() }}</p>
+    <button (click)="contador.vender()">Vender</button>
+    <p>Vendidos: {{ contador.vendidos() }}</p>
+  `,
+})
+export class Vitrina {
+  private precios = inject(Precios);
+  protected contador = inject(Contador);
+}
+```
+
+Con los mismos dos clics:
+
+```resultado
+<p>Pan de bono: 2500</p>
+<button>Vender</button>
+<p>Vendidos: 2</p>
+```
+
+La página es idéntica. Se borró el constructor y se agregó `inject` al `import` de `@angular/core`.
 
 ### Tema 8: El error más común: NG0203 · Básico · 10 min
 
@@ -171,10 +888,149 @@ a14-ng0203
 
 Más ejemplos, de a un escalón:
 
-```pasos
-titulo: Ejemplo 1 · Otro error parecido: NG0201
-paso: Crea un token sin proveedor ni `factory`: `export const TELEFONO = new InjectionToken<string>('TELEFONO');`.
-paso: En un componente: `tel = inject(TELEFONO);`.
-paso: Al mostrar ese componente, la consola dice: `` ERROR ɵNotFound: NG0201: No provider found for `InjectionToken TELEFONO`. Source: Environment Injector. ``
-paso: Solución: agrega en `app.config.ts` el proveedor `{ provide: TELEFONO, useValue: '601 555 0101' },`.
+**Ejemplo 1 · Provocar el error**
+
+Un botón que pide el `Contador` (del tema 6) en el momento del clic.
+
+`src/app/boton-vender.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Contador } from './contador';
+
+@Component({
+  selector: 'app-boton-vender',
+  template: `
+    <button (click)="vender()">Vender</button>
+  `,
+})
+export class BotonVender {
+  vender() {
+    inject(Contador).vender();
+  }
+}
+```
+
+`src/app/app.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { BotonVender } from './boton-vender';
+
+@Component({
+  selector: 'app-root',
+  imports: [BotonVender],
+  templateUrl: './app.html',
+})
+export class App {}
+```
+
+`src/app/app.html`
+
+```html
+<app-boton-vender />
+```
+
+`src/app/contador.ts` queda igual que en el ejemplo 1 del tema 6.
+
+Después de tocar «Vender»:
+
+```resultado
+<button>Vender</button>
+```
+
+No pasa nada y la consola dice: `` ERROR RuntimeError: NG0203: The `_Contador` token injection failed. `inject()` function must be called from an injection context such as a constructor, a factory function, a field initializer, or a function used with `runInInjectionContext`. `` El clic ocurre mucho después de crear el componente.
+
+**Ejemplo 2 · Arreglarlo**
+
+Se pide el contador en un campo, una sola vez, y el método usa ese campo.
+
+`src/app/boton-vender.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { Contador } from './contador';
+
+@Component({
+  selector: 'app-boton-vender',
+  template: `
+    <button (click)="vender()">Vender</button>
+    <p>Vendidos: {{ contador.vendidos() }}</p>
+  `,
+})
+export class BotonVender {
+  contador = inject(Contador);
+
+  vender() {
+    this.contador.vender();
+  }
+}
+```
+
+Los demás archivos, como en el ejemplo 1.
+
+Después de tocar «Vender» dos veces:
+
+```resultado
+<button>Vender</button>
+<p>Vendidos: 2</p>
+```
+
+El campo se llena mientras Angular crea el componente; el método solo lo usa.
+
+**Ejemplo 3 · Otro error parecido: NG0201**
+
+Un token sin proveedor ni `factory`. Parte del ejemplo 1 del tema 4.
+
+`src/app/tokens.ts`
+
+```ts
+import { InjectionToken } from '@angular/core';
+
+export const NOMBRE_TIENDA = new InjectionToken<string>('NOMBRE_TIENDA');
+export const TELEFONO = new InjectionToken<string>('TELEFONO');
+```
+
+`src/app/encabezado.ts`
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NOMBRE_TIENDA, TELEFONO } from './tokens';
+
+@Component({
+  selector: 'app-encabezado',
+  template: `
+    <h1>{{ tienda }}</h1>
+    <p>Teléfono: {{ tel }}</p>
+  `,
+})
+export class Encabezado {
+  tienda = inject(NOMBRE_TIENDA);
+  tel = inject(TELEFONO);
+}
+```
+
+La página queda en blanco y la consola dice: `` ERROR ɵNotFound: NG0201: No provider found for `InjectionToken TELEFONO`. Source: Environment Injector. `` Se arregla dando el valor en `app.config.ts`:
+
+`src/app/app.config.ts`
+
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { NOMBRE_TIENDA, TELEFONO } from './tokens';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    { provide: NOMBRE_TIENDA, useValue: 'Panadería La Espiga' },
+    { provide: TELEFONO, useValue: '601 555 0101' },
+  ]
+};
+```
+
+```resultado
+<h1>Panadería La Espiga</h1>
+<p>Teléfono: 601 555 0101</p>
 ```
